@@ -67,6 +67,12 @@ def root():
 
 @app.get("/health")
 def health():
+    if not DB_PATH.is_file():
+        return {
+            "status": "waiting_for_database",
+            "database_ready": False,
+            "total_hadith": 0,
+        }
     with closing(connect()) as conn:
         total = conn.execute("SELECT COUNT(*) FROM hadith").fetchone()[0]
     return {
