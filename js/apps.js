@@ -2093,9 +2093,58 @@ const initialTheme = savedTheme === "light" ? "light" : "dark";
 document.documentElement.setAttribute("data-theme", initialTheme);
 document.getElementById("themeToggle").textContent = initialTheme === "dark" ? "{{light_mode}}" : "{{dark_mode}}";
 
+// [THEMES: presets + seasons] start
+/* থিমের তালিকা এক জায়গায়। season না থাকলে থিম সব সময় থাকবে (Quranix, শান্তি)।
+   season থাকলে শুধু ওই সময়ে দেখা যাবে; সিজন শেষ হলে লুকিয়ে যাবে এবং সক্রিয় থাকলে ডিফল্টে (Quranix) ফিরবে।
+   ramadan = রমজানের পুরো মাস | qadr = রমজানের শেষ ১০ দিন | eid = ঈদুল ফিতরের ১০ দিন আগে থেকে ১০ দিন পর
+   adha = ঈদুল আজহার ১০ দিন আগে থেকে ১০ দিন পর */
+window.QX_THEME_PRESETS = [
+  {id:"default", name:"Quranix", colors:{"--qx-home-bg":"#E8F5E9","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#0F766E","--qx-home-text":"#1B5E20"}},
+  {id:"shanti", name:"শান্তি", colors:{"--qx-home-bg":"#EAF4EC","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#1F7A4D","--qx-home-text":"#14532D"}},
+  {id:"rahmat", name:"রহমত", season:"ramadan", colors:{"--qx-home-bg":"#E8F5E9","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#2E7D32","--qx-home-text":"#1B5E20"}},
+  {id:"maghfirat", name:"মাগফিরাত", season:"ramadan", colors:{"--qx-home-bg":"#E8EAF6","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#5C6BC0","--qx-home-text":"#283593"}},
+  {id:"najat", name:"নাজাত", season:"ramadan", colors:{"--qx-home-bg":"#FFF3E0","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#EF6C00","--qx-home-text":"#E65100"}},
+  {id:"qadr", name:"লাইলাতুল কদর", season:"qadr", colors:{"--qx-home-bg":"#EDE7F6","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#5E35B1","--qx-home-text":"#311B92"}},
+  {id:"eid", name:"ঈদ", season:"eid", colors:{"--qx-home-bg":"#FFF8E1","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#B7791F","--qx-home-text":"#7A4B00"}},
+  {id:"adha", name:"ঈদুল আজহা", season:"adha", colors:{"--qx-home-bg":"#FDECEA","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#C62828","--qx-home-text":"#8E0000"}}
+];
+/* বাংলাদেশের হিজরি তারিখ: উম্মুল কুরা তারিখ থেকে ১ দিন পিছিয়ে (বাংলাদেশে মাস সাধারণত সৌদির ১ দিন পরে শুরু হয়)।
+   নিজে থেকে মিলে যায়, হাতে কমানো/বাড়ানোর কিছু নেই। */
+window.qxBdHijri = function(date){
+  try {
+    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric", month:"numeric"});
+    const p = {}; f.formatToParts(new Date(date.getTime() - 86400000)).forEach(x => { p[x.type] = x.value; });
+    const day = parseInt(p.day, 10), month = parseInt(p.month, 10);
+    return (day && month) ? {day: day, month: month} : null;
+  } catch(e) { return null; }
+};
+window.qxThemeSeasonActive = function(season){
+  if(!season) return true;
+  const now = new Date(), h = window.qxBdHijri(now);
+  if(!h) return false;
+  if(season === "ramadan") return h.month === 9;
+  if(season === "qadr") return h.month === 9 && h.day >= 21;
+  const target = season === "eid" ? [10, 1] : season === "adha" ? [12, 10] : null;
+  if(!target) return false;
+  for(let i = -10; i <= 10; i++){
+    const x = window.qxBdHijri(new Date(now.getTime() + i * 86400000));
+    if(x && x.month === target[0] && x.day === target[1]) return true;
+  }
+  return false;
+};
+window.qxThemeIsExpired = function(id){
+  const p = window.QX_THEME_PRESETS.find(t => t.id === id);
+  return !!(p && p.season && !window.qxThemeSeasonActive(p.season));
+};
+// [THEMES: presets + seasons] end
+
 // Persisted Theme & language preferences are restored during app startup.
 (function qxRestoreThemeAndLanguage(){
-  const saved = lsGet("qx_theme_config", null);
+  let saved = lsGet("qx_theme_config", null);
+  if(saved && saved.id && window.qxThemeIsExpired(saved.id)){
+    saved = window.QX_THEME_PRESETS[0];
+    lsSet("qx_theme", saved.id); lsSet("qx_theme_config", saved);
+  }
   if(saved && saved.id){
     const root = document.documentElement, colors = saved.colors || {};
     root.dataset.qxTheme = saved.id;
@@ -2999,12 +3048,8 @@ function openSettingsModal() {
   const themeSec = accSection("রং ও থিম", "palette");
   const themeGrid = mk("div", "qx-settings-theme-grid");
   themeSec.appendChild(themeGrid);
-  const qxThemePresets = [
-    {id:"default", name:"Quranix", colors:{"--qx-home-bg":"#E8F5E9","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#0F766E","--qx-home-text":"#1B5E20"}},
-    {id:"rahmat", name:"রহমত", colors:{"--qx-home-bg":"#E8F5E9","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#2E7D32","--qx-home-text":"#1B5E20"}},
-    {id:"maghfirat", name:"মাগফিরাত", colors:{"--qx-home-bg":"#E8EAF6","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#5C6BC0","--qx-home-text":"#283593"}},
-    {id:"najat", name:"নাজাত", colors:{"--qx-home-bg":"#FFF3E0","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#EF6C00","--qx-home-text":"#E65100"}}
-  ];
+  // থিমের তালিকা উপরের [THEMES: presets + seasons] ব্লকে; এখানে শুধু এখন চালু সিজনের থিমগুলো দেখানো হয়
+  const qxThemePresets = window.QX_THEME_PRESETS.filter(t => window.qxThemeSeasonActive(t.season));
   const qxThemeApply = (theme) => {
     const root = document.documentElement;
     const saved = theme && theme.id ? theme : {id:"default"};
@@ -3038,9 +3083,11 @@ function openSettingsModal() {
   fetch("themes.json", {cache:"no-cache"}).then(r=>r.ok?r.json():null).then(data=>{
     if(data && Array.isArray(data.themes)) data.themes.forEach(t=>qxRenderThemeCard(t));
     const selected=lsGet("qx_theme_config", null);
-    if(selected) qxThemeApply(selected);
+    // সিজন শেষ হয়ে গেলে সক্রিয় সিজনাল থিম ডিফল্টে (Quranix) ফিরবে
+    if(selected && window.qxThemeIsExpired(selected.id)) qxThemeApply(qxThemePresets[0]);
+    else if(selected) qxThemeApply(selected);
     else { const preset=qxThemePresets.find(t=>t.id===lsGet("qx_theme","default")) || qxThemePresets[0]; qxThemeApply(preset); }
-  }).catch(()=>{ if(currentTheme) qxThemeApply(currentTheme); });
+  }).catch(()=>{ if(currentTheme) qxThemeApply(window.qxThemeIsExpired(currentTheme.id) ? qxThemePresets[0] : currentTheme); });
   body.appendChild(themeSec);
 
   // 2. Interface language preference (translations are not present in source)
@@ -3267,9 +3314,9 @@ setInterval(checkPrayerAlerts, 5000);
     var mobile=ios||android;
     var title='{{smartphone}} Quranix অ্যাপ';
     var mobileSteps=ios
-      ? '<div class="pp-mini">Safari-তে Share <b>{{share}}</b> → Add to Home Screen → Add চাপুন। iPhone-এ ব্রাউজারের নিজস্ব নিয়মে ইনস্টল করতে হয়।</div>'
-      : '<div class="pp-mini">Install বাটনে চাপুন। প্রম্পট না এলে Chrome-এর ⋮ মেনু → Add to Home screen নির্বাচন করুন।</div>';
-    var pcSteps='<div class="pp-mini">Install বাটনে চাপুন অথবা Chrome, Firefox বা Edge-এ URL bar → Install app বাটনে চাপুন।</div>';
+      ? '<div class="pp-mini">Safari-তে Share <b>{{share}}</b> {{arrow_forward}} Add to Home Screen {{arrow_forward}} Add চাপুন। iPhone-এ ব্রাউজারের নিজস্ব নিয়মে ইনস্টল করতে হয়।</div>'
+      : '<div class="pp-mini">Install বাটনে চাপুন। প্রম্পট না এলে Chrome-এর ⋮ মেনু {{arrow_forward}} Add to Home screen নির্বাচন করুন।</div>';
+    var pcSteps='<div class="pp-mini">Install বাটনে চাপুন অথবা Chrome, Firefox বা Edge-এ URL bar {{arrow_forward}} Install app বাটনে চাপুন।</div>';
     var content=installed
       ? '<div class="pp-mini" style="text-align:center;padding:12px 4px">Quranix ইতিমধ্যে এই ডিভাইসে ইনস্টল করা আছে। নিচের বাটনে চাপ দিয়ে অ্যাপ খুলুন।</div>'
       : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 12px">'
@@ -3977,7 +4024,7 @@ setInterval(checkPrayerAlerts, 5000);
     var box=document.createElement('div'); box.className='khatam-card';
     var p=getPlan();
     if(!p){
-      box.innerHTML='<b>{{calendar_month}} খতম প্ল্যান</b><div class="khatam-row"><span>এখনো কোনো প্ল্যান নেই — ৩০ দিন / রমজান / ১ বছরে পুরো কুরআন শেষ করুন</span></div><div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">+ প্ল্যান বানান →</span><span>৬,২৩৬ আয়াত</span></div>';
+      box.innerHTML='<b>{{calendar_month}} খতম প্ল্যান</b><div class="khatam-row"><span>এখনো কোনো প্ল্যান নেই — ৩০ দিন / রমজান / ১ বছরে পুরো কুরআন শেষ করুন</span></div><div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">+ প্ল্যান বানান {{arrow_forward}}</span><span>৬,২৩৬ আয়াত</span></div>';
       box.onclick=function(){ renderKhatamPopup(); };
       return box;
     }
@@ -5158,11 +5205,11 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     var isAndroid = /Android/i.test(navigator.userAgent);
     if (isIOS) {
-      window.qxShowAlert('iPhone বা iPad-এ Safari খুলে Share → Add to Home Screen → Add নির্বাচন করুন।');
+      window.qxShowAlert('iPhone বা iPad-এ Safari খুলে Share {{arrow_forward}} Add to Home Screen {{arrow_forward}} Add নির্বাচন করুন।');
     } else if (isAndroid) {
-      window.qxShowAlert('Chrome-এর ⋮ মেনু → Install app / Add to Home screen নির্বাচন করুন।');
+      window.qxShowAlert('Chrome-এর ⋮ মেনু {{arrow_forward}} Install app / Add to Home screen নির্বাচন করুন।');
     } else {
-      window.qxShowAlert('PC-তে Chrome বা Edge-এর address bar-এর Install আইকন, অথবা মেনু → Install Quranix নির্বাচন করুন।');
+      window.qxShowAlert('PC-তে Chrome বা Edge-এর address bar-এর Install আইকন, অথবা মেনু {{arrow_forward}} Install Quranix নির্বাচন করুন।');
     }
   }
 
