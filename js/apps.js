@@ -56,6 +56,7 @@
 //   [QUICK-ACTIONS-BN: Bengali names + DOMContentLoaded apply]
 
 
+/* [CUSTOM-DIALOG] start */
 /* ===== CUSTOM DIALOG (ac-ov) — ব্রাউজারের prompt/confirm/alert এর বদলে সাইটের নিজের পপ আপ ===== */
 (function(){
   function el(tag, cls, text){
@@ -93,7 +94,7 @@
         };
         opts.suggestions.forEach(function(sg){
           var c = el('button', 'ac-chip', sg.t); c.type = 'button'; c.dataset.v = String(sg.v);
-          c.onclick = function(){ input.value = String(sg.v); syncChips(); try{ input.focus(); }catch(e){} };
+          c.onclick = function(){ input.value = String(sg.v); syncChips(); try{ input.blur(); }catch(e){} };
           chips.appendChild(c); chipBtns.push(c);
         });
         input.addEventListener('input', syncChips);
@@ -156,6 +157,7 @@
     return new Promise(function(resolve){ window.qxShowPrompt(message, def, function(v){ resolve(v); }, opts); });
   };
 })();
+/* [CUSTOM-DIALOG] end */
 
 // [NAV: setMode / nav highlight / showOther] start
 
@@ -187,10 +189,10 @@ function showOther(title){
   if(typeof window.qxInvalidateReaderRender === "function") window.qxInvalidateReaderRender();
   document.body.classList.remove("reader-active");
   document.body.classList.add("inside-page");
-  titleEl.innerHTML = String(title).replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, function(match, name, filled){
+  titleEl.innerHTML = String(title).replace(/^\s*\{\{[a-z_0-9]+(?::f)?\}\}\s*/, "").replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, function(match, name, filled){
     return qxIco(name, filled);
   });
-  backBtn.style.display = "none";
+  backBtn.style.display = "inline-flex";
   controls.style.display = "none";
   qEl.style.display = "none";
   navEl.style.display = "flex";
@@ -255,7 +257,7 @@ function qxPageCfg(page){
 function qxPageCfgSave(page, cfg){
   try{ localStorage.setItem(QX_CARDS_KEY[page], JSON.stringify(cfg)); }catch(e){}
 }
-/* items = [{id,...}] ডিফল্ট ক্রমে → { all: সাজানো (লুকানোসহ), visible: সাজানো (লুকানো বাদে) } */
+/* items = [{id,...}] ডিফল্ট ক্রমে পরিণত হয় { all: সাজানো (লুকানোসহ), visible: সাজানো (লুকানো বাদে) } */
 function qxPageArrange(page, items){
   const c = qxPageCfg(page);
   const pos = (id) => { const i = c.order.indexOf(id); return i < 0 ? 1e6 + items.findIndex(x => x.id === id) : i; };
@@ -474,11 +476,11 @@ function renderSection(key){
       left.appendChild(mk("span", "qx-num-badge", k.num));
       left.appendChild(mk("span", "ayah-number qx-sec-title", k.title));
       h.appendChild(left);
-      const arrow = mk("span", "qx-tri-badge", "{{expand_more}}");
+      const arrow = mk("span", "qx-tri-badge", "{{keyboard_arrow_down}}");
       h.appendChild(arrow);
       h.onclick = function(){
         const isOpen = card.classList.toggle("open");
-        arrow.textContent = isOpen ? "{{expand_less}}" : "{{expand_more}}";
+        arrow.textContent = isOpen ? "{{keyboard_arrow_up}}" : "{{keyboard_arrow_down}}";
       };
       card.appendChild(h);
       const body = mk("div", "qx-sec-body");
@@ -577,13 +579,68 @@ function qxSavedEmpty(text){
 function renderSaved(){
   showOther("{{star:f}} সংরক্ষিত");
   const seg = mk("div", "qx-seg");
-  [["cat", "ক্যাটাগরি অনুযায়ী"], ["folders", "আমার ফোল্ডার"]].forEach(function(o){
+  [["cat", "ক্যাটাগরি অনুযায়ী"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
     const b = mk("button", o[0] === savedView ? "on" : "", o[1]); b.type = "button";
     b.onclick = function(){ savedView = o[0]; savedFolder = null; renderSaved(); };
     seg.appendChild(b);
   });
   app.appendChild(seg);
-  if (savedView === "cat") renderSavedByCategory(); else renderSavedFolders();
+  if (savedView === "cat") renderSavedByCategory(); else if (savedView === "mem") renderSavedMemorized(); else renderSavedFolders();
+}
+/* মুখস্থ ট্যাব: ⋯ মেনু থেকে "মুখস্থ চিহ্নিত করুন" দেওয়া আয়াত ও হাদিস এখানে জমা হয় */
+function qxMemAyahEntry(key, after){
+  const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
+  wrap.appendChild(body);
+  const p = key.split(":").map(Number);
+  body.appendChild(mk("div", "msg", "লোড হচ্ছে…"));
+  loadSurahAyahs(p[0]).then(function(list){
+    const a = list[p[1] - 1]; body.innerHTML = "";
+    if (!a) { body.appendChild(mk("div", "msg", "আয়াত পাওয়া যায়নি")); return; }
+    body.appendChild(ayahCard(a.s.englishName + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a, false));
+  }).catch(function(){ body.innerHTML = ""; body.appendChild(mk("div", "msg", "লোড করা যায়নি।")); });
+  const act = mk("div", "qx-saved-act");
+  const rm = mk("button", "qx-link danger"); rm.type = "button"; rm.innerHTML = "{{delete}} মুখস্থ সরান";
+  rm.onclick = function(){ if (window.qxHifzRemove) window.qxHifzRemove(key); showToast("মুখস্থ চিহ্ন সরানো হয়েছে"); after(); };
+  act.appendChild(rm); wrap.appendChild(act);
+  return wrap;
+}
+function qxMemHadithEntry(key, after){
+  const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
+  wrap.appendChild(body);
+  const p = key.split(":"), h = (typeof HADITH_DATA !== "undefined" && HADITH_DATA[p[0]]) ? HADITH_DATA[p[0]][Number(p[1])] : null;
+  const box = mk("div", "hadith-item");
+  if (h) { box.appendChild(mk("div", "ar", h[1] || "")); box.appendChild(mk("b", "", h[0] || "")); box.appendChild(mk("div", "qx-sn", h[2] || "")); box.appendChild(mk("div", "ref", h[3] || "")); }
+  else box.appendChild(mk("div", "msg", "হাদিস পাওয়া যায়নি"));
+  body.appendChild(box);
+  const act = mk("div", "qx-saved-act");
+  const rm = mk("button", "qx-link danger"); rm.type = "button"; rm.innerHTML = "{{delete}} মুখস্থ সরান";
+  rm.onclick = function(){
+    let m = {}; try { m = JSON.parse(localStorage.getItem("quranix_hadith_mem") || "{}") || {}; } catch(e){}
+    delete m[key]; try { localStorage.setItem("quranix_hadith_mem", JSON.stringify(m)); } catch(e){}
+    showToast("মুখস্থ চিহ্ন সরানো হয়েছে"); after();
+  };
+  act.appendChild(rm); wrap.appendChild(act);
+  return wrap;
+}
+function renderSavedMemorized(){
+  const ayahKeys = (window.qxHifzList ? window.qxHifzList() : []).filter(function(k){ return /^\d+:\d+$/.test(k); }).sort(function(x, y){
+    const a = x.split(":").map(Number), b = y.split(":").map(Number); return (a[0] - b[0]) || (a[1] - b[1]);
+  });
+  let hm = {}; try { hm = JSON.parse(localStorage.getItem("quranix_hadith_mem") || "{}") || {}; } catch(e){}
+  const hadithKeys = Object.keys(hm).filter(function(k){ return hm[k]; });
+  if (!ayahKeys.length && !hadithKeys.length) {
+    const box = mk("div", "qx-list"), e = mk("div", "qx-empty");
+    e.innerHTML = "<b>কিছু মুখস্থ চিহ্নিত নেই</b><small>আয়াত বা হাদিসের ⋯ মেনু থেকে “মুখস্থ চিহ্নিত করুন” চাপলে এখানে জমা হবে।</small>";
+    box.appendChild(e); app.appendChild(box); return;
+  }
+  if (ayahKeys.length) {
+    app.appendChild(mk("div", "qx-gh", "কুরআন · " + toBn(ayahKeys.length)));
+    ayahKeys.forEach(function(k){ app.appendChild(qxMemAyahEntry(k, renderSaved)); });
+  }
+  if (hadithKeys.length) {
+    app.appendChild(mk("div", "qx-gh", "হাদিস · " + toBn(hadithKeys.length)));
+    hadithKeys.forEach(function(k){ app.appendChild(qxMemHadithEntry(k, renderSaved)); });
+  }
 }
 function renderSavedByCategory(){
   let any = false;
@@ -601,7 +658,7 @@ function renderSavedFolders(){
   if (savedFolder && !f) savedFolder = null;
   if (f) {
     const bar = mk("div", "qx-fbar");
-    const back = mk("button", "qx-link", "{{arrow_back}} সব ফোল্ডার"); back.type = "button"; back.onclick = function(){ savedFolder = null; renderSaved(); };
+    const back = mk("button", "qx-link", "{{chevron_left}} সব ফোল্ডার"); back.type = "button"; back.onclick = function(){ savedFolder = null; renderSaved(); };
     const ren = mk("button", "qx-link"); ren.type = "button"; ren.innerHTML = "{{edit}} নাম বদলান";
     ren.onclick = function(){ qxAskName("ফোল্ডারের নাম", f.name, function(v){ f.name = v; qxSaveStore(); renderSaved(); }); };
     const del = mk("button", "qx-link danger"); del.type = "button"; del.innerHTML = "{{delete}} ফোল্ডার মুছুন";
@@ -747,7 +804,7 @@ function calcDay(date, lat, lng, asrF){
   return out;
 }
 
-/* BD_DISTRICTS, BD_THANAS (বিভাগ → জেলা → থানা/উপজেলা) এখন data/district.js-এ আছে */
+/* BD_DISTRICTS, BD_THANAS (বিভাগ থেকে জেলা, এরপর থানা/উপজেলা) এখন data/district.js-এ আছে */
 
 
 const CITIES = [
@@ -1643,7 +1700,7 @@ function renderPrayer(){
     app.appendChild(row3);
   }
 
-  // [TASK 38-39] সার্চযোগ্য ৬৪ জেলার তালিকা ও প্রতিটি জেলার আলাদা abstract art tile
+  // সার্চযোগ্য ৬৪ জেলার তালিকা ও প্রতিটি জেলার আলাদা abstract art tile
   const districtEntries = [];
   Object.keys(BD_DISTRICTS || {}).forEach((dn) => {
     (BD_DISTRICTS[dn] || []).forEach((d) => {
@@ -1664,7 +1721,7 @@ function renderPrayer(){
     if (featureImg) featureArt.style.backgroundImage = "url('" + featureImg + "')";
     const featureText = mk("span", "qx-district-feature-text");
     featureText.append(mk("strong", "", selectedEntry ? selectedEntry.name : "জেলা নির্বাচন করুন"), mk("small", "", selectedEntry ? selectedEntry.div + " বিভাগ" : "আপনার জেলা নির্বাচন করতে চাপ দিন"));
-    selectedCard.append(featureArt, featureText, mk("span", "qx-district-feature-action", "{{expand_more}}"));
+    selectedCard.append(featureArt, featureText, mk("span", "qx-district-feature-action", "{{keyboard_arrow_down}}"));
 
     const sheet = mk("div", "qx-district-sheet-ov");
     const sheetBox = mk("div", "qx-district-sheet");
@@ -2014,11 +2071,11 @@ function qxDuaCard(d, n, opts){
   left.appendChild(mk("span", "qx-num-badge", toBn(n)));
   left.appendChild(mk("span", "ayah-number qx-sec-title", d[0]));
   head.appendChild(left);
-  const arrow = mk("span", "qx-tri-badge", "{{expand_more}}");
+  const arrow = mk("span", "qx-tri-badge", "{{keyboard_arrow_down}}");
   head.appendChild(arrow);
   const toggle = function(){
     const o = card.classList.toggle("open");
-    arrow.textContent = o ? "{{expand_less}}" : "{{expand_more}}";
+    arrow.textContent = o ? "{{keyboard_arrow_up}}" : "{{keyboard_arrow_down}}";
     head.setAttribute("aria-expanded", o ? "true" : "false");
   };
   head.onclick = toggle;
@@ -2082,7 +2139,10 @@ function renderDua(){
 // [PAGE: Dua (+ DUAS data)] end
 
 // [APP-PREFS: header wiring, font size, theme toggle, applyAppPrefs, online/offline toasts] start
-backBtn.onclick = () => { if (readerPushed) { history.back(); } else { saveScroll(); reading = null; renderHome(); } };
+backBtn.onclick = () => {
+  if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) { qxNav.swipeBack(); return; }
+  if (readerPushed) { history.back(); } else { saveScroll(); reading = null; renderHome(); }
+};
 qEl.oninput = renderHome;
 function setFs(d){
   fs = Math.min(52, Math.max(20, fs + d));
@@ -3323,9 +3383,9 @@ setInterval(checkPrayerAlerts, 5000);
     var mobile=ios||android;
     var title='{{smartphone}} Quranix অ্যাপ';
     var mobileSteps=ios
-      ? '<div class="pp-mini">Safari-তে Share <b>{{share}}</b> {{arrow_forward}} Add to Home Screen {{arrow_forward}} Add চাপুন। iPhone-এ ব্রাউজারের নিজস্ব নিয়মে ইনস্টল করতে হয়।</div>'
-      : '<div class="pp-mini">Install বাটনে চাপুন। প্রম্পট না এলে Chrome-এর ⋮ মেনু {{arrow_forward}} Add to Home screen নির্বাচন করুন।</div>';
-    var pcSteps='<div class="pp-mini">Install বাটনে চাপুন অথবা Chrome, Firefox বা Edge-এ URL bar {{arrow_forward}} Install app বাটনে চাপুন।</div>';
+      ? '<div class="pp-mini">Safari-তে Share <b>{{share}}</b> {{chevron_right}} Add to Home Screen {{chevron_right}} Add চাপুন। iPhone-এ ব্রাউজারের নিজস্ব নিয়মে ইনস্টল করতে হয়।</div>'
+      : '<div class="pp-mini">Install বাটনে চাপুন। প্রম্পট না এলে Chrome-এর ⋮ মেনু {{chevron_right}} Add to Home screen নির্বাচন করুন।</div>';
+    var pcSteps='<div class="pp-mini">Install বাটনে চাপুন অথবা Chrome, Firefox বা Edge-এ URL bar {{chevron_right}} Install app বাটনে চাপুন।</div>';
     var content=installed
       ? '<div class="pp-mini" style="text-align:center;padding:12px 4px">Quranix ইতিমধ্যে এই ডিভাইসে ইনস্টল করা আছে। নিচের বাটনে চাপ দিয়ে অ্যাপ খুলুন।</div>'
       : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 12px">'
@@ -3396,7 +3456,7 @@ setInterval(checkPrayerAlerts, 5000);
     function bn(n){ return BN_SURAH[n-1]||''; }
     function num(n){ return typeof toBn==='function'?toBn(n):n; }
     body.innerHTML='<div class="pp-row"><select class="pp-input" id="ppSurahSel" aria-label="সূরা নির্বাচন করুন" style="flex:2"></select><select class="pp-input" id="ppAyahSel" aria-label="আয়াত নির্বাচন করুন" style="flex:1"></select></div>'+
-      '<button class="pp-btn" id="ppGoBtn" type="button">যান {{arrow_forward}}</button>';
+      '<button class="pp-btn" id="ppGoBtn" type="button">যান {{chevron_right}}</button>';
     const ss = document.getElementById('ppSurahSel'), as=document.getElementById('ppAyahSel');
     ss.innerHTML=list.map(function(s){ return '<option value="'+s.number+'">'+s.number+'. '+(bn(s.number)||s.englishName)+' · '+s.englishName+'</option>'; }).join('');
     function fillAyah(){ var selectedNumber=parseInt(ss.value,10); var s=list.find(function(item){return item.number===selectedNumber;}); var n=s?s.numberOfAyahs:286; var h='<option value="0">আয়াত</option>'; for (let i=1;i<=n;i++) h+='<option value="'+i+'">আয়াত '+i+'</option>'; as.innerHTML=h; }
@@ -3821,6 +3881,8 @@ setInterval(checkPrayerAlerts, 5000);
       applyToCard(card);
     }]);
   };
+  window.qxHifzList = function(){ return Object.keys(MEM); };
+  window.qxHifzRemove = function(key){ delete MEM[key]; save(); updateProgress(); };
   function updateProgress(){
     const el = document.getElementById('hifzProgress'); if(!el) return;
     var cards=document.querySelectorAll('.ayah').length;
@@ -4034,7 +4096,7 @@ setInterval(checkPrayerAlerts, 5000);
     var box=document.createElement('div'); box.className='khatam-card';
     var p=getPlan();
     if(!p){
-      box.innerHTML='<b>{{calendar_month}} খতম প্ল্যান</b><div class="khatam-row"><span>এখনো কোনো প্ল্যান নেই — ৩০ দিন / রমজান / ১ বছরে পুরো কুরআন শেষ করুন</span></div><div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">+ প্ল্যান বানান {{arrow_forward}}</span><span>৬,২৩৬ আয়াত</span></div>';
+      box.innerHTML='<b>{{calendar_month}} খতম প্ল্যান</b><div class="khatam-row"><span>এখনো কোনো প্ল্যান নেই — ৩০ দিন / রমজান / ১ বছরে পুরো কুরআন শেষ করুন</span></div><div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">+ প্ল্যান বানান {{chevron_right}}</span><span>৬,২৩৬ আয়াত</span></div>';
       box.onclick=function(){ renderKhatamPopup(); };
       return box;
     }
@@ -4051,7 +4113,7 @@ setInterval(checkPrayerAlerts, 5000);
     h+='<div class="khatam-row"><span>শেষ হবে</span><b>'+fmtDate(st.endDate)+' · আর '+bn(st.remain)+' দিন</b></div>'
      + '<div class="goal-track" style="margin:8px 0"><div class="goal-fill" style="width:'+st.pct+'%"></div></div>'
      + '<div class="khatam-row"><span>'+bn(st.done)+' / '+bn(st.total)+' আয়াত ('+bn(st.pct)+'%)</span><span>আজ পড়া '+bn(st.readToday)+' আয়াত</span></div>'
-     + '<div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">'+(st.state==='finished'?'প্ল্যান দেখুন':'আজকের পড়া শুরু করুন {{arrow_forward}}')+'</span><span>প্ল্যান দেখুন</span></div>';
+     + '<div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">'+(st.state==='finished'?'প্ল্যান দেখুন':'আজকের পড়া শুরু করুন {{chevron_right}}')+'</span><span>প্ল্যান দেখুন</span></div>';
     box.innerHTML=h;
     box.onclick=function(){ if(st.state==='finished'||st.state==='future') renderKhatamPopup(); else openAtNext(st); };
     return box;
@@ -4515,7 +4577,7 @@ function buildTrackerCard(){
   box.innerHTML='<div class="khatam-row"><b>{{bar_chart}} আজকের ট্র্যাকার</b><span>'+trkBn(score)+'% · লক্ষ্য '+trkBn(cfg.goal)+'%</span></div>'
     +'<div class="khatam-row"><span>{{i_mosque}} নামাজ '+trkBn(nDone)+'/৫</span><span>{{i_ramadan}} রমজান '+(d.roza[td]?'{{check_circle:f}}':'{{hourglass_top}}')+'</span><span>{{i_tasbih}} জিকির '+trkBn(dhDone)+'/৪</span></div>'
     +'<div class="goal-track" style="margin:8px 0"><div class="goal-fill qx-tracker-home-fill" style="width:'+bar+'%;background:'+cfg.color+'"></div></div>'
-    +'<div class="khatam-row"><span class="qx-tracker-open-label">ট্র্যাকার খোলো {{arrow_forward}}</span><span>সব ক্যাটাগরি এক জায়গায়</span></div>';
+    +'<div class="khatam-row"><span class="qx-tracker-open-label">ট্র্যাকার খোলো {{chevron_right}}</span><span>সব ক্যাটাগরি এক জায়গায়</span></div>';
   var edit=mk('button','qx-tracker-card-edit','সাজান'); edit.type='button'; edit.innerHTML='{{edit}} সাজান'; edit.onclick=function(e){e.stopPropagation();trkOpenCardCustomize();}; box.appendChild(edit);
   box.onclick=function(){ if(typeof setMode==='function') setMode('tracker'); };
   return box;
@@ -4827,7 +4889,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if(translit) html+='<div style="font-size:var(--qx-fs-lg);color:var(--qx-main-color);font-weight:700">'+esc(translit)+'</div>';
     html+='<div style="font-size:20px;font-weight:700;margin:8px 0">'+esc(meaning)+'</div>';
     html+='<div style="font-size:var(--qx-fs-sm);color:var(--qx-meta-color)">{{lightbulb}} টিপস: এই শব্দটা মনে রাখতে পুরো আয়াতটা ৩ বার পড়ো, তারপর শুধু এই শব্দটা ৩ বার বলো।</div>';
-    html+='<div style="margin-top:12px;display:flex;gap:8px"><button class="ac-btn ghost" id="wwPrev">{{arrow_back}} আগের শব্দ</button><button class="ac-btn" id="wwNext">পরের শব্দ {{arrow_forward}}</button></div>';
+    html+='<div style="margin-top:12px;display:flex;gap:8px"><button class="ac-btn ghost" id="wwPrev">{{chevron_left}} আগের শব্দ</button><button class="ac-btn" id="wwNext">পরের শব্দ {{chevron_right}}</button></div>';
     body.innerHTML=html;
     var prevBtn=body.querySelector('#wwPrev'), nextBtn=body.querySelector('#wwNext');
     // Find sibling words in same ayah card
@@ -5010,7 +5072,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     box.innerHTML='<div class="khatam-row"><b>{{i_hijri}} হিজরি ক্যালেন্ডার</b><span>আজ</span></div>'
       +'<div style="text-align:center;font-size:var(--qx-fs-xl);font-weight:700;color:var(--qx-main-color)">'+(h?hijriStr(new Date()):'—')+'</div>'
       +(ne?'<div class="khatam-row"><span>{{hourglass_top}} পরের ইভেন্ট: <b>'+ne.ev.name+'</b></span><span>'+(ne.days===0?'আজই!':bnNum(ne.days)+' দিন বাকি')+'</span></div>':'')
-      +'<div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">হিজরি ক্যালেন্ডার দেখো {{arrow_forward}}</span><span>রমজান / ঈদ কবে?</span></div>';
+      +'<div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">হিজরি ক্যালেন্ডার দেখো {{chevron_right}}</span><span>রমজান / ঈদ কবে?</span></div>';
     box.onclick=function(){ if(typeof setMode==='function') setMode('hijri'); };
     return box;
   }
@@ -5215,11 +5277,11 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     var isAndroid = /Android/i.test(navigator.userAgent);
     if (isIOS) {
-      window.qxShowAlert('iPhone বা iPad-এ Safari খুলে Share {{arrow_forward}} Add to Home Screen {{arrow_forward}} Add নির্বাচন করুন।');
+      window.qxShowAlert('iPhone বা iPad-এ Safari খুলে Share {{chevron_right}} Add to Home Screen {{chevron_right}} Add নির্বাচন করুন।');
     } else if (isAndroid) {
-      window.qxShowAlert('Chrome-এর ⋮ মেনু {{arrow_forward}} Install app / Add to Home screen নির্বাচন করুন।');
+      window.qxShowAlert('Chrome-এর ⋮ মেনু {{chevron_right}} Install app / Add to Home screen নির্বাচন করুন।');
     } else {
-      window.qxShowAlert('PC-তে Chrome বা Edge-এর address bar-এর Install আইকন, অথবা মেনু {{arrow_forward}} Install Quranix নির্বাচন করুন।');
+      window.qxShowAlert('PC-তে Chrome বা Edge-এর address bar-এর Install আইকন, অথবা মেনু {{chevron_right}} Install Quranix নির্বাচন করুন।');
     }
   }
 
@@ -5243,6 +5305,11 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
           registration.update().catch(function(error){
             console.warn('Quranix service worker update check failed', error);
           });
+        }
+
+        // Warm the app shell and optional local assets whenever the app is opened online.
+        if (navigator.onLine && registration.active) {
+          registration.active.postMessage({ type: 'QX_SYNC_ASSETS' });
         }
 
         if (registration && registration.waiting && !updateNoticeShown) {
@@ -5373,7 +5440,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
 
   // 1.6 আইকন ফন্ট: লোড হলে আইকন দেখাও; না হলে .ms লেখার বদলে ইউনিকোড চিহ্ন দেখাও (কাঁচা শব্দ নয়)
   try{
-    var QX_IC_FB={abc:'Ab',arrow_back:'\u2190',arrow_forward:'\u2192',auto_awesome:'\u2728',auto_stories:'\uD83D\uDCD6',bar_chart:'\uD83D\uDCCA',bedtime:'\uD83C\uDF19',
+    var QX_IC_FB={abc:'Ab',chevron_left:'',chevron_right:'',keyboard_arrow_up:'',keyboard_arrow_down:'',auto_awesome:'\u2728',auto_stories:'\uD83D\uDCD6',bar_chart:'\uD83D\uDCCA',bedtime:'\uD83C\uDF19',
       bubble_chart:'\u25CC',calendar_month:'\uD83D\uDCC5',calendar_today:'\uD83D\uDCC5',event:'\uD83D\uDCC5',check:'\u2713',done:'\u2713',done_all:'\u2713',check_circle:'\u2714',
       close:'\u2715',cancel:'\u2715',content_copy:'\u29C9',crop_portrait:'\u25AF',crop_square:'\u25A2',dark_mode:'\uD83C\uDF19',nightlight:'\uD83C\uDF19',nights_stay:'\uD83C\uDF19',
       delete:'\uD83D\uDDD1',download:'\u2B07',edit:'\u270E',edit_note:'\uD83D\uDCDD',explore:'\uD83E\uDDED',filter_list:'\u2261',folder_open:'\uD83D\uDCC2',
@@ -5383,14 +5450,14 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       psychology:'\uD83E\uDDE0',push_pin:'\uD83D\uDCCC',radio_button_unchecked:'\u25CB',refresh:'\u27F3',sync:'\u27F3',save:'\uD83D\uDCBE',search:'\uD83D\uDD0D',
       share:'\u21EA',smartphone:'\uD83D\uDCF1',star:'\u2605',stars:'\u2605',target:'\u25CE',text_fields:'T',toll:'\u25C9',topic:'\uD83D\uDCD1',translate:'\u6587',
       view_in_ar:'\u25C8',view_list:'\u2630',menu:'\u2630',visibility:'\uD83D\uDC41',volume_up:'\uD83D\uDD0A',warning:'\u26A0',wb_twilight:'\uD83C\uDF06',
-      add:'+',remove:'\u2212',chevron_right:'\u203A',chevron_left:'\u2039',expand_more:'\u25BE',expand_less:'\u25B4',favorite:'\u2665',bookmark:'\uD83D\uDD16',
+      add:'+',remove:'\u2212',favorite:'\u2665',bookmark:'\uD83D\uDD16',
       bookmarks:'\uD83D\uDD16',settings:'\u2699',tune:'\u2699',schedule:'\uD83D\uDD52',help:'?',lock:'\uD83D\uDD12',skip_next:'\u23ED',skip_previous:'\u23EE',
       repeat:'\u27F3',format_size:'Aa',vibration:'\uD83D\uDCF3'};
     function qxFbFix(el){
       var n=(el.textContent||'').trim();
       if(el.getAttribute('data-n')===n) return;
       el.setAttribute('data-n',n);
-      el.setAttribute('data-g',QX_IC_FB[n]||'\u2022');
+      el.setAttribute('data-g',Object.prototype.hasOwnProperty.call(QX_IC_FB,n)?QX_IC_FB[n]:'\u2022');
     }
     function qxFbScan(r){
       if(r.nodeType===3){ var p=r.parentNode; if(p && p.classList && p.classList.contains('ms')) qxFbFix(p); return; }
@@ -5572,7 +5639,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       </div>
       <section class="qx-fa-player" aria-label="অডিও প্লেয়ার">
         <div class="qx-fa-hero-art" aria-hidden="true">
-          <span class="ms qi" data-i="mosque" aria-hidden="true" data-nosnippet></span>
+          <span class="ms qi" data-i="quran" aria-hidden="true" data-nosnippet></span>
         </div>
         <div class="qx-fa-progress" id="qxFaProgress">
           <div class="qx-fa-bar-labels"><b id="qxFaCurrentTime">০:০০</b><b id="qxFaDuration">০:০০</b></div>
@@ -5604,8 +5671,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     pageMode = "list";
     page.innerHTML = `
       <header class="qx-fa-topbar">
-        <button type="button" class="qx-fa-back" id="qxFaListBack" aria-label="প্লেয়ারে ফিরে যান"><span class="ms" data-nosnippet>arrow_back</span></button>
-        <div class="qx-fa-brand"><strong>বাংলা কুরআন</strong><small>বাংলা নাম ও আয়াতের তথ্যসহ</small></div>
+        <button type="button" class="qx-fa-back" id="qxFaListBack" aria-label="প্লেয়ারে ফিরে যান"><span class="ms" data-nosnippet>chevron_left</span></button>
+        <div class="qx-fa-brand"><strong>বাংলা কুরআন</strong><small>সূরার নাম, অর্থ ও আয়াত সূচি</small></div>
         <span class="qx-fa-headphones ms" aria-hidden="true">headphones</span>
       </header>
       <div class="qx-fa-list-head"><h3>সূরার তালিকা <span id="qxFaCount">১১৪টি</span></h3><label class="qx-fa-search"><span class="ms" data-nosnippet>search</span><input id="qxFaSearch" type="search" placeholder="সূরা খুঁজুন…" autocomplete="off"></label></div>
@@ -5673,6 +5740,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     page.querySelector("#qxFaListBack").addEventListener("click", renderPage);
     renderList();
   }
+  const HERO_ICONS = ["quran", "learn", "hadith", "asma", "kalima", "dua"];
   function updatePlayer(){
     const page = document.querySelector(".qx-full-audio-page");
     if (!page || !window.qxGetFullSurahAudioState) return;
@@ -5680,6 +5748,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     const displayNumber = selectedSurah || state.number;
     const s = displayNumber ? getSurah(displayNumber) : null;
     if (pageMode === "player") {
+      const heroIcon = page.querySelector(".qx-fa-hero-art .ms.qi");
+      if (heroIcon) { const nextIcon = displayNumber ? HERO_ICONS[Number(displayNumber) % HERO_ICONS.length] : HERO_ICONS[0]; if (heroIcon.getAttribute("data-i") !== nextIcon) heroIcon.setAttribute("data-i", nextIcon); }
       page.querySelector("#qxFaPlay .ms").textContent = state.playing ? "pause" : "play_arrow";
       page.querySelector("#qxFaPlay").classList.toggle("loading", !!state.loading);
       const progress = state.duration ? Math.max(0, Math.min(100, state.currentTime / state.duration * 100)) : 0;
@@ -5957,7 +6027,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     }
     const def = sleepAtEnd ? "শেষ" : (sleepMode > 0 ? String(sleepMode) : "15");
     const value = await window.qxPromptAsync(
-      "কত মিনিট পরে অডিও বন্ধ হবে? ১–১৮০ মিনিট লিখুন। ০ দিলে চালু থাকা টাইমার বাতিল হবে। সূরা শেষ হলে বন্ধ করতে নিচের “সূরা শেষে” চাপুন।",
+      "অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।",
       def,
       { suggestions: [
         { v: "15", t: "১৫ মিনিট" }, { v: "30", t: "৩০ মিনিট" }, { v: "45", t: "৪৫ মিনিট" }, { v: "60", t: "৬০ মিনিট" },
@@ -6021,6 +6091,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 // [FULL-SURAH-AUDIO-PLAYER] end
 
 
+/* [ONLINE-BACKGROUND-SYNC] start */
 // [QURANIX: ONLINE BACKGROUND SYNC]
 (function () {
   if (!('serviceWorker' in navigator)) return;
@@ -6043,6 +6114,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       .catch(function () {});
   });
 })();
+/* [ONLINE-BACKGROUND-SYNC] end */
 
 // [SURAH-NAMES-BN] start
 // কুরআনের সূরা তালিকায় ইংরেজি নামের জায়গায় বাংলা নাম দেখায় (তালিকা রেন্ডার হলেই প্রয়োগ হয়)

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-QURANIX VERSION: v2.0.73
+QURANIX VERSION: v2.0.94
 QX FILE EDIT RULES
 1. NO OVERRIDE RULE - Do not add duplicate rules that override previous ones. Edit existing rule directly.
 2. NO !important - Never use !important in any CSS.
@@ -36,7 +36,7 @@ ABOUT THIS FILE
 <meta name="apple-mobile-web-app-title" content="Quranix">
 <script>document.documentElement.classList.add('icons-pending');setTimeout(function(){document.documentElement.classList.remove('icons-pending');},2500);</script>
 <script>
-/* isInApp(): অ্যাপের ভিতরে (ইনস্টল করা PWA / Capacitor / TWA) চললে true; সাধারণ ব্রাউজার ট্যাবে false */
+/* [IN-APP-DETECT] start — isInApp(): অ্যাপের ভিতরে (ইনস্টল করা PWA / Capacitor / TWA) চললে true; সাধারণ ব্রাউজার ট্যাবে false */
 (function(){
   function mm(q){ try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch(e){ return false; } }
   window.isInApp = function(){
@@ -54,6 +54,7 @@ ABOUT THIS FILE
     try { localStorage.setItem('quranix_installed', '1'); } catch(e){}
   }
 })();
+/* [IN-APP-DETECT] end */
 </script>
 <link rel="preload" href="fonts/material-symbols-rounded.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hind-siliguri-400.woff" as="font" type="font/woff" crossorigin>
@@ -311,13 +312,10 @@ ABOUT THIS FILE
   animation-iteration-count: 1;
   transition-duration: .01ms;
 }
-[data-theme="dark"] .set-ico {
-  background: var(--qx-main-soft);
-}
 /* [THEME-VARIABLES] end */
 
 /* [HEADER] start */
-header {
+body > header {
   position: sticky;
   top: 0;
   background: var(--qx-bg);
@@ -409,7 +407,7 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: calc(6px * var(--qx-scale)) 16px calc(12px * var(--qx-scale)) calc(4px * var(--qx-scale));
+  padding: calc(4px * var(--qx-scale)) calc(12px * var(--qx-scale)) calc(10px * var(--qx-scale));
   background: var(--qx-tile-bg);
 }
 .modal-header {
@@ -468,7 +466,7 @@ h1 {
   font-size: var(--qx-fs-xl);
   line-height: 1.35;
 }
-body.bars-hidden header {
+body.bars-hidden > header {
   transform: translateY(-110%);
 }
 /* [HEADER] end */
@@ -1385,10 +1383,6 @@ body.inside-page h1 {
   bottom: calc(66px * var(--qx-scale) + env(safe-area-inset-bottom));
 }
 
-html.qx-audio-open,
-body.qx-audio-open {
-  overflow: hidden;
-}
 .audio-bar .audio-inner {
   position: relative;
   display: flex;
@@ -1798,13 +1792,13 @@ body.qx-audio-open {
   color: var(--qx-text-color);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 .settings-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: calc(4px * var(--qx-scale)) 2px calc(6px * var(--qx-scale));
+  gap: 0;
+  padding: 0;
   font-size: var(--qx-fs-lg);
   line-height: 1.4;
 }
@@ -1827,29 +1821,35 @@ body.qx-audio-open {
 }
 .set-sec {
   margin: 2px 0;
-  padding: calc(10px * var(--qx-scale)) 0;
+  padding: 0;
   border: 0;
 }
-.set-sec > summary.set-title,
-.set-sec > .set-title {
-  padding-left: calc(4px * var(--qx-scale));
-  padding-right: calc(4px * var(--qx-scale));
+.set-sec + .set-sec {
+  border-top: 1px solid rgba(0,0,0,.06);
 }
 
 .set-title {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin: 0;
   font-size: var(--qx-fs-lg);
-  font-weight: 600;
+  font-weight: 400;
   color: var(--qx-text-color);
 }
 
 summary.set-title {
   list-style: none;
   cursor: pointer;
-  padding: calc(4px * var(--qx-scale)) 0;
+  min-height: calc(52px * var(--qx-scale));
+  padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
+  border-radius: var(--qx-radius-lg);
+  box-sizing: border-box;
+  transition: background-color .18s ease;
+}
+
+summary.set-title:hover {
+  background: var(--qx-hover);
 }
 
 summary.set-title::-webkit-details-marker {
@@ -1883,10 +1883,8 @@ summary.set-title:focus-visible {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: calc(44px * var(--qx-scale));
-  height: calc(44px * var(--qx-scale));
-  border-radius: var(--qx-radius-lg);
-  background: var(--qx-main-soft);
+  width: calc(24px * var(--qx-scale));
+  height: calc(24px * var(--qx-scale));
   color: var(--qx-main-color);
   font-size: calc(24px * var(--qx-scale));
 }
@@ -2098,12 +2096,8 @@ html,body,button,input,select,textarea {
 /* Compact choice controls use the same row/card language as the grid menu. */
 .settings-body .set-row {
   gap: 8px;
-  padding-left: calc(12px * var(--qx-scale));
-  padding-right: calc(12px * var(--qx-scale));
-}
-.set-sec > .set-row {
-  padding-left: calc(12px * var(--qx-scale));
-  padding-right: calc(12px * var(--qx-scale));
+  margin: 2px 0;
+  padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
 }
 .qx-font-option { width: 100%; text-align: left; }
 .qx-font-option.on { border: 1px solid var(--qx-main-color); }
@@ -3829,11 +3823,8 @@ body.ww-on .ayah .ar .ww-word {
 
 .he-ic .ms {
   font-size: calc(22px * var(--qx-scale));
-  color: var(--qx-main-color);
-  font-variation-settings: 'FILL' 0 !important;
-}
-.he-ic .ms.qi::before {
-  content: var(--qi-o) !important;
+  color: var(--qx-meta-color);
+  font-variation-settings: 'FILL' 0;
 }
 /* [CLASS he-*] end */
 
@@ -4241,16 +4232,19 @@ nav button[data-m="quran"] span {
 body.bars-hidden nav {
   transform: translateY(calc(100% + 32px));
 }
-.ms.f,nav button.on .ms,button:active .ms,.g-menu-item:active .ms {
+.ms.f:where(:not([data-i="hijri"], .he-ic .ms)),
+nav button.on .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button:active .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+.g-menu-item:active .ms:where(:not([data-i="hijri"], .he-ic .ms)) {
   font-variation-settings: 'FILL' 1;
 }
 nav button.on .dua-ic {
   stroke-width: 1.7;
 }
-html body .ms.qi.f::before,
-html body nav button.on .ms.qi::before,
-html body button:active .ms.qi::before,
-html body .g-menu-item:active .ms.qi::before {
+html body .ms.qi.f:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body nav button.on .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body button:active .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body .g-menu-item:active .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before {
   content: var(--qi-s);
 }
 nav::before,
@@ -4356,7 +4350,7 @@ nav button b .ms {
   flex-wrap: nowrap;
   align-items: center;
 }
-/* [PHASE-2] Tasks 33, 35, 37 — compact Quran / Hadith / Dua / learning lists */
+/* [COMPACT-LISTS] start — compact Quran / Hadith / Dua / learning lists */
 .surah-grid {
   gap: 5px;
 }
@@ -4399,7 +4393,7 @@ nav button b .ms {
 .hadith-item .ar {
   line-height: 1.65;
 }
-/* [PHASE-2] compact lists end */
+/* [COMPACT-LISTS] end */
 
 /* [SURAH-LIST] end */
 
@@ -4950,6 +4944,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .qx-fbar {
   margin: 10px 0 0;
 }
+/* Saved ayah reference stays left-aligned on mobile and desktop. */
+.qx-saved .ayah .no {
+  justify-content: flex-start;
+  text-align: left;
+}
+.qx-saved .ayah .no > span.ayah-number {
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  text-align: left;
+}
+
 /* [SAVED] end */
 
 /* [UI-KIT] start */
@@ -5865,13 +5870,8 @@ html.in-app .install-menu-item.show {
   --qi-o: "\e806";
   --qi-s: "\e806";
 }
-/* Hijri calendar icon stays outline even when its navigation item is active. */
-html body .ms.qi[data-i="hijri"] {
-  font-variation-settings: 'FILL' 0 !important;
-}
-html body .ms.qi[data-i="hijri"]::before {
-  content: var(--qi-o) !important;
-}
+/* Hijri calendar icon stays outline even when its navigation item is active:
+   the fill rules above skip [data-i="hijri"]. */
 
 .ms.qi[data-i="qurbani"] {
   --qi-o: "\e804";
@@ -6838,7 +6838,7 @@ html[data-qx-theme] body{background-color:var(--qx-outer-bg);background-image:li
   body .audio-bar.with-nav {
     bottom: calc(36px + env(safe-area-inset-bottom));
   }
-  header {
+  body > header {
     padding-top: calc(6px + env(safe-area-inset-top));
     padding-bottom: 6px;
   }
@@ -7149,7 +7149,7 @@ html[data-qx-theme] body{background-color:var(--qx-outer-bg);background-image:li
     font-size: var(--qx-fs-xl);
     max-width: 31%;
   }
-  header {
+  body > header {
     padding-left: 10px;
     padding-right: 10px;
   }
@@ -8508,7 +8508,8 @@ html[data-theme="dark"] .trk-cat {
 [data-theme="dark"] .qx-sheet-switch.on {
   background: #0F766E;
 }
-[data-theme="dark"] .g-menu-item + .g-menu-item{
+[data-theme="dark"] .g-menu-item + .g-menu-item,
+[data-theme="dark"] .set-sec + .set-sec{
   border-top-color: rgba(255,255,255,.08);
 }
 [data-theme="dark"] .qx-ios-toggle{
@@ -8821,7 +8822,7 @@ html[data-theme="dark"] .trk-cat {
 
 /* [FULL-AUDIO-REFERENCE-UI] start */
 .qx-full-audio-page{max-width:560px;padding:0 12px calc(30px + env(safe-area-inset-bottom));}
-.qx-fa-topbar{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 12px;padding:12px 14px;background:#0a4a3a;color:#fff;min-height:58px;box-sizing:border-box;}
+.qx-fa-topbar{position:relative;top:auto;z-index:auto;transform:none;transition:none;display:flex;align-items:center;gap:11px;width:100%;margin:0 0 12px;padding:12px 14px;background:#0a4a3a;color:#fff;min-height:58px;box-sizing:border-box;}
 .qx-fa-topbar .qx-fa-back{width:36px;height:36px;flex:0 0 36px;border:0;background:transparent;color:#fff;font-size:22px;}
 .qx-fa-brand{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;line-height:1.2;}
 .qx-fa-brand strong{font-size:15px;font-weight:700;color:#fff;}
@@ -8861,6 +8862,36 @@ html[data-theme="dark"] .trk-cat {
 @media(max-width:420px){.qx-fa-topbar{margin-left:0;margin-right:0;padding-left:12px;padding-right:12px}.qx-fa-player{min-height:min(680px,calc(100svh - 205px));padding:14px 12px 12px}.qx-fa-hero-art{min-height:240px}.qx-fa-hero-art .ms.qi{width:116px;height:116px;font-size:68px}.qx-fa-controls{gap:10px}}
 [data-theme="dark"] .qx-fa-player{background:linear-gradient(180deg,color-mix(in srgb,var(--qx-main-color) 15%,var(--qx-card-bg)),var(--qx-card-bg));}
 /* [FULL-AUDIO-REFERENCE-UI] end */
+
+/* [PHASE1-FIXES] start */
+/* ১) সূরা তালিকার হেডার: ব্যানার radius, তীর/আইকনের সমান padding, ১১৪টি ট্যাগ ও সার্চ বক্স */
+.qx-full-audio-page .qx-fa-topbar{border-radius:18px;padding:10px 16px 10px 8px;gap:10px;}
+.qx-full-audio-page .qx-fa-topbar .qx-fa-back{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:50%;}
+.qx-full-audio-page .qx-fa-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 12px;padding:0 2px;}
+.qx-full-audio-page .qx-fa-list-head h3{display:flex;align-items:baseline;gap:6px;margin:0;font-size:16px;line-height:1.2;white-space:nowrap;}
+.qx-full-audio-page .qx-fa-list-head h3 span{margin:0;font-size:13px;line-height:1;font-weight:500;font-variant-numeric:normal;color:var(--qx-meta-color);}
+.qx-full-audio-page .qx-fa-search{height:40px;width:min(52%,230px);margin-left:auto;padding:0 14px;gap:8px;border-radius:999px;}
+.qx-full-audio-page .qx-fa-search input{padding:0;height:100%;font-size:14px;-webkit-appearance:none;appearance:none;}
+/* ২) টগল (জেসচার ও অ্যানিমেশনসহ সব .set-switch): চালু = অ্যাকসেন্ট ট্র্যাক + সাদা নব, বন্ধ = ধূসর ট্র্যাক + হালকা নব */
+.set-switch{background:#c9d1cf;}
+.set-switch::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);}
+.set-switch:checked{background:var(--qx-main-color);}
+.set-switch:checked::after{background:#fff;}
+[data-theme="dark"] .set-switch{background:#4a5568;}
+[data-theme="dark"] .set-switch::after{background:#e5e7eb;}
+[data-theme="dark"] .set-switch:checked{background:var(--qx-main-color);}
+[data-theme="dark"] .set-switch:checked::after{background:#fff;}
+/* ৩) সংরক্ষিত পেজের আয়াত কার্ড: স্টাইল আগের মতোই, শুধু সমান padding ও লাইন মেলানো */
+body .qx-saved .ayah,body.inside-page .qx-saved .ayah{padding:14px 16px;}
+body .qx-saved .ayah .no,body.inside-page .qx-saved .ayah .no{margin:0 0 12px;padding:0 0 12px;min-height:0;border-bottom:1px solid var(--qx-border);row-gap:8px;}
+body .qx-saved .ayah .ar,body.inside-page .qx-saved .ayah .ar{padding:6px 0 12px;margin:0;}
+body .qx-saved .ayah .bn,body.inside-page .qx-saved .ayah .bn{margin:0;padding:12px 0 0;border-top:1px solid var(--qx-border);}
+.qx-saved-act{padding:8px 4px 0;}
+/* [PHASE1-FIXES] end */
+
+/* [PHASE2-BACK-BUTTON] start — শিরোনামের আইকনের বদলে chevron ব্যাক বাটন (সব ভিতরের পেজে) */
+body.inside-page #back{display:inline-flex;align-items:center;justify-content:center;}
+/* [PHASE2-BACK-BUTTON] end */
 
 /* [FULL-SURAH-AUDIO-PAGE > viewport fit] start */
 /* Keep the player page within the viewport and leave a small gap above footer nav. */
@@ -8915,7 +8946,7 @@ main:has(.qx-full-audio-page) {
 /* [FULL-SURAH-AUDIO-PAGE > viewport fit] end */
 /* [FULL-SURAH-AUDIO-PAGE] end */
 
-/* [PHASE-2] Task 36 - 6 hadith books */
+/* [HADITH-BOOKS] start — 6 hadith books */
 .hadith-books-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0,1fr));
@@ -8956,8 +8987,9 @@ main:has(.qx-full-audio-page) {
   font-size: 11px;
   font-weight: 600;
 }
+/* [HADITH-BOOKS] end */
 
-/* [PHASE-2] Task 38 - Location select */
+/* [LOCATION-SELECT] start — location select */
 .district-item {
   position: relative;
   border-radius: 12px;
@@ -8998,8 +9030,9 @@ main:has(.qx-full-audio-page) {
   justify-content: center;
   gap: 8px;
 }
+/* [LOCATION-SELECT] end */
 
-/* [PHASE-5] Task 15-17 - district feature card + searchable bottom-sheet picker */
+/* [DISTRICT-PICKER] start — district feature card and searchable bottom-sheet picker */
 .qx-district-picker { margin: 10px 0 14px; }
 .qx-district-feature {
   position:relative; display:flex; width:100%; height:280px; min-height:280px; padding:0;
@@ -9080,8 +9113,9 @@ main:has(.qx-full-audio-page) {
   text-align: center;
   font-size: 14px;
 }
+/* [DISTRICT-PICKER] end */
 
-/* [PHASE-2] Task 40 - Prayer times 2-col vivid sky */
+/* [PRAYER-TIMES-SKY] start — prayer times 2-column sky cards */
 .prayer-times-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0,1fr));
@@ -9132,8 +9166,9 @@ main:has(.qx-full-audio-page) {
 .prayer-card-name { font-size:var(--qx-fs-md); }
 .prayer-card-time { font-size:clamp(17px,4.5vw,23px); line-height:1.2; font-variant-numeric:tabular-nums; }
 .prayer-card-next { font-size:10px; font-weight:700; opacity:.95; }
+/* [PRAYER-TIMES-SKY] end */
 
-/* [PHASE-2] Task 41 - Grid+List tag */
+/* [GRID-LIST-TAG] start — grid and list tag */
 .qx-grid-tag {
   position:absolute; top:6px; right:8px; z-index:2;
   font-size:9px; padding:2px 6px; border-radius:999px;
@@ -9149,8 +9184,9 @@ main:has(.qx-full-audio-page) {
   .prayer-times-grid { gap:8px; padding-left:var(--qx-gutter); padding-right:var(--qx-gutter); }
   .prayer-time-card { min-height:104px; padding:10px; }
 }
+/* [GRID-LIST-TAG] end */
 
-/* [PHASE-2] Task 46 - Azan alert */
+/* [AZAN-ALERT-ROW] start — azan alert row */
 .qx-azan-save-btn {
   height: 48px;
   font-size: 16px;
@@ -9159,8 +9195,9 @@ main:has(.qx-full-audio-page) {
   border-color: #16a34a;
   background: #f0fdf4;
 }
+/* [AZAN-ALERT-ROW] end */
 
-/* [PHASE-2] Task 42-45 layout fixes */
+/* [PRAYER-PAGE-LAYOUT] start — prayer page layout fixes */
 .qx-sec-page > .ayah.qx-sec-card {
   width: 100%;
   max-width: 100%;
@@ -9202,8 +9239,9 @@ main:has(.qx-full-audio-page) {
   min-width: 0;
   min-height: 44px;
 }
+/* [PRAYER-PAGE-LAYOUT] end */
 
-/* [PHASE-2] Task 46 — Azan alert screen */
+/* [AZAN-ALERT-SCREEN] start — azan alert screen */
 .qx-azan-head { margin-bottom:12px; }
 .qx-azan-note{display:flex;align-items:flex-start;gap:7px;color:inherit;background:var(--qx-card-bg);border:1px solid var(--qx-border);}
 .qx-azan-note-mark{flex:0 0 auto;color:inherit;font-weight:700;}
@@ -9229,44 +9267,282 @@ main:has(.qx-full-audio-page) {
 .qx-azan-save-btn { display:block; width:100%; margin:14px 0 2px; min-height:50px; border:0; border-radius:999px; background:#16a34a; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
 .qx-azan-save-btn:focus-visible,.qx-azan-toggle:focus-visible,.qx-azan-master-toggle:focus-visible,.qx-azan-test-btn:focus-visible { outline:3px solid rgba(22,163,74,.35); outline-offset:2px; }
 @media(max-width:380px){ .qx-azan-prayer-row{padding:10px}.qx-azan-prayer-row.active{padding:9px 9px}.qx-azan-prayer-info{column-gap:7px} }
+/* [AZAN-ALERT-SCREEN] end */
 
-/* [PHASE 2 > Task 09] Download-list dismiss snackbar */
+/* [DOWNLOAD-SNACKBAR] start — download-list dismiss snackbar */
 .qx-download-undo-toast { display:flex;align-items:center;justify-content:space-between;gap:12px; }
 .qx-download-undo-toast button { border:0;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px 6px; }
+/* [DOWNLOAD-SNACKBAR] end */
 
-/* [SUPPORT QURANIX] scoped donation popup styles */
-#gridPopupBox .qx-donate{color:var(--qx-text-color);font-family:inherit;width:100%;}
-#gridPopupBox .qx-donate *{box-sizing:border-box;}
-#gridPopupBox .qx-donate .qx-donate-page{padding:5px 0 2px;}
-#gridPopupBox .qx-donate .qx-donate-heading{text-align:center;padding:10px 6px 16px;}
-#gridPopupBox .qx-donate .qx-donate-heart{font-size:32px;color:#e84c70;line-height:1.3;}
-#gridPopupBox .qx-donate h2{font-size:22px;margin:5px 0 7px;font-weight:750;}
-#gridPopupBox .qx-donate p{margin:0;color:var(--qx-meta-color);font-size:13px;line-height:1.65;}
-#gridPopupBox .qx-donate .qx-voluntary{padding:11px 8px;margin:0 3px 14px;border-radius:12px;background:#e0f5e6;color:#08603c;text-align:center;font-weight:700;font-size:13px;}
-#gridPopupBox .qx-donate .qx-wallet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-#gridPopupBox .qx-donate .qx-wallet-card{min-width:0;border:1px solid var(--wallet-border);background:var(--wallet-bg);border-radius:14px;padding:12px 9px;text-align:center;}
-#gridPopupBox .qx-donate .qx-wallet-logo{height:32px;display:grid;place-items:center;font-size:19px;font-weight:800;color:var(--wallet-color);}
-#gridPopupBox .qx-donate .qx-wallet-name{font-size:15px;font-weight:750;margin:5px 0;}
-#gridPopupBox .qx-donate .qx-wallet-number{font-size:12px;font-weight:650;letter-spacing:.2px;overflow-wrap:anywhere;margin-bottom:10px;color:var(--qx-text-color);}
-#gridPopupBox .qx-donate .qx-copy-open{width:100%;border:0;border-radius:8px;padding:10px 4px;background:var(--wallet-color);color:#fff;font:inherit;font-size:12px;font-weight:750;cursor:pointer;}
-#gridPopupBox .qx-donate .qx-copy-open:disabled{opacity:.65;cursor:wait;}
-#gridPopupBox .qx-donate .qx-thanks{text-align:center;padding:16px 4px 10px;font-size:13px;}
-#gridPopupBox .qx-donate .qx-guide-link,#gridPopupBox .qx-donate .qx-home-button{width:100%;border:0;border-radius:28px;padding:11px;background:var(--qx-main-soft);color:var(--qx-text-color);font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
-#gridPopupBox .qx-donate .qx-guide-link{display:flex;align-items:center;justify-content:center;gap:8px;}
-#gridPopupBox .qx-donate .qx-back{border:0;background:transparent;color:var(--qx-main-color);padding:8px 2px;font:inherit;font-weight:700;cursor:pointer;}
-#gridPopupBox .qx-donate .qx-guide-heading{text-align:center;padding:12px 8px 18px;}
-#gridPopupBox .qx-donate .qx-success-icon{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 9px;border-radius:50%;background:#15945d;color:white;font-size:26px;}
-#gridPopupBox .qx-donate .qx-steps{display:flex;flex-direction:column;gap:16px;padding:4px 3px 16px;}
-#gridPopupBox .qx-donate .qx-step{display:flex;align-items:flex-start;gap:11px;}
-#gridPopupBox .qx-donate .qx-step-number{flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--qx-main-soft);color:var(--qx-main-color);display:grid;place-items:center;font-weight:800;}
-#gridPopupBox .qx-donate .qx-step h3{margin:2px 0 4px;font-size:14px;}
-#gridPopupBox .qx-donate .qx-step p{font-size:12px;}
-#gridPopupBox .qx-donate .qx-guide-note{background:var(--qx-main-soft);color:var(--qx-main-color);border-radius:11px;padding:12px;font-size:12px;line-height:1.65;margin-bottom:12px;}
-#gridPopupBox .qx-donate .qx-guide-footer{text-align:center;line-height:1.8;padding:12px 4px;font-size:13px;}
-#gridPopupBox .qx-donate .qx-home-button{background:var(--qx-main-color);color:var(--qx-on-main);}
-@media(max-width:360px){#gridPopupBox .qx-donate .qx-wallet-grid{gap:7px;}#gridPopupBox .qx-donate .qx-wallet-card{padding:10px 6px;}#gridPopupBox .qx-donate .qx-wallet-name{font-size:14px;}#gridPopupBox .qx-donate .qx-wallet-number{font-size:11px;}#gridPopupBox .qx-donate .qx-copy-open{font-size:11px;}}
-@media(prefers-reduced-motion:reduce){#gridPopupBox .qx-donate *{transition:none;}}
-/* [SUPPORT QURANIX] styles end */
+/* [SUPPORT-QURANIX] start — scoped donation popup styles */
+#gridPopupBox .qx-donate {
+  width: 100%;
+  color: var(--qx-text-color);
+  font-family: inherit;
+}
+#gridPopupBox .qx-donate p {
+  margin: 0;
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-md);
+  line-height: 1.7;
+}
+#gridPopupBox .qx-donate svg {
+  display: block;
+  fill: currentColor;
+}
+
+/* হিরো: হার্ট, শিরোনাম, ছোট বার্তা, ঐচ্ছিক ট্যাগ */
+#gridPopupBox .qx-donate .qx-donate-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px 18px;
+  text-align: center;
+}
+#gridPopupBox .qx-donate .qx-donate-heart {
+  display: grid;
+  place-items: center;
+  width: calc(56px * var(--qx-scale));
+  height: calc(56px * var(--qx-scale));
+  border-radius: 50%;
+  background: color-mix(in srgb, #e84c70 14%, transparent);
+  color: #e84c70;
+}
+#gridPopupBox .qx-donate .qx-donate-heart svg {
+  width: 28px;
+  height: 28px;
+}
+#gridPopupBox .qx-donate h2 {
+  margin: 2px 0 0;
+  font-size: calc(21px * var(--qx-scale));
+  font-weight: 750;
+  line-height: 1.35;
+}
+#gridPopupBox .qx-donate .qx-donate-voluntary {
+  margin-top: 4px;
+  padding: 6px 14px;
+  border-radius: var(--qx-radius-pill);
+  background: var(--qx-main-soft);
+  color: var(--qx-main-color);
+  font-size: var(--qx-fs-sm);
+  font-weight: 700;
+}
+
+/* নম্বর কার্ড: একটি নম্বর, একটি কপি বাটন, নিচে কোন কোন ওয়ালেটে পাঠানো যায় */
+#gridPopupBox .qx-donate .qx-send-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: calc(16px * var(--qx-scale));
+  border: 1px solid var(--qx-border);
+  border-radius: calc(16px * var(--qx-scale));
+  background: var(--qx-card-bg);
+  text-align: center;
+}
+#gridPopupBox .qx-donate .qx-send-label {
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-sm);
+  font-weight: 650;
+}
+#gridPopupBox .qx-donate .qx-send-number {
+  font-size: calc(26px * var(--qx-scale));
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#gridPopupBox .qx-donate .qx-copy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--qx-radius-pill);
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  font: inherit;
+  font-size: var(--qx-fs-md);
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .12s ease, opacity .18s ease;
+}
+#gridPopupBox .qx-donate .qx-copy-btn svg {
+  width: 20px;
+  height: 20px;
+}
+#gridPopupBox .qx-donate .qx-copy-btn:active {
+  transform: scale(.98);
+}
+#gridPopupBox .qx-donate .qx-copy-btn:disabled {
+  opacity: .6;
+  cursor: default;
+}
+#gridPopupBox .qx-donate .qx-copy-btn:focus-visible,
+#gridPopupBox .qx-donate .qx-share-btn:focus-visible,
+#gridPopupBox .qx-donate .qx-how summary:focus-visible {
+  outline: 2px solid var(--qx-main-color);
+  outline-offset: 2px;
+}
+#gridPopupBox .qx-donate .qx-send-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+#gridPopupBox .qx-donate .qx-send-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-pill);
+  background: var(--qx-tile-bg);
+  font-size: var(--qx-fs-sm);
+  font-weight: 700;
+}
+#gridPopupBox .qx-donate .qx-send-chip::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chip-color, var(--qx-main-color));
+}
+
+/* কীভাবে পাঠাবেন: আলাদা পেজ নয়, এখানেই খোলে-বন্ধ হয় */
+#gridPopupBox .qx-donate .qx-how {
+  margin-bottom: 14px;
+  border: 1px solid var(--qx-border);
+  border-radius: calc(14px * var(--qx-scale));
+  background: var(--qx-card-bg);
+}
+#gridPopupBox .qx-donate .qx-how summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: calc(14px * var(--qx-scale));
+  font-size: var(--qx-fs-md);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+#gridPopupBox .qx-donate .qx-how summary::-webkit-details-marker {
+  display: none;
+}
+#gridPopupBox .qx-donate .qx-how summary svg {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  color: var(--qx-meta-color);
+  transition: transform .2s ease;
+}
+#gridPopupBox .qx-donate .qx-how[open] summary svg {
+  transform: rotate(180deg);
+}
+#gridPopupBox .qx-donate .qx-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 2px 14px 14px;
+  list-style: none;
+  counter-reset: qx-step;
+}
+#gridPopupBox .qx-donate .qx-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--qx-fs-md);
+  line-height: 1.6;
+  counter-increment: qx-step;
+}
+#gridPopupBox .qx-donate .qx-steps li::before {
+  content: counter(qx-step, bengali);
+  flex: 0 0 26px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--qx-main-soft);
+  color: var(--qx-main-color);
+  font-size: var(--qx-fs-sm);
+  font-weight: 800;
+}
+
+/* টাকা ছাড়াও সহায়তা */
+#gridPopupBox .qx-donate .qx-other {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+#gridPopupBox .qx-donate .qx-other h3 {
+  margin: 0;
+  font-size: var(--qx-fs-md);
+  font-weight: 750;
+}
+#gridPopupBox .qx-donate .qx-share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--qx-main-color);
+  border-radius: var(--qx-radius-pill);
+  background: transparent;
+  color: var(--qx-main-color);
+  font: inherit;
+  font-size: var(--qx-fs-md);
+  font-weight: 750;
+  cursor: pointer;
+}
+#gridPopupBox .qx-donate .qx-share-btn svg {
+  width: 20px;
+  height: 20px;
+}
+#gridPopupBox .qx-donate .qx-share-btn:active {
+  background: var(--qx-hover);
+}
+
+/* সতর্কতা ও ধন্যবাদ */
+#gridPopupBox .qx-donate .qx-donate-note {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-main-soft);
+  color: var(--qx-text-color);
+  font-size: var(--qx-fs-sm);
+  text-align: center;
+}
+#gridPopupBox .qx-donate .qx-thanks {
+  padding: 4px 4px 2px;
+  text-align: center;
+}
+@media (max-width: 360px) {
+  #gridPopupBox .qx-donate .qx-send-number {
+    font-size: calc(22px * var(--qx-scale));
+    letter-spacing: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gridPopupBox .qx-donate * {
+    transition: none;
+  }
+}
+/* [SUPPORT-QURANIX] end */
 /* [SPLASH] start */
 #qxSplash {
   position: fixed;
@@ -9302,17 +9578,17 @@ html.in-app #qxSplash {
 }
 /* [SPLASH] end */
 
-/* [PHASE-5] Task 17 - responsive linked location dropdowns */
+/* [LOCATION-DROPDOWNS] start — responsive linked location dropdowns */
 .row2:has(select[aria-label="বিভাগ নির্বাচন"]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .row2 select { min-width:0; width:100%; box-sizing:border-box; }
 @media (max-width:520px) {
   .row2:has(select[aria-label="বিভাগ নির্বাচন"]) { grid-template-columns:1fr; gap:7px; }
   .row2:has(select[aria-label="বিভাগ নির্বাচন"]) select { min-height:42px; }
 }
-/* [PHASE-5] end */
+/* [LOCATION-DROPDOWNS] end */
 
-/* [PHASE1-FIXES] start */
-/* Task 1: মেনু আইটেমের অ্যালাইনমেন্ট — সব আইকন একই বক্স, লেবেল একই লাইনে, ডানের অংশ একই প্রান্তে */
+/* [MENU-DONATE-THEME-FIXES] start */
+/* মেনু আইটেমের অ্যালাইনমেন্ট — সব আইকন একই বক্স, লেবেল একই লাইনে, ডানের অংশ একই প্রান্তে */
 #gridDropdown .g-menu-item{
   align-items:center;
   min-height:calc(52px * var(--qx-scale));
@@ -9357,29 +9633,11 @@ html.in-app #qxSplash {
   border-radius:0 0 var(--qx-radius-lg) var(--qx-radius-lg);
 }
 
-/* Task 7: ডোনেট গাইড পপআপের ব্যাক আইকন */
-.pp-header .pp-back{
-  flex:0 0 40px;
-  width:40px;
-  height:40px;
-  padding:0;
-  display:grid;
-  place-items:center;
-  border:0;
-  border-radius:50%;
-  background:transparent;
-  color:var(--qx-text-color);
-  cursor:pointer;
-}
-.pp-header .pp-back:hover{ background:var(--qx-hover); }
-.pp-header .pp-back:active{ transform:scale(.94); }
-.pp-header .pp-back .ms{ font-size:calc(24px * var(--qx-scale)); width:calc(24px * var(--qx-scale)); height:calc(24px * var(--qx-scale)); color:inherit; }
-
-/* Task 2: থিম বাছাই করলে রঙ শুধু বাইরের ব্যাকগ্রাউন্ডে নয়, পুরো UI-তে।
+/* থিম বাছাই করলে রঙ শুধু বাইরের ব্যাকগ্রাউন্ডে নয়, পুরো UI-তে।
    থিমের রঙ apps.js এ --qx-home-accent এ সেট হয়; ডিফল্ট থিমে আগের চেহারাই থাকে। */
 html[data-qx-theme]:not([data-qx-theme="default"]):not([data-theme="dark"]){
   --qx-main-color: var(--qx-home-accent, var(--qx-c-teal));
-  --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 10%, var(--qx-c-white)) !important;
+  --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 10%, var(--qx-c-white));
   --qx-bg: color-mix(in srgb, var(--qx-main-color) 5%, var(--qx-c-white));
   --qx-card-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-white));
   --qx-tile-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-white));
@@ -9389,21 +9647,21 @@ html[data-qx-theme]:not([data-qx-theme="default"]):not([data-theme="dark"]){
 html[data-qx-theme]:not([data-qx-theme="default"])[data-theme="dark"]{
   /* ডার্কে থিমের রঙ হালকা করে নেওয়া হয়, যাতে গাঢ় ব্যাকগ্রাউন্ডে পড়া যায় */
   --qx-main-color: color-mix(in srgb, var(--qx-home-accent, var(--qx-c-green)) 62%, #ffffff);
-  --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-night-outer)) !important;
+  --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-night-outer));
   --qx-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-night));
   --qx-card-bg: color-mix(in srgb, var(--qx-main-color) 10%, var(--qx-c-night));
   --qx-tile-bg: color-mix(in srgb, var(--qx-main-color) 12%, var(--qx-c-night-chip));
   --qx-border: color-mix(in srgb, var(--qx-main-color) 30%, var(--qx-c-night-border));
   --qx-main-soft: color-mix(in srgb, var(--qx-main-color) 22%, transparent);
 }
-html[data-qx-theme]:not([data-qx-theme="default"]) header{ background:var(--qx-bg); border-bottom-color:var(--qx-border); }
+html[data-qx-theme]:not([data-qx-theme="default"]) body > header{ background:var(--qx-bg); border-bottom-color:var(--qx-border); }
 html[data-qx-theme]:not([data-qx-theme="default"]) #gridDropdown,
 html[data-qx-theme]:not([data-qx-theme="default"]) #gridPopupBox{ background:var(--qx-tile-bg); border-color:var(--qx-border); }
 html[data-qx-theme]:not([data-qx-theme="default"]) .home-tile,
 html[data-qx-theme]:not([data-qx-theme="default"]) .set-row{ background:var(--qx-card-bg); }
-/* [PHASE1-FIXES] end */
+/* [MENU-DONATE-THEME-FIXES] end */
 
-/* [PHASE2-PLAYER-FIX] start */
+/* [PLAYER-PAGE-FIX] start */
 /* প্লেয়ার পেজ: হেডার, ফুটার ও মাঝের গোল কুরআন বাটনের (notch) উপরে সামান্য ফাঁক রেখে বসবে */
 .qx-full-audio-page:has(.qx-fa-current-row){
   height: calc(100svh - var(--qx-hdr-h, 62px) - 12px - var(--qx-nav-h, calc(66px + env(safe-area-inset-bottom))) - 32px);
@@ -9415,21 +9673,20 @@ html[data-qx-theme]:not([data-qx-theme="default"]) .set-row{ background:var(--qx
 
 /* বাঁ দিকের প্লে/পজ গোল বাটন: ফ্যাকাশে ব্যাকগ্রাউন্ডে সাদা আইকন মিলে যাচ্ছিল */
 .qx-full-audio-page .qx-fa-current-row .qx-fa-current-play{
-  background: var(--qx-main-color) !important;
-  color: #fff !important;
-  opacity: 1 !important;
+  background: var(--qx-main-color);
+  color: #fff;
   box-shadow: 0 3px 10px color-mix(in srgb, var(--qx-main-color) 35%, transparent);
 }
 .qx-full-audio-page .qx-fa-current-row .qx-fa-current-play .ms{
-  color: #fff !important;
+  color: #fff;
   font-variation-settings: 'FILL' 1;
 }
 
 /* "সূরা তালিকা" বাটনের ভাঙা আইকন: আইকন-ফন্টের উপর নির্ভর না করে SVG মাস্ক */
-.qx-fa-open-list .ms{
-  font-size: 0 !important;
-  line-height: 0 !important;
-  color: transparent !important;
+.qx-full-audio-page .qx-fa-open-list .ms{
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
   width: 20px;
   height: 20px;
   flex: 0 0 20px;
@@ -9439,9 +9696,9 @@ html[data-qx-theme]:not([data-qx-theme="default"]) .set-row{ background:var(--qx
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm0-6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm0 12a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm0-6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm0 12a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-/* [PHASE2-PLAYER-FIX] end */
+/* [PLAYER-PAGE-FIX] end */
 
-/* [PHASE2-AYAH-BAR-FIX] start */
+/* [AYAH-BAR-FIX] start */
 /* আয়াত-ভিত্তিক অডিও প্লেয়ার (#audioBar) — ফুল অডিও কুরআন প্লেয়ার (.qx-fa-*) থেকে সম্পূর্ণ আলাদা স্টাইল */
 
 /* ১) ব্যাকগ্রাউন্ড: আগে --qx-main-soft (স্বচ্ছ) ছিল, তাই পেছনের আয়াত কার্ড ভেসে উঠছিল। এখন একটাই নিরেট সারফেস */
@@ -9495,7 +9752,7 @@ html[data-qx-theme]:not([data-qx-theme="default"]) .set-row{ background:var(--qx
 .audio-bar .audio-progress-fill{
   background: var(--qx-main-color);
 }
-/* [PHASE4-AUDIO-CONTROLS] start */
+/* [AUDIO-CONTROLS] start */
 .audio-bar .audio-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;}
 .audio-bar .audio-top-actions button{
   width:38px;height:38px;min-width:38px;min-height:38px;flex:0 0 38px;
@@ -9520,19 +9777,12 @@ html[data-qx-theme]:not([data-qx-theme="default"]) .set-row{ background:var(--qx
   .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-side-btn{width:40px;height:40px;min-width:40px;flex-basis:40px;}
   .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-center-btn{width:54px;height:54px;min-width:54px;flex-basis:54px;}
 }
-/* [PHASE4-AUDIO-CONTROLS] end */
+/* [AUDIO-CONTROLS] end */
 
-/* [PHASE2-AYAH-BAR-FIX] end */
+/* [AYAH-BAR-FIX] end */
 
-/* [PHASE2-AUDIO-SCROLL-FIX] start */
-/* অডিও চালু থাকলে html/body তে overflow:hidden থাকায় নিজে স্ক্রল করা যেত না — সেটা তুলে দেওয়া হলো */
-html.qx-audio-open,
-body.qx-audio-open{
-  overflow: visible !important;
-  overflow-y: auto !important;
-  height: auto !important;
-  touch-action: auto !important;
-}
+/* [AUDIO-SCROLL-FIX] start */
+/* অডিও চালু থাকলে পেজ স্ক্রল করা যায় (html/body তে আর overflow:hidden বসানো হয় না) */
 /* প্লেয়ার বারের নিচে শেষ আয়াত যেন ঢেকে না যায় */
 body.qx-audio-open main,
 body:has(.audio-bar.show) main,
@@ -9542,9 +9792,9 @@ body:has(.audio-bar.active) main,
 body:has(.audio-bar.visible) main{
   padding-bottom: calc(var(--qx-audio-h, 190px) + 16px + env(safe-area-inset-bottom));
 }
-/* [PHASE2-AUDIO-SCROLL-FIX] end */
+/* [AUDIO-SCROLL-FIX] end */
 
-/* [PHASE2-FA-PROGRESS] start */
+/* [FULL-AUDIO-PROGRESS] start */
 /* প্রগ্রেস বার: ট্র্যাক + কালার ফিল + দুই পাশের সময় বারের ভেতরে */
 .qx-full-audio-page .qx-fa-progress{
   position: relative;
@@ -9625,9 +9875,9 @@ body:has(.audio-bar.visible) main{
   color: var(--qx-main-color);
 }
 .qx-full-audio-page .qx-fa-controls #qxFaSleep small:empty{ display: none; }
-/* [PHASE2-FA-PROGRESS] end */
+/* [FULL-AUDIO-PROGRESS] end */
 
-/* [PHASE3-FLOAT-LOADING] start */
+/* [FLOAT-LOADING] start */
 /* ফুটার লুকালে ফ্লোটিং অডিও বাটন ও অডিও বারও ফুটারের সাথে নিচে নেমে যায়, শূন্যে ঝুলে থাকে না */
 .audio-float{ transition: bottom .25s ease; }
 .audio-bar{ transition: bottom .25s ease; }
@@ -9638,7 +9888,7 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
 @keyframes qxPlayPulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.65; transform:scale(.94); } }
 .qx-surah-audio-btn.loading,
 .qx-fa-main-play.loading{ animation: qxPlayPulse 1s ease-in-out infinite; }
-/* [PHASE3-FLOAT-LOADING] end */
+/* [FLOAT-LOADING] end */
 </style>
 </head>
 <body>
@@ -9764,7 +10014,7 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
     <!-- [AUDIO-BAR > Seek bar item] -->
     <div class="audio-progress-top"><input id="audioSeek" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="অডিও অগ্রগতি"><div class="audio-progress-fill" id="audioProgressFill"></div></div>
     <!-- [AUDIO-BAR > Title and top buttons item] -->
-    <div class="audio-top-row"><div class="audio-info"><b id="audioTitle">সূরা · আয়াত</b><small id="audioReciterLabel">মিশারি রশিদ আল-আফাসি</small></div><div class="audio-top-actions"><button id="audioHide" type="button" aria-label="মিনিমাইজ"><span class="ms" aria-hidden="true" data-nosnippet>expand_more</span></button><button id="audioClose" type="button" aria-label="প্লেয়ার বন্ধ করো"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div></div>
+    <div class="audio-top-row"><div class="audio-info"><b id="audioTitle">সূরা · আয়াত</b><small id="audioReciterLabel">মিশারি রশিদ আল-আফাসি</small></div><div class="audio-top-actions"><button id="audioHide" type="button" aria-label="মিনিমাইজ"><span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_down</span></button><button id="audioClose" type="button" aria-label="প্লেয়ার বন্ধ করো"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div></div>
     <!-- [AUDIO-BAR > Time item: directly below the #D9E6E5 title banner] -->
     <div class="audio-bottom"><span id="audioCurrentTime">০:০০</span><span id="audioDuration">০:০০</span></div>
     <!-- [AUDIO-BAR > Controls item] -->
@@ -9798,7 +10048,7 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
 <!-- [GRID-POPUP] end -->
 <!-- [SCRIPTS] start -->
 <script>
-/* [AUDIO-BAR-HEIGHT] প্লেয়ার বারের উচ্চতা --qx-audio-h এ রাখে, যাতে বারের নিচে শেষ আয়াত ঢাকা না পড়ে।
+/* [AUDIO-BAR-HEIGHT] start — প্লেয়ার বারের উচ্চতা --qx-audio-h এ রাখে, যাতে বারের নিচে শেষ আয়াত ঢাকা না পড়ে।
    অটো স্ক্রল ও "নিজে স্ক্রল করলে বন্ধ" লজিক এখন js/quran.js এ। */
 (function(){
   function bar(){ return document.getElementById('audioBar'); }
@@ -9815,6 +10065,7 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
   }
   window.addEventListener('resize', setBarH);
 })();
+/* [AUDIO-BAR-HEIGHT] end */
 </script>
 <script src="quran-data.js"></script>
 <script src="data/topics.js"></script>
@@ -9828,7 +10079,7 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
 
 
 <script>
-/* Reader progress: keep the thin indicator aligned below the sticky header. */
+/* [READER-PROGRESS-OFFSET] start — keeps the thin progress indicator aligned below the sticky header */
 (function(){
   var header = document.querySelector('header');
   function setTop(){
@@ -9839,8 +10090,9 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
   window.addEventListener('load', setTop);
   if(window.ResizeObserver && header) new ResizeObserver(setTop).observe(header);
 })();
+/* [READER-PROGRESS-OFFSET] end */
 
-/* Phase 2 - Task 47 download feedback */
+/* [DOWNLOAD-FEEDBACK] start — shows downloading / error / done state on download buttons */
 (function(){
   function setStatus(el, text, state){
     var status = el && (el.querySelector('.dl-status') || el.querySelector('#qxPackageStatus') || el.querySelector('#dlSub'));
@@ -9857,28 +10109,46 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
   function showDone(el){ setStatus(el,'ডাউনলোড করা ✓','done'); setFill(el,100); }
   window.qxDownloadFix={showDownloading:showDownloading,showError:showError,showDone:showDone};
 })();
+/* [DOWNLOAD-FEEDBACK] end */
 </script>
 
 
-<!-- [SUPPORT QURANIX] script start -->
+<!-- [SUPPORT-QURANIX-SCRIPT] start -->
 <script>
+/* [DONATE-POPUP] start */
 (function(){
+  /* একই নম্বরের ওয়ালেটগুলো একটি কার্ডে দেখায়; নম্বর আলাদা হলে আলাদা কার্ড হবে */
   var WALLETS = [
-    { id: 'bkash',  name: 'bKash',  number: '01627168957', color: '#e2136e', app: '' },
-    { id: 'nagad',  name: 'Nagad',  number: '01627168957', color: '#d9531e', app: '' },
-    { id: 'rocket', name: 'Rocket', number: '01627168957', color: '#8c3494', app: '' },
-    { id: 'upay',   name: 'Upay',   number: '01627168957', color: '#1f6fb5', app: '' }
+    { name: 'bKash',  number: '01627168957', color: '#e2136e' },
+    { name: 'Nagad',  number: '01627168957', color: '#d9531e' },
+    { name: 'Rocket', number: '01627168957', color: '#8c3494' },
+    { name: 'Upay',   number: '01627168957', color: '#1f6fb5' }
   ];
+
+  var ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+  var ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+  var ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>';
+  var ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>';
 
   var overlay = document.getElementById('gridPopupOverlay');
   var box = document.getElementById('gridPopupBox');
   if (!overlay || !box) return;
 
-  function isReady(w){ return !/x/i.test(w.number); }
+  /* নম্বরে x থাকলে সেটা এখনো বসানো হয়নি ধরা হয় */
+  function isReady(number){ return !/x/i.test(number); }
 
-  function findWallet(id){
-    for (var i = 0; i < WALLETS.length; i++) { if (WALLETS[i].id === id) return WALLETS[i]; }
-    return null;
+  function groupByNumber(){
+    var groups = [];
+    for (var i = 0; i < WALLETS.length; i++) {
+      var found = null;
+      for (var j = 0; j < groups.length; j++) {
+        if (groups[j].number === WALLETS[i].number) { found = groups[j]; break; }
+      }
+      if (!found) { found = { number: WALLETS[i].number, wallets: [] }; groups.push(found); }
+      found.wallets.push(WALLETS[i]);
+    }
+    return groups;
   }
 
   function closeMenu(){
@@ -9892,67 +10162,52 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
 
   function isDonateOpen(){ return !!box.querySelector('.qx-donate'); }
 
-  function headerHtml(title, withBack){
-    var backBtn = withBack
-      ? '<button type="button" class="pp-back" data-qx-act="back" aria-label="ফিরে যান"><span class="ms" aria-hidden="true" data-nosnippet>arrow_back</span></button>'
-      : '';
-    return '<div class="pp-header">' + backBtn + '<h3>' + title + '</h3>' +
+  function headerHtml(title){
+    return '<div class="pp-header"><h3>' + title + '</h3>' +
       '<button type="button" class="pp-close" data-qx-act="close" aria-label="বন্ধ করুন"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div>';
   }
 
-  function walletCardHtml(w){
-    var ready = isReady(w);
-    var style = '--wallet-color:' + w.color + ';' +
-      '--wallet-bg:color-mix(in srgb, ' + w.color + ' 10%, transparent);' +
-      '--wallet-border:color-mix(in srgb, ' + w.color + ' 35%, transparent);';
-    return '<div class="qx-wallet-card" style="' + style + '">' +
-      '<div class="qx-wallet-logo">' + w.name + '</div>' +
-      '<div class="qx-wallet-name">Send Money</div>' +
-      '<div class="qx-wallet-number" dir="ltr">' + w.number + '</div>' +
-      '<button type="button" class="qx-copy-open" data-qx-act="copy" data-qx-id="' + w.id + '"' + (ready ? '' : ' disabled') + '>' +
-      (ready ? 'কপি করুন' : 'নম্বর সেট হয়নি') + '</button>' +
+  function sendCardHtml(group){
+    var ready = isReady(group.number);
+    var chips = '';
+    for (var i = 0; i < group.wallets.length; i++) {
+      chips += '<span class="qx-send-chip" style="--chip-color:' + group.wallets[i].color + '">' + group.wallets[i].name + '</span>';
+    }
+    return '<div class="qx-send-card">' +
+      '<div class="qx-send-label">Send Money করুন এই নম্বরে</div>' +
+      '<div class="qx-send-number" dir="ltr">' + group.number + '</div>' +
+      '<button type="button" class="qx-copy-btn" data-qx-act="copy" data-qx-number="' + group.number + '"' + (ready ? '' : ' disabled') + '>' +
+        ICON_COPY + '<span class="qx-copy-label" aria-live="polite">' + (ready ? 'নম্বর কপি করুন' : 'নম্বর সেট হয়নি') + '</span></button>' +
+      '<div class="qx-send-chips">' + chips + '</div>' +
       '</div>';
   }
 
   function donatePageHtml(){
     var cards = '';
-    for (var i = 0; i < WALLETS.length; i++) { cards += walletCardHtml(WALLETS[i]); }
+    var groups = groupByNumber();
+    for (var i = 0; i < groups.length; i++) { cards += sendCardHtml(groups[i]); }
     return '<div class="qx-donate">' + headerHtml('সহযোগিতা করুন') +
-      '<div class="qx-donate-page">' +
-        '<div class="qx-donate-heading">' +
-          '<div class="qx-donate-heart" aria-hidden="true">♥</div>' +
-          '<h2>Quranix-কে সহযোগিতা করুন</h2>' +
-          '<p>আপনার সহযোগিতা অ্যাপটির উন্নয়ন ও রক্ষণাবেক্ষণে কাজে লাগবে।</p>' +
-        '</div>' +
-        '<div class="qx-voluntary">সম্পূর্ণ ঐচ্ছিক — সহযোগিতা ছাড়াও অ্যাপ ব্যবহার করা যাবে</div>' +
-        '<div class="qx-wallet-grid">' + cards + '</div>' +
-        '<p class="qx-thanks">জাযাকাল্লাহু খাইরান। আল্লাহ আপনার সহযোগিতা কবুল করুন।</p>' +
-        '<button type="button" class="qx-guide-link" data-qx-act="guide">কীভাবে পাঠাবেন? <span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></button>' +
-      '</div></div>';
-  }
-
-  function guidePageHtml(){
-    var steps = [
-      ['পছন্দের মাধ্যম বেছে নিন', 'bKash, Nagad, Rocket বা Upay'],
-      ['নম্বর কপি করুন', 'কার্ডের “কপি করুন” বাটনে চাপ দিলে নম্বরটি কপি হয়ে যাবে।'],
-      ['অ্যাপে থেকে Send Money করুন', 'মোবাইলে ওয়ালেট অ্যাপ খুলে Send Money বেছে নিন এবং কপি করা নম্বর বসান।'],
-      ['পরিমাণ লিখে নিশ্চিত করুন', 'সামর্থ্য অনুযায়ী পরিমাণ লিখে পিন দিয়ে সম্পন্ন করুন।']
-    ];
-    var list = '';
-    for (var i = 0; i < steps.length; i++) {
-      list += '<div class="qx-step"><div class="qx-step-number">' + (i + 1) + '</div>' +
-        '<div><h3>' + steps[i][0] + '</h3><p>' + steps[i][1] + '</p></div></div>';
-    }
-    return '<div class="qx-donate">' + headerHtml('কীভাবে পাঠাবেন', true) +
-      '<div class="qx-guide-heading">' +
-        '<div class="qx-success-icon" aria-hidden="true">✓</div>' +
-        '<h2>মাত্র ৪টি ধাপ</h2>' +
-        '<p>মোবাইল ওয়ালেট দিয়ে সহযোগিতা পাঠানোর নিয়ম</p>' +
+      '<div class="qx-donate-hero">' +
+        '<div class="qx-donate-heart">' + ICON_HEART + '</div>' +
+        '<h2>Quranix-কে সহযোগিতা করুন</h2>' +
+        '<p>আপনার সহযোগিতা অ্যাপটির উন্নয়ন ও রক্ষণাবেক্ষণে কাজে লাগবে।</p>' +
+        '<span class="qx-donate-voluntary">সম্পূর্ণ ঐচ্ছিক — সহযোগিতা ছাড়াও অ্যাপ ব্যবহার করা যাবে</span>' +
       '</div>' +
-      '<div class="qx-steps">' + list + '</div>' +
-      '<div class="qx-guide-note">পাঠানোর আগে নম্বরটি আরেকবার মিলিয়ে নিন।</div>' +
-      '<div class="qx-guide-footer">জাযাকাল্লাহু খাইরান</div>' +
-      '<button type="button" class="qx-home-button" data-qx-act="home">হোমে ফিরে যান</button>' +
+      cards +
+      '<details class="qx-how"><summary>কীভাবে পাঠাবেন?' + ICON_EXPAND + '</summary>' +
+        '<ol class="qx-steps">' +
+          '<li>উপরের “নম্বর কপি করুন” বাটনে চাপ দিন।</li>' +
+          '<li>মোবাইলে bKash, Nagad, Rocket বা Upay অ্যাপ খুলে Send Money বেছে নিন এবং কপি করা নম্বর বসান।</li>' +
+          '<li>সামর্থ্য অনুযায়ী পরিমাণ লিখে পিন দিয়ে সম্পন্ন করুন।</li>' +
+        '</ol>' +
+      '</details>' +
+      '<div class="qx-other">' +
+        '<h3>টাকা ছাড়াও পাশে থাকা যায়</h3>' +
+        '<p>অ্যাপটি আপনার পরিচিতদের সাথে শেয়ার করুন এবং আমাদের জন্য দুআ করুন।</p>' +
+        '<button type="button" class="qx-share-btn" data-qx-act="share">' + ICON_SHARE + '<span class="qx-share-label">অ্যাপটি শেয়ার করুন</span></button>' +
+      '</div>' +
+      '<p class="qx-donate-note">পাঠানোর আগে নম্বরটি আরেকবার মিলিয়ে নিন। এই অ্যাপের জন্য এটিই একমাত্র নম্বর।</p>' +
+      '<p class="qx-thanks">জাযাকাল্লাহু খাইরান। আল্লাহ আপনার সহযোগিতা কবুল করুন।</p>' +
       '</div>';
   }
 
@@ -9991,18 +10246,46 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
     });
   }
 
-  function onCopy(btn){
-    var w = findWallet(btn.getAttribute('data-qx-id'));
-    if (!w || !isReady(w)) return;
-    var label = btn.textContent;
+  /* বাটনের লেখা কিছুক্ষণের জন্য বদলে আগের অবস্থায় ফেরায় */
+  function flashLabel(btn, text, icon){
+    var label = btn.querySelector('.qx-copy-label') || btn.querySelector('.qx-share-label');
+    var svg = btn.querySelector('svg');
+    if (!label) return;
+    var oldText = label.textContent;
+    var oldIcon = svg ? svg.outerHTML : '';
+    label.textContent = text;
+    if (svg && icon) svg.outerHTML = icon;
     btn.disabled = true;
-    copyText(w.number).then(function(){
-      btn.textContent = 'কপি হয়েছে ✓';
-      if (w.app) { setTimeout(function(){ window.location.href = w.app; }, 350); }
+    setTimeout(function(){
+      label.textContent = oldText;
+      var cur = btn.querySelector('svg');
+      if (cur && oldIcon) cur.outerHTML = oldIcon;
+      btn.disabled = false;
+    }, 1800);
+  }
+
+  function onCopy(btn){
+    var number = btn.getAttribute('data-qx-number');
+    if (!number || !isReady(number)) return;
+    copyText(number).then(function(){
+      flashLabel(btn, 'কপি হয়েছে', ICON_CHECK);
     }, function(){
-      btn.textContent = 'কপি করা যায়নি';
-    }).then(function(){
-      setTimeout(function(){ btn.textContent = label; btn.disabled = false; }, 1800);
+      flashLabel(btn, 'কপি করা যায়নি');
+    });
+  }
+
+  function appLink(){ return location.href.split('#')[0]; }
+
+  function onShare(btn){
+    var data = { title: 'Quranix | বাংলা কুরআন', text: 'অর্থসহ বাংলা কুরআন, অডিও ও আরও অনেক কিছু এক অ্যাপে।', url: appLink() };
+    if (navigator.share) {
+      navigator.share(data).catch(function(){});
+      return;
+    }
+    copyText(data.url).then(function(){
+      flashLabel(btn, 'লিংক কপি হয়েছে', ICON_CHECK);
+    }, function(){
+      flashLabel(btn, 'শেয়ার করা যায়নি');
     });
   }
 
@@ -10021,13 +10304,7 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
     var act = el.getAttribute('data-qx-act');
     if (act === 'close') closePopup();
     else if (act === 'copy') onCopy(el);
-    else if (act === 'guide') render(guidePageHtml());
-    else if (act === 'back') render(donatePageHtml());
-    else if (act === 'home') {
-      closePopup();
-      var home = document.getElementById('navHome');
-      if (home) home.click();
-    }
+    else if (act === 'share') onShare(el);
   });
 
   overlay.addEventListener('click', function(e){
@@ -10038,20 +10315,22 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
     if (e.key === 'Escape' && overlay.classList.contains('open') && isDonateOpen()) closePopup();
   });
 })();
+/* [DONATE-POPUP] end */
 </script>
-<!-- [SUPPORT QURANIX] script end -->
+<!-- [SUPPORT-QURANIX-SCRIPT] end -->
 
 <script>
-/* [SPLASH] hide */
+/* [SPLASH-HIDE] start */
 window.addEventListener('load', function(){
   setTimeout(function(){
     var s = document.getElementById('qxSplash');
     if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 400); }
   }, 800);
 });
+/* [SPLASH-HIDE] end */
 </script>
 <script>
-/* [NAV-HEIGHT] ফুটারের আসল উচ্চতা --qx-nav-h এ রাখে, যাতে প্লেয়ার পেজ ঠিক জায়গায় বসে */
+/* [NAV-HEIGHT] start — ফুটারের আসল উচ্চতা --qx-nav-h এ রাখে, যাতে প্লেয়ার পেজ ঠিক জায়গায় বসে */
 (function(){
   function setNavH(){
     var n = document.querySelector('nav');
@@ -10062,6 +10341,7 @@ window.addEventListener('load', function(){
   window.addEventListener('resize', setNavH);
   window.addEventListener('orientationchange', setNavH);
 })();
+/* [NAV-HEIGHT] end */
 </script>
 </body>
 

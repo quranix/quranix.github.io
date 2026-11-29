@@ -1,5 +1,21 @@
-const CACHE = 'quranix-v2.0.89';
-const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v4';
+/* sw.js
+   WHAT IT IS: service worker for Quranix. Offline cache for app files, fonts and icons.
+   LOADED BY: index.html / js/apps.js (registered at app start).
+
+   EDIT RULES
+   1. Keep the code formatted and readable. Do not minify.
+   2. Change a function where it is. Do not keep the old one and add a new one with the same name.
+   3. After any change to any app file, raise the CACHE number below so offline users get the new files.
+   4. Cache cleanup must only touch caches whose name starts with "quranix-".
+*/
+
+/* [CACHE-NAMES] start */
+const CACHE = 'quranix-v2.0.95';
+const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
+const CACHE_PREFIX = 'quranix-';
+/* [CACHE-NAMES] end */
+
+/* [ASSET-LISTS] start */
 
 const CORE_ASSETS = [
   '/',
@@ -9,6 +25,7 @@ const CORE_ASSETS = [
   '/data/topics.js',
   '/data/dictionary.js',
   '/data/district.js',
+  '/data/district-images.js',
   '/data/hadith.js',
   '/js/quran.js',
   '/js/apps.js',
@@ -38,12 +55,16 @@ const OPTIONAL_ASSETS = [
   '/icons/icon-512.png'
 ];
 
+/* [ASSET-LISTS] end */
+
+/* [CACHE-CLEANUP] start — deletes only old quranix- caches, never other caches on the same origin */
 async function cleanOldCaches() {
   const keys = await caches.keys();
 
   await Promise.all(
     keys
       .filter(key =>
+        key.startsWith(CACHE_PREFIX) &&
         key !== CACHE &&
         key !== FULL_SURAH_AUDIO_CACHE
       )
@@ -51,6 +72,9 @@ async function cleanOldCaches() {
   );
 }
 
+/* [CACHE-CLEANUP] end */
+
+/* [ASSET-SYNC] start */
 async function cacheAsset(url) {
   const cache = await caches.open(CACHE);
 
@@ -70,20 +94,23 @@ async function cacheAsset(url) {
 
 // Online হলে core files ব্যাকগ্রাউন্ডে আপডেট
 async function syncAssets() {
-  for (let i = 0; i < CORE_ASSETS.length; i += 4) {
-    await Promise.all(
-      CORE_ASSETS.slice(i, i + 4).map(cacheAsset)
-    );
+  const assets = [...new Set([...CORE_ASSETS, ...OPTIONAL_ASSETS])];
+  for (let i = 0; i < assets.length; i += 4) {
+    await Promise.all(assets.slice(i, i + 4).map(cacheAsset));
   }
 }
 
-// Install
+/* [ASSET-SYNC] end */
+
+/* [INSTALL] start */
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
       .then(async cache => {
-        await Promise.all(
-          CORE_ASSETS.map(async url => {
+        const installAssets = [...new Set([...CORE_ASSETS, ...OPTIONAL_ASSETS])];
+        for (let i = 0; i < installAssets.length; i += 4) {
+          await Promise.all(
+          installAssets.slice(i, i + 4).map(async url => {
             try {
               const response = await fetch(
                 new Request(url, { cache: 'reload' })
@@ -94,26 +121,34 @@ self.addEventListener('install', event => {
               }
             } catch (error) {}
           })
-        );
+          );
+        }
       })
       .then(() => self.skipWaiting())
   );
 });
 
-// Activate
+/* [INSTALL] end */
+
+/* [ACTIVATE] start */
 self.addEventListener('activate', event => {
   event.waitUntil(
     cleanOldCaches().then(() => self.clients.claim())
   );
 });
 
+/* [ACTIVATE] end */
+
+/* [REQUEST-HELPERS] start */
 function isCodeRequest(request, url) {
   return request.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
     /\.(html|js|css|json)$/.test(url.pathname);
 }
 
-// Cache First + Background Network Update
+/* [REQUEST-HELPERS] end */
+
+/* [STRATEGY-CODE] start — cache first, with a background network update */
 async function cacheFirstWithBackgroundUpdate(
   request,
   cacheRequest,
@@ -153,7 +188,9 @@ async function cacheFirstWithBackgroundUpdate(
   });
 }
 
-// Images and fonts: Cache First
+/* [STRATEGY-CODE] end */
+
+/* [STRATEGY-STATIC] start — images and fonts: cache first */
 async function cacheFirst(request, cacheRequest) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(cacheRequest);
@@ -179,7 +216,9 @@ async function cacheFirst(request, cacheRequest) {
   }
 }
 
-// Apps.js থেকে online sync message
+/* [STRATEGY-STATIC] end */
+
+/* [SYNC-MESSAGE] start — online sync message sent from js/apps.js */
 self.addEventListener('message', event => {
   if (
     event.data &&
@@ -189,7 +228,9 @@ self.addEventListener('message', event => {
   }
 });
 
-// Fetch
+/* [SYNC-MESSAGE] end */
+
+/* [FETCH] start */
 self.addEventListener('fetch', event => {
   const request = event.request;
 
@@ -225,3 +266,4 @@ self.addEventListener('fetch', event => {
     );
   }
 });
+/* [FETCH] end */
