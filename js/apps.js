@@ -56,6 +56,7 @@
 //   [QUICK-ACTIONS-BN: Bengali names + DOMContentLoaded apply]
 
 
+/* [CUSTOM-DIALOG] start */
 /* ===== CUSTOM DIALOG (ac-ov) — ব্রাউজারের prompt/confirm/alert এর বদলে সাইটের নিজের পপ আপ ===== */
 (function(){
   function el(tag, cls, text){
@@ -156,6 +157,7 @@
     return new Promise(function(resolve){ window.qxShowPrompt(message, def, function(v){ resolve(v); }, opts); });
   };
 })();
+/* [CUSTOM-DIALOG] end */
 
 // [NAV: setMode / nav highlight / showOther] start
 
@@ -1643,7 +1645,7 @@ function renderPrayer(){
     app.appendChild(row3);
   }
 
-  // [TASK 38-39] সার্চযোগ্য ৬৪ জেলার তালিকা ও প্রতিটি জেলার আলাদা abstract art tile
+  // সার্চযোগ্য ৬৪ জেলার তালিকা ও প্রতিটি জেলার আলাদা abstract art tile
   const districtEntries = [];
   Object.keys(BD_DISTRICTS || {}).forEach((dn) => {
     (BD_DISTRICTS[dn] || []).forEach((d) => {
@@ -5245,6 +5247,11 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
           });
         }
 
+        // Warm the app shell and optional local assets whenever the app is opened online.
+        if (navigator.onLine && registration.active) {
+          registration.active.postMessage({ type: 'QX_SYNC_ASSETS' });
+        }
+
         if (registration && registration.waiting && !updateNoticeShown) {
           updateNoticeShown = true;
           if (typeof showToast === 'function') showToast('Quranix-এর নতুন আপডেট প্রস্তুত। রিফ্রেশ করলে চালু হবে।');
@@ -6021,6 +6028,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 // [FULL-SURAH-AUDIO-PLAYER] end
 
 
+/* [ONLINE-BACKGROUND-SYNC] start */
 // [QURANIX: ONLINE BACKGROUND SYNC]
 (function () {
   if (!('serviceWorker' in navigator)) return;
@@ -6043,6 +6051,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       .catch(function () {});
   });
 })();
+/* [ONLINE-BACKGROUND-SYNC] end */
 
 // [SURAH-NAMES-BN] start
 // কুরআনের সূরা তালিকায় ইংরেজি নামের জায়গায় বাংলা নাম দেখায় (তালিকা রেন্ডার হলেই প্রয়োগ হয়)
