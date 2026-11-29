@@ -8863,6 +8863,36 @@ html[data-theme="dark"] .trk-cat {
 [data-theme="dark"] .qx-fa-player{background:linear-gradient(180deg,color-mix(in srgb,var(--qx-main-color) 15%,var(--qx-card-bg)),var(--qx-card-bg));}
 /* [FULL-AUDIO-REFERENCE-UI] end */
 
+/* [PHASE1-FIXES] start */
+/* ১) সূরা তালিকার হেডার: ব্যানার radius, তীর/আইকনের সমান padding, ১১৪টি ট্যাগ ও সার্চ বক্স */
+.qx-full-audio-page .qx-fa-topbar{border-radius:18px;padding:10px 16px 10px 8px;gap:10px;}
+.qx-full-audio-page .qx-fa-topbar .qx-fa-back{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:50%;}
+.qx-full-audio-page .qx-fa-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 12px;padding:0 2px;}
+.qx-full-audio-page .qx-fa-list-head h3{display:flex;align-items:baseline;gap:6px;margin:0;font-size:16px;line-height:1.2;white-space:nowrap;}
+.qx-full-audio-page .qx-fa-list-head h3 span{margin:0;font-size:13px;line-height:1;font-weight:500;font-variant-numeric:normal;color:var(--qx-meta-color);}
+.qx-full-audio-page .qx-fa-search{height:40px;width:min(52%,230px);margin-left:auto;padding:0 14px;gap:8px;border-radius:999px;}
+.qx-full-audio-page .qx-fa-search input{padding:0;height:100%;font-size:14px;-webkit-appearance:none;appearance:none;}
+/* ২) টগল (জেসচার ও অ্যানিমেশনসহ সব .set-switch): চালু = অ্যাকসেন্ট ট্র্যাক + সাদা নব, বন্ধ = ধূসর ট্র্যাক + হালকা নব */
+.set-switch{background:#c9d1cf;}
+.set-switch::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);}
+.set-switch:checked{background:var(--qx-main-color);}
+.set-switch:checked::after{background:#fff;}
+[data-theme="dark"] .set-switch{background:#4a5568;}
+[data-theme="dark"] .set-switch::after{background:#e5e7eb;}
+[data-theme="dark"] .set-switch:checked{background:var(--qx-main-color);}
+[data-theme="dark"] .set-switch:checked::after{background:#fff;}
+/* ৩) সংরক্ষিত পেজের আয়াত কার্ড: স্টাইল আগের মতোই, শুধু সমান padding ও লাইন মেলানো */
+body .qx-saved .ayah,body.inside-page .qx-saved .ayah{padding:14px 16px;}
+body .qx-saved .ayah .no,body.inside-page .qx-saved .ayah .no{margin:0 0 12px;padding:0 0 12px;min-height:0;border-bottom:1px solid var(--qx-border);row-gap:8px;}
+body .qx-saved .ayah .ar,body.inside-page .qx-saved .ayah .ar{padding:6px 0 12px;margin:0;}
+body .qx-saved .ayah .bn,body.inside-page .qx-saved .ayah .bn{margin:0;padding:12px 0 0;border-top:1px solid var(--qx-border);}
+.qx-saved-act{padding:8px 4px 0;}
+/* [PHASE1-FIXES] end */
+
+/* [PHASE2-BACK-BUTTON] start — শিরোনামের আইকনের বদলে chevron ব্যাক বাটন (সব ভিতরের পেজে) */
+body.inside-page #back{display:inline-flex;align-items:center;justify-content:center;}
+/* [PHASE2-BACK-BUTTON] end */
+
 /* [FULL-SURAH-AUDIO-PAGE > viewport fit] start */
 /* Keep the player page within the viewport and leave a small gap above footer nav. */
 main:has(.qx-full-audio-page) {

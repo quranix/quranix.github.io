@@ -94,7 +94,7 @@
         };
         opts.suggestions.forEach(function(sg){
           var c = el('button', 'ac-chip', sg.t); c.type = 'button'; c.dataset.v = String(sg.v);
-          c.onclick = function(){ input.value = String(sg.v); syncChips(); try{ input.focus(); }catch(e){} };
+          c.onclick = function(){ input.value = String(sg.v); syncChips(); try{ input.blur(); }catch(e){} };
           chips.appendChild(c); chipBtns.push(c);
         });
         input.addEventListener('input', syncChips);
@@ -189,10 +189,10 @@ function showOther(title){
   if(typeof window.qxInvalidateReaderRender === "function") window.qxInvalidateReaderRender();
   document.body.classList.remove("reader-active");
   document.body.classList.add("inside-page");
-  titleEl.innerHTML = String(title).replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, function(match, name, filled){
+  titleEl.innerHTML = String(title).replace(/^\s*\{\{[a-z_0-9]+(?::f)?\}\}\s*/, "").replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, function(match, name, filled){
     return qxIco(name, filled);
   });
-  backBtn.style.display = "none";
+  backBtn.style.display = "inline-flex";
   controls.style.display = "none";
   qEl.style.display = "none";
   navEl.style.display = "flex";
@@ -579,13 +579,68 @@ function qxSavedEmpty(text){
 function renderSaved(){
   showOther("{{star:f}} সংরক্ষিত");
   const seg = mk("div", "qx-seg");
-  [["cat", "ক্যাটাগরি অনুযায়ী"], ["folders", "আমার ফোল্ডার"]].forEach(function(o){
+  [["cat", "ক্যাটাগরি অনুযায়ী"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
     const b = mk("button", o[0] === savedView ? "on" : "", o[1]); b.type = "button";
     b.onclick = function(){ savedView = o[0]; savedFolder = null; renderSaved(); };
     seg.appendChild(b);
   });
   app.appendChild(seg);
-  if (savedView === "cat") renderSavedByCategory(); else renderSavedFolders();
+  if (savedView === "cat") renderSavedByCategory(); else if (savedView === "mem") renderSavedMemorized(); else renderSavedFolders();
+}
+/* মুখস্থ ট্যাব: ⋯ মেনু থেকে "মুখস্থ চিহ্নিত করুন" দেওয়া আয়াত ও হাদিস এখানে জমা হয় */
+function qxMemAyahEntry(key, after){
+  const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
+  wrap.appendChild(body);
+  const p = key.split(":").map(Number);
+  body.appendChild(mk("div", "msg", "লোড হচ্ছে…"));
+  loadSurahAyahs(p[0]).then(function(list){
+    const a = list[p[1] - 1]; body.innerHTML = "";
+    if (!a) { body.appendChild(mk("div", "msg", "আয়াত পাওয়া যায়নি")); return; }
+    body.appendChild(ayahCard(a.s.englishName + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a, false));
+  }).catch(function(){ body.innerHTML = ""; body.appendChild(mk("div", "msg", "লোড করা যায়নি।")); });
+  const act = mk("div", "qx-saved-act");
+  const rm = mk("button", "qx-link danger"); rm.type = "button"; rm.innerHTML = "{{delete}} মুখস্থ সরান";
+  rm.onclick = function(){ if (window.qxHifzRemove) window.qxHifzRemove(key); showToast("মুখস্থ চিহ্ন সরানো হয়েছে"); after(); };
+  act.appendChild(rm); wrap.appendChild(act);
+  return wrap;
+}
+function qxMemHadithEntry(key, after){
+  const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
+  wrap.appendChild(body);
+  const p = key.split(":"), h = (typeof HADITH_DATA !== "undefined" && HADITH_DATA[p[0]]) ? HADITH_DATA[p[0]][Number(p[1])] : null;
+  const box = mk("div", "hadith-item");
+  if (h) { box.appendChild(mk("div", "ar", h[1] || "")); box.appendChild(mk("b", "", h[0] || "")); box.appendChild(mk("div", "qx-sn", h[2] || "")); box.appendChild(mk("div", "ref", h[3] || "")); }
+  else box.appendChild(mk("div", "msg", "হাদিস পাওয়া যায়নি"));
+  body.appendChild(box);
+  const act = mk("div", "qx-saved-act");
+  const rm = mk("button", "qx-link danger"); rm.type = "button"; rm.innerHTML = "{{delete}} মুখস্থ সরান";
+  rm.onclick = function(){
+    let m = {}; try { m = JSON.parse(localStorage.getItem("quranix_hadith_mem") || "{}") || {}; } catch(e){}
+    delete m[key]; try { localStorage.setItem("quranix_hadith_mem", JSON.stringify(m)); } catch(e){}
+    showToast("মুখস্থ চিহ্ন সরানো হয়েছে"); after();
+  };
+  act.appendChild(rm); wrap.appendChild(act);
+  return wrap;
+}
+function renderSavedMemorized(){
+  const ayahKeys = (window.qxHifzList ? window.qxHifzList() : []).filter(function(k){ return /^\d+:\d+$/.test(k); }).sort(function(x, y){
+    const a = x.split(":").map(Number), b = y.split(":").map(Number); return (a[0] - b[0]) || (a[1] - b[1]);
+  });
+  let hm = {}; try { hm = JSON.parse(localStorage.getItem("quranix_hadith_mem") || "{}") || {}; } catch(e){}
+  const hadithKeys = Object.keys(hm).filter(function(k){ return hm[k]; });
+  if (!ayahKeys.length && !hadithKeys.length) {
+    const box = mk("div", "qx-list"), e = mk("div", "qx-empty");
+    e.innerHTML = "<b>কিছু মুখস্থ চিহ্নিত নেই</b><small>আয়াত বা হাদিসের ⋯ মেনু থেকে “মুখস্থ চিহ্নিত করুন” চাপলে এখানে জমা হবে।</small>";
+    box.appendChild(e); app.appendChild(box); return;
+  }
+  if (ayahKeys.length) {
+    app.appendChild(mk("div", "qx-gh", "কুরআন · " + toBn(ayahKeys.length)));
+    ayahKeys.forEach(function(k){ app.appendChild(qxMemAyahEntry(k, renderSaved)); });
+  }
+  if (hadithKeys.length) {
+    app.appendChild(mk("div", "qx-gh", "হাদিস · " + toBn(hadithKeys.length)));
+    hadithKeys.forEach(function(k){ app.appendChild(qxMemHadithEntry(k, renderSaved)); });
+  }
 }
 function renderSavedByCategory(){
   let any = false;
@@ -2084,7 +2139,10 @@ function renderDua(){
 // [PAGE: Dua (+ DUAS data)] end
 
 // [APP-PREFS: header wiring, font size, theme toggle, applyAppPrefs, online/offline toasts] start
-backBtn.onclick = () => { if (readerPushed) { history.back(); } else { saveScroll(); reading = null; renderHome(); } };
+backBtn.onclick = () => {
+  if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) { qxNav.swipeBack(); return; }
+  if (readerPushed) { history.back(); } else { saveScroll(); reading = null; renderHome(); }
+};
 qEl.oninput = renderHome;
 function setFs(d){
   fs = Math.min(52, Math.max(20, fs + d));
@@ -3823,6 +3881,8 @@ setInterval(checkPrayerAlerts, 5000);
       applyToCard(card);
     }]);
   };
+  window.qxHifzList = function(){ return Object.keys(MEM); };
+  window.qxHifzRemove = function(key){ delete MEM[key]; save(); updateProgress(); };
   function updateProgress(){
     const el = document.getElementById('hifzProgress'); if(!el) return;
     var cards=document.querySelectorAll('.ayah').length;
@@ -5579,7 +5639,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       </div>
       <section class="qx-fa-player" aria-label="অডিও প্লেয়ার">
         <div class="qx-fa-hero-art" aria-hidden="true">
-          <span class="ms qi" data-i="mosque" aria-hidden="true" data-nosnippet></span>
+          <span class="ms qi" data-i="quran" aria-hidden="true" data-nosnippet></span>
         </div>
         <div class="qx-fa-progress" id="qxFaProgress">
           <div class="qx-fa-bar-labels"><b id="qxFaCurrentTime">০:০০</b><b id="qxFaDuration">০:০০</b></div>
@@ -5612,7 +5672,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     page.innerHTML = `
       <header class="qx-fa-topbar">
         <button type="button" class="qx-fa-back" id="qxFaListBack" aria-label="প্লেয়ারে ফিরে যান"><span class="ms" data-nosnippet>chevron_left</span></button>
-        <div class="qx-fa-brand"><strong>বাংলা কুরআন</strong><small>বাংলা নাম ও আয়াতের তথ্যসহ</small></div>
+        <div class="qx-fa-brand"><strong>বাংলা কুরআন</strong><small>সূরার নাম, অর্থ ও আয়াত সূচি</small></div>
         <span class="qx-fa-headphones ms" aria-hidden="true">headphones</span>
       </header>
       <div class="qx-fa-list-head"><h3>সূরার তালিকা <span id="qxFaCount">১১৪টি</span></h3><label class="qx-fa-search"><span class="ms" data-nosnippet>search</span><input id="qxFaSearch" type="search" placeholder="সূরা খুঁজুন…" autocomplete="off"></label></div>
@@ -5680,6 +5740,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     page.querySelector("#qxFaListBack").addEventListener("click", renderPage);
     renderList();
   }
+  const HERO_ICONS = ["quran", "learn", "hadith", "asma", "kalima", "dua"];
   function updatePlayer(){
     const page = document.querySelector(".qx-full-audio-page");
     if (!page || !window.qxGetFullSurahAudioState) return;
@@ -5687,6 +5748,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     const displayNumber = selectedSurah || state.number;
     const s = displayNumber ? getSurah(displayNumber) : null;
     if (pageMode === "player") {
+      const heroIcon = page.querySelector(".qx-fa-hero-art .ms.qi");
+      if (heroIcon) { const nextIcon = displayNumber ? HERO_ICONS[Number(displayNumber) % HERO_ICONS.length] : HERO_ICONS[0]; if (heroIcon.getAttribute("data-i") !== nextIcon) heroIcon.setAttribute("data-i", nextIcon); }
       page.querySelector("#qxFaPlay .ms").textContent = state.playing ? "pause" : "play_arrow";
       page.querySelector("#qxFaPlay").classList.toggle("loading", !!state.loading);
       const progress = state.duration ? Math.max(0, Math.min(100, state.currentTime / state.duration * 100)) : 0;
@@ -5964,7 +6027,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     }
     const def = sleepAtEnd ? "শেষ" : (sleepMode > 0 ? String(sleepMode) : "15");
     const value = await window.qxPromptAsync(
-      "কত মিনিট পরে অডিও বন্ধ হবে? ১–১৮০ মিনিট লিখুন। ০ দিলে চালু থাকা টাইমার বাতিল হবে। সূরা শেষ হলে বন্ধ করতে নিচের “সূরা শেষে” চাপুন।",
+      "অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।",
       def,
       { suggestions: [
         { v: "15", t: "১৫ মিনিট" }, { v: "30", t: "৩০ মিনিট" }, { v: "45", t: "৪৫ মিনিট" }, { v: "60", t: "৬০ মিনিট" },

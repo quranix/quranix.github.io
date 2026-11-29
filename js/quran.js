@@ -2321,7 +2321,7 @@ if(audioRepeatBtn){
 if(audioSleepTimerBtn){
   audioSleepTimerBtn.onclick = async () => {
     if(typeof window.qxPromptAsync !== 'function') return;
-    const value = await window.qxPromptAsync('কত মিনিট পরে অডিও বন্ধ হবে? ১–১৮০ মিনিট লিখুন। ০ দিলে চালু থাকা টাইমার বাতিল হবে।', '15', { suggestions: [{ v: '15', t: '১৫ মিনিট' }, { v: '30', t: '৩০ মিনিট' }, { v: '45', t: '৪৫ মিনিট' }, { v: '60', t: '৬০ মিনিট' }] });
+    const value = await window.qxPromptAsync('অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।', '15', { suggestions: [{ v: '15', t: '১৫ মিনিট' }, { v: '30', t: '৩০ মিনিট' }, { v: '45', t: '৪৫ মিনিট' }, { v: '60', t: '৬০ মিনিট' }] });
     if(value === null) return;
     const minutes = Number.parseInt(String(value).trim(), 10);
     if(!Number.isInteger(minutes) || minutes < 0 || minutes > 180){
@@ -3314,7 +3314,6 @@ function renderTopics(){
   sorted.forEach(({ t, serial }) => {
     const topicItem = item(toBn(serial), t.bn, toBn(t.count) + " বার", t.ar, () => renderTopicDetail(t));
     topicItem.classList.add("surah-item");
-    qxAddGridTag(topicItem, "বিষয়");
     const arabic = topicItem.querySelector(".ar-name");
     if (arabic) { arabic.setAttribute("lang", "ar"); arabic.setAttribute("dir", "rtl"); }
     grid.appendChild(topicItem);
@@ -3478,14 +3477,6 @@ function qxDict150AyahNode(ex){
 // [PAGE: Dictionary Detail] start
 function renderDict150Detail(d, rank){
   qxNav.pushMode(); showOther(d[2]);
-  /* ব্যাক অ্যারো হেডারে টাইটেলের বামে (আলাদা "সব শব্দ" রো নেই) */
-  const back = document.createElement("button");
-  back.type = "button"; back.setAttribute("aria-label", "সব শব্দে ফিরে যান");
-  back.style.cssText = "background:none;border:0;color:inherit;cursor:pointer;padding:0 6px 0 0;display:inline-flex;align-items:center;vertical-align:middle;font:inherit;";
-  back.innerHTML = qxIco("chevron_left");
-  back.onclick = () => { if (qxNav.modePushed) history.back(); else renderHome(); };
-  const titleText = document.createElement("span"); titleText.textContent = d[2];
-  titleEl.textContent = ""; titleEl.append(back, titleText);
   const card = document.createElement("div"); card.className = "ayah qx-sec-card qx-dict-detail";
   /* একই রোতে: আরবি ডানে, #নম্বর ট্যাগ বামে */
   const arRow = document.createElement("div");
@@ -3588,7 +3579,6 @@ function renderQuranHome(){
     for (let i = 1; i <= 30; i++) {
       const juzItem = item(i, "পারা " + toBn(i), "Juz " + i, "", () => openJuz(i));
       juzItem.classList.add("surah-item");
-      qxAddGridTag(juzItem, "পারা");
       juzGrid.appendChild(juzItem);
     }
     app.appendChild(juzGrid);
