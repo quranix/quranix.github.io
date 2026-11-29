@@ -1959,99 +1959,130 @@ function qxRoomToneFade(to, durMs){
   }catch(e){}
 }
 
+let _qxPreloadToken = 0;
 function qxPreloadNextAyah(){
   try{
-    if(!autoPlayNext) return;
+    if(!autoPlayNext && qxAudioRepeatMode !== 1) return;
     const nextIdx = currentPlayIdx + 1;
     if(nextIdx < 0 || nextIdx >= currentPlaylist.length) return;
     if(_nextPreloadedIdx === nextIdx && _nextAudioObj.src) return;
     const nextItem = currentPlaylist[nextIdx];
     if(!nextItem) return;
     const rec = qxAudioDb.reciterNow();
-    qxAudioDb.get(qxAudioDb.keyFor(rec, nextItem.s.number, nextItem.no)).then(blob => {
-      if(blob){
-        qxSafeRevokeAudioSrc(_nextAudioObj);
-        _nextAudioObj.src = URL.createObjectURL(blob);
-      } else {
-        if(qxIsBlobUrl(_nextAudioObj.src)) qxSafeRevokeAudioSrc(_nextAudioObj);
-        _nextAudioObj.src = qxAudioDb.urlFor(rec, nextItem.s.number, nextItem.no);
-      }
+    const remote = qxAudioDb.urlFor(rec, nextItem.s.number, nextItem.no);
+    const token = ++_qxPreloadToken;
+    const apply = (src) => {
+      if(token !== _qxPreloadToken){ if(qxIsBlobUrl(src)) qxRevokeBlobUrl(src); return; }
+      qxSafeRevokeAudioSrc(_nextAudioObj);
+      _nextAudioObj.src = src;
       _nextAudioObj.preload = 'auto';
       _nextAudioObj.volume = 1;
       try{ _nextAudioObj.load(); }catch(e){}
       _nextPreloadedIdx = nextIdx;
+    };
+    qxAudioDb.get(qxAudioDb.keyFor(rec, nextItem.s.number, nextItem.no)).then(blob => {
+      if(blob){ apply(URL.createObjectURL(blob)); return; }
+      // অনলাইনে: পরের আয়াত পুরোটা আগেই নামিয়ে রাখি, যাতে আয়াত বদলের সময় নেটওয়ার্কের অপেক্ষা না থাকে
+      return fetch(remote)
+        .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+        .then(blob2 => apply(URL.createObjectURL(blob2)))
+        .catch(() => apply(remote));
     }).catch(()=>{});
   }catch(e){}
 }
 
-function qxDoRealCrossfade(oldAud, newAud, duration){
-  return new Promise((resolve)=>{
-    try{
-      let done = false;
-      const finish = ()=>{
-        if(done) return;
-        done = true;
-        oldAud.volume = 0;
-        newAud.volume = 1;
-        resolve();
-      };
-      // ব্যাকগ্রাউন্ডে/স্ক্রিন বন্ধে requestAnimationFrame চলে না: তখন ফেড ছাড়াই সরাসরি পরের আয়াত পূর্ণ ভলিউমে
-      if(document.hidden){ finish(); return; }
-      // ফেডের মাঝে অ্যাপ ব্যাকগ্রাউন্ডে গেলেও যেন আটকে না থাকে
-      setTimeout(finish, duration + 400);
-      const start = performance.now();
-      const fromVol = oldAud.volume;
-      newAud.volume = 0;
-      const tick = (now)=>{
-        if(done) return;
-        const elapsed = now - start;
-        const t = Math.min(1, elapsed / duration);
-        const ease = t < 0.5 ? 2*t*t : -1 + (4-2*t)*t;
-        oldAud.volume = Math.max(0, fromVol * (1 - ease));
-        newAud.volume = Math.min(1, ease);
-        if(t < 1){
-          _crossfadeRaf = requestAnimationFrame(tick);
-        } else {
-          finish();
-        }
-      };
-      _crossfadeRaf = requestAnimationFrame(tick);
-    }catch(e){ resolve(); }
-  });
+/* ---------- গ্যাপলেস আয়াত বদল ----------
+   আগে: আয়াত শেষ হলে ("ended") পরের আয়াত ভলিউম ০ থেকে ৩০০ms ধরে ধীরে ধীরে জোরালো হতো। ফলে
+   পরের আয়াতের শুরুর শব্দ চাপা পড়ত, আর "ended" ইভেন্ট + play() শুরুর বিলম্বে ফাঁকও থাকত।
+   এখন: আয়াত শেষ হওয়ার ঠিক আগে (প্লে চালু হতে যত সময় লাগে ততটুকু আগে, নিজে মেপে নেয়) পরের আয়াত
+   পুরো ভলিউমে চালু হয়। আগের আয়াতের ভলিউম/অবস্থান কিছুই বদলানো হয় না — সে নিজে শেষ পর্যন্ত বাজে,
+   তাই কোনো আয়াতের শেষ বা শুরু কাটা পড়ে না। */
+let qxHandoffLeadMs = 60;
+let _qxHandoffTimer = null;
+function qxClearHandoffTimer(){ if(_qxHandoffTimer){ clearTimeout(_qxHandoffTimer); _qxHandoffTimer = null; } }
+
+function qxNextPlayableIdx(){
+  if(qxAudioRepeatMode === 2) return -1;
+  if(!autoPlayNext && qxAudioRepeatMode !== 1) return -1;
+  const n = currentPlayIdx + 1;
+  return n < currentPlaylist.length ? n : -1;
 }
 
-function qxPlayWithCrossfade(nextIdx){
+function qxAnnounceAyah(idx){
+  currentPlayIdx = idx;
+  const ni = currentPlaylist[idx];
+  if(ni){
+    audioTitle.textContent = ni.s.englishName + ' · আয়াত ' + toBn(ni.no);
+    highlightPlayingCard(ni.s.number, ni.no);
+  }
+}
+
+function qxStartPreloadedNext(nextIdx, isEarly){
   try{
-    if(_nextPreloadedIdx === nextIdx && _nextAudioObj.src){
-      const oldAud = audioObj;
-      const newAud = _nextAudioObj;
-      newAud.playbackRate = 1;
-      // Start newAud for overlap
-      try{ newAud.currentTime = 0; }catch(e){}
-      const playP = newAud.play().catch(()=>{});
-      qxEnsureRoomTone();
-      qxRoomToneFade(0.012, 80);
-      qxDoRealCrossfade(oldAud, newAud, 300).then(()=>{
-        try{ oldAud.pause(); }catch(e){}
-        qxSafeRevokeAudioSrc(oldAud);
-        oldAud.src = '';
-        oldAud.volume = 1;
-        // Swap: newAud becomes main audioObj, old becomes preload holder
-        const tmp = audioObj;
-        audioObj = _nextAudioObj;
-        _nextAudioObj = tmp;
-        _nextAudioObj.volume = 1;
-        _nextAudioObj.src = '';
-        _nextPreloadedIdx = -1;
-        qxRoomToneFade(0, 200);
-        // Re-attach listeners for new main if needed
-        qxRebindAudioEvents();
-        qxPreloadNextAyah();
-      });
-      return true;
+    if(_nextPreloadedIdx !== nextIdx || !_nextAudioObj.src) return false;
+    const newAud = _nextAudioObj;
+    if(isEarly && newAud.readyState < 2) return false;   // প্রস্তুত না থাকলে আগে বদল নয়; "ended" পথ আছে
+    const oldAud = audioObj;
+    newAud.playbackRate = 1;
+    newAud.volume = 1;
+    try{ newAud.currentTime = 0; }catch(e){}
+    const t0 = performance.now();
+    const onPlaying = () => {
+      newAud.removeEventListener('playing', onPlaying);
+      const dt = performance.now() - t0;
+      qxHandoffLeadMs = Math.max(15, Math.min(140, qxHandoffLeadMs * 0.6 + dt * 0.4));
+    };
+    newAud.addEventListener('playing', onPlaying);
+    newAud.play().catch(()=>{});
+    // ভূমিকা বদল: নতুনটা মূল, পুরোনোটা ধারক। পুরোনোর বাকি অংশ নিজে বাজতে দেওয়া হয়।
+    audioObj = newAud;
+    _nextAudioObj = oldAud;
+    _nextPreloadedIdx = -1;
+    qxClearHandoffTimer();
+    qxAnnounceAyah(nextIdx);
+    let released = false;
+    const release = () => {
+      if(released) return;
+      released = true;
+      oldAud.removeEventListener('ended', release);
+      if(_nextAudioObj !== oldAud) return;
+      try{ oldAud.pause(); }catch(e){}
+      qxSafeRevokeAudioSrc(oldAud);
+      try{ oldAud.removeAttribute('src'); oldAud.load(); }catch(e){}
+      oldAud.volume = 1;
+      qxPreloadNextAyah();
+    };
+    if(isEarly && !oldAud.paused && !oldAud.ended){
+      oldAud.addEventListener('ended', release);
+      setTimeout(release, 2500);
+    } else {
+      release();
     }
+    qxRebindAudioEvents();
+    return true;
   }catch(e){}
   return false;
+}
+
+function qxMaybeScheduleHandoff(){
+  try{
+    qxClearHandoffTimer();
+    const a = audioObj;
+    if(!a || a.paused || a.ended || !Number.isFinite(a.duration) || a.duration <= 0) return;
+    const nextIdx = qxNextPlayableIdx();
+    if(nextIdx < 0 || _nextPreloadedIdx !== nextIdx) return;
+    const remainingMs = (a.duration - a.currentTime) * 1000 / (a.playbackRate || 1);
+    if(remainingMs > 1500) return;   // এখনো দূরে; পরের timeupdate এ আবার দেখা হবে
+    const delay = Math.max(0, remainingMs - qxHandoffLeadMs);
+    _qxHandoffTimer = setTimeout(() => {
+      _qxHandoffTimer = null;
+      if(audioObj !== a || a.paused || a.ended) return;
+      const leftMs = (a.duration - a.currentTime) * 1000;
+      if(leftMs > qxHandoffLeadMs + 120){ qxMaybeScheduleHandoff(); return; }   // বাফারিং/সিকের কারণে পিছিয়ে গেছে
+      const ni = qxNextPlayableIdx();
+      if(ni >= 0) qxStartPreloadedNext(ni, true);
+    }, delay);
+  }catch(e){}
 }
 
 let _qxAudioEventsBound = false;
@@ -2129,8 +2160,23 @@ function highlightPlayingCard(surahNo, ayahNo, forceScroll){
   if (card) {
     card.classList.add("playing");
     // Follow playback only when the user has not taken control of scrolling.
-    if(forceScroll || (qxReaderSessionAutoScroll && !qxReaderUserScrolled && !qxAyahIsInViewport(card, 72))){
-      card.scrollIntoView({ behavior: forceScroll ? "auto" : qxScrollBehavior(), block: "center" });
+    if(forceScroll){
+      card.scrollIntoView({ behavior: "auto", block: "center" });
+    } else if(qxReaderSessionAutoScroll && !qxReaderUserScrolled){
+      // হেডার ও নিচের প্লেয়ার বারের মাঝের দৃশ্যমান অংশে আয়াতটা না থাকলেই স্ক্রল করি
+      const hdr = document.querySelector("header");
+      const barShown = audioBar && audioBar.style.display !== "none";
+      const top = (hdr ? hdr.offsetHeight : 62) + 8;
+      const bottom = window.innerHeight - (barShown ? audioBar.offsetHeight : 0) - 8;
+      const r = card.getBoundingClientRect();
+      const avail = bottom - top;
+      const tooTall = r.height > avail;
+      const visible = tooTall ? (r.top >= top && r.top <= bottom - 40) : (r.top >= top && r.bottom <= bottom);
+      if(!visible){
+        let target = window.scrollY + r.top - top;
+        if(!tooTall) target -= (avail - r.height) / 2;
+        window.scrollTo({ top: Math.max(0, target), behavior: qxScrollBehavior() });
+      }
     }
   }
 }
@@ -2296,37 +2342,33 @@ try{ qxInitAudioHide(); }catch(e){}
 /* দুটো অডিও এলিমেন্টেই (আসল ও প্রিলোড/ক্রসফেড) "ended" শোনা হয়: swap-এর পর নতুন মূল এলিমেন্টেও অটো-প্লে চলে */
 function qxHandleAudioEnded(){
   if(qxAudioRepeatMode === 2 && currentPlayIdx >= 0 && currentPlayIdx < currentPlaylist.length){
-    playAyahAtIndex(currentPlayIdx);
+    // একই আয়াত আবার: নতুন করে লোড না করে শুরুতে ফিরে চালাই, তাই ফাঁক প্রায় নেই
+    try{
+      audioObj.currentTime = 0;
+      audioObj.play().catch(() => playAyahAtIndex(currentPlayIdx));
+    }catch(e){ playAyahAtIndex(currentPlayIdx); }
     return;
   }
   const hasNext = currentPlayIdx + 1 < currentPlaylist.length;
   if (qxAudioRepeatMode === 1 && currentPlaylist.length > 0) {
     const nextIndex = hasNext ? currentPlayIdx + 1 : 0;
-    if(!qxPlayWithCrossfade(nextIndex)) playAyahAtIndex(nextIndex);
-    else {
-      try{
-        const ni = currentPlaylist[nextIndex];
-        if(ni){ currentPlayIdx = nextIndex; audioTitle.textContent = ni.s.englishName + ' · আয়াত ' + toBn(ni.no); highlightPlayingCard(ni.s.number, ni.no); }
-      }catch(e){}
-    }
+    if(!qxStartPreloadedNext(nextIndex, false)) playAyahAtIndex(nextIndex);
     return;
   }
   if (autoPlayNext && hasNext) {
-    // Phase 2: try preloaded crossfade first, else normal
-    if(!qxPlayWithCrossfade(currentPlayIdx + 1)){
-      playAyahAtIndex(currentPlayIdx + 1);
-    } else {
-      // Update title for next item
-      try{
-        const ni = currentPlaylist[currentPlayIdx + 1];
-        if(ni){ currentPlayIdx = currentPlayIdx + 1; audioTitle.textContent = ni.s.englishName + ' · আয়াত ' + toBn(ni.no); highlightPlayingCard(ni.s.number, ni.no); }
-      }catch(e){}
-    }
+    // আগে-থেকে-প্রস্তুত পরের আয়াত থাকলে সঙ্গে সঙ্গে (ফেড ছাড়া) চালাই, নইলে স্বাভাবিক পথে
+    if(!qxStartPreloadedNext(currentPlayIdx + 1, false)) playAyahAtIndex(currentPlayIdx + 1);
   } else {
     audioPlayPause.textContent = "{{play_arrow}}";
   }
 }
 [audioObj, _nextAudioObj].forEach(aud => aud.addEventListener("ended", () => { if (aud === audioObj) qxHandleAudioEnded(); }));
+/* আয়াত শেষ হওয়ার ঠিক আগের মুহূর্ত ধরে পরের আয়াত শুরু করার সময় নির্ধারণ */
+[audioObj, _nextAudioObj].forEach(aud => {
+  aud.addEventListener("timeupdate", () => { if (aud === audioObj) qxMaybeScheduleHandoff(); });
+  aud.addEventListener("playing", () => { if (aud === audioObj) qxMaybeScheduleHandoff(); });
+  ["pause", "seeking", "emptied", "waiting"].forEach(ev => aud.addEventListener(ev, () => { if (aud === audioObj) qxClearHandoffTimer(); }));
+});
 
 /* Keep every ayah card's play/pause quick button in step with the audio element */
 function qxSyncPlayButtons(){
@@ -2749,7 +2791,21 @@ function restoreReaderScroll(y, renderToken){
 let scrollSaveTimer = 0;
 function qxMarkReaderUserScroll(){ if(reading) qxReaderUserScrolled = true; }
 window.addEventListener("wheel", qxMarkReaderUserScroll, { passive:true });
-window.addEventListener("touchstart", qxMarkReaderUserScroll, { passive:true });
+let qxTouchY0 = null;
+window.addEventListener("touchstart", e => { const t = e.touches && e.touches[0]; qxTouchY0 = t ? t.clientY : null; }, { passive:true });
+// শুধু আসল টানা (drag) ব্যবহারকারীর স্ক্রল ধরা হয়; বাটনে ট্যাপ বা প্লেয়ার বারে স্পর্শ নয়
+window.addEventListener("touchmove", e => {
+  if(!reading || qxTouchY0 === null) return;
+  const t = e.touches && e.touches[0];
+  if(!t) return;
+  if(e.target && e.target.closest && e.target.closest("#audioBar, #audioFloat, input[type='range']")) return;
+  if(Math.abs(t.clientY - qxTouchY0) > 10) qxReaderUserScrolled = true;
+}, { passive:true });
+// প্লে / আগের / পরের বা আয়াতের ▷ বাটনে চাপলে অটো স্ক্রল আবার চালু
+document.addEventListener("click", e => {
+  const el = e.target && e.target.closest ? e.target.closest("#audioPlayPause, #audioPrev, #audioNext, .ayah-play-btn") : null;
+  if(el){ qxReaderUserScrolled = false; qxReaderSessionAutoScroll = true; }
+}, true);
 window.addEventListener("keydown", event => {
   if(reading && ["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(event.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target && event.target.tagName || "")) qxMarkReaderUserScroll();
 });
