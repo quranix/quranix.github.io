@@ -1730,7 +1730,7 @@ function renderPrayer(){
   }
 
   // আলাদা GPS অপশন: ওপরের ড্রপডাউন থেকে স্বাধীন; চাপলে লোকেশন নিয়ে বিভাগ, জেলা ও থানা/উপজেলা নিজে ভরে দেয়
-  const gpsBtn = mk("button", "qx-gps-btn", "{{my_location}} GPS দিয়ে লোকেশন শনাক্ত করুন");
+  const gpsBtn = mk("button", "qx-gps-btn", "{{location_on}} GPS দিয়ে লোকেশন শনাক্ত করুন");
   gpsBtn.type = "button";
   const gpsNote = mk("div", "note");
   gpsBtn.onclick = () => { if (!gpsNote.parentNode) gpsBtn.insertAdjacentElement("afterend", gpsNote); useGps(gpsNote); };
@@ -1810,7 +1810,10 @@ function renderPrayer(){
   dstSel.value = String(dstAdd);
   dstSel.onchange = () => { dstAdd = Number(dstSel.value); lsSet("dstAdd", dstAdd); renderPrayer(); };
   dstLabel.appendChild(dstSel);
+  const dstHelp = mk("small", "note", "ডে-লাইট সেভিংস হলো কিছু দেশে গ্রীষ্মকালে ঘড়ি ১ ঘণ্টা এগিয়ে রাখার নিয়ম। এতে সূর্যাস্তের পরের সময়সূচি বদলাতে পারে। বাংলাদেশে সাধারণত এটি বন্ধ রাখুন; অটো টাইমজোনে এই সেটিং প্রযোজ্য নয়।");
+  dstHelp.style.cssText = "display:block;grid-column:1/-1;margin-top:4px;line-height:1.5";
   mRow.appendChild(dstLabel);
+  mRow.appendChild(dstHelp);
 
   settingsCard.appendChild(mRow);
   app.appendChild(settingsCard);
@@ -2992,10 +2995,16 @@ function openSettingsModal() {
   }
 
   function fontField(label, options, isSelected, onChange) {
-    const field = mk("div", "set-field");
-    field.appendChild(mk("span", "set-label", label));
-    field.appendChild(selectEl(label, options, isSelected, onChange));
-    return field;
+    const row = mk("div", "set-row set-choice-row");
+    row.appendChild(mk("span", "set-label", label));
+    const control = mk("span", "set-choice-control");
+    const select = selectEl(label, options, isSelected, onChange);
+    select.classList.remove("set-select");
+    select.classList.add("set-choice-select");
+    control.appendChild(select);
+    control.appendChild(mk("span", "ms", "chevron_right"));
+    row.appendChild(control);
+    return row;
   }
 
   // Collapsible section: <details> + <summary>, three parts (font, translation/tafsir/audio, gesture/animation)
@@ -3567,23 +3576,24 @@ setInterval(checkPrayerAlerts, 5000);
     var curArName=(function(){ try{ var f=AR_FONTS.find(function(x){return x[0]===appPrefs.arFont;}); return f?f[1]:'Amiri Quran'; }catch(e){ return 'Amiri Quran'; } })();
     var curBnName=(function(){ try{ var f=BN_FONTS.find(function(x){return x[0]===appPrefs.bnFont;}); return f?f[1]:'Hind Siliguri'; }catch(e){ return 'Hind Siliguri'; } })();
     box.innerHTML=head('{{text_fields}} ফন্ট সেটিংস') +
-      '<div class="qx-ios-sec">SIZE</div>' +
-      '<div class="qx-ios-card">' +
-        '<div class="qx-ios-row"><b>App Size</b><div class="qx-ios-ctrl"><button class="qx-ios-btn" id="ppAppMinus">−</button><span>'+uiPct+'%</span><button class="qx-ios-btn" id="ppAppPlus">+</button></div></div>' +
-        '<div class="qx-ios-row"><b>Arabic Size</b><div class="qx-ios-ctrl"><span>'+arFs+'px</span><button class="qx-ios-btn" id="ppArMinus">A-</button><button class="qx-ios-btn" id="ppArPlus">A+</button></div></div>' +
-        '<div class="qx-ios-row"><b>Bengali Size</b><div class="qx-ios-ctrl"><span>'+bnFs+'px</span><button class="qx-ios-btn" id="ppBnMinus">অ-</button><button class="qx-ios-btn" id="ppBnPlus">অ+</button></div></div>' +
+      '<div class="set-sec">' +
+        '<div class="set-row set-choice-row"><b class="set-label">অ্যাপের সাইজ</b><span class="set-choice-value"><small>'+uiPct+'%</small></span></div>' +
+        '<div class="set-row"><span class="set-label">আরবি আকার</span><span class="set-choice-value"><small>'+arFs+'px</small><span class="ms" aria-hidden="true">text_fields</span></span><div class="set-stepper"><button type="button" id="ppArMinus" aria-label="আরবি আকার কমান">A−</button><button type="button" id="ppArPlus" aria-label="আরবি আকার বাড়ান">A+</button></div></div>' +
+        '<div class="set-row"><span class="set-label">বাংলা আকার</span><span class="set-choice-value"><small>'+bnFs+'px</small></span><div class="set-stepper"><button type="button" id="ppBnMinus" aria-label="বাংলা আকার কমান">অ−</button><button type="button" id="ppBnPlus" aria-label="বাংলা আকার বাড়ান">অ+</button></div></div>' +
       '</div>' +
-      '<div class="qx-ios-sec">FONT</div>' +
-      '<div class="qx-ios-card">' +
-        '<button class="qx-ios-row" id="ppArFontRow" style="width:100%;border:0;text-align:left;cursor:pointer"><b>Arabic Font</b><span class="qx-ios-link"><small>'+curArName+'</small><span class="ms qx-ios-chev" data-nosnippet>chevron_right</span></span></button>' +
-        '<button class="qx-ios-row" id="ppBnFontRow" style="width:100%;border:0;text-align:left;cursor:pointer"><b>Bengali Font</b><span class="qx-ios-link"><small>'+curBnName+'</small><span class="ms qx-ios-chev" data-nosnippet>chevron_right</span></span></button>' +
+      '<div class="set-sec">' +
+        '<button class="set-row set-choice-row" id="ppArFontRow" type="button" style="width:100%;text-align:left"><b class="set-label">আরবি ফন্ট</b><span class="set-choice-value"><small>'+curArName+'</small><span class="ms" aria-hidden="true">chevron_right</span></span></button>' +
+        '<button class="set-row set-choice-row" id="ppBnFontRow" type="button" style="width:100%;text-align:left"><b class="set-label">বাংলা ফন্ট</b><span class="set-choice-value"><small>'+curBnName+'</small><span class="ms" aria-hidden="true">chevron_right</span></span></button>' +
       '</div>';
-    document.getElementById('ppAppMinus').onclick=function(){
-      var order=['small','medium','lite']; var idx=order.indexOf(appPrefs.uiSize||'small'); if(idx>0){ appPrefs.uiSize=order[idx-1]; lsSet('appPrefs',appPrefs); applyAppPrefs(); renderFontPopup(); }
-    };
-    document.getElementById('ppAppPlus').onclick=function(){
-      var order=['small','medium','lite']; var idx=order.indexOf(appPrefs.uiSize||'small'); if(idx<order.length-1){ appPrefs.uiSize=order[idx+1]; lsSet('appPrefs',appPrefs); applyAppPrefs(); renderFontPopup(); }
-    };
+    var appRow=box.querySelector('.set-choice-row');
+    if(appRow){
+      var appSelect=document.createElement('select'); appSelect.className='set-choice-select'; appSelect.setAttribute('aria-label','অ্যাপের সাইজ');
+      [['small','Small'],['medium','Medium'],['lite','Large']].forEach(function(pair){ var opt=document.createElement('option'); opt.value=pair[0]; opt.textContent=pair[1]; opt.selected=(appPrefs.uiSize||'small')===pair[0]; appSelect.appendChild(opt); });
+      appSelect.onchange=function(){ appPrefs.uiSize=appSelect.value; lsSet('appPrefs',appPrefs); applyAppPrefs(); renderFontPopup(); };
+      var ctrl=document.createElement('span'); ctrl.className='set-choice-control'; ctrl.appendChild(appSelect);
+      var arrow=document.createElement('span'); arrow.className='ms'; arrow.textContent='chevron_right'; ctrl.appendChild(arrow);
+      appRow.querySelector('.set-choice-value').replaceWith(ctrl);
+    }
     document.getElementById('ppArMinus').onclick=function(){ var v=Math.max(20,getFs()-2); localStorage.setItem('fs', String(v)); document.documentElement.style.setProperty('--qx-fs-ar-base', v+'px'); renderFontPopup(); };
     document.getElementById('ppArPlus').onclick=function(){ var v=Math.min(48,getFs()+2); localStorage.setItem('fs', String(v)); document.documentElement.style.setProperty('--qx-fs-ar-base', v+'px'); renderFontPopup(); };
     document.getElementById('ppBnMinus').onclick=function(){ if(typeof appPrefs==='undefined') return; appPrefs.bnFs=Math.max(13,(appPrefs.bnFs||16)-1); lsSet('appPrefs',appPrefs); applyAppPrefs(); renderFontPopup(); };
@@ -3594,14 +3604,14 @@ setInterval(checkPrayerAlerts, 5000);
   function renderFontListPopup(kind){
     var list=(kind==='ar'?AR_FONTS:BN_FONTS); var cur=(kind==='ar'?appPrefs.arFont:appPrefs.bnFont);
     var title=(kind==='ar'?'Arabic Font':'Bengali Font');
-    var html=head('{{font_download}} '+title) + '<div class="qx-ios-card">';
+    var html=head('{{font_download}} '+title) + '<div class="set-sec">';
     list.forEach(function(f){
       var on=(f[0]===cur);
-      html+='<button class="qx-ios-row" data-v="'+f[0].replace(/"/g,'&quot;')+'" style="width:100%;border:0;text-align:left;cursor:pointer;'+(on?'background:#f0fdfa':'')+'"><b>'+f[1]+'</b><span class="qx-ios-link">'+(on?'<span class="ms" style="color:#0F766E" data-nosnippet>check</span>':'')+'<span class="ms qx-ios-chev" data-nosnippet>chevron_right</span></span></button>';
+      html+='<button class="set-row qx-font-option'+(on?' on':'')+'" data-v="'+f[0].replace(/"/g,'&quot;')+'" type="button"><b class="set-label">'+f[1]+'</b><span class="ms" aria-hidden="true">'+(on?'check':'chevron_right')+'</span></button>';
     });
-    html+='</div><div style="height:12px"></div><button class="pp-btn" id="ppFontBack" style="background:#fff;color:#000;border:1px solid var(--qx-border)">পেছনে</button>';
+    html+='</div><div style="height:12px"></div><button class="pp-btn" id="ppFontBack" type="button">পেছনে</button>';
     box.innerHTML=html;
-    box.querySelectorAll('.qx-ios-row[data-v]').forEach(function(btn){
+    box.querySelectorAll('.qx-font-option[data-v]').forEach(function(btn){
       btn.onclick=function(){
         var v=this.getAttribute('data-v');
         if(kind==='ar') appPrefs.arFont=v; else appPrefs.bnFont=v;
@@ -5605,7 +5615,18 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     const renderList = () => {
       const query = search.value.trim().toLowerCase();
       list.innerHTML = "";
-      const rows = getSurahList().filter(s => !query || String(s.number) === query || (s.englishName || "").toLowerCase().includes(query) || (s.englishNameTranslation || "").toLowerCase().includes(query) || (s.name || "").includes(query));
+      const normalizeSearch = value => String(value == null ? "" : value)
+        .toLowerCase()
+        .replace(/[০-৯]/g, d => String("০১২৩৪৫৬৭৮৯".indexOf(d)))
+        .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        .normalize("NFC");
+      const normalizedQuery = normalizeSearch(query);
+      const rows = getSurahList().filter(s => {
+        const meta = window.SURAH_META && window.SURAH_META.find(item => Number(item.n) === Number(s.number));
+        const searchable = [s.number, s.englishName, s.englishNameTranslation, s.name, meta && meta.bn]
+          .map(normalizeSearch);
+        return !normalizedQuery || searchable.some(value => value.includes(normalizedQuery));
+      });
       page.querySelector("#qxFaCount").textContent = bnNumber(rows.length) + "টি";
       rows.forEach(s => {
         const row = document.createElement("div"); row.className = "qx-fa-row"; row.dataset.surah = String(s.number);

@@ -412,30 +412,6 @@ h1 {
   padding: calc(6px * var(--qx-scale)) 16px calc(12px * var(--qx-scale)) calc(4px * var(--qx-scale));
   background: var(--qx-tile-bg);
 }
-.settings-modal-header .close-btn {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: calc(40px * var(--qx-scale));
-  height: calc(40px * var(--qx-scale));
-  padding: 0;
-  border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius-lg);
-  background: var(--qx-card-bg);
-  color: var(--qx-meta-color);
-  font-size: calc(22px * var(--qx-scale));
-  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
-}
-
-.settings-modal-header .close-btn:hover {
-  background: var(--qx-hover);
-  color: var(--qx-text-color);
-}
-
-.settings-modal-header .close-btn:focus-visible {
-  outline: 2px solid var(--qx-main-color);
-  outline-offset: 2px;
-}
 .modal-header {
   display: flex;
   justify-content: space-between;
@@ -491,10 +467,6 @@ h1 {
   padding: 0;
   font-size: var(--qx-fs-xl);
   line-height: 1.35;
-}
-.pp-header .pp-close {
-  position: static;
-  flex: 0 0 40px;
 }
 body.bars-hidden header {
   transform: translateY(-110%);
@@ -717,7 +689,7 @@ body.bars-hidden header {
   font-weight: 700;
 }
 
-/* [SURAH-BANNER] start — Makki teal / Madani navy, abstract pattern at 8% */
+/* [SURAH-BANNER] start — unified Option A green gradient for Surah title + Bismillah */
 .qx-surah-banner {
   position: relative;
   overflow: hidden;
@@ -726,13 +698,18 @@ body.bars-hidden header {
   padding: 16px 18px;
   border: 0;
   color: #fff;
-  background: #0f766e;
+  background: linear-gradient(118deg, #0b6b4b 0%, #07513f 52%, #063b35 100%);
   border-radius: var(--qx-radius-lg);
-  box-shadow: 0 8px 22px color-mix(in srgb, #0f766e 22%, transparent);
+  box-shadow: 0 8px 22px color-mix(in srgb, #07513f 26%, transparent);
 }
 .qx-surah-banner.madani {
-  background: #1e3a8a;
-  box-shadow: 0 8px 22px color-mix(in srgb, #1e3a8a 22%, transparent);
+  background: linear-gradient(118deg, #0b6b4b 0%, #07513f 52%, #063b35 100%);
+  box-shadow: 0 8px 22px color-mix(in srgb, #07513f 26%, transparent);
+}
+.qx-surah-banner .bism {
+  color: #fff;
+  margin: 14px 0 0;
+  line-height: 1.7;
 }
 .qx-surah-banner::before {
   content: "";
@@ -2118,6 +2095,91 @@ html,body,button,input,select,textarea {
   box-shadow: 0 0 0 3px var(--qx-main-soft);
 }
 
+/* Compact choice controls use the same row/card language as the grid menu. */
+.settings-body .set-row {
+  gap: 8px;
+  padding-left: calc(12px * var(--qx-scale));
+  padding-right: calc(12px * var(--qx-scale));
+}
+.set-sec > .set-row {
+  padding-left: calc(12px * var(--qx-scale));
+  padding-right: calc(12px * var(--qx-scale));
+}
+.qx-font-option { width: 100%; text-align: left; }
+.qx-font-option.on { border: 1px solid var(--qx-main-color); }
+.qx-font-option .ms { color: var(--qx-main-color); }
+.set-choice-row .set-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.set-choice-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 28%;
+  width: 28%;
+  min-width: 96px;
+  max-width: 36%;
+  margin-left: auto;
+}
+.set-choice-select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: calc(38px * var(--qx-scale));
+  padding: 0 calc(27px * var(--qx-scale)) 0 calc(10px * var(--qx-scale));
+  border: 1px solid var(--qx-border);
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--qx-tile-bg);
+  color: var(--qx-text-color);
+  font: inherit;
+  font-size: var(--qx-fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.set-choice-control > .ms {
+  position: absolute;
+  right: calc(7px * var(--qx-scale));
+  pointer-events: none;
+  color: var(--qx-meta-color);
+  font-size: calc(18px * var(--qx-scale));
+}
+.set-choice-value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex: 0 1 36%;
+  min-width: 96px;
+  max-width: 36%;
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--qx-border);
+  border-radius: 999px;
+  background: var(--qx-tile-bg);
+  color: var(--qx-text-color);
+  font-size: var(--qx-fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.set-choice-value small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.set-choice-value .ms { flex: 0 0 auto; color: var(--qx-meta-color); }
+@media (max-width: 360px) {
+  .set-choice-control { flex-basis: 36%; width: 36%; }
+}
+
 #q {
   display: none;
 }
@@ -2179,11 +2241,11 @@ html,body,button,input,select,textarea {
   left: auto;
   width: min(360px, calc(100vw - 2 * var(--qx-gutter)));
   height: auto;
-  max-height: calc(100vh - 80px);
+  max-height: calc(100dvh - 80px - env(safe-area-inset-top));
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  z-index: 120;
+  z-index: 130;
   background: var(--qx-tile-bg);
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
@@ -2345,24 +2407,35 @@ html,body,button,input,select,textarea {
   padding: calc(18px * var(--qx-scale));
   box-shadow: 0 20px 40px rgba(0,0,0,.3);
 }
-.pp-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
+.pp-close,
+.close-btn {
+  position: static;
   z-index: 2;
+  display: grid;
+  place-items: center;
+  flex: 0 0 calc(40px * var(--qx-scale));
   width: calc(40px * var(--qx-scale));
   height: calc(40px * var(--qx-scale));
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
   background: var(--qx-card-bg);
+  color: var(--qx-meta-color);
   font-size: calc(22px * var(--qx-scale));
   line-height: 1;
   cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+.pp-close:hover,
+.close-btn:hover {
+  background: var(--qx-hover);
   color: var(--qx-text-color);
-  padding: 0;
+}
+.pp-close:focus-visible,
+.close-btn:focus-visible {
+  outline: 2px solid var(--qx-main-color);
+  outline-offset: 2px;
 }
 .pp-tabs {
   display: flex;
@@ -2694,20 +2767,6 @@ html,body,button,input,select,textarea {
   padding: calc(24px * var(--qx-scale));
   border: 1px solid var(--qx-border);
   box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-}
-.close-btn {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: calc(40px * var(--qx-scale));
-  height: calc(40px * var(--qx-scale));
-  padding: 0;
-  border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius-lg);
-  background: var(--qx-card-bg);
-  color: var(--qx-meta-color);
-  font-size: calc(20px * var(--qx-scale));
-  cursor: pointer;
 }
 .sheet-ov {
   position: fixed;
@@ -3771,6 +3830,10 @@ body.ww-on .ayah .ar .ww-word {
 .he-ic .ms {
   font-size: calc(22px * var(--qx-scale));
   color: var(--qx-main-color);
+  font-variation-settings: 'FILL' 0 !important;
+}
+.he-ic .ms.qi::before {
+  content: var(--qi-o) !important;
 }
 /* [CLASS he-*] end */
 
@@ -3882,6 +3945,21 @@ body.ww-on .ayah .ar .ww-word {
 
 .surah-list-heading:has(.qx-topic-sort) .qx-view-toggle {
   flex: 0 0 auto;
+}
+
+/* Dictionary toolbar: compact search stays between the word count and view controls. */
+.surah-list-heading:has(.qx-topic-sort) .qx-search {
+  order: 0;
+  flex: 1 1 90px;
+  min-width: 90px;
+  max-width: 200px;
+  margin: 0 8px;
+}
+.surah-list-heading:has(.qx-topic-sort) .qx-topic-sort {
+  order: 1;
+}
+.surah-list-heading:has(.qx-topic-sort) .qx-view-toggle {
+  order: 2;
 }
 /* [TOPICS] end */
 
@@ -5786,6 +5864,13 @@ html.in-app .install-menu-item.show {
 .ms.qi[data-i="hijri"] {
   --qi-o: "\e806";
   --qi-s: "\e806";
+}
+/* Hijri calendar icon stays outline even when its navigation item is active. */
+html body .ms.qi[data-i="hijri"] {
+  font-variation-settings: 'FILL' 0 !important;
+}
+html body .ms.qi[data-i="hijri"]::before {
+  content: var(--qi-o) !important;
 }
 
 .ms.qi[data-i="qurbani"] {
@@ -8736,7 +8821,7 @@ html[data-theme="dark"] .trk-cat {
 
 /* [FULL-AUDIO-REFERENCE-UI] start */
 .qx-full-audio-page{max-width:560px;padding:0 12px calc(30px + env(safe-area-inset-bottom));}
-.qx-fa-topbar{display:flex;align-items:center;gap:11px;margin:0 -12px 12px;padding:12px 14px;background:var(--qx-top-bar,#0a4a3a);color:#fff;min-height:58px;box-sizing:border-box;}
+.qx-fa-topbar{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 12px;padding:12px 14px;background:#0a4a3a;color:#fff;min-height:58px;box-sizing:border-box;}
 .qx-fa-topbar .qx-fa-back{width:36px;height:36px;flex:0 0 36px;border:0;background:transparent;color:#fff;font-size:22px;}
 .qx-fa-brand{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;line-height:1.2;}
 .qx-fa-brand strong{font-size:15px;font-weight:700;color:#fff;}
@@ -8773,7 +8858,7 @@ html[data-theme="dark"] .trk-cat {
 .qx-fa-current-info small{font-size:11px;color:var(--qx-meta-color);}
 .qx-fa-open-list{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 12px;border:0;border-radius:24px;background:var(--qx-main-color);color:#fff;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;}
 .qx-fa-open-list .ms{font-size:19px;}
-@media(max-width:420px){.qx-fa-topbar{margin-left:-9px;margin-right:-9px;padding-left:12px;padding-right:12px}.qx-fa-player{min-height:min(680px,calc(100svh - 205px));padding:14px 12px 12px}.qx-fa-hero-art{min-height:240px}.qx-fa-hero-art .ms.qi{width:116px;height:116px;font-size:68px}.qx-fa-controls{gap:10px}}
+@media(max-width:420px){.qx-fa-topbar{margin-left:0;margin-right:0;padding-left:12px;padding-right:12px}.qx-fa-player{min-height:min(680px,calc(100svh - 205px));padding:14px 12px 12px}.qx-fa-hero-art{min-height:240px}.qx-fa-hero-art .ms.qi{width:116px;height:116px;font-size:68px}.qx-fa-controls{gap:10px}}
 [data-theme="dark"] .qx-fa-player{background:linear-gradient(180deg,color-mix(in srgb,var(--qx-main-color) 15%,var(--qx-card-bg)),var(--qx-card-bg));}
 /* [FULL-AUDIO-REFERENCE-UI] end */
 
@@ -9031,10 +9116,10 @@ main:has(.qx-full-audio-page) {
   background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=400');
 }
 .prayer-time-card.dhuhr {
-  background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400');
+  background-image: linear-gradient(rgba(0,0,0,0.12), rgba(0,0,0,0.34)), url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800');
 }
 .prayer-time-card.asr {
-  background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400');
+  background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800');
 }
 .prayer-time-card.maghrib {
   background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=400');
@@ -9410,6 +9495,33 @@ html[data-qx-theme]:not([data-qx-theme="default"]) .set-row{ background:var(--qx
 .audio-bar .audio-progress-fill{
   background: var(--qx-main-color);
 }
+/* [PHASE4-AUDIO-CONTROLS] start */
+.audio-bar .audio-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;}
+.audio-bar .audio-top-actions button{
+  width:38px;height:38px;min-width:38px;min-height:38px;flex:0 0 38px;
+  display:grid;place-items:center;padding:0;line-height:1;
+  border-radius:50%;box-sizing:border-box;
+}
+.audio-bar .audio-top-actions button .ms{font-size:21px;line-height:1;}
+.audio-bar .audio-ctrls.qx-audio-ctrls-v3{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;box-sizing:border-box;gap:clamp(5px,2.2vw,16px);
+}
+.audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-side-btn{
+  width:44px;height:44px;min-width:44px;flex:0 0 44px;
+  display:grid;place-items:center;margin:0;padding:0;
+}
+.audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-center-btn{
+  width:60px;height:60px;min-width:60px;flex:0 0 60px;
+  display:grid;place-items:center;margin:0;padding:0;
+}
+@media(max-width:360px){
+  .audio-bar .audio-ctrls.qx-audio-ctrls-v3{gap:4px;padding-left:8px;padding-right:8px;}
+  .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-side-btn{width:40px;height:40px;min-width:40px;flex-basis:40px;}
+  .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-center-btn{width:54px;height:54px;min-width:54px;flex-basis:54px;}
+}
+/* [PHASE4-AUDIO-CONTROLS] end */
+
 /* [PHASE2-AYAH-BAR-FIX] end */
 
 /* [PHASE2-AUDIO-SCROLL-FIX] start */
