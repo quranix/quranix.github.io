@@ -9493,6 +9493,19 @@ body:has(.audio-bar.visible) main{
 }
 .qx-full-audio-page .qx-fa-controls #qxFaSleep small:empty{ display: none; }
 /* [PHASE2-FA-PROGRESS] end */
+
+/* [PHASE3-FLOAT-LOADING] start */
+/* ফুটার লুকালে ফ্লোটিং অডিও বাটন ও অডিও বারও ফুটারের সাথে নিচে নেমে যায়, শূন্যে ঝুলে থাকে না */
+.audio-float{ transition: bottom .25s ease; }
+.audio-bar{ transition: bottom .25s ease; }
+body.bars-hidden .audio-float.with-nav{ bottom: calc(20px + env(safe-area-inset-bottom)); }
+body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
+
+/* প্লে চাপার পর অডিও আসল চালু হওয়া পর্যন্ত বাটন হালকা স্পন্দিত হয় */
+@keyframes qxPlayPulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.65; transform:scale(.94); } }
+.qx-surah-audio-btn.loading,
+.qx-fa-main-play.loading{ animation: qxPlayPulse 1s ease-in-out infinite; }
+/* [PHASE3-FLOAT-LOADING] end */
 </style>
 </head>
 <body>
@@ -9652,79 +9665,10 @@ body:has(.audio-bar.visible) main{
 <!-- [GRID-POPUP] end -->
 <!-- [SCRIPTS] start -->
 <script>
-/* [AUDIO-AUTOSCROLL-GUARD]
-   অডিও চলাকালীন অটো স্ক্রল চলবে, কিন্তু ব্যবহারকারী নিজে স্ক্রল শুরু করলেই অটো স্ক্রল বন্ধ।
-   আবার চালু হবে: প্লে/প্রিভ/নেক্সট বাটনে চাপলে, বা প্লেয়ার বন্ধ করলে। */
+/* [AUDIO-BAR-HEIGHT] প্লেয়ার বারের উচ্চতা --qx-audio-h এ রাখে, যাতে বারের নিচে শেষ আয়াত ঢাকা না পড়ে।
+   অটো স্ক্রল ও "নিজে স্ক্রল করলে বন্ধ" লজিক এখন js/quran.js এ। */
 (function(){
-  var userScrolled = false;
-  var lastClick = 0;
-  var touchY = null;
-
   function bar(){ return document.getElementById('audioBar'); }
-  function audioActive(){
-    var b = bar();
-    if (b && getComputedStyle(b).display !== 'none') return true;
-    var f = document.getElementById('audioFloat');
-    return !!(f && getComputedStyle(f).display !== 'none');
-  }
-  function ignorable(t){
-    return !!(t && t.closest && t.closest('#audioBar, input[type="range"], #gridPopupBox, #gridDropdown'));
-  }
-  function markUser(e){
-    if (!audioActive() || ignorable(e.target)) return;
-    userScrolled = true;
-  }
-
-  /* ব্যবহারকারীর নিজের স্ক্রল ধরা: টাচ-ড্র্যাগ, মাউস হুইল, কিবোর্ড */
-  document.addEventListener('touchstart', function(e){
-    touchY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
-  }, {passive:true, capture:true});
-  document.addEventListener('touchmove', function(e){
-    if (touchY === null || !e.touches || !e.touches[0]) return;
-    if (Math.abs(e.touches[0].clientY - touchY) > 8) markUser(e);
-  }, {passive:true, capture:true});
-  document.addEventListener('wheel', markUser, {passive:true, capture:true});
-  document.addEventListener('keydown', function(e){
-    if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].indexOf(e.key) !== -1) markUser(e);
-  }, true);
-
-  /* ক্লিক: প্লে-সংক্রান্ত বাটনে অটো স্ক্রল আবার চালু; ক্লিকের পরপর স্ক্রল কলকে ব্যবহারকারীর কাজ ধরা হয় */
-  document.addEventListener('click', function(e){
-    lastClick = Date.now();
-    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
-    if (!btn) return;
-    var id = btn.id || '';
-    var txt = (btn.textContent || '');
-    if (id === 'audioPlayPause' || id === 'audioPrev' || id === 'audioNext' ||
-        txt.indexOf('play_arrow') !== -1) {
-      userScrolled = false;
-    }
-    if (id === 'audioClose') userScrolled = false;
-  }, true);
-
-  /* অ্যাপের প্রোগ্রাম্যাটিক স্ক্রল কল আটকানো (শুধু অডিও চালু + ব্যবহারকারী স্ক্রল করেছে + সাম্প্রতিক ক্লিক নেই) */
-  function blocked(){
-    if (!audioActive()) { userScrolled = false; return false; }
-    if (!userScrolled) return false;
-    return (Date.now() - lastClick) > 800;
-  }
-  var _sIV = Element.prototype.scrollIntoView;
-  Element.prototype.scrollIntoView = function(){
-    if (blocked()) return;
-    return _sIV.apply(this, arguments);
-  };
-  ['scrollTo','scroll','scrollBy'].forEach(function(name){
-    var w = window[name];
-    if (typeof w === 'function') {
-      window[name] = function(){ if (blocked()) return; return w.apply(window, arguments); };
-    }
-    var ep = Element.prototype[name];
-    if (typeof ep === 'function') {
-      Element.prototype[name] = function(){ if (blocked()) return; return ep.apply(this, arguments); };
-    }
-  });
-
-  /* প্লেয়ার বারের উচ্চতা CSS ভ্যারিয়েবলে */
   function setBarH(){
     var b = bar();
     if (b) document.documentElement.style.setProperty('--qx-audio-h', b.offsetHeight + 'px');
