@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.89';
+const CACHE = 'quranix-v2.0.90';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v4';
 
 const CORE_ASSETS = [

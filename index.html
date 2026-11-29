@@ -3829,7 +3829,7 @@ body.ww-on .ayah .ar .ww-word {
 
 .he-ic .ms {
   font-size: calc(22px * var(--qx-scale));
-  color: var(--qx-main-color);
+  color: var(--qx-meta-color);
   font-variation-settings: 'FILL' 0 !important;
 }
 .he-ic .ms.qi::before {
@@ -4950,6 +4950,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .qx-fbar {
   margin: 10px 0 0;
 }
+/* Saved ayah reference stays left-aligned on mobile and desktop. */
+.qx-saved .ayah .no {
+  justify-content: flex-start;
+  text-align: left;
+}
+.qx-saved .ayah .no > .ayah-number {
+  flex: 0 1 auto !important;
+  justify-content: flex-start;
+  text-align: left;
+}
+
 /* [SAVED] end */
 
 /* [UI-KIT] start */
@@ -9764,7 +9775,7 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
     <!-- [AUDIO-BAR > Seek bar item] -->
     <div class="audio-progress-top"><input id="audioSeek" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="অডিও অগ্রগতি"><div class="audio-progress-fill" id="audioProgressFill"></div></div>
     <!-- [AUDIO-BAR > Title and top buttons item] -->
-    <div class="audio-top-row"><div class="audio-info"><b id="audioTitle">সূরা · আয়াত</b><small id="audioReciterLabel">মিশারি রশিদ আল-আফাসি</small></div><div class="audio-top-actions"><button id="audioHide" type="button" aria-label="মিনিমাইজ"><span class="ms" aria-hidden="true" data-nosnippet>expand_more</span></button><button id="audioClose" type="button" aria-label="প্লেয়ার বন্ধ করো"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div></div>
+    <div class="audio-top-row"><div class="audio-info"><b id="audioTitle">সূরা · আয়াত</b><small id="audioReciterLabel">মিশারি রশিদ আল-আফাসি</small></div><div class="audio-top-actions"><button id="audioHide" type="button" aria-label="মিনিমাইজ"><span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_down</span></button><button id="audioClose" type="button" aria-label="প্লেয়ার বন্ধ করো"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div></div>
     <!-- [AUDIO-BAR > Time item: directly below the #D9E6E5 title banner] -->
     <div class="audio-bottom"><span id="audioCurrentTime">০:০০</span><span id="audioDuration">০:০০</span></div>
     <!-- [AUDIO-BAR > Controls item] -->
@@ -9894,7 +9905,7 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
 
   function headerHtml(title, withBack){
     var backBtn = withBack
-      ? '<button type="button" class="pp-back" data-qx-act="back" aria-label="ফিরে যান"><span class="ms" aria-hidden="true" data-nosnippet>arrow_back</span></button>'
+      ? '<button type="button" class="pp-back" data-qx-act="back" aria-label="ফিরে যান"><span class="ms" aria-hidden="true" data-nosnippet>chevron_left</span></button>'
       : '';
     return '<div class="pp-header">' + backBtn + '<h3>' + title + '</h3>' +
       '<button type="button" class="pp-close" data-qx-act="close" aria-label="বন্ধ করুন"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div>';
