@@ -582,7 +582,7 @@ function renderHadithApiStatus(appEl){
   panel.appendChild(status);
   panel.appendChild(counts);
   appEl.appendChild(panel);
-  fetch(HADITH_API_BASE.replace(/\\/+$/,'')+'/collections')
+  fetch(HADITH_API_BASE.replace(/\/+$/,'')+'/collections')
     .then(function(response){
       if(!response.ok)throw new Error('HTTP '+response.status);
       return response.json();
