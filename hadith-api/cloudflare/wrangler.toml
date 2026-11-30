@@ -5,3 +5,7 @@ workers_dev = true
 
 # Configure six D1 bindings in Cloudflare Dashboard -> Worker -> Settings -> Bindings.
 # Required variable names: BUKHARI_DB, MUSLIM_DB, ABUDAWUD_DB, TIRMIDHI_DB, NASAI_DB, IBNMAJAH_DB.
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
