@@ -24,18 +24,18 @@ def main():
         raise SystemExit("Missing columns: " + ", ".join(sorted(required-actual)))
     schema = ("CREATE TABLE IF NOT EXISTS hadith (id INTEGER PRIMARY KEY, collection TEXT NOT NULL, "
               "hadithnumber INTEGER NOT NULL, ar TEXT NOT NULL DEFAULT '', bn TEXT NOT NULL DEFAULT '', "
-              "en TEXT NOT NULL DEFAULT '', data TEXT NOT NULL);\\n"
-              "CREATE INDEX IF NOT EXISTS idx_hadith_number_id ON hadith (hadithnumber, id);\\n")
+              "en TEXT NOT NULL DEFAULT '', data TEXT NOT NULL);\n"
+              "CREATE INDEX IF NOT EXISTS idx_hadith_number_id ON hadith (hadithnumber, id);\n")
     total = 0
     for collection in COLLECTIONS:
         target, count = outdir / (collection + ".sql"), 0
-        with target.open("w", encoding="utf-8", newline="\\n") as out:
+        with target.open("w", encoding="utf-8", newline="\n") as out:
             out.write(schema)
             rows = conn.execute("SELECT rowid AS source_rowid,collection,hadithnumber,ar,bn,en,data FROM hadith WHERE collection=? ORDER BY rowid",(collection,))
             for r in rows:
                 values = (str(int(r["source_rowid"])),sql_string(r["collection"]),str(int(r["hadithnumber"])),
                           sql_string(r["ar"]),sql_string(r["bn"]),sql_string(r["en"]),sql_string(r["data"]))
-                statement = "INSERT INTO hadith (id,collection,hadithnumber,ar,bn,en,data) VALUES ("+",".join(values)+");\\n"
+                statement = "INSERT INTO hadith (id,collection,hadithnumber,ar,bn,en,data) VALUES ("+",".join(values)+");\n"
                 if len(statement.encode("utf-8")) >= 100000:
                     raise SystemExit(f"Row {r['source_rowid']} exceeds D1 SQL statement limit")
                 out.write(statement); count += 1
