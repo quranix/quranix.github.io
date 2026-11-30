@@ -557,6 +557,64 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
   /* NOTE: CDN ref কমিট হ্যাশে পিন করা আছে, তাই রিপো বদলালেও অ্যাপ ভাঙবে না। হ্যাশ বদলাতে চাইলে এখানেই বদলান। */
 var HADITH_CDN_REF='e7bdd85';
 var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CDN_REF+'/';
+// Cloudflare Worker API. Override this value before quran.js loads when deploying elsewhere.
+var HADITH_API_BASE=window.QURANIX_HADITH_API_BASE||'https://quranix-worker.tofaelahmeddipu.workers.dev';
+var HADITH_API_COLLECTION_IDS={
+  'Bukhari':'bukhari',
+  'Muslim':'muslim',
+  'AbuDaud':'abudawud',
+  'At-tirmizi':'tirmidhi',
+  'Al-Nasai':'nasai',
+  'Ibne-Mazah':'ibnmajah'
+};
+function renderHadithApiStatus(appEl){
+  var panel=document.createElement('div');
+  panel.className='hadith-pkg';
+  panel.setAttribute('aria-live','polite');
+  var heading=document.createElement('h3');
+  heading.textContent='অনলাইন হাদিস API';
+  var status=document.createElement('div');
+  status.className='sub';
+  status.textContent='সংযোগ ও collection count যাচাই হচ্ছে…';
+  var counts=document.createElement('div');
+  counts.className='sub';
+  panel.appendChild(heading);
+  panel.appendChild(status);
+  panel.appendChild(counts);
+  appEl.appendChild(panel);
+  fetch(HADITH_API_BASE.replace(/\\/+$/,'')+'/collections')
+    .then(function(response){
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      return response.json();
+    })
+    .then(function(rows){
+      if(!Array.isArray(rows))throw new Error('অপ্রত্যাশিত API response');
+      var byId={};
+      rows.forEach(function(row){if(row&&row.id)byId[row.id]=row;});
+      var available=0;
+      var lines=[];
+      (HADITH_CORPUS||[]).forEach(function(collection){
+        var apiId=HADITH_API_COLLECTION_IDS[collection.id];
+        var row=apiId?byId[apiId]:null;
+        if(row){
+          available++;
+          lines.push(collection.name+': '+(typeof toBn==='function'?toBn(Number(row.published_hadith||0)):Number(row.published_hadith||0))+'টি মোট রেকর্ড');
+        }else{
+          lines.push(collection.name+': API-তে পাওয়া যায়নি');
+        }
+      });
+      status.textContent=available===6?'API সংযুক্ত · ৬টি collection পাওয়া গেছে':'API আংশিক · '+available+'/৬টি collection পাওয়া গেছে';
+      counts.textContent=lines.join(' · ');
+      var note=document.createElement('div');
+      note.className='ref';
+      note.style.marginTop='8px';
+      note.textContent='এই সংখ্যা API-তে থাকা মোট রেকর্ড; এগুলো strict sahih_only ফিল্টার করা সংখ্যা নয়।';
+      panel.appendChild(note);
+    })
+    .catch(function(error){
+      status.textContent='অনলাইন API-তে সংযোগ করা যায়নি ('+String(error&&error.message||error)+')। অফলাইন ডাউনলোড/প্যাকেজ ব্যবহার করা যাবে।';
+    });
+}
   function normalizeHadithRows(payload){
     var rows=Array.isArray(payload)?payload:(payload&&Array.isArray(payload.hadiths)?payload.hadiths:(payload&&Array.isArray(payload.data)?payload.data:(payload&&Array.isArray(payload.items)?payload.items:(payload&&Array.isArray(payload.hadith)?payload.hadith:null))));
     if(!rows && payload && payload.hadith) rows=[payload];
@@ -1371,7 +1429,7 @@ async function openOfflineHadithCollection(collection){
 }
 // [PAGE: Hadith Offline Collection Detail] end
 // [PAGE: Hadith] start
-function renderHadith(){if(typeof showOther==='function')showOther('{{i_hadith}} হাদিস প্যাকেজ');const appEl = document.getElementById('app');var info=document.createElement('div');info.className='note';info.style.textAlign='center';info.textContent='একে একে পড়ো, মুখস্থ হলে চিহ্নিত করো — ৬টি সহিহ গ্রন্থসহ';appEl.appendChild(info);
+function renderHadith(){if(typeof showOther==='function')showOther('{{i_hadith}} হাদিস প্যাকেজ');const appEl = document.getElementById('app');renderHadithApiStatus(appEl);var info=document.createElement('div');info.className='note';info.style.textAlign='center';info.textContent='একে একে পড়ো, মুখস্থ হলে চিহ্নিত করো — ৬টি সহিহ গ্রন্থসহ';appEl.appendChild(info);
 var pkgs=[{k:'nawawi',icon:'{{menu_book}}',name:'৪০ হাদিস (ইমাম নববী)',desc:'ইমাম নববীর সংকলন থেকে সোর্স-যাচাইকৃত নির্বাচিত হাদিস',count:HADITH_DATA.nawawi.length},{k:'qudsi',icon:'{{auto_awesome}}',name:'হাদিসে কুদসি',desc:'আল্লাহর কথা, রাসূল ﷺ-এর ভাষায় — হাদিস কুদসি থেকে সোর্স-যাচাইকৃত',count:HADITH_DATA.qudsi.length},{k:'short',icon:'{{lightbulb}}',name:'ছোট হাদিস — দৈনন্দিন জীবন',desc:'ছোট ছোট হাদিস, মুখস্থ করা সহজ — প্রতিদিন ১টা',count:HADITH_DATA.short.length}];pkgs.forEach(function(pk){var mem={};try{mem=JSON.parse(localStorage.getItem('quranix_hadith_mem')||'{}');}catch(e){}var done=0;for (let i=0;i<pk.count;i++){if(mem[pk.k+':'+i])done++;}var card=document.createElement('div');card.className='hadith-pkg';card.innerHTML='<h3>'+pk.icon+' '+pk.name+'</h3><div class="sub">'+pk.desc+'</div><div class="khatam-row" style="margin-top:8px"><span>'+(typeof toBn==='function'?toBn(pk.count):pk.count)+'টি হাদিস</span><span>মুখস্থ: '+(typeof toBn==='function'?toBn(done):done)+'/'+(typeof toBn==='function'?toBn(pk.count):pk.count)+'</span><span style="color:var(--qx-main-color);font-weight:700">খোলো {{chevron_right}}</span></div><div class="goal-track"><div class="goal-fill" style="width:'+Math.round(done/pk.count*100)+'%" ></div></div>';card.onclick=function(){renderHadithList(pk.k,pk.name);};appEl.appendChild(card);});
 // --- Six canonical Hadith collections (Kutub al-Sittah) ---
 var corpusTitle=document.createElement('div');
