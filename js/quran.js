@@ -785,7 +785,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
             if(!hResponse.ok) throw new Error(collection.name+' · অধ্যায় '+hc+' (HTTP '+hResponse.status+')');
             var hPayload=await hResponse.json();
             cached=normalizeHadithRows(hPayload);
-            if(!cached.length) throw new Error(collection.name+' · অধ্যায় '+hc+'-এ আরবি পাঠসহ ব্যবহারযোগ্য হাদিস পাওয়া যায়নি');
+            if(!cached.length) throw new Error(collection.name+' · অধ্যায় '+hc+'-এ শনাক্তযোগ্য উৎস-আইডিসহ ব্যবহারযোগ্য হাদিস পাওয়া যায়নি');
             if(expectedHadiths && cached.length!==expectedHadiths) throw new Error(collection.name+' · অধ্যায় '+hc+'-এ হাদিসসংখ্যা মেলেনি (পাওয়া '+cached.length+', প্রত্যাশিত '+expectedHadiths+')');
             await contentPut(hKey,cached);
           }
