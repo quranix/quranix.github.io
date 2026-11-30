@@ -3190,6 +3190,8 @@ function qxSortTopics(list){
     withSerial.sort((a, b) => a.t.bn.localeCompare(b.t.bn, "bn"));
   } else if (qxTopicSort === "imp"){
     withSerial.sort((a, b) => (b.t.ayahs.length - a.t.ayahs.length) || (b.t.count - a.t.count));
+  } else if (qxTopicSort === "num"){
+    /* নম্বর ক্রম: তালিকার নিজের ক্রমিক নম্বর (১, ২, ৩…) — সাজানো ছাড়াই */
   } else {
     withSerial.sort((a, b) => b.t.count - a.t.count);
   }
@@ -3215,7 +3217,8 @@ function qxSortDropdown(opts, current, onPick, ariaLabel){
   const sortMenu = document.createElement("div");
   sortMenu.setAttribute("role", "menu");
   sortMenu.setAttribute("aria-label", ariaLabel);
-  sortMenu.style.cssText = "display:none;position:absolute;top:calc(100% + 4px);z-index:var(--qx-z-dropdown);min-width:190px;max-width:calc(100vw - 28px);max-height:min(60vh,320px);overflow-y:auto;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-card-bg);color:var(--qx-text-color);box-shadow:0 8px 24px rgba(0,0,0,.18);";
+  sortMenu.className = "qx-sort-menu";
+  sortMenu.style.cssText = "display:none;position:absolute;top:calc(100% + 8px);z-index:var(--qx-z-dropdown);min-width:210px;max-width:calc(100vw - 28px);max-height:min(60vh,340px);overflow-y:auto;box-sizing:border-box;padding:6px;border:1px solid var(--qx-border);border-radius:18px;background:var(--qx-card-bg);color:var(--qx-text-color);box-shadow:0 12px 32px rgba(0,0,0,.22);";
   // Menu rows are divs (not buttons) so the icon-button rules of .qx-topic-sort do not apply to them.
   opts.forEach(([v, label], i) => {
     const isOn = v === current;
@@ -3223,8 +3226,9 @@ function qxSortDropdown(opts, current, onPick, ariaLabel){
     o.setAttribute("role", "menuitemradio");
     o.setAttribute("aria-checked", isOn ? "true" : "false");
     o.tabIndex = 0;
-    o.style.cssText = "display:flex;align-items:center;min-height:40px;box-sizing:border-box;padding:8px 12px;font-size:var(--qx-fs-sm);cursor:pointer;" + (i < opts.length - 1 ? "border-bottom:1px solid var(--qx-border);" : "") + "background:" + (isOn ? "var(--qx-main-color)" : "var(--qx-card-bg)") + ";color:" + (isOn ? "var(--qx-on-main)" : "var(--qx-text-color)") + ";";
-    o.textContent = label + (isOn ? " ✓" : "");
+    o.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;box-sizing:border-box;padding:0 14px;border-radius:12px;font-size:var(--qx-fs-sm);cursor:pointer;font-weight:" + (isOn ? "700" : "400") + ";background:" + (isOn ? "var(--qx-main-soft)" : "transparent") + ";color:" + (isOn ? "var(--qx-main-color)" : "var(--qx-text-color)") + ";";
+    const oLabel = document.createElement("span"); oLabel.textContent = label; o.appendChild(oLabel);
+    if (isOn) { const oTick = document.createElement("span"); oTick.textContent = "✓"; oTick.setAttribute("aria-hidden", "true"); o.appendChild(oTick); }
     const pick = (ev) => { ev.stopPropagation(); closeSortMenu(); onPick(v); };
     o.onclick = pick;
     o.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(ev); } };
@@ -3288,7 +3292,7 @@ function renderTopics(){
   app.appendChild(topicHead);
   // Sort — Grid/List-এর একই লাইনে, কাস্টম ড্রপডাউন (বাটন + মেনু)। নেটিভ <select> মোবাইলে ক্লিক না খাওয়ার কারণে বাদ দেওয়া।
   const topicHeading = qxListHeading(toBn(uniqueTopics.length) + "টি বিষয়");
-  const sortOpts = [["count","সংখ্যা অনুযায়ী"],["pair","জোড়া অনুযায়ী"],["bn","বাংলা বর্ণক্রম"],["imp","গুরুত্ব অনুযায়ী"]];
+  const sortOpts = [["num","নম্বর ক্রম"],["count","সংখ্যা অনুযায়ী"],["pair","জোড়া অনুযায়ী"],["bn","বাংলা বর্ণক্রম"],["imp","গুরুত্ব অনুযায়ী"]];
   const sortWrap = qxSortDropdown(sortOpts, qxTopicSort, v => { qxTopicSort = v; renderTopics(); }, "বিষয় সাজানো");
   // heading: [count] ........ [sort আইকন] [single view toggle] — sort ও toggle ডানে
   const toggleEl = topicHeading.querySelector(".qx-view-toggle");
@@ -3307,8 +3311,9 @@ function renderTopics(){
     });
     topicEmpty.style.display = shown ? "none" : "";
   };
-  const topicSearch = qxSearchBox(qxTopicQ, "বিষয়ের নাম, আরবি ধাতু বা নম্বর লিখুন…", "বিষয়ভিত্তিক আয়াতে খুঁজুন", v => { qxTopicQ = v; qxTopicFilterApply(); });
-  app.appendChild(topicSearch);
+  const topicSearch = qxSearchBox(qxTopicQ, "বিষয় খুঁজুন…", "বিষয়ের নাম, আরবি ধাতু বা নম্বর লিখে বিষয়ভিত্তিক আয়াতে খুঁজুন", v => { qxTopicQ = v; qxTopicFilterApply(); });
+  topicSearch.style.cssText = "flex:1 1 90px;min-width:90px;margin:0 8px;";
+  topicHeading.insertBefore(topicSearch, sortWrap);
   if (!QX_TOPICS.length) return msg("এখনো কোনো বিষয় যোগ হয়নি");
   const grid = qxListGrid();
   sorted.forEach(({ t, serial }) => {
@@ -3370,7 +3375,7 @@ function renderDict(){
   dictHeading.insertBefore(dictSort, dictHeading.querySelector(".qx-view-toggle"));
   /* ছোট সার্চ বক্স এখন একই হেডিং রোতে (গ্রিড/লিস্ট টগলের বামে); নিচের ফুল-চওড়া বক্স নেই */
   const dictSearch = qxSearchBox(qxDict150Q, "খুঁজুন…", "বাংলা অর্থ, আরবি শব্দ বা নম্বর (১–" + toBn(QX_DICT150.length) + ") লিখে শব্দার্থে খোঁজো", v => { qxDict150Q = v; renderDict150List(); });
-  dictSearch.style.cssText = "flex:1 1 90px;min-width:90px;max-width:200px;margin:0 8px;";
+  dictSearch.style.cssText = "flex:1 1 90px;min-width:90px;margin:0 8px;";
   dictHeading.insertBefore(dictSearch, dictSort);
   app.appendChild(dictHeading);
   const wrap = document.createElement("div"); wrap.id = "qx-dict150-list"; app.appendChild(wrap);
@@ -3872,24 +3877,28 @@ async function openSurah(n, y, targetAyah){
     const surahHeader = document.createElement("div");
     const revelation = String(s && (s.revelationType || s.type) || "").toLowerCase();
     const isMadani = revelation.indexOf("mad") >= 0 || revelation.indexOf("med") >= 0;
-    surahHeader.className = "sh qx-surah-header qx-surah-banner " + (isMadani ? "madani" : "makki");
-    const surahHeaderText = document.createElement("div");
-    surahHeaderText.className = "qx-surah-banner-text";
-    const surahHeaderName = document.createElement("span");
-    surahHeaderName.className = "qx-surah-header-name";
-    surahHeaderName.textContent = (s ? s.name : "সূরা " + n);
-    const surahHeaderSub = document.createElement("small");
-    surahHeaderSub.className = "qx-surah-banner-sub";
-    surahHeaderSub.textContent = (s && s.englishNameTranslation ? s.englishNameTranslation + " · " : "") + (s && s.englishName ? s.englishName : "") + " · " + (isMadani ? "মাদানী" : "মাক্কী");
-    surahHeaderText.appendChild(surahHeaderName);
-    surahHeaderText.appendChild(surahHeaderSub);
+    surahHeader.className = "sh qx-surah-header qx-surah-banner qx-sb2 " + (isMadani ? "madani" : "makki");
+    /* নতুন ব্যানার: উপরে আলাদা দুটি চিপ, মাঝে বড় বিসমিল্লাহ, নিচে বামে বাংলা নাম ও ডানে আরবি নাম */
+    const mkSb = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
+    const bnNames = (window.QX_BN_SURAH && window.QX_BN_SURAH.length === 114) ? window.QX_BN_SURAH : null;
+    const bnName = (bnNames && bnNames[n - 1]) || (s && s.englishName) || ("সূরা " + n);
+    const sbTop = mkSb("div", "qx-sb-top");
+    sbTop.append(mkSb("span", "qx-sb-chip", isMadani ? "মাদানী" : "মাক্কী"), mkSb("span", "qx-sb-chip", toBn(ayahs.length) + " আয়াত"));
+    surahHeader.appendChild(sbTop);
     if (n !== 1 && n !== 9) {
-      const b = document.createElement("div");
-      b.className = "bism";
-      b.textContent = bism;
-      surahHeaderText.appendChild(b);
+      const b = mkSb("div", "bism qx-sb-bism", bism);
+      surahHeader.appendChild(b);
     }
-    surahHeader.appendChild(surahHeaderText);
+    const sbDiv = mkSb("div", "qx-sb-div"); sbDiv.appendChild(mkSb("i", ""));
+    surahHeader.appendChild(sbDiv);
+    const sbBottom = mkSb("div", "qx-sb-bottom");
+    const sbBn = mkSb("div", "qx-sb-bn");
+    sbBn.appendChild(mkSb("strong", "qx-sb-bn-name", bnName));
+    if (s && s.englishNameTranslation) sbBn.appendChild(mkSb("small", "qx-sb-bn-sub", s.englishNameTranslation));
+    const sbAr = mkSb("span", "qx-sb-ar", (s ? s.name : "سورة " + n));
+    sbAr.setAttribute("lang", "ar"); sbAr.setAttribute("dir", "rtl");
+    sbBottom.append(sbBn, sbAr);
+    surahHeader.appendChild(sbBottom);
     app.appendChild(surahHeader);
     window._activeAyahList = ayahs;
     ayahs.forEach(a => app.appendChild(ayahCard("আয়াত " + toBn(a.no), cleanText(a), a.bn, a)));
