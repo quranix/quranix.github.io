@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a24">
+<title>Quranix Hadith</title>
+<style>
+:root{color-scheme:light;--ink:#17231f;--muted:#64716b;--line:#e1e8e3;--paper:#f5f8f5;--green:#145b43;--gold:#b58a43}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:#102a24;color:#fff;padding:25px 18px 30px}header .inner,main{max-width:920px;margin:auto}header h1{font-size:26px;margin:0;font-weight:750}header p{margin:4px 0 0;color:#c4d6cd;font-size:14px}
+main{padding:22px 16px 56px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 18px #173d2810}
+.controls{display:grid;grid-template-columns:1fr 150px 110px;gap:9px}.controls input,.controls select,.controls button{min-width:0;border:1px solid #d5dfd8;border-radius:10px;padding:12px;font:inherit;background:#fff;color:var(--ink)}button{cursor:pointer}.controls button,.primary{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.filters select{border:1px solid #d5dfd8;border-radius:9px;padding:9px;background:#fff;font:inherit}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;margin:17px 2px 10px}.results{display:grid;gap:12px;margin-top:12px}
+.hadith{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}.tag{font-size:12px;color:var(--green);font-weight:700;letter-spacing:.02em}
+.number{font-size:13px;color:var(--muted);float:right}.arabic{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:25px;line-height:1.9;text-align:right;direction:rtl;margin:13px 0 17px;color:#172f27}
+.translation{white-space:pre-wrap;margin:8px 0 0}.translation.bn{font-size:16px}.translation.en{color:#485750;font-size:14px}.empty,.error{padding:28px;text-align:center;color:var(--muted);background:#fff;border-radius:14px;border:1px dashed var(--line)}
+.pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0}.pager button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 15px}.pager button:disabled{opacity:.4;cursor:not-allowed}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:640px){.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}.controls button{grid-column:1/-1}.hadith{padding:14px}.arabic{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="inner"><h1>Quranix Hadith</h1><p>ছয়টি হাদিস সংকলন · আরবি · বাংলা · English</p></div></header>
+<main>
+<section class="panel" aria-label="হাদিস অনুসন্ধান">
+<form id="searchForm">
+<div class="controls">
+<input id="q" type="search" minlength="2" maxlength="200" placeholder="হাদিসের শব্দ লিখে খুঁজুন…" aria-label="Search hadith">
+<select id="collection" aria-label="Collection">
+<option value="">সব সংকলন</option><option value="bukhari">সহিহ বুখারি</option><option value="muslim">সহিহ মুসলিম</option><option value="abudawud">সুনান আবু দাউদ</option><option value="tirmidhi">জামে তিরমিজি</option><option value="nasai">সুনান নাসাঈ</option><option value="ibnmajah">সুনান ইবনে মাজাহ</option>
+</select>
+<button class="primary" type="submit">খুঁজুন</button>
+</div>
+<div class="filters"><select id="language" aria-label="Search language"><option value="all">সব ভাষা</option><option value="ar">আরবি</option><option value="bn">বাংলা</option><option value="en">English</option></select></div>
+</form>
+</section>
+<div class="meta"><span id="status">হাদিস লোড হচ্ছে…</span><span id="count"></span></div>
+<section id="results" class="results" aria-live="polite"></section>
+<nav class="pager" aria-label="Pagination"><button id="prev" disabled>← আগের</button><span id="pageLabel">১</span><button id="next" disabled>পরের →</button></nav>
+</main>
+<footer>Quranix · প্রকাশিত ডেটার গ্রেডিং ও অন্তর্ভুক্তির নীতি অনুযায়ী</footer>
+<script>
+const $=id=>document.getElementById(id);
+let page=1,total=0,mode="list",lastQuery="";
+const names={bukhari:"সহিহ বুখারি",muslim:"সহিহ মুসলিম",abudawud:"সুনান আবু দাউদ",tirmidhi:"জামে তিরমিজি",nasai:"সুনান নাসাঈ",ibnmajah:"সুনান ইবনে মাজাহ"};
+const bn=n=>new Intl.NumberFormat("bn-BD").format(n);
+function field(v){if(typeof v==="string")return v;if(v&&typeof v==="object")return v.text||"";return ""}
+function card(r){
+ const collection=r.collection||"";
+ const article=document.createElement("article");article.className="hadith";
+ const tag=document.createElement("div");tag.className="tag";tag.textContent=names[collection]||collection;
+ const num=document.createElement("span");num.className="number";num.textContent="হাদিস "+(r.hadithnumber??"");
+ tag.append(num);article.append(tag);
+ const ar=field(r.ar);if(ar){const p=document.createElement("p");p.className="arabic";p.lang="ar";p.textContent=ar;article.append(p)}
+ const bnText=field(r.bn);if(bnText){const p=document.createElement("p");p.className="translation bn";p.textContent=bnText;article.append(p)}
+ const en=field(r.en);if(en){const p=document.createElement("p");p.className="translation en";p.textContent=en;article.append(p)}
+ return article;
+}
+async function load(){
+ $("status").textContent="লোড হচ্ছে…";$("count").textContent="";$("results").replaceChildren();
+ const q=$("q").value.trim(),collection=$("collection").value,language=$("language").value;
+ mode=q?"search":"list";lastQuery=q;
+ const params=new URLSearchParams({page:String(page),limit:"20"});
+ if(collection)params.set("collection",collection);
+ let endpoint="/hadith";
+ if(q){endpoint="/search";params.set("q",q);params.set("language",language)}
+ try{
+  const response=await fetch(endpoint+"?"+params.toString());
+  const data=await response.json();if(!response.ok)throw new Error(data.detail||"তথ্য আনা যায়নি");
+  total=Number(data.total||0);$("status").textContent=q?"অনুসন্ধানের ফলাফল":"হাদিস";
+  $("count").textContent=bn(total)+"টি ফলাফল";
+  if(!data.results?.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="কোনো হাদিস পাওয়া যায়নি।";$("results").append(empty)}
+  else for(const item of data.results)$("results").append(card(item));
+  $("pageLabel").textContent=bn(page);$("prev").disabled=page<=1;$("next").disabled=page*20>=total;
+ }catch(e){$("status").textContent="সমস্যা হয়েছে";const el=document.createElement("div");el.className="error";el.textContent=e.message;$("results").append(el);$("prev").disabled=true;$("next").disabled=true}
+}
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();page=1;load()});
+$("collection").addEventListener("change",()=>{page=1;load()});
+$("language").addEventListener("change",()=>{if($("q").value.trim()){page=1;load()}});
+$("prev").addEventListener("click",()=>{if(page>1){page--;load();window.scrollTo({top:0,behavior:"smooth"})}});
+$("next").addEventListener("click",()=>{if(page*20<total){page++;load();window.scrollTo({top:0,behavior:"smooth"})}});
+load();
+</script>
+</body></html>
