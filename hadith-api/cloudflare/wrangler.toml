@@ -1,0 +1,7 @@
+name = "quranix-hadith-api"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+workers_dev = true
+
+# Configure six D1 bindings in Cloudflare Dashboard -> Worker -> Settings -> Bindings.
+# Required variable names: BUKHARI_DB, MUSLIM_DB, ABUDAWUD_DB, TIRMIDHI_DB, NASAI_DB, IBNMAJAH_DB.
