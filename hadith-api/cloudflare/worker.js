@@ -40,7 +40,7 @@ export default {
   if(request.method!=="GET")return json({detail:"Method not allowed"},405);
   const url=new URL(request.url),path=url.pathname.replace(/\/+$/,"")||"/";
   try{
-   if(path==="/")return json({name:"Quranix Hadith API",version:"1.0.0-cloudflare",docs:"https://github.com/quranix/quranix.github.io/tree/feature/hadith-api/hadith-api/cloudflare",health:"/health"});
+   if(path==="/" && env.ASSETS)return env.ASSETS.fetch(request);\n   if(path==="/")return json({name:"Quranix Hadith API",version:"1.0.0-cloudflare",docs:"https://github.com/quranix/quranix.github.io/tree/feature/hadith-api/hadith-api/cloudflare",health:"/health"});
    if(path==="/health"){
     const missing=COLLECTIONS.filter(item=>!getDatabase(env,item)).map(item=>item[2]);
     return json({status:missing.length?"needs_configuration":"ok",database_bindings_configured:6-missing.length,expected_databases:6,missing_bindings:missing});
