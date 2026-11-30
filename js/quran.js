@@ -566,8 +566,9 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     if(!Array.isArray(rows)) return [];
     return rows.map(function(item){var h=item&&item.hadith?item.hadith:item;return h&&typeof h==='object'?h:null;}).filter(function(h){
       var bn=h&&(h.bn||h.text||h.translation), ar=h&&(h.ar||h.arabic);
-      // Arabic matn is the required record identity; a missing translation must not drop the hadith.
-      return h && (h.hadith_id!==undefined || h.id!==undefined) && String(ar||'').trim();
+      // Keep identified source records even when either language field is missing.
+      // Missing text is surfaced in the card instead of silently deleting the hadith.
+      return h && (h.hadith_id!==undefined || h.id!==undefined);
     });
   }
   function hadithChapterUrl(collection,chapter){return HADITH_CDN+collection.folder+'/Chapter/'+chapter+'.json';}
@@ -777,7 +778,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
           var hKey=hadithChapterKey(collection.id,hc), cached=await contentGet(hKey);
           var chapterInfo=chapterMeta[hadithMetaIndex(collection,hc)];
           var expectedHadiths=hadithRangeCount(chapterInfo.hadis_range);
-          var cachedValid=Array.isArray(cached) && cached.length>0 && cached.every(function(h){return h && (h.hadith_id!==undefined || h.id!==undefined) && String(h.ar||h.arabic||'').trim();}) && (!expectedHadiths || cached.length===expectedHadiths);
+          var cachedValid=Array.isArray(cached) && cached.length>0 && cached.every(function(h){return h && (h.hadith_id!==undefined || h.id!==undefined);}) && (!expectedHadiths || cached.length===expectedHadiths);
           if(!cachedValid){
             job.controller=new AbortController();
             var hResponse=await fetch(hadithChapterUrl(collection,hc),{signal:job.controller.signal});
@@ -1303,14 +1304,14 @@ function buildHadithAyahCard(h){
   actions.appendChild(menu);
   no.appendChild(actions);
 
-  var arEl=document.createElement('div'); arEl.className='ar'; arEl.textContent=ar;
+  var arEl=document.createElement('div'); arEl.className='ar'; arEl.textContent=ar || 'আরবি মূল পাঠ অনুপস্থিত'; if(!ar) arEl.style.cssText='color:var(--qx-meta-color);font-size:var(--qx-fs-xs);font-style:italic';
   var bnEl=document.createElement('div'); bnEl.className='bn'; bnEl.textContent=bn || 'বাংলা অনুবাদ অনুপস্থিত'; if(!bn) bnEl.style.cssText='color:var(--qx-meta-color);font-size:var(--qx-fs-xs);font-style:italic';
   var ref=document.createElement('div'); ref.className='ref'; ref.style.cssText='font-size:var(--qx-fs-xs);color:var(--qx-meta-color);margin-top:6px';
   ref.textContent=[narrator,grade,chapterTitle].filter(Boolean).join(' • ');
 
   d.appendChild(no);
   if(ex.title){ var ttl=document.createElement('div'); ttl.className='hadith-title'; ttl.style.cssText='font-weight:700;color:var(--qx-main-color);margin:6px 0'; ttl.textContent=ex.title; d.appendChild(ttl); }
-  if(ar) d.appendChild(arEl);
+  d.appendChild(arEl);
   d.appendChild(bnEl);
   if(ref.textContent) d.appendChild(ref);
   if(ex.topics && ex.topics.length){ var tp=document.createElement('div'); tp.className='ref hadith-topics'; tp.style.cssText=ref.style.cssText; tp.textContent='বিষয়: '+ex.topics.join(', '); d.appendChild(tp); }
