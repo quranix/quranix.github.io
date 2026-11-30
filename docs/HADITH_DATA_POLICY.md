@@ -76,13 +76,15 @@ Matching should proceed in stages:
 
 A matching hash is an index aid, not proof of identity. Keep both raw Arabic and normalized comparison text.
 
-## 5. API behavior
+## 5. Subject-based static data model
 
-- `sahih_only=true` must filter by Quranix verification records, not by collection name, grade color, or unreviewed upstream labels.
-- Unknown or unverified records are excluded from strict `sahih_only` responses, but remain available when no strict filter is requested.
-- Return raw and normalized grade information plus verification provenance where available.
-- Preserve pagination totals after filtering and expose language availability (for example, `has_ar`, `has_bn`, `has_en`).
-- Offline packages must use the same canonical filtering semantics as the online API.
+- Hadith discovery and browsing are organized by subject/topic, not by collection name as the primary navigation.
+- A hadith has one canonical record. Topics reference its stable ID; do not duplicate the full Arabic/Bengali/English text for every topic.
+- A hadith may belong to multiple topics. Store topic IDs as a compact array or maintain a separate topic-to-hadith index.
+- Keep collection, book/chapter, hadith reference, narrator, and source edition as citation metadata on the canonical record.
+- Topic assignment is editorial metadata, not a change to the source text or authenticity grade. Do not infer a topic or grade when evidence is unclear.
+- Store the corpus as static, versioned files in the GitHub repository and load them from the GitHub Pages site. No Cloudflare Worker, D1 database, or custom hadith API is part of this design.
+- Reduce repository size by removing JSON whitespace, avoiding duplicated text, using compact field keys only if the schema documents them, and splitting large datasets into topic/index shards that can be loaded on demand. Do not truncate hadith text or provenance to save bytes.
 
 ## 6. Rights and redistribution
 
@@ -90,9 +92,7 @@ The inspected KafelaNetwork revision `e7bdd85` did not expose a root `LICENSE`, 
 
 ## 7. Current known limitations
 
-- The existing offline-package flow still fetches KafelaNetwork chapter JSON directly. The frontend now requests Worker `GET /collections` and displays per-collection total record counts as connection metadata only.
-- The merged Cloudflare Worker source exposes `/`, `/health`, `/collections`, `/hadith`, `/hadith/{collection}/{number}`, `/hadith/{collection}/{number}/grades`, and `/search`. Its current implementation does not implement the documented `sahih_only=true` filter; it must not be treated as a strict Sahih-only API.
-- The configured frontend Worker URL has not been live-verified in this environment. Online hadith text/search is intentionally not enabled until the deployed API implements and confirms the strict Quranix verification filter. The collection counts are total published rows, not Sahih-only counts.
-- The language audit found 363 Bengali-empty records and 298 English-empty records across 27,169 records; 239 lack both Bengali and English.
-- A sample of upstream chapter-one data showed mixed grade labels in the Sunan collections and at least one Abu Dawud row without Arabic text. This is a sample, not a complete six-book grade audit.
-- No production D1 writes or translation-enrichment writes are authorized or claimed by this document.
+- The current frontend still downloads chapter JSON from the pinned KafelaNetwork CDN revision; it has not yet been converted to a self-hosted static Quranix hadith corpus.
+- The uploaded language report covers 27,169 records and reports 363 Bengali-empty records and 298 English-empty records. It is an audit report, not the source dataset, so it cannot itself be converted into hadith JSON.
+- Redistribution rights for the inspected KafelaNetwork revision remain unconfirmed. Do not upload a repackaged copy of that dataset to the public GitHub repository until permission or a compatible license is established.
+- The static, subject-based corpus, its topic taxonomy, and the compact file layout remain to be built. No hadith authenticity/grade audit is included in this implementation step.
