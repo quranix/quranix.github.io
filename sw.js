@@ -10,7 +10,7 @@
 */
 
 /* [CACHE-NAMES] start */
-const CACHE = 'quranix-v2.0.107';
+const CACHE = 'quranix-v2.0.108';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 /* [CACHE-NAMES] end */
@@ -18,41 +18,42 @@ const CACHE_PREFIX = 'quranix-';
 /* [ASSET-LISTS] start */
 
 const CORE_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/quran-data.js',
-  '/data/topics.js',
-  '/data/dictionary.js',
-  '/data/district.js',
-  '/data/district-images.js',
-  '/js/quran.js',
-  '/data/hadith.js',
-  '/js/apps.js',
-  '/audio/surah-audio-manifest.json'
+  './',
+  './index.html',
+  './manifest.json',
+  './quran-data.js',
+  './data/topics.js',
+  './data/dictionary.js',
+  './data/district.js',
+  './data/district-images.js',
+  './js/quran.js',
+  './data/hadith.js',
+  './js/apps.js',
+  './audio/surah-audio-manifest.json'
 ];
 
 const OPTIONAL_ASSETS = [
-  '/fonts/material-symbols-rounded.woff2',
-  '/fonts/islamic-icons.ttf',
-  '/fonts/hind-siliguri-300.woff',
-  '/fonts/hind-siliguri-400.woff',
-  '/fonts/hind-siliguri-500.woff',
-  '/fonts/hind-siliguri-600.woff',
-  '/fonts/hind-siliguri-700.woff',
-  '/fonts/noto-naskh-arabic.woff',
-  '/fonts/amiri-quran.woff2',
-  '/fonts/noto-serif-bengali-400.woff2',
-  '/fonts/noto-serif-bengali-700.woff2',
-  '/fonts/kalpurush.woff2',
-  '/icons/icon-32.png',
-  '/icons/icon-48.png',
-  '/icons/icon-72.png',
-  '/icons/icon-96.png',
-  '/icons/icon-128.png',
-  '/icons/icon-180.png',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  './fonts/material-symbols-rounded.woff2',
+  './fonts/islamic-icons.ttf',
+  './fonts/hind-siliguri-300.woff',
+  './fonts/hind-siliguri-400.woff',
+  './fonts/hind-siliguri-500.woff',
+  './fonts/hind-siliguri-600.woff',
+  './fonts/hind-siliguri-700.woff',
+  './fonts/noto-naskh-arabic.woff',
+  './fonts/amiri-quran.woff2',
+  './fonts/noto-serif-bengali-400.woff2',
+  './fonts/noto-serif-bengali-700.woff2',
+  './fonts/kalpurush.woff2',
+  './icons/icon-32x32.png',
+  './icons/icon-48x48.png',
+  './icons/icon-180x180.png',
+  './icons/icon-maskable-192x192.png',
+  './icons/icon-maskable-512x512.png',
+  './icons/apple-touch-icon.png',
+  './icons/favicon.ico',
+  './icons/icon-192x192.png',
+  './icons/icon-512x512.png'
 ];
 
 /* [ASSET-LISTS] end */
