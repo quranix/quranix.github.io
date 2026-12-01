@@ -154,10 +154,12 @@ async function loadLocalHadithChapter(book, chapterId){
     var res = await fetch(url);
     if(!res.ok) throw new Error('HTTP '+res.status);
     var text = await res.text();
-    var cleaned = text.replace(/^[\s\S]*?export\s+const\s+hadiths\s*=\s*/, '').trim();
-    if(cleaned.endsWith(';')) cleaned = cleaned.slice(0,-1);
-    var fn = new Function('return '+cleaned);
-    var arr = fn();
+    var m = text.match(/export\s+const\s+hadiths\s*=\s*/);
+    if(!m) throw new Error('hadiths export not found');
+    var start = text.indexOf('[', m.index + m[0].length - 1);
+    var end = text.lastIndexOf(']');
+    if(start < 0 || end <= start) throw new Error('array bounds not found');
+    var arr = JSON.parse(text.slice(start, end + 1));
     return Array.isArray(arr) ? arr : [];
   }catch(e){
     console.error('[hadith] load failed', book, chapterId, e);
