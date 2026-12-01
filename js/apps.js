@@ -131,7 +131,10 @@
     x.onclick = function(){ finish(false); };
     if(no) no.onclick = function(){ finish(false); };
     yes.onclick = function(){ finish(true); };
-    setTimeout(function(){ try{ if(input){ input.focus(); input.select(); } else { yes.focus(); } }catch(e){} }, 60);
+    // সাজেশনসহ ডায়ালগে (স্লিপ টাইমার) খোলার সময় ইনপুটে ফোকাস দেওয়া হয় না, তাই কিবোর্ড নিজে থেকে চালু হয় না।
+    // কাস্টম সময় লিখতে ইনপুটে ট্যাপ করলেই শুধু কিবোর্ড খুলবে।
+    var hasSuggestions = !!(input && Array.isArray(opts.suggestions) && opts.suggestions.length);
+    setTimeout(function(){ try{ if(input){ if(!hasSuggestions){ input.focus(); input.select(); } } else { yes.focus(); } }catch(e){} }, 60);
   }
   function pick(o, k, d){ return (o && o[k] != null) ? o[k] : d; }
 
@@ -579,7 +582,7 @@ function qxSavedEmpty(text){
 function renderSaved(){
   showOther("{{star:f}} সংরক্ষিত");
   const seg = mk("div", "qx-seg");
-  [["cat", "ক্যাটাগরি অনুযায়ী"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
+  [["cat", "ক্যাটাগরি"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
     const b = mk("button", o[0] === savedView ? "on" : "", o[1]); b.type = "button";
     b.onclick = function(){ savedView = o[0]; savedFolder = null; renderSaved(); };
     seg.appendChild(b);
@@ -1481,7 +1484,7 @@ function renderPrayerLearnView(){
   }
 
   // List view
-  qxPrayerShowOther('{{i_learn}} নামাজ শিক্ষা - নববী পদ্ধতি');
+  qxPrayerShowOther('{{i_learn}} নামাজ শিক্ষা');
   const container = mk('div','qx-nm qx-sec-page');
 
   const introCard = mk('div','ayah qx-sec-card');
@@ -1575,7 +1578,7 @@ function renderPrayer(){
 
   // Sub-navigation tabs for Prayer Times, Qibla Compass, and Adhan Alerts
   const subTabs = mk("div", "p3-tabs");
-  [["learn","{{i_learn}} নামাজ শিক্ষা"],["times","{{i_mosque}} নামাজের সময়"],["qibla","{{i_qibla}} কিবলা কম্পাস"],["alerts","{{alarm}} আজান অ্যালার্ট"]].forEach(([k, label]) => {
+  [["learn","{{i_learn}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{i_qibla}} কিবলা"],["alerts","{{alarm}} আজান"]].forEach(([k, label]) => {
     const b = mk("button", prayerSubTab === k ? "on" : "", label);
     b.onclick = () => { prayerSubTab = k; renderPrayer(); };
     subTabs.appendChild(b);
@@ -2158,68 +2161,141 @@ document.getElementById("themeToggle").textContent = initialTheme === "dark" ? "
 
 // [THEMES: presets + seasons] start
 /* থিমের তালিকা এক জায়গায়। season না থাকলে থিম সব সময় থাকবে (Quranix, শান্তি)।
-   season থাকলে শুধু ওই সময়ে দেখা যাবে; সিজন শেষ হলে লুকিয়ে যাবে এবং সক্রিয় থাকলে ডিফল্টে (Quranix) ফিরবে।
-   ramadan = রমজানের পুরো মাস | qadr = রমজানের শেষ ১০ দিন | eid = ঈদুল ফিতরের ১০ দিন আগে থেকে ১০ দিন পর
-   adha = ঈদুল আজহার ১০ দিন আগে থেকে ১০ দিন পর */
+   season থাকলে শুধু ওই সময়ে তালিকায় দেখা যাবে (হিজরি তারিখ বাংলাদেশের হিসাবে):
+   ramadan = রমজানের পুরো ৩০ দিন (রহমত, মাগফিরাত, নাজাত) | qadr = রমজানের ২১ তারিখ থেকে শেষ পর্যন্ত
+   eid = ঈদুল ফিতরের ৩ দিন আগে থেকে ৭ দিন পর | adha = ঈদুল আজহার ৩ দিন আগে থেকে ৩ দিন পর
+   সিজন শেষ হলে সিজনাল থিম লুকিয়ে যায় এবং সক্রিয় থাকলে আগের বাছা থিমে (না থাকলে Quranix) ফিরে যায়।
+   ব্যানারের রঙ ও প্যাটার্ন index.html-এর [THEME-BANNER] অংশে, থিমের id ধরে (data-qx-theme / data-theme-id)। */
 window.QX_THEME_PRESETS = [
-  {id:"default", name:"Quranix", colors:{"--qx-home-bg":"#E8F5E9","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#0F766E","--qx-home-text":"#1B5E20"}},
-  {id:"shanti", name:"শান্তি", colors:{"--qx-home-bg":"#EAF4EC","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#1F7A4D","--qx-home-text":"#14532D"}},
-  {id:"rahmat", name:"রহমত", season:"ramadan", colors:{"--qx-home-bg":"#E8F5E9","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#2E7D32","--qx-home-text":"#1B5E20"}},
-  {id:"maghfirat", name:"মাগফিরাত", season:"ramadan", colors:{"--qx-home-bg":"#E8EAF6","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#5C6BC0","--qx-home-text":"#283593"}},
-  {id:"najat", name:"নাজাত", season:"ramadan", colors:{"--qx-home-bg":"#FFF3E0","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#EF6C00","--qx-home-text":"#E65100"}},
-  {id:"qadr", name:"লাইলাতুল কদর", season:"qadr", colors:{"--qx-home-bg":"#EDE7F6","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#5E35B1","--qx-home-text":"#311B92"}},
-  {id:"eid", name:"ঈদ", season:"eid", colors:{"--qx-home-bg":"#FFF8E1","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#B7791F","--qx-home-text":"#7A4B00"}},
-  {id:"adha", name:"ঈদুল আজহা", season:"adha", colors:{"--qx-home-bg":"#FDECEA","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#C62828","--qx-home-text":"#8E0000"}}
+  {id:"default", name:"Quranix", tag:"কুরআনের নিজস্ব পান্না সবুজ", colors:{"--qx-home-bg":"#E6F2EC","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#0E7C58","--qx-home-text":"#064E3B"}},
+  {id:"shanti", name:"শান্তি", tag:"স্থির ও শীতল টিল", colors:{"--qx-home-bg":"#E8F5F3","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#0F766E","--qx-home-text":"#134E4A"}},
+  {id:"rahmat", name:"রহমত", tag:"আসমান থেকে নেমে আসা করুণা", season:"ramadan", colors:{"--qx-home-bg":"#E6F1FA","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#2B7BB9","--qx-home-text":"#0F3F66"}},
+  {id:"maghfirat", name:"মাগফিরাত", tag:"গুনাহ ধুয়ে যাওয়ার শান্তি", season:"ramadan", colors:{"--qx-home-bg":"#ECE9F7","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#5B4BA6","--qx-home-text":"#2D2468"}},
+  {id:"najat", name:"নাজাত", tag:"মুক্তির ভোর", season:"ramadan", colors:{"--qx-home-bg":"#FFF1E0","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#C96F12","--qx-home-text":"#6B3500"}},
+  {id:"qadr", name:"লাইলাতুল কদর", tag:"হাজার মাসের চেয়ে উত্তম রাত", season:"qadr", colors:{"--qx-home-bg":"#E8EAF6","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#2F3F9E","--qx-home-text":"#1A237E"}},
+  {id:"eid", name:"ঈদুল ফিতর", tag:"শাওয়ালের নতুন চাঁদের আনন্দ", season:"eid", colors:{"--qx-home-bg":"#FFF6DD","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#9A6B12","--qx-home-text":"#5C3D00"}},
+  {id:"adha", name:"ঈদুল আজহা", tag:"হজ্জ ও কুরবানির স্মরণ", season:"adha", colors:{"--qx-home-bg":"#F1EEE6","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#7A5A12","--qx-home-text":"#2B2208"}}
 ];
 /* বাংলাদেশের হিজরি তারিখ: উম্মুল কুরা তারিখ থেকে ১ দিন পিছিয়ে (বাংলাদেশে মাস সাধারণত সৌদির ১ দিন পরে শুরু হয়)।
    নিজে থেকে মিলে যায়, হাতে কমানো/বাড়ানোর কিছু নেই। */
 window.qxBdHijri = function(date){
   try {
-    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric", month:"numeric"});
+    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric", month:"numeric", year:"numeric"});
     const p = {}; f.formatToParts(new Date(date.getTime() - 86400000)).forEach(x => { p[x.type] = x.value; });
-    const day = parseInt(p.day, 10), month = parseInt(p.month, 10);
-    return (day && month) ? {day: day, month: month} : null;
+    const day = parseInt(p.day, 10), month = parseInt(p.month, 10), year = parseInt(p.year, 10);
+    return (day && month) ? {day: day, month: month, year: year || 0} : null;
   } catch(e) { return null; }
+};
+/* সিজন চালু থাকলে "সিজন-হিজরিবছর" (যেমন ramadan-1448), নইলে null। পপ আপ ও "নতুন" ট্যাগ এই কী ধরে বছরে একবার করে কাজ করে। */
+window.qxThemeSeasonKey = function(season){
+  if(!season) return null;
+  const now = new Date(), h = window.qxBdHijri(now);
+  if(!h) return null;
+  if(season === "ramadan") return h.month === 9 ? "ramadan-" + h.year : null;
+  if(season === "qadr") return (h.month === 9 && h.day >= 21) ? "qadr-" + h.year : null;
+  const w = season === "eid" ? {m:10, d:1, from:-7, to:3} : season === "adha" ? {m:12, d:10, from:-3, to:3} : null;
+  if(!w) return null;
+  for(let i = w.from; i <= w.to; i++){
+    const x = window.qxBdHijri(new Date(now.getTime() + i * 86400000));
+    if(x && x.month === w.m && x.day === w.d) return season + "-" + x.year;
+  }
+  return null;
 };
 window.qxThemeSeasonActive = function(season){
   if(!season) return true;
-  const now = new Date(), h = window.qxBdHijri(now);
-  if(!h) return false;
-  if(season === "ramadan") return h.month === 9;
-  if(season === "qadr") return h.month === 9 && h.day >= 21;
-  const target = season === "eid" ? [10, 1] : season === "adha" ? [12, 10] : null;
-  if(!target) return false;
-  for(let i = -10; i <= 10; i++){
-    const x = window.qxBdHijri(new Date(now.getTime() + i * 86400000));
-    if(x && x.month === target[0] && x.day === target[1]) return true;
-  }
-  return false;
+  return !!window.qxThemeSeasonKey(season);
 };
 window.qxThemeIsExpired = function(id){
   const p = window.QX_THEME_PRESETS.find(t => t.id === id);
   return !!(p && p.season && !window.qxThemeSeasonActive(p.season));
 };
+/* সিজনাল থিম শেষ হলে যেখানে ফিরবে: সিজনাল থিম বাছার আগে শেষ যে সাধারণ থিম বাছা ছিল; না থাকলে Quranix */
+window.qxThemeFallback = function(){
+  const P = window.QX_THEME_PRESETS, prev = lsGet("qx_theme_prev", null);
+  return P.find(t => t.id === prev && !t.season) || P[0];
+};
+/* থিম প্রয়োগ (সেটিংস, পপ আপ ও অ্যাপ চালুর সময় একই ফাংশন)। silent = true হলে টোস্ট দেখায় না। */
+window.qxThemeApply = function(theme, silent){
+  const root = document.documentElement, P = window.QX_THEME_PRESETS;
+  const preset = theme && theme.id ? P.find(t => t.id === theme.id) : null;
+  const saved = preset || (theme && theme.id ? theme : P[0]);
+  const colors = saved.colors || {};
+  ["--qx-home-bg","--qx-home-card-bg","--qx-home-accent","--qx-home-text"].forEach(k => {
+    if(colors[k]) root.style.setProperty(k, colors[k]); else root.style.removeProperty(k);
+  });
+  root.dataset.qxTheme = saved.id;
+  root.dataset.homeTheme = saved.id;
+  const imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\//, "")) : "";
+  /* বাইরের ব্যাকগ্রাউন্ড: ছবির থিমে থিমের রঙ; বাকিতে CSS-ই ঠিক করে (লাইট/ডার্ক দুই মোডে)।
+     আগে ডার্ক মোডেও হালকা রঙ বসত, তাই সূরা ফুটারের চারপাশে হালকা ফালি দেখা যেত। */
+  if (imagePath) root.style.setProperty("--qx-outer-bg", colors["--qx-home-bg"] || "#E5E7EB"); else root.style.removeProperty("--qx-outer-bg");
+  root.style.setProperty("--qx-theme-image", imagePath ? "url('" + imagePath + "')" : "none");
+  root.style.setProperty("--qx-theme-overlay", imagePath ? "rgba(255,255,255,.08)" : "transparent");
+  const cur = lsGet("qx_theme_config", null);
+  if(saved.season){
+    // সিজনাল থিম: আগের সাধারণ থিম মনে রাখা + এই বছরের জন্য "নতুন" ট্যাগ বন্ধ
+    const curPreset = cur && cur.id ? P.find(t => t.id === cur.id) : null;
+    if(!lsGet("qx_theme_prev", null) && cur && cur.id && !(curPreset && curPreset.season)) lsSet("qx_theme_prev", cur.id);
+    const key = window.qxThemeSeasonKey(saved.season);
+    if(key){ const seen = lsGet("qx_theme_seen", {}) || {}; seen[saved.id] = key; lsSet("qx_theme_seen", seen); }
+  } else {
+    lsSet("qx_theme_prev", saved.id);
+  }
+  lsSet("qx_theme", saved.id);
+  lsSet("qx_theme_config", saved);
+  document.querySelectorAll(".qx-settings-theme-card").forEach(card => card.classList.toggle("on", card.dataset.themeId === saved.id));
+  if(!silent && typeof showToast === "function") showToast("থিম সংরক্ষণ হয়েছে");
+};
+/* মৌসুমের পপ আপ: রমজানের শুরু, লাইলাতুল কদর, দুই ঈদ। প্রতিটি হিজরি বছরে একবারই (থিম নিলেও, না নিলেও)।
+   রহমত/মাগফিরাত/নাজাতের আলাদা পপ আপ নেই। একবারে একটাই পপ আপ; ঈদ > কদর > রমজান। */
+window.qxThemeSeasonPopup = function(){
+  try {
+    if(typeof qxSheet !== "function" || document.querySelector(".sheet-ov,.modal-overlay")) return;
+    const P = window.QX_THEME_PRESETS, byId = id => P.find(t => t.id === id);
+    const POPUPS = [
+      {season:"eid", title:"ঈদুল ফিতর", text:"ঈদের আনন্দে অ্যাপের নতুন থিম এসেছে।", themes:["eid"]},
+      {season:"adha", title:"ঈদুল আজহা", text:"ঈদুল আজহার জন্য অ্যাপের নতুন থিম এসেছে।", themes:["adha"]},
+      {season:"qadr", title:"লাইলাতুল কদর", text:"রমজানের শেষ ১০ দিনের জন্য কদরের রাতের থিম এসেছে।", themes:["qadr"]},
+      {season:"ramadan", title:"রমজান", text:"রমজান উপলক্ষে তিনটি থিম এসেছে। পছন্দেরটি বেছে নিন।", themes:["rahmat","maghfirat","najat"], note:"* রহমত, মাগফিরাত ও নাজাত থিম - রমজানের ৩০ দিন ব্যবহার করা যাবে।"}
+    ];
+    const shown = lsGet("qx_theme_popups", {}) || {};
+    const active = POPUPS.map(p => ({p: p, key: window.qxThemeSeasonKey(p.season)})).filter(x => x.key);
+    const pick = active.find(x => !shown[x.key]);
+    if(!pick) return;
+    active.forEach(x => { shown[x.key] = 1; });   // একই সময়ের বাকি পপ আপও আর আসবে না
+    lsSet("qx_theme_popups", shown);
+    const cfg = pick.p;
+    qxSheet(cfg.title, function(box, close){
+      box.appendChild(mk("div", "qx-pop-text", cfg.text));
+      cfg.themes.forEach(function(id){
+        const th = byId(id); if(!th) return;
+        const row = mk("div", "qx-pop-theme");
+        const sw = mk("span", "qx-pop-sw"); sw.dataset.themeId = th.id;
+        const meta = mk("span", "qx-pop-meta");
+        meta.appendChild(mk("b", "", th.name)); meta.appendChild(mk("small", "", th.tag || ""));
+        const use = mk("button", "qx-btn", "ব্যবহার করুন"); use.type = "button";
+        use.onclick = function(){ window.qxThemeApply(th, false); close(); };
+        row.appendChild(sw); row.appendChild(meta); row.appendChild(use);
+        box.appendChild(row);
+      });
+      if(cfg.note) box.appendChild(mk("small", "qx-pop-note", cfg.note));
+      const later = mk("button", "qx-btn ghost", "এখন নয়"); later.type = "button"; later.onclick = close;
+      box.appendChild(later);
+    });
+  } catch(e) {}
+};
+(function qxThemePopupStart(){
+  const go = () => setTimeout(window.qxThemeSeasonPopup, 2500);
+  if(document.readyState === "complete") go(); else window.addEventListener("load", go);
+})();
 // [THEMES: presets + seasons] end
 
 // Persisted Theme & language preferences are restored during app startup.
 (function qxRestoreThemeAndLanguage(){
   let saved = lsGet("qx_theme_config", null);
-  if(saved && saved.id && window.qxThemeIsExpired(saved.id)){
-    saved = window.QX_THEME_PRESETS[0];
-    lsSet("qx_theme", saved.id); lsSet("qx_theme_config", saved);
-  }
-  if(saved && saved.id){
-    const root = document.documentElement, colors = saved.colors || {};
-    root.dataset.qxTheme = saved.id;
-    root.dataset.homeTheme = saved.id;
-    ["--qx-home-bg","--qx-home-card-bg","--qx-home-accent","--qx-home-text"].forEach(k=>{
-      if(colors[k]) root.style.setProperty(k,colors[k]);
-    });
-    root.style.setProperty("--qx-outer-bg",colors["--qx-home-bg"] || "var(--qx-outer-bg)");
-    const img = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\//,"")) : "";
-    root.style.setProperty("--qx-theme-image",img ? "url('"+img+"')" : "none");
-    root.style.setProperty("--qx-theme-overlay",img ? "rgba(255,255,255,.08)" : "transparent");
-  }
+  if(saved && saved.id && window.qxThemeIsExpired(saved.id)) saved = window.qxThemeFallback();
+  if(!saved || !saved.id) saved = window.QX_THEME_PRESETS[0];
+  window.qxThemeApply(saved, true);
   const lang = lsGet("qx_lang","bn");
   document.documentElement.setAttribute("lang",lang === "en" ? "en" : "bn");
 })();
@@ -3024,12 +3100,17 @@ function openSettingsModal() {
 
   const body = document.createElement("div"); body.className = "settings-body";
 
+  // Accordion controls register a syncer so they show the new values after a dedicated page saves.
+  const liveSync = [];
+  let collectSync = true;
+
   // Row with a label, a live value and a − / + stepper
   function sizeRow(label, getText, onMinus, onPlus, minusText, plusText) {
     const row = mk("div", "set-row");
     const lab = mk("span", "set-label", label);
     const val = mk("small", null, getText());
     lab.appendChild(val);
+    if (collectSync) liveSync.push(() => { val.textContent = getText(); });
     const stepper = mk("div", "set-stepper");
     const minus = mk("button", null, minusText); minus.type = "button"; minus.setAttribute("aria-label", label + " কমান");
     const plus = mk("button", null, plusText); plus.type = "button"; plus.setAttribute("aria-label", label + " বাড়ান");
@@ -3051,6 +3132,7 @@ function openSettingsModal() {
       sel.appendChild(o);
     });
     sel.onchange = () => onChange(sel.value);
+    if (collectSync) liveSync.push(() => { Array.from(sel.options).forEach(o => { o.selected = !!isSelected(o.value); }); });
     return sel;
   }
 
@@ -3076,6 +3158,124 @@ function openSettingsModal() {
     sec.appendChild(sum);
     return sec;
   }
+
+  // Dedicated settings pages: keep the original accordion controls below intact.
+  function openDedicatedSettingsPage(kind) {
+    collectSync = false;
+    const draft = {
+      uiSize: appPrefs.uiSize || "small",
+      fs: Number.isFinite(Number(fs)) ? Number(fs) : 30,
+      bnFs: appPrefs.bnFs || 16,
+      arFont: appPrefs.arFont || AR_FONTS[0][0],
+      bnFont: appPrefs.bnFont || BN_FONTS[0][0],
+      edition: currentEdition || "bn.bengali",
+      tafsir: (typeof tafsirId !== "undefined" ? tafsirId : 381),
+      reciter: currentReciter || "Saood_ash-Shuraym_128kbps"
+    };
+    body.replaceChildren();
+
+    const back = mk("button", "set-row qx-settings-back", "{{chevron_left}} ফিরে যান");
+    back.type = "button";
+    back.onclick = renderSettingsHome;
+    body.appendChild(back);
+
+    const pageTitle = mk("h4", "qx-settings-page-title", kind === "font" ? "ফন্ট কাস্টমাইজেশন" : "অনুবাদ, তাফসির ও অডিও");
+    body.appendChild(pageTitle);
+
+    if (kind === "font") {
+      const section = mk("div", "set-sec qx-settings-page-section");
+      section.appendChild(fontField("অ্যাপের সাইজ", [
+        ["lite", "Light (সবচেয়ে বড়)"], ["medium", "Medium"], ["small", "Small"]
+      ], val => draft.uiSize === val, val => { draft.uiSize = val; }));
+      section.appendChild(sizeRow("আরবি আকার", () => `${toBn(draft.fs)}px`, () => { draft.fs = Math.max(20, draft.fs - 2); }, () => { draft.fs = Math.min(52, draft.fs + 2); }, "A−", "A+"));
+      section.appendChild(sizeRow("বাংলা আকার", () => `${toBn(draft.bnFs)}px`, () => { draft.bnFs = Math.max(13, draft.bnFs - 1); }, () => { draft.bnFs = Math.min(24, draft.bnFs + 1); }, "অ−", "অ+"));
+      section.appendChild(fontField("আরবি ফন্ট", AR_FONTS, val => draft.arFont === val, val => { draft.arFont = val; }));
+      section.appendChild(fontField("বাংলা ফন্ট", BN_FONTS, val => draft.bnFont === val, val => { draft.bnFont = val; }));
+      body.appendChild(section);
+    } else {
+      const section = mk("div", "set-sec qx-settings-page-section");
+      section.appendChild(fontField("অনুবাদ", [
+        ["bn.bengali", "মাওলানা মুহিউদ্দীন খান"],
+        ["bn.zakaria", "ড. আবু বকর মুহাম্মাদ যাকারিয়া"],
+        ["en.sahih", "English · Saheeh International (Online)"],
+        ["en.yusufali", "English · Abdullah Yusuf Ali (Online)"],
+        ["en.asad", "English · Muhammad Asad (Online)"],
+        ["en.pickthall", "English · Marmaduke Pickthall (Offline)"]
+      ], val => draft.edition === val, val => { draft.edition = val; }));
+      section.appendChild(fontField("তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), val => String(draft.tafsir) === String(val), val => { draft.tafsir = val; }));
+      section.appendChild(fontField("তেলাওয়াতকারী (অডিও)", (typeof RECITERS !== "undefined" ? RECITERS : []), val => String(draft.reciter) === String(val), val => { draft.reciter = val; }));
+      body.appendChild(section);
+      const hint = mk("p", "qx-g-hint qx-settings-page-hint", "অনুবাদ ও তাফসিরের কিছু সংস্করণ এবং অডিও চালাতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ লাগতে পারে।");
+      body.appendChild(hint);
+    }
+
+    const actions = mk("div", "qx-settings-page-actions");
+    const cancel = mk("button", "switch-btn", "বাতিল");
+    cancel.type = "button";
+    cancel.onclick = renderSettingsHome;
+    const done = mk("button", "switch-btn on", "সম্পন্ন");
+    done.type = "button";
+    done.onclick = () => {
+      if (kind === "font") {
+        appPrefs.uiSize = draft.uiSize;
+        appPrefs.bnFs = draft.bnFs;
+        appPrefs.arFont = draft.arFont;
+        appPrefs.bnFont = draft.bnFont;
+        fs = draft.fs;
+        try { localStorage.setItem("fs", String(fs)); } catch (e) {}
+        document.documentElement.style.setProperty("--qx-fs-ar-base", fs + "px");
+        lsSet("appPrefs", appPrefs);
+        applyAppPrefs();
+        showToast("ফন্ট সেটিংস সংরক্ষণ করা হয়েছে");
+      } else {
+        currentEdition = draft.edition;
+        lsSet("edition", currentEdition);
+        const trans = document.getElementById("transSel");
+        if (trans) { trans.value = currentEdition; trans.dispatchEvent(new Event("change")); }
+        if (typeof tafsirId !== "undefined") {
+          tafsirId = parseInt(draft.tafsir, 10);
+          lsSet("tafsirId", tafsirId);
+        }
+        currentReciter = draft.reciter;
+        lsSet("reciter", currentReciter);
+        try { localStorage.setItem("reciter", JSON.stringify(currentReciter)); } catch (e) {}
+        const reciterLabel = document.getElementById("audioReciterLabel");
+        if (reciterLabel && typeof getReciterName === "function") reciterLabel.textContent = getReciterName(currentReciter);
+        if (typeof currentPlayIdx !== "undefined" && currentPlayIdx >= 0 && typeof audioObj !== "undefined" && !audioObj.paused && typeof playAyahAtIndex === "function") playAyahAtIndex(currentPlayIdx);
+        const tafsirMini = document.getElementById("gTafsirMini");
+        const selectedTafsir = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(x => String(x[0]) === String(draft.tafsir));
+        if (tafsirMini && selectedTafsir) tafsirMini.textContent = selectedTafsir[1] + " ›";
+        const reciterMini = document.getElementById("gReciterMini");
+        if (reciterMini && typeof getReciterName === "function") reciterMini.textContent = getReciterName(currentReciter) + " ›";
+        showToast("অনুবাদ, তাফসির ও অডিও সেটিংস সংরক্ষণ করা হয়েছে");
+      }
+      renderSettingsHome();
+    };
+    actions.appendChild(cancel);
+    actions.appendChild(done);
+    body.appendChild(actions);
+    body.scrollTop = 0;
+  }
+
+  function renderSettingsHome() {
+    liveSync.forEach(fn => fn());
+    body.replaceChildren();
+    body.appendChild(fontPageLink);
+    body.appendChild(contentPageLink);
+    body.appendChild(accSec);
+    body.appendChild(themeSec);
+    body.appendChild(langSec);
+    body.appendChild(transSec);
+    body.appendChild(gesSec);
+    body.scrollTop = 0;
+  }
+
+  const fontPageLink = mk("button", "set-row qx-settings-page-link", "ফন্ট কাস্টমাইজেশন খুলুন {{chevron_right}}");
+  fontPageLink.type = "button";
+  fontPageLink.onclick = () => openDedicatedSettingsPage("font");
+  const contentPageLink = mk("button", "set-row qx-settings-page-link", "অনুবাদ, তাফসির ও অডিও খুলুন {{chevron_right}}");
+  contentPageLink.type = "button";
+  contentPageLink.onclick = () => openDedicatedSettingsPage("content");
 
   // 1. Font: app size, text size, font change
   const accSec = accSection("{{text_fields}} ফন্ট কাস্টমাইজেশন");
@@ -3111,6 +3311,8 @@ function openSettingsModal() {
     appPrefs.bnFont = val; lsSet("appPrefs", appPrefs); applyAppPrefs();
   }));
 
+  body.appendChild(fontPageLink);
+  body.appendChild(contentPageLink);
   body.appendChild(accSec);
 
   // 1B. Theme selection (local presets + theme catalog)
@@ -3119,24 +3321,7 @@ function openSettingsModal() {
   themeSec.appendChild(themeGrid);
   // থিমের তালিকা উপরের [THEMES: presets + seasons] ব্লকে; এখানে শুধু এখন চালু সিজনের থিমগুলো দেখানো হয়
   const qxThemePresets = window.QX_THEME_PRESETS.filter(t => window.qxThemeSeasonActive(t.season));
-  const qxThemeApply = (theme) => {
-    const root = document.documentElement;
-    const saved = theme && theme.id ? theme : {id:"default"};
-    const colors = saved.colors || {};
-    ["--qx-home-bg","--qx-home-card-bg","--qx-home-accent","--qx-home-text"].forEach(k => {
-      if(colors[k]) root.style.setProperty(k, colors[k]); else root.style.removeProperty(k);
-    });
-    root.dataset.qxTheme = saved.id;
-    root.dataset.homeTheme = saved.id;
-    root.style.setProperty("--qx-outer-bg", colors["--qx-home-bg"] || (root.getAttribute("data-theme") === "dark" ? "var(--qx-c-night-outer)" : "#E5E7EB"));
-    const imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\//,"")) : "";
-    root.style.setProperty("--qx-theme-image", imagePath ? "url('" + imagePath + "')" : "none");
-    root.style.setProperty("--qx-theme-overlay", imagePath ? "rgba(255,255,255,.08)" : "transparent");
-    lsSet("qx_theme", saved.id);
-    lsSet("qx_theme_config", saved);
-    document.querySelectorAll(".qx-settings-theme-card").forEach(card => card.classList.toggle("on", card.dataset.themeId === saved.id));
-    showToast("থিম সংরক্ষণ হয়েছে");
-  };
+  const qxThemeApply = (theme, silent) => window.qxThemeApply(theme, silent);
   function qxRenderThemeCard(theme){
     const card = mk("button", "qx-settings-theme-card"); card.type="button"; card.dataset.themeId=theme.id;
     const preview=mk("span","preview");
@@ -3145,18 +3330,23 @@ function openSettingsModal() {
     else if(theme.colors && theme.colors["--qx-home-bg"]) preview.style.backgroundColor=theme.colors["--qx-home-bg"];
     card.appendChild(preview); card.appendChild(mk("span","name",theme.name_bn || theme.name));
     card.appendChild(mk("span","qx-theme-check","{{check_circle:f}}"));
-    card.onclick=()=>qxThemeApply(theme); themeGrid.appendChild(card);
+    if(theme.season){
+      // সিজনাল থিম বাছা না হওয়া পর্যন্ত "নতুন" দেখায়; পরের বছর আবার আসবে
+      const seen = lsGet("qx_theme_seen", {}) || {}, key = window.qxThemeSeasonKey(theme.season);
+      if(key && seen[theme.id] !== key) card.appendChild(mk("span","qx-theme-new","নতুন"));
+    }
+    card.onclick=()=>{ qxThemeApply(theme); const nb = card.querySelector(".qx-theme-new"); if(nb) nb.remove(); }; themeGrid.appendChild(card);
   }
   const currentTheme = lsGet("qx_theme_config", null);
   qxThemePresets.forEach(qxRenderThemeCard);
   fetch("themes.json", {cache:"no-cache"}).then(r=>r.ok?r.json():null).then(data=>{
     if(data && Array.isArray(data.themes)) data.themes.forEach(t=>qxRenderThemeCard(t));
     const selected=lsGet("qx_theme_config", null);
-    // সিজন শেষ হয়ে গেলে সক্রিয় সিজনাল থিম ডিফল্টে (Quranix) ফিরবে
-    if(selected && window.qxThemeIsExpired(selected.id)) qxThemeApply(qxThemePresets[0]);
-    else if(selected) qxThemeApply(selected);
-    else { const preset=qxThemePresets.find(t=>t.id===lsGet("qx_theme","default")) || qxThemePresets[0]; qxThemeApply(preset); }
-  }).catch(()=>{ if(currentTheme) qxThemeApply(window.qxThemeIsExpired(currentTheme.id) ? qxThemePresets[0] : currentTheme); });
+    // সিজন শেষ হয়ে গেলে সক্রিয় সিজনাল থিম আগের বাছা থিমে ফিরবে (না থাকলে Quranix)
+    if(selected && window.qxThemeIsExpired(selected.id)) qxThemeApply(window.qxThemeFallback(), true);
+    else if(selected) qxThemeApply(selected, true);
+    else { const preset=qxThemePresets.find(t=>t.id===lsGet("qx_theme","default")) || qxThemePresets[0]; qxThemeApply(preset, true); }
+  }).catch(()=>{ if(currentTheme) qxThemeApply(window.qxThemeIsExpired(currentTheme.id) ? window.qxThemeFallback() : currentTheme, true); });
   body.appendChild(themeSec);
 
   // 2. Interface language preference (translations are not present in source)
@@ -4461,29 +4651,29 @@ function trkBuildSummary(d, td, nDone, dhDone){
   var memCount=Object.keys(mem).length;
   var rozaMonth=0; Object.keys(d.roza).forEach(function(ds){ if(ds.slice(0,7)===td.slice(0,7)) rozaMonth++; });
   var items=[
-    {k:'namaz', name:'নামাজ',  meta:'আজকের ওয়াক্ত',   cur:nDone,      max:5,    color:'#16a34a', bt:'#fff'},
-    {k:'quran', name:'কুরআন',  meta:'আজ পড়া আয়াত',   cur:todayRead,  max:tgt,  color:'#0d9488', bt:'#fff'},
-    {k:'roza',  name:'রমজান',  meta:'এই মাসের দিন',   cur:rozaMonth,  max:30,   color:'#d4a017', bt:'#3b2a00'},
-    {k:'hifz',  name:'হিফজ',   meta:'মুখস্থ আয়াত',   cur:memCount,   max:6236, color:'#7c3aed', bt:'#fff'},
-    {k:'dhikr', name:'জিকির',  meta:'আজকের জিকির',    cur:dhDone,     max:4,    color:'#4ade80', bt:'#14532d'}
+    {k:'namaz', name:'নামাজ', meta:'আজকের ওয়াক্ত', cur:nDone, max:5, color:'#16a34a'},
+    {k:'quran', name:'কুরআন', meta:'আজ পড়া আয়াত', cur:todayRead, max:tgt, color:'#0d9488'},
+    {k:'roza', name:'রমজান', meta:'এই মাসের দিন', cur:rozaMonth, max:30, color:'#d4a017'},
+    {k:'hifz', name:'হিফজ', meta:'মুখস্থ আয়াত', cur:memCount, max:6236, color:'#7c3aed'},
+    {k:'dhikr', name:'জিকির', meta:'আজকের জিকির', cur:dhDone, max:4, color:'#4ade80'}
   ];
-  var sum=0, html='';
-  items.forEach(function(it){
-    var pct=it.max>0?Math.min(100,(it.cur/it.max)*100):0;
+  var C=2*Math.PI*43, segment=C/items.length, gap=7, sum=0, arcs='', legend='';
+  items.forEach(function(it,i){
+    var pct=it.max>0?Math.min(100,Math.max(0,(it.cur/it.max)*100)):0;
     if(it.cur>0 && pct<1) pct=1;
     sum+=pct;
-    html+='<button type="button" class="trk-sum-item" data-k="'+it.k+'" aria-label="'+it.name+' '+trkBn(it.cur)+'/'+trkBn(it.max)+'">'
-      +trkRing(pct,it.color,it.bt,trkBn(it.cur)+'/'+trkBn(it.max))
-      +'<span class="trk-sum-name">'+it.name+'</span><span class="trk-sum-meta">'+it.meta+'</span></button>';
+    var usable=Math.max(0,segment-gap), dash=(usable*pct/100).toFixed(2), offset=(-(i*segment)).toFixed(2);
+    var common='cx="60" cy="60" r="43" stroke-dashoffset="'+offset+'" transform="rotate(-90 60 60)"';
+    arcs+='<circle class="trk-multi-track" '+common+' stroke="var(--qx-border)" stroke-dasharray="'+usable.toFixed(2)+' '+(C-usable).toFixed(2)+'"/>';
+    arcs+='<circle class="trk-multi-arc" '+common+' stroke="'+it.color+'" stroke-dasharray="'+dash+' '+(C-dash).toFixed(2)+'"/>';
+    legend+='<button type="button" class="trk-multi-legend" data-k="'+it.k+'" aria-label="'+it.name+' '+trkBn(it.cur)+' / '+trkBn(it.max)+'"><i style="--trk-legend-color:'+it.color+'"></i><span>'+it.name+'</span><b>'+trkBn(it.cur)+'/'+trkBn(it.max)+'</b></button>';
   });
   var overall=Math.round(sum/items.length);
   var wrap=document.createElement('div'); wrap.className='trk-sum-wrap';
-  wrap.innerHTML='<div class="trk-sum">'+html+'</div>'
-    +'<div class="trk-overall"><div class="trk-overall-row"><b>সামগ্রিক অগ্রগতি</b><span>'+trkBn(overall)+'%</span></div>'
-    +'<div class="trk-overall-track"><div class="trk-overall-fill" style="width:'+overall+'%"></div></div></div>';
-  // ওয়্র্যাপারকেই ফেরত দিই; ভিতরের বাটনগুলো querySelectorAll দিয়ে পাওয়া যায়
+  wrap.innerHTML='<div class="trk-multi-card"><div class="trk-multi-ring"><svg class="trk-multi-svg" viewBox="0 0 120 120" role="img" aria-label="সামগ্রিক অগ্রগতি '+trkBn(overall)+' শতাংশ"><circle class="trk-multi-base" cx="60" cy="60" r="43"/>'+arcs+'<text class="trk-multi-percent" x="60" y="57">'+trkBn(overall)+'%</text><text class="trk-multi-caption" x="60" y="73">সামগ্রিক</text></svg></div><div class="trk-multi-legend-list">'+legend+'</div></div>';
   return wrap;
 }
+
 function trkBars(vals, color){
   var labels=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'], h='';
   for (var i=-6;i<=0;i++){
@@ -4654,6 +4844,19 @@ function renderTracker(){
   var c6=document.createElement('div'); c6.className='trk-cat';
   c6.innerHTML='<h3>{{star:f}} নিজের হ্যাবিট ট্র্যাকার</h3><div class="sub">নিজের মতো হ্যাবিট যোগ করো — যেমন পানি খাওয়া, ব্যায়াম, মিথ্যা না বলা, রাগ কন্ট্রোল ইত্যাদি</div>';
   c6.appendChild(trkDots(function(ds){ return d.habits.some(function(h){ return h.days && h.days[ds]; }); }));
+  var suggestions=document.createElement('div'); suggestions.className='trk-habit-suggestions';
+  var suggestionTitle=document.createElement('div'); suggestionTitle.className='trk-mini'; suggestionTitle.textContent='দ্রুত যোগ করো'; suggestions.appendChild(suggestionTitle);
+  [['💧','পর্যাপ্ত পানি'],['📚','বই পড়া'],['🤝','সদাচরণ'],['🌙','সময়মতো ঘুম']].forEach(function(item){
+    var sb=document.createElement('button'); sb.type='button'; sb.className='trk-habit-suggestion'; sb.textContent=item[0]+' '+item[1];
+    sb.onclick=function(){
+      if(d.habits.some(function(h){return h.name===item[1];})){ if(typeof showToast==='function') showToast('এই হ্যাবিটটি আগে থেকেই আছে'); return; }
+      if(d.habits.length>=100){ showToast('সর্বোচ্চ ১০০টি হ্যাবিট যোগ করা যাবে'); return; }
+      d.habits.push({id:Date.now(),name:item[1],icon:item[0],days:{}}); trkSave(d); renderTracker();
+      if(typeof showToast==='function') showToast('হ্যাবিট যোগ হয়েছে');
+    };
+    suggestions.appendChild(sb);
+  });
+  c6.appendChild(suggestions);
   if(!d.habits.length){ var e=document.createElement('div'); e.className='trk-mini'; e.textContent='এখনো কোনো হ্যাবিট নেই — নিচে + দিয়ে যোগ করো'; c6.appendChild(e); }
   d.habits.forEach(function(h){
     var streak=0; for (let i=0;i<30;i++){ if(h.days && h.days[trkDateOffset(-i)]) streak++; else if(i>0) break; }
@@ -4681,7 +4884,7 @@ function renderTracker(){
   c6.appendChild(add); appEl.appendChild(c6);
 
   var sumTargets={namaz:c1,quran:c2,roza:c4,hifz:c3,dhikr:c5};
-  sumEl.querySelectorAll('.trk-sum-item').forEach(function(btn){
+  sumEl.querySelectorAll('.trk-multi-legend').forEach(function(btn){
     btn.onclick=function(){ var k=btn.getAttribute('data-k'); if(trkOpenReport(k)) return; var el=sumTargets[k]; if(el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); };
   });
 
@@ -4889,7 +5092,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if(translit) html+='<div style="font-size:var(--qx-fs-lg);color:var(--qx-main-color);font-weight:700">'+esc(translit)+'</div>';
     html+='<div style="font-size:20px;font-weight:700;margin:8px 0">'+esc(meaning)+'</div>';
     html+='<div style="font-size:var(--qx-fs-sm);color:var(--qx-meta-color)">{{lightbulb}} টিপস: এই শব্দটা মনে রাখতে পুরো আয়াতটা ৩ বার পড়ো, তারপর শুধু এই শব্দটা ৩ বার বলো।</div>';
-    html+='<div style="margin-top:12px;display:flex;gap:8px"><button class="ac-btn ghost" id="wwPrev">{{chevron_left}} আগের শব্দ</button><button class="ac-btn" id="wwNext">পরের শব্দ {{chevron_right}}</button></div>';
+    html+='<div style="margin-top:12px;display:flex;gap:8px;justify-content:space-between"><button class="ac-btn ghost" id="wwPrev">{{chevron_left}} আগের শব্দ</button><button class="ac-btn" id="wwNext">পরের শব্দ {{chevron_right}}</button></div>';
     body.innerHTML=html;
     var prevBtn=body.querySelector('#wwPrev'), nextBtn=body.querySelector('#wwNext');
     // Find sibling words in same ayah card
@@ -6029,7 +6232,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     const value = await window.qxPromptAsync(
       "অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।",
       def,
-      { suggestions: [
+      { title: "স্লিপ টাইমার", suggestions: [
         { v: "15", t: "১৫ মিনিট" }, { v: "30", t: "৩০ মিনিট" }, { v: "45", t: "৪৫ মিনিট" }, { v: "60", t: "৬০ মিনিট" },
         { v: "শেষ", t: "সূরা শেষে" }
       ] }
