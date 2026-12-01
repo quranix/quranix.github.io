@@ -1,0 +1,116 @@
+{
+  "overview": {
+    "total_collections": 6,
+    "total_hadith": 34329,
+    "generated_from": "6 final.js files",
+    "reports_merged": [
+      "language-report-NEW",
+      "source-license-report",
+      "inspection",
+      "publication_index"
+    ]
+  },
+  "language_report_new": {
+    "content": "Total records: 34329\nEmpty Bengali: 0\nBengali containing Arabic characters: 2540\nEmpty English: 0\nEnglish containing Arabic characters: 0\n\n\n--- EMPTY BENGALI (first 200) ---\n\n--- EMPTY ENGLISH (first 200) ---\n",
+    "summary": {
+      "total_records": 34329,
+      "empty_bn": 0,
+      "empty_en": 0,
+      "bn_with_arabic": 2540
+    }
+  },
+  "language_report_old": {
+    "content": "Total records: 27169\nEmpty Bengali: 363\nBengali containing Arabic characters: 2378\nEmpty English: 298\nEnglish containing Arabic characters: 0\n\n\n--- EMPTY BENGALI ---\nbukhari #5710 | ID: 241\nBN: \nEN: \n\nbukhari #5711 | ID: 242\nBN: \nEN: \n\nbukhari #5774 | ID: 247\nBN: \nEN: \n\nbukhari #6074 | ID: 254\nBN: \nEN: \n\nbukhari #183 | ID: 494\nBN: \nEN: Narrated `Abdullah bin `Abbas:That he stayed overnight in the house of Maimuna the wife of the Prophet, his aunt. He added: I lay on the bed (cushion \n\nbukhari #221 | ID: 532\nBN: \nEN: Narrated Anas bin Malik:The Prophet (ﷺ) said as above\n\nbukhari #402 | ID: 710\nBN: \nEN: Narrated Anas:as above\n\nbukhari #690 | ID: 985\nBN: \nEN: Narrated Abu 'Is-haq:As above\n\nbukhari #774 | ID: 1069\nBN: \nEN: Anas said:One of the Ansar used to lead the Ansar in Salat in the Quba' mosque and it was his habit to recite Qul Huwal-lahu Ahad whenever he wanted t\n\nbukhari #875 | ID: 1166\nBN: \nEN: Narrated Umm Salama:Whenever Allah's Messenger (ﷺ) completed the Salat with Taslim, the women used to get up immediately and Allah's Messenger (ﷺ) wou\n\nbukhari #1132 | ID: 1412\nBN: \nEN: Narrated Al-Ashath:He (the Prophet (ﷺ) ) used to get up for the prayer on hearing the crowing of a cock\n\nbukhari #1199 | ID: 1474\nBN: \nEN: Narrated `Abdullah:The same as No. 290. from the Prophet\n\nbukhari #1228 | ID: 1504\nBN: \nEN: Narrated Salama bin 'Alqama:I asked Muhammad (bin Seereen) whether Tashah-hud should be recited after the two prostrations of Sahu. He replied, \"It is\n\nbukhari #1246 | ID: 1521\nBN: \nEN: Narrated Anas bin Malik:The Prophet (ﷺ) said, \"Zaid took over the flag and was martyred. Then it was taken by Jafar who was martyred as well. Then `Ab\n\nbukhari #1390 | ID: 1655\nBN: \nEN: Narrated Abu Bakr bin `Aiyash:Sufyan at-Tammar told me that he had seen the grave of the Prophet (ﷺ) elevated and convex\n\nbukhari #1390 | ID: 1656\nBN: \nEN: Narrated `Urwa:When the wall fell on them (i.e. graves) during the caliphate of Al-Walid bin `Abdul Malik, the people started repairing it, a",
+    "summary": {
+      "total": 27169,
+      "empty_bn": 363,
+      "empty_en": 298
+    }
+  },
+  "source_license_report": {
+    "content": "======================================================================\nQURANIX - HADITH COLLECTIONS - SOURCE & LICENSE REPORT\n======================================================================\n\nCollection: ABUDAWUD (abudawud-final.js)\n  File size: 15.47 MB\n  Total hadith: 5274\n  Chapters: 43\n  Original sources: Original: Sunnah.com, HadithBD, Islamic Foundation (mixed)\n  License: Not specified in publication_index\n  BN sources breakdown:\n    - original: 5270\n    - Fallback from EN - Original EN source: Sunnah.com | BN translation pending: 3\n    - Auto-filled from previous hadith #284 in same chapter (as above reference) - Sou: 1\n    Auto-filled (same matan / as above): 1\n    Fallback: 3\n  EN sources breakdown:\n    - original: 5272\n    - Auto-filled from previous hadith #906 in same chapter - Source: original: 1\n    - Auto-filled from previous hadith #4289 in same chapter - Source: original: 1\n    Auto-filled: 2\n    Fallback: 0\n\nCollection: BUKHARI (bukhari-final.js)\n  File size: 27.87 MB\n  Total hadith: 7589\n  Chapters: 98\n  Original sources: Original: Sunnah.com, HadithBD, Islamic Foundation (mixed)\n  License: Not specified in publication_index\n  BN sources breakdown:\n    - original: 7529\n    - Fallback from EN - Original EN source: Sunnah.com | BN translation pending: 36\n    - Auto-filled from previous hadith #5709 in same chapter (as above reference) - So: 1\n    - Auto-filled from previous hadith #5710 in same chapter (as above reference) - So: 1\n    - Auto-filled from previous hadith #5773 in same chapter (as above reference) - So: 1\n    Auto-filled (same matan / as above): 24\n    Fallback: 36\n  EN sources breakdown:\n    - original: 7580\n    - Auto-filled from previous hadith #5709 in same chapter - Source: original: 1\n    - Auto-filled from previous hadith #5710 in same chapter - Source: Auto-filled fro: 1\n    - Auto-filled from previous hadith #5773 in same chapter - Source: original: 1\n    - Auto-filled from previous hadith #6073 in same chapter - Source: original: 1\n    Auto-filled: 9\n    Fallback: 0\n\nCollection: IBNMAJAH (ibnmajah-final.js)\n  File size: 10.91 MB\n  Total hadith: 4343\n  Chapters: 38\n  Original sources: Original: Sunnah.com, HadithBD, Islamic Foundation (mixed)\n  License: Not specified in publication_index\n  BN sources breakdown:\n    - original: 4336\n    - Fallback from EN - Original EN source: Sunnah.com | BN translation pending: 5\n    - Auto-filled from previous hadith #2496 in same chapter (as above reference) - So: 1\n    - Auto-filled from previous hadith #4089 in same chapter (as above reference) - So: 1\n    Auto-filled (same matan / as above): 2\n    Fallback: 5\n  EN sources breakdown:\n    - original: 4340\n    - Auto-filled from previous hadith #1954 in same chapter - Source: original: 1\n    - Auto-filled from previous hadith #2489 in same chapter - Source: original: 1\n    - Auto-filled from previous hadith #2496 in same chapter - Source: original: 1\n    Auto-filled: 3\n    Fallback: 0\n\nCollection: MUSLIM (muslim-final.js)\n  File size: 22.24 MB\n  Total hadith: 7360\n  Chapters: 57\n  Original sources: Original: Sunnah.com, HadithBD, Islamic Foundation (mixed)\n  License: Not specified in publication_index\n  BN sources breakdown:\n    - original: 7324\n    - Fallback from EN - Original EN source: Sunnah.com | BN translation pending: 35\n    - Auto-filled from previous hadith #347 in same chapter (as above reference) - Sou: 1\n    Auto-filled (same matan / as above): 1\n    Fallback: 35\n  EN sources breakdown:\n    - original: 7360\n    Auto-filled: 0\n    Fallback: 0\n\nCollection: NASAI (nasai-final.js)\n  File size: 15.23 MB\n  Total hadith: 5765\n  Chapters: 52\n  Original sources: Original: Sunnah.com, HadithBD, Islamic Foundation (mixed)\n  License: Not specified in publication_index\n  BN sources breakdown:\n    - original: 5656\n    - Missing - Needs manual fill: 82\n    - Fallback from EN - Original EN source: Sunnah.com | BN translation pending: 21\n    - Auto-filled from previous hadith #384 in same chapter (as above reference) - Sou: 1\n    - Auto-filled from previous hadith #795 in same chapter (as above reference) - Sou: 1\n    Auto-filled (same matan / as above): 6\n    Fallback: 21\n  EN sources breakdown:\n    - original: 5679\n    - Missing - Needs manual fill: 82\n    - Auto-filled from previous hadith #124 in same chapter - Source: original: 1\n    - Auto-filled from previous hadith #1367 in same chapter - Source: original: 1\n    - Auto-filled from previous hadith #1368 in same chapter - Source: Auto-filled fro: 1\n    Auto-filled: 4\n    Fallback: 0\n\nCollection: TIRMIDHI (tirmidhi-final.js)\n  File size: 15.72 MB\n  Total hadith: 3998\n  Chapters: 49\n  Original sources: Original: Sunnah.com, HadithBD, Islamic Foundation (mixed)\n  License: Not specified in publication_index\n  BN sources breakdown:\n    - original: 3895\n    - Fallback from EN - Original EN source: Sunnah.com | BN translation pending: 36\n    - Auto-filled from previous hadith #390 in same chapter (as above reference) - Sou: 1\n    - Auto-filled from previous hadith #391 in same chapter (as above reference) - Sou: 1\n    - Auto-filled from previous hadith #454 in same chapter (as above reference) - Sou: 1\n    Auto-filled (same matan / as above): 66\n    Fallback: 36\n  EN sources breakdown:\n    - original: 3926\n    - Auto-filled from previous hadith #390 in same chapter - Source: original: 1\n    - Auto-filled from previous hadith #391 in same chapter - Source: Auto-filled from: 1\n    - Auto-filled from previous hadith #454 in same chapter - Source: original: 1\n    - Auto-filled from previous hadith #455 in same chapter - Source: Auto-filled from: 1\n    Auto-filled: 70\n    Fallback: 1\n\n======================================================================\nTOTAL HADITH ACROSS 6 COLLECTIONS: 34329\n======================================================================\n\nLICENSE NOTES:\n- Arabic text: Public domain (classical hadith)\n- English translations: Mixed - Sunnah.com (CC BY-NC, check), some original\n- Bengali translations: HadithBD, Islamic Foundation, Al Hadith - check individual licenses\n- Auto-filled & Fallback entries: Derived work, marked with bn_source/en_source, requires review\n- For Quranix production, keep bn_source/en_source visible for attribution\n",
+    "file_infos": [
+      {
+        "collection": "abudawud",
+        "file": "abudawud-final.js",
+        "size_mb": 15.47,
+        "hadith_count": 5274
+      },
+      {
+        "collection": "bukhari",
+        "file": "bukhari-final.js",
+        "size_mb": 27.87,
+        "hadith_count": 7589
+      },
+      {
+        "collection": "ibnmajah",
+        "file": "ibnmajah-final.js",
+        "size_mb": 10.91,
+        "hadith_count": 4343
+      },
+      {
+        "collection": "muslim",
+        "file": "muslim-final.js",
+        "size_mb": 22.24,
+        "hadith_count": 7360
+      },
+      {
+        "collection": "nasai",
+        "file": "nasai-final.js",
+        "size_mb": 15.23,
+        "hadith_count": 5765
+      },
+      {
+        "collection": "tirmidhi",
+        "file": "tirmidhi-final.js",
+        "size_mb": 15.72,
+        "hadith_count": 3998
+      }
+    ]
+  },
+  "inspection_report": {
+    "content": "",
+    "note": "Old big JSON inspection (hadith_full.json 600MB)"
+  },
+  "publication_report": {
+    "summary": {
+      "total": 34532,
+      "published": 27169,
+      "unpublished": 7363,
+      "classifications": {
+        "BASIC_SAHIH": 15152,
+        "NOT_SAHIH": 5986,
+        "DISPUTED": 1078,
+        "APPROVED": 12017,
+        "UNVERIFIED": 299
+      },
+      "with_disputes": 1078
+    },
+    "sample": [
+      {
+        "id": "bukhari:299",
+        "collection": "bukhari",
+        "hadithnumber": 299,
+        "classification": "BASIC_SAHIH",
+        "published": true,
+        "dispute_reasons": []
+      },
+      {
+        "id": "bukhari:300",
+        "collection": "bukhari",
+        "hadithnumber": 300,
+        "classification": "BASIC_SAHIH",
+        "published": true,
+        "dispute_reasons": []
+      },
+      {
+        "id": "bukhari:329",
+        "collection": "bukhari",
+        "hadithnumber": 329,
+        "classification": "BASIC_SAHIH",
+        "published": true,
+        "dispute_reasons": []
+      }
+    ]
+  }
+}
