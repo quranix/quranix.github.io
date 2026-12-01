@@ -361,14 +361,15 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
     var info=m[k];
     var fullPackage=packageMeta()['audio|'+rec];
     var hasFullPackage=!!(fullPackage && fullPackage.status==='complete');
-    document.getElementById('dlTitle').textContent='{{download}} '+cur.name+' — তেলাওয়াত';
+    var bnSurah=(window.QX_BN_SURAH&&window.QX_BN_SURAH[cur.n-1])||cur.name;
+    document.getElementById('dlTitle').textContent='{{download}} '+bnSurah+' · তেলাওয়াত';
     const btn = document.getElementById('dlBtn');
     if(info || hasFullPackage){
       var savedCount=info?info.count:cur.count;
-      document.getElementById('dlSub').innerHTML='<span class="offline-badge2">{{check_circle:f}} অফলাইন</span> '+savedCount+' আয়াত · '+reciterName(rec)+' · ডাটা ছাড়াই চলবে'+(hasFullPackage?' · সম্পূর্ণ কুরআন ডাউনলোড করা':'');
+      document.getElementById('dlSub').innerHTML='<span class="offline-badge2">{{check_circle:f}} অফলাইন</span> '+(typeof toBn==='function'?toBn(savedCount):savedCount)+' আয়াত · '+reciterName(rec)+(hasFullPackage?' · পূর্ণ কুরআন':'');
       btn.textContent=info?'{{delete}} মুছুন':'সম্পূর্ণ প্যাকেজ ডাউনলোডেড';
       btn.disabled=!info;
-    } else { document.getElementById('dlSub').textContent=cur.count+' আয়াত · '+reciterName(rec)+' · একবার ডাউনলোড করলেই অফলাইনে চলবে'; btn.textContent='{{download}} ডাউনলোড'; btn.disabled=downloading; }
+    } else { var dlSubEl=document.getElementById('dlSub'); dlSubEl.textContent=(typeof toBn==='function'?toBn(cur.count):cur.count)+' আয়াত · '+reciterName(rec); var dlNote=document.createElement('span'); dlNote.className='dl-note'; dlNote.textContent='অফলাইনে শোনা যাবে'; dlSubEl.appendChild(dlNote); btn.textContent='{{download}} ডাউনলোড'; btn.disabled=downloading; }
   }
   async function downloadCurrent(){
     if(downloading) return; var cur=currentSurah(); if(!cur) return;
@@ -1851,13 +1852,13 @@ function buildAotdCard(){
   const favoriteBtn = document.createElement("button");
   favoriteBtn.type = "button";
   favoriteBtn.className = "icon-btn";
-  favoriteBtn.title = "Favorite-এ Add";
-  favoriteBtn.setAttribute("aria-label", "Favorite-এ Add");
+  favoriteBtn.title = "ফেভারিটে যোগ করুন";
+  favoriteBtn.setAttribute("aria-label", "ফেভারিটে যোগ করুন");
   const favoriteKey = item.s + ":" + item.a;
   const syncFavoriteButton = () => {
     const isFavorite = savedHas("quran", favoriteKey);
     favoriteBtn.textContent = isFavorite ? "{{star:f}}" : "{{star}}";
-    favoriteBtn.title = isFavorite ? "Favorite থেকে সরান" : "Favorite-এ Add";
+    favoriteBtn.title = isFavorite ? "ফেভারিট থেকে সরান" : "ফেভারিটে যোগ করুন";
     favoriteBtn.setAttribute("aria-label", favoriteBtn.title);
     favoriteBtn.setAttribute("aria-pressed", String(isFavorite));
   };
@@ -1865,7 +1866,7 @@ function buildAotdCard(){
   favoriteBtn.onclick = () => {
     const on = savedToggle("quran", favoriteKey);
     syncFavoriteButton();
-    showToast(on ? "Favorite-এ যোগ হয়েছে" : "Favorite থেকে সরানো হয়েছে");
+    showToast(on ? "ফেভারিটে যোগ হয়েছে" : "ফেভারিট থেকে সরানো হয়েছে");
   };
 
   const copyBtn = document.createElement("button");
@@ -2321,7 +2322,7 @@ if(audioRepeatBtn){
 if(audioSleepTimerBtn){
   audioSleepTimerBtn.onclick = async () => {
     if(typeof window.qxPromptAsync !== 'function') return;
-    const value = await window.qxPromptAsync('অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।', '15', { suggestions: [{ v: '15', t: '১৫ মিনিট' }, { v: '30', t: '৩০ মিনিট' }, { v: '45', t: '৪৫ মিনিট' }, { v: '60', t: '৬০ মিনিট' }] });
+    const value = await window.qxPromptAsync('অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।', '15', { title: 'স্লিপ টাইমার', suggestions: [{ v: '15', t: '১৫ মিনিট' }, { v: '30', t: '৩০ মিনিট' }, { v: '45', t: '৪৫ মিনিট' }, { v: '60', t: '৬০ মিনিট' }] });
     if(value === null) return;
     const minutes = Number.parseInt(String(value).trim(), 10);
     if(!Number.isInteger(minutes) || minutes < 0 || minutes > 180){
@@ -3709,7 +3710,6 @@ function ayahCard(label, ar, bn, a, removable){
   };
   addMenu(10, () => "{{share}} শেয়ার করুন", () => shareBtn.onclick());
   addMenu(20, () => "{{image}} ছবি বানাও", () => { if(window.openAyahCard) window.openAyahCard(label, ar, bn); });
-  addMenu(30, () => "{{star}} Favorite-এ Add", () => st.onclick(), () => !!st);
   addMenu(40, () => "{{content_copy}} কপি করুন", () => copyBtn.onclick());
 
   if (a) {
@@ -3851,7 +3851,7 @@ function showReader(title){
   titleEl.textContent = title;
   navEl.style.display = "none";
   updateAudioBarPos();
-  backBtn.style.display = "inline-block";
+  backBtn.style.display = "inline-flex";
   controls.style.display = "none";
   qEl.style.display = "none";
   window.scrollTo(0,0);

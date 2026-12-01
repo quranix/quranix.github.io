@@ -582,7 +582,7 @@ function qxSavedEmpty(text){
 function renderSaved(){
   showOther("{{star:f}} সংরক্ষিত");
   const seg = mk("div", "qx-seg");
-  [["cat", "ক্যাটাগরি অনুযায়ী"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
+  [["cat", "ক্যাটাগরি"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
     const b = mk("button", o[0] === savedView ? "on" : "", o[1]); b.type = "button";
     b.onclick = function(){ savedView = o[0]; savedFolder = null; renderSaved(); };
     seg.appendChild(b);
@@ -1484,7 +1484,7 @@ function renderPrayerLearnView(){
   }
 
   // List view
-  qxPrayerShowOther('{{i_learn}} নামাজ শিক্ষা - নববী পদ্ধতি');
+  qxPrayerShowOther('{{i_learn}} নামাজ শিক্ষা');
   const container = mk('div','qx-nm qx-sec-page');
 
   const introCard = mk('div','ayah qx-sec-card');
@@ -1578,7 +1578,7 @@ function renderPrayer(){
 
   // Sub-navigation tabs for Prayer Times, Qibla Compass, and Adhan Alerts
   const subTabs = mk("div", "p3-tabs");
-  [["learn","{{i_learn}} নামাজ শিক্ষা"],["times","{{i_mosque}} নামাজের সময়"],["qibla","{{i_qibla}} কিবলা কম্পাস"],["alerts","{{alarm}} আজান অ্যালার্ট"]].forEach(([k, label]) => {
+  [["learn","{{i_learn}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{i_qibla}} কিবলা"],["alerts","{{alarm}} আজান"]].forEach(([k, label]) => {
     const b = mk("button", prayerSubTab === k ? "on" : "", label);
     b.onclick = () => { prayerSubTab = k; renderPrayer(); };
     subTabs.appendChild(b);
@@ -2225,8 +2225,10 @@ window.qxThemeApply = function(theme, silent){
   });
   root.dataset.qxTheme = saved.id;
   root.dataset.homeTheme = saved.id;
-  root.style.setProperty("--qx-outer-bg", colors["--qx-home-bg"] || (root.getAttribute("data-theme") === "dark" ? "var(--qx-c-night-outer)" : "#E5E7EB"));
   const imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\//, "")) : "";
+  /* বাইরের ব্যাকগ্রাউন্ড: ছবির থিমে থিমের রঙ; বাকিতে CSS-ই ঠিক করে (লাইট/ডার্ক দুই মোডে)।
+     আগে ডার্ক মোডেও হালকা রঙ বসত, তাই সূরা ফুটারের চারপাশে হালকা ফালি দেখা যেত। */
+  if (imagePath) root.style.setProperty("--qx-outer-bg", colors["--qx-home-bg"] || "#E5E7EB"); else root.style.removeProperty("--qx-outer-bg");
   root.style.setProperty("--qx-theme-image", imagePath ? "url('" + imagePath + "')" : "none");
   root.style.setProperty("--qx-theme-overlay", imagePath ? "rgba(255,255,255,.08)" : "transparent");
   const cur = lsGet("qx_theme_config", null);
@@ -6091,7 +6093,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     const value = await window.qxPromptAsync(
       "অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।",
       def,
-      { suggestions: [
+      { title: "স্লিপ টাইমার", suggestions: [
         { v: "15", t: "১৫ মিনিট" }, { v: "30", t: "৩০ মিনিট" }, { v: "45", t: "৪৫ মিনিট" }, { v: "60", t: "৬০ মিনিট" },
         { v: "শেষ", t: "সূরা শেষে" }
       ] }
