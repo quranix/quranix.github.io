@@ -220,8 +220,10 @@ async function loadLocalHadithChapter(book, chapterId){
     if(!res.ok) throw new Error('HTTP '+res.status);
     var text = await res.text();
 
-    // 1) "export const hadiths = [...]" / "export default [...]" / "window.X = [...]" - jekhanei thakuk, prothom '[' theke shesh ']' porjonto array ta nibo
-    var start = text.indexOf('[');
+    // 1) chunk format: "export const chapter = {...}; export const hadiths = [...];"
+    //    prothome "hadiths =" khuje tar por-er '[' theke shesh ']' porjonto nibo (chapter object er vitore '[' thakleo bhul hobe na)
+    var m = text.match(/export\s+(?:const|let|var)\s+hadiths\s*=\s*/) || text.match(/hadiths\s*=\s*/);
+    var start = text.indexOf('[', m ? m.index + m[0].length - 1 : 0);
     var end = text.lastIndexOf(']');
     if(start < 0 || end <= start) throw new Error('array bounds not found');
     var raw = text.slice(start, end + 1);
