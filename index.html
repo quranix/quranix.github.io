@@ -8945,6 +8945,68 @@ html[data-qx-theme="adha"],.qx-settings-theme-card[data-theme-id="adha"],.qx-pop
 .qx-pop-note{display:block;margin:12px 2px 8px;color:var(--qx-meta-color);font-size:12px;line-height:1.5;}
 /* [THEME-BANNER] end */
 
+/* [PHASE5-FIXES] start */
+/* আয়াতের মিনি-প্লেয়ার (অপশন ক): সময় প্রগ্রেস বারের দুই মাথায়, বাটন মাঝখানে জড়ো */
+.audio-bar .audio-bottom{display:flex;align-items:center;gap:12px;padding:8px 16px 0;font-size:13px;}
+.audio-bar .audio-bottom span{flex:0 0 auto;min-width:40px;}
+.audio-bar .audio-bottom #audioDuration{text-align:right;}
+.audio-bar .audio-bottom .audio-progress-top{position:relative;top:auto;left:auto;right:auto;flex:1 1 auto;min-width:0;height:6px;border-radius:3px;}
+.audio-bar .audio-bottom .audio-progress-fill{border-radius:3px;}
+.audio-bar .audio-ctrls.qx-audio-ctrls-v3{justify-content:center;gap:clamp(14px,6vw,26px);padding:8px 16px 10px;}
+/* ব্যাক বাটন: আইকন বাটনের ঠিক মাঝখানে */
+#back{align-items:center;justify-content:center;}
+#back .ms{display:block;line-height:1;}
+/* সর্ট বাটনের আইকন বাঁ-ডান উল্টো (মিরর) */
+.qx-topic-sort button .ms{transform:scaleX(-1);}
+/* [PHASE5-FIXES] end */
+
+/* [PHASE6-FIXES] start */
+/* সংরক্ষিত কার্ড: চিপের ব্যাকগ্রাউন্ড নেই; সূরা-আয়াতের লেখা ও কুইক আইটেম এক লাইনে */
+body.inside-page .qx-saved .ayah .no{flex-wrap:wrap;justify-content:space-between;align-items:center;}
+body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved .ayah .no>span.ayah-number{flex:0 1 auto;min-width:0;}
+.qx-saved .ayah .no>.ayah-number{background:none;padding:0;min-height:0;}
+/* নামাজ পেজের ৪টি ট্যাব: সমান ভাগে, আইকন উপরে লেখা নিচে — কিছুই কেটে যায় না */
+.p3-tabs{overflow-x:visible;}
+.p3-tabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:calc(8px * var(--qx-scale)) 4px;white-space:normal;line-height:1.2;font-size:var(--qx-fs-sm);}
+.p3-tabs button .ms{font-size:calc(22px * var(--qx-scale));}
+/* সূরা পেজের ফুটার: লেখা পুরো প্রস্থে, বাটন দুটো নিচে পাশাপাশি */
+#dlBar .dl-txt{flex:1 1 100%;}
+#dlBar .dl-btn{flex:1 1 0;}
+#dlBar .dl-txt .dl-note{display:block;margin-top:2px;}
+/* [PHASE6-FIXES] end */
+
+/* [PHASE7-COMMON-BUTTONS] start */
+/* সব বাটনের কমন মাপ, padding, কোণ ও রঙ এক জায়গায় — এখানে বদলালে পুরো সাইটে বদলায় */
+:root{
+  --qx-ibtn-size:calc(40px * var(--qx-scale));
+  --qx-ibtn-radius:var(--qx-radius-lg);
+  --qx-ibtn-bg:var(--qx-card-bg);
+  --qx-ibtn-border:var(--qx-border);
+  --qx-ibtn-color:var(--qx-meta-color);
+  --qx-ibtn-hover:var(--qx-hover);
+  --qx-btn-pad-y:calc(12px * var(--qx-scale));
+  --qx-btn-pad-x:calc(16px * var(--qx-scale));
+  --qx-btn-min-h:calc(48px * var(--qx-scale));
+}
+/* আইকন বাটন (✕ বন্ধ): পপ আপ, শিট, জেলা পিকার, হিজরি তথ্য — সব এক চেহারা */
+.close-btn,.pp-close,.qx-district-sheet-close,.hijri-info-close,.sheet-head>button{
+  display:grid;place-items:center;flex:0 0 var(--qx-ibtn-size);width:var(--qx-ibtn-size);height:var(--qx-ibtn-size);
+  box-sizing:border-box;padding:0;border:1px solid var(--qx-ibtn-border);border-radius:var(--qx-ibtn-radius);
+  background:var(--qx-ibtn-bg);color:var(--qx-ibtn-color);font-size:calc(22px * var(--qx-scale));line-height:1;cursor:pointer;
+}
+.close-btn:hover,.pp-close:hover,.qx-district-sheet-close:hover,.hijri-info-close:hover,.sheet-head>button:hover{background:var(--qx-ibtn-hover);color:var(--qx-text-color);}
+/* হেডারের আইকন বাটন (সার্চ, থিম, গ্রিড, ব্যাক): একই মাপ ও কোণ */
+.header-btn,#back{width:var(--qx-ibtn-size);height:var(--qx-ibtn-size);min-width:var(--qx-ibtn-size);min-height:var(--qx-ibtn-size);padding:0;box-sizing:border-box;border-radius:var(--qx-ibtn-radius);}
+/* লেখাসহ বাটন: একই padding ও উচ্চতা */
+.qx-btn,.pp-btn,.dl-btn{padding:var(--qx-btn-pad-y) var(--qx-btn-pad-x);min-height:var(--qx-btn-min-h);border-radius:var(--qx-radius-lg);box-sizing:border-box;}
+/* জেলা নির্বাচনের পপ আপ: সার্চ আইকন ঠিক মাঝে, সিলেক্ট করা কার্ডের ✓ উপরের ডান কোণে */
+.qx-district-sheet-head{gap:12px;}
+.qx-loc-search input{display:block;}
+.qx-loc-search-icon{top:0;left:0;width:calc(42px * var(--qx-scale));height:44px;display:grid;place-items:center;transform:none;}
+.district-art-card.selected{border:2px solid #16a34a;}
+.district-art-card.selected::after{top:8px;right:8px;transform:none;z-index:2;box-shadow:0 0 0 3px var(--qx-card-bg);}
+/* [PHASE7-COMMON-BUTTONS] end */
+
 /* [FULL-SURAH-AUDIO-PAGE > viewport fit] start */
 /* Keep the player page within the viewport and leave a small gap above footer nav. */
 main:has(.qx-full-audio-page) {
@@ -10063,12 +10125,10 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
 <!-- [AUDIO-BAR] start -->
 <div id="audioBar" class="audio-bar" role="region" aria-label="অডিও প্লেয়ার">
   <div class="audio-inner qx-audio-v3">
-    <!-- [AUDIO-BAR > Seek bar item] -->
-    <div class="audio-progress-top"><input id="audioSeek" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="অডিও অগ্রগতি"><div class="audio-progress-fill" id="audioProgressFill"></div></div>
     <!-- [AUDIO-BAR > Title and top buttons item] -->
     <div class="audio-top-row"><div class="audio-info"><b id="audioTitle">সূরা · আয়াত</b><small id="audioReciterLabel">মিশারি রশিদ আল-আফাসি</small></div><div class="audio-top-actions"><button id="audioHide" type="button" aria-label="মিনিমাইজ"><span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_down</span></button><button id="audioClose" type="button" aria-label="প্লেয়ার বন্ধ করো"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div></div>
     <!-- [AUDIO-BAR > Time item: directly below the #D9E6E5 title banner] -->
-    <div class="audio-bottom"><span id="audioCurrentTime">০:০০</span><span id="audioDuration">০:০০</span></div>
+    <div class="audio-bottom"><span id="audioCurrentTime">০:০০</span><div class="audio-progress-top"><input id="audioSeek" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="অডিও অগ্রগতি"><div class="audio-progress-fill" id="audioProgressFill"></div></div><span id="audioDuration">০:০০</span></div>
     <!-- [AUDIO-BAR > Controls item] -->
     <div class="audio-ctrls qx-audio-ctrls-v3"><button id="audioRepeat" type="button" class="qx-side-btn" aria-label="আয়াত পুনরাবৃত্তি চালু করুন" aria-pressed="false"><span class="ms" aria-hidden="true" data-nosnippet>repeat_one</span></button><button id="audioPrev" type="button" class="qx-side-btn" aria-label="আগের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_previous</span></button><button id="audioPlayPause" type="button" class="qx-center-btn primary" aria-label="অডিও চালাও"><span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span></button><button id="audioNext" type="button" class="qx-side-btn" aria-label="পরের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_next</span></button><button id="audioSleepTimer" type="button" class="qx-side-btn" aria-label="স্লিপ টাইমার"><span class="ms" aria-hidden="true" data-nosnippet>bedtime</span></button></div>
     <!-- [AUDIO-BAR > Status item] -->
