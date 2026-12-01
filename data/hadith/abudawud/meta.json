@@ -1,0 +1,225 @@
+{
+  "collection": "abudawud",
+  "totalChapters": 43,
+  "chapterRange": "1-43",
+  "totalHadith": 5274,
+  "hasChapterZero": false,
+  "chapters": [
+    {
+      "id": 1,
+      "name_en": "Book 1",
+      "name_bn": "Book 1"
+    },
+    {
+      "id": 2,
+      "name_en": "Book 2",
+      "name_bn": "Book 2"
+    },
+    {
+      "id": 3,
+      "name_en": "Book 3",
+      "name_bn": "Book 3"
+    },
+    {
+      "id": 4,
+      "name_en": "Book 4",
+      "name_bn": "Book 4"
+    },
+    {
+      "id": 5,
+      "name_en": "Book 5",
+      "name_bn": "Book 5"
+    },
+    {
+      "id": 6,
+      "name_en": "Book 6",
+      "name_bn": "Book 6"
+    },
+    {
+      "id": 7,
+      "name_en": "Book 7",
+      "name_bn": "Book 7"
+    },
+    {
+      "id": 8,
+      "name_en": "Book 8",
+      "name_bn": "Book 8"
+    },
+    {
+      "id": 9,
+      "name_en": "Book 9",
+      "name_bn": "Book 9"
+    },
+    {
+      "id": 10,
+      "name_en": "Book 10",
+      "name_bn": "Book 10"
+    },
+    {
+      "id": 11,
+      "name_en": "Book 11",
+      "name_bn": "Book 11"
+    },
+    {
+      "id": 12,
+      "name_en": "Book 12",
+      "name_bn": "Book 12"
+    },
+    {
+      "id": 13,
+      "name_en": "Book 13",
+      "name_bn": "Book 13"
+    },
+    {
+      "id": 14,
+      "name_en": "Book 14",
+      "name_bn": "Book 14"
+    },
+    {
+      "id": 15,
+      "name_en": "Book 15",
+      "name_bn": "Book 15"
+    },
+    {
+      "id": 16,
+      "name_en": "Book 16",
+      "name_bn": "Book 16"
+    },
+    {
+      "id": 17,
+      "name_en": "Book 17",
+      "name_bn": "Book 17"
+    },
+    {
+      "id": 18,
+      "name_en": "Book 18",
+      "name_bn": "Book 18"
+    },
+    {
+      "id": 19,
+      "name_en": "Book 19",
+      "name_bn": "Book 19"
+    },
+    {
+      "id": 20,
+      "name_en": "Book 20",
+      "name_bn": "Book 20"
+    },
+    {
+      "id": 21,
+      "name_en": "Book 21",
+      "name_bn": "Book 21"
+    },
+    {
+      "id": 22,
+      "name_en": "Book 22",
+      "name_bn": "Book 22"
+    },
+    {
+      "id": 23,
+      "name_en": "Book 23",
+      "name_bn": "Book 23"
+    },
+    {
+      "id": 24,
+      "name_en": "Book 24",
+      "name_bn": "Book 24"
+    },
+    {
+      "id": 25,
+      "name_en": "Book 25",
+      "name_bn": "Book 25"
+    },
+    {
+      "id": 26,
+      "name_en": "Book 26",
+      "name_bn": "Book 26"
+    },
+    {
+      "id": 27,
+      "name_en": "Book 27",
+      "name_bn": "Book 27"
+    },
+    {
+      "id": 28,
+      "name_en": "Book 28",
+      "name_bn": "Book 28"
+    },
+    {
+      "id": 29,
+      "name_en": "Book 29",
+      "name_bn": "Book 29"
+    },
+    {
+      "id": 30,
+      "name_en": "Book 30",
+      "name_bn": "Book 30"
+    },
+    {
+      "id": 31,
+      "name_en": "Book 31",
+      "name_bn": "Book 31"
+    },
+    {
+      "id": 32,
+      "name_en": "Book 32",
+      "name_bn": "Book 32"
+    },
+    {
+      "id": 33,
+      "name_en": "Book 33",
+      "name_bn": "Book 33"
+    },
+    {
+      "id": 34,
+      "name_en": "Book 34",
+      "name_bn": "Book 34"
+    },
+    {
+      "id": 35,
+      "name_en": "Book 35",
+      "name_bn": "Book 35"
+    },
+    {
+      "id": 36,
+      "name_en": "Book 36",
+      "name_bn": "Book 36"
+    },
+    {
+      "id": 37,
+      "name_en": "Book 37",
+      "name_bn": "Book 37"
+    },
+    {
+      "id": 38,
+      "name_en": "Book 38",
+      "name_bn": "Book 38"
+    },
+    {
+      "id": 39,
+      "name_en": "Book 39",
+      "name_bn": "Book 39"
+    },
+    {
+      "id": 40,
+      "name_en": "Book 40",
+      "name_bn": "Book 40"
+    },
+    {
+      "id": 41,
+      "name_en": "Book 41",
+      "name_bn": "Book 41"
+    },
+    {
+      "id": 42,
+      "name_en": "Book 42",
+      "name_bn": "Book 42"
+    },
+    {
+      "id": 43,
+      "name_en": "Book 43",
+      "name_bn": "Book 43"
+    }
+  ],
+  "generatedAt": "2026-12-01"
+}

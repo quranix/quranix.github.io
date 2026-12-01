@@ -1,0 +1,88 @@
+{
+  "generated": "2026-05-13",
+  "summary": {
+    "collections": 6,
+    "totalHadith": 34329,
+    "totalChunks": 343
+  },
+  "collections": {
+    "abudawud": {
+      "totalHadith": 5274,
+      "chapters": 43,
+      "chunkFiles": 43,
+      "range": [
+        1,
+        43
+      ],
+      "hasChapterZero": false,
+      "sizeMB": 15.47
+    },
+    "bukhari": {
+      "totalHadith": 7589,
+      "chapters": 98,
+      "chunkFiles": 98,
+      "range": [
+        0,
+        97
+      ],
+      "hasChapterZero": true,
+      "sizeMB": 27.87
+    },
+    "ibnmajah": {
+      "totalHadith": 4343,
+      "chapters": 38,
+      "chunkFiles": 38,
+      "range": [
+        0,
+        37
+      ],
+      "hasChapterZero": true,
+      "sizeMB": 10.91
+    },
+    "muslim": {
+      "totalHadith": 7360,
+      "chapters": 57,
+      "chunkFiles": 57,
+      "range": [
+        0,
+        56
+      ],
+      "hasChapterZero": true,
+      "sizeMB": 22.24
+    },
+    "nasai": {
+      "totalHadith": 5765,
+      "chapters": 52,
+      "chunkFiles": 52,
+      "range": [
+        0,
+        51
+      ],
+      "hasChapterZero": true,
+      "sizeMB": 15.23
+    },
+    "tirmidhi": {
+      "totalHadith": 3998,
+      "chapters": 49,
+      "chunkFiles": 49,
+      "range": [
+        1,
+        49
+      ],
+      "hasChapterZero": false,
+      "sizeMB": 15.72
+    }
+  },
+  "language": {
+    "totalRecords": 34329,
+    "emptyBn": 0,
+    "emptyEn": 0,
+    "bnWithArabic": 2540
+  },
+  "integration": {
+    "quranJs": "renderHadith updated - 6 books top, QX bottom",
+    "hadithJs": "data/hadith.js merged QX_HADITH + ayat style card",
+    "indexHtml": "v2.0.95 script order quran.js -> data/hadith.js -> apps.js",
+    "appsJs": "no update needed"
+  }
+}

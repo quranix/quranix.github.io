@@ -1,0 +1,492 @@
+[
+  {
+    "id": 0,
+    "name_en": "Book 0",
+    "name_bn": "Book 0"
+  },
+  {
+    "id": 1,
+    "name_en": "Revelation",
+    "name_bn": "Revelation"
+  },
+  {
+    "id": 2,
+    "name_en": "Belief",
+    "name_bn": "Belief"
+  },
+  {
+    "id": 3,
+    "name_en": "Knowledge",
+    "name_bn": "Knowledge"
+  },
+  {
+    "id": 4,
+    "name_en": "Ablutions (Wudu')",
+    "name_bn": "Ablutions (Wudu')"
+  },
+  {
+    "id": 5,
+    "name_en": "Bathing (Ghusl)",
+    "name_bn": "Bathing (Ghusl)"
+  },
+  {
+    "id": 6,
+    "name_en": "Menstrual Periods",
+    "name_bn": "Menstrual Periods"
+  },
+  {
+    "id": 7,
+    "name_en": "Rubbing hands and feet with dust (Tayammum)",
+    "name_bn": "Rubbing hands and feet with dust (Tayammum)"
+  },
+  {
+    "id": 8,
+    "name_en": "Prayers (Salat)",
+    "name_bn": "Prayers (Salat)"
+  },
+  {
+    "id": 9,
+    "name_en": "Times of the Prayers",
+    "name_bn": "Times of the Prayers"
+  },
+  {
+    "id": 10,
+    "name_en": "Call to Prayers (Adhaan)",
+    "name_bn": "Call to Prayers (Adhaan)"
+  },
+  {
+    "id": 11,
+    "name_en": "Friday Prayer",
+    "name_bn": "Friday Prayer"
+  },
+  {
+    "id": 12,
+    "name_en": "Fear Prayer",
+    "name_bn": "Fear Prayer"
+  },
+  {
+    "id": 13,
+    "name_en": "The Two Festivals (Eids)",
+    "name_bn": "The Two Festivals (Eids)"
+  },
+  {
+    "id": 14,
+    "name_en": "Witr Prayer",
+    "name_bn": "Witr Prayer"
+  },
+  {
+    "id": 15,
+    "name_en": "Invoking Allah for Rain (Istisqaa)",
+    "name_bn": "Invoking Allah for Rain (Istisqaa)"
+  },
+  {
+    "id": 16,
+    "name_en": "Eclipses",
+    "name_bn": "Eclipses"
+  },
+  {
+    "id": 17,
+    "name_en": "Prostration During Recital of Qur'an",
+    "name_bn": "Prostration During Recital of Qur'an"
+  },
+  {
+    "id": 18,
+    "name_en": "Shortening the Prayers (At-Taqseer)",
+    "name_bn": "Shortening the Prayers (At-Taqseer)"
+  },
+  {
+    "id": 19,
+    "name_en": "Prayer at Night (Tahajjud)",
+    "name_bn": "Prayer at Night (Tahajjud)"
+  },
+  {
+    "id": 20,
+    "name_en": "Virtues of Prayer at Masjid Makkah and Madinah",
+    "name_bn": "Virtues of Prayer at Masjid Makkah and Madinah"
+  },
+  {
+    "id": 21,
+    "name_en": "Actions while Praying",
+    "name_bn": "Actions while Praying"
+  },
+  {
+    "id": 22,
+    "name_en": "Forgetfulness in Prayer",
+    "name_bn": "Forgetfulness in Prayer"
+  },
+  {
+    "id": 23,
+    "name_en": "Funerals (Al-Janaa'iz)",
+    "name_bn": "Funerals (Al-Janaa'iz)"
+  },
+  {
+    "id": 24,
+    "name_en": "Obligatory Charity Tax (Zakat)",
+    "name_bn": "Obligatory Charity Tax (Zakat)"
+  },
+  {
+    "id": 25,
+    "name_en": "Hajj (Pilgrimage)",
+    "name_bn": "Hajj (Pilgrimage)"
+  },
+  {
+    "id": 26,
+    "name_en": "Umrah (Minor pilgrimage)",
+    "name_bn": "Umrah (Minor pilgrimage)"
+  },
+  {
+    "id": 27,
+    "name_en": "Pilgrims Prevented from Completing the Pilgrimage",
+    "name_bn": "Pilgrims Prevented from Completing the Pilgrimage"
+  },
+  {
+    "id": 28,
+    "name_en": "Penalty of Hunting while on Pilgrimage",
+    "name_bn": "Penalty of Hunting while on Pilgrimage"
+  },
+  {
+    "id": 29,
+    "name_en": "Virtues of Madinah",
+    "name_bn": "Virtues of Madinah"
+  },
+  {
+    "id": 30,
+    "name_en": "Fasting",
+    "name_bn": "Fasting"
+  },
+  {
+    "id": 31,
+    "name_en": "Praying at Night in Ramadaan (Taraweeh)",
+    "name_bn": "Praying at Night in Ramadaan (Taraweeh)"
+  },
+  {
+    "id": 32,
+    "name_en": "Virtues of the Night of Qadr",
+    "name_bn": "Virtues of the Night of Qadr"
+  },
+  {
+    "id": 33,
+    "name_en": "Retiring to a Mosque for Remembrance of Allah (I'tikaf)",
+    "name_bn": "Retiring to a Mosque for Remembrance of Allah (I'tikaf)"
+  },
+  {
+    "id": 34,
+    "name_en": "Sales and Trade",
+    "name_bn": "Sales and Trade"
+  },
+  {
+    "id": 35,
+    "name_en": "Sales in which a Price is paid for Goods to be Delivered Later (As-Salam)",
+    "name_bn": "Sales in which a Price is paid for Goods to be Delivered Later (As-Salam)"
+  },
+  {
+    "id": 36,
+    "name_en": "Shuf'a",
+    "name_bn": "Shuf'a"
+  },
+  {
+    "id": 37,
+    "name_en": "Hiring",
+    "name_bn": "Hiring"
+  },
+  {
+    "id": 38,
+    "name_en": "Transferance of a Debt from One Person to Another (Al-Hawaala)",
+    "name_bn": "Transferance of a Debt from One Person to Another (Al-Hawaala)"
+  },
+  {
+    "id": 39,
+    "name_en": "Kafalah",
+    "name_bn": "Kafalah"
+  },
+  {
+    "id": 40,
+    "name_en": "Representation, Authorization, Business by Proxy",
+    "name_bn": "Representation, Authorization, Business by Proxy"
+  },
+  {
+    "id": 41,
+    "name_en": "Agriculture",
+    "name_bn": "Agriculture"
+  },
+  {
+    "id": 42,
+    "name_en": "Distribution of Water",
+    "name_bn": "Distribution of Water"
+  },
+  {
+    "id": 43,
+    "name_en": "Loans, Payment of Loans, Freezing of Property, Bankruptcy",
+    "name_bn": "Loans, Payment of Loans, Freezing of Property, Bankruptcy"
+  },
+  {
+    "id": 44,
+    "name_en": "Khusoomaat",
+    "name_bn": "Khusoomaat"
+  },
+  {
+    "id": 45,
+    "name_en": "Lost Things Picked up by Someone (Luqatah)",
+    "name_bn": "Lost Things Picked up by Someone (Luqatah)"
+  },
+  {
+    "id": 46,
+    "name_en": "Oppressions",
+    "name_bn": "Oppressions"
+  },
+  {
+    "id": 47,
+    "name_en": "Partnership",
+    "name_bn": "Partnership"
+  },
+  {
+    "id": 48,
+    "name_en": "Mortgaging",
+    "name_bn": "Mortgaging"
+  },
+  {
+    "id": 49,
+    "name_en": "Manumission of Slaves",
+    "name_bn": "Manumission of Slaves"
+  },
+  {
+    "id": 50,
+    "name_en": "Makaatib",
+    "name_bn": "Makaatib"
+  },
+  {
+    "id": 51,
+    "name_en": "Gifts",
+    "name_bn": "Gifts"
+  },
+  {
+    "id": 52,
+    "name_en": "Witnesses",
+    "name_bn": "Witnesses"
+  },
+  {
+    "id": 53,
+    "name_en": "Peacemaking",
+    "name_bn": "Peacemaking"
+  },
+  {
+    "id": 54,
+    "name_en": "Conditions",
+    "name_bn": "Conditions"
+  },
+  {
+    "id": 55,
+    "name_en": "Wills and Testaments (Wasaayaa)",
+    "name_bn": "Wills and Testaments (Wasaayaa)"
+  },
+  {
+    "id": 56,
+    "name_en": "Fighting for the Cause of Allah (Jihaad)",
+    "name_bn": "Fighting for the Cause of Allah (Jihaad)"
+  },
+  {
+    "id": 57,
+    "name_en": "One-fifth of Booty to the Cause of Allah (Khumus)",
+    "name_bn": "One-fifth of Booty to the Cause of Allah (Khumus)"
+  },
+  {
+    "id": 58,
+    "name_en": "Jizyah and Mawaada'ah",
+    "name_bn": "Jizyah and Mawaada'ah"
+  },
+  {
+    "id": 59,
+    "name_en": "Beginning of Creation",
+    "name_bn": "Beginning of Creation"
+  },
+  {
+    "id": 60,
+    "name_en": "Prophets",
+    "name_bn": "Prophets"
+  },
+  {
+    "id": 61,
+    "name_en": "Virtues and Merits of the Prophet (pbuh) and his Companions",
+    "name_bn": "Virtues and Merits of the Prophet (pbuh) and his Companions"
+  },
+  {
+    "id": 62,
+    "name_en": "Companions of the Prophet",
+    "name_bn": "Companions of the Prophet"
+  },
+  {
+    "id": 63,
+    "name_en": "Merits of the Helpers in Madinah (Ansaar)",
+    "name_bn": "Merits of the Helpers in Madinah (Ansaar)"
+  },
+  {
+    "id": 64,
+    "name_en": "Military Expeditions led by the Prophet (pbuh) (Al-Maghaazi)",
+    "name_bn": "Military Expeditions led by the Prophet (pbuh) (Al-Maghaazi)"
+  },
+  {
+    "id": 65,
+    "name_en": "Prophetic Commentary on the Qur'an (Tafseer of the Prophet (pbuh))",
+    "name_bn": "Prophetic Commentary on the Qur'an (Tafseer of the Prophet (pbuh))"
+  },
+  {
+    "id": 66,
+    "name_en": "Virtues of the Qur'an",
+    "name_bn": "Virtues of the Qur'an"
+  },
+  {
+    "id": 67,
+    "name_en": "Wedlock, Marriage (Nikaah)",
+    "name_bn": "Wedlock, Marriage (Nikaah)"
+  },
+  {
+    "id": 68,
+    "name_en": "Divorce",
+    "name_bn": "Divorce"
+  },
+  {
+    "id": 69,
+    "name_en": "Supporting the Family",
+    "name_bn": "Supporting the Family"
+  },
+  {
+    "id": 70,
+    "name_en": "Food, Meals",
+    "name_bn": "Food, Meals"
+  },
+  {
+    "id": 71,
+    "name_en": "Sacrifice on Occasion of Birth (Aqiqa)",
+    "name_bn": "Sacrifice on Occasion of Birth (Aqiqa)"
+  },
+  {
+    "id": 72,
+    "name_en": "Hunting, Slaughtering",
+    "name_bn": "Hunting, Slaughtering"
+  },
+  {
+    "id": 73,
+    "name_en": "Al-Adha Festival Sacrifice (Adaahi)",
+    "name_bn": "Al-Adha Festival Sacrifice (Adaahi)"
+  },
+  {
+    "id": 74,
+    "name_en": "Drinks",
+    "name_bn": "Drinks"
+  },
+  {
+    "id": 75,
+    "name_en": "Patients",
+    "name_bn": "Patients"
+  },
+  {
+    "id": 76,
+    "name_en": "Medicine",
+    "name_bn": "Medicine"
+  },
+  {
+    "id": 77,
+    "name_en": "Dress",
+    "name_bn": "Dress"
+  },
+  {
+    "id": 78,
+    "name_en": "Good Manners and Form (Al-Adab)",
+    "name_bn": "Good Manners and Form (Al-Adab)"
+  },
+  {
+    "id": 79,
+    "name_en": "Asking Permission",
+    "name_bn": "Asking Permission"
+  },
+  {
+    "id": 80,
+    "name_en": "Invocations",
+    "name_bn": "Invocations"
+  },
+  {
+    "id": 81,
+    "name_en": "To make the Heart Tender (Ar-Riqaq)",
+    "name_bn": "To make the Heart Tender (Ar-Riqaq)"
+  },
+  {
+    "id": 82,
+    "name_en": "Divine Will (Al-Qadar)",
+    "name_bn": "Divine Will (Al-Qadar)"
+  },
+  {
+    "id": 83,
+    "name_en": "Oaths and Vows",
+    "name_bn": "Oaths and Vows"
+  },
+  {
+    "id": 84,
+    "name_en": "Expiation for Unfulfilled Oaths",
+    "name_bn": "Expiation for Unfulfilled Oaths"
+  },
+  {
+    "id": 85,
+    "name_en": "Laws of Inheritance (Al-Faraa'id)",
+    "name_bn": "Laws of Inheritance (Al-Faraa'id)"
+  },
+  {
+    "id": 86,
+    "name_en": "Limits and Punishments set by Allah (Hudood)",
+    "name_bn": "Limits and Punishments set by Allah (Hudood)"
+  },
+  {
+    "id": 87,
+    "name_en": "Blood Money (Ad-Diyat)",
+    "name_bn": "Blood Money (Ad-Diyat)"
+  },
+  {
+    "id": 88,
+    "name_en": "Apostates",
+    "name_bn": "Apostates"
+  },
+  {
+    "id": 89,
+    "name_en": "Coercion",
+    "name_bn": "Coercion"
+  },
+  {
+    "id": 90,
+    "name_en": "Tricks",
+    "name_bn": "Tricks"
+  },
+  {
+    "id": 91,
+    "name_en": "Interpretation of Dreams",
+    "name_bn": "Interpretation of Dreams"
+  },
+  {
+    "id": 92,
+    "name_en": "Afflictions and the End of the World",
+    "name_bn": "Afflictions and the End of the World"
+  },
+  {
+    "id": 93,
+    "name_en": "Judgments (Ahkaam)",
+    "name_bn": "Judgments (Ahkaam)"
+  },
+  {
+    "id": 94,
+    "name_en": "Wishes",
+    "name_bn": "Wishes"
+  },
+  {
+    "id": 95,
+    "name_en": "Accepting Information Given by a Truthful Person",
+    "name_bn": "Accepting Information Given by a Truthful Person"
+  },
+  {
+    "id": 96,
+    "name_en": "Holding Fast to the Qur'an and Sunnah",
+    "name_bn": "Holding Fast to the Qur'an and Sunnah"
+  },
+  {
+    "id": 97,
+    "name_en": "Oneness, Uniqueness of Allah (Tawheed)",
+    "name_bn": "Oneness, Uniqueness of Allah (Tawheed)"
+  }
+]
