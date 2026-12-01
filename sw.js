@@ -10,7 +10,7 @@
 */
 
 /* [CACHE-NAMES] start */
-const CACHE = 'quranix-v2.0.96';
+const CACHE = 'quranix-v2.0.98';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 /* [CACHE-NAMES] end */
