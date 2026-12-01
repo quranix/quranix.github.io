@@ -1,192 +1,230 @@
 [
   {
     "id": 0,
-    "name_en": "Book 0",
-    "name_bn": "Book 0"
+    "name_en": "Introduction",
+    "name_bn": "ভূমিকা",
+    "hadith_count": 0
   },
   {
     "id": 1,
-    "name_en": "Book 1",
-    "name_bn": "Book 1"
+    "name_en": "Purification and its Sunnah",
+    "name_bn": "পবিত্রতা ও তার সুন্নাহ",
+    "hadith_count": 0
   },
   {
     "id": 2,
-    "name_en": "Book 2",
-    "name_bn": "Book 2"
+    "name_en": "The Book of the Prayer",
+    "name_bn": "সালাত",
+    "hadith_count": 0
   },
   {
     "id": 3,
-    "name_en": "Book 3",
-    "name_bn": "Book 3"
+    "name_en": "The Book of the Adhan and the Sunnah Regarding it",
+    "name_bn": "আযান ও তার সুন্নাহ",
+    "hadith_count": 0
   },
   {
     "id": 4,
-    "name_en": "Book 4",
-    "name_bn": "Book 4"
+    "name_en": "The Book of the Mosques and the Congregations",
+    "name_bn": "মসজিদ ও জামাত",
+    "hadith_count": 0
   },
   {
     "id": 5,
-    "name_en": "Book 5",
-    "name_bn": "Book 5"
+    "name_en": "Establishing the Prayer and the Sunnah Regarding it",
+    "name_bn": "সালাত প্রতিষ্ঠা ও তার সুন্নাহ",
+    "hadith_count": 0
   },
   {
     "id": 6,
-    "name_en": "Book 6",
-    "name_bn": "Book 6"
+    "name_en": "The Book of the Voluntary Prayers",
+    "name_bn": "নফল সালাত",
+    "hadith_count": 0
   },
   {
     "id": 7,
-    "name_en": "Book 7",
-    "name_bn": "Book 7"
+    "name_en": "The Book of the Prayer (Fear and Other)",
+    "name_bn": "ভয় ও অন্যান্য সালাত",
+    "hadith_count": 0
   },
   {
     "id": 8,
-    "name_en": "Book 8",
-    "name_bn": "Book 8"
+    "name_en": "The Book of the Funeral",
+    "name_bn": "জানাযা",
+    "hadith_count": 0
   },
   {
     "id": 9,
-    "name_en": "Book 9",
-    "name_bn": "Book 9"
+    "name_en": "Fasting",
+    "name_bn": "সাওম",
+    "hadith_count": 0
   },
   {
     "id": 10,
-    "name_en": "Book 10",
-    "name_bn": "Book 10"
+    "name_en": "Zakat",
+    "name_bn": "যাকাত",
+    "hadith_count": 0
   },
   {
     "id": 11,
-    "name_en": "Book 11",
-    "name_bn": "Book 11"
+    "name_en": "Marriage",
+    "name_bn": "বিবাহ",
+    "hadith_count": 0
   },
   {
     "id": 12,
-    "name_en": "Book 12",
-    "name_bn": "Book 12"
+    "name_en": "Divorce",
+    "name_bn": "তালাক",
+    "hadith_count": 0
   },
   {
     "id": 13,
-    "name_en": "Book 13",
-    "name_bn": "Book 13"
+    "name_en": "Expiation (Kaffarah)",
+    "name_bn": "কাফফারা",
+    "hadith_count": 0
   },
   {
     "id": 14,
-    "name_en": "Book 14",
-    "name_bn": "Book 14"
+    "name_en": "Business Transactions",
+    "name_bn": "বেচাকেনা",
+    "hadith_count": 0
   },
   {
     "id": 15,
-    "name_en": "Book 15",
-    "name_bn": "Book 15"
+    "name_en": "Gifts",
+    "name_bn": "হিবা",
+    "hadith_count": 0
   },
   {
     "id": 16,
-    "name_en": "Book 16",
-    "name_bn": "Book 16"
+    "name_en": "Charity",
+    "name_bn": "দান",
+    "hadith_count": 0
   },
   {
     "id": 17,
-    "name_en": "Book 17",
-    "name_bn": "Book 17"
+    "name_en": "Rulings (Ahkam)",
+    "name_bn": "বিচার",
+    "hadith_count": 0
   },
   {
     "id": 18,
-    "name_en": "Book 18",
-    "name_bn": "Book 18"
+    "name_en": "Gifts (Hiba)",
+    "name_bn": "হিবা",
+    "hadith_count": 0
   },
   {
     "id": 19,
-    "name_en": "Book 19",
-    "name_bn": "Book 19"
+    "name_en": "Charity (Sadaqah)",
+    "name_bn": "সদকা",
+    "hadith_count": 0
   },
   {
     "id": 20,
-    "name_en": "Book 20",
-    "name_bn": "Book 20"
+    "name_en": "Testimony",
+    "name_bn": "সাক্ষ্য",
+    "hadith_count": 0
   },
   {
     "id": 21,
-    "name_en": "Book 21",
-    "name_bn": "Book 21"
+    "name_en": "Al-Manasik (Hajj)",
+    "name_bn": "হজ্জ",
+    "hadith_count": 0
   },
   {
     "id": 22,
-    "name_en": "Book 22",
-    "name_bn": "Book 22"
+    "name_en": "Jihad",
+    "name_bn": "জিহাদ",
+    "hadith_count": 0
   },
   {
     "id": 23,
-    "name_en": "Book 23",
-    "name_bn": "Book 23"
+    "name_en": "Sacrifice",
+    "name_bn": "কুরবানী",
+    "hadith_count": 0
   },
   {
     "id": 24,
-    "name_en": "Book 24",
-    "name_bn": "Book 24"
+    "name_en": "Slaughtering",
+    "name_bn": "যবেহ",
+    "hadith_count": 0
   },
   {
     "id": 25,
-    "name_en": "Book 25",
-    "name_bn": "Book 25"
+    "name_en": "Hunting",
+    "name_bn": "শিকার",
+    "hadith_count": 0
   },
   {
     "id": 26,
-    "name_en": "Book 26",
-    "name_bn": "Book 26"
+    "name_en": "Foods",
+    "name_bn": "খাদ্য",
+    "hadith_count": 0
   },
   {
     "id": 27,
-    "name_en": "Book 27",
-    "name_bn": "Book 27"
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
   },
   {
     "id": 28,
-    "name_en": "Book 28",
-    "name_bn": "Book 28"
+    "name_en": "Clothing",
+    "name_bn": "পোশাক",
+    "hadith_count": 0
   },
   {
     "id": 29,
-    "name_en": "Book 29",
-    "name_bn": "Book 29"
+    "name_en": "Etiquette (Adab)",
+    "name_bn": "শিষ্টাচার",
+    "hadith_count": 0
   },
   {
     "id": 30,
-    "name_en": "Book 30",
-    "name_bn": "Book 30"
+    "name_en": "Supplications",
+    "name_bn": "দুআ",
+    "hadith_count": 0
   },
   {
     "id": 31,
-    "name_en": "Book 31",
-    "name_bn": "Book 31"
+    "name_en": "Interpretation of Dreams",
+    "name_bn": "স্বপ্নের ব্যাখ্যা",
+    "hadith_count": 0
   },
   {
     "id": 32,
-    "name_en": "Book 32",
-    "name_bn": "Book 32"
+    "name_en": "Tribulations (Fitan)",
+    "name_bn": "ফিতনা",
+    "hadith_count": 0
   },
   {
     "id": 33,
-    "name_en": "Book 33",
-    "name_bn": "Book 33"
+    "name_en": "The Punishments (Hudud)",
+    "name_bn": "হুদূদ",
+    "hadith_count": 0
   },
   {
     "id": 34,
-    "name_en": "Book 34",
-    "name_bn": "Book 34"
+    "name_en": "Blood Money (Diyat)",
+    "name_bn": "দিয়াত",
+    "hadith_count": 0
   },
   {
     "id": 35,
-    "name_en": "Book 35",
-    "name_bn": "Book 35"
+    "name_en": "Wills",
+    "name_bn": "ওসিয়ত",
+    "hadith_count": 0
   },
   {
     "id": 36,
-    "name_en": "Book 36",
-    "name_bn": "Book 36"
+    "name_en": "Fara'id (Inheritance)",
+    "name_bn": "ফারায়েয",
+    "hadith_count": 0
   },
   {
     "id": 37,
-    "name_en": "Book 37",
-    "name_bn": "Book 37"
+    "name_en": "Asceticism (Zuhd)",
+    "name_bn": "যুহদ",
+    "hadith_count": 0
   }
 ]

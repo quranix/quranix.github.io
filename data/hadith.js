@@ -139,7 +139,7 @@ function hadithLocalCard(book, chapterNo, h){
   return d;
 }
 
-var HADITH_LOCAL_BOOKS = typeof HADITH_LOCAL_BOOKS !== 'undefined' ? HADITH_LOCAL_BOOKS : [
+const HADITH_LOCAL_BOOKS = [
   {id:'bukhari', name:'সহিহ বুখারী', en:'Sahih Bukhari', chapters:98, start:0},
   {id:'muslim', name:'সহিহ মুসলিম', en:'Sahih Muslim', chapters:57, start:0},
   {id:'abudawud', name:'সুনানে আবু দাউদ', en:'Sunan Abu Dawud', chapters:43, start:1},
@@ -192,7 +192,7 @@ function renderLocalHadithBooks(){
   var grid=document.createElement('div'); grid.className='hadith-books-grid';
   HADITH_LOCAL_BOOKS.forEach(function(b){
     var card=document.createElement('button'); card.type='button'; card.className='hadith-book-card';
-    card.innerHTML='<span class="t-ic" style="display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)">{{menu_book}}</span><b>'+b.name+'</b><small>'+(typeof toBn==='function'?toBn(b.chapters):b.chapters)+' অধ্যায়</small><span class="hadith-book-badge">অফলাইন ✓</span>';
+    card.innerHTML='<span class="t-ic" style="display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)">{{menu_book}}</span><b>'+b.name+'</b><small>'+(typeof toBn==='function'?toBn(b.chapters):b.chapters)+' অধ্যায়</small>';
     card.onclick=function(){ openLocalHadithBook(b.id); };
     grid.appendChild(card);
   });

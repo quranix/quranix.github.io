@@ -1,492 +1,566 @@
 [
   {
     "id": 0,
-    "name_en": "Book 0",
-    "name_bn": "Book 0"
+    "name_en": "Introduction",
+    "name_bn": "ভূমিকা",
+    "hadith_count": 0
   },
   {
     "id": 1,
     "name_en": "Revelation",
-    "name_bn": "Revelation"
+    "name_bn": "ওহীর সূচনা",
+    "hadith_count": 0
   },
   {
     "id": 2,
     "name_en": "Belief",
-    "name_bn": "Belief"
+    "name_bn": "ঈমান",
+    "hadith_count": 0
   },
   {
     "id": 3,
     "name_en": "Knowledge",
-    "name_bn": "Knowledge"
+    "name_bn": "ইলম",
+    "hadith_count": 0
   },
   {
     "id": 4,
-    "name_en": "Ablutions (Wudu')",
-    "name_bn": "Ablutions (Wudu')"
+    "name_en": "Ablutions (Wudu)",
+    "name_bn": "ওযু",
+    "hadith_count": 0
   },
   {
     "id": 5,
     "name_en": "Bathing (Ghusl)",
-    "name_bn": "Bathing (Ghusl)"
+    "name_bn": "গোসল",
+    "hadith_count": 0
   },
   {
     "id": 6,
     "name_en": "Menstrual Periods",
-    "name_bn": "Menstrual Periods"
+    "name_bn": "হায়েয",
+    "hadith_count": 0
   },
   {
     "id": 7,
     "name_en": "Rubbing hands and feet with dust (Tayammum)",
-    "name_bn": "Rubbing hands and feet with dust (Tayammum)"
+    "name_bn": "তায়াম্মুম",
+    "hadith_count": 0
   },
   {
     "id": 8,
     "name_en": "Prayers (Salat)",
-    "name_bn": "Prayers (Salat)"
+    "name_bn": "সালাত",
+    "hadith_count": 0
   },
   {
     "id": 9,
     "name_en": "Times of the Prayers",
-    "name_bn": "Times of the Prayers"
+    "name_bn": "সালাতের ওয়াক্ত",
+    "hadith_count": 0
   },
   {
     "id": 10,
-    "name_en": "Call to Prayers (Adhaan)",
-    "name_bn": "Call to Prayers (Adhaan)"
+    "name_en": "Call to Prayers (Adhan)",
+    "name_bn": "আযান",
+    "hadith_count": 0
   },
   {
     "id": 11,
     "name_en": "Friday Prayer",
-    "name_bn": "Friday Prayer"
+    "name_bn": "জুমুআ",
+    "hadith_count": 0
   },
   {
     "id": 12,
     "name_en": "Fear Prayer",
-    "name_bn": "Fear Prayer"
+    "name_bn": "ভয়কালীন সালাত",
+    "hadith_count": 0
   },
   {
     "id": 13,
     "name_en": "The Two Festivals (Eids)",
-    "name_bn": "The Two Festivals (Eids)"
+    "name_bn": "দুই ঈদ",
+    "hadith_count": 0
   },
   {
     "id": 14,
     "name_en": "Witr Prayer",
-    "name_bn": "Witr Prayer"
+    "name_bn": "বিতর",
+    "hadith_count": 0
   },
   {
     "id": 15,
     "name_en": "Invoking Allah for Rain (Istisqaa)",
-    "name_bn": "Invoking Allah for Rain (Istisqaa)"
+    "name_bn": "ইসতিসকা (বৃষ্টির দুআ)",
+    "hadith_count": 0
   },
   {
     "id": 16,
     "name_en": "Eclipses",
-    "name_bn": "Eclipses"
+    "name_bn": "গ্রহণ",
+    "hadith_count": 0
   },
   {
     "id": 17,
-    "name_en": "Prostration During Recital of Qur'an",
-    "name_bn": "Prostration During Recital of Qur'an"
+    "name_en": "Prostration During Recitation of Quran",
+    "name_bn": "কুরআন তিলাওয়াতের সিজদা",
+    "hadith_count": 0
   },
   {
     "id": 18,
     "name_en": "Shortening the Prayers (At-Taqseer)",
-    "name_bn": "Shortening the Prayers (At-Taqseer)"
+    "name_bn": "সালাত সংক্ষেপ",
+    "hadith_count": 0
   },
   {
     "id": 19,
     "name_en": "Prayer at Night (Tahajjud)",
-    "name_bn": "Prayer at Night (Tahajjud)"
+    "name_bn": "তাহাজ্জুদ",
+    "hadith_count": 0
   },
   {
     "id": 20,
-    "name_en": "Virtues of Prayer at Masjid Makkah and Madinah",
-    "name_bn": "Virtues of Prayer at Masjid Makkah and Madinah"
+    "name_en": "Virtues of Prayer in Masjid of Makkah and Madina",
+    "name_bn": "মক্কা-মদীনার মসজিদে সালাতের ফযীলত",
+    "hadith_count": 0
   },
   {
     "id": 21,
     "name_en": "Actions while Praying",
-    "name_bn": "Actions while Praying"
+    "name_bn": "সালাতে আমল",
+    "hadith_count": 0
   },
   {
     "id": 22,
     "name_en": "Forgetfulness in Prayer",
-    "name_bn": "Forgetfulness in Prayer"
+    "name_bn": "সাহু সিজদা",
+    "hadith_count": 0
   },
   {
     "id": 23,
-    "name_en": "Funerals (Al-Janaa'iz)",
-    "name_bn": "Funerals (Al-Janaa'iz)"
+    "name_en": "Funerals (Al-Janaaiz)",
+    "name_bn": "জানাযা",
+    "hadith_count": 0
   },
   {
     "id": 24,
     "name_en": "Obligatory Charity Tax (Zakat)",
-    "name_bn": "Obligatory Charity Tax (Zakat)"
+    "name_bn": "যাকাত",
+    "hadith_count": 0
   },
   {
     "id": 25,
     "name_en": "Hajj (Pilgrimage)",
-    "name_bn": "Hajj (Pilgrimage)"
+    "name_bn": "হজ্জ",
+    "hadith_count": 0
   },
   {
     "id": 26,
-    "name_en": "Umrah (Minor pilgrimage)",
-    "name_bn": "Umrah (Minor pilgrimage)"
+    "name_en": "Minor Pilgrimage (Umra)",
+    "name_bn": "উমরাহ",
+    "hadith_count": 0
   },
   {
     "id": 27,
     "name_en": "Pilgrims Prevented from Completing the Pilgrimage",
-    "name_bn": "Pilgrims Prevented from Completing the Pilgrimage"
+    "name_bn": "হজ্জে বাধাপ্রাপ্ত",
+    "hadith_count": 0
   },
   {
     "id": 28,
     "name_en": "Penalty of Hunting while on Pilgrimage",
-    "name_bn": "Penalty of Hunting while on Pilgrimage"
+    "name_bn": "হজ্জে শিকার দণ্ড",
+    "hadith_count": 0
   },
   {
     "id": 29,
     "name_en": "Virtues of Madinah",
-    "name_bn": "Virtues of Madinah"
+    "name_bn": "মদীনার ফযীলত",
+    "hadith_count": 0
   },
   {
     "id": 30,
     "name_en": "Fasting",
-    "name_bn": "Fasting"
+    "name_bn": "সাওম",
+    "hadith_count": 0
   },
   {
     "id": 31,
-    "name_en": "Praying at Night in Ramadaan (Taraweeh)",
-    "name_bn": "Praying at Night in Ramadaan (Taraweeh)"
+    "name_en": "Praying at Night in Ramadan (Taraweeh)",
+    "name_bn": "তারাবীহ",
+    "hadith_count": 0
   },
   {
     "id": 32,
     "name_en": "Virtues of the Night of Qadr",
-    "name_bn": "Virtues of the Night of Qadr"
+    "name_bn": "লাইলাতুল কদরের ফযীলত",
+    "hadith_count": 0
   },
   {
     "id": 33,
-    "name_en": "Retiring to a Mosque for Remembrance of Allah (I'tikaf)",
-    "name_bn": "Retiring to a Mosque for Remembrance of Allah (I'tikaf)"
+    "name_en": "Retiring to a Mosque for Remembrance (I'tikaf)",
+    "name_bn": "ইতিকাফ",
+    "hadith_count": 0
   },
   {
     "id": 34,
     "name_en": "Sales and Trade",
-    "name_bn": "Sales and Trade"
+    "name_bn": "বেচাকেনা",
+    "hadith_count": 0
   },
   {
     "id": 35,
-    "name_en": "Sales in which a Price is paid for Goods to be Delivered Later (As-Salam)",
-    "name_bn": "Sales in which a Price is paid for Goods to be Delivered Later (As-Salam)"
+    "name_en": "Sales in which Price is paid for Goods to be Delivered Later (As-Salam)",
+    "name_bn": "অগ্রিম ক্রয়-বিক্রয় (সালাম)",
+    "hadith_count": 0
   },
   {
     "id": 36,
-    "name_en": "Shuf'a",
-    "name_bn": "Shuf'a"
+    "name_en": "Hiring",
+    "name_bn": "ইজারা",
+    "hadith_count": 0
   },
   {
     "id": 37,
-    "name_en": "Hiring",
-    "name_bn": "Hiring"
+    "name_en": "Transferance of a Debt (Al-Hawala)",
+    "name_bn": "হাওয়ালা",
+    "hadith_count": 0
   },
   {
     "id": 38,
-    "name_en": "Transferance of a Debt from One Person to Another (Al-Hawaala)",
-    "name_bn": "Transferance of a Debt from One Person to Another (Al-Hawaala)"
+    "name_en": "Kafalah",
+    "name_bn": "কাফালাহ",
+    "hadith_count": 0
   },
   {
     "id": 39,
-    "name_en": "Kafalah",
-    "name_bn": "Kafalah"
+    "name_en": "Representation, Authorization, Business by Proxy",
+    "name_bn": "ওকালত",
+    "hadith_count": 0
   },
   {
     "id": 40,
-    "name_en": "Representation, Authorization, Business by Proxy",
-    "name_bn": "Representation, Authorization, Business by Proxy"
+    "name_en": "Agriculture",
+    "name_bn": "কৃষি",
+    "hadith_count": 0
   },
   {
     "id": 41,
-    "name_en": "Agriculture",
-    "name_bn": "Agriculture"
+    "name_en": "Distribution of Water",
+    "name_bn": "পানি বণ্টন",
+    "hadith_count": 0
   },
   {
     "id": 42,
-    "name_en": "Distribution of Water",
-    "name_bn": "Distribution of Water"
+    "name_en": "Loans, Payment of Loans, Freezing of Property, Bankruptcy",
+    "name_bn": "ঋণ ও দেউলিয়াত্ব",
+    "hadith_count": 0
   },
   {
     "id": 43,
-    "name_en": "Loans, Payment of Loans, Freezing of Property, Bankruptcy",
-    "name_bn": "Loans, Payment of Loans, Freezing of Property, Bankruptcy"
+    "name_en": "Quarrels",
+    "name_bn": "ঝগড়া",
+    "hadith_count": 0
   },
   {
     "id": 44,
-    "name_en": "Khusoomaat",
-    "name_bn": "Khusoomaat"
+    "name_en": "Lost Things Picked up by Someone (Luqatah)",
+    "name_bn": "পাওয়া বস্তু (লুকাতা)",
+    "hadith_count": 0
   },
   {
     "id": 45,
-    "name_en": "Lost Things Picked up by Someone (Luqatah)",
-    "name_bn": "Lost Things Picked up by Someone (Luqatah)"
+    "name_en": "Oppressions",
+    "name_bn": "জুলুম",
+    "hadith_count": 0
   },
   {
     "id": 46,
-    "name_en": "Oppressions",
-    "name_bn": "Oppressions"
+    "name_en": "Partnership",
+    "name_bn": "অংশীদারিত্ব",
+    "hadith_count": 0
   },
   {
     "id": 47,
-    "name_en": "Partnership",
-    "name_bn": "Partnership"
+    "name_en": "Mortgaging",
+    "name_bn": "বন্ধক",
+    "hadith_count": 0
   },
   {
     "id": 48,
-    "name_en": "Mortgaging",
-    "name_bn": "Mortgaging"
+    "name_en": "Manumission of Slaves",
+    "name_bn": "দাসমুক্তি",
+    "hadith_count": 0
   },
   {
     "id": 49,
-    "name_en": "Manumission of Slaves",
-    "name_bn": "Manumission of Slaves"
+    "name_en": "Gifts",
+    "name_bn": "হিবা",
+    "hadith_count": 0
   },
   {
     "id": 50,
-    "name_en": "Makaatib",
-    "name_bn": "Makaatib"
+    "name_en": "Witnesses",
+    "name_bn": "সাক্ষ্য",
+    "hadith_count": 0
   },
   {
     "id": 51,
-    "name_en": "Gifts",
-    "name_bn": "Gifts"
+    "name_en": "Peacemaking",
+    "name_bn": "সন্ধি",
+    "hadith_count": 0
   },
   {
     "id": 52,
-    "name_en": "Witnesses",
-    "name_bn": "Witnesses"
+    "name_en": "Conditions",
+    "name_bn": "শর্তাবলী",
+    "hadith_count": 0
   },
   {
     "id": 53,
-    "name_en": "Peacemaking",
-    "name_bn": "Peacemaking"
+    "name_en": "Wills and Testaments (Wasaayaa)",
+    "name_bn": "ওসিয়ত",
+    "hadith_count": 0
   },
   {
     "id": 54,
-    "name_en": "Conditions",
-    "name_bn": "Conditions"
+    "name_en": "Fighting for the Cause of Allah (Jihaad)",
+    "name_bn": "জিহাদ",
+    "hadith_count": 0
   },
   {
     "id": 55,
-    "name_en": "Wills and Testaments (Wasaayaa)",
-    "name_bn": "Wills and Testaments (Wasaayaa)"
+    "name_en": "One-fifth of Booty to the Cause of Allah (Khumus)",
+    "name_bn": "খুমুস",
+    "hadith_count": 0
   },
   {
     "id": 56,
-    "name_en": "Fighting for the Cause of Allah (Jihaad)",
-    "name_bn": "Fighting for the Cause of Allah (Jihaad)"
+    "name_en": "Companions of the Prophet",
+    "name_bn": "সাহাবীদের ফযীলত",
+    "hadith_count": 0
   },
   {
     "id": 57,
-    "name_en": "One-fifth of Booty to the Cause of Allah (Khumus)",
-    "name_bn": "One-fifth of Booty to the Cause of Allah (Khumus)"
+    "name_en": "Prophets",
+    "name_bn": "নবীদের কাহিনী",
+    "hadith_count": 0
   },
   {
     "id": 58,
-    "name_en": "Jizyah and Mawaada'ah",
-    "name_bn": "Jizyah and Mawaada'ah"
+    "name_en": "Virtues and Merits of the Prophet (PBUH) and his Companions",
+    "name_bn": "নবীজীর মর্যাদা",
+    "hadith_count": 0
   },
   {
     "id": 59,
-    "name_en": "Beginning of Creation",
-    "name_bn": "Beginning of Creation"
+    "name_en": "Military Expeditions led by the Prophet",
+    "name_bn": "মাগাযী",
+    "hadith_count": 0
   },
   {
     "id": 60,
-    "name_en": "Prophets",
-    "name_bn": "Prophets"
+    "name_en": "Prophetic Commentary on the Quran (Tafseer)",
+    "name_bn": "তাফসীর",
+    "hadith_count": 0
   },
   {
     "id": 61,
-    "name_en": "Virtues and Merits of the Prophet (pbuh) and his Companions",
-    "name_bn": "Virtues and Merits of the Prophet (pbuh) and his Companions"
+    "name_en": "Virtues of the Quran",
+    "name_bn": "কুরআনের ফযীলত",
+    "hadith_count": 0
   },
   {
     "id": 62,
-    "name_en": "Companions of the Prophet",
-    "name_bn": "Companions of the Prophet"
+    "name_en": "Wedlock, Marriage (An-Nikah)",
+    "name_bn": "বিবাহ",
+    "hadith_count": 0
   },
   {
     "id": 63,
-    "name_en": "Merits of the Helpers in Madinah (Ansaar)",
-    "name_bn": "Merits of the Helpers in Madinah (Ansaar)"
+    "name_en": "Divorce",
+    "name_bn": "তালাক",
+    "hadith_count": 0
   },
   {
     "id": 64,
-    "name_en": "Military Expeditions led by the Prophet (pbuh) (Al-Maghaazi)",
-    "name_bn": "Military Expeditions led by the Prophet (pbuh) (Al-Maghaazi)"
+    "name_en": "Supporting the Family",
+    "name_bn": "ভরণপোষণ",
+    "hadith_count": 0
   },
   {
     "id": 65,
-    "name_en": "Prophetic Commentary on the Qur'an (Tafseer of the Prophet (pbuh))",
-    "name_bn": "Prophetic Commentary on the Qur'an (Tafseer of the Prophet (pbuh))"
+    "name_en": "Food, Meals",
+    "name_bn": "খাদ্য",
+    "hadith_count": 0
   },
   {
     "id": 66,
-    "name_en": "Virtues of the Qur'an",
-    "name_bn": "Virtues of the Qur'an"
+    "name_en": "Sacrifice on Occasion of Birth (Aqiqah)",
+    "name_bn": "আকীকা",
+    "hadith_count": 0
   },
   {
     "id": 67,
-    "name_en": "Wedlock, Marriage (Nikaah)",
-    "name_bn": "Wedlock, Marriage (Nikaah)"
+    "name_en": "Hunting, Slaughtering",
+    "name_bn": "শিকার ও যবেহ",
+    "hadith_count": 0
   },
   {
     "id": 68,
-    "name_en": "Divorce",
-    "name_bn": "Divorce"
+    "name_en": "Al-Adha Festival Sacrifice (Adaahi)",
+    "name_bn": "কুরবানী",
+    "hadith_count": 0
   },
   {
     "id": 69,
-    "name_en": "Supporting the Family",
-    "name_bn": "Supporting the Family"
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
   },
   {
     "id": 70,
-    "name_en": "Food, Meals",
-    "name_bn": "Food, Meals"
+    "name_en": "Patients",
+    "name_bn": "অসুস্থতা",
+    "hadith_count": 0
   },
   {
     "id": 71,
-    "name_en": "Sacrifice on Occasion of Birth (Aqiqa)",
-    "name_bn": "Sacrifice on Occasion of Birth (Aqiqa)"
+    "name_en": "Medicine",
+    "name_bn": "চিকিৎসা",
+    "hadith_count": 0
   },
   {
     "id": 72,
-    "name_en": "Hunting, Slaughtering",
-    "name_bn": "Hunting, Slaughtering"
+    "name_en": "Dress",
+    "name_bn": "পোশাক",
+    "hadith_count": 0
   },
   {
     "id": 73,
-    "name_en": "Al-Adha Festival Sacrifice (Adaahi)",
-    "name_bn": "Al-Adha Festival Sacrifice (Adaahi)"
+    "name_en": "Good Manners and Form (Al-Adab)",
+    "name_bn": "শিষ্টাচার",
+    "hadith_count": 0
   },
   {
     "id": 74,
-    "name_en": "Drinks",
-    "name_bn": "Drinks"
+    "name_en": "Asking Permission",
+    "name_bn": "অনুমতি প্রার্থনা",
+    "hadith_count": 0
   },
   {
     "id": 75,
-    "name_en": "Patients",
-    "name_bn": "Patients"
+    "name_en": "Invocations",
+    "name_bn": "দুআ",
+    "hadith_count": 0
   },
   {
     "id": 76,
-    "name_en": "Medicine",
-    "name_bn": "Medicine"
+    "name_en": "To make the Heart Tender (Ar-Riqaq)",
+    "name_bn": "হৃদয় গলানো",
+    "hadith_count": 0
   },
   {
     "id": 77,
-    "name_en": "Dress",
-    "name_bn": "Dress"
+    "name_en": "Divine Will (Al-Qadar)",
+    "name_bn": "তাকদীর",
+    "hadith_count": 0
   },
   {
     "id": 78,
-    "name_en": "Good Manners and Form (Al-Adab)",
-    "name_bn": "Good Manners and Form (Al-Adab)"
+    "name_en": "Oaths and Vows",
+    "name_bn": "কসম ও নযর",
+    "hadith_count": 0
   },
   {
     "id": 79,
-    "name_en": "Asking Permission",
-    "name_bn": "Asking Permission"
+    "name_en": "Expiation for Unfulfilled Oaths",
+    "name_bn": "কসমের কাফফারা",
+    "hadith_count": 0
   },
   {
     "id": 80,
-    "name_en": "Invocations",
-    "name_bn": "Invocations"
+    "name_en": "Laws of Inheritance (Al-Faraa'id)",
+    "name_bn": "ফারায়েয",
+    "hadith_count": 0
   },
   {
     "id": 81,
-    "name_en": "To make the Heart Tender (Ar-Riqaq)",
-    "name_bn": "To make the Heart Tender (Ar-Riqaq)"
+    "name_en": "Limits and Punishments set by Allah (Hudood)",
+    "name_bn": "হুদূদ",
+    "hadith_count": 0
   },
   {
     "id": 82,
-    "name_en": "Divine Will (Al-Qadar)",
-    "name_bn": "Divine Will (Al-Qadar)"
+    "name_en": "Punishment of Disbelievers at War with Allah and His Apostle",
+    "name_bn": "মুহারিবদের শাস্তি",
+    "hadith_count": 0
   },
   {
     "id": 83,
-    "name_en": "Oaths and Vows",
-    "name_bn": "Oaths and Vows"
+    "name_en": "Blood Money (Ad-Diyat)",
+    "name_bn": "দিয়াত",
+    "hadith_count": 0
   },
   {
     "id": 84,
-    "name_en": "Expiation for Unfulfilled Oaths",
-    "name_bn": "Expiation for Unfulfilled Oaths"
+    "name_en": "Dealing with Apostates",
+    "name_bn": "মুরতাদ",
+    "hadith_count": 0
   },
   {
     "id": 85,
-    "name_en": "Laws of Inheritance (Al-Faraa'id)",
-    "name_bn": "Laws of Inheritance (Al-Faraa'id)"
+    "name_en": "Saying Something under Compulsion (Al-Ikraah)",
+    "name_bn": "জবরদস্তি",
+    "hadith_count": 0
   },
   {
     "id": 86,
-    "name_en": "Limits and Punishments set by Allah (Hudood)",
-    "name_bn": "Limits and Punishments set by Allah (Hudood)"
+    "name_en": "Tricks",
+    "name_bn": "কৌশল",
+    "hadith_count": 0
   },
   {
     "id": 87,
-    "name_en": "Blood Money (Ad-Diyat)",
-    "name_bn": "Blood Money (Ad-Diyat)"
+    "name_en": "Interpretation of Dreams",
+    "name_bn": "স্বপ্নের ব্যাখ্যা",
+    "hadith_count": 0
   },
   {
     "id": 88,
-    "name_en": "Apostates",
-    "name_bn": "Apostates"
+    "name_en": "Afflictions and the End of the World",
+    "name_bn": "ফিতনা",
+    "hadith_count": 0
   },
   {
     "id": 89,
-    "name_en": "Coercion",
-    "name_bn": "Coercion"
+    "name_en": "Judgments (Ahkaam)",
+    "name_bn": "বিচার",
+    "hadith_count": 0
   },
   {
     "id": 90,
-    "name_en": "Tricks",
-    "name_bn": "Tricks"
+    "name_en": "Wishes",
+    "name_bn": "আকাঙ্ক্ষা",
+    "hadith_count": 0
   },
   {
     "id": 91,
-    "name_en": "Interpretation of Dreams",
-    "name_bn": "Interpretation of Dreams"
+    "name_en": "Accepting Information Given by a Truthful Person",
+    "name_bn": "সত্যবাদীর খবর",
+    "hadith_count": 0
   },
   {
     "id": 92,
-    "name_en": "Afflictions and the End of the World",
-    "name_bn": "Afflictions and the End of the World"
+    "name_en": "Holding Fast to the Quran and Sunnah",
+    "name_bn": "কুরআন-সুন্নাহ আঁকড়ে ধরা",
+    "hadith_count": 0
   },
   {
     "id": 93,
-    "name_en": "Judgments (Ahkaam)",
-    "name_bn": "Judgments (Ahkaam)"
-  },
-  {
-    "id": 94,
-    "name_en": "Wishes",
-    "name_bn": "Wishes"
-  },
-  {
-    "id": 95,
-    "name_en": "Accepting Information Given by a Truthful Person",
-    "name_bn": "Accepting Information Given by a Truthful Person"
-  },
-  {
-    "id": 96,
-    "name_en": "Holding Fast to the Qur'an and Sunnah",
-    "name_bn": "Holding Fast to the Qur'an and Sunnah"
-  },
-  {
-    "id": 97,
     "name_en": "Oneness, Uniqueness of Allah (Tawheed)",
-    "name_bn": "Oneness, Uniqueness of Allah (Tawheed)"
+    "name_bn": "তাওহীদ",
+    "hadith_count": 0
   }
 ]

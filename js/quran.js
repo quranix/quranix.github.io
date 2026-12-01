@@ -1380,7 +1380,7 @@ if(typeof HADITH_LOCAL_BOOKS!=='undefined' && typeof renderLocalHadithBooks==='f
   HADITH_LOCAL_BOOKS.forEach(function(b){
     var card=document.createElement('button'); card.type='button'; card.className='hadith-book-card';
     card.setAttribute('aria-label',b.name+' · '+b.chapters+' অধ্যায়');
-    card.innerHTML='<span class="t-ic" style="display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)">{{menu_book}}</span><b>'+b.name+'</b><small>'+toBn(b.chapters)+' অধ্যায়</small><span class="hadith-book-badge">অফলাইন ✓ - আয়াত স্টাইল</span>';
+    card.innerHTML='<span class="t-ic" style="display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)">{{menu_book}}</span><b>'+b.name+'</b><small>'+toBn(b.chapters)+' অধ্যায়</small>';
     card.onclick=function(){ if(typeof openLocalHadithBook==='function') openLocalHadithBook(b.id); else if(typeof renderLocalHadithBooks==='function') renderLocalHadithBooks(); };
     topGrid.appendChild(card);
   });
@@ -2343,7 +2343,11 @@ if(audioRepeatBtn){
 if(audioSleepTimerBtn){
   audioSleepTimerBtn.onclick = async () => {
     if(typeof window.qxPromptAsync !== 'function') return;
+<<<<<<< HEAD
+    const value = await window.qxPromptAsync('অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।', '15', { suggestions: [{ v: '15', t: '১৫ মিনিট' }, { v: '30', t: '৩০ মিনিট' }, { v: '45', t: '৪৫ মিনিট' }, { v: '60', t: '৬০ মিনিট' }] });
+=======
     const value = await window.qxPromptAsync('অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।', '15', { title: 'স্লিপ টাইমার', suggestions: [{ v: '15', t: '১৫ মিনিট' }, { v: '30', t: '৩০ মিনিট' }, { v: '45', t: '৪৫ মিনিট' }, { v: '60', t: '৬০ মিনিট' }] });
+>>>>>>> 0d7951e15bc1d99a2619b0cc5b1de1a9da2f797e
     if(value === null) return;
     const minutes = Number.parseInt(String(value).trim(), 10);
     if(!Number.isInteger(minutes) || minutes < 0 || minutes > 180){
