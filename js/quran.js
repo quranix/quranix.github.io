@@ -1402,7 +1402,7 @@ var corpusGrid=document.createElement('div');
 corpusGrid.className='hadith-books-grid';
 corpusGrid.setAttribute('aria-label','ছয়টি প্রধান হাদিসগ্রন্থ');
 var pkgMeta=packageMeta();
-(HADITH_CORPUS||[]).forEach(function(c){
+(window.quranixHadithCollections||[]).forEach(function(c){
   var key='hadith|'+c.id;
   var st=pkgMeta[key]||{};
   var isDone=st.status==='complete';
