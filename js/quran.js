@@ -2343,11 +2343,7 @@ if(audioRepeatBtn){
 if(audioSleepTimerBtn){
   audioSleepTimerBtn.onclick = async () => {
     if(typeof window.qxPromptAsync !== 'function') return;
-<<<<<<< HEAD
-    const value = await window.qxPromptAsync('অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।', '15', { suggestions: [{ v: '15', t: '১৫ মিনিট' }, { v: '30', t: '৩০ মিনিট' }, { v: '45', t: '৪৫ মিনিট' }, { v: '60', t: '৬০ মিনিট' }] });
-=======
     const value = await window.qxPromptAsync('অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।', '15', { title: 'স্লিপ টাইমার', suggestions: [{ v: '15', t: '১৫ মিনিট' }, { v: '30', t: '৩০ মিনিট' }, { v: '45', t: '৪৫ মিনিট' }, { v: '60', t: '৬০ মিনিট' }] });
->>>>>>> 0d7951e15bc1d99a2619b0cc5b1de1a9da2f797e
     if(value === null) return;
     const minutes = Number.parseInt(String(value).trim(), 10);
     if(!Number.isInteger(minutes) || minutes < 0 || minutes > 180){
