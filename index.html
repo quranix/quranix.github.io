@@ -1875,6 +1875,104 @@ body.inside-page h1 {
   background: var(--qx-card-bg);
   overflow: hidden;
 }
+
+
+/* [COMMON-CARD] start — এক জায়গায় সব কার্ডের স্টাইল */
+.qx-common-card {
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  min-height: calc(68px * var(--qx-scale));
+  box-sizing: border-box;
+}
+/* সেটিংস প্যানেল ও গ্রিড নেভিগেশনের সব কার্ড একই ক্লাস ব্যবহার করবে */
+.qx-settings-card,
+.g-menu-item.qx-settings-card,
+.g-menu-item {
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+}
+.qx-settings-card.qx-row,
+.g-menu-item.qx-settings-card {
+  min-height: calc(68px * var(--qx-scale));
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+}
+/* গ্রিড ড্রপডাউনের মূল আইটেম — সাবটাইটেল ছাড়া, একই কার্ড */
+#gridDropdown .g-menu-item {
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+  min-height: calc(68px * var(--qx-scale));
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  margin: 6px 0;
+}
+/* [COMMON-CARD] end */
+
+/* [HOME-UNIFIED] start — শর্টকাট ও বিষয়ভিত্তিক এক রকম */
+.home-quick-btn,
+.home-tile {
+  min-height: calc(68px * var(--qx-scale));
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+  gap: 12px;
+}
+.home-quick-btn > .ms:first-child,
+.home-tile .t-ic {
+  flex: 0 0 calc(32px * var(--qx-scale));
+  width: calc(32px * var(--qx-scale));
+  height: calc(32px * var(--qx-scale));
+  border-radius: var(--qx-radius);
+  background: var(--qx-icon-bg);
+  color: var(--qx-main-color);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+.home-quick-copy b,
+.home-tile .tile-copy strong,
+.home-category-grid .home-tile .tile-copy strong {
+  font-size: var(--qx-fs-md);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.home-quick-copy small,
+.home-tile .tile-copy small,
+.home-category-grid .tile-copy small {
+  font-size: var(--qx-fs-xs);
+  color: var(--qx-meta-color);
+}
+.home-quick-go,
+.home-tile .home-quick-go,
+.home-category-grid .home-tile .home-quick-go {
+  margin-left: auto;
+  color: var(--qx-meta-color);
+  font-size: calc(18px * var(--qx-scale));
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+}
+.home-tile .tile-copy {
+  flex: 1;
+  min-width: 0;
+}
+/* সব হোম কার্ডে ডানে তীর নিশ্চিত */
+.home-tile::after {
+  content: "›";
+  margin-left: auto;
+  color: var(--qx-meta-color);
+  font-size: calc(20px * var(--qx-scale));
+  line-height: 1;
+  flex-shrink: 0;
+}
+.home-tile:has(.home-quick-go)::after {
+  display: none;
+}
+/* [HOME-UNIFIED] end */
+
 .qx-settings-links {
   display: flex;
   flex-direction: column;
@@ -3818,7 +3916,16 @@ body.ww-on .ayah .ar .ww-word {
   line-height: 1.4;
 }
 .hijri-event.next .he-date-en {
+  display: inline-block;
+  font-size: var(--qx-fs-sm);
   color: var(--qx-meta-color);
+  background: transparent;
+  padding: 3px 0;
+  border-radius: 0;
+  margin-top: 2px;
+  letter-spacing: .1px;
+  line-height: 1.35;
+  align-self: flex-start;
 }
 
 .hijri-upcoming .he-side {
@@ -4016,25 +4123,35 @@ body.ww-on .ayah .ar .ww-word {
   padding: 0;
 }
 
-.ayah.hadith-local .ar,
-.ayah.hadith-local .bn,
-.ayah.hadith-local .en {
+html body .ayah.hadith-local .ar,
+.hadith-local .bn,
+.hadith-local .en,
+.hadith-card .ar,
+.hadith-card .bn,
+.hadith-card .en {
   box-sizing: border-box;
+  max-width: 100%;
+  margin: 8px 0 0;
   padding: 12px 14px;
-  margin: 10px 0 0;
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius);
   background: var(--qx-tile-bg);
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
-.ayah.hadith-local .ar {
-  text-align: right;
+.hadith-local .bn,
+.hadith-card .bn,
+.hadith-local .en,
+.hadith-card .en {
+  text-align: left;
+  line-height: 1.75;
 }
 
-.ayah.hadith-local .bn,
-.ayah.hadith-local .en {
-  line-height: 1.9;
+
+html body .ayah.hadith-local .ar {
+  text-align: right;
+  line-height: 2;
 }
 
 .ayah.hadith-local .hadith-source {
@@ -5854,9 +5971,12 @@ html.in-app .install-menu-item.show {
   border-radius: 18px 18px 0 0;
   background: var(--qx-card-bg);
   color: var(--qx-text-color);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .qx-custom-copy-title {
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   font-weight: 700;
   font-size: var(--qx-fs-lg);
 }
@@ -5865,21 +5985,28 @@ html.in-app .install-menu-item.show {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
-  padding: 4px 0;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 10px;
   box-sizing: border-box;
   cursor: pointer;
   white-space: nowrap;
+  border-radius: var(--qx-radius);
+  border: 1px solid transparent;
 }
-.qx-custom-copy-row input {
-  flex: 0 0 auto;
+.qx-custom-copy-row input[type="checkbox"] {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
   margin: 0;
 }
 .qx-custom-copy-row span {
   flex: 1;
   min-width: 0;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1;
 }
 .qx-custom-copy-actions {
   display: flex;
@@ -5904,26 +6031,9 @@ html.in-app .install-menu-item.show {
 /* [CUSTOM-COPY] end */
 
 /* [HADITH-CONTENT-BOXES] start */
-.hadith-local .ar,
-.hadith-local .bn,
-.hadith-local .en,
-.hadith-card .ar,
-.hadith-card .bn,
-.hadith-card .en {
-  margin: 8px 0 0;
-  padding: 10px 12px;
-  border-top: 1px solid var(--qx-border);
-  line-height: 1.7;
-}
-.hadith-local .ar,
-.hadith-card .ar {
-  margin-top: 8px;
-  border-top: 0;
-}
-.hadith-local [hidden],
-.hadith-card [hidden] {
-  display: none;
-}
+
+
+
 /* [HADITH-CONTENT-BOXES] end */
 
 /* [AYAH-CARD] start */
