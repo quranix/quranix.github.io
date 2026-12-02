@@ -26,47 +26,7 @@ function hadithCopyBuild(d, o){
   return text;
 }
 function hadithCopySheet(d){
-  var old = document.getElementById('hadithCopySheet'); if(old) old.remove();
-  var opts = hadithCopyOpts();
-  var ov = document.createElement('div'); ov.id='hadithCopySheet';
-  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center';
-  var box = document.createElement('div');
-  box.style.cssText='width:100%;max-width:480px;background:var(--qx-card-bg,#fff);color:inherit;border-radius:18px 18px 0 0;padding:16px;box-sizing:border-box';
-  box.onclick = function(e){ e.stopPropagation(); };
-  var ttl = document.createElement('div'); ttl.style.cssText='font-weight:700;margin-bottom:10px'; ttl.textContent='\u0995\u09be\u09b8\u09cd\u099f\u09ae \u0995\u09aa\u09bf';
-  box.appendChild(ttl);
-  var fields = [['title','\u09b6\u09bf\u09b0\u09cb\u09a8\u09be\u09ae (\u09a8\u09be\u09ae \u0993 \u09a8\u09ae\u09cd\u09ac\u09b0)'],['ar','\u0986\u09b0\u09ac\u09bf'],['bn','\u09ac\u09be\u0982\u09b2\u09be \u0985\u09a8\u09c1\u09ac\u09be\u09a6'],['en','\u0987\u0982\u09b0\u09c7\u099c\u09bf \u0985\u09a8\u09c1\u09ac\u09be\u09a6'],['ref','\u09b8\u09c2\u09a4\u09cd\u09b0']];
-  fields.forEach(function(f){
-    if(f[0]==='en' && !d.en) return;
-    var row = document.createElement('label'); row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer';
-    var cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!opts[f[0]];
-    cb.onchange = function(){ opts[f[0]] = cb.checked; try{ localStorage.setItem(HADITH_COPY_KEY, JSON.stringify(opts)); }catch(e){} };
-    var sp = document.createElement('span'); sp.textContent = f[1];
-    row.appendChild(cb); row.appendChild(sp); box.appendChild(row);
-  });
-  var btns = document.createElement('div'); btns.style.cssText='display:flex;gap:8px;margin-top:12px';
-  var mk = function(txt, fn){ var b=document.createElement('button'); b.type='button'; b.className='dl-btn'; b.style.flex='1'; b.textContent=txt; b.onclick=fn; return b; };
-  var close = function(){ ov.remove(); };
-  var hasAny = function(){ return opts.title||opts.ar||opts.bn||opts.en||opts.ref; };
-  var warn = function(){ if(typeof showToast==='function') showToast('\u0985\u09a8\u09cd\u09a4\u09a4 \u098f\u0995\u099f\u09bf \u0998\u09b0 \u09ac\u09c7\u099b\u09c7 \u09a8\u09bf\u09a8'); };
-  btns.appendChild(mk('\u0995\u09aa\u09bf', function(){
-    if(!hasAny()){ warn(); return; }
-    var text = hadithCopyBuild(d, opts);
-    if(typeof copyText==='function') copyText(text, '\u09b9\u09be\u09a6\u09bf\u09b8 \u0995\u09aa\u09bf \u09b9\u09af\u09bc\u09c7\u099b\u09c7!');
-    else if(navigator.clipboard){ navigator.clipboard.writeText(text); if(typeof showToast==='function') showToast('\u0995\u09aa\u09bf \u09b9\u09af\u09bc\u09c7\u099b\u09c7'); }
-    close();
-  }));
-  btns.appendChild(mk('\u09b6\u09c7\u09af\u09bc\u09be\u09b0', async function(){
-    if(!hasAny()){ warn(); return; }
-    var text = hadithCopyBuild(d, opts);
-    close();
-    if(typeof shareTextOrCopy==='function') await shareTextOrCopy(text, d.label, '\u09b6\u09c7\u09af\u09bc\u09be\u09b0 \u0995\u09b0\u09be \u09af\u09be\u09af\u09bc\u09a8\u09bf, \u0995\u09aa\u09bf \u0995\u09b0\u09be \u09b9\u09af\u09bc\u09c7\u099b\u09c7!');
-    else if(navigator.share){ try{ await navigator.share({title:d.label, text:text}); }catch(e){} }
-  }));
-  box.appendChild(btns);
-  ov.appendChild(box);
-  ov.onclick = close;
-  document.body.appendChild(ov);
+  if(window.qxCustomCopySheet) window.qxCustomCopySheet(d, 'copy');
 }
 
 // Ayat style e hadith card - play, hifz, pic banao, tafseer bad
@@ -74,7 +34,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
   var hid = h.hadithnumber || h.arabicnumber || h.id || 0;
   var label = 'হাদিস ' + (typeof toBn==='function' ? toBn(hid) : hid);
   var ar = h.ar || h.arabic || '';
-  var bn = h.bn || h.text || h.translation || '';
+  var bn = (h.bn || h.text || h.translation || '').replace(/^\s*।+\s*/, '');
   var en = h.en || '';
   var bookInfo = (typeof HADITH_LOCAL_BOOKS!=='undefined' ? HADITH_LOCAL_BOOKS.find(function(item){return item.id===book;}) : null);
   var bookName = bookInfo ? bookInfo.name : book;
@@ -147,7 +107,10 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
 
   // Menu - NO play, NO hifz, NO pic banao, NO tafseer
   addMenu(10, function(){return '{{content_copy}} কাস্টম কপি';}, function(){
-    hadithCopySheet({label:label, ar:ar, bn:bn, en:(h.en||''), refText:refText});
+    hadithCopySheet({label:label, ar:ar, bn:bn, en:en, refText:refText});
+  });
+  addMenu(20, function(){return 'অনুবাদ কাস্টমাইজ';}, function(){
+    if(window.qxOpenHadithDisplaySettings) window.qxOpenHadithDisplaySettings();
   });
 
   // Quick row: ONLY saved, copy, share
@@ -201,6 +164,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
   if(bn) d.appendChild(bnEl);
   if(en) d.appendChild(enEl);
   d.appendChild(ref);
+  if(window.qxApplyHadithDisplay) window.qxApplyHadithDisplay(d, window.qxHadithDisplayOpts ? window.qxHadithDisplayOpts() : null);
   if(extra && extra.topics && extra.topics.length){
     var tp=document.createElement('div'); tp.className='ref hadith-topics'; tp.style.cssText=ref.style.cssText;
     tp.textContent='বিষয়: '+extra.topics.join(', ');
