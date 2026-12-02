@@ -88,7 +88,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
 
   // Menu - NO play, NO hifz, NO pic banao, NO tafseer
   addMenu(10, function(){return '{{content_copy}} কাস্টম কপি';}, function(){
-    hadithCopySheet({label:label, ar:ar, bn:bn, en:en, refText:refText});
+    hadithCopySheet({label:bookName + ' · ' + label, ar:ar, bn:bn, en:en, refText:refText});
   });
   addMenu(20, function(){return 'অনুবাদ কাস্টমাইজ';}, function(){
     if(window.qxOpenHadithDisplaySettings) window.qxOpenHadithDisplaySettings();
