@@ -1218,7 +1218,7 @@ window.qxCustomCopySheet = function(data, mode, onDone){
     : [["title","শিরোনাম (নাম ও নম্বর)"],["ar","আরবি"],["bn","বাংলা অনুবাদ"],["en","ইংরেজি অনুবাদ"],["ref","সূত্র"]];
   fields.forEach(function(field){
     var k = field[0];
-    if(k === "en" && !data.en) return;
+    if(k === "en" && !visibility && !data.en) return;
     var row = document.createElement("label"); row.className = "qx-custom-copy-row";
     var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!opts[k];
     cb.onchange = function(){
