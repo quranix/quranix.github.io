@@ -38,11 +38,10 @@ function hadithCopySheet(d){
   var fields = [['title','\u09b6\u09bf\u09b0\u09cb\u09a8\u09be\u09ae (\u09a8\u09be\u09ae \u0993 \u09a8\u09ae\u09cd\u09ac\u09b0)'],['ar','\u0986\u09b0\u09ac\u09bf'],['bn','\u09ac\u09be\u0982\u09b2\u09be \u0985\u09a8\u09c1\u09ac\u09be\u09a6'],['en','\u0987\u0982\u09b0\u09c7\u099c\u09bf \u0985\u09a8\u09c1\u09ac\u09be\u09a6'],['ref','\u09b8\u09c2\u09a4\u09cd\u09b0']];
   fields.forEach(function(f){
     if(f[0]==='en' && !d.en) return;
-    var row = document.createElement('label'); row.style.cssText='display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:10px 0;cursor:pointer;width:100%;box-sizing:border-box;text-align:left';
+    var row = document.createElement('label'); row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer';
     var cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!opts[f[0]];
-    cb.style.cssText='flex:none;width:20px;height:20px;min-width:20px;max-width:20px;margin:0;padding:0;accent-color:var(--qx-main-color,#0f7b55)';
     cb.onchange = function(){ opts[f[0]] = cb.checked; try{ localStorage.setItem(HADITH_COPY_KEY, JSON.stringify(opts)); }catch(e){} };
-    var sp = document.createElement('span'); sp.textContent = f[1]; sp.style.cssText='flex:1;text-align:left';
+    var sp = document.createElement('span'); sp.textContent = f[1];
     row.appendChild(cb); row.appendChild(sp); box.appendChild(row);
   });
   var btns = document.createElement('div'); btns.style.cssText='display:flex;gap:8px;margin-top:12px';
@@ -70,26 +69,17 @@ function hadithCopySheet(d){
   document.body.appendChild(ov);
 }
 
-// Pora hoyeche (read) state: last state localStorage e thake
-var HADITH_READ_KEY = 'qx_hadith_read';
-function hadithReadMap(){
-  try{ var o = JSON.parse(localStorage.getItem(HADITH_READ_KEY)||'{}'); return (o && typeof o==='object') ? o : {}; }catch(e){ return {}; }
-}
-function hadithReadHas(key){ return !!hadithReadMap()[key]; }
-function hadithReadToggle(key){
-  var m = hadithReadMap(), on = !m[key];
-  if(on) m[key] = 1; else delete m[key];
-  try{ localStorage.setItem(HADITH_READ_KEY, JSON.stringify(m)); }catch(e){}
-  return on;
-}
-
 // Ayat style e hadith card - play, hifz, pic banao, tafseer bad
-function hadithLocalCard(book, chapterNo, h){
+function hadithLocalCard(book, chapterNo, h, chapterTitle){
   var hid = h.hadithnumber || h.arabicnumber || h.id || 0;
-  var label = (book.charAt(0).toUpperCase()+book.slice(1)) + ' - হাদিস ' + (typeof toBn==='function' ? toBn(hid) : hid);
+  var label = 'হাদিস ' + (typeof toBn==='function' ? toBn(hid) : hid);
   var ar = h.ar || h.arabic || '';
-  var bn = h.bn || h.en || h.text || h.translation || '';
-  var refText = book + ' - অধ্যায় ' + chapterNo + ' - হাদিস ' + hid;
+  var bn = h.bn || h.text || h.translation || '';
+  var en = h.en || '';
+  var bookInfo = (typeof HADITH_LOCAL_BOOKS!=='undefined' ? HADITH_LOCAL_BOOKS.find(function(item){return item.id===book;}) : null);
+  var bookName = bookInfo ? bookInfo.name : book;
+  var chapterName = chapterTitle || ('অধ্যায় ' + (typeof toBn==='function' ? toBn(chapterNo) : chapterNo));
+  var refText = bookName + ' - ' + chapterName + ' - ' + label;
 
   // QX_HADITH theke extra title/topics thakle nibo
   var extra = null;
@@ -113,18 +103,7 @@ function hadithLocalCard(book, chapterNo, h){
   var l = document.createElement('span');
   l.className = 'ayah-number';
   l.textContent = label;
-  var readKey = 'hadith-read:'+book+':'+chapterNo+':'+hid;
-  var badge = document.createElement('span');
-  badge.className = 'hadith-read-badge';
-  badge.style.cssText = 'font-size:var(--qx-fs-xs);color:var(--qx-main-color);background:var(--qx-main-soft);border-radius:999px;padding:2px 8px;white-space:nowrap';
-  badge.textContent = '\u2713 \u09aa\u09dc\u09be \u09b9\u09af\u09bc\u09c7\u099b\u09c7';
-  var applyRead = function(on){ badge.style.display = on ? '' : 'none'; };
-  applyRead(hadithReadHas(readKey));
-  var nameWrap = document.createElement('span');
-  nameWrap.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap';
-  nameWrap.appendChild(l);
-  nameWrap.appendChild(badge);
-  no.appendChild(nameWrap);
+  no.appendChild(l);
 
   var actions = document.createElement('div');
   actions.className = 'ayah-actions';
@@ -136,14 +115,19 @@ function hadithLocalCard(book, chapterNo, h){
   copyBtn.title = 'হাদিস কপি করুন';
   copyBtn.textContent = '{{content_copy}}';
   copyBtn.onclick = function(){
-    var text = '['+label+']\n'+ar+'\n\n'+bn+'\n— '+refText+' — Quranix';
+    var text = '['+label+']\n'+ar+'\n\n'+bn+(en?'\n\n'+en:'')+'\n— '+refText+' — Quranix';
     if(typeof copyText==='function') copyText(text, 'হাদিস কপি হয়েছে!');
     else if(navigator.clipboard){ navigator.clipboard.writeText(text); if(typeof showToast==='function') showToast('কপি হয়েছে'); }
   };
 
-  var doShare = async function(){
-    var text = '['+label+']\n'+ar+'\n\n'+bn+'\n— '+refText+' — Quranix';
-    if(typeof shareTextOrCopy==='function') await shareTextOrCopy(text, label, 'শেয়ার করা যায়নি, কপি করা হয়েছে!');
+  var shareBtn = document.createElement('button');
+  shareBtn.type='button';
+  shareBtn.className='icon-btn';
+  shareBtn.title='হাদিস শেয়ার করুন';
+  shareBtn.textContent='{{share}}';
+  shareBtn.onclick = async function(){
+    var text = '['+label+']\n'+ar+'\n\n'+bn+(en?'\n\n'+en:'')+'\n— '+refText+' — Quranix';
+    if(typeof shareTextOrCopy==='function') await shareTextOrCopy(text, label, 'শেয়ার করা যায়নি, কপি করা হয়েছে!');
     else if(navigator.share){ try{ await navigator.share({title:label, text:text}); }catch(e){} }
   };
 
@@ -155,28 +139,21 @@ function hadithLocalCard(book, chapterNo, h){
   try{ st.textContent = (typeof savedHas==='function' && savedHas('hadith', key)) ? '{{star:f}}' : '{{star}}'; }catch(e){ st.textContent='{{star}}'; }
   st.onclick = function(){
     try{
-      var on = savedToggle('hadith', key, {title:label, ar:ar, bn:bn, ref:refText, book:book, chapter:chapterNo, hid:hid});
+      var on = savedToggle('hadith', key, {title:label, ar:ar, bn:bn, en:en, ref:refText, book:book, chapter:chapterNo, hid:hid});
       st.textContent = on ? '{{star:f}}' : '{{star}}';
       if(typeof showToast==='function') showToast(on?'সংরক্ষিত হয়েছে':'সংরক্ষণ সরানো হয়েছে');
     }catch(err){}
   };
 
-  // Menu - NO play, NO hifz, NO pic banao, NO tafseer. Share + pora hoyeche ekhane
-  addMenu(5, function(){return '{{share}} শেয়ার করুন';}, function(){ doShare(); });
-  addMenu(15, function(){
-    return hadithReadHas(readKey) ? '{{check_circle}} পড়া হয়েছে (সরান)' : '{{check_circle}} পড়া হয়েছে চিহ্নিত করুন';
-  }, function(){
-    var on = hadithReadToggle(readKey);
-    applyRead(on);
-    if(typeof showToast==='function') showToast(on ? 'পড়া হয়েছে চিহ্নিত' : 'চিহ্ন সরানো হয়েছে');
-  });
+  // Menu - NO play, NO hifz, NO pic banao, NO tafseer
   addMenu(10, function(){return '{{content_copy}} কাস্টম কপি';}, function(){
     hadithCopySheet({label:label, ar:ar, bn:bn, en:(h.en||''), refText:refText});
   });
 
-  // Quick row: ONLY saved, copy (share dropdown e)
+  // Quick row: ONLY saved, copy, share
   actions.appendChild(st);
   actions.appendChild(copyBtn);
+  actions.appendChild(shareBtn);
 
   menuItems.sort(function(a,b){return (a.rank==null?50:a.rank)-(b.rank==null?50:b.rank);});
   if(menuItems.length){
@@ -210,8 +187,9 @@ function hadithLocalCard(book, chapterNo, h){
 
   var arEl=document.createElement('div'); arEl.className='ar'; arEl.textContent=ar;
   var bnEl=document.createElement('div'); bnEl.className='bn'; bnEl.textContent=bn;
-  var ref=document.createElement('div'); ref.className='ref'; ref.style.cssText='font-size:var(--qx-fs-xs);color:var(--qx-meta-color);margin-top:6px';
-  ref.textContent=refText;
+  var enEl=document.createElement('div'); enEl.className='en'; enEl.textContent=en;
+  var ref=document.createElement('div'); ref.className='ref hadith-source';
+  ref.textContent=bookName + ' · ' + chapterName;
 
   d.appendChild(no);
   if(extra && extra.title){
@@ -220,8 +198,9 @@ function hadithLocalCard(book, chapterNo, h){
     d.appendChild(ttl);
   }
   if(ar) d.appendChild(arEl);
-  d.appendChild(bnEl);
-  if(refText) d.appendChild(ref);
+  if(bn) d.appendChild(bnEl);
+  if(en) d.appendChild(enEl);
+  d.appendChild(ref);
   if(extra && extra.topics && extra.topics.length){
     var tp=document.createElement('div'); tp.className='ref hadith-topics'; tp.style.cssText=ref.style.cssText;
     tp.textContent='বিষয়: '+extra.topics.join(', ');
@@ -333,9 +312,13 @@ async function openLocalHadithChapter(bookId, chapterId){
   var appEl=document.getElementById('app'); appEl.innerHTML='লোড হচ্ছে…';
   var hadiths = await loadLocalHadithChapter(bookId, chapterId);
   appEl.innerHTML='';
-  var back=document.createElement('button'); back.className='dl-btn ghost'; back.textContent='{{chevron_left}} অধ্যায় তালিকা';
-  back.onclick=function(){ openLocalHadithBook(bookId); };
-  appEl.appendChild(back);
+  var chapters = await loadLocalHadithChapters(bookId);
+  if(!chapters.length){
+    var meta = await loadLocalHadithMeta(bookId);
+    if(meta && Array.isArray(meta.chapters)) chapters = meta.chapters;
+  }
+  var chapterInfo = chapters.find(function(ch){ return String(ch.id)===String(chapterId); });
+  var chapterTitle = chapterInfo ? (chapterInfo.name_bn || chapterInfo.name_en || '') : '';
 
   if(!hadiths.length){
     var empty=document.createElement('div'); empty.className='note'; empty.textContent='এই অধ্যায়ে কোনো হাদিস পাওয়া যায়নি।';
@@ -343,7 +326,7 @@ async function openLocalHadithChapter(bookId, chapterId){
   }
 
   hadiths.forEach(function(h){
-    var card = hadithLocalCard(bookId, chapterId, h);
+    var card = hadithLocalCard(bookId, chapterId, h, chapterTitle);
     appEl.appendChild(card);
   });
 }

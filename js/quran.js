@@ -458,6 +458,7 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
           if(offlineAudioObjectUrl) URL.revokeObjectURL(offlineAudioObjectUrl);
           offlineAudioObjectUrl = URL.createObjectURL(blob);
           currentPlayIdx = idx;
+          if(typeof window.qxActivateAyahMediaSession === 'function') window.qxActivateAyahMediaSession();
           audioObj.src = offlineAudioObjectUrl;
           audioObj.playbackRate = 1;
           audioTitle.textContent = item.s.englishName + ' · আয়াত ' + toBn(item.no);
@@ -921,12 +922,13 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       pendingAudio.forEach(function(r){html+='<button class="pp-btn" data-audio-dl="'+r[0]+'">{{download}} '+r[1]+'</button>';});
       html+='</div></div>';
     }
-    var pendingHadith=HADITH_CORPUS.filter(function(c){return !isDone(packageKey('hadith',c.id));});
-    if(pendingHadith.length){
-      html+='<div class="dl-item" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" style="display:grid;place-items:center;width:28px;height:28px;border-radius:var(--qx-radius);background:var(--qx-main-soft);color:var(--qx-main-color);font-size:var(--qx-fs-xl)" data-nosnippet>{{i_hadith}}</span><b>হাদিসের কিতাব</b></div><small style="display:block;margin:4px 0 8px">বাংলা ও আরবি ডেটা অধ্যায়ভিত্তিক সংরক্ষণ</small><div class="dl-grid cols-2">';
-      pendingHadith.forEach(function(c){html+='<button class="pp-btn" data-hadith-dl="'+c.id+'"><span class="ms" style="font-size:var(--qx-fs-xl);margin-right:4px" data-nosnippet>{{download}}</span>'+c.name+'</button>';});
-      html+='</div></div>';
-    }
+    html+='<div class="dl-item" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" style="display:grid;place-items:center;width:28px;height:28px;border-radius:var(--qx-radius);background:var(--qx-main-soft);color:var(--qx-main-color);font-size:var(--qx-fs-xl)" data-nosnippet>{{i_hadith}}</span><b>হাদিসের কিতাব</b></div><small style="display:block;margin:4px 0 8px">কিতাব নির্বাচন করে ডাউনলোড করুন অথবা সংরক্ষিত কিতাব অফলাইনে পড়ুন</small><div class="dl-grid cols-2">';
+    HADITH_CORPUS.forEach(function(c){
+      var st=packages[packageKey('hadith',c.id)]||{};
+      var label=st.status==='complete'?'অফলাইনে পড়ুন':st.status==='paused'?'ডাউনলোড চালান':st.status==='incomplete'?'আবার ডাউনলোড করুন':'ডাউনলোড';
+      html+='<button class="pp-btn" data-hadith-dl="'+c.id+'" data-search="'+c.name.toLowerCase()+'"><span class="ms" style="font-size:var(--qx-fs-xl);margin-right:4px" data-nosnippet>'+(st.status==='complete'?'{{menu_book}}':'{{download}}')+'</span>'+c.name+'<small style="display:block;opacity:.75">'+label+'</small></button>';
+    });
+    html+='</div></div>';
     var m=meta(), ks=Object.keys(m);
     var visibleSurahAudio=ks.filter(function(k){return hiddenDownloads.indexOf('surah-audio:'+k)<0;});
     var hasSurahAudio = visibleSurahAudio.length>0;
@@ -1039,7 +1041,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     bind('qxDownloadEnglishOffline',function(){runPackage('translation','en.pickthall','English · Marmaduke Pickthall (Offline)');});
     box.querySelectorAll('[data-tafsir-dl]').forEach(function(b){b.onclick=function(){var tid=parseInt(b.dataset.tafsirDl,10);runPackage('tafsir',tid,'তাফসির · '+tafsirLabel(tid));};});
     box.querySelectorAll('[data-audio-dl]').forEach(function(b){b.onclick=function(){var rid=b.dataset.audioDl;runPackage('audio',rid,'অডিও · '+getReciterName(rid));};});
-    box.querySelectorAll('[data-hadith-dl]').forEach(function(b){b.onclick=function(){var c=HADITH_CORPUS.find(function(x){return x.id===b.dataset.hadithDl;});if(c)runPackage('hadith',c.id,c.name);};});
+    box.querySelectorAll('[data-hadith-dl]').forEach(function(b){b.onclick=function(){var c=HADITH_CORPUS.find(function(x){return x.id===b.dataset.hadithDl;});if(!c)return;var st=packageMeta()[packageKey('hadith',c.id)]||{};if(st.status==='complete'){openOfflineHadithCollection(c);}else{runPackage('hadith',c.id,c.name);}};});
     bind('qxPackageAction',function(){if(!packageJob)return;packageJob.paused=!packageJob.paused;updatePackageProgress(packageJob);});
     bind('qxPackageCancel',function(){if(!packageJob)return;packageJob.cancelled=true;if(packageJob.controller)packageJob.controller.abort();});
     box.querySelectorAll('[data-pkgretry]').forEach(function(b){b.onclick=function(){var bits=b.dataset.pkgretry.split('|'),type=bits.shift(),id=bits.join('|'),item=packages[b.dataset.pkgretry];runPackage(type,id,item.label||'প্যাকেজ');};});
@@ -1370,7 +1372,7 @@ async function openOfflineHadithCollection(collection){
 }
 // [PAGE: Hadith Offline Collection Detail] end
 // [PAGE: Hadith] start
-function renderHadith(){if(typeof showOther==='function')showOther('{{i_hadith}} হাদিস প্যাকেজ');const appEl = document.getElementById('app');var info=document.createElement('div');info.className='note';info.style.textAlign='center';info.textContent='একে একে পড়ো, মুখস্থ হলে চিহ্নিত করো — ৬টি সহিহ গ্রন্থসহ';appEl.appendChild(info);
+function renderHadith(){if(typeof showOther==='function')showOther('{{i_hadith}} হাদিস প্যাকেজ');const appEl = document.getElementById('app');var today=hadithToday();var tc=document.createElement('div');tc.className='hadith-pkg';tc.innerHTML='<h3>{{i_hadith}} আজকের হাদিস</h3><div class="ar" style="font-family:var(--qx-font-arabic);font-size:22px;direction:rtl;text-align:right;color:var(--qx-main-color)">'+today.ar+'</div><b>'+today.title+'</b><div class="note">'+today.bn+'</div><div class="ref" style="font-size:var(--qx-fs-xs);color:var(--qx-meta-color)">{{auto_stories}} '+today.ref+'</div>';tc.onclick=function(){openHadithDetail(today.pkg,today.idx);};appEl.appendChild(tc);var info=document.createElement('div');info.className='note';info.style.textAlign='center';info.textContent='একে একে পড়ো, মুখস্থ হলে চিহ্নিত করো — ৬টি সহিহ গ্রন্থসহ';appEl.appendChild(info);
 
 // --- NEW: 6 books on top (from data/hadith.js chunk system) - ayat style ---
 if(typeof HADITH_LOCAL_BOOKS!=='undefined' && typeof renderLocalHadithBooks==='function'){
@@ -1392,44 +1394,8 @@ var qxTitle=document.createElement('div'); qxTitle.className='home-section-title
 appEl.appendChild(qxTitle);
 
 var pkgs=[{k:'nawawi',icon:'{{menu_book}}',name:'৪০ হাদিস (ইমাম নববী)',desc:'ইমাম নববীর সংকলন থেকে সোর্স-যাচাইকৃত নির্বাচিত হাদিস',count:HADITH_DATA.nawawi.length},{k:'qudsi',icon:'{{auto_awesome}}',name:'হাদিসে কুদসি',desc:'আল্লাহর কথা, রাসূল ﷺ-এর ভাষায় — হাদিস কুদসি থেকে সোর্স-যাচাইকৃত',count:HADITH_DATA.qudsi.length},{k:'short',icon:'{{lightbulb}}',name:'ছোট হাদিস — দৈনন্দিন জীবন',desc:'ছোট ছোট হাদিস, মুখস্থ করা সহজ — প্রতিদিন ১টা',count:HADITH_DATA.short.length}];pkgs.forEach(function(pk){var mem={};try{mem=JSON.parse(localStorage.getItem('quranix_hadith_mem')||'{}');}catch(e){}var done=0;for (let i=0;i<pk.count;i++){if(mem[pk.k+':'+i])done++;}var card=document.createElement('div');card.className='hadith-pkg';card.innerHTML='<h3>'+pk.icon+' '+pk.name+'</h3><div class="sub">'+pk.desc+'</div><div class="khatam-row" style="margin-top:8px"><span>'+(typeof toBn==='function'?toBn(pk.count):pk.count)+'টি হাদিস</span><span>মুখস্থ: '+(typeof toBn==='function'?toBn(done):done)+'/'+(typeof toBn==='function'?toBn(pk.count):pk.count)+'</span><span style="color:var(--qx-main-color);font-weight:700">খোলো {{chevron_right}}</span></div><div class="goal-track"><div class="goal-fill" style="width:'+Math.round(done/pk.count*100)+'%" ></div></div>';card.onclick=function(){renderHadithList(pk.k,pk.name);};appEl.appendChild(card);});
-// --- Six canonical Hadith collections (Kutub al-Sittah) - old CDN system (optional) ---
-var corpusTitle=document.createElement('div');
-corpusTitle.className='home-section-title';
-corpusTitle.style.marginTop='16px';
-corpusTitle.textContent='অফলাইন প্যাকেজ · CDN ডাউনলোড';
-appEl.appendChild(corpusTitle);
-var corpusGrid=document.createElement('div');
-corpusGrid.className='hadith-books-grid';
-corpusGrid.setAttribute('aria-label','ছয়টি প্রধান হাদিসগ্রন্থ');
-var pkgMeta=packageMeta();
-(window.quranixHadithCollections||[]).forEach(function(c){
-  var key='hadith|'+c.id;
-  var st=pkgMeta[key]||{};
-  var isDone=st.status==='complete';
-  var isPaused=st.status==='paused';
-  var isPartial=st.status==='incomplete';
-  var stateLabel=isDone?'অফলাইনে সংরক্ষিত':isPaused?'ডাউনলোড স্থগিত':isPartial?'আংশিক ডাউনলোড':'ডাউনলোড করতে চাপ দিন';
-  var card=document.createElement('button');
-  card.type='button';
-  card.className='hadith-book-card';
-  card.setAttribute('aria-label',c.name+' · '+c.chapters+' অধ্যায় · '+stateLabel);
-  card.innerHTML='<span class="t-ic" style="display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)">{{menu_book}}</span>'+
-    '<b>'+c.name+'</b>'+
-    '<small>'+toBn(c.chapters)+' অধ্যায়</small>'+
-    '<span class="hadith-book-badge">'+stateLabel+'</span>';
-  card.onclick=function(){
-    if(isDone){
-      openOfflineHadithCollection(c);
-    } else if(typeof runPackage==='function'){
-      runPackage('hadith',c.id,c.name);
-    } else if(typeof showToast==='function'){
-      showToast('ডাউনলোড মেনু থেকে '+c.name+' ডাউনলোড করুন');
-    }
-  };
-  corpusGrid.appendChild(card);
-});
-appEl.appendChild(corpusGrid);
-var today=hadithToday();var tc=document.createElement('div');tc.className='hadith-pkg';tc.innerHTML='<h3>{{i_hadith}} আজকের হাদিস</h3><div class="ar" style="font-family:var(--qx-font-arabic);font-size:22px;direction:rtl;text-align:right;color:var(--qx-main-color)">'+today.ar+'</div><b>'+today.title+'</b><div class="note">'+today.bn+'</div><div class="ref" style="font-size:var(--qx-fs-xs);color:var(--qx-meta-color)">{{auto_stories}} '+today.ref+'</div>';tc.onclick=function(){openHadithDetail(today.pkg,today.idx);};appEl.appendChild(tc);renderOfflineHadithCollections(appEl);}
+// CDN-ভিত্তিক ছয়টি কিতাবের কার্ড Hadith পেজ থেকে সরানো হয়েছে; Download মেনুতে থাকবে।
+}
 // [PAGE: Hadith] end
 
 // [PAGE: Hadith List] start
@@ -2046,6 +2012,7 @@ function qxNextPlayableIdx(){
 
 function qxAnnounceAyah(idx){
   currentPlayIdx = idx;
+  if(typeof window.qxActivateAyahMediaSession === 'function') window.qxActivateAyahMediaSession();
   const ni = currentPlaylist[idx];
   if(ni){
     audioTitle.textContent = ni.s.englishName + ' · আয়াত ' + toBn(ni.no);
@@ -2139,15 +2106,23 @@ function qxInitAudioHide(){
   if(hideBtn && floatWrap){
     hideBtn.onclick = () => {
       audioBar.style.display = 'none';
-      // Hiding the player must also release the page scroll lock; playback continues.
+      // Hiding the ayah player releases the scroll lock; playback continues.
       document.documentElement.classList.remove('qx-audio-open');
       document.body.classList.remove('qx-audio-open');
-      floatWrap.style.display = 'block';
+      window.qxShowSharedAudioFloat('ayah');
       updateAudioBarPos();
     };
   }
   if(floatBtn && floatWrap){
     floatBtn.onclick = () => {
+      const player = floatWrap.dataset.player || 'ayah';
+      if(player === 'full'){
+        const state = typeof window.qxGetFullSurahAudioState === 'function' ? window.qxGetFullSurahAudioState() : null;
+        if(state && state.number && typeof window.qxOpenFullSurahAudioPage === 'function'){
+          window.qxOpenFullSurahAudioPage(state.number);
+        }
+        return;
+      }
       qxAudioBarShow();
     };
   }
@@ -2172,10 +2147,29 @@ function updateAudioBarPos(){
   if (floatEl) floatEl.classList.toggle("with-nav", navVisible);
 }
 
-/* প্লেয়ার বার দেখানো: ভাসমান বৃত্ত থাকলে সেটা লুকায়, দুটো একসাথে দেখা যায় না */
+/* দুই অডিও প্লেয়ারের জন্য একই Floating Button ও একই visibility rule */
+window.qxShowSharedAudioFloat = function(player){
+  const floatEl = document.getElementById('audioFloat');
+  if(!floatEl) return;
+  if(window.qxFullAudioPageOpen || document.querySelector('.qx-full-audio-page')){
+    floatEl.style.display = 'none';
+    return;
+  }
+  if(player) floatEl.dataset.player = player;
+  floatEl.style.display = 'block';
+  updateAudioBarPos();
+};
+window.qxHideSharedAudioFloat = function(player){
+  const floatEl = document.getElementById('audioFloat');
+  if(!floatEl) return;
+  if(!player || !floatEl.dataset.player || floatEl.dataset.player === player) floatEl.style.display = 'none';
+};
+
+/* প্লেয়ার বার দেখানো: একই Floating Button লুকায় */
 function qxAudioBarShow(){
   const floatEl = document.getElementById("audioFloat");
   if (floatEl) floatEl.style.display = "none";
+  if (floatEl) floatEl.dataset.player = 'ayah';
   audioBar.style.display = "block";
   document.documentElement.classList.add('qx-audio-open');
   document.body.classList.add('qx-audio-open');
@@ -2226,6 +2220,7 @@ function playAyahAtIndex(idx){
     return;
   }
   currentPlayIdx = idx;
+  if(typeof window.qxActivateAyahMediaSession === 'function') window.qxActivateAyahMediaSession();
   const item = currentPlaylist[idx];
   const rec = qxAudioDb.reciterNow();
   // P11: try offline blob first, revoke old blob url
@@ -2297,13 +2292,18 @@ function stopAudio(){
   if(audioSleepTimerBtn){ audioSleepTimerBtn.classList.remove('on'); audioSleepTimerBtn.setAttribute('aria-label','স্লিপ টাইমার'); }
   document.documentElement.classList.remove('qx-audio-open');
   document.body.classList.remove('qx-audio-open');
-  const floatAfterStop = document.getElementById("audioFloat");
-  if (floatAfterStop) floatAfterStop.style.display = "none";
+  window.qxHideSharedAudioFloat('ayah');
   currentPlayIdx = -1;
   qxRoomToneFade(0, 150);
   const statusEl = document.getElementById('audioStatus');
   if(statusEl) statusEl.textContent = '';
   document.querySelectorAll(".ayah.playing").forEach(el => el.classList.remove("playing"));
+  try{
+    if('mediaSession' in navigator){
+      navigator.mediaSession.playbackState = 'none';
+      navigator.mediaSession.metadata = null;
+    }
+  }catch(e){}
 }
 
 audioPlayPause.onclick = () => {
@@ -2478,12 +2478,14 @@ function qxSyncPlayButtons(){
     aud.addEventListener('playing',function(){
       if(aud!==getMain()) return;
       status.textContent='';
+      try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(e){}
       audioPlayPause.textContent='{{pause}}';
       // P11: background check - ensure room tone off when playing
       qxRoomToneFade(0, 150);
     });
     aud.addEventListener('pause',function(){
       if(aud!==getMain()) return;
+      try{ if('mediaSession' in navigator && aud.src) navigator.mediaSession.playbackState='paused'; }catch(e){}
       // বিরতির সময় স্ট্যাটাস লাইন খালি থাকে।
       if(aud.src && !aud.ended){
         status.textContent='';
@@ -2527,20 +2529,37 @@ function qxSyncPlayButtons(){
       // No auto-resume, just ensure status correct
     }
   });
-  if('mediaSession' in navigator){
-    const action=function(name,handler){try{navigator.mediaSession.setActionHandler(name,handler);}catch(e){}}
-    action('play',function(){ getMain().play().catch(function(){}); });
-    action('pause',function(){ getMain().pause(); });
-    action('previoustrack',function(){if(currentPlayIdx>0)playAyahAtIndex(currentPlayIdx-1);});
-    action('nexttrack',function(){if(currentPlayIdx+1<currentPlaylist.length)playAyahAtIndex(currentPlayIdx+1);});
-    action('seekto',function(details){
+  function activateAyahMediaSession(){
+    if(!('mediaSession' in navigator)) return;
+    const session = navigator.mediaSession;
+    const action = function(name, handler){ try{ session.setActionHandler(name, handler); }catch(e){} };
+    const item = currentPlaylist[currentPlayIdx];
+    try{
+      if(item && 'MediaMetadata' in window){
+        session.metadata = new MediaMetadata({
+          title: 'আয়াত ' + toBn(item.no),
+          artist: getReciterName(currentReciter),
+          album: item.s.englishName + ' · Quranix'
+        });
+      }
+      session.playbackState = getMain().paused ? 'paused' : 'playing';
+    }catch(e){}
+    action('play', function(){ getMain().play().catch(function(){}); });
+    action('pause', function(){ getMain().pause(); });
+    action('previoustrack', function(){ if(currentPlayIdx > 0) playAyahAtIndex(currentPlayIdx - 1); });
+    action('nexttrack', function(){ if(currentPlayIdx + 1 < currentPlaylist.length) playAyahAtIndex(currentPlayIdx + 1); });
+    action('seekto', function(details){
       try{
-        const aud=getMain();
-        if(details.fastSeek && 'fastSeek' in aud){ aud.fastSeek(details.seekTime); return; }
-        aud.currentTime = details.seekTime;
+        const aud = getMain();
+        if(details.fastSeek && 'fastSeek' in aud) aud.fastSeek(details.seekTime);
+        else aud.currentTime = details.seekTime;
       }catch(e){}
     });
+    action('seekbackward', function(details){ try{ getMain().currentTime = Math.max(0, getMain().currentTime - (details.seekOffset || 10)); }catch(e){} });
+    action('seekforward', function(details){ try{ const aud=getMain(); aud.currentTime = Math.min(aud.duration || Infinity, aud.currentTime + (details.seekOffset || 10)); }catch(e){} });
   }
+  window.qxActivateAyahMediaSession = activateAyahMediaSession;
+  activateAyahMediaSession();
   updateProgress();
 })();
 /* [AUDIO-PROGRESS-AND-BACKGROUND] end */
@@ -3122,6 +3141,14 @@ function qxRestoreView(){
 }
 // [ROUTER: renderHome (mode -> page)] start
 function renderHome(){
+  const leavingFullAudioPage = !!document.querySelector(".qx-full-audio-page");
+  if(leavingFullAudioPage){
+    window.qxFullAudioPageOpen = false;
+    setTimeout(function(){
+      const state = typeof window.qxGetFullSurahAudioState === "function" ? window.qxGetFullSurahAudioState() : null;
+      if(state && state.number && typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("full");
+    }, 0);
+  }
   qxSaveView();
   stopTimer();
   qxSaveNav();
@@ -3580,7 +3607,7 @@ function renderQuranHome(){
   if(typeof window.qxInvalidateReaderRender === "function") window.qxInvalidateReaderRender();
   window.qxTopicOpen = null;
   document.body.classList.remove("inside-page");
-  titleEl.textContent = "Quranix";
+  titleEl.textContent = "আল-কুরআন";
   navEl.style.display = "flex";
   updateAudioBarPos();
   backBtn.style.display = "none";
@@ -3869,7 +3896,7 @@ window.qxInvalidateReaderRender = function(){
 // [PAGE: Reader shell] start
 function showReader(title){
   document.body.classList.add("reader-active");
-  titleEl.textContent = title;
+  titleEl.textContent = "আল-কুরআন";
   navEl.style.display = "none";
   updateAudioBarPos();
   backBtn.style.display = "inline-flex";

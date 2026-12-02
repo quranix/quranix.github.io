@@ -186,21 +186,54 @@ document.querySelectorAll("#nav button[data-m]").forEach(b => b.onclick = () => 
   setMode(b.dataset.m);
 });
 function mk(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function qxMainHeaderTitle(title){
+  const raw = String(title == null ? "" : title);
+  const clean = raw
+    .replace(/^\s*\{\{[a-z_0-9]+(?::f)?\}\}\s*/, "")
+    .replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, "")
+    .trim();
+
+  // Reader ও কুরআনের সব ট্যাব/উপপেজ একই মূল পরিচয় দেখাবে।
+  if (mode === "quran") return "আল-কুরআন";
+  if (mode === "prayer") return "নামাজ";
+  if (mode === "dua" || mode === "tasbih") return "দোয়া ও তাসবিহ";
+  if (mode === "hadith") {
+    // হাদিসের মূল প্যাকেজ তালিকায় 'হাদিস'; নির্দিষ্ট গ্রন্থে গ্রন্থের নাম।
+    if (!clean || /হাদিস প্যাকেজ|সব হাদিস|হাদিসগ্রন্থ/.test(clean)) return "হাদিস";
+    return clean.replace(/^হাদিস\s+/, "");
+  }
+  if (mode === "saved") return "সংরক্ষিত";
+  if (mode === "dict") return "শব্দার্থ";
+  if (mode === "tracker") return "ট্র্যাকার";
+  if (mode === "asma") return "৯৯ নাম";
+  if (mode === "hijri") return "হিজরি ক্যালেন্ডার";
+  if (mode === "more") return clean || "আরও";
+
+  // More-এর অধীন কোনো বিভাগের ভিতরের পেজে বিভাগের নামই Header-এ থাকবে।
+  if (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[mode] && QX_SECTIONS[mode].title) {
+    return QX_SECTIONS[mode].title;
+  }
+  return clean || "Quranix";
+}
 function showOther(title){
   stopTimer();
+  const leavingFullAudioPage = !!document.querySelector(".qx-full-audio-page") && title !== "বাংলা কুরআন";
+  if(leavingFullAudioPage) window.qxFullAudioPageOpen = false;
   // Invalidate pending async reader loads so they cannot repaint this destination page.
   if(typeof window.qxInvalidateReaderRender === "function") window.qxInvalidateReaderRender();
   document.body.classList.remove("reader-active");
   document.body.classList.add("inside-page");
-  titleEl.innerHTML = String(title).replace(/^\s*\{\{[a-z_0-9]+(?::f)?\}\}\s*/, "").replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, function(match, name, filled){
-    return qxIco(name, filled);
-  });
+  titleEl.textContent = qxMainHeaderTitle(title);
   backBtn.style.display = "inline-flex";
   controls.style.display = "none";
   qEl.style.display = "none";
   navEl.style.display = "flex";
   updateAudioBarPos();
   app.innerHTML = "";
+  if(leavingFullAudioPage && typeof window.qxShowSharedAudioFloat === "function"){
+    const state = typeof window.qxGetFullSurahAudioState === "function" ? window.qxGetFullSurahAudioState() : null;
+    if(state && state.number) window.qxShowSharedAudioFloat("full");
+  }
   window.scrollTo(0,0);
 }
 // [NAV: setMode / nav highlight / showOther] end
@@ -545,6 +578,65 @@ function qxMoveItem(it, after){
     box.appendChild(nf);
   });
 }
+function qxSavedHadithQuickMenu(key, h, after, memorizedView){
+  const actions = mk("div", "ayah-actions qx-saved-hadith-actions");
+  const more = mk("button", "more-btn", "{{more_horiz}}");
+  more.type = "button";
+  more.setAttribute("aria-label", "হাদিসের আরও বিকল্প");
+  more.setAttribute("aria-haspopup", "menu");
+  more.setAttribute("aria-expanded", "false");
+  more.title = "আরও";
+  const menu = mk("div", "ayah-menu");
+  menu.setAttribute("role", "menu");
+  const closeMenu = function(){ menu.classList.remove("open", "open-up", "align-left"); more.setAttribute("aria-expanded", "false"); };
+  const text = [h.title || "", h.ar || "", h.bn || "", h.ref || ""].filter(Boolean).join("\n");
+  const add = function(label, fn){
+    const item = mk("button", "", label);
+    item.type = "button";
+    item.setAttribute("role", "menuitem");
+    item.onclick = function(e){ e.stopPropagation(); closeMenu(); fn(); };
+    menu.appendChild(item);
+  };
+  add("{{open_in_new}} বিস্তারিত খুলুন", function(){
+    const p = String(key || "").split(":");
+    if (p.length === 2 && window.openHadithDetail) window.openHadithDetail(p[0], Number(p[1]));
+    else showToast("এই হাদিসের বিস্তারিত পাওয়া যায়নি");
+  });
+  add("{{share}} শেয়ার করুন", function(){
+    if (typeof shareTextOrCopy === "function") shareTextOrCopy(text + "\n— Quranix", h.title || "হাদিস", "শেয়ার করা যায়নি, টেক্সট কপি করা হয়েছে!");
+    else showToast("শেয়ার করা যাচ্ছে না");
+  });
+  add("{{content_copy}} কপি করুন", function(){
+    if (typeof copyText === "function") copyText(text + "\n— Quranix", "হাদিস কপি হয়েছে!");
+    else showToast("কপি করা যাচ্ছে না");
+  });
+  add(memorizedView ? "{{check_circle}} মুখস্থ চিহ্ন সরান" : "{{check_circle}} মুখস্থ চিহ্নিত করুন", function(){
+    let m = {};
+    try { m = JSON.parse(localStorage.getItem("quranix_hadith_mem") || "{}") || {}; } catch(e){}
+    if (m[key]) delete m[key]; else m[key] = 1;
+    try { localStorage.setItem("quranix_hadith_mem", JSON.stringify(m)); } catch(e){}
+    showToast(m[key] ? "মুখস্থ চিহ্নিত হয়েছে" : "মুখস্থ চিহ্ন সরানো হয়েছে");
+    if (memorizedView && !m[key] && typeof after === "function") after();
+  });
+  more.onclick = function(e){
+    e.stopPropagation();
+    const wasOpen = menu.classList.contains("open");
+    document.querySelectorAll(".ayah-menu.open").forEach(function(m){
+      m.classList.remove("open", "open-up", "align-left");
+      const trigger = m.parentElement && m.parentElement.querySelector(".more-btn");
+      if (trigger) trigger.setAttribute("aria-expanded", "false");
+    });
+    if (wasOpen) return;
+    menu.classList.add("open");
+    more.setAttribute("aria-expanded", "true");
+    const rect = more.getBoundingClientRect();
+    if (rect.right > window.innerWidth - 12) menu.classList.add("align-left");
+    if (rect.bottom + Math.min(menu.scrollHeight || 240, 320) > window.innerHeight - 12 && rect.top > window.innerHeight / 2) menu.classList.add("open-up");
+  };
+  actions.appendChild(more);
+  actions.appendChild(menu);
+  return actions;
+}
 function qxSavedEntry(it, after){
   const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
   wrap.appendChild(body);
@@ -558,8 +650,12 @@ function qxSavedEntry(it, after){
       body.appendChild(ayahCard(a.s.englishName + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a, false));
     }).catch(function(){ body.innerHTML = ""; body.appendChild(mk("div", "msg", "লোড করা যায়নি।")); });
   } else if (it.c === "hadith") {
-    const h = mk("div", "hadith-item");
-    h.appendChild(mk("div", "ar", sn.ar || "")); h.appendChild(mk("b", "", sn.title || ""));
+    const h = mk("div", "hadith-item qx-saved-hadith");
+    const head = mk("div", "qx-saved-hadith-head");
+    head.appendChild(mk("b", "", sn.title || ""));
+    head.appendChild(qxSavedHadithQuickMenu(it.id, { title: sn.title, ar: sn.ar, bn: sn.bn, ref: sn.ref }, after, false));
+    h.appendChild(head);
+    h.appendChild(mk("div", "ar", sn.ar || ""));
     h.appendChild(mk("div", "qx-sn", sn.bn || "")); h.appendChild(mk("div", "ref", sn.ref || ""));
     body.appendChild(h);
   } else {
@@ -611,9 +707,17 @@ function qxMemHadithEntry(key, after){
   const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
   wrap.appendChild(body);
   const p = key.split(":"), h = (typeof HADITH_DATA !== "undefined" && HADITH_DATA[p[0]]) ? HADITH_DATA[p[0]][Number(p[1])] : null;
-  const box = mk("div", "hadith-item");
-  if (h) { box.appendChild(mk("div", "ar", h[1] || "")); box.appendChild(mk("b", "", h[0] || "")); box.appendChild(mk("div", "qx-sn", h[2] || "")); box.appendChild(mk("div", "ref", h[3] || "")); }
-  else box.appendChild(mk("div", "msg", "হাদিস পাওয়া যায়নি"));
+  const box = mk("div", "hadith-item qx-saved-hadith");
+  if (h) {
+    const data = { title: h[0], ar: h[1], bn: h[2], ref: h[3] };
+    const head = mk("div", "qx-saved-hadith-head");
+    head.appendChild(mk("b", "", h[0] || ""));
+    head.appendChild(qxSavedHadithQuickMenu(key, data, after, true));
+    box.appendChild(head);
+    box.appendChild(mk("div", "ar", h[1] || ""));
+    box.appendChild(mk("div", "qx-sn", h[2] || ""));
+    box.appendChild(mk("div", "ref", h[3] || ""));
+  } else box.appendChild(mk("div", "msg", "হাদিস পাওয়া যায়নি"));
   body.appendChild(box);
   const act = mk("div", "qx-saved-act");
   const rm = mk("button", "qx-link danger"); rm.type = "button"; rm.innerHTML = "{{delete}} মুখস্থ সরান";
@@ -2376,6 +2480,8 @@ function handleBackNavigation(){
   if (window.qxFullAudioPageOpen) {
     window.qxFullAudioPageOpen = false;
     renderHome();
+    const audioState = typeof window.qxGetFullSurahAudioState === "function" ? window.qxGetFullSurahAudioState() : null;
+    if(audioState && audioState.number && typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("full");
     return true;
   }
   if (qxNav.closeTopOverlay()) return true;
@@ -3070,16 +3176,16 @@ function openHelpModal(isFirstTime){
 
 // Comprehensive Settings Modal (Phase 4)
 // [MODAL: Settings] start
-function openSettingsModal() {
+function openSettingsModal(initialPage) {
   const dd = document.getElementById("gridDropdown"), gm = document.getElementById("gridMenu");
   if (!dd) return;
   if(dd._qxSettingsKeydown){ document.removeEventListener("keydown", dd._qxSettingsKeydown); dd._qxSettingsKeydown=null; }
   dd.querySelectorAll(".g-settings-panel").forEach(function(el){ el.remove(); });
   if (!dd.classList.contains("open") && gm) gm.click();
-  const content = document.createElement("div"); content.className = "g-settings-panel"; content.setAttribute("role", "group"); content.setAttribute("aria-label", "কাস্টমাইজেশন");
+  const content = document.createElement("div"); content.className = "g-settings-panel"; content.setAttribute("role", "group"); content.setAttribute("aria-label", "Settings");
 
   const header = document.createElement("div"); header.className = "settings-modal-header";
-  const sTitle = mk("h3", "settings-modal-title", " কাস্টমাইজেশন");
+  const sTitle = mk("h3", "settings-modal-title", " Settings");
   const gearSrc = dd.querySelector('[data-popup="settings"] svg');
   if (gearSrc) sTitle.insertBefore(gearSrc.cloneNode(true), sTitle.firstChild);
   header.appendChild(sTitle);
@@ -3212,7 +3318,7 @@ function openSettingsModal() {
     const actions = mk("div", "qx-settings-page-actions");
     const cancel = mk("button", "switch-btn", "বাতিল");
     cancel.type = "button";
-    cancel.onclick = renderSettingsHome;
+    cancel.onclick = dismissSettings;
     const done = mk("button", "switch-btn on", "সম্পন্ন");
     done.type = "button";
     done.onclick = () => {
@@ -3260,60 +3366,11 @@ function openSettingsModal() {
   function renderSettingsHome() {
     liveSync.forEach(fn => fn());
     body.replaceChildren();
-    body.appendChild(fontPageLink);
-    body.appendChild(contentPageLink);
-    body.appendChild(accSec);
     body.appendChild(themeSec);
     body.appendChild(langSec);
-    body.appendChild(transSec);
     body.appendChild(gesSec);
     body.scrollTop = 0;
   }
-
-  const fontPageLink = mk("button", "set-row qx-settings-page-link", "ফন্ট কাস্টমাইজেশন খুলুন {{chevron_right}}");
-  fontPageLink.type = "button";
-  fontPageLink.onclick = () => openDedicatedSettingsPage("font");
-  const contentPageLink = mk("button", "set-row qx-settings-page-link", "অনুবাদ, তাফসির ও অডিও খুলুন {{chevron_right}}");
-  contentPageLink.type = "button";
-  contentPageLink.onclick = () => openDedicatedSettingsPage("content");
-
-  // 1. Font: app size, text size, font change
-  const accSec = accSection("{{text_fields}} ফন্ট কাস্টমাইজেশন");
-
-  accSec.appendChild(fontField("অ্যাপের সাইজ", [
-    ["lite", "Light (সবচেয়ে বড়)"],
-    ["medium", "Medium"],
-    ["small", "Small (এখনকার সাইজ)"]
-  ], (val) => (appPrefs.uiSize || "small") === val, (val) => {
-    appPrefs.uiSize = val; lsSet("appPrefs", appPrefs); applyAppPrefs();
-  }));
-
-  accSec.appendChild(sizeRow(
-    "আরবি আকার",
-    () => `${toBn(fs)}px`,
-    () => setFs(-2),
-    () => setFs(2),
-    "A−", "A+"
-  ));
-
-  accSec.appendChild(sizeRow(
-    "বাংলা আকার",
-    () => `${toBn(appPrefs.bnFs || 16)}px`,
-    () => { appPrefs.bnFs = Math.max(13, (appPrefs.bnFs || 16) - 1); lsSet("appPrefs", appPrefs); applyAppPrefs(); },
-    () => { appPrefs.bnFs = Math.min(24, (appPrefs.bnFs || 16) + 1); lsSet("appPrefs", appPrefs); applyAppPrefs(); },
-    "অ−", "অ+"
-  ));
-
-  accSec.appendChild(fontField("আরবি ফন্ট", AR_FONTS, (val) => appPrefs.arFont === val, (val) => {
-    appPrefs.arFont = val; lsSet("appPrefs", appPrefs); applyAppPrefs();
-  }));
-  accSec.appendChild(fontField("বাংলা ফন্ট", BN_FONTS, (val) => appPrefs.bnFont === val, (val) => {
-    appPrefs.bnFont = val; lsSet("appPrefs", appPrefs); applyAppPrefs();
-  }));
-
-  body.appendChild(fontPageLink);
-  body.appendChild(contentPageLink);
-  body.appendChild(accSec);
 
   // 1B. Theme selection (local presets + theme catalog)
   const themeSec = accSection("রং ও থিম", "palette");
@@ -3360,47 +3417,6 @@ function openSettingsModal() {
   langSec.hidden = true; langSec.style.display = "none"; // ভাষা ব্লক তৈরি থাকবে, ইংরেজি প্রস্তুত হলে দেখানো হবে
   body.appendChild(langSec);
 
-  // 2. Translation, tafsir, audio
-  const transSec = accSection("{{translate}} অনুবাদ, তাফসির ও অডিও");
-  transSec.appendChild(fontField("অনুবাদ", [
-    ["bn.bengali", "মাওলানা মুহিউদ্দীন খান"],
-    ["bn.zakaria", "ড. আবু বকর মুহাম্মাদ যাকারিয়া"],
-    ["en.sahih", "English · Saheeh International (Online)"],
-    ["en.yusufali", "English · Abdullah Yusuf Ali (Online)"],
-    ["en.asad", "English · Muhammad Asad (Online)"],
-    ["en.pickthall", "English · Marmaduke Pickthall (Offline)"]
-  ], (val) => val === currentEdition, (val) => {
-    currentEdition = val;
-    lsSet("edition", currentEdition);
-    const origSel = document.getElementById("transSel");
-    if (origSel) { origSel.value = currentEdition; origSel.dispatchEvent(new Event('change')); }
-    if (typeof refreshMinis === 'function') refreshMinis();
-    showToast("অনুবাদ পরিবর্তন করা হয়েছে");
-  }));
-  transSec.appendChild(fontField("তাফসির", (typeof TAFSIRS !== 'undefined' ? TAFSIRS : []),
-    (id) => id === (typeof tafsirId !== 'undefined' ? tafsirId : 381),
-    (val) => {
-      if (typeof tafsirId !== 'undefined') {
-        tafsirId = parseInt(val, 10);
-        lsSet('tafsirId', tafsirId);
-        if (typeof refreshMinis === 'function') refreshMinis();
-        showToast("তাফসির পরিবর্তন করা হয়েছে");
-      }
-    }));
-  transSec.appendChild(fontField("তেলাওয়াতকারী (অডিও)", (typeof RECITERS !== 'undefined' ? RECITERS : []),
-    (id) => id === currentReciter,
-    (val) => {
-      currentReciter = val;
-      lsSet("reciter", currentReciter);
-      try { localStorage.setItem('reciter', JSON.stringify(currentReciter)); } catch(err){}
-      const labelEl = document.getElementById('audioReciterLabel');
-      if (labelEl && typeof getReciterName === 'function') labelEl.textContent = getReciterName(currentReciter);
-      if (currentPlayIdx >= 0 && typeof audioObj !== 'undefined' && !audioObj.paused && typeof playAyahAtIndex === 'function') playAyahAtIndex(currentPlayIdx);
-      if (typeof refreshMinis === 'function') refreshMinis();
-      showToast("ক্বারী পরিবর্তন করা হয়েছে");
-    }));
-  body.appendChild(transSec);
-
   // 3. Gesture and animation (small switches at the right; gesture rows come from the QX_GESTURES list)
   const gesSec = accSection("জেসচার ও অ্যানিমেশন", "swipe_right");
   QX_GESTURES.forEach(g => {
@@ -3432,6 +3448,7 @@ function openSettingsModal() {
   dd.appendChild(content);
   dd.scrollTop = 0;
   document.addEventListener("keydown", onSettingsKeydown);
+  if (initialPage === "font" || initialPage === "content") openDedicatedSettingsPage(initialPage);
 }
 // [MODAL: Settings] end
 
@@ -3536,6 +3553,7 @@ setInterval(checkPrayerAlerts, 5000);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && overlay.classList.contains('open')) closePopup(); });
   function openPopup(type){
     if(type==='settings'){ openSettingsModal(); return; }
+    if(type==='font' || type==='content-settings'){ openSettingsModal(type === 'font' ? 'font' : 'content'); return; }
         if(type==='share'){ closeDropdown(); shareApp(); return; }
     if(type==='fullaudio'){ closeDropdown(); if(typeof window.qxOpenFullSurahAudioPage==='function') window.qxOpenFullSurahAudioPage(); else toast('ফুল অডিও পেজ এখন খোলা যাচ্ছে না'); return; }
     closeDropdown();
@@ -5763,7 +5781,9 @@ window.QX_QUICK_ACTIONS_BN = {
   "source": "উৎস ও তথ্যসূত্র",
   "backup": "ব্যাকআপ ও রিস্টোর",
   "pwa": "Quranix অ্যাপ",
-  "settings": "কাস্টমাইজেশন",
+  "settings": "Settings",
+  "font": "ফন্ট কাস্টমাইজেশন",
+  "content-settings": "অনুবাদ, তাফসির ও অডিও",
   "prayer": "নামাজের সময়",
   "qibla": "কিবলা",
   "tasbih": "তাসবিহ",
@@ -5858,6 +5878,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         </div>
       </section>`;
     app.appendChild(page);
+    if(typeof window.qxHideSharedAudioFloat === "function") window.qxHideSharedAudioFloat();
     page.querySelector("#qxFaOpenList").addEventListener("click", renderListPage);
     page.querySelector("#qxFaPrev").addEventListener("click", () => { const n = selectedSurah || (window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState().number : 0); if (n > 1) { selectedSurah = n - 1; window.qxToggleFullSurahAudio(selectedSurah); } });
     page.querySelector("#qxFaNext").addEventListener("click", () => { const n = selectedSurah || (window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState().number : 0); if (n > 0 && n < 114) { selectedSurah = n + 1; window.qxToggleFullSurahAudio(selectedSurah); } });
@@ -5914,6 +5935,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         read.addEventListener("click", () => {
           window.qxFullAudioPageOpen = false;
           if (typeof openSurah === "function") openSurah(s.number);
+          const audioState = typeof window.qxGetFullSurahAudioState === "function" ? window.qxGetFullSurahAudioState() : null;
+          if(audioState && audioState.number && typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("full");
         });
         const play = document.createElement("button"); play.type = "button"; play.className = "qx-surah-audio-btn qx-fa-row-play"; play.dataset.surah = String(s.number); play.innerHTML = '<span class="ms" data-nosnippet>play_arrow</span>'; play.title = "সম্পূর্ণ সূরা শুনুন"; play.setAttribute("aria-label", "সূরা " + bnNumber(s.number) + " চালান");
         play.addEventListener("click", () => {
@@ -6005,6 +6028,54 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   let cacheFallbackTried = false;
   let loading = false; // প্লে চাপার পর অডিও আসল চালু হওয়ার আগের সময়টুকু
 
+  function surahName(number){
+    const meta = Array.isArray(window.SURAH_META) ? window.SURAH_META.find(item => Number(item.n) === Number(number)) : null;
+    return meta ? (meta.bn || meta.name || ("সূরা " + number)) : ("সূরা " + number);
+  }
+  function updateFullSurahMediaMetadata(){
+    if(!('mediaSession' in navigator) || !currentSurah || !('MediaMetadata' in window)) return;
+    try{
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: surahName(currentSurah),
+        artist: 'Quranix',
+        album: 'আল-কুরআন · পূর্ণ সূরা অডিও'
+      });
+      navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
+    }catch(e){}
+  }
+  function activateFullSurahMediaSession(){
+    if(!('mediaSession' in navigator)) return;
+    const session = navigator.mediaSession;
+    const action = (name, handler) => { try{ session.setActionHandler(name, handler); }catch(e){} };
+    updateFullSurahMediaMetadata();
+    action('play', function(){ audio.play().catch(function(){}); });
+    action('pause', function(){ audio.pause(); });
+    action('previoustrack', function(){
+      if(currentSurah > 1) startSurah(currentSurah - 1);
+      else { try{ audio.currentTime = 0; }catch(e){} }
+    });
+    action('nexttrack', function(){ if(currentSurah >= 1 && currentSurah < 114) startSurah(currentSurah + 1); });
+    action('seekto', function(details){
+      try{
+        if(details.fastSeek && 'fastSeek' in audio) audio.fastSeek(details.seekTime);
+        else audio.currentTime = details.seekTime;
+      }catch(e){}
+    });
+    action('seekbackward', function(details){ try{ audio.currentTime = Math.max(0, audio.currentTime - (details.seekOffset || 10)); }catch(e){} });
+    action('seekforward', function(details){ try{ audio.currentTime = Math.min(audio.duration || Infinity, audio.currentTime + (details.seekOffset || 10)); }catch(e){} });
+  }
+  function updateFullSurahPosition(){
+    if(!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+    if(!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    try{
+      navigator.mediaSession.setPositionState({
+        duration: audio.duration,
+        playbackRate: audio.playbackRate || 1,
+        position: Math.min(audio.currentTime || 0, audio.duration)
+      });
+    }catch(e){}
+  }
+
   // সূরা পুনরাবৃত্তি ও স্লিপ টাইমার
   let repeatOne = false;
   try { repeatOne = localStorage.getItem("qx_fa_repeat") === "1"; } catch(e) {}
@@ -6051,6 +6122,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 
   function syncButtons(){
     const isPlaying = (!audio.paused && !audio.ended) || loading;
+    if(currentSurah > 0 && typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("full");
+    else if(typeof window.qxHideSharedAudioFloat === "function") window.qxHideSharedAudioFloat("full");
     document.querySelectorAll(".qx-surah-audio-btn").forEach(button => {
       const isCurrent = Number(button.dataset.surah) === currentSurah;
       const showPause = isCurrent && isPlaying;
@@ -6141,6 +6214,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     currentSurah = number;
     cacheFallbackTried = false;
     loading = true;   // বাটনের আইকন সঙ্গে সঙ্গে বদলে যায়, নেটওয়ার্কের অপেক্ষায় নয়
+    activateFullSurahMediaSession();
     syncButtons();
 
     try {
@@ -6213,6 +6287,12 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     audio.removeAttribute("src");
     audio.load();
     releaseObjectUrl();
+    try{
+      if('mediaSession' in navigator){
+        navigator.mediaSession.playbackState = 'none';
+        navigator.mediaSession.metadata = null;
+      }
+    }catch(e){}
     syncButtons();
   };
 
@@ -6256,12 +6336,14 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 
   audio.addEventListener("timeupdate", function(){
     if (sleepEndsAt && Date.now() >= sleepEndsAt) { fireSleep(); return; }
+    updateFullSurahPosition();
     syncButtons();
   });
-  audio.addEventListener("durationchange", syncButtons);
-  audio.addEventListener("play", syncButtons);
-  audio.addEventListener("playing", function(){ loading = false; syncButtons(); });
-  audio.addEventListener("pause", syncButtons);
+  audio.addEventListener("loadedmetadata", function(){ updateFullSurahMediaMetadata(); updateFullSurahPosition(); });
+  audio.addEventListener("durationchange", function(){ updateFullSurahPosition(); syncButtons(); });
+  audio.addEventListener("play", function(){ activateFullSurahMediaSession(); syncButtons(); });
+  audio.addEventListener("playing", function(){ loading = false; try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(e){} updateFullSurahMediaMetadata(); syncButtons(); });
+  audio.addEventListener("pause", function(){ try{ if('mediaSession' in navigator && currentSurah) navigator.mediaSession.playbackState='paused'; }catch(e){} syncButtons(); });
   audio.addEventListener("ended", function(){
     if (sleepAtEnd) {
       clearSleep();

@@ -3977,6 +3977,58 @@ body.ww-on .ayah .ar .ww-word {
   right: 8px;
   bottom: 8px;
 }
+
+/* [HADITH-LOCAL-CARD] start */
+.ayah.hadith-local .no {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.ayah.hadith-local .no > .ayah-number {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.ayah.hadith-local .no > .ayah-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  width: auto;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.ayah.hadith-local .ar,
+.ayah.hadith-local .bn,
+.ayah.hadith-local .en {
+  box-sizing: border-box;
+  padding: 12px 14px;
+  margin: 10px 0 0;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-tile-bg);
+  overflow-wrap: anywhere;
+}
+
+.ayah.hadith-local .ar {
+  text-align: right;
+}
+
+.ayah.hadith-local .bn,
+.ayah.hadith-local .en {
+  line-height: 1.9;
+}
+
+.ayah.hadith-local .hadith-source {
+  margin-top: 12px;
+  padding: 0;
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-xs);
+  font-style: italic;
+  text-align: left;
+}
+/* [HADITH-LOCAL-CARD] end */
 /* [HADITH] end */
 
 /* [TOPICS] start */
@@ -7124,7 +7176,7 @@ html[data-qx-theme] body{background-color:var(--qx-outer-bg);background-image:li
     align-items: flex-start;
     row-gap: 8px;
   }
-  body.inside-page .ayah .no>span:first-child {
+  body.inside-page .ayah:not(.hadith-local) .no>span:first-child {
     flex: 1 1 100%;
   }
 }
@@ -8867,12 +8919,13 @@ body .qx-saved .ayah .no,body.inside-page .qx-saved .ayah .no{margin:0 0 12px;pa
 body .qx-saved .ayah .ar,body.inside-page .qx-saved .ayah .ar{padding:6px 0 12px;margin:0;}
 body .qx-saved .ayah .bn,body.inside-page .qx-saved .ayah .bn{margin:0;padding:12px 0 0;border-top:1px solid var(--qx-border);}
 .qx-saved-act{padding:8px 4px 0;}
-<<<<<<< HEAD
-/* [PHASE1-FIXES] — Saved card: reference + quick actions stay on one row */
+/* [PHASE1-FIXES] — Saved cards: label and Quick Menu stay aligned */
 body .qx-saved .ayah .no,
 body.inside-page .qx-saved .ayah .no{
+  display:flex;
   flex-wrap:nowrap;
   align-items:center;
+  justify-content:space-between;
   gap:6px;
   margin:0 0 6px;
   padding:0 0 6px;
@@ -8880,9 +8933,9 @@ body.inside-page .qx-saved .ayah .no{
 }
 body .qx-saved .ayah .no > .ayah-number,
 body.inside-page .qx-saved .ayah .no > .ayah-number{
-  flex:0 1 auto;
+  flex:1 1 auto;
   min-width:0;
-  white-space:nowrap;
+  white-space:normal;
 }
 body .qx-saved .ayah .no .ayah-actions,
 body.inside-page .qx-saved .ayah .no .ayah-actions{
@@ -8898,13 +8951,17 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button{
   padding:4px;
 }
 .qx-saved-act{
-  flex-wrap:nowrap;
+  flex-wrap:wrap;
   align-items:center;
   gap:8px;
 }
 .qx-saved-act .qx-link{white-space:nowrap;}
-=======
->>>>>>> 0d7951e15bc1d99a2619b0cc5b1de1a9da2f797e
+.qx-saved-hadith-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin:0 0 8px;}
+.qx-saved-hadith-head>b{flex:1 1 auto;min-width:0;}
+.qx-saved-hadith-actions{flex:0 0 auto;flex-wrap:nowrap;gap:0;}
+.qx-saved-hadith-actions>.more-btn{min-width:34px;min-height:34px;width:34px;height:34px;}
+.qx-saved .qx-saved-hadith{padding:14px 16px;}
+.qx-saved .qx-saved-hadith .ar{margin:0 0 8px;}
 /* [PHASE1-FIXES] end */
 
 /* [PHASE2-BACK-BUTTON] start — শিরোনামের আইকনের বদলে chevron ব্যাক বাটন (সব ভিতরের পেজে) */
@@ -8990,11 +9047,7 @@ html[data-qx-theme="adha"],.qx-settings-theme-card[data-theme-id="adha"],.qx-pop
 
 /* [PHASE6-FIXES] start */
 /* সংরক্ষিত কার্ড: চিপের ব্যাকগ্রাউন্ড নেই; সূরা-আয়াতের লেখা ও কুইক আইটেম এক লাইনে */
-<<<<<<< HEAD
 body.inside-page .qx-saved .ayah .no{flex-wrap:nowrap;justify-content:space-between;align-items:center;}
-=======
-body.inside-page .qx-saved .ayah .no{flex-wrap:wrap;justify-content:space-between;align-items:center;}
->>>>>>> 0d7951e15bc1d99a2619b0cc5b1de1a9da2f797e
 body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved .ayah .no>span.ayah-number{flex:0 1 auto;min-width:0;}
 .qx-saved .ayah .no>.ayah-number{background:none;padding:0;min-height:0;}
 /* নামাজ পেজের ৪টি ট্যাব: সমান ভাগে, আইকন উপরে লেখা নিচে — কিছুই কেটে যায় না */
@@ -10095,7 +10148,11 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
         <button class="g-menu-item" data-popup="downloads"><span><span class="ms" aria-hidden="true" data-nosnippet>download</span>ডাউনলোড</span><small id="gDlMini"><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
 
         <!-- [MORE-MENU > Settings item] -->
-        <button class="g-menu-item" data-popup="settings"><span><svg class="ms-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>কাস্টমাইজেশন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button class="g-menu-item" data-popup="settings"><span><svg class="ms-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <!-- [MORE-MENU > Font customization item] -->
+        <button class="g-menu-item" data-popup="font"><span><span class="ms" aria-hidden="true" data-nosnippet>text_fields</span>ফন্ট কাস্টমাইজেশন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <!-- [MORE-MENU > Translation, tafsir and audio item] -->
+        <button class="g-menu-item" data-popup="content-settings"><span><span class="ms" aria-hidden="true" data-nosnippet>translate</span>অনুবাদ, তাফসির ও অডিও</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
         <!-- [MORE-MENU > Backup and restore item] -->
         <button class="g-menu-item" data-popup="backup"><span><span class="ms" aria-hidden="true" data-nosnippet>save</span>ব্যাকআপ ও রিস্টোর</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
 
