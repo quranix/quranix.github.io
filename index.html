@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-QURANIX VERSION: v2.0.118
+QURANIX VERSION: v2.0.95
 QX FILE EDIT RULES
 1. NO OVERRIDE RULE - Do not add duplicate rules that override previous ones. Edit existing rule directly.
 2. NO !important - Never use !important in any CSS.
@@ -1446,8 +1446,6 @@ body.inside-page h1 {
 .audio-ctrls.qx-audio-ctrls-v3 {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 20px;
   width: 100%;
   padding: 12px 12px 6px;
 }
@@ -2881,7 +2879,6 @@ html,body,button,input,select,textarea {
 .ayah-menu.open {
   display: flex;
   flex-direction: column;
-  gap: calc(4px * var(--qx-scale));
 }
 
 .ayah-menu.align-left {
@@ -2897,7 +2894,7 @@ html,body,button,input,select,textarea {
 
 .ayah-menu button {
   display: block;
-  width: 100%;
+  margin: calc(2px * var(--qx-scale)) calc(4px * var(--qx-scale));
   text-align: left;
   border: 0;
   background: var(--qx-tile-bg);
@@ -5577,7 +5574,8 @@ body.no-icon-font .ms.qi {
   transition: transform 0.2s ease;
 }
 
-body.inside-page .app-logo {
+body.inside-page .app-logo,
+body.qx-hdr-inner .app-logo {
   display: none;
 }
 .app-logo:hover {
@@ -5587,7 +5585,7 @@ body.inside-page .app-logo {
 .app-logo:active {
   transform: scale(0.92);
 }
-body:not(.inside-page) #title {
+body:not(.inside-page):not(.qx-hdr-inner) #title {
   cursor: pointer;
 }
 .back-btn-hidden {
@@ -8965,27 +8963,24 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button{
 /* [PHASE1-FIXES] end */
 
 /* [PHASE2-BACK-BUTTON] start — শিরোনামের আইকনের বদলে chevron ব্যাক বাটন (সব ভিতরের পেজে) */
-body.inside-page #back{display:inline-flex;align-items:center;justify-content:center;}
+body.inside-page #back,body.qx-hdr-inner #back{display:inline-flex;align-items:center;justify-content:center;}
 /* [PHASE2-BACK-BUTTON] end */
 
 /* [PHASE3-BANNER-TOOLBAR] start */
-/* সূরা ব্যানার: উপরে চিপ, মাঝে বড় বিসমিল্লাহ, নিচে বামে বাংলা নাম ও ডানে আরবি নাম */
+/* সূরা ব্যানার: উপরে বামে বাংলা ও ইংরেজি নাম, ডানে আরবি নাম; তার নিচে দুই পাশে দুটি ট্যাগ; সবার শেষে বড় বিসমিল্লাহ */
 .qx-surah-banner.qx-sb2{display:flex;flex-direction:column;min-height:0;padding:16px 18px 14px;text-align:start;}
-.qx-sb2 .qx-sb-bottom{order:1;}
-.qx-sb2 .qx-sb-div{order:2;}
-.qx-surah-banner.qx-sb2 .bism{order:3;}
-.qx-sb2 .qx-sb-top{order:4;}
-.qx-sb2 .qx-sb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.qx-sb2 .qx-sb-chip{display:inline-flex;align-items:center;min-height:28px;padding:0 14px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:.78em;line-height:1;white-space:nowrap;}
-.qx-surah-banner.qx-sb2 .bism{margin:14px 0 10px;font-size:clamp(26px,calc(var(--qx-fs-ar) + 8px),56px);line-height:1.8;text-align:center;color:#fff;}
-.qx-sb2 .qx-sb-div{position:relative;height:12px;margin:10px 0 12px;}
+.qx-sb2 .qx-sb-top{order:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.qx-sb2 .qx-sb-chip{display:inline-flex;align-items:center;min-height:26px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:.7em;line-height:1;white-space:nowrap;}
+.qx-surah-banner.qx-sb2 .bism{order:4;margin:2px 0 0;font-size:clamp(26px,calc(var(--qx-fs-ar) + 8px),56px);line-height:1.8;text-align:center;color:#fff;}
+.qx-sb2 .qx-sb-div{order:3;position:relative;height:12px;margin:10px 0 12px;}
+.qx-sb2 .qx-sb-top + .qx-sb-div{display:none;}
 .qx-sb2 .qx-sb-div::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.28);}
 .qx-sb2 .qx-sb-div i{position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#f3d38a;box-shadow:0 0 0 5px #07513f;}
-.qx-sb2 .qx-sb-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.qx-sb2 .qx-sb-bottom{order:2;display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .qx-sb2 .qx-sb-bn{display:flex;min-width:0;flex-direction:column;gap:2px;}
-.qx-sb2 .qx-sb-bn-name{font-size:1.12em;font-weight:700;line-height:1.35;}
-.qx-sb2 .qx-sb-bn-sub{color:rgba(255,255,255,.8);font-size:.82em;line-height:1.3;}
-.qx-sb2 .qx-sb-ar{flex:0 1 auto;font-size:var(--qx-fs-ar);line-height:1.5;text-align:right;direction:rtl;}
+.qx-sb2 .qx-sb-bn-name{font-size:1em;font-weight:700;line-height:1.35;}
+.qx-sb2 .qx-sb-bn-sub{color:rgba(255,255,255,.8);font-size:.74em;line-height:1.3;}
+.qx-sb2 .qx-sb-ar{flex:0 1 auto;font-size:calc(var(--qx-fs-ar) * .85);line-height:1.5;text-align:right;direction:rtl;}
 /* শব্দার্থ ও বিষয়ভিত্তিক পেজ: একই টুলবার — [সংখ্যা] [সার্চ] [সর্ট] [গ্রিড/লিস্ট] */
 .surah-list-heading:has(.qx-topic-sort){gap:8px;}
 .surah-list-heading:has(.qx-topic-sort) .qx-search{flex:1 1 90px;min-width:90px;max-width:none;margin:0 8px;}
@@ -9031,7 +9026,7 @@ html[data-qx-theme="adha"],.qx-settings-theme-card[data-theme-id="adha"],.qx-pop
 .audio-bar .audio-bottom #audioDuration{text-align:right;}
 .audio-bar .audio-bottom .audio-progress-top{position:relative;top:auto;left:auto;right:auto;flex:1 1 auto;min-width:0;height:6px;border-radius:3px;}
 .audio-bar .audio-bottom .audio-progress-fill{border-radius:3px;}
-.audio-bar .audio-ctrls.qx-audio-ctrls-v3{justify-content:center;gap:clamp(14px,6vw,26px);padding:8px 16px 10px;}
+.audio-bar .audio-ctrls.qx-audio-ctrls-v3{padding:8px 16px 10px;}
 /* ব্যাক বাটন: আইকন বাটনের ঠিক মাঝখানে */
 #back{align-items:center;justify-content:center;}
 #back .ms{display:block;line-height:1;}
@@ -9933,7 +9928,6 @@ html[data-qx-theme]:not([data-qx-theme="shanti"]) .set-row{ background:var(--qx-
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3{
   background: transparent;
   padding: 2px 12px calc(10px + env(safe-area-inset-bottom, 0px) * 0);
-  gap: 18px;
 }
 .audio-bar .audio-status:empty{ display: none; }
 
@@ -9957,8 +9951,8 @@ html[data-qx-theme]:not([data-qx-theme="shanti"]) .set-row{ background:var(--qx-
 }
 .audio-bar .audio-top-actions button .ms{font-size:21px;line-height:1;}
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3{
-  display:flex;align-items:center;justify-content:space-between;
-  width:100%;box-sizing:border-box;gap:clamp(2px,1.4vw,8px);
+  display:flex;align-items:center;justify-content:center;
+  width:100%;box-sizing:border-box;gap:clamp(6px,2.5vw,12px);
 }
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-side-btn{
   width:44px;height:44px;min-width:44px;flex:0 0 44px;

@@ -197,11 +197,8 @@ function qxMainHeaderTitle(title){
   if (mode === "quran") return "আল-কুরআন";
   if (mode === "prayer") return "নামাজ";
   if (mode === "dua" || mode === "tasbih") return "দোয়া ও তাসবিহ";
-  if (mode === "hadith") {
-    // হাদিসের মূল প্যাকেজ তালিকায় 'হাদিস'; নির্দিষ্ট গ্রন্থে গ্রন্থের নাম।
-    if (!clean || /হাদিস প্যাকেজ|সব হাদিস|হাদিসগ্রন্থ/.test(clean)) return "হাদিস";
-    return clean.replace(/^হাদিস\s+/, "");
-  }
+  // হাদিসের সব পেজে (গ্রন্থ ও অধ্যায়সহ) শুধু মূল আইটেমের নাম।
+  if (mode === "hadith") return "হাদিস";
   if (mode === "saved") return "সংরক্ষিত";
   if (mode === "dict") return "শব্দার্থ";
   if (mode === "tracker") return "ট্র্যাকার";
@@ -224,7 +221,7 @@ function showOther(title){
   document.body.classList.remove("reader-active");
   document.body.classList.add("inside-page");
   titleEl.textContent = qxMainHeaderTitle(title);
-  backBtn.style.display = "inline-flex";
+  qxSyncHeader();
   controls.style.display = "none";
   qEl.style.display = "none";
   navEl.style.display = "flex";
@@ -2250,7 +2247,10 @@ function renderDua(){
 // [APP-PREFS: header wiring, font size, theme toggle, applyAppPrefs, online/offline toasts] start
 backBtn.onclick = () => {
   if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) { qxNav.swipeBack(); return; }
-  if (readerPushed) { history.back(); } else { saveScroll(); reading = null; renderHome(); }
+  if (readerPushed) { history.back(); return; }
+  // কুরআনের ভিতরের ট্যাব (সব সূরা, পারা ইত্যাদি) থেকে ব্যাক = হোমে ফেরা।
+  if (mode === "quran" && tab !== "home" && !document.body.classList.contains("reader-active")) { tab = "home"; renderTabs(); renderHome(); window.scrollTo(0,0); return; }
+  saveScroll(); reading = null; renderHome();
 };
 qEl.oninput = renderHome;
 function setFs(d){
@@ -4543,7 +4543,7 @@ window.openAyahCard = function(label, ar, bn){
     if(line) lines.push(line); return lines;
   }
   function draw(){
-    var th=THEMES[state.theme]; var W,H=sizes(); canvas.width=W; canvas.height=H;
+    var th=THEMES[state.theme]; var sz=sizes(), W=sz[0], H=sz[1]; canvas.width=W; canvas.height=H;
     var g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,th.bg); g.addColorStop(1,th.bg2);
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
     // border + corner ornaments
@@ -4586,7 +4586,9 @@ window.openAyahCard = function(label, ar, bn){
   async function toBlob(){ return new Promise(function(res){ canvas.toBlob(res, 'image/png'); }); }
   box.querySelector('#acDl').onclick=async function(){ var blob=await toBlob(); if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; } var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='quranix-ayah.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(url); }, 800); if(typeof showToast==='function') showToast('ছবি ডাউনলোড হয়েছে'); };
   box.querySelector('#acShare').onclick=async function(){
-    var blob=await toBlob(); var file=new File([blob], 'quranix-ayah.png', {type:'image/png'});
+    var blob=await toBlob();
+    if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; }
+    var file=new File([blob], 'quranix-ayah.png', {type:'image/png'});
     if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
       try{
         await navigator.share({title:label, text:'['+label+']\n'+bn+'\n— Quranix', files:[file]});
@@ -5059,8 +5061,8 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   window.quranixFetchWords=fetchWords;
   function renderAyahArabic(ar, surah, ayah){
     var base = (window.tajweedOn && window.renderTajweed) ? window.renderTajweed(ar) : esc(ar);
-    // If WW off, return base (tajweed or plain)
-    if(!ON) return base;
+    // Word-by-word applies only to Quran ayahs (surah + ayah known). Hadith and dua text stays plain.
+    if(!ON || !surah || !ayah) return base;
     // Split original Arabic by spaces, apply tajweed per word if on, wrap each word
     var words=String(ar).split(/\s+/);
     var html=words.map(function(w,i){
@@ -5073,13 +5075,14 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   function apply(){
     window.wwOn=ON; localStorage.setItem('quranix_ww', ON?'1':'0');
     document.body.classList.toggle('ww-on', ON);
-    const bar = document.getElementById('wwBar'); if(bar) bar.classList.toggle('show', ON);
     const tg = document.getElementById('wwToggle'); if(tg) tg.classList.toggle('on', ON);
     const mini = document.getElementById('gWwMini'); if(mini) mini.textContent=ON?'চালু {{chevron_right}}':'বন্ধ {{chevron_right}}';
     document.querySelectorAll('.ayah .ar').forEach(function(el){
       var raw=el.dataset.raw||el.textContent; el.dataset.raw=raw;
       el.innerHTML=renderAyahArabic(raw, parseInt(el.dataset.surah||0,10), parseInt(el.dataset.ayah||0,10));
     });
+    // The hint bar shows only when the page really has tappable Quran words.
+    const bar = document.getElementById('wwBar'); if(bar) bar.classList.toggle('show', ON && !!document.querySelector('.ww-word'));
   }
   window.toggleWordMode=function(){ ON=!ON; apply(); if(ON && typeof showToast==='function') showToast('শব্দে শব্দে মোড চালু — যেকোনো শব্দে ট্যাপ করো'); };
   // Click delegation for words

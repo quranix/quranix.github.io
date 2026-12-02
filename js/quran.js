@@ -1435,13 +1435,13 @@ window.hadithBm={has:hadithBmHas,toggle:hadithBmToggle,list:hadithBmList,id:hadi
   window.goHome=goHome;
   document.addEventListener('click',function(e){
     var t=e.target.closest&&e.target.closest('.app-logo,#title');
-    if(!t || document.body.classList.contains('inside-page')) return;
+    if(!t || document.body.classList.contains('inside-page') || document.body.classList.contains('qx-hdr-inner')) return;
     goHome();
   });
   document.addEventListener('keydown',function(e){
     if(e.key!=='Enter'&&e.key!==' ') return;
     var t=e.target.closest&&e.target.closest('.app-logo,#title');
-    if(!t || document.body.classList.contains('inside-page')) return;
+    if(!t || document.body.classList.contains('inside-page') || document.body.classList.contains('qx-hdr-inner')) return;
     e.preventDefault(); goHome();
   });
   // label row sticks right under the header: keep its offset equal to the real header height
@@ -3657,8 +3657,8 @@ function renderQuranHome(){
   titleEl.textContent = "আল-কুরআন";
   navEl.style.display = "flex";
   updateAudioBarPos();
-  backBtn.style.display = "none";
   document.body.classList.remove("reader-active");
+  qxSyncHeader();
   /* Search controls must stay hidden on the page and appear only from the header search button. */
   controls.style.display = controls.classList.contains("open") ? "flex" : "none";
   qEl.style.display = (tab === "juz" || tab === "topic" || tab === "dict" || tab === "bm") ? "none" : "block";
@@ -3940,13 +3940,24 @@ window.qxInvalidateReaderRender = function(){
   qxReaderSessionAutoScroll = false;
 };
 
+// [HEADER-STATE] start
+/* হোম পেজে লোগো। অন্য সব মেনু ও পেজে লোগোর জায়গায় ব্যাক বাটন বসে এবং শিরোনামে শুধু মূল আইটেমের নাম থাকে।
+   হোম = কুরআন মোডের 'home' ট্যাব, রিডার ও ভিতরের পেজ বাদে। বডিতে qx-hdr-inner ক্লাস থাকলে লোগো লুকায়। */
+function qxSyncHeader(){
+  const body = document.body;
+  const isHome = mode === "quran" && tab === "home" && !body.classList.contains("reader-active") && !body.classList.contains("inside-page");
+  body.classList.toggle("qx-hdr-inner", !isHome);
+  backBtn.style.display = isHome ? "none" : "inline-flex";
+}
+// [HEADER-STATE] end
+
 // [PAGE: Reader shell] start
 function showReader(title){
   document.body.classList.add("reader-active");
   titleEl.textContent = "আল-কুরআন";
   navEl.style.display = "none";
   updateAudioBarPos();
-  backBtn.style.display = "inline-flex";
+  qxSyncHeader();
   controls.style.display = "none";
   qEl.style.display = "none";
   window.scrollTo(0,0);
