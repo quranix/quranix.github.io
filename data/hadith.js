@@ -5,7 +5,8 @@
    USAGE: renderLocalHadithBooks(), openLocalHadithBook(bookId), openLocalHadithChapter(bookId, chapterId)
 */
 
-// Shared custom-copy sheet is provided by js/quran.js.\nfunction hadithCopySheet(d){
+// Shared custom-copy sheet is provided by js/quran.js.
+function hadithCopySheet(d){
   if(window.qxCustomCopySheet) window.qxCustomCopySheet(d, 'copy');
 }
 
