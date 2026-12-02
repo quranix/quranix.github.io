@@ -5271,7 +5271,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     // close existing
     var old=document.querySelector('.ww-sheet'); if(old) old.remove();
     var sheet=document.createElement('div'); sheet.className='ww-sheet';
-    sheet.innerHTML='<button class="ww-close" id="wwX">{{close}}</button><div class="ww-ar">'+esc(wordText)+'</div><div style="text-align:center;color:var(--qx-meta-color);font-size:var(--qx-fs-md)">সূরা '+s+' · আয়াত '+a+' · শব্দ '+(idx+1)+'</div><div id="wwBody" style="text-align:center;margin-top:10px">লোড হচ্ছে...</div>';
+    sheet.innerHTML='<button class="ww-close" id="wwX">{{close}}</button><div class="ww-meta">সূরা '+s+' · আয়াত '+a+' · শব্দ '+(idx+1)+'</div><div id="wwBody" class="ww-body"><div class="ww-loading">লোড হচ্ছে...</div></div>';
     document.body.appendChild(sheet);
     sheet.querySelector('#wwX').onclick=function(){ sheet.remove(); };
     var body=sheet.querySelector('#wwBody');
@@ -5284,10 +5284,8 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     // If API meaning looks like English or empty, prefer dict
     if(!meaning || /^[A-Za-z]/.test(meaning)) { if(dictMean) meaning=dictMean; }
     if(!meaning) meaning='এই শব্দের বাংলা অর্থ ডাটাবেসে পাওয়া যায়নি — পুরো আয়াতের অনুবাদ দেখো।';
-    var html='';
-    if(translit) html+='<div style="font-size:var(--qx-fs-lg);color:var(--qx-main-color);font-weight:700">'+esc(translit)+'</div>';
-    html+='<div style="font-size:20px;font-weight:700;margin:8px 0">'+esc(meaning)+'</div>';
-    html+='<div style="font-size:var(--qx-fs-sm);color:var(--qx-meta-color)">{{lightbulb}} টিপস: এই শব্দটা মনে রাখতে পুরো আয়াতটা ৩ বার পড়ো, তারপর শুধু এই শব্দটা ৩ বার বলো।</div>';
+    var html='<div class="ww-detail"><div class="ww-meaning">'+esc(meaning)+'</div><div class="ww-ar">'+esc(wordText)+'</div></div>';
+    if(translit) html+='<div class="ww-pronunciation"><span>উচ্চারণ</span><strong>'+esc(translit)+'</strong></div>';
     html+='<div style="margin-top:12px;display:flex;gap:8px;justify-content:space-between"><button class="ac-btn ghost" id="wwPrev">{{chevron_left}} আগের শব্দ</button><button class="ac-btn" id="wwNext">পরের শব্দ {{chevron_right}}</button></div>';
     body.innerHTML=html;
     var prevBtn=body.querySelector('#wwPrev'), nextBtn=body.querySelector('#wwNext');
