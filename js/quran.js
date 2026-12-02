@@ -1224,7 +1224,7 @@ window.qxCustomCopySheet = function(data, mode, onDone){
     cb.onchange = function(){
       opts[k] = cb.checked;
       if(visibility && !opts.ar && !opts.bn && !opts.en){ cb.checked = true; opts[k] = true; if(typeof showToast === "function") showToast("অন্তত একটি ভাষা চালু রাখতে হবে"); }
-      try{ localStorage.setItem(key, JSON.stringify(opts)); }catch(e){}
+      if(!visibility){ try{ localStorage.setItem(key, JSON.stringify(opts)); }catch(e){} }
     };
     var span = document.createElement("span"); span.textContent = field[1];
     row.appendChild(cb); row.appendChild(span); box.appendChild(row);
@@ -3886,7 +3886,7 @@ function ayahCard(label, ar, bn, a, removable){
   addMenu(20, () => "{{image}} ছবি বানাও", () => { if(window.openAyahCard) window.openAyahCard(label, ar, bn); });
   addMenu(40, () => "{{content_copy}} কাস্টম কপি", () => {
     const ayahTitle = a ? "সূরা " + (a.s.englishName || "") + " · আয়াত " + toBn(a.no) : label;
-    const refText = ayahTitle;
+    const refText = "আল-কুরআন";
     window.qxCustomCopySheet({label:ayahTitle,ar:ar,bn:bn,en:(a && (a.en || a.english)) || "",refText:refText},"copy");
   });
 
