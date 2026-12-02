@@ -3315,7 +3315,7 @@ function openSettingsModal(initialPage) {
       section.appendChild(fontField("তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), val => String(draft.tafsir) === String(val), val => { draft.tafsir = val; }));
       section.appendChild(fontField("তেলাওয়াতকারী (অডিও)", (typeof RECITERS !== "undefined" ? RECITERS : []), val => String(draft.reciter) === String(val), val => { draft.reciter = val; }));
       body.appendChild(section);
-      const hint = mk("p", "qx-g-hint qx-settings-page-hint", "অনুবাদ ও তাফসিরের কিছু সংস্করণ এবং অডিও চালাতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ লাগতে পারে।");
+      const hint = mk("p", "qx-g-hint qx-settings-page-hint", "অনুবাদ ও তাফসিরের কিছু সংস্করণ এবং অডিও চালাতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ থাকতে হবে।");
       body.appendChild(hint);
     }
 
@@ -3838,7 +3838,7 @@ setInterval(checkPrayerAlerts, 5000);
     var cur=(typeof tafsirId!=='undefined')?tafsirId:381;
     var html=head('{{auto_stories}} তাফসির');
     TAFSIRS.forEach(function(t){ html+='<div class="pp-opt'+(t[0]===cur?' on':'')+'" data-taf="'+t[0]+'">'+t[1]+'<span>'+(t[0]===cur?'{{check}}':'')+'</span></div>'; });
-    html+='<div class="pp-mini">আয়াতে ট্যাপ করলে এই তাফসির খুলবে। তাফসির লোড করতে ইন্টারনেট লাগে।</div>';
+
     box.innerHTML=html;
     box.querySelectorAll('[data-taf]').forEach(function(el){ el.onclick=function(){ tafsirId=parseInt(el.dataset.taf,10); lsSet('tafsirId',tafsirId); refreshMinis(); closePopup(); }; });
   }
