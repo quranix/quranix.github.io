@@ -4060,7 +4060,7 @@ async function openSurah(n, y, targetAyah){
     const revelation = String(s && (s.revelationType || s.type) || "").toLowerCase();
     const isMadani = revelation.indexOf("mad") >= 0 || revelation.indexOf("med") >= 0;
     surahHeader.className = "sh qx-surah-header qx-surah-banner qx-sb2 " + (isMadani ? "madani" : "makki");
-    /* নতুন ব্যানার: উপরে আলাদা দুটি চিপ, মাঝে বড় বিসমিল্লাহ, নিচে বামে বাংলা নাম ও ডানে আরবি নাম */
+    /* সূরা নাম হেডারে, বিসমিল্লাহ আইকন কেন্দ্রে, মাক্কী/মাদানী ও আয়াত-সংখ্যা ফুটারে */
     const mkSb = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
     const bnNames = (window.QX_BN_SURAH && window.QX_BN_SURAH.length === 114) ? window.QX_BN_SURAH : null;
     const bnName = (bnNames && bnNames[n - 1]) || (s && s.englishName) || ("সূরা " + n);
@@ -4073,7 +4073,7 @@ async function openSurah(n, y, targetAyah){
     sbTop.append(sbBn, sbAr);
     surahHeader.appendChild(sbTop);
     if (n !== 1 && n !== 9) {
-      const b = mkSb("div", "bism qx-sb-bism", bism);
+      const b = mkSb("div", "bism qx-sb-bism", "\\uE857");
       surahHeader.appendChild(b);
     }
     const sbDiv = mkSb("div", "qx-sb-div"); sbDiv.appendChild(mkSb("i", ""));

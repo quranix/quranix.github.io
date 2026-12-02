@@ -456,37 +456,37 @@ function renderMore(){
     ["tracker", "bar_chart", "ট্র্যাকার", "প্রতিদিনের হিসাব", function(){ setMode("tracker"); }],
     ["dict", "abc", "শব্দার্থ", "কুরআনের ১৫০টি জরুরি শব্দ", function(){ setMode("dict"); }],
     ["khatam", "calendar_month", "খতম প্ল্যান", "পড়ার পরিকল্পনা", function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); }],
-    ["asma", "auto_awesome", "৯৯ নাম", "আসমাউল হুসনা", function(){ setMode("asma"); }],
-    ["audio-change", "headphones", "Audio change", "তেলাওয়াতকারী নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("audio"); }, "tools"],
-    ["tafseer-change", "menu_book", "Tafseer change", "তাফসির নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("tafsir"); }, "tools"],
-    ["translation-change", "translate", "Translation change", "অনুবাদ নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("translation"); }, "tools"],
-    ["fonts-changes", "text_fields", "Fonts changes", "আরবি ও বাংলা ফন্ট", function(){ if(typeof openSettingsModal === "function") openSettingsModal("font"); }, "tools"]
+    ["asma", "asma", "৯৯ নাম", "আসমাউল হুসনা", function(){ setMode("asma"); }],
+    ["audio-change", "headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("audio"); }, "tools"],
+    ["tafseer-change", "menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("tafsir"); }, "tools"],
+    ["translation-change", "translate", "অনুবাদ পরিবর্তন", "অনুবাদ নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("translation"); }, "tools"],
+    ["fonts-changes", "text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", function(){ if(typeof openSettingsModal === "function") openSettingsModal("font"); }, "tools"]
   ];
   const draw = () => {
     app.innerHTML = "";
     const mainDefs = defs.filter(d => d[5] !== "tools");
     const toolDefs = defs.filter(d => d[5] === "tools");
     const groups = [
-      { title: "আরও", items: mainDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) },
-      { title: "Tools", items: toolDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) }
+      { title: "টুলস", items: toolDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) },
+      { title: "আরও", items: mainDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) }
     ];
     app.appendChild(qxPageTools("more", groups, draw));
     const arranged = qxPageArrange("more", defs.map(d => ({ id: d[0], d: d }))).visible;
     const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("more");
-    const mainBox = mk("div", viewClass);
-    arranged.filter(o => o.d[5] !== "tools").forEach(o => {
-      const d = o.d; mainBox.appendChild(qxRow(d[1], d[2], d[3], d[4]));
-    });
-    app.appendChild(mainBox);
     const visibleTools = arranged.filter(o => o.d[5] === "tools");
     if (visibleTools.length) {
-      app.appendChild(mk("div", "qx-more-tools-divider", "Tools"));
+      app.appendChild(mk("div", "qx-more-tools-divider", "টুলস"));
       const toolsBox = mk("div", viewClass);
       visibleTools.forEach(o => {
         const d = o.d; toolsBox.appendChild(qxRow(d[1], d[2], d[3], d[4]));
       });
       app.appendChild(toolsBox);
     }
+    const mainBox = mk("div", viewClass);
+    arranged.filter(o => o.d[5] !== "tools").forEach(o => {
+      const d = o.d; mainBox.appendChild(qxRow(d[1], d[2], d[3], d[4]));
+    });
+    app.appendChild(mainBox);
   };
   draw();
 }

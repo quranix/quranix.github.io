@@ -4203,20 +4203,6 @@ body.ww-on .ayah .ar .ww-word {
   z-index: 0;
 }
 
-.ayah.hadith-local .no > .ayah-number::before {
-  content: "star_outline";
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-family: "MSLocal";
-  font-size: 42px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--qx-main-color);
-  z-index: -1;
-}
-
 .ayah.hadith-local .no > .ayah-actions {
   flex: 0 0 auto;
   flex-wrap: nowrap;
@@ -4238,7 +4224,7 @@ html body .ayah.hadith-local .ar,
   padding: 12px 14px;
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius);
-  background: var(--qx-tile-bg);
+  background: transparent;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -5247,12 +5233,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .qx-more-tools-divider {
-  margin: 18px 2px 6px;
-  padding-top: 12px;
-  border-top: 1px solid var(--qx-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 2px 6px;
+  padding: 0;
   font-size: var(--qx-fs);
   font-weight: 700;
   color: var(--qx-main-color);
+  white-space: nowrap;
+}
+
+.qx-more-tools-divider::before,
+.qx-more-tools-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--qx-border);
 }
 /* [CLASS qx-gh-*] end */
 
@@ -9308,16 +9305,16 @@ body.inside-page #back,body.qx-hdr-inner #back{display:inline-flex;align-items:c
 /* [PHASE2-BACK-BUTTON] end */
 
 /* [PHASE3-BANNER-TOOLBAR] start */
-/* সূরা ব্যানার: উপরে বামে বাংলা ও ইংরেজি নাম, ডানে আরবি নাম; তার নিচে দুই পাশে দুটি ট্যাগ; সবার শেষে বড় বিসমিল্লাহ */
+/* সূরা ব্যানার: নাম হেডারে, বিসমিল্লাহ মাঝের ফোকাসে, ট্যাগ ফুটারের দুই পাশে */
 .qx-surah-banner.qx-sb2{display:flex;flex-direction:column;min-height:0;padding:16px 18px 14px;text-align:start;}
-.qx-sb2 .qx-sb-top{order:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.qx-sb2 .qx-sb-top{order:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
 .qx-sb2 .qx-sb-chip{display:inline-flex;align-items:center;min-height:26px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:.7em;line-height:1;white-space:nowrap;}
-.qx-surah-banner.qx-sb2 .bism{order:4;margin:2px 0 0;font-size:clamp(22px,calc(var(--qx-fs-ar) + 4px),48px);line-height:1.8;text-align:center;color:#fff;}
-.qx-sb2 .qx-sb-div{order:3;position:relative;height:12px;margin:10px 0 12px;}
+.qx-surah-banner.qx-sb2 .qx-sb-bism{order:2;display:block;margin:10px auto 12px;font-family:'QXIslamic';font-size:clamp(150px,40vw,220px);font-weight:400;line-height:.55;text-align:center;color:#fff;white-space:nowrap;}
+.qx-sb2 .qx-sb-div{order:3;position:relative;height:12px;margin:2px 0 10px;}
 .qx-sb2 .qx-sb-top + .qx-sb-div{display:none;}
 .qx-sb2 .qx-sb-div::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.28);}
 .qx-sb2 .qx-sb-div i{position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#f3d38a;box-shadow:0 0 0 5px #07513f;}
-.qx-sb2 .qx-sb-bottom{order:2;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.qx-sb2 .qx-sb-bottom{order:4;display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .qx-sb2 .qx-sb-bn{display:flex;min-width:0;flex-direction:column;gap:2px;}
 .qx-sb2 .qx-sb-bn-name{font-size:.92em;font-weight:700;line-height:1.35;}
 .qx-sb2 .qx-sb-bn-sub{color:rgba(255,255,255,.8);font-size:.68em;line-height:1.3;}
