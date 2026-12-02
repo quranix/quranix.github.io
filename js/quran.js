@@ -3864,14 +3864,17 @@ function ayahCard(label, ar, bn, a, removable){
   // Saved (star) button: created below inside `if (a)`; the menu item uses it, so it lives here.
   let st = null;
 
+  const openCustomCopy = () => {
+    const surahBnName = a && window.QX_BN_SURAH && window.QX_BN_SURAH[a.s.number - 1] ? window.QX_BN_SURAH[a.s.number - 1] : (a && a.s.englishName) || "";
+    const ayahTitle = a ? "সূরা " + surahBnName + " · আয়াত " + toBn(a.no) : label;
+    window.qxCustomCopySheet({label:ayahTitle,ar:ar,bn:bn,en:(a && (a.en || a.english)) || "",refText:"আল-কুরআন"},"copy");
+  };
   const copyBtn = document.createElement("button");
   copyBtn.className = "icon-btn";
-  copyBtn.title = "আয়াত কপি করুন";
+  copyBtn.title = "কাস্টম কপি";
+  copyBtn.setAttribute("aria-label", "কাস্টম কপি");
   copyBtn.textContent = "{{content_copy}}";
-  copyBtn.onclick = () => {
-    const text = `[${label}]\n${ar}\n\n${bn}\n— Quranix`;
-    copyText(text, "আয়াত ক্লিপবোর্ডে কপি হয়েছে!");
-  };
+  copyBtn.onclick = openCustomCopy;
   const shareBtn = document.createElement("button");
   shareBtn.type = "button";
   shareBtn.setAttribute("aria-label", "আয়াত শেয়ার করুন");
@@ -3884,12 +3887,7 @@ function ayahCard(label, ar, bn, a, removable){
   };
   addMenu(10, () => "{{share}} শেয়ার করুন", () => shareBtn.onclick());
   addMenu(20, () => "{{image}} ছবি বানাও", () => { if(window.openAyahCard) window.openAyahCard(label, ar, bn); });
-  addMenu(40, () => "{{content_copy}} কাস্টম কপি", () => {
-    const surahBnName = a && window.QX_BN_SURAH && window.QX_BN_SURAH[a.s.number - 1] ? window.QX_BN_SURAH[a.s.number - 1] : (a && a.s.englishName) || "";
-    const ayahTitle = a ? "সূরা " + surahBnName + " · আয়াত " + toBn(a.no) : label;
-    const refText = "আল-কুরআন";
-    window.qxCustomCopySheet({label:ayahTitle,ar:ar,bn:bn,en:(a && (a.en || a.english)) || "",refText:refText},"copy");
-  });
+  addMenu(40, () => "{{content_copy}} কাস্টম কপি", openCustomCopy);
 
   if (a) {
     const playBtn = document.createElement("button");
