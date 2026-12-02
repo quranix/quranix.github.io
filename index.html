@@ -1867,7 +1867,6 @@ body.inside-page h1 {
   color: var(--qx-on-main);
   border-color: var(--qx-main-color);
 }
-.set-sec,
 .qx-settings-card {
   margin: 0;
   padding: 0;
@@ -1884,9 +1883,6 @@ body.inside-page h1 {
 .qx-settings-card.qx-row {
   min-height: calc(68px * var(--qx-scale));
   padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
-  border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius-lg);
-  background: var(--qx-card-bg);
 }
 .qx-settings-card-copy {
   display: flex;
@@ -5488,9 +5484,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .home-quick-copy b,
-.home-tile .tile-copy strong {
+.home-category-grid .home-tile .tile-copy strong {
   font-size: var(--qx-fs-sm);
   font-weight: 700;
+  line-height: 1.35;
 }
 
 .home-quick-copy small {
@@ -5517,8 +5514,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .home-category-grid .t-ic {
-  width: 28px;
-  height: 28px;
+  flex-basis: calc(30px * var(--qx-scale));
+  width: calc(30px * var(--qx-scale));
+  height: calc(30px * var(--qx-scale));
   border-radius: var(--qx-radius);
 }
 
@@ -7485,9 +7483,11 @@ html[data-qx-theme] body{background-color:var(--qx-outer-bg);background-image:li
 
 /* [MEDIA (min-width:520px)] start */
 @media (min-width:520px) {
-  .home-tiles {
+  .home-tiles,
+  .home-quick-actions {
     gap: 12px;
   }
+  .home-quick-btn,
   .home-tile {
     min-height: 88px;
     padding: calc(14px * var(--qx-scale));
@@ -7537,18 +7537,16 @@ html[data-qx-theme] body{background-color:var(--qx-outer-bg);background-image:li
   .home-quick-actions {
     gap: 6px;
   }
-  .home-quick-btn {
+  .home-quick-btn,
+  .home-category-grid .home-tile {
     padding: calc(8px * var(--qx-scale)) calc(7px * var(--qx-scale));
     gap: 6px;
   }
-  .home-quick-btn>.ms:first-child {
+  .home-quick-btn>.ms:first-child,
+  .home-category-grid .t-ic {
     flex-basis: 28px;
     width: 28px;
     height: 28px;
-  }
-  .home-category-grid .home-tile {
-    padding: calc(9px * var(--qx-scale));
-    gap: 8px;
   }
   .alert-row select {
     max-width: 100%;
