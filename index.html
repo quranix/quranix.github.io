@@ -1876,6 +1876,33 @@ body.inside-page h1 {
   background: var(--qx-card-bg);
   overflow: hidden;
 }
+.qx-settings-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qx-settings-card.qx-row {
+  min-height: calc(68px * var(--qx-scale));
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+}
+.qx-settings-card-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.qx-settings-card-copy b {
+  font-size: var(--qx-fs-lg);
+  font-weight: 600;
+}
+.qx-settings-card-copy small {
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-sm);
+}
 .set-sec + .set-sec {
   border-top: 1px solid var(--qx-border);
 }
@@ -5811,6 +5838,90 @@ html.in-app .install-menu-item.show {
   font-size: var(--qx-fs-lg);
 }
 /* [GRID-POPUP] end */
+
+/* [CUSTOM-COPY] start */
+.qx-custom-copy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0,0,0,.4);
+}
+.qx-custom-copy-box {
+  width: 100%;
+  max-width: 480px;
+  padding: 16px;
+  box-sizing: border-box;
+  border-radius: 18px 18px 0 0;
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+}
+.qx-custom-copy-title {
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: var(--qx-fs-lg);
+}
+.qx-custom-copy-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 0;
+  box-sizing: border-box;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qx-custom-copy-row input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.qx-custom-copy-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qx-custom-copy-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.qx-custom-copy-action {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-tile-bg);
+  color: var(--qx-text-color);
+  font: inherit;
+  cursor: pointer;
+}
+.qx-custom-copy-action.primary {
+  border-color: var(--qx-main-color);
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+}
+/* [CUSTOM-COPY] end */
+
+/* [HADITH-CONTENT-BOXES] start */
+.hadith-local .ar,
+.hadith-local .bn,
+.hadith-local .en {
+  margin: 8px 0 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--qx-border);
+  line-height: 1.7;
+}
+.hadith-local .ar {
+  margin-top: 0;
+  border-top: 0;
+}
+.hadith-local [hidden],
+.hadith-card [hidden] {
+  display: none;
+}
+/* [HADITH-CONTENT-BOXES] end */
 
 /* [AYAH-CARD] start */
 .ayah-actions > .icon-btn,
