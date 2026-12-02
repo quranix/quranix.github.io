@@ -5,17 +5,139 @@
    USAGE: renderLocalHadithBooks(), openLocalHadithBook(bookId), openLocalHadithChapter(bookId, chapterId)
 */
 
-// Shared custom-copy sheet is provided by js/quran.js.
-function hadithCopySheet(d){
-  if(window.qxCustomCopySheet) window.qxCustomCopySheet(d, 'copy');
+// Custom copy sheet: kon kon ongsho copy/share hobe seta choice, last choice mone rakhe
+var HADITH_COPY_KEY = 'qx_hadith_copy_opts';
+function hadithCopyOpts(){
+  var def = {ar:true, bn:true, en:false, ref:true, title:true};
+  try{
+    var o = JSON.parse(localStorage.getItem(HADITH_COPY_KEY)||'null');
+    if(o && typeof o==='object'){ for(var k in def){ if(typeof o[k]==='boolean') def[k]=o[k]; } }
+  }catch(e){}
+  return def;
 }
+function hadithCopyBuild(d, o){
+  var parts = [];
+  if(o.title) parts.push('['+d.label+']');
+  if(o.ar && d.ar) parts.push(d.ar);
+  if(o.bn && d.bn) parts.push(d.bn);
+  if(o.en && d.en) parts.push(d.en);
+  var text = parts.join('\n\n');
+  if(o.ref) text += (text?'\n':'') + '\u2014 ' + d.refText + ' \u2014 Quranix';
+  return text;
+}
+
+/* [QX-CHECK-SHEET] start — সাধারণ চেকবক্স শিট: হাদিস/আয়াত কাস্টম কপি ও হাদিস অনুবাদ কাস্টমাইজে একই কম্পোনেন্ট */
+function qxCheckSheet(cfg){
+  var old = document.getElementById('qxCheckSheet'); if(old) old.remove();
+  var ov = document.createElement('div'); ov.id = 'qxCheckSheet'; ov.className = 'qx-custom-copy-overlay';
+  var box = document.createElement('div'); box.className = 'qx-custom-copy-box';
+  box.onclick = function(e){ e.stopPropagation(); };
+  var ttl = document.createElement('div'); ttl.className = 'qx-custom-copy-title'; ttl.textContent = cfg.title;
+  box.appendChild(ttl);
+  var vals = {};
+  cfg.rows.forEach(function(r){
+    vals[r.key] = !!r.checked;
+    var row = document.createElement('label'); row.className = 'qx-custom-copy-row';
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!r.checked;
+    var sp = document.createElement('span'); sp.textContent = r.label;
+    cb.onchange = function(){
+      vals[r.key] = cb.checked;
+      if(cfg.onChange && cfg.onChange(vals, r.key, cb) === false){ cb.checked = !cb.checked; vals[r.key] = cb.checked; }
+    };
+    row.appendChild(cb); row.appendChild(sp); box.appendChild(row);
+  });
+  var close = function(){ ov.remove(); };
+  var bar = document.createElement('div'); bar.className = 'qx-custom-copy-actions';
+  cfg.actions.forEach(function(a){
+    var b = document.createElement('button'); b.type = 'button';
+    b.className = 'qx-custom-copy-action' + (a.primary ? ' primary' : '');
+    b.textContent = a.label;
+    b.onclick = function(){ if(a.onClick(vals, close) !== false && !a.keepOpen) close(); };
+    bar.appendChild(b);
+  });
+  box.appendChild(bar); ov.appendChild(box); ov.onclick = close;
+  document.body.appendChild(ov);
+}
+window.qxCheckSheet = qxCheckSheet;
+/* [QX-CHECK-SHEET] end */
+
+/* [HADITH-COPY-SHEET] start */
+function hadithCopySheet(d){
+  var opts = hadithCopyOpts();
+  var rows = [['title','শিরোনাম (নাম ও নম্বর)'],['ar','আরবি'],['bn','বাংলা অনুবাদ'],['en','ইংরেজি অনুবাদ'],['ref','সূত্র']]
+    .filter(function(f){ return !(f[0] === 'en' && !d.en); })
+    .map(function(f){ return {key:f[0], label:f[1], checked:!!opts[f[0]]}; });
+  var save = function(v){ for(var k in v) opts[k] = v[k]; try{ localStorage.setItem(HADITH_COPY_KEY, JSON.stringify(opts)); }catch(e){} };
+  var any = function(v){ for(var k in v) if(v[k]) return true; return false; };
+  var warn = function(){ if(typeof showToast === 'function') showToast('অন্তত একটি ঘর বেছে নিন'); };
+  qxCheckSheet({
+    title: 'কাস্টম কপি',
+    rows: rows,
+    onChange: function(v){ save(v); },
+    actions: [
+      {label:'কপি', onClick:function(v){
+        if(!any(v)){ warn(); return false; }
+        var text = hadithCopyBuild(d, opts);
+        if(typeof copyText === 'function') copyText(text, 'হাদিস কপি হয়েছে!');
+        else if(navigator.clipboard){ navigator.clipboard.writeText(text); if(typeof showToast === 'function') showToast('কপি হয়েছে'); }
+      }},
+      {label:'শেয়ার', primary:true, onClick:function(v){
+        if(!any(v)){ warn(); return false; }
+        var text = hadithCopyBuild(d, opts);
+        if(typeof shareTextOrCopy === 'function') shareTextOrCopy(text, d.label, 'শেয়ার করা যায়নি, কপি করা হয়েছে!');
+        else if(navigator.share){ navigator.share({title:d.label, text:text}).catch(function(){}); }
+      }}
+    ]
+  });
+}
+/* [HADITH-COPY-SHEET] end */
+
+/* [HADITH-VIEW-OPTS] start — আরবি/বাংলা/ইংরেজি দেখানো-লুকানো, সব হাদিস কার্ডে একসাথে, localStorage-এ সেভ */
+var HADITH_VIEW_KEY = 'qx_hadith_view_opts';
+function hadithViewOpts(){
+  var def = {ar:true, bn:true, en:true};
+  try{
+    var o = JSON.parse(localStorage.getItem(HADITH_VIEW_KEY) || 'null');
+    if(o && typeof o === 'object'){ for(var k in def){ if(typeof o[k] === 'boolean') def[k] = o[k]; } }
+  }catch(e){}
+  if(!def.ar && !def.bn && !def.en) def.ar = true;
+  return def;
+}
+function hadithApplyView(){
+  var v = hadithViewOpts();
+  ['ar','bn','en'].forEach(function(k){
+    document.querySelectorAll('.ayah.hadith-local .' + k).forEach(function(el){ el.hidden = !v[k]; });
+  });
+}
+function hadithViewSheet(){
+  var v = hadithViewOpts();
+  qxCheckSheet({
+    title: 'অনুবাদ কাস্টমাইজ',
+    rows: [
+      {key:'ar', label:'আরবি', checked:v.ar},
+      {key:'bn', label:'বাংলা অনুবাদ', checked:v.bn},
+      {key:'en', label:'ইংরেজি অনুবাদ', checked:v.en}
+    ],
+    onChange: function(vals){
+      if(!vals.ar && !vals.bn && !vals.en){
+        if(typeof showToast === 'function') showToast('কমপক্ষে একটি চালু থাকতে হবে');
+        return false;
+      }
+      try{ localStorage.setItem(HADITH_VIEW_KEY, JSON.stringify(vals)); }catch(e){}
+      hadithApplyView();
+    },
+    actions: [{label:'ঠিক আছে', primary:true, onClick:function(){}}]
+  });
+}
+window.hadithApplyView = hadithApplyView;
+/* [HADITH-VIEW-OPTS] end */
 
 // Ayat style e hadith card - play, hifz, pic banao, tafseer bad
 function hadithLocalCard(book, chapterNo, h, chapterTitle){
   var hid = h.hadithnumber || h.arabicnumber || h.id || 0;
   var label = 'হাদিস ' + (typeof toBn==='function' ? toBn(hid) : hid);
   var ar = h.ar || h.arabic || '';
-  var bn = (h.bn || h.text || h.translation || '').replace(/^\s*।+\s*/, '');
+ var bn = String(h.bn || h.text || h.translation || '').replace(/^[\s\u0964]+/, '');
   var en = h.en || '';
   var bookInfo = (typeof HADITH_LOCAL_BOOKS!=='undefined' ? HADITH_LOCAL_BOOKS.find(function(item){return item.id===book;}) : null);
   var bookName = bookInfo ? bookInfo.name : book;
@@ -88,11 +210,10 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
 
   // Menu - NO play, NO hifz, NO pic banao, NO tafseer
   addMenu(10, function(){return '{{content_copy}} কাস্টম কপি';}, function(){
-    hadithCopySheet({label:bookName + ' · ' + label, ar:ar, bn:bn, en:en, refText:refText});
+    hadithCopySheet({label:label, ar:ar, bn:bn, en:(h.en||''), refText:refText});
   });
-  addMenu(20, function(){return 'অনুবাদ কাস্টমাইজ';}, function(){
-    if(window.qxOpenHadithDisplaySettings) window.qxOpenHadithDisplaySettings();
-  });
+
+    addMenu(20, function(){return '{{translate}} অনুবাদ কাস্টমাইজ';}, function(){ hadithViewSheet(); });
 
   // Quick row: ONLY saved, copy, share
   actions.appendChild(st);
@@ -144,8 +265,9 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
   if(ar) d.appendChild(arEl);
   if(bn) d.appendChild(bnEl);
   if(en) d.appendChild(enEl);
+  var vw = hadithViewOpts();
+  arEl.hidden = !vw.ar; bnEl.hidden = !vw.bn; enEl.hidden = !vw.en;
   d.appendChild(ref);
-  if(window.qxApplyHadithDisplay) window.qxApplyHadithDisplay(d, window.qxHadithDisplayOpts ? window.qxHadithDisplayOpts() : null);
   if(extra && extra.topics && extra.topics.length){
     var tp=document.createElement('div'); tp.className='ref hadith-topics'; tp.style.cssText=ref.style.cssText;
     tp.textContent='বিষয়: '+extra.topics.join(', ');
