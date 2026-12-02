@@ -3258,12 +3258,14 @@ function openSettingsModal(initialPage) {
   }
 
   // Collapsible section: <details> + <summary>, three parts (font, translation/tafsir/audio, gesture/animation)
-  function accSection(title, ico) {
+  function accSection(title, ico, subtitle) {
     const sec = document.createElement("details"); sec.className = "set-sec";
     const sum = mk("summary", "set-title");
-    if (ico) { sum.appendChild(qxSetIco(ico)); sum.appendChild(document.createTextNode(title)); }
-    else sum.textContent = title;
-    sec.appendChild(sum);
+    if (ico) sum.appendChild(qxSetIco(ico));
+    const copy = mk("span", "qx-settings-card-copy");
+    copy.appendChild(mk("b", null, title));
+    if (subtitle) copy.appendChild(mk("small", null, subtitle));
+    sum.appendChild(copy);
     return sec;
   }
 
@@ -3366,9 +3368,13 @@ function openSettingsModal(initialPage) {
   }
 
   // Settings-এর সবার ওপরে: ফন্ট এবং অনুবাদ, তাফসির ও অডিও (আলাদা পেজ খোলে)
-  const settingsLinks = mk("div", "qx-list qx-list-spaced");
-  settingsLinks.appendChild(qxRow("text_fields", "ফন্ট কাস্টমাইজেশন", "আরবি ও বাংলা ফন্ট", () => openDedicatedSettingsPage("font")));
-  settingsLinks.appendChild(qxRow("translate", "অনুবাদ, তাফসির ও অডিও", "অনুবাদ ও অডিও সেটিংস", () => openDedicatedSettingsPage("content")));
+  const settingsLinks = mk("div", "qx-settings-links");
+  const fontLink = qxRow("text_fields", "ফন্ট কাস্টমাইজেশন", "আরবি ও বাংলা ফন্ট", () => openDedicatedSettingsPage("font"));
+  fontLink.classList.add("qx-settings-card");
+  const contentLink = qxRow("translate", "অনুবাদ, তাফসির ও অডিও", "অনুবাদ ও অডিও সেটিংস", () => openDedicatedSettingsPage("content"));
+  contentLink.classList.add("qx-settings-card");
+  settingsLinks.appendChild(fontLink);
+  settingsLinks.appendChild(contentLink);
   body.appendChild(settingsLinks);
 
   function renderSettingsHome() {
@@ -3382,7 +3388,7 @@ function openSettingsModal(initialPage) {
   }
 
   // 1B. Theme selection (local presets + theme catalog)
-  const themeSec = accSection("রং ও থিম", "palette");
+  const themeSec = accSection("রং ও থিম", "palette", "অ্যাপের রং ও থিম বদলান");
   const themeGrid = mk("div", "qx-settings-theme-grid");
   themeSec.appendChild(themeGrid);
   // থিমের তালিকা উপরের [THEMES: presets + seasons] ব্লকে; এখানে শুধু এখন চালু সিজনের থিমগুলো দেখানো হয়
@@ -3427,7 +3433,7 @@ function openSettingsModal(initialPage) {
   body.appendChild(langSec);
 
   // 3. Gesture and animation (small switches at the right; gesture rows come from the QX_GESTURES list)
-  const gesSec = accSection("জেসচার ও অ্যানিমেশন", "swipe_right");
+  const gesSec = accSection("জেসচার ও অ্যানিমেশন", "swipe_right", "জেসচার ও অ্যানিমেশন চালু বা বন্ধ করুন");
   QX_GESTURES.forEach(g => {
     const row = mk("label", "set-row");
     const lab = mk("span", "set-label", g.label);
@@ -4016,7 +4022,7 @@ setInterval(checkPrayerAlerts, 5000);
     cVis.forEach(function(o){ var d=o.d;
       var t=document.createElement('button'); t.type='button'; t.className='home-tile';
       t.setAttribute('aria-label',d[1]+': '+d[2]);
-      t.innerHTML='<span class="t-ic">'+qxIco(d[0])+'</span><span class="tile-copy"><strong>'+d[1]+'</strong><small>'+d[2]+'</small></span>';
+      t.innerHTML='<span class="t-ic">'+qxIco(d[0])+'</span><span class="tile-copy"><strong>'+d[1]+'</strong><small>'+d[2]+'</small></span><span class="ms home-quick-go" aria-hidden="true" data-nosnippet>chevron_right</span>';
       t.onclick=d[3]; row.appendChild(t);
     });
     var tools=qxPageTools('home',[
