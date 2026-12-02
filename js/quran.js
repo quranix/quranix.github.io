@@ -3885,8 +3885,9 @@ function ayahCard(label, ar, bn, a, removable){
   addMenu(10, () => "{{share}} শেয়ার করুন", () => shareBtn.onclick());
   addMenu(20, () => "{{image}} ছবি বানাও", () => { if(window.openAyahCard) window.openAyahCard(label, ar, bn); });
   addMenu(40, () => "{{content_copy}} কাস্টম কপি", () => {
-    const refText = a ? "সূরা " + a.s.englishName + " · আয়াত " + toBn(a.no) : label;
-    window.qxCustomCopySheet({label:label,ar:ar,bn:bn,en:(a && (a.en || a.english)) || "",refText:refText},"copy");
+    const ayahTitle = a ? "সূরা " + (a.s.englishName || "") + " · আয়াত " + toBn(a.no) : label;
+    const refText = ayahTitle;
+    window.qxCustomCopySheet({label:ayahTitle,ar:ar,bn:bn,en:(a && (a.en || a.english)) || "",refText:refText},"copy");
   });
 
   if (a) {
