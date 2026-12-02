@@ -3802,12 +3802,61 @@ body.ww-on .ayah .ar .ww-word {
   overflow: auto;
 }
 
-.ww-sheet .ww-ar {
-  font-size: calc(44px * var(--qx-scale));
-  line-height: 1.6;
-  direction: rtl;
+.ww-sheet .ww-meta {
+  clear: both;
   text-align: center;
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-sm);
+  margin: 2px 0 14px;
+}
+.ww-sheet .ww-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-card-bg);
+}
+.ww-sheet .ww-meaning {
+  min-width: 0;
+  text-align: left;
+  font-size: calc(20px * var(--qx-scale));
+  line-height: 1.55;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ww-sheet .ww-ar {
+  min-width: 0;
+  font-size: calc(38px * var(--qx-scale));
+  line-height: 1.8;
+  direction: rtl;
+  text-align: right;
   color: var(--qx-main-color);
+  overflow-wrap: anywhere;
+}
+.ww-sheet .ww-pronunciation {
+  margin: 12px 0 2px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  line-height: 1.5;
+}
+.ww-sheet .ww-pronunciation span {
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-sm);
+}
+.ww-sheet .ww-pronunciation strong {
+  color: var(--qx-main-color);
+  font-size: var(--qx-fs-lg);
+  font-weight: 700;
+}
+.ww-sheet .ww-loading {
+  text-align: center;
+  color: var(--qx-meta-color);
 }
 
 .ww-close {
@@ -7264,7 +7313,14 @@ html[data-qx-theme] body{background-color:var(--qx-outer-bg);background-image:li
     padding: calc(10px * var(--qx-scale));
   }
   .ww-sheet .ww-ar {
-    font-size: calc(32px * var(--qx-scale));
+    font-size: calc(30px * var(--qx-scale));
+  }
+  .ww-sheet .ww-meaning {
+    font-size: calc(18px * var(--qx-scale));
+  }
+  .ww-sheet .ww-detail {
+    gap: 8px;
+    padding: 12px 8px;
   }
 }
 /* [MEDIA (max-height:480px) and (orientation:landscape)] end */
