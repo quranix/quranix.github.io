@@ -950,7 +950,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         + (hasQuota ? '<div style="width:100%;height:10px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden;margin-bottom:6px"><div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:var(--qx-radius-pill);transition:width .3s"></div></div>' : '')
         +'<div class="pp-mini" style="line-height:1.5">'
         +(hasQuota? 'ব্যবহৃত: <b>'+formatBytes(usage)+'</b> / মোট: <b>'+formatBytes(quota)+'</b> · খালি: <b>'+formatBytes(free)+'</b><br>':'ব্রাউজার স্টোরেজ তথ্য দেয়নি।<br>')
-        +'<div style="margin-top:6px;font-size:11px"><i>*অডিও প্যাকেজের জন্য যথেষ্ট পরিমাণ জায়গা প্রয়োজন হতে পারে।*</i></div>'
+        +'<div style="margin-top:6px;font-size:11px"><i>*অডিও ফাইলের আকার কারি ও মান অনুযায়ী ভিন্ন হতে পারে।*</i></div>'
         +'</div></div>';
     })();
     var entries=Object.keys(packages).filter(function(k){return ['complete','incomplete','paused'].includes(packages[k].status);});
