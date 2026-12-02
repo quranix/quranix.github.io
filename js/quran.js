@@ -1786,7 +1786,7 @@ function buildGoalCard(){
   const editBtn = document.createElement("button");
   editBtn.textContent = "লক্ষ্য পরিবর্তন";
   editBtn.className = "qx-goal-edit-btn";
-  editBtn.style.cssText = "padding:6px 12px;font-size:var(--qx-fs-xs);border-radius:999px;border:1px solid var(--qx-border);background:var(--qx-card-bg);cursor:pointer;white-space:nowrap;";
+  editBtn.style.cssText = "padding:6px 12px;font-size:var(--qx-fs-xs);border-radius:999px;border:1px solid var(--qx-border);background:var(--qx-card-bg);cursor:pointer;white-space:nowrap;transform:translateY(-2px);";
 
   const openGoalOptions = () => {
     window.qxShowPrompt(
