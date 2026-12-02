@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-QURANIX VERSION: v2.0.95
+QURANIX VERSION: v2.0.120
 QX FILE EDIT RULES
 1. NO OVERRIDE RULE - Do not add duplicate rules that override previous ones. Edit existing rule directly.
 2. NO !important - Never use !important in any CSS.
@@ -8971,16 +8971,16 @@ body.inside-page #back,body.qx-hdr-inner #back{display:inline-flex;align-items:c
 .qx-surah-banner.qx-sb2{display:flex;flex-direction:column;min-height:0;padding:16px 18px 14px;text-align:start;}
 .qx-sb2 .qx-sb-top{order:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
 .qx-sb2 .qx-sb-chip{display:inline-flex;align-items:center;min-height:26px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:.7em;line-height:1;white-space:nowrap;}
-.qx-surah-banner.qx-sb2 .bism{order:4;margin:2px 0 0;font-size:clamp(26px,calc(var(--qx-fs-ar) + 8px),56px);line-height:1.8;text-align:center;color:#fff;}
+.qx-surah-banner.qx-sb2 .bism{order:4;margin:2px 0 0;font-size:clamp(22px,calc(var(--qx-fs-ar) + 4px),48px);line-height:1.8;text-align:center;color:#fff;}
 .qx-sb2 .qx-sb-div{order:3;position:relative;height:12px;margin:10px 0 12px;}
 .qx-sb2 .qx-sb-top + .qx-sb-div{display:none;}
 .qx-sb2 .qx-sb-div::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.28);}
 .qx-sb2 .qx-sb-div i{position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#f3d38a;box-shadow:0 0 0 5px #07513f;}
 .qx-sb2 .qx-sb-bottom{order:2;display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .qx-sb2 .qx-sb-bn{display:flex;min-width:0;flex-direction:column;gap:2px;}
-.qx-sb2 .qx-sb-bn-name{font-size:1em;font-weight:700;line-height:1.35;}
-.qx-sb2 .qx-sb-bn-sub{color:rgba(255,255,255,.8);font-size:.74em;line-height:1.3;}
-.qx-sb2 .qx-sb-ar{flex:0 1 auto;font-size:calc(var(--qx-fs-ar) * .85);line-height:1.5;text-align:right;direction:rtl;}
+.qx-sb2 .qx-sb-bn-name{font-size:.92em;font-weight:700;line-height:1.35;}
+.qx-sb2 .qx-sb-bn-sub{color:rgba(255,255,255,.8);font-size:.68em;line-height:1.3;}
+.qx-sb2 .qx-sb-ar{flex:0 1 auto;font-size:calc(var(--qx-fs-ar) * .78);line-height:1.5;text-align:right;direction:rtl;}
 /* শব্দার্থ ও বিষয়ভিত্তিক পেজ: একই টুলবার — [সংখ্যা] [সার্চ] [সর্ট] [গ্রিড/লিস্ট] */
 .surah-list-heading:has(.qx-topic-sort){gap:8px;}
 .surah-list-heading:has(.qx-topic-sort) .qx-search{flex:1 1 90px;min-width:90px;max-width:none;margin:0 8px;}
@@ -9588,12 +9588,28 @@ main:has(.qx-full-audio-page) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
+  padding: 7px 14px;
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-pill);
   background: var(--qx-tile-bg);
+  color: inherit;
+  font: inherit;
   font-size: var(--qx-fs-sm);
   font-weight: 700;
+  cursor: pointer;
+}
+#gridPopupBox .qx-donate .qx-send-chip:active {
+  filter: brightness(.94);
+}
+#gridPopupBox .qx-donate .qx-send-chip:focus-visible {
+  outline: 2px solid var(--qx-main-color);
+  outline-offset: 2px;
+}
+#gridPopupBox .qx-donate .qx-send-hint {
+  margin-top: 8px;
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-xs);
+  text-align: center;
 }
 #gridPopupBox .qx-donate .qx-send-chip::before {
   content: "";
@@ -10123,12 +10139,12 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
         <!-- [MORE-MENU > Downloads item] -->
         <button class="g-menu-item" data-popup="downloads"><span><span class="ms" aria-hidden="true" data-nosnippet>download</span>ডাউনলোড</span><small id="gDlMini"><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
 
-        <!-- [MORE-MENU > Settings item] -->
-        <button class="g-menu-item" data-popup="settings"><span><svg class="ms-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
         <!-- [MORE-MENU > Font customization item] -->
         <button class="g-menu-item" data-popup="font"><span><span class="ms" aria-hidden="true" data-nosnippet>text_fields</span>ফন্ট কাস্টমাইজেশন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
         <!-- [MORE-MENU > Translation, tafsir and audio item] -->
         <button class="g-menu-item" data-popup="content-settings"><span><span class="ms" aria-hidden="true" data-nosnippet>translate</span>অনুবাদ, তাফসির ও অডিও</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <!-- [MORE-MENU > Settings item] -->
+        <button class="g-menu-item" data-popup="settings"><span><svg class="ms-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
         <!-- [MORE-MENU > Backup and restore item] -->
         <button class="g-menu-item" data-popup="backup"><span><span class="ms" aria-hidden="true" data-nosnippet>save</span>ব্যাকআপ ও রিস্টোর</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
 
@@ -10311,10 +10327,10 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
 (function(){
   /* একই নম্বরের ওয়ালেটগুলো একটি কার্ডে দেখায়; নম্বর আলাদা হলে আলাদা কার্ড হবে */
   var WALLETS = [
-    { name: 'bKash',  number: '01627168957', color: '#e2136e' },
-    { name: 'Nagad',  number: '01627168957', color: '#d9531e' },
-    { name: 'Rocket', number: '01627168957', color: '#8c3494' },
-    { name: 'Upay',   number: '01627168957', color: '#1f6fb5' }
+    { name: 'bKash',  number: '01627168957', color: '#e2136e', pkg: 'com.bKash.customerapp' },
+    { name: 'Nagad',  number: '01627168957', color: '#d9531e', pkg: 'com.konasl.nagad' },
+    { name: 'Rocket', number: '01627168957', color: '#8c3494', pkg: 'com.dbbl.mbs.apps.main' },
+    { name: 'Upay',   number: '01627168957', color: '#1f6fb5', pkg: 'bd.com.upay.customer' }
   ];
 
   var ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
@@ -10363,7 +10379,8 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
     var ready = isReady(group.number);
     var chips = '';
     for (var i = 0; i < group.wallets.length; i++) {
-      chips += '<span class="qx-send-chip" style="--chip-color:' + group.wallets[i].color + '">' + group.wallets[i].name + '</span>';
+      var w = group.wallets[i];
+      chips += '<button type="button" class="qx-send-chip" data-qx-act="wallet" data-qx-number="' + w.number + '" data-qx-pkg="' + w.pkg + '" data-qx-name="' + w.name + '" style="--chip-color:' + w.color + '"' + (ready ? '' : ' disabled') + '>' + w.name + '</button>';
     }
     return '<div class="qx-send-card">' +
       '<div class="qx-send-label">Send Money করুন এই নম্বরে</div>' +
@@ -10371,6 +10388,7 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
       '<button type="button" class="qx-copy-btn" data-qx-act="copy" data-qx-number="' + group.number + '"' + (ready ? '' : ' disabled') + '>' +
         ICON_COPY + '<span class="qx-copy-label" aria-live="polite">' + (ready ? 'নম্বর কপি করুন' : 'নম্বর সেট হয়নি') + '</span></button>' +
       '<div class="qx-send-chips">' + chips + '</div>' +
+      '<div class="qx-send-hint" aria-live="polite">ওয়ালেটের নামে ট্যাপ করলে নম্বর কপি হয়ে অ্যাপ বা সাইট খুলবে</div>' +
       '</div>';
   }
 
@@ -10466,6 +10484,27 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
     });
   }
 
+  function onWallet(chip){
+    var number = chip.getAttribute('data-qx-number');
+    var pkg = chip.getAttribute('data-qx-pkg');
+    var name = chip.getAttribute('data-qx-name');
+    var hint = chip.closest('.qx-send-card').querySelector('.qx-send-hint');
+    if (!number || !isReady(number)) return;
+    copyText(number).then(function(){
+      if (hint) hint.textContent = name + '-এর জন্য নম্বর কপি হয়েছে';
+    }, function(){
+      if (hint) hint.textContent = 'কপি করা যায়নি, নম্বরটি হাতে লিখে নিন';
+    });
+    if (!pkg) return;
+    var store = 'https://play.google.com/store/apps/details?id=' + pkg;
+    if (/android/i.test(navigator.userAgent)) {
+      /* অ্যাপ ইনস্টল থাকলে সরাসরি খুলবে, না থাকলে Play Store */
+      location.href = 'intent://#Intent;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+    } else {
+      window.open(store, '_blank', 'noopener');
+    }
+  }
+
   function appLink(){ return location.href.split('#')[0]; }
 
   function onShare(btn){
@@ -10497,6 +10536,7 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
     if (act === 'close') closePopup();
     else if (act === 'copy') onCopy(el);
     else if (act === 'share') onShare(el);
+    else if (act === 'wallet') onWallet(el);
   });
 
   overlay.addEventListener('click', function(e){

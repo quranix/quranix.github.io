@@ -1685,52 +1685,26 @@ function buildGoalCard(){
   editBtn.style.cssText = "padding:6px 12px;font-size:var(--qx-fs-xs);border-radius:999px;border:1px solid var(--qx-border);background:var(--qx-card-bg);cursor:pointer;white-space:nowrap;";
 
   const openGoalOptions = () => {
-    const ov = document.createElement("div");
-    ov.className = "ac-ov";
-    ov.style.zIndex = "140";
-    const b = document.createElement("div");
-    b.className = "ac-box";
-    b.style.maxWidth = "320px";
-    b.innerHTML = '<div class="ac-head"><span>লক্ষ্য নির্বাচন</span><button id="gX">{{close}}</button></div><div style="display:flex;flex-direction:column;gap:8px;padding:4px 0;"><p style="margin:0;color:var(--qx-meta-color);font-size:var(--qx-fs-sm);">প্রতিদিন কয়টি আয়াত পড়বেন?</p></div>';
-    const list = document.createElement("div");
-    list.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;";
-    [5,10,20].forEach(n=>{
-      const btn = document.createElement("button");
-      btn.className = "ac-btn ghost";
-      btn.textContent = toBn(n) + " আয়াত";
-      btn.style.flex = "1 1 70px";
-      btn.onclick = () => {
-        goalData.target = n;
-        lsSet("goal", goalData);
-        ov.remove();
-        box.replaceWith(buildGoalCard());
-        showToast("দৈনিক লক্ষ্য আপডেট: " + toBn(n) + " আয়াত");
-      };
-      list.appendChild(btn);
-    });
-    const customBtn = document.createElement("button");
-    customBtn.className = "ac-btn";
-    customBtn.textContent = "কাস্টম";
-    customBtn.style.flex = "1 1 70px";
-    customBtn.onclick = () => {
-      ov.remove();
-      window.qxShowPrompt("কাস্টম লক্ষ্য কত আয়াত? (১-৬২৩৬)", String(target), function(val){
-        if(val===null) return;
-        const num = parseInt(val, 10);
-        if (num && num > 0 && num <= 6236) {
-          goalData.target = num;
-          lsSet("goal", goalData);
-          box.replaceWith(buildGoalCard());
-          showToast("দৈনিক লক্ষ্য আপডেট: " + toBn(num) + " আয়াত");
+    window.qxShowPrompt(
+      "প্রতিদিন কয়টি আয়াত পড়বেন? বেছে নিন বা নিজের সংখ্যা লিখুন (১–৬২৩৬)।",
+      String(target),
+      function(val){
+        if (val === null) return;
+        const raw = String(val).trim().replace(/[০-৯]/g, d => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+        const num = /^\d+$/.test(raw) ? parseInt(raw, 10) : NaN;
+        if (!Number.isInteger(num) || num < 1 || num > 6236) {
+          showToast("১ থেকে ৬২৩৬ এর মধ্যে সংখ্যা দিন");
+          return;
         }
-      });
-    };
-    list.appendChild(customBtn);
-    b.appendChild(list);
-    b.querySelector("#gX").onclick = () => ov.remove();
-    ov.onclick = (e)=>{ if(e.target===ov) ov.remove(); };
-    ov.appendChild(b);
-    document.body.appendChild(ov);
+        goalData.target = num;
+        lsSet("goal", goalData);
+        box.replaceWith(buildGoalCard());
+        showToast("দৈনিক লক্ষ্য আপডেট: " + toBn(num) + " আয়াত");
+      },
+      { title: "লক্ষ্য পরিবর্তন", okLabel: "সংরক্ষণ", suggestions: [
+        { v: "5", t: "৫ আয়াত" }, { v: "10", t: "১০ আয়াত" }, { v: "20", t: "২০ আয়াত" }
+      ] }
+    );
   };
 
   editBtn.onclick = openGoalOptions;

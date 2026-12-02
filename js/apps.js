@@ -3365,9 +3365,16 @@ function openSettingsModal(initialPage) {
     body.scrollTop = 0;
   }
 
+  // Settings-এর সবার ওপরে: ফন্ট এবং অনুবাদ, তাফসির ও অডিও (আলাদা পেজ খোলে)
+  const settingsLinks = mk("div", "qx-list qx-list-spaced");
+  settingsLinks.appendChild(qxRow("text_fields", "ফন্ট কাস্টমাইজেশন", "আরবি ও বাংলা ফন্ট", () => openDedicatedSettingsPage("font")));
+  settingsLinks.appendChild(qxRow("translate", "অনুবাদ, তাফসির ও অডিও", "অনুবাদ ও অডিও সেটিংস", () => openDedicatedSettingsPage("content")));
+  body.appendChild(settingsLinks);
+
   function renderSettingsHome() {
     liveSync.forEach(fn => fn());
     body.replaceChildren();
+    body.appendChild(settingsLinks);
     body.appendChild(themeSec);
     body.appendChild(langSec);
     body.appendChild(gesSec);
@@ -4864,22 +4871,8 @@ function renderTracker(){
 
   // 6. CUSTOM HABITS
   var c6=document.createElement('div'); c6.className='trk-cat';
-  c6.innerHTML='<h3>{{star:f}} নিজের হ্যাবিট ট্র্যাকার</h3><div class="sub">নিজের মতো হ্যাবিট যোগ করো — যেমন পানি খাওয়া, ব্যায়াম, সকালের দোয়া, কুরআন পড়া ইত্যাদি</div>';
-  c6.appendChild(trkDots(function(ds){ return d.habits.some(function(h){ return h.days && h.days[ds]; }); }));
-  var suggestions=document.createElement('div'); suggestions.className='trk-habit-suggestions';
-  var suggestionTitle=document.createElement('div'); suggestionTitle.className='trk-mini'; suggestionTitle.textContent='দ্রুত যোগ করো'; suggestions.appendChild(suggestionTitle);
-  [['💧','পানি খাওয়া'],['💪','ব্যায়াম'],['🌅','সকালের দোয়া'],['📖','কুরআন পড়া']].forEach(function(item){
-    var sb=document.createElement('button'); sb.type='button'; sb.className='trk-habit-suggestion'; sb.textContent=item[0]+' '+item[1];
-    sb.onclick=function(){
-      if(d.habits.some(function(h){return h.name===item[1];})){ if(typeof showToast==='function') showToast('এই হ্যাবিটটি আগে থেকেই আছে'); return; }
-      if(d.habits.length>=100){ showToast('সর্বোচ্চ ১০০টি হ্যাবিট যোগ করা যাবে'); return; }
-      d.habits.push({id:Date.now(),name:item[1],icon:item[0],days:{}}); trkSave(d); renderTracker();
-      if(typeof showToast==='function') showToast('হ্যাবিট যোগ হয়েছে');
-    };
-    suggestions.appendChild(sb);
-  });
-  c6.appendChild(suggestions);
-  if(!d.habits.length){ var e=document.createElement('div'); e.className='trk-mini'; e.textContent='এখনো কোনো হ্যাবিট নেই — নিচে + দিয়ে যোগ করো'; c6.appendChild(e); }
+  c6.innerHTML='<h3>{{star:f}} নিজের হ্যাবিট ট্র্যাকার</h3>';
+  if(!d.habits.length){ var e=document.createElement('div'); e.className='trk-mini'; e.textContent='এখনো কোনো হ্যাবিট নেই'; c6.appendChild(e); }
   d.habits.forEach(function(h){
     var streak=0; for (let i=0;i<30;i++){ if(h.days && h.days[trkDateOffset(-i)]) streak++; else if(i>0) break; }
     var row=trkRow((h.icon ? trkEscapeHtml(h.icon) : '{{star:f}}')+' '+trkEscapeHtml(h.name), 'স্ট্রিক: '+trkBn(streak)+' দিন', !!(h.days&&h.days[td]), function(v){ h.days=h.days||{}; if(v) h.days[td]=1; else delete h.days[td]; trkSave(d); renderTracker(); });
@@ -4888,20 +4881,30 @@ function renderTracker(){
     row.appendChild(del); c6.appendChild(row);
   });
   var add=document.createElement('button'); add.className='dl-btn ghost'; add.style.marginTop='8px'; add.textContent='+ নিজের হ্যাবিট যোগ করো';
+  var HABIT_SUGGESTIONS=[['💧','পানি খাওয়া'],['💪','ব্যায়াম'],['🌅','সকালের দোয়া'],['📖','কুরআন পড়া']];
+  function saveHabit(name, icon){
+    d.habits.push({id:Date.now(), name:name, icon:icon, days:{}}); trkSave(d); renderTracker();
+    if(typeof showToast==='function') showToast('হ্যাবিট যোগ হয়েছে');
+  }
   add.onclick=function(){
-    window.qxShowPrompt('হ্যাবিটের নাম লিখুন (যেমন: ব্যায়াম, ৮ গ্লাস পানি, রাগ কন্ট্রোল)', '', function(name){
+    var free=HABIT_SUGGESTIONS.filter(function(s){ return !d.habits.some(function(h){ return h.name===s[1]; }); });
+    window.qxShowPrompt('নাম বেছে নিন বা নিজের হ্যাবিটের নাম লিখুন', '', function(name){
       if(name===null) return;
       name=name.trim();
       if(!name) return;
       if(name.length>40){ showToast('হ্যাবিটের নাম সর্বোচ্চ ৪০ অক্ষরের হতে পারবে'); return; }
       if(d.habits.length>=100){ showToast('সর্বোচ্চ ১০০টি হ্যাবিট যোগ করা যাবে'); return; }
-      window.qxShowPrompt('একটা ইমোজি দাও (ঐচ্ছিক)', '', function(icon){
+      if(d.habits.some(function(h){ return h.name===name; })){ showToast('এই হ্যাবিটটি আগে থেকেই আছে'); return; }
+      var known=HABIT_SUGGESTIONS.filter(function(s){ return s[1]===name; })[0];
+      if(known){ saveHabit(name, known[0]); return; }
+      window.qxShowPrompt('আইকন বেছে নিন বা একটা ইমোজি লিখুন (ঐচ্ছিক)', '', function(icon){
+        if(icon===null) return;
         icon=(icon||'').trim().slice(0,8);
         if(!icon) icon='{{star:f}}';
-        d.habits.push({id:Date.now(), name:name, icon:icon, days:{}}); trkSave(d); renderTracker();
-        if(typeof showToast==='function') showToast('হ্যাবিট যোগ হয়েছে');
-      }, { title:'ইমোজি' });
-    }, { title:'নতুন হ্যাবিট', okLabel:'পরের ধাপ' });
+        saveHabit(name, icon);
+      }, { title:'আইকন', okLabel:'সংরক্ষণ', suggestions:[{v:'⭐',t:'⭐'},{v:'✅',t:'✅'},{v:'🤲',t:'🤲'},{v:'📿',t:'📿'},{v:'🌿',t:'🌿'}] });
+    }, { title:'নতুন হ্যাবিট', okLabel:'সংরক্ষণ', placeholder:'হ্যাবিটের নাম',
+         suggestions: free.map(function(s){ return {v:s[1], t:s[0]+' '+s[1]}; }) });
   };
   c6.appendChild(add); appEl.appendChild(c6);
 
@@ -5948,15 +5951,21 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
           selectedSurah = s.number;
           if (window.qxToggleFullSurahAudio) window.qxToggleFullSurahAudio(s.number);
         });
-        const openSelectedPlayer = event => {
-          if (event && event.target && event.target.closest && event.target.closest("button")) return;
+        const openAndPlay = () => {
           renderPage(s.number);
+          const st = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : null;
+          const alreadyPlaying = !!(st && st.number === s.number && st.playing);
+          if (!alreadyPlaying && window.qxToggleFullSurahAudio) window.qxToggleFullSurahAudio(s.number);
         };
-        row.addEventListener("click", openSelectedPlayer);
+        row.addEventListener("click", event => {
+          if (event.target && event.target.closest && event.target.closest("button")) return;
+          openAndPlay();
+        });
         row.addEventListener("keydown", event => {
+          if (event.target !== row) return;
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            renderPage(s.number);
+            openAndPlay();
           }
         });
         actions.append(read, play);
