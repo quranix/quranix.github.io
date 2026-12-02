@@ -2348,9 +2348,7 @@ function setFs(d){
 }
 
 // Theme Toggle Logic
-const savedTheme = lsGet("theme", null);
-const initialTheme = savedTheme === "light" ? "light" : "dark";
-document.documentElement.setAttribute("data-theme", initialTheme);
+const initialTheme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
 document.getElementById("themeToggle").textContent = initialTheme === "dark" ? "{{light_mode}}" : "{{dark_mode}}";
 
 // [THEMES: presets + seasons] start
@@ -2776,14 +2774,67 @@ function qxReaderStep(dir){
     const inReader = document.body.classList.contains("reader-active") && typeof reading !== "undefined" && reading;
     if (inReader) return qxReaderStep(dir);
     if ((typeof reading !== "undefined" && reading) || window.qxTopicOpen || window.qxNamazChapter || document.querySelector(".qx-dict-detail")) return false;
+
+    // কুরআনের তালিকা/বিষয়/পারা ট্যাবের ভেতরে একই মেনুর পরের বা আগের ট্যাবে যাবে।
+    if (mode === "quran" && tab !== "home") {
+      const tabs = TABS.filter(([key]) => key !== "bm");
+      const curTab = tabs.findIndex(([key]) => key === tab);
+      if (curTab >= 0) {
+        const nextTab = tabs[curTab + dir];
+        if (nextTab) {
+          tab = nextTab[0];
+          qEl.value = "";
+          renderTabs();
+          renderHome();
+          window.scrollTo(0, 0);
+        }
+      }
+      return true;                              // কুরআন মেনুর প্রথম/শেষ ট্যাবে footer বদলাবে না
+    }
+
+    // নামাজের সাবট্যাব একই নামাজ মেনুর ভেতরে থাকবে।
+    if (mode === "prayer") {
+      const prayerTabs = ["learn", "times", "qibla", "alerts"];
+      const curPrayerTab = prayerTabs.indexOf(prayerSubTab);
+      if (curPrayerTab >= 0) {
+        const nextPrayerTab = prayerTabs[curPrayerTab + dir];
+        if (nextPrayerTab) {
+          prayerSubTab = nextPrayerTab;
+          renderPrayer();
+          window.scrollTo(0, 0);
+        }
+      }
+      return true;
+    }
+
+    // দোয়া ও তাসবিহ একই footer মেনুর দুটি সাবট্যাব।
+    if (mode === "dua" || mode === "tasbih") {
+      const duaModes = ["dua", "tasbih"];
+      const curDuaMode = duaModes.indexOf(mode);
+      const nextDuaMode = duaModes[curDuaMode + dir];
+      if (nextDuaMode) setMode(nextDuaMode);
+      return true;
+    }
+
+    // আরও মেনুর সাবপেজগুলো একই ক্রমে চলবে; প্রান্তে swipeBack হবে না।
+    const moreModes = ["hajj", "zakat", "books", "saved", "tracker", "dict", "asma"];
+    const moreIndex = moreModes.indexOf(mode);
+    if (moreIndex >= 0) {
+      const nextMode = moreModes[moreIndex + dir];
+      if (nextMode) setMode(nextMode);
+      return true;
+    }
+
     const btns = Array.prototype.filter.call(document.querySelectorAll("#nav button"), b => b.offsetParent !== null);
     const cur = btns.findIndex(b => b.classList.contains("on"));
-    if (cur < 0) return false;
-    const isRoot = btns[cur].id === "navHome" ? (mode === "quran" && tab === "home") : btns[cur].dataset.m === mode;
-    if (!isRoot) return false;
+    if (cur < 0) return true;
+    const isRoot = btns[cur].id === "navHome"
+      ? (mode === "quran" && tab === "home")
+      : btns[cur].dataset.m === mode;
+    if (!isRoot) return true;                   // অচেনা/অন্য সাবপেজে footer বা history বদলাবে না
     const nb = btns[cur + dir];
     if (nb) nb.click();
-    return true;                                // প্রথম/শেষ ট্যাবে কিছু হয় না, পিছনেও যায় না
+    return true;                                // root footer পেজে আগের navigation বজায় থাকবে
   }
   document.addEventListener("touchstart", function(e){
     track = e.touches.length === 1 && window.innerWidth < 900 && !blocked(e.target);

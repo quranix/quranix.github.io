@@ -14,7 +14,7 @@ ABOUT THIS FILE
 - After you change any file in the app, raise the CACHE number in sw.js so offline users get the new files.
 - Every block has [NAME] start and [NAME] end markers. Keep them. When you add a new function or block, add its markers.
 -->
-<html lang="bn" translate="no" class="notranslate">
+<html lang="bn" translate="no" class="notranslate qx-booting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -35,6 +35,24 @@ ABOUT THIS FILE
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Quranix">
 <script>document.documentElement.classList.add('icons-pending');setTimeout(function(){document.documentElement.classList.remove('icons-pending');},2500);</script>
+<script>
+/* [THEME-FIRST-PAINT] start — saved theme is applied before the stylesheet's first paint */
+(function(){
+  var root = document.documentElement;
+  try {
+    root.setAttribute("data-theme", localStorage.getItem("theme") === "light" ? "light" : "dark");
+  } catch(e) {
+    root.setAttribute("data-theme", "dark");
+  }
+  var finishBoot = function(){
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ root.classList.remove("qx-booting"); });
+    });
+  };
+  if (document.readyState === "complete") finishBoot();
+  else window.addEventListener("load", finishBoot, { once: true });
+})();
+</script>
 <script>
 /* [IN-APP-DETECT] start — isInApp(): অ্যাপের ভিতরে (ইনস্টল করা PWA / Capacitor / TWA) চললে true; সাধারণ ব্রাউজার ট্যাবে false */
 (function(){
@@ -245,9 +263,14 @@ ABOUT THIS FILE
   --qx-z-modal: 100;
   --qx-z-toast: 10100;
   --qx-z-dropdown: 90;
+  --qx-header-transition: transform .25s ease;
   --qx-btn-h: calc(44px * var(--qx-scale));
   --qx-btn-h-sm: calc(36px * var(--qx-scale));
   --qx-icon-size: calc(22px * var(--qx-scale));
+}
+
+html.qx-booting {
+  --qx-header-transition: none;
 }
 
 [data-theme="dark"] {
@@ -327,7 +350,7 @@ body > header {
   display: flex;
   align-items: center;
   border-bottom: 1px solid var(--qx-border);
-  transition: transform .25s ease;
+  transition: var(--qx-header-transition);
   padding-bottom: 12px;
   padding-left: var(--qx-gutter);
   padding-right: var(--qx-gutter);

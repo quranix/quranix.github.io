@@ -1515,13 +1515,7 @@ window.hadithBm={has:hadithBmHas,toggle:hadithBmToggle,list:hadithBmList,id:hadi
 
 
 
-/* [THEME-RESTORE] start */
-(function(){
-  var theme = "dark";
-  try { theme = localStorage.getItem("theme") === "light" ? "light" : "dark"; } catch(e) {}
-  document.documentElement.setAttribute("data-theme", theme);
-})();
-/* [THEME-RESTORE] end */
+/* [THEME-RESTORE] moved to the document head for first-paint theme consistency. */
 
 
 
