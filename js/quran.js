@@ -1193,10 +1193,108 @@ function hadithReadToggle(key){
   try{ localStorage.setItem('quranix_hadith_read',JSON.stringify(m)); }catch(e){}
   return !!m[key];
 }
+// [CUSTOM-COPY + HADITH-TRANSLATION] start
+window.qxCustomCopySheet = function(data, mode, onDone){
+  data = data || {};
+  mode = mode || "copy";
+  var visibility = mode === "visibility";
+  var key = visibility ? "qx_hadith_display_opts" : "qx_custom_copy_opts";
+  var defaults = visibility ? {ar:true,bn:true,en:true} : {title:true,ar:true,bn:true,en:false,ref:true};
+  var opts = Object.assign({}, defaults);
+  try{
+    var saved = JSON.parse(localStorage.getItem(key) || "null");
+    if(saved && typeof saved === "object") Object.keys(defaults).forEach(function(k){ if(typeof saved[k] === "boolean") opts[k] = saved[k]; });
+  }catch(e){}
+  if(visibility && !opts.ar && !opts.bn && !opts.en) opts.bn = true;
+  var old = document.getElementById("qxCustomCopySheet"); if(old) old.remove();
+  var ov = document.createElement("div"); ov.id = "qxCustomCopySheet"; ov.className = "qx-custom-copy-overlay";
+  var box = document.createElement("div"); box.className = "qx-custom-copy-box";
+  box.onclick = function(e){ e.stopPropagation(); };
+  var title = document.createElement("div"); title.className = "qx-custom-copy-title";
+  title.textContent = visibility ? "অনুবাদ কাস্টমাইজ" : "কাস্টম কপি";
+  box.appendChild(title);
+  var fields = visibility
+    ? [["ar","আরবি"],["bn","বাংলা"],["en","ইংরেজি"]]
+    : [["title","শিরোনাম (নাম ও নম্বর)"],["ar","আরবি"],["bn","বাংলা অনুবাদ"],["en","ইংরেজি অনুবাদ"],["ref","সূত্র"]];
+  fields.forEach(function(field){
+    var k = field[0];
+    if(k === "en" && !data.en) return;
+    var row = document.createElement("label"); row.className = "qx-custom-copy-row";
+    var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!opts[k];
+    cb.onchange = function(){
+      opts[k] = cb.checked;
+      if(visibility && !opts.ar && !opts.bn && !opts.en){ cb.checked = true; opts[k] = true; if(typeof showToast === "function") showToast("অন্তত একটি ভাষা চালু রাখতে হবে"); }
+      try{ localStorage.setItem(key, JSON.stringify(opts)); }catch(e){}
+    };
+    var span = document.createElement("span"); span.textContent = field[1];
+    row.appendChild(cb); row.appendChild(span); box.appendChild(row);
+  });
+  var actions = document.createElement("div"); actions.className = "qx-custom-copy-actions";
+  function makeButton(label, fn, primary){
+    var b = document.createElement("button"); b.type = "button"; b.className = "qx-custom-copy-action" + (primary ? " primary" : ""); b.textContent = label; b.onclick = fn; return b;
+  }
+  function close(){ ov.remove(); }
+  if(visibility){
+    actions.appendChild(makeButton("বাতিল", close, false));
+    actions.appendChild(makeButton("সম্পন্ন", function(){
+      if(!opts.ar && !opts.bn && !opts.en){ opts.bn = true; }
+      try{ localStorage.setItem(key, JSON.stringify(opts)); }catch(e){}
+      if(typeof onDone === "function") onDone(opts);
+      close();
+    }, true));
+  }else{
+    function buildText(){
+      var parts = [];
+      if(opts.title && data.label) parts.push("["+data.label+"]");
+      if(opts.ar && data.ar) parts.push(data.ar);
+      if(opts.bn && data.bn) parts.push(data.bn);
+      if(opts.en && data.en) parts.push(data.en);
+      var text = parts.join("\n\n");
+      if(opts.ref && data.refText) text += (text ? "\n" : "") + "— " + data.refText + " — Quranix";
+      return text;
+    }
+    actions.appendChild(makeButton("কপি", function(){
+      var text = buildText();
+      if(typeof copyText === "function") copyText(text, "কপি করা হয়েছে");
+      else if(navigator.clipboard) navigator.clipboard.writeText(text);
+      close();
+    }, true));
+    actions.appendChild(makeButton("শেয়ার", async function(){
+      var text = buildText(); close();
+      if(typeof shareTextOrCopy === "function") await shareTextOrCopy(text, data.label || "Quranix", "শেয়ার করা যায়নি, টেক্সট কপি করা হয়েছে");
+      else if(navigator.share){ try{ await navigator.share({title:data.label || "Quranix",text:text}); }catch(e){} }
+    }, false));
+  }
+  box.appendChild(actions); ov.appendChild(box);
+  ov.onclick = close; document.body.appendChild(ov);
+};
+window.qxApplyHadithDisplay = function(card, opts){
+  if(!card) return;
+  opts = opts || {ar:true,bn:true,en:true};
+  ["ar","bn","en"].forEach(function(k){
+    var el = card.querySelector("." + k);
+    if(el) el.hidden = opts[k] === false;
+  });
+};
+window.qxHadithDisplayOpts = function(){
+  var opts = {ar:true,bn:true,en:true};
+  try{ var saved=JSON.parse(localStorage.getItem("qx_hadith_display_opts")||"null"); if(saved && typeof saved==="object") Object.keys(opts).forEach(function(k){ if(typeof saved[k]==="boolean") opts[k]=saved[k]; }); }catch(e){}
+  if(!opts.ar && !opts.bn && !opts.en) opts.bn=true;
+  return opts;
+};
+window.qxOpenHadithDisplaySettings = function(){
+  window.qxCustomCopySheet({}, "visibility", function(opts){
+    document.querySelectorAll(".hadith-local,.hadith-card").forEach(function(card){ window.qxApplyHadithDisplay(card,opts); });
+    if(typeof showToast === "function") showToast("হাদিসের অনুবাদ সেটিংস সংরক্ষণ হয়েছে");
+  });
+};
+// [CUSTOM-COPY + HADITH-TRANSLATION] end
+
 // [CARD: Hadith/Ayah card] start
 function buildHadithAyahCard(h){
   var ar=h.ar||h.arabic||'';
-  var bn=h.bn||h.text||h.translation||'';
+  var bn=(h.bn||h.text||h.translation||'').replace(/^\s*।+\s*/, '');
+  var en=h.en||h.english||'';
   var hid=h.hadith_id||h.id||'';
   var narrator=h.narrator||'';
   var grade=h.grade||'';
@@ -1252,6 +1350,10 @@ function buildHadithAyahCard(h){
 
   addMenu(10,function(){return '{{share}} শেয়ার করুন';},shareFn);
   addMenu(20,function(){return '{{image}} ছবি বানাও';},imageFn);
+  addMenu(30,function(){return '{{content_copy}} কাস্টম কপি';},function(){
+    window.qxCustomCopySheet({label:label,ar:ar,bn:bn,en:en,refText:[narrator,grade,chapterTitle].filter(Boolean).join(' • ')},'copy');
+  });
+  addMenu(40,function(){return 'অনুবাদ কাস্টমাইজ';},function(){ window.qxOpenHadithDisplaySettings(); });
 
   menuItems.sort(function(a,b){return (a[3]||50)-(b[3]||50);});
 
@@ -1307,6 +1409,7 @@ function buildHadithAyahCard(h){
 
   var arEl=document.createElement('div'); arEl.className='ar'; arEl.textContent=ar;
   var bnEl=document.createElement('div'); bnEl.className='bn'; bnEl.textContent=bn;
+  var enEl=document.createElement('div'); enEl.className='en'; enEl.textContent=en;
   var ref=document.createElement('div'); ref.className='ref'; ref.style.cssText='font-size:var(--qx-fs-xs);color:var(--qx-meta-color);margin-top:6px';
   ref.textContent=[narrator,grade,chapterTitle].filter(Boolean).join(' • ');
 
@@ -1314,7 +1417,9 @@ function buildHadithAyahCard(h){
   if(ex.title){ var ttl=document.createElement('div'); ttl.className='hadith-title'; ttl.style.cssText='font-weight:700;color:var(--qx-main-color);margin:6px 0'; ttl.textContent=ex.title; d.appendChild(ttl); }
   if(ar) d.appendChild(arEl);
   d.appendChild(bnEl);
+  if(en) d.appendChild(enEl);
   if(ref.textContent) d.appendChild(ref);
+  window.qxApplyHadithDisplay(d, window.qxHadithDisplayOpts());
   if(ex.topics && ex.topics.length){ var tp=document.createElement('div'); tp.className='ref hadith-topics'; tp.style.cssText=ref.style.cssText; tp.textContent='বিষয়: '+ex.topics.join(', '); d.appendChild(tp); }
 
   return d;
@@ -3779,7 +3884,10 @@ function ayahCard(label, ar, bn, a, removable){
   };
   addMenu(10, () => "{{share}} শেয়ার করুন", () => shareBtn.onclick());
   addMenu(20, () => "{{image}} ছবি বানাও", () => { if(window.openAyahCard) window.openAyahCard(label, ar, bn); });
-  addMenu(40, () => "{{content_copy}} কপি করুন", () => copyBtn.onclick());
+  addMenu(40, () => "{{content_copy}} কাস্টম কপি", () => {
+    const refText = a ? "সূরা " + a.s.englishName + " · আয়াত " + toBn(a.no) : label;
+    window.qxCustomCopySheet({label:label,ar:ar,bn:bn,en:(a && (a.en || a.english)) || "",refText:refText},"copy");
+  });
 
   if (a) {
     const playBtn = document.createElement("button");
