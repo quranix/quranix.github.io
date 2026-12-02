@@ -670,7 +670,18 @@ function qxSavedEntry(it, after){
   } else if (it.c === "hadith") {
     const h = mk("div", "hadith-item qx-saved-hadith");
     const head = mk("div", "qx-saved-hadith-head");
-    head.appendChild(mk("b", "", sn.title || ""));
+    const bookNames = {
+      bukhari: "বুখারী",
+      muslim: "মুসলিম",
+      abudawud: "আবু দাউদ",
+      tirmidhi: "তিরমিজি",
+      nasai: "নাসাঈ",
+      ibnmajah: "ইবনে মাজাহ"
+    };
+    const savedTitle = sn.book
+      ? "[" + (bookNames[sn.book] || sn.book) + " - " + (sn.title || "") + "]"
+      : (sn.title || "");
+    head.appendChild(mk("b", "qx-saved-hadith-tag", savedTitle));
     head.appendChild(qxSavedHadithQuickMenu(it.id, { title: sn.title, ar: sn.ar, bn: sn.bn, ref: sn.ref }, after, false));
     h.appendChild(head);
     h.appendChild(mk("div", "ar", sn.ar || ""));
@@ -696,13 +707,16 @@ function qxSavedEmpty(text){
 function renderSaved(){
   showOther("{{star:f}} সংরক্ষিত");
   const seg = mk("div", "qx-seg");
-  [["cat", "ক্যাটাগরি"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
+  [["cat", "ক্যাটাগরি"], ["read", "পড়া"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
     const b = mk("button", o[0] === savedView ? "on" : "", o[1]); b.type = "button";
     b.onclick = function(){ savedView = o[0]; savedFolder = null; renderSaved(); };
     seg.appendChild(b);
   });
   app.appendChild(seg);
-  if (savedView === "cat") renderSavedByCategory(); else if (savedView === "mem") renderSavedMemorized(); else renderSavedFolders();
+  if (savedView === "cat") renderSavedByCategory();
+  else if (savedView === "read") renderSavedRead();
+  else if (savedView === "mem") renderSavedMemorized();
+  else renderSavedFolders();
 }
 /* মুখস্থ ট্যাব: ⋯ মেনু থেকে "মুখস্থ চিহ্নিত করুন" দেওয়া আয়াত ও হাদিস এখানে জমা হয় */
 function qxMemAyahEntry(key, after){
@@ -766,6 +780,61 @@ function renderSavedMemorized(){
     app.appendChild(mk("div", "qx-gh", "হাদিস · " + toBn(hadithKeys.length)));
     hadithKeys.forEach(function(k){ app.appendChild(qxMemHadithEntry(k, renderSaved)); });
   }
+}
+function qxReadHadithEntry(key, item, after){
+  const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
+  const h = mk("div", "hadith-item qx-saved-hadith");
+  const parts = String(key).split("|");
+  const collectionNames = {
+    "Bukhari": "সহিহ আল-বুখারি",
+    "Muslim": "সহিহ মুসলিম",
+    "AbuDaud": "সুনান আবু দাউদ",
+    "At-tirmizi": "জামে আত-তিরমিজি",
+    "Al-Nasai": "সুনান আন-নাসাঈ",
+    "Ibne-Mazah": "সুনান ইবনে মাজাহ"
+  };
+  const data = item && typeof item === "object" ? item : {};
+  const book = data.book || collectionNames[parts[1]] || parts[1] || "হাদিস";
+  const title = data.title || ("হাদিস " + toBn(parts[2] || ""));
+  const head = mk("div", "qx-saved-hadith-head");
+  head.appendChild(mk("b", "qx-saved-hadith-tag", "[" + book + " - " + title + "]"));
+  h.appendChild(head);
+  if (data.ar) h.appendChild(mk("div", "ar", data.ar));
+  if (data.bn) h.appendChild(mk("div", "qx-sn", data.bn));
+  if (data.en) h.appendChild(mk("div", "ref", data.en));
+  if (data.ref) h.appendChild(mk("div", "ref", data.ref));
+  if (!data.ar && !data.bn) h.appendChild(mk("div", "ref", "আগের পড়া-চিহ্নে হাদিসের লেখা সংরক্ষিত ছিল না।"));
+  body.appendChild(h);
+  wrap.appendChild(body);
+  const act = mk("div", "qx-saved-act");
+  const unread = mk("button", "qx-link danger", "{{check_circle}} পড়া হয়নি");
+  unread.type = "button";
+  unread.onclick = function(){
+    hadithReadToggle(key);
+    showToast("পড়া তালিকা থেকে সরানো হয়েছে");
+    after();
+  };
+  act.appendChild(unread);
+  wrap.appendChild(act);
+  return wrap;
+}
+function renderSavedRead(){
+  const readMap = typeof hadithReadMap === "function" ? hadithReadMap() : {};
+  const keys = Object.keys(readMap).filter(function(key){ return !!readMap[key]; }).sort(function(a, b){
+    const av = readMap[a], bv = readMap[b];
+    const at = av && typeof av === "object" ? Number(av.ts || 0) : Number(av || 0);
+    const bt = bv && typeof bv === "object" ? Number(bv.ts || 0) : Number(bv || 0);
+    return bt - at;
+  });
+  if (!keys.length) {
+    const box = mk("div", "qx-list"), empty = mk("div", "qx-empty");
+    empty.innerHTML = "<b>এখনো কোনো হাদিস পড়া হিসেবে চিহ্নিত নেই</b><small>হাদিসের কার্ডে “পড়া হয়েছে” বাটন চাপলে এখানে দেখা যাবে।</small>";
+    box.appendChild(empty);
+    app.appendChild(box);
+    return;
+  }
+  app.appendChild(mk("div", "qx-gh", "হাদিস · " + toBn(keys.length)));
+  keys.forEach(function(key){ app.appendChild(qxReadHadithEntry(key, readMap[key], renderSaved)); });
 }
 function renderSavedByCategory(){
   let any = false;

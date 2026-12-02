@@ -1187,9 +1187,10 @@ function hadithBmList(type){ var a=hadithBmLoad(); return type?a.filter(function
 /* ===== হাদিস কার্ড: "পড়া হয়েছে" ট্র্যাকার (কী = কার্ডের key, যেমন hadith|কিতাব|নম্বর|অধ্যায়) ===== */
 function hadithReadMap(){ try{ return JSON.parse(localStorage.getItem('quranix_hadith_read')||'{}')||{}; }catch(e){ return {}; } }
 function hadithReadHas(key){ return !!hadithReadMap()[key]; }
-function hadithReadToggle(key){
+function hadithReadToggle(key, info){
   var m=hadithReadMap();
-  if(m[key]) delete m[key]; else m[key]=Date.now();
+  if(m[key]) delete m[key];
+  else m[key]=Object.assign({ts:Date.now()}, info || {});
   try{ localStorage.setItem('quranix_hadith_read',JSON.stringify(m)); }catch(e){}
   return !!m[key];
 }
@@ -1388,7 +1389,7 @@ function buildHadithAyahCard(h){
   // কার্ডের অ্যাকশন: পড়া হয়েছে · সংরক্ষণ (⭐) · কপি · শেয়ার · আরও
   var rd=document.createElement('button'); rd.type='button'; rd.className='more-btn hadith-read'; rd.setAttribute('aria-label','পড়া হয়েছে'); rd.title='পড়া হয়েছে';
   var paintRead=function(){ var on=hadithReadHas(key); rd.textContent=on?'{{check_circle:f}}':'{{check_circle}}'; rd.setAttribute('aria-pressed',on?'true':'false'); d.classList.toggle('read',on); };
-  rd.onclick=function(e){ e.stopPropagation(); var on=hadithReadToggle(key); paintRead(); if(typeof showToast==='function') showToast(on?'পড়া হয়েছে হিসেবে মার্ক করা হয়েছে':'মার্ক সরানো হয়েছে'); };
+  rd.onclick=function(e){ e.stopPropagation(); var on=hadithReadToggle(key,{title:'হাদিস '+(hid?toBn(hid):''),book:colName,ar:ar,bn:bn,en:en,ref:[narrator,grade,chapterTitle].filter(Boolean).join(' • ')}); paintRead(); if(typeof showToast==='function') showToast(on?'পড়া হয়েছে হিসেবে মার্ক করা হয়েছে':'মার্ক সরানো হয়েছে'); };
   paintRead();
   var cp=document.createElement('button'); cp.type='button'; cp.className='more-btn'; cp.setAttribute('aria-label','কপি'); cp.title='কপি'; cp.textContent='{{content_copy}}';
   cp.onclick=function(e){ e.stopPropagation(); copyFn(); };
@@ -3836,7 +3837,7 @@ function openTodaySheet(){
   const ov = document.createElement("div"); ov.className = "sheet-ov";
   const box = document.createElement("div"); box.className = "sheet-box";
   const head = document.createElement("div"); head.className = "sheet-head";
-  const t = document.createElement("span"); t.textContent = "আজকের আয়াত ও লক্ষ্য";
+  const t = document.createElement("span"); t.textContent = "আজকের আয়াত";
   const x = document.createElement("button"); x.textContent = "{{close}}";
   const close = (refresh) => { ov.remove(); if (refresh && mode === "quran") renderHome(); };
   x.onclick = () => close(true);
