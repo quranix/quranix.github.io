@@ -1902,10 +1902,6 @@ body.inside-page h1 {
 .qx-settings-links .qx-row:first-child {
   border-top: 1px solid var(--qx-border);
 }
-.set-sec + .set-sec {
-  border-top: 1px solid var(--qx-border);
-}
-
 .set-title {
   display: flex;
   align-items: center;
@@ -5485,7 +5481,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   line-height: 1.35;
 }
 
-.home-quick-copy small {
+.home-quick-copy small,
+.home-category-grid .tile-copy small {
   color: var(--qx-meta-color);
   font-size: var(--qx-fs-xs);
   overflow: hidden;
@@ -5502,6 +5499,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .home-category-grid {
   margin-top: 0;
+  gap: 7px;
 }
 
 .home-category-grid .home-tile {
@@ -5913,7 +5911,7 @@ html.in-app .install-menu-item.show {
 .hadith-card .bn,
 .hadith-card .en {
   margin: 8px 0 0;
-  padding: 10px 0;
+  padding: 10px 12px;
   border-top: 1px solid var(--qx-border);
   line-height: 1.7;
 }
@@ -7531,7 +7529,8 @@ html[data-qx-theme] body{background-color:var(--qx-outer-bg);background-image:li
 
 /* [MEDIA (max-width:380px)] start */
 @media (max-width:380px) {
-  .home-quick-actions {
+  .home-quick-actions,
+  .home-category-grid {
     gap: 6px;
   }
   .home-quick-btn,
