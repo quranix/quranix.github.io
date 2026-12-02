@@ -1215,7 +1215,7 @@ window.qxCustomCopySheet = function(data, mode, onDone){
   box.appendChild(title);
   var fields = visibility
     ? [["ar","আরবি"],["bn","বাংলা"],["en","ইংরেজি"]]
-    : [["title","শিরোনাম (নাম ও নম্বর)"],["ar","আরবি"],["bn","বাংলা অনুবাদ"],["en","ইংরেজি অনুবাদ"],["ref","সূত্র"]];
+    : [["title",data.titleLabel || "শিরোনাম (নাম ও নম্বর)"],["ar","আরবি"],["bn","বাংলা অনুবাদ"],["en","ইংরেজি অনুবাদ"],["ref","সূত্র"]];
   fields.forEach(function(field){
     var k = field[0];
     if(k === "en" && !visibility && !data.en) return;
@@ -3867,7 +3867,7 @@ function ayahCard(label, ar, bn, a, removable){
   const openCustomCopy = () => {
     const surahBnName = a && window.QX_BN_SURAH && window.QX_BN_SURAH[a.s.number - 1] ? window.QX_BN_SURAH[a.s.number - 1] : (a && a.s.englishName) || "";
     const ayahTitle = a ? "সূরা " + surahBnName + " · আয়াত " + toBn(a.no) : label;
-    window.qxCustomCopySheet({label:ayahTitle,ar:ar,bn:bn,en:(a && (a.en || a.english)) || "",refText:"আল-কুরআন"},"copy");
+    window.qxCustomCopySheet({label:ayahTitle,titleLabel:"শিরোনাম (সূরা ও আয়াত)",ar:ar,bn:bn,en:(a && (a.en || a.english)) || "",refText:"আল-কুরআন"},"copy");
   };
   const copyBtn = document.createElement("button");
   copyBtn.className = "icon-btn";
