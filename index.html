@@ -5807,8 +5807,8 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
   color: var(--qx-meta-color);
 }
 
-.g-menu-item .ms,
-.g-menu-item .ms-svg {
+.g-menu-item > span:first-child > .ms,
+.g-menu-item > span:first-child > .ms-svg {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
@@ -5818,6 +5818,9 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
   border-radius: var(--qx-radius);
   background: var(--qx-icon-bg);
   color: var(--qx-main-color);
+}
+.g-menu-item[data-popup="hijri"] > span:first-child > .ms {
+  background: transparent;
 }
 html.in-app #pwaBanner,
 html.in-app .install-menu-item {
@@ -5907,13 +5910,17 @@ html.in-app .install-menu-item.show {
 /* [HADITH-CONTENT-BOXES] start */
 .hadith-local .ar,
 .hadith-local .bn,
-.hadith-local .en {
+.hadith-local .en,
+.hadith-card .ar,
+.hadith-card .bn,
+.hadith-card .en {
   margin: 8px 0 0;
   padding: 10px 0;
   border-top: 1px solid var(--qx-border);
   line-height: 1.7;
 }
-.hadith-local .ar {
+.hadith-local .ar,
+.hadith-card .ar {
   margin-top: 0;
   border-top: 0;
 }
