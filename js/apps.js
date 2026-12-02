@@ -457,17 +457,36 @@ function renderMore(){
     ["dict", "abc", "শব্দার্থ", "কুরআনের ১৫০টি জরুরি শব্দ", function(){ setMode("dict"); }],
     ["khatam", "calendar_month", "খতম প্ল্যান", "পড়ার পরিকল্পনা", function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); }],
     ["asma", "auto_awesome", "৯৯ নাম", "আসমাউল হুসনা", function(){ setMode("asma"); }],
-    ["font", "text_fields", "ফন্ট কাস্টমাইজেশন", "আরবি ও বাংলা ফন্ট", function(){ if(typeof openSettingsModal==='function') openSettingsModal('font'); }],
-    ["content-settings", "translate", "অনুবাদ, তাফসির ও অডিও", "অনুবাদ ও অডিও সেটিংস", function(){ if(typeof openSettingsModal==='function') openSettingsModal('content'); }]
+    ["audio-change", "headphones", "Audio change", "তেলাওয়াতকারী নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("audio"); }, "tools"],
+    ["tafseer-change", "menu_book", "Tafseer change", "তাফসির নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("tafsir"); }, "tools"],
+    ["translation-change", "translate", "Translation change", "অনুবাদ নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("translation"); }, "tools"],
+    ["fonts-changes", "text_fields", "Fonts changes", "আরবি ও বাংলা ফন্ট", function(){ if(typeof openSettingsModal === "function") openSettingsModal("font"); }, "tools"]
   ];
   const draw = () => {
     app.innerHTML = "";
-    app.appendChild(qxPageTools("more", [{ title: "আরও", items: defs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) }], draw));
-    const box = mk("div", "qx-list qx-list-spaced qx-vw-" + qxPageView("more"));
-    qxPageArrange("more", defs.map(d => ({ id: d[0], d: d }))).visible.forEach(o => {
-      const d = o.d; box.appendChild(qxRow(d[1], d[2], d[3], d[4]));
+    const mainDefs = defs.filter(d => d[5] !== "tools");
+    const toolDefs = defs.filter(d => d[5] === "tools");
+    const groups = [
+      { title: "আরও", items: mainDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) },
+      { title: "Tools", items: toolDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) }
+    ];
+    app.appendChild(qxPageTools("more", groups, draw));
+    const arranged = qxPageArrange("more", defs.map(d => ({ id: d[0], d: d }))).visible;
+    const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("more");
+    const mainBox = mk("div", viewClass);
+    arranged.filter(o => o.d[5] !== "tools").forEach(o => {
+      const d = o.d; mainBox.appendChild(qxRow(d[1], d[2], d[3], d[4]));
     });
-    app.appendChild(box);
+    app.appendChild(mainBox);
+    const visibleTools = arranged.filter(o => o.d[5] === "tools");
+    if (visibleTools.length) {
+      app.appendChild(mk("div", "qx-more-tools-divider", "Tools"));
+      const toolsBox = mk("div", viewClass);
+      visibleTools.forEach(o => {
+        const d = o.d; toolsBox.appendChild(qxRow(d[1], d[2], d[3], d[4]));
+      });
+      app.appendChild(toolsBox);
+    }
   };
   draw();
 }
@@ -3259,13 +3278,14 @@ function openSettingsModal(initialPage) {
 
   // Collapsible section: <details> + <summary>, three parts (font, translation/tafsir/audio, gesture/animation)
   function accSection(title, ico, subtitle) {
-    const sec = document.createElement("details"); sec.className = "set-sec qx-settings-card";
-    const sum = mk("summary", "set-title");
+    const sec = mk("div", "set-sec qx-settings-card");
+    const sum = mk("div", "set-title set-title-static");
     if (ico) sum.appendChild(qxSetIco(ico));
     const copy = mk("span", "qx-settings-card-copy");
     copy.appendChild(mk("b", null, title));
     if (subtitle) copy.appendChild(mk("small", null, subtitle));
     sum.appendChild(copy);
+    sec.appendChild(sum);
     return sec;
   }
 
@@ -3283,14 +3303,18 @@ function openSettingsModal(initialPage) {
       reciter: currentReciter || "Saood_ash-Shuraym_128kbps"
     };
     body.replaceChildren();
-
+    const pageTitles = {
+      font: "Fonts changes",
+      translation: "Translation change",
+      tafsir: "Tafseer change",
+      audio: "Audio change",
+      content: "অনুবাদ, তাফসির ও অডিও"
+    };
     const back = mk("button", "set-row qx-settings-back", "{{chevron_left}} ফিরে যান");
     back.type = "button";
     back.onclick = renderSettingsHome;
     body.appendChild(back);
-
-    const pageTitle = mk("h4", "qx-settings-page-title", kind === "font" ? "ফন্ট কাস্টমাইজেশন" : "অনুবাদ, তাফসির ও অডিও");
-    body.appendChild(pageTitle);
+    body.appendChild(mk("h4", "qx-settings-page-title", pageTitles[kind] || pageTitles.content));
 
     if (kind === "font") {
       const section = mk("div", "set-sec qx-settings-page-section");
@@ -3304,19 +3328,30 @@ function openSettingsModal(initialPage) {
       body.appendChild(section);
     } else {
       const section = mk("div", "set-sec qx-settings-page-section");
-      section.appendChild(fontField("অনুবাদ", [
-        ["bn.bengali", "মাওলানা মুহিউদ্দীন খান"],
-        ["bn.zakaria", "ড. আবু বকর মুহাম্মাদ যাকারিয়া"],
-        ["en.sahih", "English · Saheeh International (Online)"],
-        ["en.yusufali", "English · Abdullah Yusuf Ali (Online)"],
-        ["en.asad", "English · Muhammad Asad (Online)"],
-        ["en.pickthall", "English · Marmaduke Pickthall (Offline)"]
-      ], val => draft.edition === val, val => { draft.edition = val; }));
-      section.appendChild(fontField("তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), val => String(draft.tafsir) === String(val), val => { draft.tafsir = val; }));
-      section.appendChild(fontField("তেলাওয়াতকারী (অডিও)", (typeof RECITERS !== "undefined" ? RECITERS : []), val => String(draft.reciter) === String(val), val => { draft.reciter = val; }));
+      if (kind === "translation" || kind === "content") {
+        section.appendChild(fontField("অনুবাদ", [
+          ["bn.bengali", "মাওলানা মুহিউদ্দীন খান"],
+          ["bn.zakaria", "ড. আবু বকর মুহাম্মাদ যাকারিয়া"],
+          ["en.sahih", "English · Saheeh International (Online)"],
+          ["en.yusufali", "English · Abdullah Yusuf Ali (Online)"],
+          ["en.asad", "English · Muhammad Asad (Online)"],
+          ["en.pickthall", "English · Marmaduke Pickthall (Offline)"]
+        ], val => draft.edition === val, val => { draft.edition = val; }));
+      }
+      if (kind === "tafsir" || kind === "content") {
+        section.appendChild(fontField("তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), val => String(draft.tafsir) === String(val), val => { draft.tafsir = val; }));
+      }
+      if (kind === "audio" || kind === "content") {
+        section.appendChild(fontField("তেলাওয়াতকারী (অডিও)", (typeof RECITERS !== "undefined" ? RECITERS : []), val => String(draft.reciter) === String(val), val => { draft.reciter = val; }));
+      }
       body.appendChild(section);
-      const hint = mk("p", "qx-g-hint qx-settings-page-hint", "অনুবাদ ও তাফসিরের কিছু সংস্করণ এবং অডিও চালাতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ থাকতে হবে।");
-      body.appendChild(hint);
+      const hints = {
+        translation: "অনুবাদের কিছু সংস্করণ ব্যবহার করতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ লাগতে পারে।",
+        tafsir: "তাফসিরের কিছু সংস্করণ ব্যবহার করতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ লাগতে পারে।",
+        audio: "অডিও চালাতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ থাকতে হবে।",
+        content: "অনুবাদ ও তাফসিরের কিছু সংস্করণ এবং অডিও চালাতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ থাকতে হবে।"
+      };
+      body.appendChild(mk("p", "qx-g-hint qx-settings-page-hint", hints[kind] || hints.content));
     }
 
     const actions = mk("div", "qx-settings-page-actions");
@@ -3338,26 +3373,36 @@ function openSettingsModal(initialPage) {
         applyAppPrefs();
         showToast("ফন্ট সেটিংস সংরক্ষণ করা হয়েছে");
       } else {
-        currentEdition = draft.edition;
-        lsSet("edition", currentEdition);
-        const trans = document.getElementById("transSel");
-        if (trans) { trans.value = currentEdition; trans.dispatchEvent(new Event("change")); }
-        if (typeof tafsirId !== "undefined") {
+        if (kind === "translation" || kind === "content") {
+          currentEdition = draft.edition;
+          lsSet("edition", currentEdition);
+          const trans = document.getElementById("transSel");
+          if (trans) { trans.value = currentEdition; trans.dispatchEvent(new Event("change")); }
+        }
+        if ((kind === "tafsir" || kind === "content") && typeof tafsirId !== "undefined") {
           tafsirId = parseInt(draft.tafsir, 10);
           lsSet("tafsirId", tafsirId);
+          const tafsirMini = document.getElementById("gTafsirMini");
+          const selectedTafsir = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(x => String(x[0]) === String(draft.tafsir));
+          if (tafsirMini && selectedTafsir) tafsirMini.textContent = selectedTafsir[1] + " ›";
         }
-        currentReciter = draft.reciter;
-        lsSet("reciter", currentReciter);
-        try { localStorage.setItem("reciter", JSON.stringify(currentReciter)); } catch (e) {}
-        const reciterLabel = document.getElementById("audioReciterLabel");
-        if (reciterLabel && typeof getReciterName === "function") reciterLabel.textContent = getReciterName(currentReciter);
-        if (typeof currentPlayIdx !== "undefined" && currentPlayIdx >= 0 && typeof audioObj !== "undefined" && !audioObj.paused && typeof playAyahAtIndex === "function") playAyahAtIndex(currentPlayIdx);
-        const tafsirMini = document.getElementById("gTafsirMini");
-        const selectedTafsir = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(x => String(x[0]) === String(draft.tafsir));
-        if (tafsirMini && selectedTafsir) tafsirMini.textContent = selectedTafsir[1] + " ›";
-        const reciterMini = document.getElementById("gReciterMini");
-        if (reciterMini && typeof getReciterName === "function") reciterMini.textContent = getReciterName(currentReciter) + " ›";
-        showToast("অনুবাদ, তাফসির ও অডিও সেটিংস সংরক্ষণ করা হয়েছে");
+        if (kind === "audio" || kind === "content") {
+          currentReciter = draft.reciter;
+          lsSet("reciter", currentReciter);
+          try { localStorage.setItem("reciter", JSON.stringify(currentReciter)); } catch (e) {}
+          const reciterLabel = document.getElementById("audioReciterLabel");
+          if (reciterLabel && typeof getReciterName === "function") reciterLabel.textContent = getReciterName(currentReciter);
+          if (typeof currentPlayIdx !== "undefined" && currentPlayIdx >= 0 && typeof audioObj !== "undefined" && !audioObj.paused && typeof playAyahAtIndex === "function") playAyahAtIndex(currentPlayIdx);
+          const reciterMini = document.getElementById("gReciterMini");
+          if (reciterMini && typeof getReciterName === "function") reciterMini.textContent = getReciterName(currentReciter) + " ›";
+        }
+        const messages = {
+          translation: "অনুবাদ সেটিংস সংরক্ষণ করা হয়েছে",
+          tafsir: "তাফসির সেটিংস সংরক্ষণ করা হয়েছে",
+          audio: "অডিও সেটিংস সংরক্ষণ করা হয়েছে",
+          content: "অনুবাদ, তাফসির ও অডিও সেটিংস সংরক্ষণ করা হয়েছে"
+        };
+        showToast(messages[kind] || messages.content);
       }
       renderSettingsHome();
     };
@@ -3366,7 +3411,6 @@ function openSettingsModal(initialPage) {
     body.appendChild(actions);
     body.scrollTop = 0;
   }
-
   // Settings-এর সবার ওপরে: ফন্ট এবং অনুবাদ, তাফসির ও অডিও (আলাদা পেজ খোলে)
   const settingsLinks = mk("div", "qx-settings-links");
   const fontLink = qxRow("text_fields", "ফন্ট কাস্টমাইজেশন", "আরবি ও বাংলা ফন্ট", () => openDedicatedSettingsPage("font"));
@@ -3463,7 +3507,7 @@ function openSettingsModal(initialPage) {
   dd.appendChild(content);
   dd.scrollTop = 0;
   document.addEventListener("keydown", onSettingsKeydown);
-  if (initialPage === "font" || initialPage === "content") openDedicatedSettingsPage(initialPage);
+  if (["font", "content", "audio", "tafsir", "translation"].includes(initialPage)) openDedicatedSettingsPage(initialPage);
 }
 // [MODAL: Settings] end
 
