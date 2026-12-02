@@ -3259,7 +3259,7 @@ function openSettingsModal(initialPage) {
 
   // Collapsible section: <details> + <summary>, three parts (font, translation/tafsir/audio, gesture/animation)
   function accSection(title, ico, subtitle) {
-    const sec = document.createElement("details"); sec.className = "set-sec";
+    const sec = document.createElement("details"); sec.className = "set-sec qx-settings-card";
     const sum = mk("summary", "set-title");
     if (ico) sum.appendChild(qxSetIco(ico));
     const copy = mk("span", "qx-settings-card-copy");
