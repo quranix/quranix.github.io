@@ -5,27 +5,7 @@
    USAGE: renderLocalHadithBooks(), openLocalHadithBook(bookId), openLocalHadithChapter(bookId, chapterId)
 */
 
-// Custom copy sheet: kon kon ongsho copy/share hobe seta choice, last choice mone rakhe
-var HADITH_COPY_KEY = 'qx_hadith_copy_opts';
-function hadithCopyOpts(){
-  var def = {ar:true, bn:true, en:false, ref:true, title:true};
-  try{
-    var o = JSON.parse(localStorage.getItem(HADITH_COPY_KEY)||'null');
-    if(o && typeof o==='object'){ for(var k in def){ if(typeof o[k]==='boolean') def[k]=o[k]; } }
-  }catch(e){}
-  return def;
-}
-function hadithCopyBuild(d, o){
-  var parts = [];
-  if(o.title) parts.push('['+d.label+']');
-  if(o.ar && d.ar) parts.push(d.ar);
-  if(o.bn && d.bn) parts.push(d.bn);
-  if(o.en && d.en) parts.push(d.en);
-  var text = parts.join('\n\n');
-  if(o.ref) text += (text?'\n':'') + '\u2014 ' + d.refText + ' \u2014 Quranix';
-  return text;
-}
-function hadithCopySheet(d){
+// Shared custom-copy sheet is provided by js/quran.js.\nfunction hadithCopySheet(d){
   if(window.qxCustomCopySheet) window.qxCustomCopySheet(d, 'copy');
 }
 
