@@ -459,7 +459,9 @@ function renderMore(){
     ["tracker", "bar_chart", "ট্র্যাকার", "প্রতিদিনের হিসাব", function(){ setMode("tracker"); }],
     ["dict", "abc", "শব্দার্থ", "কুরআনের ১৫০টি জরুরি শব্দ", function(){ setMode("dict"); }],
     ["khatam", "calendar_month", "খতম প্ল্যান", "পড়ার পরিকল্পনা", function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); }],
-    ["asma", "auto_awesome", "৯৯ নাম", "আসমাউল হুসনা", function(){ setMode("asma"); }]
+    ["asma", "auto_awesome", "৯৯ নাম", "আসমাউল হুসনা", function(){ setMode("asma"); }],
+    ["font", "text_fields", "ফন্ট কাস্টমাইজেশন", "আরবি ও বাংলা ফন্ট", function(){ if(typeof openSettingsModal==='function') openSettingsModal('font'); }],
+    ["content-settings", "translate", "অনুবাদ, তাফসির ও অডিও", "অনুবাদ ও অডিও সেটিংস", function(){ if(typeof openSettingsModal==='function') openSettingsModal('content'); }]
   ];
   const draw = () => {
     app.innerHTML = "";
@@ -4078,7 +4080,7 @@ setInterval(checkPrayerAlerts, 5000);
   // আয়াত কার্ডের ⋯ মেনুতে হিফজের দুটো অপশন যোগ করে (ayahCard এটা ডাকে)
   window.qxHifzMenuItems=function(card, items){
     var key=card.dataset.key||''; if(!key) return;
-    items.push([function(){ return MEM[key] ? '{{check_circle:f}} মুখস্থ চিহ্ন সরান' : '{{psychology}} মুখস্থ চিহ্নিত করুন'; }, function(){
+    items.push([function(){ return MEM[key] ? '{{psychology:f}} মুখস্থ' : '{{psychology}} মুখস্থ'; }, function(){
       if(MEM[key]) delete MEM[key]; else MEM[key]=1;
       save(); applyToCard(card); updateProgress();
       if(typeof showToast==='function') showToast(MEM[key] ? 'মুখস্থ হিসেবে চিহ্নিত' : 'মুখস্থ চিহ্ন সরানো হয়েছে');
@@ -4582,7 +4584,7 @@ window.openAyahCard = function(label, ar, bn){
   box.querySelector('#acClose').onclick=function(){ ov.remove(); };
   ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
   async function toBlob(){ return new Promise(function(res){ canvas.toBlob(res, 'image/png'); }); }
-  box.querySelector('#acDl').onclick=async function(){ var blob=await toBlob(); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='quranix-ayah.png'; a.click(); if(typeof showToast==='function') showToast('ছবি ডাউনলোড হয়েছে'); };
+  box.querySelector('#acDl').onclick=async function(){ var blob=await toBlob(); if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; } var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='quranix-ayah.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(url); }, 800); if(typeof showToast==='function') showToast('ছবি ডাউনলোড হয়েছে'); };
   box.querySelector('#acShare').onclick=async function(){
     var blob=await toBlob(); var file=new File([blob], 'quranix-ayah.png', {type:'image/png'});
     if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
@@ -4860,11 +4862,11 @@ function renderTracker(){
 
   // 6. CUSTOM HABITS
   var c6=document.createElement('div'); c6.className='trk-cat';
-  c6.innerHTML='<h3>{{star:f}} নিজের হ্যাবিট ট্র্যাকার</h3><div class="sub">নিজের মতো হ্যাবিট যোগ করো — যেমন পানি খাওয়া, ব্যায়াম, মিথ্যা না বলা, রাগ কন্ট্রোল ইত্যাদি</div>';
+  c6.innerHTML='<h3>{{star:f}} নিজের হ্যাবিট ট্র্যাকার</h3><div class="sub">নিজের মতো হ্যাবিট যোগ করো — যেমন পানি খাওয়া, ব্যায়াম, সকালের দোয়া, কুরআন পড়া ইত্যাদি</div>';
   c6.appendChild(trkDots(function(ds){ return d.habits.some(function(h){ return h.days && h.days[ds]; }); }));
   var suggestions=document.createElement('div'); suggestions.className='trk-habit-suggestions';
   var suggestionTitle=document.createElement('div'); suggestionTitle.className='trk-mini'; suggestionTitle.textContent='দ্রুত যোগ করো'; suggestions.appendChild(suggestionTitle);
-  [['💧','পর্যাপ্ত পানি'],['📚','বই পড়া'],['🤝','সদাচরণ'],['🌙','সময়মতো ঘুম']].forEach(function(item){
+  [['💧','পানি খাওয়া'],['💪','ব্যায়াম'],['🌅','সকালের দোয়া'],['📖','কুরআন পড়া']].forEach(function(item){
     var sb=document.createElement('button'); sb.type='button'; sb.className='trk-habit-suggestion'; sb.textContent=item[0]+' '+item[1];
     sb.onclick=function(){
       if(d.habits.some(function(h){return h.name===item[1];})){ if(typeof showToast==='function') showToast('এই হ্যাবিটটি আগে থেকেই আছে'); return; }

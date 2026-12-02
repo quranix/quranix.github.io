@@ -1402,8 +1402,8 @@ var pkgs=[{k:'nawawi',icon:'{{menu_book}}',name:'৪০ হাদিস (ইম�
 function renderHadithList(pkgKey,pkgName){if(typeof showOther==='function')showOther('{{i_hadith}} '+pkgName);const appEl = document.getElementById('app');var back=document.createElement('button');back.className='dl-btn ghost';back.textContent='{{chevron_left}} সব প্যাকেজ';back.onclick=function(){renderHadith();};appEl.appendChild(back);var search=document.createElement('input');search.className='asma-search';search.placeholder='হাদিস খুঁজুন... যেমন: নিয়ত, রাগ, ধৈর্য';appEl.appendChild(search);var list=document.createElement('div');appEl.appendChild(list);function draw(f){list.innerHTML='';var mem={};try{mem=JSON.parse(localStorage.getItem('quranix_hadith_mem')||'{}');}catch(e){}HADITH_DATA[pkgKey].forEach(function(h,i){if(f&&(h[0]+h[2]+h[3]).toLowerCase().indexOf(f.toLowerCase())<0)return;var item=document.createElement('div');item.className='hadith-item'+(mem[pkgKey+':'+i]?' done':'');item.innerHTML='<div class="ar">'+h[1]+'</div><b>'+(typeof toBn==='function'?toBn(i+1):i+1)+'. '+h[0]+'</b><div style="font-size:var(--qx-fs-md);margin:4px 0">'+h[2]+'</div><div class="ref">{{auto_stories}} '+h[3]+(mem[pkgKey+':'+i]?' · {{check_circle:f}} মুখস্থ':'')+'</div>';var hkey=pkgKey+':'+i;var sv=document.createElement('button');sv.type='button';sv.className='star qx-star';sv.setAttribute('aria-label','সংরক্ষণ করুন');sv.textContent=savedHas('hadith',hkey)?'{{star:f}}':'{{star}}';sv.onclick=function(e){e.stopPropagation();var on=savedToggle('hadith',hkey,{title:h[0],ar:h[1],bn:h[2],ref:h[3]});sv.textContent=on?'{{star:f}}':'{{star}}';showToast(on?'সংরক্ষিত হয়েছে':'সংরক্ষণ সরানো হয়েছে');};item.appendChild(sv);item.onclick=function(){openHadithDetail(pkgKey,i);};list.appendChild(item);});}search.oninput=function(){draw(search.value);};draw('');}
 // [PAGE: Hadith List] end
 // [PAGE: Hadith Detail] start
-function openHadithDetail(pkgKey,idx){var h=HADITH_DATA[pkgKey][idx];var mem={};try{mem=JSON.parse(localStorage.getItem('quranix_hadith_mem')||'{}');}catch(e){}var key=pkgKey+':'+idx;var ov=document.createElement('div');ov.className='ac-ov';ov.style.zIndex='130';var box=document.createElement('div');box.className='ac-box';box.innerHTML='<div class="ac-head"><span>{{i_hadith}} '+(pkgKey==='nawawi'?'৪০ হাদিস':pkgKey==='qudsi'?'হাদিসে কুদসি':'ছোট হাদিস')+' · '+(typeof toBn==='function'?toBn(idx+1):idx+1)+'</span><button id="hX">{{close}}</button></div><div class="ar" style="font-family:var(--qx-font-arabic);font-size:26px;direction:rtl;text-align:center;color:var(--qx-main-color);line-height:1.8">'+h[1]+'</div><b style="font-size:var(--qx-fs-xl)">'+h[0]+'</b><div style="line-height:1.7;margin:10px 0">'+h[2]+'</div><div class="trk-mini">{{auto_stories}} রেফারেন্স: '+h[3]+'</div><div class="trk-mini" style="margin-top:6px">{{lightbulb}} এই হাদিসটা আজকের দিনে কীভাবে আমল করবা, একটু ভেবে নাও। মুখস্থ হলে {{check_circle:f}} চাপ দাও।</div><div class="ac-row"><button class="ac-btn ghost" id="hSave">'+(savedHas('hadith',key)?'{{star:f}} সংরক্ষিত':'{{star}} সংরক্ষণ')+'</button><button class="ac-btn ghost" id="hMem">'+(mem[key]?'{{check_circle:f}} মুখস্থ — সরাও':'{{star}} মুখস্থ মার্ক করো')+'</button><button class="ac-btn" id="hShare">{{share}} শেয়ার করো</button></div><div class="ac-row"><button class="ac-btn ghost" id="hPrev">{{chevron_left}} আগের হাদিস</button><button class="ac-btn ghost" id="hNext">পরের হাদিস {{chevron_right}}</button></div>';ov.appendChild(box);document.body.appendChild(ov);var close=function(){ov.remove();if(typeof mode!=='undefined'&&mode==='hadith'){};};box.querySelector('#hX').onclick=close;ov.onclick=function(e){if(e.target===ov)close();};box.querySelector('#hSave').onclick=function(){var on=savedToggle('hadith',key,{title:h[0],ar:h[1],bn:h[2],ref:h[3]});this.textContent=on?'{{star:f}} সংরক্ষিত':'{{star}} সংরক্ষণ';if(typeof showToast==='function')showToast(on?'সংরক্ষিত হয়েছে':'সংরক্ষণ সরানো হয়েছে');};
-box.querySelector('#hMem').onclick=function(){if(mem[key])delete mem[key];else mem[key]=1;localStorage.setItem('quranix_hadith_mem',JSON.stringify(mem));this.textContent=mem[key]?'{{check_circle:f}} মুখস্থ — সরাও':'{{star}} মুখস্থ মার্ক করো';if(typeof showToast==='function')showToast(mem[key]?'মুখস্থ মার্ক হয়েছে':'মার্ক সরানো হয়েছে');};box.querySelector('#hShare').onclick=async function(){var text=''+h[0]+'\n'+h[1]+'\n'+h[2]+'\n'+h[3]+'\n— Quranix · হাদিস প্যাকেজ';await shareTextOrCopy(text,h[0],'শেয়ার করা যায়নি, টেক্সট কপি করা হয়েছে!');};box.querySelector('#hPrev').onclick=function(){ov.remove();openHadithDetail(pkgKey,(idx+HADITH_DATA[pkgKey].length-1)%HADITH_DATA[pkgKey].length);};box.querySelector('#hNext').onclick=function(){ov.remove();openHadithDetail(pkgKey,(idx+1)%HADITH_DATA[pkgKey].length);};}
+function openHadithDetail(pkgKey,idx){var h=HADITH_DATA[pkgKey][idx];var mem={};try{mem=JSON.parse(localStorage.getItem('quranix_hadith_mem')||'{}');}catch(e){}var key=pkgKey+':'+idx;var ov=document.createElement('div');ov.className='ac-ov';ov.style.zIndex='130';var box=document.createElement('div');box.className='ac-box';box.innerHTML='<div class="ac-head"><span>{{i_hadith}} '+(pkgKey==='nawawi'?'৪০ হাদিস':pkgKey==='qudsi'?'হাদিসে কুদসি':'ছোট হাদিস')+' · '+(typeof toBn==='function'?toBn(idx+1):idx+1)+'</span><button id="hX">{{close}}</button></div><div class="ar" style="font-family:var(--qx-font-arabic);font-size:26px;direction:rtl;text-align:center;color:var(--qx-main-color);line-height:1.8">'+h[1]+'</div><b style="font-size:var(--qx-fs-xl)">'+h[0]+'</b><div style="line-height:1.7;margin:10px 0">'+h[2]+'</div><div class="trk-mini">{{auto_stories}} রেফারেন্স: '+h[3]+'</div><div class="trk-mini" style="margin-top:6px">{{lightbulb}} এই হাদিসটা আজকের দিনে কীভাবে আমল করবা, একটু ভেবে নাও। মুখস্থ হলে {{psychology}} চাপ দাও।</div><div class="ac-row ac-hadith-actions"><button class="ac-btn ghost" id="hSave">'+(savedHas('hadith',key)?'{{star:f}} সংরক্ষিত':'{{star}} সংরক্ষণ')+'</button><button class="ac-btn ghost" id="hMem">'+(mem[key]?'{{psychology:f}} মুখস্থ':'{{psychology}} মুখস্থ')+'</button><button class="ac-btn" id="hShare">{{share}} শেয়ার</button></div><div class="ac-row"><button class="ac-btn ghost" id="hPrev">{{chevron_left}} আগের হাদিস</button><button class="ac-btn ghost" id="hNext">পরের হাদিস {{chevron_right}}</button></div>';ov.appendChild(box);document.body.appendChild(ov);var close=function(){ov.remove();if(typeof mode!=='undefined'&&mode==='hadith'){};};box.querySelector('#hX').onclick=close;ov.onclick=function(e){if(e.target===ov)close();};box.querySelector('#hSave').onclick=function(){var on=savedToggle('hadith',key,{title:h[0],ar:h[1],bn:h[2],ref:h[3]});this.textContent=on?'{{star:f}} সংরক্ষিত':'{{star}} সংরক্ষণ';if(typeof showToast==='function')showToast(on?'সংরক্ষিত হয়েছে':'সংরক্ষণ সরানো হয়েছে');};
+box.querySelector('#hMem').onclick=function(){if(mem[key])delete mem[key];else mem[key]=1;localStorage.setItem('quranix_hadith_mem',JSON.stringify(mem));this.textContent=mem[key]?'{{psychology:f}} মুখস্থ':'{{psychology}} মুখস্থ';if(typeof showToast==='function')showToast(mem[key]?'মুখস্থ মার্ক হয়েছে':'মার্ক সরানো হয়েছে');};box.querySelector('#hShare').onclick=async function(){var text=''+h[0]+'\n'+h[1]+'\n'+h[2]+'\n'+h[3]+'\n— Quranix · হাদিস প্যাকেজ';await shareTextOrCopy(text,h[0],'শেয়ার করা যায়নি, টেক্সট কপি করা হয়েছে!');};box.querySelector('#hPrev').onclick=function(){ov.remove();openHadithDetail(pkgKey,(idx+HADITH_DATA[pkgKey].length-1)%HADITH_DATA[pkgKey].length);};box.querySelector('#hNext').onclick=function(){ov.remove();openHadithDetail(pkgKey,(idx+1)%HADITH_DATA[pkgKey].length);};}
 // [PAGE: Hadith Detail] end
 window.renderHadith=renderHadith;
 window.hadithBm={has:hadithBmHas,toggle:hadithBmToggle,list:hadithBmList,id:hadithBmId,TYPES:HADITH_BM_TYPES,EXAMPLE:HADITH_BM_EXAMPLE};window.buildHadithAyahCard=buildHadithAyahCard;window.openOfflineHadithCollection=openOfflineHadithCollection;window.buildHadithCard=buildHadithCard;window.openHadithDetail=openHadithDetail;window.renderHadithList=renderHadithList;
@@ -1667,28 +1667,74 @@ function buildGoalCard(){
   const pct = Math.min(100, Math.round((count / target) * 100));
 
   const box = document.createElement("div");
-  box.className = "goal-bar";
+  box.className = "goal-bar qx-goal-v2";
+
+  const title = document.createElement("div");
+  title.className = "qx-goal-title";
+  title.textContent = "আজকের লক্ষ্য";
+  title.style.cssText = "font-weight:700;font-size:var(--qx-fs-md);margin-bottom:8px;";
 
   const top = document.createElement("div");
   top.className = "goal-top";
   const left = document.createElement("span");
-  left.innerHTML = `{{target}} আজকের পঠন লক্ষ্য: <b>${toBn(count)} / ${toBn(target)}</b> আয়াত (${toBn(pct)}%)`;
+  left.innerHTML = `<b>${toBn(count)} / ${toBn(target)}</b> আয়াত (${toBn(pct)}%)`;
 
   const editBtn = document.createElement("button");
   editBtn.textContent = "লক্ষ্য পরিবর্তন";
-  editBtn.style.cssText = "padding:3px 8px;font-size:var(--qx-fs-xs);border-radius:var(--qx-radius);cursor:pointer;";
-  editBtn.onclick = () => {
-    window.qxShowPrompt("প্রতিদিন কয়টি আয়াত পড়ার লক্ষ্য রাখতে চান? (যেমন: ১০, ২০, ৫০)", String(target), function(val){
-      if(val===null) return;
-      const num = parseInt(val, 10);
-      if (num && num > 0 && num <= 6236) {
-        goalData.target = num;
+  editBtn.className = "qx-goal-edit-btn";
+  editBtn.style.cssText = "padding:6px 12px;font-size:var(--qx-fs-xs);border-radius:999px;border:1px solid var(--qx-border);background:var(--qx-card-bg);cursor:pointer;white-space:nowrap;";
+
+  const openGoalOptions = () => {
+    const ov = document.createElement("div");
+    ov.className = "ac-ov";
+    ov.style.zIndex = "140";
+    const b = document.createElement("div");
+    b.className = "ac-box";
+    b.style.maxWidth = "320px";
+    b.innerHTML = '<div class="ac-head"><span>লক্ষ্য নির্বাচন</span><button id="gX">{{close}}</button></div><div style="display:flex;flex-direction:column;gap:8px;padding:4px 0;"><p style="margin:0;color:var(--qx-meta-color);font-size:var(--qx-fs-sm);">প্রতিদিন কয়টি আয়াত পড়বেন?</p></div>';
+    const list = document.createElement("div");
+    list.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;";
+    [5,10,20].forEach(n=>{
+      const btn = document.createElement("button");
+      btn.className = "ac-btn ghost";
+      btn.textContent = toBn(n) + " আয়াত";
+      btn.style.flex = "1 1 70px";
+      btn.onclick = () => {
+        goalData.target = n;
         lsSet("goal", goalData);
+        ov.remove();
         box.replaceWith(buildGoalCard());
-        showToast("দৈনিক লক্ষ্য আপডেট হয়েছে: " + toBn(num) + " আয়াত");
-      }
+        showToast("দৈনিক লক্ষ্য আপডেট: " + toBn(n) + " আয়াত");
+      };
+      list.appendChild(btn);
     });
+    const customBtn = document.createElement("button");
+    customBtn.className = "ac-btn";
+    customBtn.textContent = "কাস্টম";
+    customBtn.style.flex = "1 1 70px";
+    customBtn.onclick = () => {
+      ov.remove();
+      window.qxShowPrompt("কাস্টম লক্ষ্য কত আয়াত? (১-৬২৩৬)", String(target), function(val){
+        if(val===null) return;
+        const num = parseInt(val, 10);
+        if (num && num > 0 && num <= 6236) {
+          goalData.target = num;
+          lsSet("goal", goalData);
+          box.replaceWith(buildGoalCard());
+          showToast("দৈনিক লক্ষ্য আপডেট: " + toBn(num) + " আয়াত");
+        }
+      });
+    };
+    list.appendChild(customBtn);
+    b.appendChild(list);
+    b.querySelector("#gX").onclick = () => ov.remove();
+    ov.onclick = (e)=>{ if(e.target===ov) ov.remove(); };
+    ov.appendChild(b);
+    document.body.appendChild(ov);
   };
+
+  editBtn.onclick = openGoalOptions;
+
   top.appendChild(left);
   top.appendChild(editBtn);
 
@@ -1699,6 +1745,7 @@ function buildGoalCard(){
   fill.style.width = pct + "%";
   track.appendChild(fill);
 
+  box.appendChild(title);
   box.appendChild(top);
   box.appendChild(track);
   return box;
@@ -3931,7 +3978,12 @@ async function openSurah(n, y, targetAyah){
     const bnNames = (window.QX_BN_SURAH && window.QX_BN_SURAH.length === 114) ? window.QX_BN_SURAH : null;
     const bnName = (bnNames && bnNames[n - 1]) || (s && s.englishName) || ("সূরা " + n);
     const sbTop = mkSb("div", "qx-sb-top");
-    sbTop.append(mkSb("span", "qx-sb-chip", isMadani ? "মাদানী" : "মাক্কী"), mkSb("span", "qx-sb-chip", toBn(ayahs.length) + " আয়াত"));
+    const sbBn = mkSb("div", "qx-sb-bn");
+    sbBn.appendChild(mkSb("strong", "qx-sb-bn-name", bnName));
+    if (s && s.englishNameTranslation) sbBn.appendChild(mkSb("small", "qx-sb-bn-sub", s.englishNameTranslation));
+    const sbAr = mkSb("span", "qx-sb-ar", (s ? s.name : "سورة " + n));
+    sbAr.setAttribute("lang", "ar"); sbAr.setAttribute("dir", "rtl");
+    sbTop.append(sbBn, sbAr);
     surahHeader.appendChild(sbTop);
     if (n !== 1 && n !== 9) {
       const b = mkSb("div", "bism qx-sb-bism", bism);
@@ -3940,12 +3992,7 @@ async function openSurah(n, y, targetAyah){
     const sbDiv = mkSb("div", "qx-sb-div"); sbDiv.appendChild(mkSb("i", ""));
     surahHeader.appendChild(sbDiv);
     const sbBottom = mkSb("div", "qx-sb-bottom");
-    const sbBn = mkSb("div", "qx-sb-bn");
-    sbBn.appendChild(mkSb("strong", "qx-sb-bn-name", bnName));
-    if (s && s.englishNameTranslation) sbBn.appendChild(mkSb("small", "qx-sb-bn-sub", s.englishNameTranslation));
-    const sbAr = mkSb("span", "qx-sb-ar", (s ? s.name : "سورة " + n));
-    sbAr.setAttribute("lang", "ar"); sbAr.setAttribute("dir", "rtl");
-    sbBottom.append(sbBn, sbAr);
+    sbBottom.append(mkSb("span", "qx-sb-chip", isMadani ? "মাদানী" : "মাক্কী"), mkSb("span", "qx-sb-chip", toBn(ayahs.length) + " আয়াত"));
     surahHeader.appendChild(sbBottom);
     app.appendChild(surahHeader);
     window._activeAyahList = ayahs;
