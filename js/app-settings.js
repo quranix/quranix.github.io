@@ -1410,12 +1410,11 @@ function openSettingsModal(initialPage) {
   }
   // Settings-এর সবার ওপরে: ফন্ট এবং অনুবাদ, তাফসির ও অডিও (আলাদা পেজ খোলে)
   const settingsLinks = mk("div", "qx-settings-links");
-  const fontLink = qxRow("text_fields", "ফন্ট কাস্টমাইজেশন", "আরবি ও বাংলা ফন্ট", () => openDedicatedSettingsPage("font"));
-  fontLink.classList.add("qx-settings-card");
-  const contentLink = qxRow("translate", "অনুবাদ, তাফসির ও অডিও", "অনুবাদ ও অডিও সেটিংস", () => openDedicatedSettingsPage("content"));
-  contentLink.classList.add("qx-settings-card");
-  settingsLinks.appendChild(fontLink);
-  settingsLinks.appendChild(contentLink);
+  const fontLink = qxRow("text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", () => window.qxOpenSettingsPopup("font"));
+  const audioLink = qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", () => window.qxOpenSettingsPopup("audio"));
+  const tafsirLink = qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", () => window.qxOpenSettingsPopup("tafsir"));
+  [fontLink, audioLink, tafsirLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
+  settingsLinks.append(fontLink, audioLink, tafsirLink);
   body.appendChild(settingsLinks);
 
   function renderSettingsHome() {
