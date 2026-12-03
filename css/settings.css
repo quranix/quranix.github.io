@@ -1405,3 +1405,10 @@ body.inside-page .ayah .bn {
   width: 20px;
   height: 20px;
 }
+
+
+/* Download Manager: direct reading view for locally stored tafsir packages. */
+.qx-tafsir-reader { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.qx-tafsir-reader-ayah { padding:12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); }
+.qx-tafsir-reader-ayah b { color:var(--qx-main-color); font-size:var(--qx-fs-sm); }
+.qx-tafsir-reader-ayah p { margin:7px 0 0; color:var(--qx-text-color); font-size:var(--qx-fs-md); line-height:1.8; white-space:pre-wrap; }
