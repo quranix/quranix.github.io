@@ -576,7 +576,7 @@ body.bars-hidden #hifzBar {
   top: 0;
 }
 
-body.hifz-on #hifzBar {
+body.quran-mode.hifz-on #hifzBar {
   display: flex;
 }
 
@@ -730,7 +730,7 @@ body.hifz-on #hifzBar {
   font-size: var(--qx-fs-xs);
 }
 
-#tajweedLegend.show {
+body.quran-mode #tajweedLegend.show {
   display: flex;
 }
 
@@ -846,7 +846,7 @@ body.ww-on .ayah .ar .ww-word {
   color: var(--qx-meta-color);
 }
 
-.ww-bar.show {
+body.quran-mode .ww-bar.show {
   display: flex;
 }
 
