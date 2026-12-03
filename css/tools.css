@@ -3226,8 +3226,9 @@ body .audio-bar.with-nav {
   line-height: 28px;
 }
 
+.home-quick-btn:hover,
 .home-tile:hover {
-  background: var(--qx-hover);
+  background: var(--qx-card-bg);
   border-color: var(--qx-main-color);
   box-shadow: 0 6px 18px rgba(0,0,0,0.08);
   transform: translateY(-2px);
@@ -3275,12 +3276,19 @@ body .audio-bar.with-nav {
 
 .g-menu-item:active,
 .g-quick-btn:active {
-  background: var(--qx-border);
+  background: var(--qx-tile-bg);
   transform: scale(.98);
   box-shadow: none;
 }
 
+#gridDropdown .g-menu-item:hover,
+#gridDropdown .g-menu-item:focus-visible {
+  background: var(--qx-tile-bg);
+}
+
+.home-quick-btn:active,
 .home-tile:active {
+  background: var(--qx-card-bg);
   border-color: var(--qx-main-color);
   transform: translateY(0) scale(.985);
 }
