@@ -1009,7 +1009,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
           +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%"><div style="min-width:0;flex:1"><b>'+String(item.label||'প্যাকেজ')+'</b><br><small>'+state+' · '+done+'/'+total+' · '+formatBytes(item.bytes||0)+'</small></div>'
           +'<div style="display:flex;gap:6px;flex-shrink:0">'
           +(item.status==='complete'?'':'<button class="dl-btn" data-pkgretry="'+k+'">আবার চেষ্টা</button>')
-          +'<button class="dl-btn ghost" data-hide-dl="package:'+k+'" aria-label="তালিকা থেকে লুকান">×</button>'+'<button class="dl-btn ghost" data-pkgdel="'+k+'">{{delete}} মুছুন</button></div></div>'
+          +'<button class="dl-btn ghost" data-hide-dl="package:'+k+'" aria-label="তালিকা থেকে লুকান" title="তালিকা থেকে লুকান"><span class="ms" aria-hidden="true">{{visibility_off}}</span></button>'+'<button class="dl-btn ghost" data-pkgdel="'+k+'">{{delete}} মুছুন</button></div></div>'
           +(showProg?'<div style="width:100%;height:8px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--qx-main-color);border-radius:var(--qx-radius-pill);transition:width .3s"></div></div><small class="pp-mini" style="text-align:right">'+pct+'% · '+done+'/'+total+'</small>':'')
           +'</div>';
       });
