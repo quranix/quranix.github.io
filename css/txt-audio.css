@@ -1746,27 +1746,113 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   padding:4px;
 }
 
-/* সূরা ব্যানার: নাম হেডারে, বিসমিল্লাহ মাঝের ফোকাসে, ট্যাগ ফুটারের দুই পাশে */
-.qx-surah-banner.qx-sb2 {position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:154px;aspect-ratio:3.2 / 1;padding:18px 22px 16px;text-align:start;overflow:hidden;}
+/* সূরা ব্যানার: বামে বাংলা/ইংরেজি, ডানে আরবি; বিসমিল্লাহ কেন্দ্রে; ফুটারে আয়াত ও নাজিলের স্থান */
+.qx-surah-banner.qx-sb2 {
+  position:relative;
+  display:grid;
+  grid-template-rows:auto minmax(44px,1fr) auto;
+  align-items:center;
+  min-height:clamp(132px,19vw,168px);
+  aspect-ratio:auto;
+  padding:16px 20px 14px;
+  text-align:start;
+  overflow:hidden;
+  isolation:isolate;
+}
 
-.qx-surah-banner.qx-sb2::before {content:"";position:absolute;inset:10px;pointer-events:none;opacity:.82;background-repeat:no-repeat;background-image:
-  linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),
-  linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),
-  linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),
-  linear-gradient(#fff,#fff),linear-gradient(#fff,#fff);
+.qx-surah-banner.qx-sb2::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:10px;
+  pointer-events:none;
+  opacity:.82;
+  background-repeat:no-repeat;
+  background-image:
+    linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),
+    linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),
+    linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),
+    linear-gradient(#fff,#fff),linear-gradient(#fff,#fff);
   background-size:20px 2px,2px 20px,20px 2px,2px 20px,20px 2px,2px 20px,20px 2px,2px 20px;
-  background-position:left top,left top,right top,right top,left bottom,left bottom,right bottom,right bottom;}
+  background-position:left top,left top,right top,right top,left bottom,left bottom,right bottom,right bottom;
+}
 
-.qx-surah-banner.qx-sb2 .qx-sb-bism {order:2;display:block;margin:auto;font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif;font-size:clamp(22px,calc(var(--qx-fs-ar) + 4px),48px);font-weight:400;line-height:1.8;text-align:center;color:#fff;position:relative;z-index:1;}
+.qx-sb2 .qx-sb-top {
+  grid-row:1;
+  position:relative;
+  z-index:1;
+  display:flex;
+  direction:ltr;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-width:0;
+}
 
-.qx-sb2 .qx-sb-top {position:relative;z-index:1;display:flex;direction:ltr;align-items:center;justify-content:space-between;gap:12px;width:100%;}
-.qx-sb2 .qx-sb-bottom {order:4;position:relative;z-index:1;display:flex;direction:ltr;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;width:100%;}
+.qx-surah-banner.qx-sb2 .qx-sb-bism {
+  grid-row:2;
+  justify-self:center;
+  align-self:center;
+  display:block;
+  margin:0;
+  max-width:100%;
+  font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif;
+  font-size:clamp(22px,calc(var(--qx-fs-ar) + 4px),48px);
+  font-weight:400;
+  line-height:1.8;
+  text-align:center;
+  color:#fff;
+  position:relative;
+  z-index:1;
+}
 
-.qx-sb2 .qx-sb-bn {display:flex;min-width:0;flex:1 1 auto;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;}
-.qx-sb2 .qx-sb-ar {flex:0 1 auto;margin-left:auto;text-align:right;direction:rtl;}
+.qx-sb2 .qx-sb-bottom {
+  grid-row:3;
+  position:relative;
+  z-index:1;
+  display:flex;
+  direction:ltr;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+}
+
+.qx-sb2 .qx-sb-bn {
+  display:flex;
+  min-width:0;
+  flex:1 1 auto;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  text-align:left;
+}
+
+.qx-sb2 .qx-sb-ar {
+  flex:0 1 auto;
+  min-width:0;
+  margin-left:auto;
+  text-align:right;
+  direction:rtl;
+  font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif;
+  font-size:calc(var(--qx-fs-ar) * .78);
+  line-height:1.7;
+  unicode-bidi:isolate;
+  font-feature-settings:"liga" 1,"mark" 1;
+}
+
 .qx-sb2 .qx-sb-bn-name {font-size:.92em;font-weight:700;line-height:1.35;}
 .qx-sb2 .qx-sb-bn-sub {color:rgba(255,255,255,.8);font-size:.68em;line-height:1.3;}
-.qx-sb2 .qx-sb-ar {flex:0 1 auto;font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif;font-size:calc(var(--qx-fs-ar) * .78);line-height:1.7;text-align:right;direction:rtl;unicode-bidi:isolate;font-feature-settings:"liga" 1,"mark" 1;}
+
+@media (max-width:520px) {
+  .qx-surah-banner.qx-sb2 {min-height:138px;padding:14px 14px 12px;}
+  .qx-sb2 .qx-sb-top,.qx-sb2 .qx-sb-bottom {gap:8px;}
+  .qx-sb2 .qx-sb-ar {font-size:calc(var(--qx-fs-ar) * .68);}
+  .qx-sb2 .qx-sb-bn-name {font-size:.86em;}
+  .qx-sb2 .qx-sb-bism {font-size:clamp(21px,calc(var(--qx-fs-ar) + 2px),38px);}
+}
 
 /* শব্দার্থ ও বিষয়ভিত্তিক পেজ: একই টুলবার — [সংখ্যা] [সার্চ] [সর্ট] [গ্রিড/লিস্ট] */
 .surah-list-heading:has(.qx-topic-sort) .qx-search input {height:calc(44px * var(--qx-scale));padding:0 14px 0 calc(40px * var(--qx-scale));box-shadow:none;}
