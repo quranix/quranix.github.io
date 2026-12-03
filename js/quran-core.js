@@ -1148,7 +1148,17 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     bind('qxPackageCancel',function(){if(!packageJob)return;packageJob.cancelled=true;if(packageJob.controller)packageJob.controller.abort();});
     box.querySelectorAll('[data-pkgretry]').forEach(function(b){b.onclick=function(){var bits=b.dataset.pkgretry.split('|'),type=bits.shift(),id=bits.join('|'),item=packages[b.dataset.pkgretry];runPackage(type,id,item.label||'প্যাকেজ');};});
     box.querySelectorAll('[data-pkgdel]').forEach(function(b){b.onclick=function(){var bits=b.dataset.pkgdel.split('|');deletePackage(bits[0],bits.slice(1).join('|'));};});
-    box.querySelectorAll('[data-pkgread-translation]').forEach(function(b){b.onclick=function(){var id=b.dataset.pkgreadTranslation; if(typeof openSurah==='function'){overlay.classList.remove('open');openSurah(1);} };});
+    box.querySelectorAll('[data-pkgread-translation]').forEach(function(b){b.onclick=function(){
+      var id=String(b.dataset.pkgreadTranslation||'').trim();
+      if(!id || typeof openSurah!=='function') return;
+      // যে অনুবাদের প্যাকেজ খোলা হচ্ছে, সেটিই রিডারের সক্রিয় সংস্করণ করি।
+      currentEdition=id;
+      try{ localStorage.setItem('edition',id); }catch(e){}
+      var trans=document.getElementById('transSel');
+      if(trans) trans.value=id;
+      overlay.classList.remove('open');
+      openSurah(1);
+    };});
     box.querySelectorAll('[data-pkgread-tafsir]').forEach(function(b){
       b.onclick=async function(){
         var id=b.dataset.pkgreadTafsir, label=tafsirLabel(id);
