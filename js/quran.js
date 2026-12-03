@@ -1037,14 +1037,22 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       if(!list||!folders) return;
       var items=Array.prototype.slice.call(list.querySelectorAll('.dl-item'));
       var headings=Array.prototype.slice.call(list.querySelectorAll('h4'));
-      items.forEach(function(item){
-        var t=(item.textContent||'').toLowerCase(), cat='packages';
+      var currentSection='translation';
+      Array.prototype.slice.call(list.children).forEach(function(node){
+        if(node.matches && node.matches('h4')){
+          var heading=(node.textContent||'').toLowerCase();
+          currentSection=heading.indexOf('অডিও')>=0?'audio':heading.indexOf('প্যাকেজ')>=0?'packages':'all';
+          return;
+        }
+        if(!node.classList || !node.classList.contains('dl-item')) return;
+        var t=(node.textContent||'').toLowerCase(), cat=currentSection;
         if(t.indexOf('স্টোরেজ স্ট্যাটাস')>=0) cat='storage';
         else if(t.indexOf('তাফসির')>=0) cat='tafsir';
-        else if(t.indexOf('হাদিস')>=0 || item.querySelector('[data-hadith-dl]')) cat='hadith';
-        else if(t.indexOf('অডিও')>=0 || t.indexOf('কারি')>=0 || item.querySelector('[data-audio-dl]')) cat='audio';
+        else if(t.indexOf('হাদিস')>=0 || node.querySelector('[data-hadith-dl]')) cat='hadith';
+        else if(t.indexOf('অডিও')>=0 || t.indexOf('কারি')>=0 || node.querySelector('[data-audio-dl]')) cat='audio';
         else if(t.indexOf('অনুবাদ')>=0 || t.indexOf('translation')>=0 || t.indexOf('english')>=0) cat='translation';
-        item.setAttribute('data-qx-category',cat);
+        if(cat==='all') cat='packages';
+        node.setAttribute('data-qx-category',cat);
       });
       var active='all';
       function showFolder(folder){
