@@ -1011,6 +1011,17 @@ body.inside-page .ayah .bn {
 
 .qx-file-view { width:36px; height:36px; border:1px solid var(--qx-border); border-radius:10px; background:var(--qx-card-bg); color:var(--qx-text-color); display:grid; place-items:center; cursor:pointer; }
 
+.qx-file-view-group { display:flex; align-items:center; gap:0; flex:none; }
+.qx-file-view-group .qx-file-view { width:36px; height:36px; border-radius:0; }
+.qx-file-view-group .qx-file-view:first-child { border-radius:10px 0 0 10px; }
+.qx-file-view-group .qx-file-view:last-child { border-radius:0 10px 10px 0; margin-left:-1px; }
+.qx-file-folder { position:relative; padding-right:38px; }
+.qx-file-chevron { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--qx-meta-color); font-size:20px; }
+.qx-file-folders [data-qx-folder] { position:relative; }
+.qx-file-list { display:none; }
+.qx-file-tools .pp-input { flex:1 1 auto; min-width:0; }
+
+
 .qx-file-folders { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 0 14px; }
 
 .qx-file-list { min-width:0; }
