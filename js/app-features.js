@@ -76,7 +76,15 @@
   // Also re-apply after any click that opens a surah (delayed render)
   document.addEventListener('click', function(){ setTimeout(applyMode, 350); });
   addToggle(); setTimeout(addToggle, 500); applyMode();
-  window.quranixHifz = { getMode:function(){return MODE;}, setMode:function(m){MODE=m;save();applyMode();} };
+  window.quranixHifz = {
+    getMode:function(){ return MODE; },
+    setMode:function(m){ MODE=m; save(); applyMode(); },
+    setMem:function(mem){
+      MEM = mem && typeof mem==='object' && !Array.isArray(mem) ? mem : {};
+      save();
+      applyMode();
+    }
+  };
 })();
 // [HIFZ-MODE] end
 
