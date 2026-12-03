@@ -943,7 +943,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     });
     savePackageMeta(packages);
     var html='<span id="qxDlMarker" hidden></span>'
-      +'<div class="qx-file-toolbar"><div class="qx-file-path"><span class="ms" aria-hidden="true">folder_open</span><b id="qxDlCrumb">সব ফাইল</b><small id="qxDlCount"></small></div>'
+      +'<div class="qx-file-toolbar"><div class="qx-file-path"><button type="button" id="qxDlBack" class="qx-file-back" aria-label="ফোল্ডার তালিকায় ফিরুন" title="ফোল্ডার তালিকায় ফিরুন"><span class="ms">arrow_back</span></button><span class="ms" aria-hidden="true">folder_open</span><b id="qxDlCrumb">সব ফাইল</b><small id="qxDlCount"></small></div>'
       +'<div class="qx-file-tools"><input id="qxDlSearch" class="pp-input" placeholder="ফাইল বা ফোল্ডার খুঁজুন..." autocomplete="off">'
       +'<button type="button" class="qx-file-view is-active" data-qx-view="list" aria-label="তালিকা ভিউ"><span class="ms">view_list</span></button>'
       +'<button type="button" class="qx-file-view" data-qx-view="grid" aria-label="গ্রিড ভিউ"><span class="ms">grid_view</span></button></div></div>'
@@ -953,7 +953,8 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       +'<button type="button" class="qx-file-folder" data-qx-folder="tafsir"><span class="ms">menu_book</span><b>তাফসির</b><small>কুরআনের ব্যাখ্যা</small></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="audio"><span class="ms">headphones</span><b>অডিও</b><small>কারি ও সূরা</small></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="hadith"><span class="ms">library_books</span><b>হাদিস</b><small>হাদিসের কিতাব</small></button>'
-      +'<button type="button" class="qx-file-folder" data-qx-folder="packages"><span class="ms">archive</span><b>ডাউনলোড করা</b><small>সংরক্ষিত প্যাকেজ</small></button></div>'
+      +'<button type="button" class="qx-file-folder" data-qx-folder="packages"><span class="ms">archive</span><b>ডাউনলোড করা</b><small>সংরক্ষিত প্যাকেজ</small></button>'
+      +'<button type="button" class="qx-file-folder" data-qx-folder="storage"><span class="ms">database</span><b>স্টোরেজ</b><small>ব্যবহৃত জায়গা</small></button></div>'
       +'<div id="qxDlSearchInfo" class="pp-mini" style="display:none;margin-bottom:8px"></div>'
       +'<div id="qxDlFileList" class="qx-file-list">';
     var isDone=function(k){return packages[k]&&packages[k].status==='complete';};
@@ -1057,12 +1058,15 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       var active='all';
       function showFolder(folder){
         active=folder;
+        var back=box.querySelector('#qxDlBack'); if(back) back.style.visibility=folder==='all'?'hidden':'visible';
         var labels={all:'সব ফাইল',translation:'অনুবাদ',tafsir:'তাফসির',audio:'অডিও',hadith:'হাদিস',packages:'ডাউনলোড করা',storage:'স্টোরেজ'};
         var crumb=box.querySelector('#qxDlCrumb'); if(crumb) crumb.textContent=labels[folder]||'সব ফাইল';
         folders.style.display=folder==='all'?'grid':'none';
         items.forEach(function(item){item.style.display=(folder==='all'||item.dataset.qxCategory===folder)?'':'none';});
         headings.forEach(function(h){h.style.display=folder==='all'?'':'none';});
       }
+      var backButton=box.querySelector('#qxDlBack');
+      if(backButton) backButton.addEventListener('click',function(){showFolder('all');});
       folders.addEventListener('click',function(e){
         var b=e.target.closest('[data-qx-folder]'); if(b) showFolder(b.dataset.qxFolder);
       });
