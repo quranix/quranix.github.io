@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-QURANIX VERSION: v2.0.123
+QURANIX VERSION: v2.0.132
 QX FILE EDIT RULES
 1. NO OVERRIDE RULE - Do not add duplicate rules that override previous ones. Edit existing rule directly.
 2. NO !important - Never use !important in any CSS.
@@ -8,9 +8,9 @@ QX FILE EDIT RULES
 4. DO NOT MINIFY OR MAKE UNREADABLE - Keep code formatted, readable, with line breaks.
 
 ABOUT THIS FILE
-- This file has the page markup only. CSS is in css/ (fonts-themes, base, txt-audio, tools-settings; keep this link order).
+- This file has the page markup only. CSS is in css/ (fonts-themes, base, txt-audio, tools, settings; keep this link order).
 - The JavaScript is in separate files. Do not change the script order at the bottom of this file:
-  quran-data.js, data/topics.js, data/dictionary.js, data/district.js, data/district-images.js, js/quran-core.js, js/quran-cards.js, js/quran-pages.js, data/hadith.js, js/apps.js, js/apps-settings.js, js/apps-features.js
+  quran-data.js, data/topics.js, data/dictionary.js, data/district.js, data/district-images.js, js/quran-core.js, js/quran-cards.js, js/quran-pages.js, data/hadith.js, js/app-core.js, js/app-settings.js, js/app-features.js
 - After you change any file in the app, raise the CACHE number in sw.js so offline users get the new files.
 - Every block has [NAME] start and [NAME] end markers. Keep them. When you add a new function or block, add its markers.
 -->
@@ -40,7 +40,9 @@ ABOUT THIS FILE
 (function(){
   var root = document.documentElement;
   try {
-    root.setAttribute("data-theme", localStorage.getItem("theme") === "light" ? "light" : "dark");
+    var savedTheme = localStorage.getItem("theme");
+    try { savedTheme = JSON.parse(savedTheme); } catch(e) {}
+    root.setAttribute("data-theme", savedTheme === "light" ? "light" : "dark");
   } catch(e) {
     root.setAttribute("data-theme", "dark");
   }
@@ -82,7 +84,8 @@ ABOUT THIS FILE
 <link rel="stylesheet" href="css/fonts-themes.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/txt-audio.css">
-<link rel="stylesheet" href="css/tools-settings.css">
+<link rel="stylesheet" href="css/tools.css">
+<link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
 <!-- [SPLASH] start -->
@@ -262,9 +265,9 @@ ABOUT THIS FILE
 <script src="js/quran-cards.js"></script>
 <script src="js/quran-pages.js"></script>
 <script src="data/hadith.js"></script>
-<script src="js/apps.js"></script>
-<script src="js/apps-settings.js"></script>
-<script src="js/apps-features.js"></script>
+<script src="js/app-core.js"></script>
+<script src="js/app-settings.js"></script>
+<script src="js/app-features.js"></script>
 <!-- [SCRIPTS] end -->
 
 
