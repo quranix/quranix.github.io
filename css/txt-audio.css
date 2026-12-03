@@ -1964,3 +1964,18 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 
 .qx-surah-audio-btn.loading,
 .qx-fa-main-play.loading { animation: qxPlayPulse 1s ease-in-out infinite; }
+
+
+/* Light Mode cards: the former normal fill becomes the hover/active surface. */
+html[data-theme="light"]:not([data-hc]) .ayah,
+html[data-theme="light"]:not([data-hc]) .qx-settings-card {
+  background:transparent;
+  transition:background-color .16s ease;
+}
+html[data-theme="light"]:not([data-hc]) .ayah:hover,
+html[data-theme="light"]:not([data-hc]) .ayah:active,
+html[data-theme="light"]:not([data-hc]) .qx-settings-card:hover,
+html[data-theme="light"]:not([data-hc]) .qx-settings-card:active,
+html[data-theme="light"]:not([data-hc]) .qx-settings-card:focus-visible {
+  background:var(--qx-card-bg);
+}
