@@ -2000,8 +2000,7 @@ setInterval(checkPrayerAlerts, 5000);
     if(sb) sb.onclick=function(){ renderSourcePopup(); };
   }
   function renderHelpPopup(){
-    box.innerHTML=head('{{volunteer_activism}} সহযোগিতা করুন')
-      +'<div style="text-align:center;padding:12px 4px 6px"><div style="width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--qx-main-soft);color:var(--qx-main-color);font-size:28px"><span class="ms" data-nosnippet>volunteer_activism</span></div><b>Quranix-এর উন্নয়নে সহযোগিতা করুন</b><p class="pp-mini" style="margin-top:7px">অ্যাপটির উন্নয়ন, রক্ষণাবেক্ষণ ও ভবিষ্যৎ কার্যক্রমে আপনার সহযোগিতা মূল্যবান।</p><p class="pp-mini" style="margin-top:8px">সহযোগিতার নির্দিষ্ট পদ্ধতি ও পেমেন্ট তথ্য এখনো যুক্ত করা হয়নি।</p></div>';
+    box.innerHTML='<div style="text-align:center;padding:12px 4px 6px"><div style="width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--qx-main-soft);color:var(--qx-main-color);font-size:28px"><span class="ms" data-nosnippet>volunteer_activism</span></div><b>Quranix-এর উন্নয়নে সহযোগিতা করুন</b><p class="pp-mini" style="margin-top:7px">অ্যাপটির উন্নয়ন, রক্ষণাবেক্ষণ ও ভবিষ্যৎ কার্যক্রমে আপনার সহযোগিতা মূল্যবান।</p><p class="pp-mini" style="margin-top:8px">সহযোগিতার নির্দিষ্ট পদ্ধতি ও পেমেন্ট তথ্য এখনো যুক্ত করা হয়নি।</p></div>';
   }
 
   refreshMinis();
