@@ -4363,6 +4363,8 @@ setInterval(checkPrayerAlerts, 5000);
     ],function(){ buildHero(); });
     var nodes=[tools];
     if(qVis.length){ nodes.push(qTitle,quick); }
+    var trackerCard = typeof buildTrackerCard === 'function' ? buildTrackerCard() : null;
+    if(trackerCard) nodes.push(trackerCard);
     if(cVis.length){ nodes.push(cTitle,row); }
     for(var ni=nodes.length-1;ni>=0;ni--) appEl.prepend(nodes[ni]);
   }
@@ -5151,13 +5153,6 @@ function renderTracker(){
   var head=document.createElement('div'); head.className='trk-head';
   var dateStr=new Date().toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   head.innerHTML='<small>'+dateStr+'</small><div class="big">আজকের আমল</div>';
-  var customizeBtn=document.createElement('button');
-  customizeBtn.type='button';
-  customizeBtn.className='dl-btn ghost';
-  customizeBtn.style.cssText='margin-top:8px;background:transparent;color:var(--qx-on-main);border-color:currentColor';
-  customizeBtn.innerHTML='{{edit}} কার্ড সাজান';
-  customizeBtn.onclick=function(e){e.stopPropagation();trkOpenCardCustomize();};
-  head.appendChild(customizeBtn);
   appEl.appendChild(head);
   var sumEl=trkBuildSummary(d,td,nDone,dhDone);
   appEl.appendChild(sumEl);
