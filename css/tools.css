@@ -3255,7 +3255,7 @@ body .audio-bar.with-nav {
   padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
-  background: var(--qx-card-bg);
+  background: transparent;
   color: var(--qx-text-color);
   text-align: left;
   cursor: pointer;
@@ -3284,6 +3284,7 @@ body .audio-bar.with-nav {
 #gridDropdown .g-menu-item:hover,
 #gridDropdown .g-menu-item:focus-visible {
   background: var(--qx-tile-bg);
+  border-color: transparent;
 }
 
 .home-quick-btn:active,
