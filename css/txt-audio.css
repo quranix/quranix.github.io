@@ -1781,11 +1781,11 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   grid-row:1;
   position:relative;
   z-index:1;
-  display:flex;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
   direction:ltr;
   align-items:center;
-  justify-content:space-between;
-  gap:12px;
+  column-gap:12px;
   width:100%;
   min-width:0;
 }
@@ -1821,6 +1821,8 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 }
 
 .qx-sb2 .qx-sb-bn {
+  grid-column:1;
+  justify-self:start;
   display:flex;
   min-width:0;
   flex:1 1 auto;
@@ -1831,9 +1833,11 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 }
 
 .qx-sb2 .qx-sb-ar {
-  flex:0 1 auto;
+  grid-column:2;
+  justify-self:end;
   min-width:0;
-  margin-left:auto;
+  max-width:100%;
+  margin:0;
   text-align:right;
   direction:rtl;
   font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif;
