@@ -264,3 +264,20 @@ html.qx-booting {
   animation-iteration-count: 1;
   transition-duration: .01ms;
 }
+
+
+/* Light theme surfaces: keep neutral grey reserved for interaction states. */
+html[data-theme="light"]:not([data-hc]) {
+  --qx-bg: #fff;
+  --qx-card-bg: #fff;
+  --qx-outer-bg: #fff;
+  --qx-tile-bg: transparent;
+  --qx-hover: var(--qx-c-hover);
+}
+html[data-theme="light"][data-qx-theme]:not([data-hc]) {
+  --qx-bg: #fff;
+  --qx-card-bg: #fff;
+  --qx-outer-bg: #fff;
+  --qx-tile-bg: transparent;
+  --qx-hover: var(--qx-c-hover);
+}
