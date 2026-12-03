@@ -182,7 +182,7 @@ body.bars-hidden > header {
 
 .icon-btn {
   border: 0;
-  background: var(--qx-tile-bg);
+  background: transparent;
   font-size: var(--qx-fs-xl);
   cursor: pointer;
   padding: calc(8px * var(--qx-scale));
@@ -197,7 +197,7 @@ body.bars-hidden > header {
 
 .star {
   border: 0;
-  background: var(--qx-tile-bg);
+  background: transparent;
   font-size: calc(21px * var(--qx-scale));
   color: var(--qx-main-color);
   padding: calc(7px * var(--qx-scale));
