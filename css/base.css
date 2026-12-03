@@ -691,9 +691,9 @@ body.inside-page h1 {
 
 /* গ্রিড ড্রপডাউনের মূল আইটেম — সাবটাইটেল ছাড়া, একই কার্ড */
 #gridDropdown .g-menu-item {
-  border: 1px solid var(--qx-border);
+  border: 1px solid transparent;
   border-radius: var(--qx-radius-lg);
-  background: var(--qx-card-bg);
+  background: transparent;
   margin: 6px 0;
   align-items: center;
   min-height: calc(52px * var(--qx-scale));
@@ -825,7 +825,7 @@ html,body,button,input,select,textarea {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   z-index: 130;
-  background: var(--qx-tile-bg);
+  background: var(--qx-border);
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
   box-shadow: 0 6px 20px rgba(0,0,0,.22);
@@ -2232,6 +2232,11 @@ body.qx-home-edit-mode .home-quick-btn::after {
 [data-home-theme="najat"] {--qx-home-bg:#FFF3E0;--qx-home-card-bg:#FFFFFF;--qx-home-accent:#EF6C00;--qx-home-text:#E65100;--qx-home-soft:color-mix(in srgb,var(--qx-home-accent) 14%,transparent)}
 
 [data-home-theme] .home-section-title {color:var(--qx-home-text)}
+
+[data-theme="dark"][data-home-theme] .home-section-title,
+[data-theme="dark"] .home-section-title {
+  color: var(--qx-text-color);
+}
 
 [data-theme="dark"] .home-tile:hover {
   box-shadow: 0 8px 20px rgba(0,0,0,0.3);
