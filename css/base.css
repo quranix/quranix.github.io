@@ -104,14 +104,16 @@ body.bars-hidden > header {
   bottom: calc(76px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  background: var(--qx-text-color);
-  color: var(--qx-bg);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  border: 1px solid var(--qx-border);
+  box-shadow: 0 4px 18px rgba(0,0,0,.12);
   padding: calc(8px * var(--qx-scale)) calc(16px * var(--qx-scale));
   border-radius: var(--qx-radius-lg);
   font-size: var(--qx-fs-md);
   z-index: var(--qx-z-toast);
   animation: fadeInOut 2s ease;
-  max-width: 90vw;
+  max-width: min(90vw, 440px);
   text-align: center;
   white-space: pre-line;
 }
