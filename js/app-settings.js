@@ -922,6 +922,9 @@ function importUserBackup(file, onDone){
     }
 
     // Update in-memory state only after every storage write has succeeded.
+    if(d.hifzMem && window.quranixHifz && typeof window.quranixHifz.setMem === "function") {
+      window.quranixHifz.setMem(d.hifzMem);
+    }
     { const sv = qxSavedFromBackup(d); if(sv) saved = sv; }
     if(d.last && (d.last.t === "s" || d.last.t === "j") && Number.isFinite(d.last.n)) last = d.last;
     if(d.notes && typeof d.notes === "object" && !Array.isArray(d.notes)) ayahNotes = d.notes;
