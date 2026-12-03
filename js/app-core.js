@@ -1750,6 +1750,9 @@ function qxFlipSet(el, ms, noAnim){
 
 // [PAGE: Prayer] start
 function renderPrayer(){
+  const featureControls=document.getElementById("quranFeatureControls");
+  if(featureControls) featureControls.style.display="flex";
+
   window.qxCdResync = null;
   stopCompass();
   showOther("নামাজ ও কিবলা");
@@ -2115,6 +2118,9 @@ function duaTabs(cur){
 let ts = lsGet("tasbih", { k:"sub", c:{ sub:0, ham:0, akb:0, free:0 }, t:33 });
 if (!ts.c) ts.c = {};
 function renderTasbih(){
+  const featureControls=document.getElementById("quranFeatureControls");
+  if(featureControls) featureControls.style.display="none";
+
   showOther("তাসবিহ");
   app.appendChild(duaTabs("tasbih"));
   const page = mk("div", "qx-sec-page qx-tsb qx-tsb-page");
@@ -2291,6 +2297,9 @@ function qxDuaCard(d, n, opts){
   return card;
 }
 function renderDua(){
+  const featureControls=document.getElementById("quranFeatureControls");
+  if(featureControls) featureControls.style.display="none";
+
   showOther("দোয়া ও তাসবিহ");
   app.appendChild(duaTabs("dua"));
   const page = mk("div", "qx-sec-page qx-dua-page");
