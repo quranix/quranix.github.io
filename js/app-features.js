@@ -1044,7 +1044,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     // The hint bar shows only when the page really has tappable Quran words.
     const bar = document.getElementById('wwBar'); if(bar) bar.classList.toggle('show', ON && !!document.querySelector('.ww-word'));
   }
-  window.toggleWordMode=function(){ ON=!ON; apply(); if(ON && typeof showToast==='function') showToast('শব্দে শব্দে মোড চালু — যেকোনো শব্দে ট্যাপ করো'); };
+  window.toggleWordMode=function(){ ON=!ON; apply(); };
   // Click delegation for words
   document.addEventListener('click', function(e){
     var w=e.target.closest('.ww-word'); if(!w) return;
