@@ -1044,7 +1044,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         var labels={folders:'ফোল্ডার',all:'সব ফাইল',translation:'অনুবাদ',tafsir:'তাফসির',audio:'অডিও',hadith:'হাদিস',storage:'স্টোরেজ'};
         var crumb=box.querySelector('#qxDlCrumb');
         if(crumb) crumb.textContent=labels[folder]||'ফোল্ডার';
-        folders.style.display=folder==='folders'?'grid':'none';
+        folders.style.display=folder==='folders'?'flex':'none';
         list.style.display=folder==='folders'?'none':'block';
         items.forEach(function(item){
           item.style.display=(folder==='all'||item.dataset.qxCategory===folder)?'':'none';
@@ -1057,16 +1057,6 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       folders.addEventListener('click',function(e){
         var b=e.target.closest('[data-qx-folder]');
         if(b) showFolder(b.dataset.qxFolder);
-      });
-      box.querySelectorAll('[data-qx-view]').forEach(function(b){
-        b.addEventListener('click',function(){
-          box.querySelectorAll('[data-qx-view]').forEach(function(x){
-            var selected=x===b;
-            x.classList.toggle('is-active',selected);
-            x.setAttribute('aria-pressed',selected?'true':'false');
-          });
-          list.classList.toggle('is-grid',b.dataset.qxView==='grid');
-        });
       });
       var count=box.querySelector('#qxDlCount'); if(count) count.textContent=items.length+' আইটেম';
       showFolder('folders');
