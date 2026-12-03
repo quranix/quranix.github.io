@@ -1,0 +1,254 @@
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(../fonts/hind-siliguri-300.woff) format("woff");
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/hind-siliguri-400.woff) format("woff");
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/hind-siliguri-500.woff) format("woff");
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/hind-siliguri-600.woff) format("woff");
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/hind-siliguri-700.woff) format("woff");
+}
+
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../fonts/noto-naskh-arabic.woff) format("woff");
+}
+
+@font-face {
+  font-family: "Amiri Quran";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/amiri-quran.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Serif Bengali";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/noto-serif-bengali-400.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Serif Bengali";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/noto-serif-bengali-700.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "Kalpurush";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/kalpurush.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: 'MSLocal';
+  font-style: normal;
+  font-weight: 200;
+  font-display: block;
+  src: url(../fonts/material-symbols-rounded.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'QXIslamic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(../fonts/islamic-icons.ttf) format('truetype');
+}
+
+/* [FONTS] end */
+/* [THEME-VARIABLES] start */
+:root {
+  --qx-c-white: #ffffff;
+  --qx-c-offwhite: #f5f5f5;
+  --qx-c-ink: #2b2b2b;
+  --qx-c-navy: #1f2a44;
+  --qx-c-gray: #e5e7eb;
+  --qx-c-mist: #e8ebf0;
+  --qx-c-meta: #6b6b6b;
+  --qx-c-green: #4cc79b;
+  --qx-c-teal: #0f766e;
+  --qx-c-teal-deep: #0b5c56;
+  --qx-c-mint-hc: #7fffd0;
+  --qx-c-night: #0a1625;
+  --qx-c-night-outer: #08101b;
+  --qx-c-night-ink: #0b1727;
+  --qx-c-night-chip: #11253d;
+  --qx-c-night-raise: #273449;
+  --qx-c-night-border: #4a5a6a;
+  --qx-c-night-muted: #a7b0be;
+  --qx-bg: var(--qx-c-white);
+  --qx-outer-bg: var(--qx-c-offwhite);
+  --qx-card-bg: var(--qx-c-offwhite);
+  --qx-text-color: var(--qx-c-ink);
+  --qx-meta-color: var(--qx-c-meta);
+  --qx-nav-color: var(--qx-c-ink);
+  --qx-main-color: var(--qx-c-teal);
+  --qx-main-soft: color-mix(in srgb, var(--qx-main-color) 12%, transparent);
+  --qx-icon-color: var(--qx-text-color);
+  --qx-icon-bg: var(--qx-tile-bg);
+  --qx-hero-chip: rgba(255,255,255,.18);
+  --qx-colon-a: #ffffff;
+  --qx-colon-b: #99f6e4;
+  --qx-on-main: var(--qx-c-white);
+  --qx-on-teal: #fff;
+  --qx-knob: #fff;
+  --qx-badge-bg: #e6e8ea;
+  --qx-border: var(--qx-c-gray);
+  --qx-tile-bg: var(--qx-c-offwhite);
+  --qx-hover: color-mix(in srgb, var(--qx-main-color) 8%, transparent);
+  --qx-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  --qx-highlight: #dfe3e8;
+  --qx-danger: #d32f2f;
+  --qx-success: #2e7d32;
+  --qx-event: #e67e22;
+  --qx-tj-ghunnah: #e67e22;
+  --qx-tj-qalqalah: #2563eb;
+  --qx-tj-ikhfa: var(--qx-success);
+  --qx-tj-idgham: #9333ea;
+  --qx-tj-iqlab: #db2777;
+  --qx-tj-madd: var(--qx-danger);
+  --qx-tj-lam: #0891b2;
+  --qx-scale: 1;
+  --qx-tag-bg: #eceeef;
+  --qx-tag-text: #4b5563;
+  --qx-pad-sm: calc(10px * var(--qx-scale));
+  --qx-pad-item: calc(14px * var(--qx-scale)) calc(18px * var(--qx-scale));
+  --qx-item-padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  --qx-item-min-height: calc(68px * var(--qx-scale));
+  --qx-pad: calc(20px * var(--qx-scale));
+  --qx-pad-xl: calc(60px * var(--qx-scale)) 0;
+  --qx-gap: calc(10px * var(--qx-scale));
+  --qx-radius: 8px;
+  --qx-radius-lg: 12px;
+  --qx-radius-pill: 999px;
+  --qx-fs-xs: calc(11px * var(--qx-scale));
+  --qx-fs-sm: calc(12px * var(--qx-scale));
+  --qx-fs-md: calc(13px * var(--qx-scale));
+  --qx-fs: calc(14px * var(--qx-scale));
+  --qx-fs-lg: calc(16px * var(--qx-scale));
+  --qx-fs-xl: calc(18px * var(--qx-scale));
+  --qx-fs-ar-base: 30px;
+  --qx-fs-bn-base: 18px;
+  --qx-fs-ar: calc(var(--qx-fs-ar-base) * var(--qx-scale));
+  --qx-fs-bn: calc(var(--qx-fs-bn-base) * var(--qx-scale));
+  --qx-font-arabic: "Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif;
+  --qx-font: "Hind Siliguri","Noto Serif Bengali","Kalpurush","Noto Sans Bengali",sans-serif;
+  --qx-content-max: 720px;
+  --qx-gutter: 14px;
+  --qx-z-header: 50;
+  --qx-z-search-panel: 40;
+  --qx-z-nav: 30;
+  --qx-z-modal: 100;
+  --qx-z-toast: 10100;
+  --qx-z-dropdown: 90;
+  --qx-header-transition: transform .25s ease;
+  --qx-btn-h: calc(44px * var(--qx-scale));
+  --qx-btn-h-sm: calc(36px * var(--qx-scale));
+  --qx-icon-size: calc(22px * var(--qx-scale));
+}
+
+html.qx-booting {
+  --qx-header-transition: none;
+}
+
+[data-theme="dark"] {
+  --qx-bg: var(--qx-c-night);
+  --qx-outer-bg: var(--qx-c-night-outer);
+  --qx-card-bg: var(--qx-c-night);
+  --qx-text-color: var(--qx-c-offwhite);
+  --qx-meta-color: var(--qx-c-night-muted);
+  --qx-nav-color: var(--qx-meta-color);
+  --qx-main-color: var(--qx-c-green);
+  --qx-main-soft: rgba(76,199,155,.16);
+  --qx-icon-color: var(--qx-main-color);
+  --qx-icon-bg: var(--qx-main-soft);
+  --qx-hero-chip: color-mix(in srgb, var(--qx-on-main) 14%, transparent);
+  --qx-colon-a: #0a1625;
+  --qx-colon-b: #0f766e;
+  --qx-on-main: var(--qx-c-night-ink);
+  --qx-border: var(--qx-c-night-border);
+  --qx-tile-bg: var(--qx-c-night-chip);
+  --qx-hover: var(--qx-c-night-raise);
+  --qx-badge-bg: var(--qx-c-night-raise);
+  --qx-shadow: 0 4px 14px rgba(0,0,0,0.22);
+  --qx-highlight: #4b544e;
+  --qx-danger: #f87171;
+  --qx-success: #4ade80;
+  --qx-tj-qalqalah: #60a5fa;
+  --qx-tj-idgham: #c084fc;
+  --qx-tj-iqlab: #f472b6;
+}
+
+[data-theme="light"] {
+  --qx-bg: #F5F5F5;
+  --qx-outer-bg: #E5E7EB;
+  --qx-hover: var(--qx-outer-bg);
+}
+
+[data-hc=""] {
+  --qx-text-color: #000;
+  --qx-meta-color: #333;
+  --qx-border: #777;
+  --qx-main-color: var(--qx-c-teal-deep);
+  --qx-tile-bg: #fff;
+  --qx-hover: var(--qx-c-gray);
+}
+
+[data-theme="dark"][data-hc=""] {
+  --qx-text-color: #fff;
+  --qx-meta-color: #e5e5e5;
+  --qx-border: #aaa;
+  --qx-main-color: var(--qx-c-mint-hc);
+  --qx-tile-bg: #111;
+  --qx-hover: #333;
+}
+
+[data-theme="light"][data-hc=""] {
+  --qx-hover: var(--qx-outer-bg);
+}
+
+[data-reduced-motion=""] *,[data-reduced-motion=""] *::before,[data-reduced-motion=""] *::after {
+  scroll-behavior: auto;
+  animation-duration: .01ms;
+  animation-iteration-count: 1;
+  transition-duration: .01ms;
+}
