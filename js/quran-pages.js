@@ -892,7 +892,8 @@ async function openSurah(n, y, targetAyah){
       surahHeader.appendChild(b);
     }
     const sbBottom = mkSb("div", "qx-sb-bottom");
-    sbBottom.append(mkSb("span", "qx-sb-chip", isMadani ? "মাদানী" : "মাক্কী"), mkSb("span", "qx-sb-chip", toBn(ayahs.length) + " আয়াত"));
+    // ফুটারে আয়াত সংখ্যা বামে, মাক্কী/মাদানী ডানে — DOM order-ও স্পষ্ট রাখা হলো।
+    sbBottom.append(mkSb("span", "qx-sb-chip qx-sb-ayah-count", toBn(ayahs.length) + " আয়াত"), mkSb("span", "qx-sb-chip qx-sb-revelation", isMadani ? "মাদানী" : "মাক্কী"));
     surahHeader.appendChild(sbBottom);
     app.appendChild(surahHeader);
     window._activeAyahList = ayahs;
