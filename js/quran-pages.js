@@ -755,7 +755,7 @@ function ayahCard(label, ar, bn, a, removable){
     noteBtn.textContent = ayahNotes[k] ? "{{edit_note}}" : "{{edit}}";
             st = document.createElement("button"); st.type = "button"; st.setAttribute("aria-label", "সংরক্ষিত আয়াত"); st.className = "star";
     st.textContent = savedHas("quran", k) ? "{{star:f}}" : "{{star}}";
-    st.onclick = () => { const on = savedToggle("quran", k); st.textContent = on ? "{{star:f}}" : "{{star}}"; showToast(on ? "সংরক্ষিত হয়েছে" : "সংরক্ষণ সরানো হয়েছে"); if (removable && !on) d.remove(); };
+    st.onclick = () => { const on = savedToggle("quran", k); st.textContent = on ? "{{star:f}}" : "{{star}}"; if (removable && !on) d.remove(); };
   const hifzOn = () => document.body.classList.contains("hifz-on") && !!d._hifz;
         const renderNoteEl = (txt) => {
       const oldBox = d.querySelector(".note-box");
