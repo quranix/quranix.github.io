@@ -5101,3 +5101,14 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-tsb-page { gap:6px; }
 .qx-dua-page > .qx-gh { margin-block:4px; }
 .qx-dua-page > .ayah.qx-sec-card { margin-block:0; }
+
+
+/* Grid Navigation icon: only the four panes fill; keep the button surface transparent. */
+#gridMenu { background:transparent; }
+#gridMenu:hover,
+#gridMenu:active,
+#gridMenu[aria-expanded="true"] { background:transparent; }
+#gridMenu svg rect { fill:transparent; transition:fill .16s ease; }
+#gridMenu:hover svg rect,
+#gridMenu:active svg rect,
+#gridMenu[aria-expanded="true"] svg rect { fill:currentColor; }
