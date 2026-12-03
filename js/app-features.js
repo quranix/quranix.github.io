@@ -61,11 +61,11 @@
   }
   // Header toggle button
   function addToggle(){
-    const tools = document.getElementById('gQuick'); if(!tools||document.getElementById('hifzToggle')) return;
+    const tools = document.getElementById('quranFeatureControls'); if(!tools||document.getElementById('hifzToggle')) return;
     var b=document.createElement('button'); b.id='hifzToggle'; b.className='g-quick-btn'; b.title='হিফজ মোড'; b.innerHTML='{{psychology}}<span>হিফজ</span>';
     b.onclick=function(){ MODE = (MODE==='off' ? 'bn' : 'off'); clearOv(); save(); applyMode();
       if(typeof showToast==='function') showToast(MODE==='off' ? 'হিফজ মোড বন্ধ' : 'হিফজ মোড চালু — বাংলা লুকানো আছে'); };
-    tools.insertBefore(b, tools.firstChild);
+    tools.appendChild(b);
   }
   document.querySelectorAll('#hifzBar .hifz-chip').forEach(function(c){
     c.onclick=function(){ MODE=c.dataset.hifz; clearOv(); save(); applyMode(); };
@@ -948,20 +948,17 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   window.setTajweed=function(v){ ON=!!v; apply(); };
   // Tajweed Color shortcut is placed in the first quick-grid row.
   function addTajweedQuick(){
-    const tools = document.getElementById('gQuick');
-    if(!tools || document.getElementById('tajweedQuickToggle')) return;
+    const tools = document.getElementById('quranFeatureControls');
+    if(!tools || document.getElementById('tajweedToggle')) return;
     var b=document.createElement('button');
-    b.id='tajweedQuickToggle'; b.className='g-quick-btn'; b.title='তাজভিদ কালার';
+    b.id='tajweedToggle'; b.className='g-quick-btn'; b.title='তাজভিদ কালার';
     b.innerHTML='{{palette}}<span>তাজভিদ কালার</span>';
     b.onclick=function(){ window.toggleTajweed(); };
     tools.appendChild(b);
     b.classList.toggle('on', ON);
   }
   addTajweedQuick(); setTimeout(addTajweedQuick, 700);
-  // Keep the quick-grid button state synchronized with the setting.
-  var oldApply=apply;
-  apply=function(){ oldApply(); const quick = document.getElementById('tajweedQuickToggle'); if(quick) quick.classList.toggle('on', ON); };
-  // Tajweed color remains available from the grid navigation quick row.
+  // Tajweed color remains available from the Quran reader controls.
   const lc = document.getElementById('tajweedLegendClose');
   if(lc) lc.onclick=function(){ ON=false; apply(); };
   // Apply after surah loads (ayahCards render later)
@@ -1085,10 +1082,10 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     }
   }
   function addBtn(){
-    const tools = document.getElementById('gQuick'); if(!tools||document.getElementById('wwToggle')) return;
+    const tools = document.getElementById('quranFeatureControls'); if(!tools||document.getElementById('wwToggle')) return;
     var b=document.createElement('button'); b.id='wwToggle'; b.className='g-quick-btn'; b.title='শব্দে শব্দে অনুবাদ'; b.innerHTML='{{abc}}<span>শব্দে শব্দে</span>';
     b.onclick=function(){ window.toggleWordMode(); };
-    tools.insertBefore(b, tools.firstChild);
+    tools.appendChild(b);
   }
   addBtn(); setTimeout(addBtn, 600);
   const bc =document.getElementById('wwBarClose'); if(bc) bc.onclick=function(){ ON=false; apply(); };
