@@ -4,7 +4,7 @@
    BASED ON: your sw.js (v2.0.109) structure + v2.0.119 version from sw_2aa6e4.js
 */
 
-const CACHE = 'quranix-v2.0.133';
+const CACHE = 'quranix-v2.0.134';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v2';
 const CACHE_PREFIX = 'quranix-';
 
@@ -18,7 +18,6 @@ const CORE_ASSETS = [
   './css/tools.css',
   './css/settings.css',
   './quran-data.js', // keep for backward compat
-  './data/quran-data.js', // new path in v2.0.119
   './data/topics.js',
   './data/dictionary.js',
   './data/district.js',
@@ -89,26 +88,40 @@ async function syncAssets() {
   }
 }
 
+async function installAsset(cache, url, required) {
+  try {
+    const response = await fetch(new Request(url, { cache: 'reload' }));
+    if (!response || !response.ok) {
+      throw new Error('HTTP ' + (response ? response.status : 'no response') + ' for ' + url);
+    }
+    await cache.put(url, response);
+    return true;
+  } catch (error) {
+    if (required) throw error;
+    return false;
+  }
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then(async cache => {
-        const installAssets = [...new Set([...CORE_ASSETS, ...OPTIONAL_ASSETS])];
-        for (let i = 0; i < installAssets.length; i += 4) {
-          await Promise.all(
-          installAssets.slice(i, i + 4).map(async url => {
-            try {
-              const response = await fetch(new Request(url, { cache: 'reload' }));
-              if (response && response.ok) {
-                await cache.put(url, response);
-              }
-            } catch (error) {}
-          })
-          );
-        }
-      })
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      for (let i = 0; i < CORE_ASSETS.length; i += 4) {
+        await Promise.all(
+          CORE_ASSETS.slice(i, i + 4).map(url => installAsset(cache, url, true))
+        );
+      }
+      for (let i = 0; i < OPTIONAL_ASSETS.length; i += 4) {
+        await Promise.all(
+          OPTIONAL_ASSETS.slice(i, i + 4).map(url => installAsset(cache, url, false))
+        );
+      }
+      await self.skipWaiting();
+    } catch (error) {
+      await caches.delete(CACHE);
+      throw error;
+    }
+  })());
 });
 
 self.addEventListener('activate', event => {
@@ -123,13 +136,12 @@ function isCodeRequest(request, url) {
     /\.(html|js|css|json)$/.test(url.pathname);
 }
 
-async function cacheFirstWithBackgroundUpdate(request, cacheRequest, event) {
-  const cache = await caches.open(CACHE);
-  const cached = await cache.match(cacheRequest);
+function cacheFirstWithBackgroundUpdate(request, cacheRequest, event) {
   const refresh = (async () => {
     try {
       const response = await fetch(request);
       if (response && response.ok) {
+        const cache = await caches.open(CACHE);
         await cache.put(cacheRequest, response.clone());
       }
       return response;
@@ -137,11 +149,25 @@ async function cacheFirstWithBackgroundUpdate(request, cacheRequest, event) {
       return null;
     }
   })();
+
+  // waitUntil must be called while the fetch event is still active,
+  // before any asynchronous work yields control.
   event.waitUntil(refresh);
-  if (cached) return cached;
-  const networkResponse = await refresh;
-  if (networkResponse) return networkResponse;
-  return new Response('Offline', { status: 503, statusText: 'Service Unavailable', headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+
+  return (async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(cacheRequest);
+    if (cached) return cached;
+
+    const networkResponse = await refresh;
+    if (networkResponse) return networkResponse;
+
+    return new Response('Offline', {
+      status: 503,
+      statusText: 'Service Unavailable',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  })();
 }
 
 async function cacheFirst(request, cacheRequest) {
