@@ -136,6 +136,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
   st.className='star';
   st.setAttribute('aria-label','সংরক্ষিত হাদিস');
   var key = 'hadith:'+book+':'+chapterNo+':'+hid;
+  var readKey = 'hadith|local-'+book+'|'+chapterNo+'|'+hid;
   try{ st.textContent = (typeof savedHas==='function' && savedHas('hadith', key)) ? '{{star:f}}' : '{{star}}'; }catch(e){ st.textContent='{{star}}'; }
   st.onclick = function(){
     try{
@@ -146,6 +147,15 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
   };
 
   // Menu - NO play, NO hifz, NO pic banao, NO tafseer
+  addMenu(5, function(){
+    return (typeof hadithReadHas==='function' && hadithReadHas(readKey))
+      ? '{{check_circle:f}} পড়া হয়নি চিহ্নিত'
+      : '{{check_circle}} পড়া হয়েছে চিহ্নিত';
+  }, function(){
+    if(typeof hadithReadToggle!=='function') return;
+    var on=hadithReadToggle(readKey,{title:label,book:bookName,ar:ar,bn:bn,en:en,ref:refText});
+    if(typeof showToast==='function') showToast(on?'পড়া হয়েছে হিসেবে মার্ক করা হয়েছে':'মার্ক সরানো হয়েছে');
+  });
   addMenu(10, function(){return '{{content_copy}} কাস্টম কপি';}, function(){
     hadithCopySheet({label:label, ar:ar, bn:bn, en:(h.en||''), refText:refText});
   });

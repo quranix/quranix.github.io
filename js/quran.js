@@ -554,7 +554,7 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
     {id:'AbuDaud',name:'সুনান আবু দাউদ',chapters:43,local:'abudawud',folder:'AbuDaud'},
     {id:'At-tirmizi',name:'জামে আত-তিরমিজি',chapters:49,local:'tirmidhi',folder:'At-tirmizi'},
     {id:'Al-Nasai',name:'সুনান আন-নাসাঈ',chapters:52,local:'nasai',folder:'Al-Nasai'},
-    {id:'Ibne-Mazah',name:'সুনান ইবনে মাজাহ',chapters:38,local:'ibnemajah',folder:'Ibne-Mazah'}
+    {id:'Ibne-Mazah',name:'সুনান ইবনে মাজাহ',chapters:38,local:'ibnmajah',folder:'Ibne-Mazah'}
   ];
   /* হাদিসের ডেটা এখন অ্যাপের নিজের data/hadith/<গ্রন্থ>/ ফোল্ডার থেকে নামে (CDN আর লাগে না)। */
   /* NOTE: CDN ref কমিট হ্যাশে পিন করা আছে, তাই রিপো বদলালেও অ্যাপ ভাঙবে না। হ্যাশ বদলাতে চাইলে এখানেই বদলান। */
@@ -699,7 +699,8 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
           var tafData=await contentGet(tafKey);
           var tafExpected=Number(surahList[ts-1].numberOfAyahs||0);
           function validTafsirRows(rows){
-            if(!Array.isArray(rows) || !rows.length) return false;
+            if(!Array.isArray(rows)) return false;
+            if(!rows.length) return true;
             var seen={};
             return rows.every(function(row){
               var n=Number(row&&row.verse_number);
@@ -715,22 +716,33 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
               var response=await fetch(base+tafsirSlug+'/'+ts+'.json',{signal:job.controller.signal});
               if(!response.ok) return {status:response.status,rows:[]};
               var payload=await response.json();
-              if(!payload || !Array.isArray(payload.ayahs)) return {status:200,rows:[],badShape:true};
+              var sourceRows=Array.isArray(payload)?payload:(payload&&Array.isArray(payload.ayahs)?payload.ayahs:null);
+              if(!sourceRows) return {status:200,rows:[],badShape:true};
               var byNo={};
-              payload.ayahs.forEach(function(row){
-                var n=Number(row&&(row.ayah||row.verse_number)||0), t=String(row&&row.text||'').trim();
+              sourceRows.forEach(function(row,index){
+                var n=Number(row&&(row.ayah||row.verse_number)||(Array.isArray(payload)?index+1:0)), t=String(row&&row.text||'').trim();
                 if(!Number.isInteger(n) || n<1 || n>tafExpected || !t) return;
                 if(!byNo[n]) byNo[n]=[];
                 if(byNo[n].indexOf(t)<0) byNo[n].push(t);
               });
               var rows=Object.keys(byNo).map(Number).sort(function(x,y){return x-y;}).map(function(n){return {verse_number:n,verse_key:ts+':'+n,text:byNo[n].join('\n\n')};});
-              return {status:200,rows:rows};
+              return {status:200,rows:rows,validShape:true};
             };
-            var tafResult=await tafsirFromUrl(TAFSIR_CDN);
-            if(!tafResult.rows.length) tafResult=await tafsirFromUrl(TAFSIR_CDN_MAIN);
-            if(!tafResult.rows.length){
-              if(tafResult.status!==200) throw new Error('তাফসির API HTTP '+toBn(tafResult.status)+' (সূরা '+toBn(ts)+')');
+            var tafResult={status:0,rows:[]};
+            var tafSources=[TAFSIR_CDN,TAFSIR_CDN_MAIN,TAFSIR_RAW_CDN];
+            for(var ti=0;ti<tafSources.length;ti++){
+              try{
+                tafResult=await tafsirFromUrl(tafSources[ti]);
+                if(tafResult.rows.length || tafResult.validShape) break;
+              }catch(fetchError){
+                if(job.cancelled || (fetchError && fetchError.name==='AbortError')) throw fetchError;
+                tafResult={status:0,rows:[],networkError:fetchError};
+              }
+            }
+            if(!tafResult.validShape && !tafResult.rows.length){
+              if(tafResult.status && tafResult.status!==200) throw new Error('তাফসির API HTTP '+toBn(tafResult.status)+' (সূরা '+toBn(ts)+')');
               if(tafResult.badShape) throw new Error('তাফসিরের ডেটা কাঠামো সঠিক নয়: সূরা '+toBn(ts));
+              if(tafResult.networkError) throw new Error('তাফসির ডেটা উৎসে সংযোগ করা যায়নি: সূরা '+toBn(ts));
               throw new Error('সূরা '+toBn(ts)+'-এর তাফসির ডেটা উৎসে পাওয়া যায়নি');
             }
             tafData=tafResult.rows;
@@ -2808,6 +2820,7 @@ const TAFSIR_CDN = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/"
 /* NOTE: ফলব্যাক ref-ও কমিট হ্যাশে পিন করা আছে। */
 const TAFSIR_CDN_FALLBACK_REF = "311a038";
 const TAFSIR_CDN_MAIN = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@" + TAFSIR_CDN_FALLBACK_REF + "/tafsir/";
+const TAFSIR_RAW_CDN = "https://raw.githubusercontent.com/spa5k/tafsir_api/v1.2.3/tafsir/";
 function getTafsirSlug(id){ const item=TAFSIRS.find(t=>Number(t[0])===Number(id)); return item?item[2]:""; }
 let tafsirId = lsGet("tafsirId", 164);
 async function shareTextOrCopy(text, title, copyMessage){
@@ -3907,10 +3920,13 @@ function ayahCard(label, ar, bn, a, removable){
   };
   const copyBtn = document.createElement("button");
   copyBtn.className = "icon-btn";
-  copyBtn.title = "কাস্টম কপি";
-  copyBtn.setAttribute("aria-label", "কাস্টম কপি");
+  copyBtn.title = "কপি করুন";
+  copyBtn.setAttribute("aria-label", "আয়াত কপি করুন");
   copyBtn.textContent = "{{content_copy}}";
-  copyBtn.onclick = openCustomCopy;
+  copyBtn.onclick = () => {
+    const text = `[${label}]\n${ar}\n\n${bn}\n— Quranix`;
+    copyText(text, "আয়াত কপি হয়েছে!");
+  };
   const shareBtn = document.createElement("button");
   shareBtn.type = "button";
   shareBtn.setAttribute("aria-label", "আয়াত শেয়ার করুন");

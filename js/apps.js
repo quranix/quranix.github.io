@@ -5151,6 +5151,13 @@ function renderTracker(){
   var head=document.createElement('div'); head.className='trk-head';
   var dateStr=new Date().toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   head.innerHTML='<small>'+dateStr+'</small><div class="big">আজকের আমল</div>';
+  var customizeBtn=document.createElement('button');
+  customizeBtn.type='button';
+  customizeBtn.className='dl-btn ghost';
+  customizeBtn.style.cssText='margin-top:8px;background:transparent;color:var(--qx-on-main);border-color:currentColor';
+  customizeBtn.innerHTML='{{edit}} কার্ড সাজান';
+  customizeBtn.onclick=function(e){e.stopPropagation();trkOpenCardCustomize();};
+  head.appendChild(customizeBtn);
   appEl.appendChild(head);
   var sumEl=trkBuildSummary(d,td,nDone,dhDone);
   appEl.appendChild(sumEl);

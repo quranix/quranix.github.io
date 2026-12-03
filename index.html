@@ -4575,8 +4575,13 @@ body.bars-hidden nav {
 .ms.f:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
 nav button.on .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
 button:active .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
+button:focus-visible .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
 .g-menu-item:active .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)) {
   font-variation-settings: 'FILL' 1;
+}
+.ms[data-i="hijri"],
+.ms[data-i="qurbani"] {
+  font-variation-settings: 'FILL' 0;
 }
 nav button.on .dua-ic {
   stroke-width: 1.7;
@@ -6318,7 +6323,7 @@ html.in-app .install-menu-item.show {
 
 .ms.qi[data-i="qurbani"] {
   --qi-o: "\e804";
-  --qi-s: "\e826";
+  --qi-s: "\e804";
 }
 .ms-svg-fill {
   width: 1em;
