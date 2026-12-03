@@ -623,7 +623,11 @@ body.quran-mode.hifz-on #hifzBar {
   border-color: var(--qx-main-color);
 }
 
-.ayah .bn.hifz-hide {
+.ayah .bn.hifz-hide,
+.ayah .en.hifz-hide,
+.ayah .translation.hifz-hide,
+.ayah .trans.hifz-hide,
+.ayah .translation-text.hifz-hide {
   display: none;
 }
 
