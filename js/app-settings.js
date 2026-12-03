@@ -790,6 +790,11 @@ async function exportUserBackup(){
       dstAdd: lsGet("dstAdd", 0),
       prayerAlerts: lsGet("prayerAlerts", null),
       tracker: lsGet("quranix_tracker", null),
+      hifzMem: lsGet("quranix_hifz_mem", {}),
+      hadithMem: lsGet("quranix_hadith_mem", {}),
+      hadithRead: lsGet("quranix_hadith_read", {}),
+      hadithBookmarks: lsGet("quranix_hadith_bookmarks", []),
+      khatam: lsGet("quranix_khatam", null),
       edition: lsGet("edition", "bn.bengali"),
       reciter: lsGet("reciter", "Saood_ash-Shuraym_128kbps"),
       fs: parseInt(localStorage.getItem("fs")) || 30,
@@ -827,6 +832,13 @@ function qxSafeParseBackup(raw){
     const d = parsed.data;
     if(d.bm !== undefined && !Array.isArray(d.bm)) return null;
     if(d.notes !== undefined && (!d.notes || typeof d.notes !== "object" || Array.isArray(d.notes))) return null;
+    ["hifzMem", "hadithMem", "hadithRead"].forEach(function(key){
+      if(d[key] !== undefined && (!d[key] || typeof d[key] !== "object" || Array.isArray(d[key]))) throw new Error("Invalid " + key);
+      if(d[key] && Object.keys(d[key]).length > 10000) throw new Error("Too many " + key + " entries");
+    });
+    if(d.hadithBookmarks !== undefined && !Array.isArray(d.hadithBookmarks)) return null;
+    if(d.hadithBookmarks && d.hadithBookmarks.length > 10000) return null;
+    if(d.khatam !== undefined && d.khatam !== null && (!d.khatam || typeof d.khatam !== "object" || Array.isArray(d.khatam))) return null;
     if(d.tzMode !== undefined){ const tzN = qxNormTz(d.tzMode); if(tzN === null) return null; d.tzMode = tzN; }
     if(d.dstAdd !== undefined && !Number.isFinite(d.dstAdd)) return null;
     if(d.fs !== undefined && (!Number.isFinite(d.fs) || d.fs < 20 || d.fs > 48)) return null;
@@ -871,6 +883,11 @@ function importUserBackup(file, onDone){
     if(typeof d.tzMode === "string") add("tzMode", d.tzMode);
     if(Number.isFinite(d.dstAdd)) add("dstAdd", d.dstAdd);
     if(d.prayerAlerts && d.prayerAlerts.prayers && typeof d.prayerAlerts.prayers === "object") add("prayerAlerts", d.prayerAlerts);
+    if(d.hifzMem && typeof d.hifzMem === "object" && !Array.isArray(d.hifzMem)) add("quranix_hifz_mem", d.hifzMem);
+    if(d.hadithMem && typeof d.hadithMem === "object" && !Array.isArray(d.hadithMem)) add("quranix_hadith_mem", d.hadithMem);
+    if(d.hadithRead && typeof d.hadithRead === "object" && !Array.isArray(d.hadithRead)) add("quranix_hadith_read", d.hadithRead);
+    if(Array.isArray(d.hadithBookmarks)) add("quranix_hadith_bookmarks", d.hadithBookmarks);
+    if(d.khatam && typeof d.khatam === "object" && !Array.isArray(d.khatam)) add("quranix_khatam", d.khatam);
     if(d.tracker && typeof d.tracker === "object" && !Array.isArray(d.tracker)) {
       const trackerSafe = {
         namaz: d.tracker.namaz && typeof d.tracker.namaz === "object" && !Array.isArray(d.tracker.namaz) ? d.tracker.namaz : {},
@@ -1927,7 +1944,7 @@ setInterval(checkPrayerAlerts, 5000);
   // ---- BACKUP / SOURCE ----
   // ---- BACKUP / SOURCE ----
   function renderBackupPopup(){
-    box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর') + '<button class="pp-btn" id="ppExport">{{share}} ব্যাকআপ ডাউনলোড</button><div style="height:8px"></div><button class="pp-btn" id="ppImport" style="background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{download}} ব্যাকআপ রিস্টোর</button><input type="file" id="ppFile" accept=".json,application/json" style="display:none">';
+    box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর') + '<div class="pp-mini" style="margin-bottom:10px">ব্যাকআপে বুকমার্ক, নোট, হিফজ, হাদিসের অগ্রগতি ও খতম প্ল্যান থাকবে। ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ ফাইল ব্যাকআপে থাকে না—অন্য ডিভাইসে এগুলো আবার ডাউনলোড করতে হবে।</div><button class="pp-btn" id="ppExport">{{share}} ব্যাকআপ ডাউনলোড</button><div style="height:8px"></div><button class="pp-btn" id="ppImport" style="background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{download}} ব্যাকআপ রিস্টোর</button><input type="file" id="ppFile" accept=".json,application/json" style="display:none">
     document.getElementById('ppExport').onclick=function(){ if(typeof exportUserBackup==='function') exportUserBackup(); };
     document.getElementById('ppImport').onclick=function(){ document.getElementById('ppFile').click(); };
     document.getElementById('ppFile').onchange=function(e){ if(typeof importUserBackup==='function') importUserBackup(e.target.files[0], function(){ closePopup(); }); };
