@@ -12,25 +12,22 @@
 // [HIFZ-MODE] start
 /* ===== STEP 1: HIFZ MODE ===== */
 (function(){
-  var MODE = localStorage.getItem('quranix_hifz_mode') || 'off'; // off | bn | ar | both
+  var MODE = localStorage.getItem('quranix_hifz_mode') === 'off' ? 'off' : (localStorage.getItem('quranix_hifz_mode') ? 'bn' : 'off'); // off | bn (all translations hidden)
   var MEM = {}; try{ MEM = JSON.parse(localStorage.getItem('quranix_hifz_mem')||'{}'); }catch(e){ MEM={}; }
   function save(){ localStorage.setItem('quranix_hifz_mode', MODE); localStorage.setItem('quranix_hifz_mem', JSON.stringify(MEM)); }
   function applyMode(){
     document.body.classList.toggle('hifz-on', MODE!=='off');
-    document.querySelectorAll('#hifzBar .hifz-chip').forEach(function(c){ c.classList.toggle('on', c.dataset.hifz===MODE); });
-    const t = document.getElementById('hifzToggle'); if(t) t.classList.toggle('on', MODE!=='off');
+    const t = document.getElementById('hifzToggle'); if(t) { t.classList.toggle('on', MODE!=='off'); t.setAttribute('aria-pressed', MODE!=='off' ? 'true' : 'false'); }
     document.querySelectorAll('.ayah').forEach(applyToCard);
     updateProgress();
   }
   function clearOv(){ document.querySelectorAll('.ayah[data-hifz-bn]').forEach(function(x){ delete x.dataset.hifzBn; }); }
   function applyToCard(card){
     var ar=card.querySelector('.ar'), bn=card.querySelector('.bn'), key=card.dataset.key||'';
-    if(ar) ar.classList.toggle('hifz-hide', MODE==='ar'||MODE==='both');
-    if(bn){
-      // কার্ডের নিজের পছন্দ (⋯ মেনু থেকে) থাকলে সেটা, নইলে হিফজ মোডের সেটিং
-      var ov=card.dataset.hifzBn;
-      bn.classList.toggle('hifz-hide', ov ? ov==='hide' : (MODE==='bn'||MODE==='both'));
-    }
+    if(ar) ar.classList.remove('hifz-hide', 'revealed');
+    card.querySelectorAll('.bn, .en, .translation, .trans, .translation-text').forEach(function(el){
+      el.classList.toggle('hifz-hide', MODE!=='off');
+    });
     card.classList.toggle('hifz-memorized', !!(key && MEM[key]));
     // আরবি ব্লার হলে ট্যাপ করে দেখা যাবে (বাংলা পুরো হাইড, তাই ট্যাপ নেই — ⋯ মেনু থেকে দেখানো যায়)
     if(ar && !ar.dataset.hifzBound){ ar.dataset.hifzBound='1';
@@ -45,11 +42,6 @@
       save(); applyToCard(card); updateProgress();
       if(typeof showToast==='function') showToast(MEM[key] ? 'মুখস্থ হিসেবে চিহ্নিত' : 'মুখস্থ চিহ্ন সরানো হয়েছে');
     }]);
-    items.push([function(){ var b=card.querySelector('.bn'); return (b && b.classList.contains('hifz-hide')) ? '{{visibility}} অনুবাদ দেখান' : '{{visibility}} অনুবাদ লুকান'; }, function(){
-      var b=card.querySelector('.bn'); if(!b) return;
-      card.dataset.hifzBn = b.classList.contains('hifz-hide') ? 'show' : 'hide';
-      applyToCard(card);
-    }]);
   };
   window.qxHifzList = function(){ return Object.keys(MEM); };
   window.qxHifzRemove = function(key){ delete MEM[key]; save(); updateProgress(); };
@@ -63,13 +55,10 @@
   function addToggle(){
     const tools = document.getElementById('quranFeatureControls'); if(!tools||document.getElementById('hifzToggle')) return;
     var b=document.createElement('button'); b.id='hifzToggle'; b.className='g-quick-btn'; b.title='হিফজ মোড'; b.innerHTML='{{psychology}}<span>হিফজ</span>';
-    b.onclick=function(){ MODE = (MODE==='off' ? 'bn' : 'off'); clearOv(); save(); applyMode();
-      if(typeof showToast==='function') showToast(MODE==='off' ? 'হিফজ মোড বন্ধ' : 'হিফজ মোড চালু — বাংলা লুকানো আছে'); };
+    b.setAttribute('aria-pressed', MODE!=='off' ? 'true' : 'false');
+    b.onclick=function(){ MODE = (MODE==='off' ? 'bn' : 'off'); clearOv(); save(); applyMode(); };
     tools.appendChild(b);
   }
-  document.querySelectorAll('#hifzBar .hifz-chip').forEach(function(c){
-    c.onclick=function(){ MODE=c.dataset.hifz; clearOv(); save(); applyMode(); };
-  });
   // Watch for new ayah cards (Surah / Juz load)
   var obs=new MutationObserver(function(){ applyMode(); });
   obs.observe(document.getElementById('app')||document.body, {childList:true, subtree:true});
