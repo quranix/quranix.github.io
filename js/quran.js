@@ -931,7 +931,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     var qxFirstRender=!box.querySelector('#qxDlMarker');
     overlay.classList.add('open');
     if(!box.querySelector('#qxDlMarker')){
-      box.innerHTML='<div class="pp-header"><h3>{{download}} ডাউনলোড</h3><button type="button" class="pp-close" aria-label="বন্ধ করুন">{{close}}</button></div><div class="pp-mini" style="text-align:center;padding:20px 12px">লোড হচ্ছে...</div>';
+      box.innerHTML='<div class="pp-mini" style="text-align:center;padding:20px 12px">লোড হচ্ছে...</div>';
     }
     var selectedEdition=(typeof currentEdition!=='undefined'?currentEdition:'bn.bengali');
     var selectedTafsir=(typeof tafsirId!=='undefined'?tafsirId:164);
@@ -1094,6 +1094,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       if(sortControl) sortControl.addEventListener('change',function(){sortFileSections(sortControl.value);});
       function showFolder(folder){
         active=folder;
+        list.setAttribute('data-active-folder',folder);
         var back=box.querySelector('#qxDlBack'); if(back) back.style.visibility=folder==='all'?'hidden':'visible';
         var labels={all:'সব ফাইল',translation:'অনুবাদ',tafsir:'তাফসির',audio:'অডিও',hadith:'হাদিস',packages:'ডাউনলোড করা',storage:'স্টোরেজ'};
         var crumb=box.querySelector('#qxDlCrumb'); if(crumb) crumb.textContent=labels[folder]||'সব ফাইল';
@@ -1140,13 +1141,15 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
             return;
           }
           var txt=(item.textContent||'').toLowerCase() + ' ' + (item.getAttribute('data-search')||'');
-          var match = !q || txt.indexOf(q)>=0;
+          var activeFolder=list.getAttribute('data-active-folder')||'all';
+          var inFolder=activeFolder==='all'||item.dataset.qxCategory===activeFolder;
+          var match = inFolder && (!q || txt.indexOf(q)>=0);
           if(item.querySelector('.dl-grid') && q){
             var anyVisible=false;
             var btns=item.querySelectorAll('.dl-grid button');
             btns.forEach(function(b){
               var bt=(b.textContent||'').toLowerCase();
-              var bm = !q || bt.indexOf(q)>=0;
+              var bm = inFolder && (!q || bt.indexOf(q)>=0);
               b.style.display = bm ? '' : 'none';
               if(bm) anyVisible=true;
             });
