@@ -959,7 +959,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       +'<button type="button" class="qx-file-folder" data-qx-folder="tafsir"><span class="ms">menu_book</span><b>তাফসির</b><small>কুরআনের ব্যাখ্যা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="audio"><span class="ms">headphones</span><b>অডিও</b><small>কারি ও সূরা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="hadith"><span class="ms">library_books</span><b>হাদিস</b><small>হাদিসের কিতাব</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
-      +'<button type="button" class="qx-file-folder" data-qx-folder="storage"><span class="ms">database</span><b>স্টোরেজ</b><small>ব্যবহৃত জায়গা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button></div>'
+      +'<button type="button" class="qx-file-folder" data-qx-folder="storage"><span class="ms">storage</span><b>স্টোরেজ</b><small>ব্যবহৃত জায়গা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button></div>'
       +'<div id="qxDlSearchInfo" class="pp-mini" style="display:none;margin-bottom:8px"></div>'
       +'<div id="qxDlFileList" class="qx-file-list">';
     var isDone=function(k){return packages[k]&&packages[k].status==='complete';};
@@ -1049,7 +1049,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         qxDlActiveFolder=folder;
         list.setAttribute('data-active-folder',folder);
         var back=box.querySelector('#qxDlBack');
-        if(back) back.style.visibility=folder==='folders'?'hidden':'visible';
+        if(back) back.style.display=folder==='folders'?'none':'grid';
         var labels={folders:'ফোল্ডার',all:'সব ফাইল',translation:'অনুবাদ',tafsir:'তাফসির',audio:'অডিও',hadith:'হাদিস',storage:'স্টোরেজ'};
         var crumb=box.querySelector('#qxDlCrumb');
         if(crumb) crumb.textContent=labels[folder]||'ফোল্ডার';
