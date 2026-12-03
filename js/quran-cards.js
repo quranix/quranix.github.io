@@ -1651,7 +1651,12 @@ window.qxSourcesHtml = function(){
 };
 // Slugs come from the spa5k/tafsir_api edition list (ids 381 and 164 are Quran.com resource ids).
 // First item is the default tafsir; its package is installed offline automatically.
-const TAFSIRS = [[164,"তাফসির ইবনে কাসীর","bn-tafseer-ibn-e-kaseer"],[381,"তাফসির ফাতহুল মাজীদ","bn-tafisr-fathul-majid"]];
+const TAFSIRS = [
+  [164,"তাফসির ইবনে কাসীর","bn-tafseer-ibn-e-kaseer"],
+  [381,"তাফসির ফাতহুল মাজীদ","bn-tafisr-fathul-majid"],
+  [32,"তাফসির আহসানুল বায়ান","bn-tafsir-ahsanul-bayaan"],
+  [33,"তাফসির আবু বকর মুহাম্মাদ যাকারিয়া","bn-tafsir-abu-bakr-zakaria"]
+];
 const TAFSIR_CDN = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/";
 // Fallback when the pinned release does not contain an edition.
 /* NOTE: ফলব্যাক ref-ও কমিট হ্যাশে পিন করা আছে। */
