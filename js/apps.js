@@ -281,11 +281,19 @@ const QX_DASH_EDIT_PATH = "M11,11V4H22v7H11ZM2,20V13H12v7H2Zm0-9V4H9v7H2ZM13,9h7
 function qxPageView(page){
   try{ return localStorage.getItem(QX_VIEW_KEY[page]) === "list" ? "list" : "grid"; }catch(e){ return "grid"; }
 }
+/* যে কার্ড ডিফল্টে লুকানো থাকবে (ড্যাশবোর্ড সাজানের "যোগ করতে পারেন" তালিকায় থাকে, চাইলে যোগ করা যায়) */
+const QX_DEFAULT_HIDDEN = { more: ["saved", "tracker"] };
 function qxPageCfg(page){
+  const dh = (QX_DEFAULT_HIDDEN[page] || []).slice();
   try{
-    const c = JSON.parse(localStorage.getItem(QX_CARDS_KEY[page]) || "{}") || {};
+    const raw = localStorage.getItem(QX_CARDS_KEY[page]);
+    if (raw === null) return { order: [], hidden: dh };   // কখনো সাজানো হয়নি = ডিফল্ট
+    const c = JSON.parse(raw) || {};
     return { order: Array.isArray(c.order) ? c.order : [], hidden: Array.isArray(c.hidden) ? c.hidden : [] };
-  }catch(e){ return { order: [], hidden: [] }; }
+  }catch(e){ return { order: [], hidden: dh }; }
+}
+function qxPageCfgReset(page){
+  try{ localStorage.removeItem(QX_CARDS_KEY[page]); }catch(e){}
 }
 function qxPageCfgSave(page, cfg){
   try{ localStorage.setItem(QX_CARDS_KEY[page], JSON.stringify(cfg)); }catch(e){}
@@ -360,7 +368,7 @@ function qxOpenCardSheet(page, groups, onChange){
     ttlWrap.appendChild(el("h3", null, "ড্যাশবোর্ড সাজান"));
     ttlWrap.appendChild(el("p", null, (pn ? pn + " পেজে" : "পেজে") + " যা দেখতে চান বেছে নিন"));
     const reset = el("button", "qx-de-reset"); reset.type = "button"; reset.innerHTML = qxIco("refresh") + "<span>ডিফল্ট</span>";
-    reset.onclick = () => { qxPageCfgSave(page, { order: [], hidden: [] }); changed(); };
+    reset.onclick = () => { qxPageCfgReset(page); changed(); };
     head.append(ttlWrap, reset); box.appendChild(head);
 
     const arranged = groups.map((g, gi) => qxPageArrange(page, g.items));
@@ -449,31 +457,36 @@ function qxPageTools(page, groups, onChange){
 function renderMore(){
   showOther("{{more_horiz}} আরও");
   const defs = [
-    ["hajj", "i_hajj", "হজ্জ", "হজ্জের পরিচিতি", function(){ setMode("hajj"); }],
-    ["zakat", "i_zakat", "যাকাত", "যাকাতের পরিচিতি", function(){ setMode("zakat"); }],
-    ["books", "menu_book", "বই ও অনুচ্ছেদ", "বই ও লেখা", function(){ setMode("books"); }],
-    ["saved", "star", "সংরক্ষিত", "বুকমার্ক ও ফেভারিট", function(){ setMode("saved"); }],
-    ["tracker", "bar_chart", "ট্র্যাকার", "প্রতিদিনের হিসাব", function(){ setMode("tracker"); }],
-    ["dict", "abc", "শব্দার্থ", "কুরআনের ১৫০টি জরুরি শব্দ", function(){ setMode("dict"); }],
     ["khatam", "calendar_month", "খতম প্ল্যান", "পড়ার পরিকল্পনা", function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); }],
-    ["asma", "asma", "৯৯ নাম", "আসমাউল হুসনা", function(){ setMode("asma"); }],
-    ["audio-change", "headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("audio"); }, "tools"],
-    ["tafseer-change", "menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("tafsir"); }, "tools"],
-    ["translation-change", "translate", "অনুবাদ পরিবর্তন", "অনুবাদ নির্বাচন", function(){ if(typeof openSettingsModal === "function") openSettingsModal("translation"); }, "tools"],
-    ["fonts-changes", "text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", function(){ if(typeof openSettingsModal === "function") openSettingsModal("font"); }, "tools"]
+    ["asma", "i_asma", "৯৯ নাম", "আসমাউল হুসনা", function(){ setMode("asma"); }],
+    ["dict", "abc", "শব্দার্থ", "কুরআনের ১৫০টি জরুরি শব্দ", function(){ setMode("dict"); }],
+    ["zakat", "i_zakat", "যাকাত", "যাকাতের পরিচিতি", function(){ setMode("zakat"); }],
+    ["hajj", "i_hajj", "হজ্জ", "হজ্জের পরিচিতি", function(){ setMode("hajj"); }],
+    ["books", "menu_book", "বই ও অনুচ্ছেদ", "বই ও লেখা", function(){ setMode("books"); }],
+    ["tracker", "bar_chart", "ট্র্যাকার", "প্রতিদিনের হিসাব", function(){ setMode("tracker"); }],
+    ["saved", "star", "সংরক্ষিত", "বুকমার্ক ও ফেভারিট", function(){ setMode("saved"); }],
+    ["audio-change", "headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", function(){ if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("audio"); }, "tools"],
+    ["tafseer-change", "menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", function(){ if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("tafsir"); }, "tools"],
+    ["translation-change", "translate", "অনুবাদ পরিবর্তন", "অনুবাদ নির্বাচন", function(){ if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("translation"); }, "tools"],
+    ["fonts-changes", "text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", function(){ if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("font"); }, "tools"]
   ];
   const draw = () => {
     app.innerHTML = "";
     const mainDefs = defs.filter(d => d[5] !== "tools");
     const toolDefs = defs.filter(d => d[5] === "tools");
     const groups = [
-      { title: "টুলস", items: toolDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) },
-      { title: "আরও", items: mainDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) }
+      { title: "আরও", items: mainDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) },
+      { title: "টুলস", items: toolDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) }
     ];
     app.appendChild(qxPageTools("more", groups, draw));
     const arranged = qxPageArrange("more", defs.map(d => ({ id: d[0], d: d }))).visible;
     const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("more");
     const visibleTools = arranged.filter(o => o.d[5] === "tools");
+    const mainBox = mk("div", viewClass);
+    arranged.filter(o => o.d[5] !== "tools").forEach(o => {
+      const d = o.d; mainBox.appendChild(qxRow(d[1], d[2], d[3], d[4]));
+    });
+    app.appendChild(mainBox);
     if (visibleTools.length) {
       app.appendChild(mk("div", "qx-more-tools-divider", "টুলস"));
       const toolsBox = mk("div", viewClass);
@@ -482,11 +495,6 @@ function renderMore(){
       });
       app.appendChild(toolsBox);
     }
-    const mainBox = mk("div", viewClass);
-    arranged.filter(o => o.d[5] !== "tools").forEach(o => {
-      const d = o.d; mainBox.appendChild(qxRow(d[1], d[2], d[3], d[4]));
-    });
-    app.appendChild(mainBox);
   };
   draw();
 }
@@ -668,8 +676,8 @@ function qxSavedEntry(it, after){
       body.appendChild(ayahCard(a.s.englishName + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a, false));
     }).catch(function(){ body.innerHTML = ""; body.appendChild(mk("div", "msg", "লোড করা যায়নি।")); });
   } else if (it.c === "hadith") {
-    const h = mk("div", "hadith-item qx-saved-hadith");
-    const head = mk("div", "qx-saved-hadith-head");
+    const h = mk("div", "ayah qx-saved-hadith");
+    const head = mk("div", "no");
     const bookNames = {
       bukhari: "বুখারী",
       muslim: "মুসলিম",
@@ -681,11 +689,12 @@ function qxSavedEntry(it, after){
     const savedTitle = sn.book
       ? "[" + (bookNames[sn.book] || sn.book) + " - " + (sn.title || "") + "]"
       : (sn.title || "");
-    head.appendChild(mk("b", "qx-saved-hadith-tag", savedTitle));
+    head.appendChild(mk("span", "ayah-number", savedTitle));
     head.appendChild(qxSavedHadithQuickMenu(it.id, { title: sn.title, ar: sn.ar, bn: sn.bn, ref: sn.ref }, after, false));
     h.appendChild(head);
     h.appendChild(mk("div", "ar", sn.ar || ""));
-    h.appendChild(mk("div", "qx-sn", sn.bn || "")); h.appendChild(mk("div", "ref", sn.ref || ""));
+    h.appendChild(mk("div", "bn", sn.bn || ""));
+    if (sn.ref) h.appendChild(mk("div", "ref", sn.ref));
     body.appendChild(h);
   } else {
     const c = ayahCard(sn.title || it.id, sn.ar || "", sn.bn || "", null);
@@ -783,7 +792,7 @@ function renderSavedMemorized(){
 }
 function qxReadHadithEntry(key, item, after){
   const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
-  const h = mk("div", "hadith-item qx-saved-hadith");
+  const h = mk("div", "ayah qx-saved-hadith");
   const parts = String(key).split("|");
   const collectionNames = {
     "Bukhari": "সহিহ আল-বুখারি",
@@ -796,11 +805,11 @@ function qxReadHadithEntry(key, item, after){
   const data = item && typeof item === "object" ? item : {};
   const book = data.book || collectionNames[parts[1]] || parts[1] || "হাদিস";
   const title = data.title || ("হাদিস " + toBn(parts[2] || ""));
-  const head = mk("div", "qx-saved-hadith-head");
-  head.appendChild(mk("b", "qx-saved-hadith-tag", "[" + book + " - " + title + "]"));
+  const head = mk("div", "no");
+  head.appendChild(mk("span", "ayah-number", "[" + book + " - " + title + "]"));
   h.appendChild(head);
   if (data.ar) h.appendChild(mk("div", "ar", data.ar));
-  if (data.bn) h.appendChild(mk("div", "qx-sn", data.bn));
+  if (data.bn) h.appendChild(mk("div", "bn", data.bn));
   if (data.en) h.appendChild(mk("div", "ref", data.en));
   if (data.ref) h.appendChild(mk("div", "ref", data.ref));
   if (!data.ar && !data.bn) h.appendChild(mk("div", "ref", "আগের পড়া-চিহ্নে হাদিসের লেখা সংরক্ষিত ছিল না।"));
@@ -3317,6 +3326,165 @@ function openHelpModal(isFirstTime){
 
 // Comprehensive Settings Modal (Phase 4)
 // [MODAL: Settings] start
+// [SETTINGS-POPUP: font / translation / tafsir / audio in a separate popup] start
+/* More page and More menu open these pages as their own popup (#gridPopupOverlay).
+   The same pages also stay inside Settings (openDedicatedSettingsPage). */
+function qxOpenSettingsPopup(kind) {
+  const overlay = document.getElementById("gridPopupOverlay"), box = document.getElementById("gridPopupBox");
+  if (!overlay || !box) return;
+  const dd = document.getElementById("gridDropdown"), gm = document.getElementById("gridMenu");
+  if (dd && dd.classList.contains("open") && gm) gm.click();
+  const titles = {
+    font: "ফন্ট কাস্টমাইজেশন",
+    translation: "অনুবাদ পরিবর্তন",
+    tafsir: "তাফসির পরিবর্তন",
+    audio: "অডিও পরিবর্তন",
+    content: "অনুবাদ, তাফসির ও অডিও"
+  };
+  const draft = {
+    uiSize: appPrefs.uiSize || "small",
+    fs: Number.isFinite(Number(fs)) ? Number(fs) : 30,
+    bnFs: appPrefs.bnFs || 16,
+    arFont: appPrefs.arFont || AR_FONTS[0][0],
+    bnFont: appPrefs.bnFont || BN_FONTS[0][0],
+    edition: currentEdition || "bn.bengali",
+    tafsir: (typeof tafsirId !== "undefined" ? tafsirId : 164),
+    reciter: currentReciter || "Saood_ash-Shuraym_128kbps"
+  };
+  const close = function(){ if (typeof window.closeGridPopup === "function") window.closeGridPopup(); else { overlay.classList.remove("open"); box.innerHTML = ""; } };
+
+  function sizeRow(label, getText, onMinus, onPlus, minusText, plusText) {
+    const row = mk("div", "set-row");
+    const lab = mk("span", "set-label", label);
+    const val = mk("small", null, getText());
+    lab.appendChild(val);
+    const stepper = mk("div", "set-stepper");
+    const minus = mk("button", null, minusText); minus.type = "button"; minus.setAttribute("aria-label", label + " কমান");
+    const plus = mk("button", null, plusText); plus.type = "button"; plus.setAttribute("aria-label", label + " বাড়ান");
+    minus.onclick = () => { onMinus(); val.textContent = getText(); };
+    plus.onclick = () => { onPlus(); val.textContent = getText(); };
+    stepper.appendChild(minus); stepper.appendChild(plus);
+    row.appendChild(lab); row.appendChild(stepper);
+    return row;
+  }
+  function choiceField(label, options, isSelected, onChange) {
+    const row = mk("div", "set-row set-choice-row");
+    row.appendChild(mk("span", "set-label", label));
+    const control = mk("span", "set-choice-control");
+    const sel = document.createElement("select");
+    sel.className = "set-choice-select";
+    sel.setAttribute("aria-label", label);
+    options.forEach(([val, lbl]) => {
+      const o = document.createElement("option"); o.value = val; o.textContent = lbl;
+      if (isSelected(val)) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.onchange = () => onChange(sel.value);
+    control.appendChild(sel);
+    control.appendChild(mk("span", "ms", "chevron_right"));
+    row.appendChild(control);
+    return row;
+  }
+
+  box.innerHTML = "";
+  box.classList.remove("wide", "wide-fixed");
+  const header = mk("div", "pp-header");
+  header.appendChild(mk("h3", null, titles[kind] || titles.content));
+  const x = mk("button", "pp-close", "{{close}}"); x.type = "button"; x.setAttribute("aria-label", "বন্ধ করুন");
+  header.appendChild(x);
+  box.appendChild(header);
+
+  const body = mk("div", "settings-body");
+  const section = mk("div", "set-sec qx-settings-page-section");
+  if (kind === "font") {
+    section.appendChild(choiceField("অ্যাপের সাইজ", [
+      ["lite", "Light (সবচেয়ে বড়)"], ["medium", "Medium"], ["small", "Small"]
+    ], val => draft.uiSize === val, val => { draft.uiSize = val; }));
+    section.appendChild(sizeRow("আরবি আকার", () => `${toBn(draft.fs)}px`, () => { draft.fs = Math.max(20, draft.fs - 2); }, () => { draft.fs = Math.min(52, draft.fs + 2); }, "A−", "A+"));
+    section.appendChild(sizeRow("বাংলা আকার", () => `${toBn(draft.bnFs)}px`, () => { draft.bnFs = Math.max(13, draft.bnFs - 1); }, () => { draft.bnFs = Math.min(24, draft.bnFs + 1); }, "অ−", "অ+"));
+    section.appendChild(choiceField("আরবি ফন্ট", AR_FONTS, val => draft.arFont === val, val => { draft.arFont = val; }));
+    section.appendChild(choiceField("বাংলা ফন্ট", BN_FONTS, val => draft.bnFont === val, val => { draft.bnFont = val; }));
+  } else {
+    if (kind === "translation" || kind === "content") {
+      section.appendChild(choiceField("অনুবাদ", [
+        ["bn.bengali", "মাওলানা মুহিউদ্দীন খান"],
+        ["bn.zakaria", "ড. আবু বকর মুহাম্মাদ যাকারিয়া"],
+        ["en.sahih", "English · Saheeh International (Online)"],
+        ["en.yusufali", "English · Abdullah Yusuf Ali (Online)"],
+        ["en.asad", "English · Muhammad Asad (Online)"],
+        ["en.pickthall", "English · Marmaduke Pickthall (Offline)"]
+      ], val => draft.edition === val, val => { draft.edition = val; }));
+    }
+    if (kind === "tafsir" || kind === "content") {
+      section.appendChild(choiceField("তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), val => String(draft.tafsir) === String(val), val => { draft.tafsir = val; }));
+    }
+    if (kind === "audio" || kind === "content") {
+      section.appendChild(choiceField("তেলাওয়াতকারী (অডিও)", (typeof RECITERS !== "undefined" ? RECITERS : []), val => String(draft.reciter) === String(val), val => { draft.reciter = val; }));
+    }
+  }
+  body.appendChild(section);
+  if (kind !== "font") {
+    body.appendChild(mk("p", "qx-g-hint qx-settings-page-hint", "অনুবাদ, তাফসির ও অডিওর কিছু সংস্করণ চালাতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ লাগতে পারে।"));
+  }
+
+  const actions = mk("div", "qx-settings-page-actions");
+  const cancel = mk("button", "switch-btn", "বাতিল"); cancel.type = "button"; cancel.onclick = close;
+  const done = mk("button", "switch-btn on", "সম্পন্ন"); done.type = "button";
+  done.onclick = () => {
+    if (kind === "font") {
+      appPrefs.uiSize = draft.uiSize;
+      appPrefs.bnFs = draft.bnFs;
+      appPrefs.arFont = draft.arFont;
+      appPrefs.bnFont = draft.bnFont;
+      fs = draft.fs;
+      try { localStorage.setItem("fs", String(fs)); } catch (e) {}
+      document.documentElement.style.setProperty("--qx-fs-ar-base", fs + "px");
+      lsSet("appPrefs", appPrefs);
+      applyAppPrefs();
+      showToast("ফন্ট সেটিংস সংরক্ষণ করা হয়েছে");
+    } else {
+      if (kind === "translation" || kind === "content") {
+        currentEdition = draft.edition;
+        lsSet("edition", currentEdition);
+        const trans = document.getElementById("transSel");
+        if (trans) { trans.value = currentEdition; trans.dispatchEvent(new Event("change")); }
+      }
+      if ((kind === "tafsir" || kind === "content") && typeof tafsirId !== "undefined") {
+        tafsirId = parseInt(draft.tafsir, 10);
+        lsSet("tafsirId", tafsirId);
+        const tafsirMini = document.getElementById("gTafsirMini");
+        const selectedTafsir = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(x => String(x[0]) === String(draft.tafsir));
+        if (tafsirMini && selectedTafsir) tafsirMini.textContent = selectedTafsir[1] + " ›";
+      }
+      if (kind === "audio" || kind === "content") {
+        currentReciter = draft.reciter;
+        lsSet("reciter", currentReciter);
+        try { localStorage.setItem("reciter", JSON.stringify(currentReciter)); } catch (e) {}
+        const reciterLabel = document.getElementById("audioReciterLabel");
+        if (reciterLabel && typeof getReciterName === "function") reciterLabel.textContent = getReciterName(currentReciter);
+        if (typeof currentPlayIdx !== "undefined" && currentPlayIdx >= 0 && typeof audioObj !== "undefined" && !audioObj.paused && typeof playAyahAtIndex === "function") playAyahAtIndex(currentPlayIdx);
+        const reciterMini = document.getElementById("gReciterMini");
+        if (reciterMini && typeof getReciterName === "function") reciterMini.textContent = getReciterName(currentReciter) + " ›";
+      }
+      const messages = {
+        translation: "অনুবাদ সেটিংস সংরক্ষণ করা হয়েছে",
+        tafsir: "তাফসির সেটিংস সংরক্ষণ করা হয়েছে",
+        audio: "অডিও সেটিংস সংরক্ষণ করা হয়েছে",
+        content: "অনুবাদ, তাফসির ও অডিও সেটিংস সংরক্ষণ করা হয়েছে"
+      };
+      showToast(messages[kind] || messages.content);
+    }
+    close();
+  };
+  actions.appendChild(cancel);
+  actions.appendChild(done);
+  body.appendChild(actions);
+  box.appendChild(body);
+  overlay.classList.add("open");
+}
+window.qxOpenSettingsPopup = qxOpenSettingsPopup;
+// [SETTINGS-POPUP: font / translation / tafsir / audio in a separate popup] end
+
 function openSettingsModal(initialPage) {
   const dd = document.getElementById("gridDropdown"), gm = document.getElementById("gridMenu");
   if (!dd) return;
@@ -3419,7 +3587,7 @@ function openSettingsModal(initialPage) {
       arFont: appPrefs.arFont || AR_FONTS[0][0],
       bnFont: appPrefs.bnFont || BN_FONTS[0][0],
       edition: currentEdition || "bn.bengali",
-      tafsir: (typeof tafsirId !== "undefined" ? tafsirId : 381),
+      tafsir: (typeof tafsirId !== "undefined" ? tafsirId : 164),
       reciter: currentReciter || "Saood_ash-Shuraym_128kbps"
     };
     body.replaceChildren();
@@ -3732,7 +3900,7 @@ setInterval(checkPrayerAlerts, 5000);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && overlay.classList.contains('open')) closePopup(); });
   function openPopup(type){
     if(type==='settings'){ openSettingsModal(); return; }
-    if(type==='font' || type==='content-settings'){ openSettingsModal(type === 'font' ? 'font' : 'content'); return; }
+    if(type==='font' || type==='content-settings'){ closeDropdown(); if(typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup(type === 'font' ? 'font' : 'content'); return; }
         if(type==='share'){ closeDropdown(); shareApp(); return; }
     if(type==='fullaudio'){ closeDropdown(); if(typeof window.qxOpenFullSurahAudioPage==='function') window.qxOpenFullSurahAudioPage(); else toast('ফুল অডিও পেজ এখন খোলা যাচ্ছে না'); return; }
     closeDropdown();
@@ -3999,7 +4167,7 @@ setInterval(checkPrayerAlerts, 5000);
   if(transOrig) transOrig.addEventListener('change', refreshMinis);
   // ---- TAFSIR ----
   function renderTafsirPopup(){
-    var cur=(typeof tafsirId!=='undefined')?tafsirId:381;
+    var cur=(typeof tafsirId!=='undefined')?tafsirId:164;
     var html=head('{{auto_stories}} তাফসির');
     TAFSIRS.forEach(function(t){ html+='<div class="pp-opt'+(t[0]===cur?' on':'')+'" data-taf="'+t[0]+'">'+t[1]+'<span>'+(t[0]===cur?'{{check}}':'')+'</span></div>'; });
 
@@ -5268,6 +5436,8 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   async function openWordSheet(el){
     var s=parseInt(el.dataset.s||0,10), a=parseInt(el.dataset.a||0,10), idx=parseInt(el.dataset.w||0,10);
     var wordText=el.textContent.trim();
+    // Keep the ayah card now: the word spans inside it are rebuilt whenever the ayah text re-renders.
+    var card=el.closest('.ayah');
     // close existing
     var old=document.querySelector('.ww-sheet'); if(old) old.remove();
     var sheet=document.createElement('div'); sheet.className='ww-sheet';
@@ -5289,10 +5459,16 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     html+='<div style="margin-top:12px;display:flex;gap:8px;justify-content:space-between"><button class="ac-btn ghost" id="wwPrev">{{chevron_left}} আগের শব্দ</button><button class="ac-btn" id="wwNext">পরের শব্দ {{chevron_right}}</button></div>';
     body.innerHTML=html;
     var prevBtn=body.querySelector('#wwPrev'), nextBtn=body.querySelector('#wwNext');
-    // Find sibling words in same ayah card
-    var card=el.closest('.ayah'); var all=card?Array.from(card.querySelectorAll('.ww-word')):[];
-    if(prevBtn) prevBtn.onclick=function(){ sheet.remove(); if(idx>0 && all[idx-1]) openWordSheet(all[idx-1]); };
-    if(nextBtn) nextBtn.onclick=function(){ sheet.remove(); if(idx<all.length-1 && all[idx+1]) openWordSheet(all[idx+1]); };
+    // Find the neighbour word live inside the same ayah card (the card stays; its word spans are replaced on re-render)
+    var wordAt=function(i){ return card ? card.querySelector('.ww-word[data-w="'+i+'"]') : null; };
+    if(prevBtn){
+      prevBtn.disabled=!wordAt(idx-1); if(prevBtn.disabled) prevBtn.style.opacity='0.45';
+      prevBtn.onclick=function(){ var t=wordAt(idx-1); if(!t) return; sheet.remove(); openWordSheet(t); };
+    }
+    if(nextBtn){
+      nextBtn.disabled=!wordAt(idx+1); if(nextBtn.disabled) nextBtn.style.opacity='0.45';
+      nextBtn.onclick=function(){ var t=wordAt(idx+1); if(!t) return; sheet.remove(); openWordSheet(t); };
+    }
   }
   function addBtn(){
     const tools = document.getElementById('gQuick'); if(!tools||document.getElementById('wwToggle')) return;

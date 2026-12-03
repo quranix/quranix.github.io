@@ -25,119 +25,56 @@ function hadithCopyBuild(d, o){
   if(o.ref) text += (text?'\n':'') + '\u2014 ' + d.refText + ' \u2014 Quranix';
   return text;
 }
-
-/* [QX-CHECK-SHEET] start — সাধারণ চেকবক্স শিট: হাদিস/আয়াত কাস্টম কপি ও হাদিস অনুবাদ কাস্টমাইজে একই কম্পোনেন্ট */
-function qxCheckSheet(cfg){
-  var old = document.getElementById('qxCheckSheet'); if(old) old.remove();
-  var ov = document.createElement('div'); ov.id = 'qxCheckSheet'; ov.className = 'qx-custom-copy-overlay';
-  var box = document.createElement('div'); box.className = 'qx-custom-copy-box';
+function hadithCopySheet(d){
+  var old = document.getElementById('hadithCopySheet'); if(old) old.remove();
+  var opts = hadithCopyOpts();
+  var ov = document.createElement('div'); ov.id='hadithCopySheet';
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center';
+  var box = document.createElement('div');
+  box.style.cssText='width:100%;max-width:480px;background:var(--qx-card-bg,#fff);color:inherit;border-radius:18px 18px 0 0;padding:16px;box-sizing:border-box';
   box.onclick = function(e){ e.stopPropagation(); };
-  var ttl = document.createElement('div'); ttl.className = 'qx-custom-copy-title'; ttl.textContent = cfg.title;
+  var ttl = document.createElement('div'); ttl.style.cssText='font-weight:700;margin-bottom:10px'; ttl.textContent='\u0995\u09be\u09b8\u09cd\u099f\u09ae \u0995\u09aa\u09bf';
   box.appendChild(ttl);
-  var vals = {};
-  cfg.rows.forEach(function(r){
-    vals[r.key] = !!r.checked;
-    var row = document.createElement('label'); row.className = 'qx-custom-copy-row';
-    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!r.checked;
-    var sp = document.createElement('span'); sp.textContent = r.label;
-    cb.onchange = function(){
-      vals[r.key] = cb.checked;
-      if(cfg.onChange && cfg.onChange(vals, r.key, cb) === false){ cb.checked = !cb.checked; vals[r.key] = cb.checked; }
-    };
+  var fields = [['title','\u09b6\u09bf\u09b0\u09cb\u09a8\u09be\u09ae (\u09a8\u09be\u09ae \u0993 \u09a8\u09ae\u09cd\u09ac\u09b0)'],['ar','\u0986\u09b0\u09ac\u09bf'],['bn','\u09ac\u09be\u0982\u09b2\u09be \u0985\u09a8\u09c1\u09ac\u09be\u09a6'],['en','\u0987\u0982\u09b0\u09c7\u099c\u09bf \u0985\u09a8\u09c1\u09ac\u09be\u09a6'],['ref','\u09b8\u09c2\u09a4\u09cd\u09b0']];
+  fields.forEach(function(f){
+    if(f[0]==='en' && !d.en) return;
+    var row = document.createElement('label'); row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer';
+    var cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!opts[f[0]];
+    cb.onchange = function(){ opts[f[0]] = cb.checked; try{ localStorage.setItem(HADITH_COPY_KEY, JSON.stringify(opts)); }catch(e){} };
+    var sp = document.createElement('span'); sp.textContent = f[1];
     row.appendChild(cb); row.appendChild(sp); box.appendChild(row);
   });
+  var btns = document.createElement('div'); btns.style.cssText='display:flex;gap:8px;margin-top:12px';
+  var mk = function(txt, fn){ var b=document.createElement('button'); b.type='button'; b.className='dl-btn'; b.style.flex='1'; b.textContent=txt; b.onclick=fn; return b; };
   var close = function(){ ov.remove(); };
-  var bar = document.createElement('div'); bar.className = 'qx-custom-copy-actions';
-  cfg.actions.forEach(function(a){
-    var b = document.createElement('button'); b.type = 'button';
-    b.className = 'qx-custom-copy-action' + (a.primary ? ' primary' : '');
-    b.textContent = a.label;
-    b.onclick = function(){ if(a.onClick(vals, close) !== false && !a.keepOpen) close(); };
-    bar.appendChild(b);
-  });
-  box.appendChild(bar); ov.appendChild(box); ov.onclick = close;
+  var hasAny = function(){ return opts.title||opts.ar||opts.bn||opts.en||opts.ref; };
+  var warn = function(){ if(typeof showToast==='function') showToast('\u0985\u09a8\u09cd\u09a4\u09a4 \u098f\u0995\u099f\u09bf \u0998\u09b0 \u09ac\u09c7\u099b\u09c7 \u09a8\u09bf\u09a8'); };
+  btns.appendChild(mk('\u0995\u09aa\u09bf', function(){
+    if(!hasAny()){ warn(); return; }
+    var text = hadithCopyBuild(d, opts);
+    if(typeof copyText==='function') copyText(text, '\u09b9\u09be\u09a6\u09bf\u09b8 \u0995\u09aa\u09bf \u09b9\u09af\u09bc\u09c7\u099b\u09c7!');
+    else if(navigator.clipboard){ navigator.clipboard.writeText(text); if(typeof showToast==='function') showToast('\u0995\u09aa\u09bf \u09b9\u09af\u09bc\u09c7\u099b\u09c7'); }
+    close();
+  }));
+  btns.appendChild(mk('\u09b6\u09c7\u09af\u09bc\u09be\u09b0', async function(){
+    if(!hasAny()){ warn(); return; }
+    var text = hadithCopyBuild(d, opts);
+    close();
+    if(typeof shareTextOrCopy==='function') await shareTextOrCopy(text, d.label, '\u09b6\u09c7\u09af\u09bc\u09be\u09b0 \u0995\u09b0\u09be \u09af\u09be\u09af\u09bc\u09a8\u09bf, \u0995\u09aa\u09bf \u0995\u09b0\u09be \u09b9\u09af\u09bc\u09c7\u099b\u09c7!');
+    else if(navigator.share){ try{ await navigator.share({title:d.label, text:text}); }catch(e){} }
+  }));
+  box.appendChild(btns);
+  ov.appendChild(box);
+  ov.onclick = close;
   document.body.appendChild(ov);
 }
-window.qxCheckSheet = qxCheckSheet;
-/* [QX-CHECK-SHEET] end */
-
-/* [HADITH-COPY-SHEET] start */
-function hadithCopySheet(d){
-  var opts = hadithCopyOpts();
-  var rows = [['title','শিরোনাম (নাম ও নম্বর)'],['ar','আরবি'],['bn','বাংলা অনুবাদ'],['en','ইংরেজি অনুবাদ'],['ref','সূত্র']]
-    .filter(function(f){ return !(f[0] === 'en' && !d.en); })
-    .map(function(f){ return {key:f[0], label:f[1], checked:!!opts[f[0]]}; });
-  var save = function(v){ for(var k in v) opts[k] = v[k]; try{ localStorage.setItem(HADITH_COPY_KEY, JSON.stringify(opts)); }catch(e){} };
-  var any = function(v){ for(var k in v) if(v[k]) return true; return false; };
-  var warn = function(){ if(typeof showToast === 'function') showToast('অন্তত একটি ঘর বেছে নিন'); };
-  qxCheckSheet({
-    title: 'কাস্টম কপি',
-    rows: rows,
-    onChange: function(v){ save(v); },
-    actions: [
-      {label:'কপি', onClick:function(v){
-        if(!any(v)){ warn(); return false; }
-        var text = hadithCopyBuild(d, opts);
-        if(typeof copyText === 'function') copyText(text, 'হাদিস কপি হয়েছে!');
-        else if(navigator.clipboard){ navigator.clipboard.writeText(text); if(typeof showToast === 'function') showToast('কপি হয়েছে'); }
-      }},
-      {label:'শেয়ার', primary:true, onClick:function(v){
-        if(!any(v)){ warn(); return false; }
-        var text = hadithCopyBuild(d, opts);
-        if(typeof shareTextOrCopy === 'function') shareTextOrCopy(text, d.label, 'শেয়ার করা যায়নি, কপি করা হয়েছে!');
-        else if(navigator.share){ navigator.share({title:d.label, text:text}).catch(function(){}); }
-      }}
-    ]
-  });
-}
-/* [HADITH-COPY-SHEET] end */
-
-/* [HADITH-VIEW-OPTS] start — আরবি/বাংলা/ইংরেজি দেখানো-লুকানো, সব হাদিস কার্ডে একসাথে, localStorage-এ সেভ */
-var HADITH_VIEW_KEY = 'qx_hadith_view_opts';
-function hadithViewOpts(){
-  var def = {ar:true, bn:true, en:true};
-  try{
-    var o = JSON.parse(localStorage.getItem(HADITH_VIEW_KEY) || 'null');
-    if(o && typeof o === 'object'){ for(var k in def){ if(typeof o[k] === 'boolean') def[k] = o[k]; } }
-  }catch(e){}
-  if(!def.ar && !def.bn && !def.en) def.ar = true;
-  return def;
-}
-function hadithApplyView(){
-  var v = hadithViewOpts();
-  ['ar','bn','en'].forEach(function(k){
-    document.querySelectorAll('.ayah.hadith-local .' + k).forEach(function(el){ el.hidden = !v[k]; });
-  });
-}
-function hadithViewSheet(){
-  var v = hadithViewOpts();
-  qxCheckSheet({
-    title: 'অনুবাদ কাস্টমাইজ',
-    rows: [
-      {key:'ar', label:'আরবি', checked:v.ar},
-      {key:'bn', label:'বাংলা অনুবাদ', checked:v.bn},
-      {key:'en', label:'ইংরেজি অনুবাদ', checked:v.en}
-    ],
-    onChange: function(vals){
-      if(!vals.ar && !vals.bn && !vals.en){
-        if(typeof showToast === 'function') showToast('কমপক্ষে একটি চালু থাকতে হবে');
-        return false;
-      }
-      try{ localStorage.setItem(HADITH_VIEW_KEY, JSON.stringify(vals)); }catch(e){}
-      hadithApplyView();
-    },
-    actions: [{label:'ঠিক আছে', primary:true, onClick:function(){}}]
-  });
-}
-window.hadithApplyView = hadithApplyView;
-/* [HADITH-VIEW-OPTS] end */
 
 // Ayat style e hadith card - play, hifz, pic banao, tafseer bad
 function hadithLocalCard(book, chapterNo, h, chapterTitle){
   var hid = h.hadithnumber || h.arabicnumber || h.id || 0;
   var label = 'হাদিস ' + (typeof toBn==='function' ? toBn(hid) : hid);
   var ar = h.ar || h.arabic || '';
- var bn = String(h.bn || h.text || h.translation || '').replace(/^[\s\u0964]+/, '');
+  var bn = h.bn || h.text || h.translation || '';
   var en = h.en || '';
   var bookInfo = (typeof HADITH_LOCAL_BOOKS!=='undefined' ? HADITH_LOCAL_BOOKS.find(function(item){return item.id===book;}) : null);
   var bookName = bookInfo ? bookInfo.name : book;
@@ -213,8 +150,6 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
     hadithCopySheet({label:label, ar:ar, bn:bn, en:(h.en||''), refText:refText});
   });
 
-    addMenu(20, function(){return '{{translate}} অনুবাদ কাস্টমাইজ';}, function(){ hadithViewSheet(); });
-
   // Quick row: ONLY saved, copy, share
   actions.appendChild(st);
   actions.appendChild(copyBtn);
@@ -265,8 +200,6 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
   if(ar) d.appendChild(arEl);
   if(bn) d.appendChild(bnEl);
   if(en) d.appendChild(enEl);
-  var vw = hadithViewOpts();
-  arEl.hidden = !vw.ar; bnEl.hidden = !vw.bn; enEl.hidden = !vw.en;
   d.appendChild(ref);
   if(extra && extra.topics && extra.topics.length){
     var tp=document.createElement('div'); tp.className='ref hadith-topics'; tp.style.cssText=ref.style.cssText;
@@ -286,27 +219,33 @@ const HADITH_LOCAL_BOOKS = [
   {id:'ibnmajah', name:'সুনানে ইবনে মাজাহ', en:'Sunan Ibn Majah', chapters:38, start:0}
 ];
 
+// chunk file er text theke hadith array ber kore (download + reader duitai eta use kore)
+function parseLocalHadithText(text){
+  // chunk format: "export const chapter = {...}; export const hadiths = [...];"
+  var m = text.match(/export\s+(?:const|let|var)\s+hadiths\s*=\s*/) || text.match(/hadiths\s*=\s*/);
+  var start = text.indexOf('[', m ? m.index + m[0].length - 1 : 0);
+  var end = text.lastIndexOf(']');
+  if(start < 0 || end <= start) throw new Error('array bounds not found');
+  var raw = text.slice(start, end + 1);
+  var arr;
+  try{ arr = JSON.parse(raw); }
+  catch(e1){ arr = (new Function('"use strict"; return (' + raw + ');'))(); }
+  return Array.isArray(arr) ? arr : [];
+}
+
 async function loadLocalHadithChapter(book, chapterId){
+  // download kora thakle offline store theke age nibo
+  try{
+    if(window.quranixPackageStore && window.quranixPackageStore.getLocalHadith){
+      var stored = await window.quranixPackageStore.getLocalHadith(book, chapterId);
+      if(Array.isArray(stored) && stored.length) return stored;
+    }
+  }catch(e0){}
   var url = 'data/hadith/'+book+'/chapter-'+chapterId+'.js';
   try{
     var res = await fetch(url);
     if(!res.ok) throw new Error('HTTP '+res.status);
-    var text = await res.text();
-
-    // 1) chunk format: "export const chapter = {...}; export const hadiths = [...];"
-    //    prothome "hadiths =" khuje tar por-er '[' theke shesh ']' porjonto nibo (chapter object er vitore '[' thakleo bhul hobe na)
-    var m = text.match(/export\s+(?:const|let|var)\s+hadiths\s*=\s*/) || text.match(/hadiths\s*=\s*/);
-    var start = text.indexOf('[', m ? m.index + m[0].length - 1 : 0);
-    var end = text.lastIndexOf(']');
-    if(start < 0 || end <= start) throw new Error('array bounds not found');
-    var raw = text.slice(start, end + 1);
-
-    // 2) age strict JSON, na hole JS array literal hishebe (unquoted key, trailing comma, single quote thakleo cholbe)
-    var arr;
-    try{ arr = JSON.parse(raw); }
-    catch(e1){ arr = (new Function('"use strict"; return (' + raw + ');'))(); }
-
-    return Array.isArray(arr) ? arr : [];
+    return parseLocalHadithText(await res.text());
   }catch(e){
     console.error('[hadith] load failed', book, chapterId, e);
     return [];
@@ -324,9 +263,15 @@ async function loadLocalHadithMeta(book){
 async function loadLocalHadithChapters(book){
   try{
     var res = await fetch('data/hadith/'+book+'/chapters.json');
-    if(!res.ok) return [];
-    return await res.json();
-  }catch(e){ return []; }
+    if(res.ok){ var list = await res.json(); if(Array.isArray(list) && list.length) return list; }
+  }catch(e){}
+  try{
+    if(window.quranixPackageStore && window.quranixPackageStore.getLocalHadithChapters){
+      var stored = await window.quranixPackageStore.getLocalHadithChapters(book);
+      if(Array.isArray(stored)) return stored;
+    }
+  }catch(e2){}
+  return [];
 }
 
 function renderLocalHadithBooks(){
@@ -400,6 +345,7 @@ async function openLocalHadithChapter(bookId, chapterId){
 
 // expose globally
 window.hadithLocalCard = hadithLocalCard;
+window.parseLocalHadithText = parseLocalHadithText;
 window.renderLocalHadithBooks = renderLocalHadithBooks;
 window.openLocalHadithBook = openLocalHadithBook;
 window.openLocalHadithChapter = openLocalHadithChapter;

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-QURANIX VERSION: v2.0.120
+QURANIX VERSION: v2.0.121
 QX FILE EDIT RULES
 1. NO OVERRIDE RULE - Do not add duplicate rules that override previous ones. Edit existing rule directly.
 2. NO !important - Never use !important in any CSS.
@@ -536,7 +536,8 @@ body.bars-hidden > header {
 .num {
   min-width: calc(48px * var(--qx-scale));
   height: calc(48px * var(--qx-scale));
-  border-radius: 50%;
+  border-radius: 0;
+  clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
   background: var(--qx-main-color);
   color: var(--qx-on-main);
   display: flex;
@@ -5272,10 +5273,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   display: none;
 }
 
-.qx-saved .hadith-item {
-  cursor: default;
-  margin: 0;
-}
 .qx-saved-act,.qx-fbar {
   display: flex;
   flex-wrap: wrap;
@@ -6258,8 +6255,8 @@ html.in-app .install-menu-item.show {
 }
 
 .ms.qi[data-i="quran"] {
-  --qi-o: "\e81e";
-  --qi-s: "\e83a";
+  --qi-o: "\e851";
+  --qi-s: "\e851";
 }
 
 .ms.qi[data-i="hadith"] {
@@ -6308,8 +6305,8 @@ html.in-app .install-menu-item.show {
 }
 
 .ms.qi[data-i="qibla"] {
-  --qi-o: "\e81a";
-  --qi-s: "\e838";
+  --qi-o: "\e854";
+  --qi-s: "\e854";
 }
 
 .ms.qi[data-i="hijri"] {
@@ -8648,8 +8645,8 @@ body.qx-g-ptr {
 /* [TRACKER] end */
 
 /* [TRACKER-SUMMARY] start */
-.trk-sum-wrap { max-width:520px; margin:0 auto 14px; padding:0 14px; box-sizing:border-box; }
-.trk-multi-card { display:flex; align-items:center; gap:14px; padding:14px; border:1px solid var(--qx-border); border-radius:18px; background:var(--qx-card-bg); box-shadow:0 1px 6px rgba(0,0,0,.04); }
+.trk-sum-wrap { width:100%; max-width:none; margin:0 0 14px; padding:0; box-sizing:border-box; }
+.trk-multi-card { display:flex; align-items:center; gap:14px; width:100%; box-sizing:border-box; padding:14px; border:1px solid var(--qx-border); border-radius:14px; background:var(--qx-card-bg); box-shadow:0 1px 6px rgba(0,0,0,.04); }
 .trk-multi-ring { flex:0 0 44%; max-width:190px; min-width:116px; }
 .trk-multi-svg { display:block; width:100%; height:auto; overflow:visible; }
 .trk-multi-base,.trk-multi-track,.trk-multi-arc { fill:none; stroke-width:9; }
@@ -8672,7 +8669,7 @@ body.qx-g-ptr {
 .trk-habit-suggestions > .trk-mini { flex-basis:100%; }
 .trk-habit-suggestion { padding:6px 10px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); cursor:pointer; }
 .trk-cat { scroll-margin-top:84px; }
-@media (max-width:390px) { .trk-multi-card { gap:8px; padding:10px; } .trk-multi-ring { flex-basis:40%; min-width:104px; } .trk-multi-legend-list { gap:5px; } }
+@media (max-width:390px) { .trk-multi-card { gap:10px; padding:12px; } .trk-multi-ring { flex-basis:40%; min-width:104px; } .trk-multi-legend-list { gap:5px; } }
 @media (prefers-reduced-motion:reduce) { .trk-multi-arc,.trk-ring-arc { transition:none; } }
 /* [TRACKER-SUMMARY] end */
 
@@ -9294,13 +9291,9 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button{
   gap:8px;
 }
 .qx-saved-act .qx-link{white-space:nowrap;}
-.qx-saved-hadith-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin:0 0 8px;}
-.qx-saved-hadith-head>b{flex:1 1 auto;min-width:0;}
-.qx-saved-hadith-head>.qx-saved-hadith-tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .qx-saved-hadith-actions{flex:0 0 auto;flex-wrap:nowrap;gap:0;}
 .qx-saved-hadith-actions>.more-btn{min-width:34px;min-height:34px;width:34px;height:34px;}
-.qx-saved .qx-saved-hadith{padding:14px 16px;}
-.qx-saved .qx-saved-hadith .ar{margin:0 0 8px;}
+.qx-saved .qx-saved-hadith .ref{margin:10px 0 0;font-size:var(--qx-fs-xs);color:var(--qx-meta-color);}
 /* [PHASE1-FIXES] end */
 
 /* [PHASE2-BACK-BUTTON] start — শিরোনামের আইকনের বদলে chevron ব্যাক বাটন (সব ভিতরের পেজে) */
@@ -9378,7 +9371,7 @@ html[data-qx-theme="adha"],.qx-settings-theme-card[data-theme-id="adha"],.qx-pop
 /* [PHASE6-FIXES] start */
 /* সংরক্ষিত কার্ড: চিপের ব্যাকগ্রাউন্ড নেই; সূরা-আয়াতের লেখা ও কুইক আইটেম এক লাইনে */
 body.inside-page .qx-saved .ayah .no{flex-wrap:nowrap;justify-content:space-between;align-items:center;}
-body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved .ayah .no>span.ayah-number{flex:0 1 auto;min-width:0;}
+body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved .ayah .no>span.ayah-number{flex:0 1 auto;min-width:0;white-space:normal;}
 .qx-saved .ayah .no>.ayah-number{background:none;padding:0;min-height:0;}
 /* নামাজ পেজের ৪টি ট্যাব: সমান ভাগে, আইকন উপরে লেখা নিচে — কিছুই কেটে যায় না */
 .p3-tabs{overflow-x:visible;}
