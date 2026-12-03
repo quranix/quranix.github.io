@@ -1412,3 +1412,10 @@ body.inside-page .ayah .bn {
 .qx-tafsir-reader-ayah { padding:12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); }
 .qx-tafsir-reader-ayah b { color:var(--qx-main-color); font-size:var(--qx-fs-sm); }
 .qx-tafsir-reader-ayah p { margin:7px 0 0; color:var(--qx-text-color); font-size:var(--qx-fs-md); line-height:1.8; white-space:pre-wrap; }
+
+
+/* Download Manager toolbar: folder title, search and file rows share one left edge. */
+.qx-file-toolbar { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:10px; }
+.qx-file-path { width:100%; min-width:0; }
+.qx-file-tools { width:100%; min-width:0; justify-content:flex-start; }
+.qx-file-tools .pp-input { width:100%; min-width:0; }
