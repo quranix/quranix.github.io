@@ -1595,7 +1595,7 @@ function renderPrayerLearnView(){
   if(currentChapterId){
     const ch = NAMAZ_NABVI_DATA.find(c=>c.id===currentChapterId);
     if(ch){
-      qxPrayerShowOther('{{i_learn}} ' + ch.title);
+      qxPrayerShowOther('{{school}} ' + ch.title);
       const wrap = mk('div','qx-nm qx-sec-page');
 
       const back = qxNmBtn('qx-nm-back', 'সব অধ্যায়', 'left', ()=>{ window.qxNamazChapter=null; renderPrayerLearnView(); });
@@ -1662,7 +1662,7 @@ function renderPrayerLearnView(){
   }
 
   // List view
-  qxPrayerShowOther('{{i_learn}} নামাজ শিক্ষা');
+  qxPrayerShowOther('{{school}} নামাজ শিক্ষা');
   const container = mk('div','qx-nm qx-sec-page');
 
   const introCard = mk('div','ayah qx-sec-card');
@@ -1756,7 +1756,7 @@ function renderPrayer(){
 
   // Sub-navigation tabs for Prayer Times, Qibla Compass, and Adhan Alerts
   const subTabs = mk("div", "p3-tabs");
-  [["learn","{{i_learn}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{i_qibla}} কিবলা"],["alerts","{{alarm}} আজান"]].forEach(([k, label]) => {
+  [["learn","{{school}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{explore}} কিবলা"],["alerts","{{alarm}} আজান"]].forEach(([k, label]) => {
     const b = mk("button", prayerSubTab === k ? "on" : "", label);
     b.onclick = () => { prayerSubTab = k; renderPrayer(); };
     subTabs.appendChild(b);
