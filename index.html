@@ -4574,8 +4574,14 @@ body.bars-hidden nav {
 }
 .ms.f:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
 nav button.on .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
+button:hover .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
 button:active .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
 button:focus-visible .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
+button.on .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
+button.active .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
+button[aria-pressed="true"] .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
+[role="button"]:hover .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
+[role="button"]:active .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
 .g-menu-item:active .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)) {
   font-variation-settings: 'FILL' 1;
 }
@@ -4587,6 +4593,11 @@ nav button.on .dua-ic {
   stroke-width: 1.7;
 }
 html body .ms.qi.f:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
+html body button.on .ms.qi:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
+html body button.active .ms.qi:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
+html body button[aria-pressed="true"] .ms.qi:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
+html body [role="button"]:hover .ms.qi:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
+html body [role="button"]:active .ms.qi:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
 html body nav button.on .ms.qi:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
 html body button:hover .ms.qi:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
 html body button:focus-visible .ms.qi:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
