@@ -398,11 +398,11 @@ function qxSetIco(name){
   return el;
 }
 const QX_GESTURES = [
-  { id: "swipe",    icon: "swap_horiz", label: "সোয়াইপ বাঁ/ডান",   hint: "পৃষ্ঠা বা স্ক্রিন বাঁ-ডানে সোয়াইপ করে নেভিগেট করুন" },
-  { id: "dbl",      icon: "ads_click",  label: "ডাবল ট্যাপ",        hint: "ডাবল ট্যাপ করে দ্রুত কাজ সম্পন্ন করুন" },
-  { id: "long",     icon: "touch_long", label: "লং প্রেস",           hint: "দীর্ঘক্ষণ চেপে ধরে অতিরিক্ত অপশন দেখুন" },
-  { id: "ptr",      icon: "refresh",    label: "টেনে রিফ্রেশ",       hint: "স্ক্রিন নিচে টেনে রিফ্রেশ করুন" },
-  { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বাটন লং প্রেস করে দ্রুত অ্যাকশন চালু করুন" }
+  { id: "swipe",    icon: "swap_horiz", label: "সোয়াইপ বাঁ/ডান",   hint: "পেজ বা ট্যাব বদলাতে বাঁয়ে বা ডানে সোয়াইপ করুন" },
+  { id: "dbl",      icon: "ads_click",  label: "ডাবল ট্যাপ",        hint: "আয়াতে ডাবল ট্যাপ করে সংরক্ষণ করুন" },
+  { id: "long",     icon: "touch_long", label: "লং প্রেস",           hint: "আয়াত চেপে ধরে অতিরিক্ত অপশন খুলুন" },
+  { id: "ptr",      icon: "refresh",    label: "টেনে রিফ্রেশ",       hint: "পেজের একদম ওপরে থেকে নিচে টেনে রিফ্রেশ করুন" },
+  { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বা আরও পেজে চেপে ধরে সাজানোর অপশন খুলুন" }
 ];
 function qxGestureCfg(){
   try{ return JSON.parse(localStorage.getItem("qxGestures") || "{}") || {}; }catch(e){ return {}; }
@@ -1129,8 +1129,13 @@ function qxOpenSettingsPopup(kind) {
     }
   }
   body.appendChild(section);
-  if (kind !== "font") {
-    body.appendChild(mk("p", "qx-g-hint qx-settings-page-hint", "অনুবাদ, তাফসির ও অডিওর কিছু সংস্করণ চালাতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ লাগতে পারে।"));
+  const settingHints = {
+    translation: "কিছু অনুবাদ অনলাইনে লোড হয়; অফলাইনে পড়তে আগে ডাউনলোড করুন।",
+    tafsir: "তাফসির অফলাইনে পড়তে সংশ্লিষ্ট প্যাকেজ আগে ডাউনলোড করুন।",
+    audio: "অডিও শুনতে ইন্টারনেট সংযোগ অথবা আগে ডাউনলোড করা অডিও লাগবে।"
+  };
+  if (settingHints[kind]) {
+    body.appendChild(mk("p", "qx-g-hint qx-settings-page-hint", settingHints[kind]));
   }
 
   const actions = mk("div", "qx-settings-page-actions");
