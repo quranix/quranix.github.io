@@ -1041,6 +1041,8 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     html+='</div>';
     var qxScrollEls=[box,overlay,box.parentElement].filter(Boolean), qxScrollTops=qxScrollEls.map(function(e){return e.scrollTop;});
     box.innerHTML=html;
+    var qxDlActiveFolder='folders';
+    var qxDlApplyFilter=function(){};
     (function(){
       var list=box.querySelector('#qxDlFileList'), folders=box.querySelector('#qxDlFolders');
       if(!list||!folders) return;
@@ -1099,7 +1101,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       });
       var count=box.querySelector('#qxDlCount'); if(count) count.textContent=items.length+' আইটেম';
       showFolder('folders');
-      sortFileSections('name');
+
       box.querySelectorAll('.qx-file-folder').forEach(function(b){
         var cat=b.dataset.qxFolder, n=items.filter(function(x){return cat==='all'||x.dataset.qxCategory===cat;}).length;
         var small=b.querySelector('small'); if(small) small.textContent=n+'টি আইটেম';
