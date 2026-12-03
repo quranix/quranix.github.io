@@ -1043,11 +1043,14 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     box.innerHTML=html;
     var qxDlActiveFolder='folders';
     var qxDlApplyFilter=function(){};
+    var qxDlItems=[], qxDlHeadings=[];
     (function(){
       var list=box.querySelector('#qxDlFileList'), folders=box.querySelector('#qxDlFolders');
       if(!list||!folders) return;
       var items=Array.prototype.slice.call(list.querySelectorAll('.dl-item'));
       var headings=Array.prototype.slice.call(list.querySelectorAll('h4'));
+      qxDlItems=items;
+      qxDlHeadings=headings;
       var currentSection='translation';
       Array.prototype.slice.call(list.children).forEach(function(node){
         if(node.matches && node.matches('h4')){
@@ -1076,7 +1079,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         var crumb=box.querySelector('#qxDlCrumb');
         if(crumb) crumb.textContent=labels[folder]||'ফোল্ডার';
         folders.style.display=folder==='folders'?'grid':'none';
-        list.style.display=folder==='folders'?'none':'';
+        list.style.display=folder==='folders'?'none':'block';
         items.forEach(function(item){
           item.style.display=(folder==='all'||item.dataset.qxCategory===folder)?'':'none';
         });
@@ -1126,7 +1129,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
             if(match) visibleCount++;
           });
         }else{
-          items.forEach(function(item){
+          qxDlItems.forEach(function(item){
             var inFolder=qxDlActiveFolder==='all'||item.dataset.qxCategory===qxDlActiveFolder;
             var txt=(item.textContent||'').toLocaleLowerCase()+' '+(item.getAttribute('data-search')||'').toLocaleLowerCase();
             var matches=inFolder&&(!q||txt.indexOf(q)>=0);
@@ -1143,7 +1146,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
             item.style.display=matches?'':'none';
             if(matches) visibleCount++;
           });
-          headings.forEach(function(h){h.style.display=qxDlActiveFolder==='all'?'':'none';});
+          qxDlHeadings.forEach(function(h){h.style.display=qxDlActiveFolder==='all'?'':'none';});
         }
         if(q){
           infoEl.style.display='block';
