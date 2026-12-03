@@ -210,6 +210,7 @@ document.getElementById("themeToggle").onclick = () => {
 
 // Phase 4: Font Selection, Accessibility, Backup/Restore, Reset, Onboarding & Android Support
 const AR_FONTS = [
+  ['"Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif', "শেহেরজাদে নিউ"],
   ['"Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif', "আমিরি কুরআন"],
   ['"Noto Naskh Arabic","Traditional Arabic",serif', "নোটো নাসখ"],
   ['system-ui,serif', "ডিফল্ট আরবি"]

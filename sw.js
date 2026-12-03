@@ -4,7 +4,7 @@
    BASED ON: your sw.js (v2.0.109) structure + v2.0.119 version from sw_2aa6e4.js
 */
 
-const CACHE = 'quranix-v2.0.136';
+const CACHE = 'quranix-v2.0.137';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v2';
 const CACHE_PREFIX = 'quranix-';
 
@@ -42,6 +42,7 @@ const OPTIONAL_ASSETS = [
   './fonts/hind-siliguri-700.woff',
   './fonts/noto-naskh-arabic.woff',
   './fonts/amiri-quran.woff2',
+  './fonts/scheherazade-new.ttf',
   './fonts/noto-serif-bengali-400.woff2',
   './fonts/noto-serif-bengali-700.woff2',
   './fonts/kalpurush.woff2',

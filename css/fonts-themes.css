@@ -172,7 +172,7 @@
   --qx-fs-bn-base: 18px;
   --qx-fs-ar: calc(var(--qx-fs-ar-base) * var(--qx-scale));
   --qx-fs-bn: calc(var(--qx-fs-bn-base) * var(--qx-scale));
-  --qx-font-arabic: "Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif;
+  --qx-font-arabic: "Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif;
   --qx-font: "Hind Siliguri","Noto Serif Bengali","Kalpurush","Noto Sans Bengali",sans-serif;
   --qx-content-max: 720px;
   --qx-gutter: 14px;
