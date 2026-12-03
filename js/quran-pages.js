@@ -891,8 +891,6 @@ async function openSurah(n, y, targetAyah){
       const b = mkSb("div", "bism qx-sb-bism", bism);
       surahHeader.appendChild(b);
     }
-    const sbDiv = mkSb("div", "qx-sb-div"); sbDiv.appendChild(mkSb("i", ""));
-    surahHeader.appendChild(sbDiv);
     const sbBottom = mkSb("div", "qx-sb-bottom");
     sbBottom.append(mkSb("span", "qx-sb-chip", isMadani ? "মাদানী" : "মাক্কী"), mkSb("span", "qx-sb-chip", toBn(ayahs.length) + " আয়াত"));
     surahHeader.appendChild(sbBottom);
