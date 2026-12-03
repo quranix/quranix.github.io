@@ -999,6 +999,15 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     var entries=Object.keys(packages).filter(function(k){return ['complete','incomplete','paused'].includes(packages[k].status);});
     var visibleEntries=entries.filter(function(k){return hiddenDownloads.indexOf('package:'+k)<0;});
     var hasPackages = visibleEntries.length>0;
+    visibleEntries.forEach(function(key){
+      var parts=key.split('|'), type=parts.shift(), id=parts.join('|'), item=packages[key]||{};
+      if(type!=='tafsir' && type!=='translation' && type!=='audio') return;
+      var label=item.label|| (type==='tafsir'?tafsirLabel(id):type==='translation'?(id==='bn.zakaria'?'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া':'English translation'):('অডিও · '+getReciterName(id)));
+      html+='<div class="dl-item" data-qx-category="'+type+'"><div><b>'+label+'</b><br><small>ডাউনলোড সম্পন্ন · অফলাইনে ব্যবহারযোগ্য</small></div><div style="display:flex;align-items:center;gap:6px">';
+      if(type==='tafsir') html+='<button type="button" class="dl-btn" data-pkgread-tafsir="'+id+'"><span class="ms">menu_book</span> সরাসরি পড়ুন</button>';
+      if(type==='translation') html+='<button type="button" class="dl-btn" data-pkgread-translation="'+id+'"><span class="ms">menu_book</span> পড়ুন</button>';
+      html+='<button type="button" class="dl-btn ghost" data-pkgdel="'+key+'" aria-label="ডাউনলোড মুছুন"><span class="ms">delete</span></button></div></div>';
+    });
 
     if(!hasPackages && !hasSurahAudio){
       html+='<div class="pp-mini" style="text-align:center;padding:20px 12px;margin-top:12px;border:1px dashed var(--qx-border);border-radius:var(--qx-radius-lg)">এখনো কোনো প্যাকেজ বা সূরা-ভিত্তিক অডিও ডাউনলোড করা হয়নি।<br><small>উপরের তালিকা থেকে ডাউনলোড শুরু করো</small></div>';
@@ -1139,6 +1148,36 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     bind('qxPackageCancel',function(){if(!packageJob)return;packageJob.cancelled=true;if(packageJob.controller)packageJob.controller.abort();});
     box.querySelectorAll('[data-pkgretry]').forEach(function(b){b.onclick=function(){var bits=b.dataset.pkgretry.split('|'),type=bits.shift(),id=bits.join('|'),item=packages[b.dataset.pkgretry];runPackage(type,id,item.label||'প্যাকেজ');};});
     box.querySelectorAll('[data-pkgdel]').forEach(function(b){b.onclick=function(){var bits=b.dataset.pkgdel.split('|');deletePackage(bits[0],bits.slice(1).join('|'));};});
+    box.querySelectorAll('[data-pkgread-translation]').forEach(function(b){b.onclick=function(){var id=b.dataset.pkgreadTranslation; if(typeof openSurah==='function'){overlay.classList.remove('open');openSurah(1);} };});
+    box.querySelectorAll('[data-pkgread-tafsir]').forEach(function(b){
+      b.onclick=async function(){
+        var id=b.dataset.pkgreadTafsir, label=tafsirLabel(id);
+        box.innerHTML='<div class="pp-header"><h3 id="qxTafsirReaderTitle"></h3><button type="button" class="pp-close" id="qxTafsirReaderClose" aria-label="বন্ধ করুন">{{close}}</button></div><label class="pp-mini" for="qxTafsirReaderSurah">সূরা নির্বাচন</label><select id="qxTafsirReaderSurah" class="pp-input"></select><div id="qxTafsirReaderBody" class="qx-tafsir-reader"><p class="pp-mini">তাফসির লোড হচ্ছে…</p></div><p class="pp-mini">তাফসিরের মূল পাঠ অপরিবর্তিত রাখা হয়েছে।</p>';
+        box.querySelector('#qxTafsirReaderTitle').textContent=label;
+        box.querySelector('#qxTafsirReaderClose').onclick=function(){renderDownloadsPopup();};
+        var select=box.querySelector('#qxTafsirReaderSurah'), body=box.querySelector('#qxTafsirReaderBody');
+        try{
+          var surahList=await allSurahList();
+          surahList.forEach(function(s){var op=document.createElement('option');op.value=s.number;op.textContent=(s.englishName||s.name||('সূরা '+s.number));select.appendChild(op);});
+          async function loadSurah(n){
+            body.innerHTML='';var loading=document.createElement('p');loading.className='pp-mini';loading.textContent='লোড হচ্ছে…';body.appendChild(loading);
+            try{
+              var rows=await contentGet('tafsir|'+id+'|'+n);
+              body.innerHTML='';
+              if(!Array.isArray(rows)||!rows.length){var empty=document.createElement('p');empty.className='pp-mini';empty.textContent='এই সূরার তাফসির পাওয়া যায়নি।';body.appendChild(empty);return;}
+              rows.forEach(function(row){
+                var article=document.createElement('article');article.className='qx-tafsir-reader-ayah';
+                var heading=document.createElement('b');heading.textContent='আয়াত '+(row.verse_number||row.verse_key||'');
+                var para=document.createElement('p');para.textContent=row.text||'';
+                article.append(heading,para);body.appendChild(article);
+              });
+            }catch(err){body.textContent='তাফসির লোড করা যায়নি।';}
+          }
+          select.onchange=function(){loadSurah(Number(select.value));};
+          if(surahList.length){select.value='1';await loadSurah(1);}
+        }catch(err){body.textContent='সূরার তালিকা লোড করা যায়নি।';}
+      };
+    });
     box.querySelectorAll('[data-hide-dl]').forEach(function(b){b.onclick=function(e){e.preventDefault();e.stopPropagation();qxHideDownloadRow(b.dataset.hideDl);};});
     box.querySelectorAll('[data-del]').forEach(function(b){
       b.onclick=async function(e){
