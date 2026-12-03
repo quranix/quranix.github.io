@@ -945,6 +945,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     var html='<span id="qxDlMarker" hidden></span>'
       +'<div class="qx-file-toolbar"><div class="qx-file-path"><button type="button" id="qxDlBack" class="qx-file-back" aria-label="ফোল্ডার তালিকায় ফিরুন" title="ফোল্ডার তালিকায় ফিরুন"><span class="ms">arrow_back</span></button><span class="ms" aria-hidden="true">folder_open</span><b id="qxDlCrumb">সব ফাইল</b><small id="qxDlCount"></small></div>'
       +'<div class="qx-file-tools"><input id="qxDlSearch" class="pp-input" placeholder="ফাইল বা ফোল্ডার খুঁজুন..." autocomplete="off">'
+      +'<select id="qxDlSort" class="pp-input qx-file-sort" aria-label="সাজানোর পদ্ধতি"><option value="name">নাম</option><option value="size">সাইজ</option><option value="status">স্ট্যাটাস</option></select>'
       +'<button type="button" class="qx-file-view is-active" data-qx-view="list" aria-label="তালিকা ভিউ"><span class="ms">view_list</span></button>'
       +'<button type="button" class="qx-file-view" data-qx-view="grid" aria-label="গ্রিড ভিউ"><span class="ms">grid_view</span></button></div></div>'
       +'<div id="qxDlFolders" class="qx-file-folders">'
@@ -1056,6 +1057,40 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         node.setAttribute('data-qx-category',cat);
       });
       var active='all';
+      function sortFileSections(mode){
+        var groups=[], current=[];
+        Array.prototype.slice.call(list.children).forEach(function(node){
+          if(node.matches && node.matches('h4')){
+            if(current.length) groups.push(current);
+            current=[]; return;
+          }
+          if(node.classList && node.classList.contains('dl-item')) current.push(node);
+        });
+        if(current.length) groups.push(current);
+        function sizeOf(node){
+          var txt=(node.textContent||'').toLowerCase(), total=0, found=false;
+          var re=/(\\d+(?:[.,]\\d+)?)\\s*(b|kb|mb|gb|bytes?|কেবি|এমবি|জিবি)/g, m;
+          while((m=re.exec(txt))){
+            found=true; var n=parseFloat(m[1].replace(',','.')), u=m[2];
+            total+=n*(/^(gb|জিবি)$/.test(u)?1073741824:/^(mb|এমবি)$/.test(u)?1048576:/^(kb|কেবি)$/.test(u)?1024:1);
+          }
+          return found?total:-1;
+        }
+        function statusOf(node){
+          var t=(node.textContent||'').toLowerCase();
+          return t.indexOf('সম্পূর্ণ')>=0||t.indexOf('অফলাইনে পড়ুন')>=0?0:t.indexOf('ডাউনলোড')>=0?1:t.indexOf('থামানো')>=0?2:t.indexOf('অসম্পূর্ণ')>=0?3:4;
+        }
+        groups.forEach(function(group){
+          var sorted=group.slice().sort(function(a,b){
+            if(mode==='size') return sizeOf(b)-sizeOf(a);
+            if(mode==='status') return statusOf(a)-statusOf(b);
+            return (a.textContent||'').trim().localeCompare((b.textContent||'').trim(),'bn');
+          });
+          sorted.forEach(function(node){list.appendChild(node);});
+        });
+      }
+      var sortControl=box.querySelector('#qxDlSort');
+      if(sortControl) sortControl.addEventListener('change',function(){sortFileSections(sortControl.value);});
       function showFolder(folder){
         active=folder;
         var back=box.querySelector('#qxDlBack'); if(back) back.style.visibility=folder==='all'?'hidden':'visible';
@@ -1078,6 +1113,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       });
       var count=box.querySelector('#qxDlCount'); if(count) count.textContent=items.length+' আইটেম';
       showFolder('all');
+      sortFileSections('name');
       box.querySelectorAll('.qx-file-folder').forEach(function(b){
         var cat=b.dataset.qxFolder, n=items.filter(function(x){return cat==='all'||x.dataset.qxCategory===cat;}).length;
         var small=b.querySelector('small'); if(small) small.textContent=n+'টি আইটেম';
