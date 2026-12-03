@@ -87,7 +87,7 @@ ABOUT THIS FILE
 <link rel="stylesheet" href="css/tools.css">
 <link rel="stylesheet" href="css/settings.css">
 </head>
-<body>
+<body class="quran-mode">
 <!-- [SPLASH] start -->
 <div id="qxSplash">
   <img src="icons/icon-192x192.png" alt="Quranix">
@@ -172,9 +172,9 @@ ABOUT THIS FILE
 </div>
 <!-- [CONTROLS] end -->
 
-<!-- [APP-MOUNT] start -->
-<main id="app" tabindex="-1"></main>
-<!-- [APP-MOUNT] end -->
+<!-- [QURAN-FEATURE-CONTROLS] start -->
+<div id="quranFeatureControls" role="group" aria-label="কুরআন পাঠের ফিচার"></div>
+<!-- [QURAN-FEATURE-CONTROLS] end -->
 
 <!-- [HIFZ-BAR] start -->
 <div id="hifzBar"><b><span class="ms" aria-hidden="true" data-nosnippet>psychology</span> হিফজ মোড</b>
@@ -196,6 +196,10 @@ ABOUT THIS FILE
 <!-- [TAJWEED-LEGEND] start -->
 <div id="tajweedLegend"><b><span class="ms" aria-hidden="true" data-nosnippet>palette</span> তাজভিদ:</b><span><i class="tj-dot" style="background:var(--qx-tj-ghunnah)"></i>গুন্নাহ</span><span><i class="tj-dot" style="background:var(--qx-tj-qalqalah)"></i>ক্বলক্বলাহ</span><span><i class="tj-dot" style="background:var(--qx-tj-ikhfa)"></i>ইখফা</span><span><i class="tj-dot" style="background:var(--qx-tj-idgham)"></i>ইদগাম</span><span><i class="tj-dot" style="background:var(--qx-tj-iqlab)"></i>ইক্বলাব</span><span><i class="tj-dot" style="background:var(--qx-tj-madd)"></i>মাদ</span><span id="tajweedLegendClose" style="cursor:pointer;margin-left:auto"><span class="ms" aria-hidden="true" data-nosnippet>close</span></span></div>
 <!-- [TAJWEED-LEGEND] end -->
+
+<!-- [APP-MOUNT] start -->
+<main id="app" tabindex="-1"></main>
+<!-- [APP-MOUNT] end -->
 <!-- [DOWNLOAD-BAR] start -->
 <div id="dlBar"><div class="dl-txt"><b id="dlTitle"><span class="ms" aria-hidden="true" data-nosnippet>download</span> এই সূরার তেলাওয়াত</b><small id="dlSub">অফলাইনে শোনার জন্য</small></div><button class="dl-btn" id="dlBtn"><span class="ms" aria-hidden="true" data-nosnippet>download</span> ডাউনলোড</button><button class="dl-btn ghost" id="dlManageBtn"><span class="ms" aria-hidden="true" data-nosnippet>folder_open</span> ম্যানেজ</button></div>
 <!-- [DOWNLOAD-BAR] end -->
