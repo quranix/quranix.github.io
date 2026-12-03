@@ -2236,7 +2236,7 @@ function duaCard(d){
   if (acts) {
     const sv = mk("button", "star"); sv.type = "button"; sv.setAttribute("aria-label", "সংরক্ষণ করুন");
     sv.textContent = savedHas("dua", d[0]) ? "{{star:f}}" : "{{star}}";
-    sv.onclick = () => { const on = savedToggle("dua", d[0], { title: d[0], ar: d[1], bn: d[2], src: d[3] }); sv.textContent = on ? "{{star:f}}" : "{{star}}"; showToast(on ? "সংরক্ষিত হয়েছে" : "সংরক্ষণ সরানো হয়েছে"); };
+    sv.onclick = () => { const on = savedToggle("dua", d[0], { title: d[0], ar: d[1], bn: d[2], src: d[3] }); sv.textContent = on ? "{{star:f}}" : "{{star}}"; };
     acts.appendChild(sv);
   }
   return c;
@@ -2280,7 +2280,6 @@ function qxDuaCard(d, n, opts){
   star.onclick = () => {
     const on = opts.quranKey ? savedToggle("quran", key) : savedToggle("dua", key, { title: d[0], ar: d[1], bn: d[2], src: d[3] });
     star.textContent = on ? "{{star:f}}" : "{{star}}";
-    showToast(on ? "সংরক্ষিত হয়েছে" : "সংরক্ষণ সরানো হয়েছে");
   };
   act.appendChild(copy); act.appendChild(share); act.appendChild(star);
   // Source (left) and quick buttons (right) share one row; source wraps above on very narrow screens.
@@ -2311,7 +2310,7 @@ function renderDua(){
     const sv2 = mk("button", "star qx-star"); sv2.type = "button"; sv2.setAttribute("aria-label", "সংরক্ষণ করুন");
     const skey = "surah:" + n;
     sv2.textContent = savedHas("dua", skey) ? "{{star:f}}" : "{{star}}";
-    sv2.onclick = (e) => { e.stopPropagation(); const on = savedToggle("dua", skey, { title: "সূরা " + nm, ar: "", bn: "আয়াত " + toBn(c), src: "সূরা " + nm }); sv2.textContent = on ? "{{star:f}}" : "{{star}}"; showToast(on ? "সংরক্ষিত হয়েছে" : "সংরক্ষণ সরানো হয়েছে"); };
+    sv2.onclick = (e) => { e.stopPropagation(); const on = savedToggle("dua", skey, { title: "সূরা " + nm, ar: "", bn: "আয়াত " + toBn(c), src: "সূরা " + nm }); sv2.textContent = on ? "{{star:f}}" : "{{star}}"; };
     rowEl.appendChild(sv2);
     page.appendChild(rowEl);
   });
