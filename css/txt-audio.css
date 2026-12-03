@@ -1759,10 +1759,11 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 
 .qx-surah-banner.qx-sb2 .qx-sb-bism {order:2;display:block;margin:auto;font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif;font-size:clamp(22px,calc(var(--qx-fs-ar) + 4px),48px);font-weight:400;line-height:1.8;text-align:center;color:#fff;position:relative;z-index:1;}
 
-.qx-sb2 .qx-sb-top {position:relative;z-index:1;}
-.qx-sb2 .qx-sb-bottom {order:4;position:relative;z-index:1;display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;}
+.qx-sb2 .qx-sb-top {position:relative;z-index:1;display:flex;direction:ltr;align-items:center;justify-content:space-between;gap:12px;width:100%;}
+.qx-sb2 .qx-sb-bottom {order:4;position:relative;z-index:1;display:flex;direction:ltr;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;width:100%;}
 
-.qx-sb2 .qx-sb-bn {display:flex;min-width:0;flex-direction:column;gap:2px;}
+.qx-sb2 .qx-sb-bn {display:flex;min-width:0;flex:1 1 auto;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;}
+.qx-sb2 .qx-sb-ar {flex:0 1 auto;margin-left:auto;text-align:right;direction:rtl;}
 .qx-sb2 .qx-sb-bn-name {font-size:.92em;font-weight:700;line-height:1.35;}
 .qx-sb2 .qx-sb-bn-sub {color:rgba(255,255,255,.8);font-size:.68em;line-height:1.3;}
 .qx-sb2 .qx-sb-ar {flex:0 1 auto;font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif;font-size:calc(var(--qx-fs-ar) * .78);line-height:1.7;text-align:right;direction:rtl;unicode-bidi:isolate;font-feature-settings:"liga" 1,"mark" 1;}
