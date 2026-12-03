@@ -4,7 +4,7 @@
    BASED ON: your sw.js (v2.0.109) structure + v2.0.119 version from sw_2aa6e4.js
 */
 
-const CACHE = 'quranix-v2.0.135';
+const CACHE = 'quranix-v2.0.136';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v2';
 const CACHE_PREFIX = 'quranix-';
 
@@ -82,9 +82,17 @@ async function cacheAsset(url) {
 }
 
 async function syncAssets() {
-  const assets = [...new Set([...CORE_ASSETS, ...OPTIONAL_ASSETS])];
-  for (let i = 0; i < assets.length; i += 4) {
-    await Promise.all(assets.slice(i, i + 4).map(cacheAsset));
+  for (let i = 0; i < CORE_ASSETS.length; i += 4) {
+    const batch = CORE_ASSETS.slice(i, i + 4);
+    const results = await Promise.all(batch.map(cacheAsset));
+    const failed = batch.filter((url, index) => !results[index]);
+    if (failed.length) {
+      throw new Error('Core asset sync failed: ' + failed.join(', '));
+    }
+  }
+
+  for (let i = 0; i < OPTIONAL_ASSETS.length; i += 4) {
+    await Promise.all(OPTIONAL_ASSETS.slice(i, i + 4).map(cacheAsset));
   }
 }
 
@@ -187,7 +195,9 @@ async function cacheFirst(request, cacheRequest) {
 
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'QX_SYNC_ASSETS') {
-    event.waitUntil(syncAssets());
+    event.waitUntil(syncAssets().catch(error => {
+      console.warn('[Quranix SW] Asset sync incomplete', error);
+    }));
   }
 });
 
