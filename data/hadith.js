@@ -231,16 +231,17 @@ const HADITH_LOCAL_BOOKS = [
 
 // chunk file er text theke hadith array ber kore (download + reader duitai eta use kore)
 function parseLocalHadithText(text){
-  // chunk format: "export const chapter = {...}; export const hadiths = [...];"
+  // Chunk data is JSON inside an ES module declaration; never execute it as JavaScript.
   var m = text.match(/export\s+(?:const|let|var)\s+hadiths\s*=\s*/) || text.match(/hadiths\s*=\s*/);
-  var start = text.indexOf('[', m ? m.index + m[0].length - 1 : 0);
+  if(!m) throw new Error('hadiths declaration not found');
+
+  var start = text.indexOf('[', m.index + m[0].length - 1);
   var end = text.lastIndexOf(']');
   if(start < 0 || end <= start) throw new Error('array bounds not found');
-  var raw = text.slice(start, end + 1);
-  var arr;
-  try{ arr = JSON.parse(raw); }
-  catch(e1){ arr = (new Function('"use strict"; return (' + raw + ');'))(); }
-  return Array.isArray(arr) ? arr : [];
+
+  var arr = JSON.parse(text.slice(start, end + 1));
+  if(!Array.isArray(arr)) throw new Error('hadiths data is not an array');
+  return arr;
 }
 
 async function loadLocalHadithChapter(book, chapterId){
@@ -321,7 +322,14 @@ async function openLocalHadithBook(bookId){
   chapters.forEach(function(ch){
     var item=document.createElement('div'); item.className='hadith-item';
     item.style.cssText='padding:12px;border:1px solid var(--qx-border);border-radius:12px;margin-bottom:8px;cursor:pointer;background:var(--qx-card-bg)';
-    item.innerHTML='<b>'+(typeof toBn==='function'?toBn(ch.id):ch.id)+'. '+ (ch.name_bn || ch.name_en) +'</b><div class="ref" style="font-size:var(--qx-fs-xs);color:var(--qx-meta-color);margin-top:4px">'+(ch.name_en||'')+'</div>';
+    var chapterHeading=document.createElement('b');
+    chapterHeading.textContent=(typeof toBn==='function'?toBn(ch.id):ch.id)+'. '+(ch.name_bn || ch.name_en || '');
+    var chapterEnglish=document.createElement('div');
+    chapterEnglish.className='ref';
+    chapterEnglish.style.cssText='font-size:var(--qx-fs-xs);color:var(--qx-meta-color);margin-top:4px';
+    chapterEnglish.textContent=ch.name_en || '';
+    item.appendChild(chapterHeading);
+    item.appendChild(chapterEnglish);
     item.onclick=function(){ openLocalHadithChapter(bookId, ch.id); };
     list.appendChild(item);
   });
