@@ -1058,15 +1058,15 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       });
       var active='all';
       function sortFileSections(mode){
-        var groups=[], current=[];
+        var groups=[], current={header:null,items:[]};
         Array.prototype.slice.call(list.children).forEach(function(node){
           if(node.matches && node.matches('h4')){
-            if(current.length) groups.push(current);
-            current=[]; return;
+            if(current.header || current.items.length) groups.push(current);
+            current={header:node,items:[]}; return;
           }
-          if(node.classList && node.classList.contains('dl-item')) current.push(node);
+          if(node.classList && node.classList.contains('dl-item')) current.items.push(node);
         });
-        if(current.length) groups.push(current);
+        if(current.header || current.items.length) groups.push(current);
         function sizeOf(node){
           var txt=(node.textContent||'').toLowerCase(), total=0, found=false;
           var re=/(\\d+(?:[.,]\\d+)?)\\s*(b|kb|mb|gb|bytes?|কেবি|এমবি|জিবি)/g, m;
@@ -1080,13 +1080,14 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
           var t=(node.textContent||'').toLowerCase();
           return t.indexOf('সম্পূর্ণ')>=0||t.indexOf('অফলাইনে পড়ুন')>=0?0:t.indexOf('ডাউনলোড')>=0?1:t.indexOf('থামানো')>=0?2:t.indexOf('অসম্পূর্ণ')>=0?3:4;
         }
-        groups.forEach(function(group){
-          var sorted=group.slice().sort(function(a,b){
+        groups.forEach(function(group,index){
+          var sorted=group.items.slice().sort(function(a,b){
             if(mode==='size') return sizeOf(b)-sizeOf(a);
             if(mode==='status') return statusOf(a)-statusOf(b);
             return (a.textContent||'').trim().localeCompare((b.textContent||'').trim(),'bn');
           });
-          sorted.forEach(function(node){list.appendChild(node);});
+          var reference=groups[index+1]&&groups[index+1].header;
+          sorted.forEach(function(node){list.insertBefore(node,reference||null);});
         });
       }
       var sortControl=box.querySelector('#qxDlSort');
