@@ -537,7 +537,9 @@ function renderQuranHome(){
   if(typeof window.qxInvalidateReaderRender === "function") window.qxInvalidateReaderRender();
   window.qxTopicOpen = null;
   document.body.classList.remove("inside-page");
-  titleEl.textContent = "আল-কুরআন";
+  titleEl.textContent = tab === "home" ? "Quranix" : "আল-কুরআন";
+  const featureControls = document.getElementById("quranFeatureControls");
+  if (featureControls) featureControls.style.display = tab === "home" ? "none" : "flex";
   navEl.style.display = "flex";
   updateAudioBarPos();
   document.body.classList.remove("reader-active");
