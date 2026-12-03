@@ -2421,7 +2421,7 @@ html,body,button,input,select,textarea {
 }
 /* [CONTROLS] end */
 
-/* [MORE-MENU] start */
+/* [GRID-NAV-MENU] start */
 .g-settings-panel {
   color: var(--qx-text-color);
   text-align: left;
@@ -2562,7 +2562,7 @@ html,body,button,input,select,textarea {
   color: var(--qx-meta-color);
   font-weight: 400;
 }
-/* [MORE-MENU] end */
+/* [GRID-NAV-MENU] end */
 
 /* [GRID-POPUP] start */
 #gridPopupOverlay {
@@ -2874,7 +2874,7 @@ html,body,button,input,select,textarea {
 }
 /* [GRID-POPUP] end */
 
-/* [MORE-MENU] start */
+/* [GRID-NAV-MENU] start */
 .pp-opt:hover,.pp-result:hover,.g-quick-btn:hover,.ayah-menu button:hover {
   background: var(--qx-hover);
 }
@@ -2894,7 +2894,7 @@ html,body,button,input,select,textarea {
 .g-quick:empty {
   display: none;
 }
-/* [MORE-MENU] end */
+/* [GRID-NAV-MENU] end */
 
 /* [CLASS src-*] start */
 .src-sec {
@@ -5993,7 +5993,7 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
 }
 /* [DUA] end */
 
-/* [MORE-MENU] start */
+/* [GRID-NAV-MENU] start */
 .g-menu-item small .ms {
   font-size: calc(22px * var(--qx-scale));
   color: var(--qx-meta-color);
@@ -6057,7 +6057,7 @@ html.in-app .install-menu-item.show {
 .g-menu-item:active small .ms {
   transform: translateX(2px);
 }
-/* [MORE-MENU] end */
+/* [GRID-NAV-MENU] end */
 
 /* [GRID-POPUP] start */
 .pp-btn, .dl-btn {
@@ -6929,7 +6929,7 @@ nav button, .bottom-nav button {
 }
 /* [PRAYER] end */
 
-/* [MORE-MENU] start */
+/* [GRID-NAV-MENU] start */
 .g-quick-btn small {
   font-size: 11px;
   color: var(--qx-meta-color);
@@ -7003,7 +7003,7 @@ nav button, .bottom-nav button {
 .g-menu-item + .g-menu-item{
   border-top: 1px solid rgba(0,0,0,.06);
 }
-/* [MORE-MENU] end */
+/* [GRID-NAV-MENU] end */
 
 /* [HOME-PAGE] start */
 .home-section-title .home-customize-btn {
@@ -10461,38 +10461,29 @@ body.bars-hidden .audio-bar.with-nav{ bottom: env(safe-area-inset-bottom); }
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
       </button>
       
-      <!-- [MORE-MENU] start -->
+      <!-- [GRID-NAV-MENU] start -->
       <div id="gridDropdown">
-        <!-- [MORE-MENU > Quick area] -->
         <div class="g-quick" id="gQuick"></div>
 
-        <!-- [MORE-MENU > Full Audio Quran item] Task 08: order 0 -->
         <button class="g-menu-item qx-settings-card" data-popup="fullaudio"><span><span class="ms" aria-hidden="true" data-nosnippet>headphones</span><span class="g-menu-text">বাংলা কুরআন<span class="g-menu-sub">অর্থসহ সম্পূর্ণ কুরআন</span></span></span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-        <!-- [MORE-MENU > Hijri calendar item] -->
+        
         <button class="g-menu-item qx-settings-card" data-popup="hijri"><span><span class="ms qi" data-i="hijri" aria-hidden="true"></span>হিজরি ক্যালেন্ডার</span><small id="gHijriMini"><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-        <!-- [MORE-MENU > Downloads item] -->
+       
         <button class="g-menu-item qx-settings-card" data-popup="downloads"><span><span class="ms" aria-hidden="true" data-nosnippet>download</span>ডাউনলোড</span><small id="gDlMini"><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
 
-        <!-- [MORE-MENU > Font customization item] -->
-        <button class="g-menu-item qx-settings-card" data-popup="font"><span><span class="ms" aria-hidden="true" data-nosnippet>text_fields</span>ফন্ট কাস্টমাইজেশন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-        <!-- [MORE-MENU > Translation, tafsir and audio item] -->
-        <button class="g-menu-item qx-settings-card" data-popup="content-settings"><span><span class="ms" aria-hidden="true" data-nosnippet>translate</span>অনুবাদ, তাফসির ও অডিও</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-        <!-- [MORE-MENU > Settings item] -->
         <button class="g-menu-item qx-settings-card" data-popup="settings"><span><svg class="ms-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-        <!-- [MORE-MENU > Backup and restore item] -->
+     
         <button class="g-menu-item qx-settings-card" data-popup="backup"><span><span class="ms" aria-hidden="true" data-nosnippet>save</span>ব্যাকআপ ও রিস্টোর</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-
-        <!-- [MORE-MENU > App install item] -->
+  
         <button class="g-menu-item install-menu-item" data-popup="pwa"><span><span class="ms" aria-hidden="true" data-nosnippet>smartphone</span>Quranix অ্যাপ</span><small id="gPwaMini">ইনস্টল করুন <span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-        <!-- [MORE-MENU > Share item] -->
+      
         <button class="g-menu-item qx-settings-card" data-popup="share"><span><span class="ms" aria-hidden="true" data-nosnippet>share</span>অ্যাপ শেয়ার করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-
-        <!-- [MORE-MENU > Help item] -->
+       
         <button class="g-menu-item qx-settings-card" data-popup="help"><span><svg class="ms-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>সহযোগিতা করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
       </div>
     </div>
   </div> 
-  <!-- [MORE-MENU] end --> 
+  <!-- [GRID-NAV-MENU] end --> 
 
   <!-- [HEADER > Reader progress bar item] -->
   <div class="reader-progress" id="readerProgress" role="progressbar" aria-label="পাঠের অগ্রগতি" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="reader-progress-track"><div class="reader-progress-fill" id="readerProgressFill"></div></div></div>
