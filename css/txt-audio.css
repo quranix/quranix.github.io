@@ -1977,5 +1977,5 @@ html[data-theme="light"]:not([data-hc]) .ayah:active,
 html[data-theme="light"]:not([data-hc]) .qx-settings-card:hover,
 html[data-theme="light"]:not([data-hc]) .qx-settings-card:active,
 html[data-theme="light"]:not([data-hc]) .qx-settings-card:focus-visible {
-  background:var(--qx-card-bg);
+  background:var(--qx-hover);
 }
