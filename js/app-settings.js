@@ -133,7 +133,7 @@ window.qxThemeApply = function(theme, silent){
   lsSet("qx_theme", saved.id);
   lsSet("qx_theme_config", saved);
   document.querySelectorAll(".qx-settings-theme-card").forEach(card => card.classList.toggle("on", card.dataset.themeId === saved.id));
-  if(!silent && typeof showToast === "function") showToast("থিম সংরক্ষণ হয়েছে");
+  // থিম সঙ্গে সঙ্গে প্রয়োগ হয়; নির্বাচিত কার্ডই পরিবর্তনের দৃশ্যমান নিশ্চিতকরণ।
 };
 /* মৌসুমের পপ আপ: রমজানের শুরু, লাইলাতুল কদর, দুই ঈদ। প্রতিটি হিজরি বছরে একবারই (থিম নিলেও, না নিলেও)।
    রহমত/মাগফিরাত/নাজাতের আলাদা পপ আপ নেই। একবারে একটাই পপ আপ; ঈদ > কদর > রমজান। */
@@ -1890,7 +1890,7 @@ setInterval(checkPrayerAlerts, 5000);
     var html=head('{{headphones}} তেলাওয়াতকারী');
     (typeof RECITERS!=='undefined'?RECITERS:[]).forEach(function(r){ html+='<div class="pp-opt'+(r[0]===cur?' on':'')+'" data-rec="'+r[0]+'">'+r[1]+'<span>'+(r[0]===cur?'{{check}}':'')+'</span></div>'; });
     box.innerHTML=html;
-    box.querySelectorAll('[data-rec]').forEach(function(el){ el.onclick=function(){ try{ if(typeof currentReciter!=='undefined') currentReciter=el.dataset.rec; localStorage.setItem('reciter', JSON.stringify(el.dataset.rec)); if(typeof lsSet==='function') lsSet('reciter', el.dataset.rec); const al = document.getElementById('audioReciterLabel'); if(al) al.textContent=(function(n){n=n.cloneNode(true);n.querySelectorAll('.ms').forEach(function(x){x.remove()});return n.textContent})(el).trim(); if(typeof showToast==='function') showToast('ক্বারী পরিবর্তন করা হয়েছে'); }catch(e){} refreshMinis(); closePopup(); }; });
+    box.querySelectorAll('[data-rec]').forEach(function(el){ el.onclick=function(){ try{ if(typeof currentReciter!=='undefined') currentReciter=el.dataset.rec; localStorage.setItem('reciter', JSON.stringify(el.dataset.rec)); if(typeof lsSet==='function') lsSet('reciter', el.dataset.rec); const al = document.getElementById('audioReciterLabel'); if(al) al.textContent=(function(n){n=n.cloneNode(true);n.querySelectorAll('.ms').forEach(function(x){x.remove()});return n.textContent})(el).trim();  }catch(e){} refreshMinis(); closePopup(); }; });
   }
   // ---- FONT ----
   function getFs(){ try{ return parseInt(localStorage.getItem('fs'))||30; }catch(e){ return 30; } }
