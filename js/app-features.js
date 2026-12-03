@@ -878,6 +878,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
 /* ===== TAJWEED COLOR CODE ===== */
 (function(){
   var ON = localStorage.getItem('quranix_tajweed')==='1';
+  var legendHideTimer = null;
   window.tajweedOn = ON;
   function isComb(ch){ var c=ch.charCodeAt(0); return (c>=0x064B && c<=0x0652) || c===0x0670 || c===0x0653 || c===0x0654 || c===0x0655; }
   function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -937,7 +938,16 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       el.dataset.raw=raw;
       if(ON) el.innerHTML=renderTajweed(raw); else el.textContent=raw;
     });
-    const leg = document.getElementById('tajweedLegend'); if(leg) leg.classList.toggle('show', ON);
+    const leg = document.getElementById('tajweedLegend');
+    if(leg){
+      clearTimeout(legendHideTimer);
+      if(ON){
+        leg.classList.add('show');
+        legendHideTimer=setTimeout(function(){ leg.classList.remove('show'); },5000);
+      }else{
+        leg.classList.remove('show');
+      }
+    }
     const tg = document.getElementById('tajweedToggle'); if(tg) tg.classList.toggle('on', ON);
     const mini = document.getElementById('gTajweedMini'); if(mini) mini.textContent=ON?'চালু {{chevron_right}}':'বন্ধ {{chevron_right}}';
   }
@@ -957,7 +967,12 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   addTajweedQuick(); setTimeout(addTajweedQuick, 700);
   // Tajweed color remains available from the Quran reader controls.
   const lc = document.getElementById('tajweedLegendClose');
-  if(lc) lc.onclick=function(){ ON=false; apply(); };
+  if(lc) lc.onclick=function(e){
+    if(e) e.stopPropagation();
+    clearTimeout(legendHideTimer);
+    const leg=document.getElementById('tajweedLegend');
+    if(leg) leg.classList.remove('show');
+  };
   // Apply after surah loads (ayahCards render later)
   document.addEventListener('click', function(){ setTimeout(apply, 400); });
   setTimeout(apply, 800);
