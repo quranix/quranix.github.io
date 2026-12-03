@@ -983,10 +983,13 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     legendHideTimer=setTimeout(function(){ leg.classList.remove('show'); },5000);
   }
   document.addEventListener('click', function(e){
-    if(e.target.closest('#tajweedToggle, #tajweedLegend')) revealLegend();
-    setTimeout(apply, 400);
+    if(e.target.closest('#tajweedLegendClose')) return;
+    if(e.target.closest('#tajweedToggle')) { setTimeout(apply, 400); return; }
+    if(e.target.closest('#tajweedLegend')) { revealLegend(); return; }
+    if(e.target.closest('#app .surah-item, #app .home-tile, #app .home-quick-btn')) setTimeout(apply, 400);
   });
   document.addEventListener('touchstart', function(e){
+    if(e.target.closest('#tajweedLegendClose')) return;
     if(e.target.closest('#tajweedToggle, #tajweedLegend')) revealLegend();
   }, {passive:true});
   setTimeout(apply, 800);
