@@ -882,7 +882,7 @@ async function openSurah(n, y, targetAyah){
     const sbTop = mkSb("div", "qx-sb-top");
     const sbBn = mkSb("div", "qx-sb-bn");
     sbBn.appendChild(mkSb("strong", "qx-sb-bn-name", bnName));
-    if (s && s.englishNameTranslation) sbBn.appendChild(mkSb("small", "qx-sb-bn-sub", s.englishNameTranslation));
+    if (s && s.englishName) sbBn.appendChild(mkSb("small", "qx-sb-bn-sub", s.englishName));
     const sbAr = mkSb("span", "qx-sb-ar", (s ? s.name : "سورة " + n));
     sbAr.setAttribute("lang", "ar"); sbAr.setAttribute("dir", "rtl");
     sbTop.append(sbBn, sbAr);
