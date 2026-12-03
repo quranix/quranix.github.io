@@ -952,16 +952,13 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     var html='<span id="qxDlMarker" hidden></span>'
       +'<div class="qx-file-toolbar"><div class="qx-file-path"><button type="button" id="qxDlBack" class="qx-file-back" aria-label="ফোল্ডার তালিকায় ফিরুন" title="ফোল্ডার তালিকায় ফিরুন"><span class="ms">arrow_back</span></button><span class="ms" aria-hidden="true">folder_open</span><b id="qxDlCrumb">সব ফাইল</b><small id="qxDlCount"></small></div>'
       +'<div class="qx-file-tools"><input id="qxDlSearch" class="pp-input" placeholder="ফাইল বা ফোল্ডার খুঁজুন..." autocomplete="off">'
-      +'<div class="qx-file-view-group" role="group" aria-label="দেখার ধরন">'
-      +'<button type="button" class="qx-file-view is-active" data-qx-view="list" aria-label="তালিকা ভিউ" aria-pressed="true"><span class="ms">view_list</span></button>'
-      +'<button type="button" class="qx-file-view" data-qx-view="grid" aria-label="গ্রিড ভিউ" aria-pressed="false"><span class="ms">grid_view</span></button></div></div></div>'
+      +'</div></div>'
       +'<div id="qxDlFolders" class="qx-file-folders">'
       +'<button type="button" class="qx-file-folder" data-qx-folder="all"><span class="ms">folder</span><b>সব ফাইল</b><small>সব ডাউনলোড</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="translation"><span class="ms">translate</span><b>অনুবাদ</b><small>বাংলা ও English</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="tafsir"><span class="ms">menu_book</span><b>তাফসির</b><small>কুরআনের ব্যাখ্যা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="audio"><span class="ms">headphones</span><b>অডিও</b><small>কারি ও সূরা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="hadith"><span class="ms">library_books</span><b>হাদিস</b><small>হাদিসের কিতাব</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
-      +'<button type="button" class="qx-file-folder" data-qx-folder="packages"><span class="ms">archive</span><b>ডাউনলোড করা</b><small>সংরক্ষিত প্যাকেজ</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="storage"><span class="ms">database</span><b>স্টোরেজ</b><small>ব্যবহৃত জায়গা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button></div>'
       +'<div id="qxDlSearchInfo" class="pp-mini" style="display:none;margin-bottom:8px"></div>'
       +'<div id="qxDlFileList" class="qx-file-list">';
@@ -999,40 +996,9 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     if(packageJob && !packageJob.finished){
       html+='<div class="dl-item" style="display:block;background:color-mix(in srgb,var(--qx-main-color) 8%, var(--qx-card-bg));border-color:var(--qx-main-color)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="qxPackageStatus">'+packageJob.message+'</b><small id="qxPackagePct" class="pp-mini">0%</small></div><div style="width:100%;height:10px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden;margin:10px 0"><div id="qxPackageProgressBar" style="height:100%;width:0%;background:var(--qx-main-color);border-radius:var(--qx-radius-pill);transition:width .2s"></div></div><progress id="qxPackageProgress" max="100" value="0" style="width:100%;height:4px;opacity:0;position:absolute;pointer-events:none"></progress><div style="display:flex;gap:8px"><button class="dl-btn" id="qxPackageAction">বিরতি</button><button class="dl-btn ghost" id="qxPackageCancel">বাতিল</button></div></div>';
     }
-    var storage=await getPackageStorage();
-    (function(){
-      var usage=storage.usage||0, quota=storage.quota||0, hasQuota=quota>0;
-      var pct=hasQuota?Math.min(100, Math.round((usage/quota)*100)):0;
-      var free=hasQuota?(quota-usage):0;
-      var barColor = pct>85 ? '#dc2626' : pct>65 ? '#d97706' : 'var(--qx-main-color)';
-      html+='<div class="dl-item" style="display:block;margin-top:12px">'
-        +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b>{{folder_open}} স্টোরেজ স্ট্যাটাস</b><small>'+ (hasQuota?pct+'% ব্যবহৃত':'তথ্য নেই') +'</small></div>'
-        + (hasQuota ? '<div style="width:100%;height:10px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden;margin-bottom:6px"><div style="height:100%;width:'+pct+'%;background:'+barColor+';border-radius:var(--qx-radius-pill);transition:width .3s"></div></div>' : '')
-        +'<div class="pp-mini" style="line-height:1.5">'
-        +(hasQuota? 'ব্যবহৃত: <b>'+formatBytes(usage)+'</b> / মোট: <b>'+formatBytes(quota)+'</b> · খালি: <b>'+formatBytes(free)+'</b><br>':'ব্রাউজার স্টোরেজ তথ্য দেয়নি।<br>')
-        +'<div style="margin-top:6px;font-size:11px"><i>*অডিও ফাইলের আকার কারি ও মান অনুযায়ী ভিন্ন হতে পারে।*</i></div>'
-        +'</div></div>';
-    })();
     var entries=Object.keys(packages).filter(function(k){return ['complete','incomplete','paused'].includes(packages[k].status);});
     var visibleEntries=entries.filter(function(k){return hiddenDownloads.indexOf('package:'+k)<0;});
     var hasPackages = visibleEntries.length>0;
-    if(visibleEntries.length){ html+='<h4 class="qx-file-section-title" style="margin:16px 0 8px;display:flex;align-items:center;gap:8px"><span class="ms" style="display:grid;place-items:center;width:28px;height:28px;border-radius:var(--qx-radius);background:var(--qx-main-soft);color:var(--qx-main-color);font-size:var(--qx-fs-xl)" data-nosnippet>{{folder_open}}</span> ডাউনলোড করা প্যাকেজ</h4>';
-    if(visibleEntries.length){
-      visibleEntries.forEach(function(k){
-        var item=packages[k];
-        var state=item.status==='complete'?'সম্পূর্ণ':item.status==='paused'?'থামানো':'অসম্পূর্ণ';
-        var total=Number(item.total||0), done=Number(item.done||0);
-        var pct=total>0?Math.min(100, Math.round((done/total)*100)): (item.status==='complete'?100:0);
-        var showProg=item.status!=='complete';
-        html+='<div class="dl-item" data-search="'+String(item.label||'প্যাকেজ').toLowerCase()+' '+state+'" style="display:flex;flex-direction:column;align-items:stretch;gap:6px">'
-          +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%"><div style="min-width:0;flex:1"><b>'+String(item.label||'প্যাকেজ')+'</b><br><small>'+state+' · '+done+'/'+total+' · '+formatBytes(item.bytes||0)+'</small></div>'
-          +'<div style="display:flex;gap:6px;flex-shrink:0">'
-          +(item.status==='complete'?'':'<button class="dl-btn" data-pkgretry="'+k+'">আবার চেষ্টা</button>')
-          +'<button class="dl-btn ghost" data-hide-dl="package:'+k+'" aria-label="তালিকা থেকে লুকান" title="তালিকা থেকে লুকান"><span class="ms" aria-hidden="true">{{visibility_off}}</span></button>'+'<button class="dl-btn ghost" data-pkgdel="'+k+'">{{delete}} মুছুন</button></div></div>'
-          +(showProg?'<div style="width:100%;height:8px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--qx-main-color);border-radius:var(--qx-radius-pill);transition:width .3s"></div></div><small class="pp-mini" style="text-align:right">'+pct+'% · '+done+'/'+total+'</small>':'')
-          +'</div>';
-      });
-    } }
 
     if(!hasPackages && !hasSurahAudio){
       html+='<div class="pp-mini" style="text-align:center;padding:20px 12px;margin-top:12px;border:1px dashed var(--qx-border);border-radius:var(--qx-radius-lg)">এখনো কোনো প্যাকেজ বা সূরা-ভিত্তিক অডিও ডাউনলোড করা হয়নি।<br><small>উপরের তালিকা থেকে ডাউনলোড শুরু করো</small></div>';
@@ -1075,7 +1041,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         list.setAttribute('data-active-folder',folder);
         var back=box.querySelector('#qxDlBack');
         if(back) back.style.visibility=folder==='folders'?'hidden':'visible';
-        var labels={folders:'ফোল্ডার',all:'সব ফাইল',translation:'অনুবাদ',tafsir:'তাফসির',audio:'অডিও',hadith:'হাদিস',packages:'ডাউনলোড করা',storage:'স্টোরেজ'};
+        var labels={folders:'ফোল্ডার',all:'সব ফাইল',translation:'অনুবাদ',tafsir:'তাফসির',audio:'অডিও',hadith:'হাদিস',storage:'স্টোরেজ'};
         var crumb=box.querySelector('#qxDlCrumb');
         if(crumb) crumb.textContent=labels[folder]||'ফোল্ডার';
         folders.style.display=folder==='folders'?'grid':'none';
