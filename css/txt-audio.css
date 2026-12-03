@@ -1760,7 +1760,7 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 .qx-surah-banner.qx-sb2 .qx-sb-bism {order:2;display:block;margin:auto;font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif;font-size:clamp(22px,calc(var(--qx-fs-ar) + 4px),48px);font-weight:400;line-height:1.8;text-align:center;color:#fff;position:relative;z-index:1;}
 
 .qx-sb2 .qx-sb-top {position:relative;z-index:1;}
-.qx-sb2 .qx-sb-bottom {order:4;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.qx-sb2 .qx-sb-bottom {order:4;position:relative;z-index:1;display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;}
 
 .qx-sb2 .qx-sb-bn {display:flex;min-width:0;flex-direction:column;gap:2px;}
 .qx-sb2 .qx-sb-bn-name {font-size:.92em;font-weight:700;line-height:1.35;}
