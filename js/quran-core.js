@@ -1064,9 +1064,9 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         node.setAttribute('data-qx-category',cat);
       });
       var active='folders';
-      function doFilter(){}
       function showFolder(folder){
         active=folder;
+        qxDlActiveFolder=folder;
         list.setAttribute('data-active-folder',folder);
         var back=box.querySelector('#qxDlBack');
         if(back) back.style.visibility=folder==='folders'?'hidden':'visible';
@@ -1079,7 +1079,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
           item.style.display=(folder==='all'||item.dataset.qxCategory===folder)?'':'none';
         });
         headings.forEach(function(h){h.style.display=folder==='all'?'':'none';});
-        doFilter();
+        qxDlApplyFilter();
       }
       var backButton=box.querySelector('#qxDlBack');
       if(backButton) backButton.addEventListener('click',function(){showFolder('folders');});
@@ -1114,10 +1114,10 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       var infoEl=box.querySelector('#qxDlSearchInfo');
       var folders=box.querySelector('#qxDlFolders');
       if(!searchInput||!infoEl||!folders) return;
-      doFilter=function(){
+      qxDlApplyFilter=function(){
         var q=(searchInput.value||'').trim().toLocaleLowerCase();
         var visibleCount=0;
-        if(active==='folders'){
+        if(qxDlActiveFolder==='folders'){
           Array.prototype.slice.call(folders.querySelectorAll('[data-qx-folder]')).forEach(function(folder){
             var match=!q||(folder.textContent||'').toLocaleLowerCase().indexOf(q)>=0;
             folder.style.display=match?'':'none';
@@ -1125,7 +1125,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
           });
         }else{
           items.forEach(function(item){
-            var inFolder=active==='all'||item.dataset.qxCategory===active;
+            var inFolder=qxDlActiveFolder==='all'||item.dataset.qxCategory===qxDlActiveFolder;
             var txt=(item.textContent||'').toLocaleLowerCase()+' '+(item.getAttribute('data-search')||'').toLocaleLowerCase();
             var matches=inFolder&&(!q||txt.indexOf(q)>=0);
             var buttons=item.querySelectorAll('.dl-grid button');
@@ -1141,7 +1141,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
             item.style.display=matches?'':'none';
             if(matches) visibleCount++;
           });
-          headings.forEach(function(h){h.style.display=active==='all'?'':'none';});
+          headings.forEach(function(h){h.style.display=qxDlActiveFolder==='all'?'':'none';});
         }
         if(q){
           infoEl.style.display='block';
@@ -1151,7 +1151,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
           infoEl.textContent='';
         }
       };
-      searchInput.addEventListener('input',doFilter);
+      searchInput.addEventListener('input',qxDlApplyFilter);
       try{ if(qxFirstRender&&window.innerWidth>480) searchInput.focus({preventScroll:true}); }catch(e){}
     })();
     (function(){
