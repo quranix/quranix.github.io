@@ -1,7 +1,7 @@
 /* js/hadith.js
    WHAT IT IS: hadith local chunk loader + ayat-style card (no play, hifz, pic, tafseer)
    LOADS AFTER: js/quran.js
-   LOADS BEFORE: js/apps.js
+   LOADS BEFORE: js/app-core.js
    USAGE: renderLocalHadithBooks(), openLocalHadithBook(bookId), openLocalHadithChapter(bookId, chapterId)
 */
 
