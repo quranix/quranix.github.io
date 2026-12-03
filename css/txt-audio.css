@@ -173,6 +173,10 @@ body.reader-active #app {
   position: absolute;
   z-index: -1;
   pointer-events: none;
+  inset: 0;
+  opacity: 1;
+  transform: none;
+  background: var(--qx-banner-pattern) 0 0/var(--qx-pat-size,72px) repeat;
 }
 
 .qx-surah-banner-text {
@@ -310,6 +314,7 @@ body.reader-active #app {
   background: var(--qx-main-soft);
   border-top: 1px solid var(--qx-border);
   box-shadow: 0 -4px 16px rgba(0,0,0,.08);
+  transition: bottom .25s ease;
 }
 
 .audio-bar.show,
@@ -349,6 +354,7 @@ body.reader-active #app {
 
 .audio-progress-top {
   margin: 0;
+  position: absolute;
 }
 
 .audio-progress-fill::after {
@@ -368,6 +374,11 @@ body.reader-active #app {
 .audio-top-row {
   background: #D9E6E5;
   color: #18322E;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 8px;
 }
 
 .audio-top-actions button {
@@ -402,7 +413,7 @@ body.reader-active #app {
   height: 64px;
   border-radius: 50%;
   background: var(--qx-main-color);
-  color: #fff;
+  color: var(--qx-on-main);
   border: none;
   display: grid;
   place-items: center;
@@ -888,6 +899,7 @@ body.ww-on .ayah .ar .ww-word {
 .surah-list-heading:has(.qx-topic-sort) {
   flex-wrap: nowrap;
   justify-content: flex-start;
+  gap: 8px;
 }
 
 .surah-list-heading:has(.qx-topic-sort) span {
@@ -896,19 +908,20 @@ body.ww-on .ayah .ar .ww-word {
 
 .surah-list-heading:has(.qx-topic-sort) .qx-view-toggle {
   flex: 0 0 auto;
+  order: 2;
 }
 
 /* Dictionary toolbar: compact search stays between the word count and view controls. */
 .surah-list-heading:has(.qx-topic-sort) .qx-search {
   order: 0;
+  flex: 1 1 90px;
+  min-width: 90px;
+  max-width: none;
+  margin: 0 8px;
 }
 
 .surah-list-heading:has(.qx-topic-sort) .qx-topic-sort {
   order: 1;
-}
-
-.surah-list-heading:has(.qx-topic-sort) .qx-view-toggle {
-  order: 2;
 }
 
 .surah-item .num {
@@ -1114,6 +1127,7 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
 .surah-grid {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 5px;
 }
 
 .surah-grid .surah-item {
@@ -1124,32 +1138,19 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
 .surah-grid:not(.is-list) .surah-item {
   flex-wrap: wrap;
   align-content: flex-start;
-}
-
-.surah-grid.is-list {
-  grid-template-columns: minmax(0,1fr);
-}
-
-.surah-grid.is-list .surah-item {
-  flex-wrap: nowrap;
-  align-items: center;
-}
-
-.surah-grid {
-  gap: 5px;
-}
-
-.surah-grid:not(.is-list) .surah-item {
   padding: var(--qx-item-padding);
   min-height: var(--qx-item-min-height);
   gap: 8px;
 }
 
 .surah-grid.is-list {
+  grid-template-columns: minmax(0,1fr);
   gap: 6px;
 }
 
 .surah-grid.is-list .surah-item {
+  flex-wrap: nowrap;
+  align-items: center;
   padding: var(--qx-item-padding);
   min-height: var(--qx-item-min-height);
   gap: 9px;
@@ -1162,6 +1163,8 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
 
 .qx-sec-page > .ayah.qx-sec-card {
   padding: var(--qx-item-padding);
+  width: 100%;
+  max-width: 100%;
 }
 
 .qx-sec-page > .ayah.qx-sec-card .bn {
@@ -1340,7 +1343,6 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
 
 /* [CLASS qx-tsb-*] end */
 .audio-progress-top {
-  position: absolute;
   top: 0;
   left: 0;
   right: 0;
@@ -1364,14 +1366,6 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
   border-radius: 10px;
   background: var(--qx-main-color);
   pointer-events: none;
-}
-
-.audio-top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px 8px;
 }
 
 .audio-info {
@@ -1403,6 +1397,7 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
   bottom: calc(20px + env(safe-area-inset-bottom));
   right: 16px;
   z-index: 998;
+  transition: bottom .25s ease;
 }
 
 .audio-float.with-nav {
@@ -1473,6 +1468,8 @@ body.inside-page .ayah .ar {
   justify-content: space-between;
   align-items: center;
   text-align: left;
+  width: 100%;
+  max-width: none;
 }
 
 .qx-sec-page .surah-list-heading > span {
@@ -1498,6 +1495,8 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
   margin: 0 auto;
   box-sizing: border-box;
   color: var(--qx-text-color);
+  max-width: 560px;
+  padding: 0 12px calc(30px + env(safe-area-inset-bottom));
 }
 
 .qx-fa-heading {
@@ -1531,6 +1530,10 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
 .qx-fa-progress {
   position: relative;
   overflow: visible;
+  height: 22px;
+  margin: 18px 3px 2px;
+  display: flex;
+  align-items: center;
 }
 
 .qx-fa-time {
@@ -1544,6 +1547,8 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 13px;
+  margin: 13px 0 0;
 }
 
 .qx-fa-controls button .ms {
@@ -1555,6 +1560,7 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  margin: 6px 0 12px;
 }
 
 .qx-fa-list-head h3 span {
@@ -1582,6 +1588,8 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
 .qx-fa-list {
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  padding-bottom: 22px;
 }
 
 .qx-fa-row {
@@ -1592,10 +1600,14 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
   border: 1px solid var(--qx-border);
   background: var(--qx-card-bg);
   box-sizing: border-box;
+  min-height: 78px;
+  border-radius: 14px;
+  padding: 13px 12px;
 }
 
 .qx-fa-row.current {
   background: var(--qx-hover);
+  box-shadow: inset 0 0 0 1px var(--qx-main-color);
 }
 
 .qx-fa-row-info {
@@ -1659,8 +1671,6 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
 
 .qx-fa-hero-art {height:auto;min-height:220px;flex:1;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;max-width:280px;border-radius:18px;background:radial-gradient(circle at 50% 48%,color-mix(in srgb,var(--qx-main-color) 18%,transparent) 0%,color-mix(in srgb,var(--qx-main-color) 8%,transparent) 42%,transparent 72%);}
 
-.qx-fa-progress {height:22px;margin:18px 3px 2px;display:flex;align-items:center;}
-
 .qx-fa-progress input::-webkit-slider-thumb {-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--qx-main-color);border:2px solid var(--qx-card-bg);box-shadow:0 1px 4px rgba(0,0,0,.2);}
 
 .qx-fa-progress input::-moz-range-thumb {width:10px;height:10px;border-radius:50%;background:var(--qx-main-color);border:2px solid var(--qx-card-bg);}
@@ -1669,21 +1679,15 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
 
 .qx-fa-controls .qx-fa-main-play {width:62px;height:62px;background:var(--qx-top-bar,#0a4a3a);color:#fff;box-shadow:0 7px 18px rgba(10,74,58,.22);}
 
-.qx-fa-list-head {margin:6px 0 12px;}
-
-.qx-fa-list {gap:6px;padding-bottom:22px;}
-
-.qx-fa-row {min-height:78px;border-radius:14px;padding:13px 12px;}
-
-.qx-fa-row-play {border:0;background:var(--qx-main-color);color:#fff;}
+.qx-fa-row-play {border:0;background:var(--qx-main-color);color: var(--qx-on-main);}
 
 .qx-fa-current-row {display:flex;align-items:center;gap:11px;margin:0 0 12px;padding:10px 11px;border:1px solid color-mix(in srgb,var(--qx-main-color) 22%,var(--qx-border));border-radius:16px;background:color-mix(in srgb,var(--qx-main-color) 9%,var(--qx-card-bg));}
 
-.qx-fa-current-play {width:48px;height:48px;flex:0 0 48px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--qx-main-color);color:#fff;cursor:pointer;}
+.qx-fa-current-play {width:48px;height:48px;flex:0 0 48px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--qx-main-color);color: var(--qx-on-main);cursor:pointer;}
 
 .qx-fa-current-info {display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;}
 
-.qx-fa-open-list {display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 12px;border:0;border-radius:24px;background:var(--qx-main-color);color:#fff;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;}
+.qx-fa-open-list {display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 12px;border:0;border-radius:24px;background:var(--qx-main-color);color: var(--qx-on-main);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;}
 
 [data-theme="dark"] .qx-fa-player {background:linear-gradient(180deg,color-mix(in srgb,var(--qx-main-color) 15%,var(--qx-card-bg)),var(--qx-card-bg));}
 
@@ -1737,20 +1741,22 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 .qx-sb2 .qx-sb-ar {flex:0 1 auto;font-size:calc(var(--qx-fs-ar) * .78);line-height:1.5;text-align:right;direction:rtl;}
 
 /* শব্দার্থ ও বিষয়ভিত্তিক পেজ: একই টুলবার — [সংখ্যা] [সার্চ] [সর্ট] [গ্রিড/লিস্ট] */
-.surah-list-heading:has(.qx-topic-sort) {gap:8px;}
-
-.surah-list-heading:has(.qx-topic-sort) .qx-search {flex:1 1 90px;min-width:90px;max-width:none;margin:0 8px;}
-
 .surah-list-heading:has(.qx-topic-sort) .qx-search input {height:calc(44px * var(--qx-scale));padding:0 14px 0 calc(40px * var(--qx-scale));box-shadow:none;}
 
 .surah-list-heading:has(.qx-topic-sort) .qx-search-ic {left:14px;}
 
 .qx-surah-banner,.qx-surah-banner.madani {background:var(--qx-banner-bg);box-shadow:0 8px 22px color-mix(in srgb,var(--qx-banner-mid) 26%,transparent);}
 
-.qx-surah-banner::before {inset:0;opacity:1;transform:none;background:var(--qx-banner-pattern) 0 0/var(--qx-pat-size,72px) repeat;}
-
 /* আয়াতের মিনি-প্লেয়ার (অপশন ক): সময় প্রগ্রেস বারের দুই মাথায়, বাটন মাঝখানে জড়ো */
-.audio-bar .audio-bottom {display:flex;align-items:center;gap:12px;font-size:13px;}
+.audio-bar .audio-bottom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  background: transparent;
+  padding: 0 14px;
+  color: var(--qx-meta-color);
+}
 
 .audio-bar .audio-bottom #audioDuration {text-align:right;}
 
@@ -1758,7 +1764,16 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 
 .audio-bar .audio-bottom .audio-progress-fill {border-radius:3px;}
 
-.audio-bar .audio-ctrls.qx-audio-ctrls-v3 {padding:8px 16px 10px;}
+.audio-bar .audio-ctrls.qx-audio-ctrls-v3 {
+  background: transparent;
+  padding: 2px 12px calc(10px + env(safe-area-inset-bottom, 0px) * 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  gap: clamp(6px,2.5vw,12px);
+}
 
 .qx-saved .ayah .no>.ayah-number {background:none;padding:0;min-height:0;}
 
@@ -1774,6 +1789,7 @@ main:has(.qx-full-audio-page) {
   flex-direction: column;
   gap: 10px;
   overflow: hidden;
+  min-height: 280px;
 }
 
 .qx-full-audio-page .qx-fa-player {
@@ -1801,8 +1817,6 @@ main:has(.qx-full-audio-page) {
 }
 
 .qx-sec-page > .ayah.qx-sec-card {
-  width: 100%;
-  max-width: 100%;
   margin-left: 0;
   margin-right: 0;
 }
@@ -1810,7 +1824,6 @@ main:has(.qx-full-audio-page) {
 /* প্লেয়ার পেজ: হেডার, ফুটার ও মাঝের গোল কুরআন বাটনের (notch) উপরে সামান্য ফাঁক রেখে বসবে */
 .qx-full-audio-page:has(.qx-fa-current-row) {
   height: calc(100svh - var(--qx-hdr-h, 62px) - 12px - var(--qx-nav-h, calc(66px + env(safe-area-inset-bottom))) - 32px);
-  min-height: 280px;
 }
 
 .qx-full-audio-page .qx-fa-progress,
@@ -1819,18 +1832,13 @@ main:has(.qx-full-audio-page) {
 /* বাঁ দিকের প্লে/পজ গোল বাটন: ফ্যাকাশে ব্যাকগ্রাউন্ডে সাদা আইকন মিলে যাচ্ছিল */
 .qx-full-audio-page .qx-fa-current-row .qx-fa-current-play {
   background: var(--qx-main-color);
-  color: #fff;
+  color: var(--qx-on-main);
   box-shadow: 0 3px 10px color-mix(in srgb, var(--qx-main-color) 35%, transparent);
 }
 
 .qx-full-audio-page .qx-fa-current-row .qx-fa-current-play .ms {
-  color: #fff;
+  color: var(--qx-on-main);
   font-variation-settings: 'FILL' 1;
-}
-
-.audio-bar .audio-ctrls.qx-audio-ctrls-v3 {
-  background: transparent;
-  padding: 2px 12px calc(10px + env(safe-area-inset-bottom, 0px) * 0);
 }
 
 .audio-bar .audio-status:empty { display: none; }
@@ -1840,11 +1848,6 @@ main:has(.qx-full-audio-page) {
 }
 
 .audio-bar .audio-top-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;}
-
-.audio-bar .audio-ctrls.qx-audio-ctrls-v3 {
-  display:flex;align-items:center;justify-content:center;
-  width:100%;box-sizing:border-box;gap:clamp(6px,2.5vw,12px);
-}
 
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-side-btn {
   width:44px;height:44px;min-width:44px;flex:0 0 44px;
@@ -1899,7 +1902,10 @@ body:has(.audio-bar.visible) main {
 .qx-full-audio-page .qx-fa-time { display: none; }
 
 /* রিপিট ও স্লিপ টাইমার বাটন */
-.qx-full-audio-page .qx-fa-controls { gap: 10px; }
+.qx-full-audio-page .qx-fa-controls {
+  gap: 10px;
+  flex: 0 0 auto;
+}
 
 .qx-full-audio-page .qx-fa-controls button { position: relative; }
 
@@ -1925,10 +1931,6 @@ body:has(.audio-bar.visible) main {
 .qx-full-audio-page .qx-fa-controls #qxFaSleep small:empty { display: none; }
 
 /* ফুটার লুকালে ফ্লোটিং অডিও বাটন ও অডিও বারও ফুটারের সাথে নিচে নেমে যায়, শূন্যে ঝুলে থাকে না */
-.audio-float { transition: bottom .25s ease; }
-
-.audio-bar { transition: bottom .25s ease; }
-
 body.bars-hidden .audio-float.with-nav { bottom: calc(20px + env(safe-area-inset-bottom)); }
 
 body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }

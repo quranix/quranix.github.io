@@ -10,7 +10,7 @@ QX FILE EDIT RULES
 ABOUT THIS FILE
 - This file has the page markup only. CSS is in css/ (fonts-themes, base, txt-audio, tools-settings; keep this link order).
 - The JavaScript is in separate files. Do not change the script order at the bottom of this file:
-  quran-data.js, data/topics.js, data/dictionary.js, data/district.js, data/district-images.js, js/quran.js, data/hadith.js, js/apps.js, js/apps-settings.js, js/apps-features.js
+  quran-data.js, data/topics.js, data/dictionary.js, data/district.js, data/district-images.js, js/quran-core.js, js/quran-cards.js, js/quran-pages.js, data/hadith.js, js/apps.js, js/apps-settings.js, js/apps-features.js
 - After you change any file in the app, raise the CACHE number in sw.js so offline users get the new files.
 - Every block has [NAME] start and [NAME] end markers. Keep them. When you add a new function or block, add its markers.
 -->
@@ -258,7 +258,9 @@ ABOUT THIS FILE
 <script src="data/dictionary.js"></script>
 <script src="data/district.js"></script>
 <script src="data/district-images.js"></script>
-<script src="js/quran.js"></script>
+<script src="js/quran-core.js"></script>
+<script src="js/quran-cards.js"></script>
+<script src="js/quran-pages.js"></script>
 <script src="data/hadith.js"></script>
 <script src="js/apps.js"></script>
 <script src="js/apps-settings.js"></script>

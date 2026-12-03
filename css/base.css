@@ -117,9 +117,26 @@ body.bars-hidden > header {
 }
 
 /* [DIALOG-CHIPS] সাজেশন চিপ (স্লিপ টাইমার ইত্যাদি) */
-.ac-chips {margin-top:12px}
+.ac-chips {
+  margin-top: 12px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 
-.ac-chip {flex:1 1 0;min-width:calc(64px * var(--qx-scale));height:calc(38px * var(--qx-scale));font:inherit;white-space:nowrap}
+.ac-chip {
+  flex: 1 1 0;
+  min-width: calc(64px * var(--qx-scale));
+  height: calc(38px * var(--qx-scale));
+  font: inherit;
+  white-space: nowrap;
+  border: 1px solid var(--qx-border);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  border-radius: var(--qx-radius-pill);
+  padding: calc(7px * var(--qx-scale)) calc(12px * var(--qx-scale));
+  cursor: pointer;
+}
 
 .ac-chip:active {transform:scale(.97)}
 
@@ -505,6 +522,7 @@ body.inside-page h1 {
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
   background: var(--qx-tile-bg);
+  overflow-x: visible;
 }
 
 .p3-tabs button.on {
@@ -677,19 +695,20 @@ body.inside-page h1 {
   border-radius: var(--qx-radius-lg);
   background: var(--qx-card-bg);
   margin: 6px 0;
+  align-items: center;
+  min-height: calc(52px * var(--qx-scale));
+  padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
+  line-height: 1.3;
 }
 
 .home-quick-btn > .ms:first-child,
 .home-tile .t-ic {
-  flex: 0 0 calc(32px * var(--qx-scale));
-  width: calc(32px * var(--qx-scale));
-  height: calc(32px * var(--qx-scale));
-  border-radius: var(--qx-radius);
-  background: var(--qx-icon-bg);
-  color: var(--qx-main-color);
   display: grid;
   place-items: center;
-  font-size: 20px;
+  flex: 0 0 calc(30px * var(--qx-scale));
+  width: calc(30px * var(--qx-scale));
+  height: calc(30px * var(--qx-scale));
+  background: var(--qx-icon-bg);
 }
 
 .home-quick-go,
@@ -1274,21 +1293,12 @@ html,body,button,input,select,textarea {
 }
 
 .ac-chips {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
   margin: 10px 0;
 }
 
 .ac-chip {
-  border: 1px solid var(--qx-border);
-  background: var(--qx-card-bg);
-  color: var(--qx-text-color);
-  border-radius: var(--qx-radius-pill);
-  padding: calc(7px * var(--qx-scale)) calc(12px * var(--qx-scale));
   font-size: var(--qx-fs-sm);
   font-weight: 600;
-  cursor: pointer;
 }
 
 .ac-row {
@@ -1928,15 +1938,11 @@ body.read-wide #widthToggle .wt-narrow {
 
 .header-btn,
 #back {
-  width: calc(42px * var(--qx-scale));
-  height: calc(42px * var(--qx-scale));
-  min-width: calc(42px * var(--qx-scale));
-  min-height: calc(42px * var(--qx-scale));
-  padding: 0;
   border: 1px solid color-mix(in srgb, var(--qx-border) 50%, transparent);
-  border-radius: var(--qx-radius-lg);
   background: var(--qx-tile-bg);
   color: var(--qx-text-color);
+  box-sizing: border-box;
+  border-radius: var(--qx-ibtn-radius);
 }
 
 #back:not(.back-btn-hidden) {
@@ -2164,7 +2170,7 @@ html[data-theme="dark"] #gridDropdown .g-menu-item > span:first-child > .ms {
 
 .loc-box .loc-options button.on {
   background: var(--qx-main-color);
-  color: #fff;
+  color: var(--qx-on-main);
   border-color: var(--qx-main-color);
 }
 
@@ -2472,12 +2478,11 @@ html[data-size="lite"] .home-tile {
   border-top-color: rgba(255,255,255,.08);
 }
 
-.qx-saved-act {padding:8px 4px 0;}
-
 .qx-saved-act {
-  flex-wrap:wrap;
-  align-items:center;
-  gap:8px;
+  padding: 8px 4px 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .qx-saved-act .qx-link {white-space:nowrap;}
@@ -2496,8 +2501,6 @@ body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:
 #back {align-items:center;justify-content:center;}
 
 /* নামাজ পেজের ৪টি ট্যাব: সমান ভাগে, আইকন উপরে লেখা নিচে — কিছুই কেটে যায় না */
-.p3-tabs {overflow-x:visible;}
-
 /* সব বাটনের কমন মাপ, padding, কোণ ও রঙ এক জায়গায় — এখানে বদলালে পুরো সাইটে বদলায় */
 :root {
   --qx-ibtn-size:calc(40px * var(--qx-scale));
@@ -2511,16 +2514,28 @@ body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:
   --qx-btn-min-h:calc(48px * var(--qx-scale));
 }
 
-.qx-loc-search input {display:block;}
+.qx-loc-search input {
+  display: block;
+  box-sizing: border-box;
+}
 
-.qx-loc-search-icon {width:calc(42px * var(--qx-scale));height:44px;display:grid;place-items:center;}
+.qx-loc-search-icon {
+  width: calc(42px * var(--qx-scale));
+  height: 44px;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  transform: translateY(-50%);
+  color: var(--qx-meta-color);
+  pointer-events: none;
+}
 
 .qx-gps-btn {
   width: 100%;
   height: 44px;
   margin: 12px 0 10px;
   background: var(--qx-main-color);
-  color: #fff;
+  color: var(--qx-on-main);
   border-radius: 999px;
   font-weight: 600;
   display: flex;
@@ -2531,7 +2546,10 @@ body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:
 
 .qx-loc-search { position:relative; display:block; width:100%; margin:0 0 10px; }
 
-.qx-loc-search-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--qx-meta-color); pointer-events:none; }
+.qx-loc-search-icon {
+  left: 14px;
+  top: 50%;
+}
 
 .row2:has(select[aria-label="বিভাগ নির্বাচন"]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 
@@ -2541,13 +2559,6 @@ body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:
 }
 
 /* মেনু আইটেমের অ্যালাইনমেন্ট — সব আইকন একই বক্স, লেবেল একই লাইনে, ডানের অংশ একই প্রান্তে */
-#gridDropdown .g-menu-item {
-  align-items:center;
-  min-height:calc(52px * var(--qx-scale));
-  padding:calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
-  line-height:1.3;
-}
-
 #gridDropdown .g-menu-item > span:first-child {
   flex:1 1 auto;
   min-width:0;
