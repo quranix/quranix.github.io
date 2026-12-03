@@ -255,10 +255,7 @@ function applyAppPrefs(){
 }
 applyAppPrefs();
 
-// Friendly Global Error Handler & Offline Network Status
-window.addEventListener("offline", () => showToast("অফলাইন মোড: সংরক্ষিত কুরআন ও ফিচার চালু আছে"));
-window.addEventListener("online", () => showToast("ইন্টারনেট সংযোগ পুনরায় স্থাপিত হয়েছে"));
-// [APP-PREFS: header wiring, font size, theme toggle, applyAppPrefs, online/offline toasts] end
+// [APP-PREFS: header wiring, font size, theme toggle, applyAppPrefs] end
 
 // Android WebView / Browser Back Button Navigation Handling
 // [BACK-NAVIGATION: back button, popstate, qxNav, openSurah/openJuz wrappers] start
