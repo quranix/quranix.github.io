@@ -974,7 +974,21 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if(leg) leg.classList.remove('show');
   };
   // Apply after surah loads (ayahCards render later)
-  document.addEventListener('click', function(){ setTimeout(apply, 400); });
+  function revealLegend(){
+    if(!ON) return;
+    var leg=document.getElementById('tajweedLegend');
+    if(!leg) return;
+    clearTimeout(legendHideTimer);
+    leg.classList.add('show');
+    legendHideTimer=setTimeout(function(){ leg.classList.remove('show'); },5000);
+  }
+  document.addEventListener('click', function(e){
+    if(e.target.closest('#tajweedToggle, #tajweedLegend')) revealLegend();
+    setTimeout(apply, 400);
+  });
+  document.addEventListener('touchstart', function(e){
+    if(e.target.closest('#tajweedToggle, #tajweedLegend')) revealLegend();
+  }, {passive:true});
   setTimeout(apply, 800);
 })();
 // [TAJWEED] end
