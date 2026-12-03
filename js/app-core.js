@@ -2117,7 +2117,7 @@ if (!ts.c) ts.c = {};
 function renderTasbih(){
   showOther("তাসবিহ");
   app.appendChild(duaTabs("tasbih"));
-  const page = mk("div", "qx-sec-page qx-tsb");
+  const page = mk("div", "qx-sec-page qx-tsb qx-tsb-page");
   const cur = DHIKR.find(d => d[0] === ts.k) || DHIKR[0];
 
   // জিকির বাছাই: প্রতিটা কার্ডে নাম ও এ পর্যন্ত গণনা
@@ -2293,7 +2293,7 @@ function qxDuaCard(d, n, opts){
 function renderDua(){
   showOther("দোয়া ও তাসবিহ");
   app.appendChild(duaTabs("dua"));
-  const page = mk("div", "qx-sec-page");
+  const page = mk("div", "qx-sec-page qx-dua-page");
   DUAS.forEach(([g, items]) => {
     page.appendChild(mk("div", "qx-gh", g + " · " + toBn(items.length)));
     items.forEach((d, i) => page.appendChild(qxDuaCard(d, i + 1)));
