@@ -5094,3 +5094,10 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-azan-prayer-info b { font-size:15px; }
 
 .qx-district-feature-text small { font-size:13px; }
+
+
+/* Dua and Tasbih: tighten vertical rhythm without changing horizontal padding. */
+.qx-dua-page,
+.qx-tsb-page { gap:6px; }
+.qx-dua-page > .qx-gh { margin-block:4px; }
+.qx-dua-page > .ayah.qx-sec-card { margin-block:0; }
