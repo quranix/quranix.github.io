@@ -1750,7 +1750,7 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 .qx-surah-banner.qx-sb2 {
   position:relative;
   display:grid;
-  grid-template-rows:auto minmax(44px,1fr) auto;
+  grid-template-rows:auto 1px minmax(44px,1fr) auto;
   align-items:center;
   min-height:clamp(132px,19vw,168px);
   aspect-ratio:auto;
@@ -1758,23 +1758,6 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   text-align:start;
   overflow:hidden;
   isolation:isolate;
-}
-
-.qx-surah-banner.qx-sb2::before {
-  content:"";
-  position:absolute;
-  z-index:-1;
-  inset:10px;
-  pointer-events:none;
-  opacity:.82;
-  background-repeat:no-repeat;
-  background-image:
-    linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),
-    linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),
-    linear-gradient(#fff,#fff),linear-gradient(#fff,#fff),
-    linear-gradient(#fff,#fff),linear-gradient(#fff,#fff);
-  background-size:20px 2px,2px 20px,20px 2px,2px 20px,20px 2px,2px 20px,20px 2px,2px 20px;
-  background-position:left top,left top,right top,right top,left bottom,left bottom,right bottom,right bottom;
 }
 
 .qx-sb2 .qx-sb-top {
@@ -1790,15 +1773,26 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   min-width:0;
 }
 
-.qx-surah-banner.qx-sb2 .qx-sb-bism {
+.qx-sb2 .qx-sb-div {
   grid-row:2;
+  width:100%;
+  height:1px;
+  margin:2px 0 0;
+  background:rgba(255,255,255,.32);
+}
+
+.qx-surah-banner.qx-sb2 .qx-sb-bism {
+  grid-row:3;
   justify-self:center;
   align-self:center;
   display:block;
   margin:0;
   max-width:100%;
-  font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif;
-  font-size:clamp(22px,calc(var(--qx-fs-ar) + 4px),48px);
+  font-family:'QXIslamic',sans-serif;
+  font-feature-settings:"liga" 1;
+  font-variant-ligatures:common-ligatures;
+  white-space:nowrap;
+  font-size:clamp(30px,calc(var(--qx-fs-ar) + 8px),54px);
   font-weight:400;
   line-height:1.8;
   text-align:center;
@@ -1808,7 +1802,7 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 }
 
 .qx-sb2 .qx-sb-bottom {
-  grid-row:3;
+  grid-row:4;
   position:relative;
   z-index:1;
   display:flex;
