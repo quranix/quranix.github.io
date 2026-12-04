@@ -967,7 +967,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     return out;
   }
   window.renderTajweed=renderTajweed;
-  function apply(){
+  function apply(showLegend){
     window.tajweedOn=ON;
     localStorage.setItem('quranix_tajweed', ON?'1':'0');
     document.querySelectorAll('.ayah .ar').forEach(function(el){
@@ -978,13 +978,13 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     const leg = document.getElementById('tajweedLegend');
     if(leg){
       var legendVisible=localStorage.getItem('quranix_tajweed_legend')!=='0';
-      if(ON && legendVisible) window.qxShowTransientPanel(leg, 5000);
+      if(ON && legendVisible && showLegend) window.qxShowTransientPanel(leg, 5000);
       else window.qxHideTransientPanel(leg);
     }
     const tg = document.getElementById('tajweedToggle'); if(tg) tg.classList.toggle('on', ON);
     const mini = document.getElementById('gTajweedMini'); if(mini) mini.textContent=ON?'চালু {{chevron_right}}':'বন্ধ {{chevron_right}}';
   }
-  window.toggleTajweed=function(){ ON=!ON; apply(); };
+  window.toggleTajweed=function(){ ON=!ON; apply(true); };
   window.setTajweed=function(v){ ON=!!v; apply(); };
   // Tajweed Color shortcut is placed in the first quick-grid row.
   function addTajweedQuick(){
@@ -1013,7 +1013,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       window.qxHideTransientPanel(document.getElementById('tajweedLegend'));
       return;
     }
-    if(e.target.closest('#tajweedToggle')) { localStorage.setItem('quranix_tajweed_legend','1'); setTimeout(apply, 400); return; }
+    if(e.target.closest('#tajweedToggle')) { localStorage.setItem('quranix_tajweed_legend','1'); return; }
     if(e.target.closest('#tajweedLegend')) { revealLegend(); return; }
     if(e.target.closest('#app .surah-item, #app .home-tile, #app .home-quick-btn')) setTimeout(apply, 400);
   });
