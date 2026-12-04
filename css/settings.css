@@ -1421,3 +1421,11 @@ body.inside-page .ayah .bn {
 .qx-quran-font-size{display:flex;flex-direction:column;align-items:stretch;gap:9px}
 .qx-quran-font-size .set-label{display:flex;justify-content:space-between;align-items:center}
 .qx-quran-settings-preview{padding:12px 8px;text-align:center;line-height:1.9;border-radius:var(--qx-radius);background:var(--qx-card-bg);color:var(--qx-text-color);overflow-wrap:anywhere}
+
+
+/* Display mode selector: Light / Dark / System */
+.qx-display-mode-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 12px 12px}
+.qx-settings-display-mode{min-width:0;min-height:42px;padding:8px 6px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-card-bg);color:var(--qx-text-color);font:inherit;font-size:var(--qx-fs-sm);font-weight:650;cursor:pointer}
+.qx-settings-display-mode.on{border-color:var(--qx-main-color);background:var(--qx-main-soft);color:var(--qx-main-color)}
+.qx-settings-display-mode:focus-visible{outline:2px solid var(--qx-main-color);outline-offset:2px}
+@media(max-width:360px){.qx-display-mode-options{gap:5px;padding-inline:9px}.qx-settings-display-mode{font-size:12px}}
