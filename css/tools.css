@@ -4391,10 +4391,6 @@ nav button, .bottom-nav button {
 
 .qx-full-audio-page .qx-fa-search {height:40px;width:min(52%,230px);margin-left:auto;padding:0 14px;gap:8px;border-radius:999px;}
 
-.qx-sb2 .qx-sb-top {order:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
-
-.qx-sb2 .qx-sb-div {order:3;position:relative;height:12px;margin:2px 0 10px;}
-
 .qx-full-audio-page .qx-fa-current-row {
   flex: 0 0 auto;
   margin-bottom: 0;
