@@ -783,6 +783,45 @@ function qxCleanAlerts(x){
   };
 }
 
+function qxCleanHifzMem(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const out={};
+  Object.keys(source).slice(0,10000).forEach(function(key){
+    if(!key || key.length>160 || ["__proto__","prototype","constructor"].includes(key)) return;
+    if(source[key]===true || source[key]===1) out[key]=1;
+  });
+  return out;
+}
+function qxCleanHadithMem(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const out={};
+  Object.keys(source).slice(0,10000).forEach(function(key){
+    if(!/^(nawawi|qudsi|short):\\d{1,4}$/.test(key)) return;
+    if(source[key]===true || source[key]===1) out[key]=1;
+  });
+  return out;
+}
+function qxCleanHadithRead(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const allowed=new Set(["Bukhari","Muslim","AbuDaud","At-tirmizi","Al-Nasai","Ibne-Mazah"]);
+  const out={};
+  Object.keys(source).slice(0,10000).forEach(function(key){
+    const parts=key.split("|");
+    if(parts.length!==3 || parts[0]!=="hadith" || !allowed.has(parts[1]) ||
+       !/^[A-Za-z0-9_-]{1,40}$/.test(parts[2])) return;
+    const value=source[key];
+    if(value===true || value===1){ out[key]=1; return; }
+    if(!value || typeof value!=="object" || Array.isArray(value)) return;
+    const clean={};
+    ["title","book","ar","bn","en","ref"].forEach(function(field){
+      if(typeof value[field]==="string") clean[field]=value[field].slice(0,field==="ar"||field==="bn"?50000:1000);
+    });
+    clean.ts=Number.isFinite(value.ts)&&value.ts>=0?value.ts:0;
+    out[key]=clean;
+  });
+  return out;
+}
+
 function qxCleanHadithBookmarks(source){
   if(!Array.isArray(source) || source.length>10000) return undefined;
   const collections=new Set(["Bukhari","Muslim","AbuDaud","At-tirmizi","Al-Nasai","Ibne-Mazah"]);
@@ -1008,10 +1047,9 @@ function qxSafeParseBackup(raw){
     if ((d.saved !== undefined || d.bm !== undefined) && !qxSavedFromBackup(d)) return null;
     if(d.bm !== undefined && !Array.isArray(d.bm)) return null;
     if(d.notes !== undefined && (!d.notes || typeof d.notes !== "object" || Array.isArray(d.notes))) return null;
-    ["hifzMem", "hadithMem", "hadithRead"].forEach(function(key){
-      if(d[key] !== undefined && (!d[key] || typeof d[key] !== "object" || Array.isArray(d[key]))) throw new Error("Invalid " + key);
-      if(d[key] && Object.keys(d[key]).length > 10000) throw new Error("Too many " + key + " entries");
-    });
+    if(d.hifzMem !== undefined) d.hifzMem=qxCleanHifzMem(d.hifzMem);
+    if(d.hadithMem !== undefined) d.hadithMem=qxCleanHadithMem(d.hadithMem);
+    if(d.hadithRead !== undefined) d.hadithRead=qxCleanHadithRead(d.hadithRead);
     if(d.hadithBookmarks !== undefined && !Array.isArray(d.hadithBookmarks)) return null;
     if(d.hadithBookmarks && d.hadithBookmarks.length > 10000) return null;
     if(d.khatam !== undefined && d.khatam !== null && (!d.khatam || typeof d.khatam !== "object" || Array.isArray(d.khatam))) return null;
