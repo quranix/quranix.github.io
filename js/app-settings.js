@@ -1532,10 +1532,10 @@ function openSettingsModal(initialPage) {
     return row;
   }
 
-  // Collapsible section: <details> + <summary>, three parts (font, translation/tafsir/audio, gesture/animation)
-  function accSection(title, ico, subtitle) {
-    const sec = mk("div", "set-sec qx-settings-card");
-    const sum = mk("div", "set-title set-title-static");
+  // Settings section; optionally use native details/summary for collapsible content.
+  function accSection(title, ico, subtitle, collapsible) {
+    const sec = mk(collapsible ? "details" : "div", "set-sec qx-settings-card");
+    const sum = mk(collapsible ? "summary" : "div", "set-title set-title-static");
     if (ico) sum.appendChild(qxSetIco(ico));
     const copy = mk("span", "qx-settings-card-copy");
     copy.appendChild(mk("b", null, title));
@@ -1669,10 +1669,14 @@ function openSettingsModal(initialPage) {
   }
   // Settings-এর সবার ওপরে: ফন্ট এবং অনুবাদ, তাফসির ও অডিও (আলাদা পেজ খোলে)
   const settingsLinks = mk("div", "qx-settings-links");
-  const fontLink = qxRow("text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", () => openDedicatedSettingsPage("font"));
-  const audioLink = qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", () => openDedicatedSettingsPage("audio"));
-  const tafsirLink = qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", () => openDedicatedSettingsPage("tafsir"));
-  const translationLink = qxRow("translate", "অনুবাদ পরিবর্তন", "কুরআনের অনুবাদ নির্বাচন", () => openDedicatedSettingsPage("translation"));
+  const openSettingsItem = kind => {
+    dismissSettings();
+    if (typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup(kind);
+  };
+  const fontLink = qxRow("text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", () => openSettingsItem("font"));
+  const audioLink = qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", () => openSettingsItem("audio"));
+  const tafsirLink = qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", () => openSettingsItem("tafsir"));
+  const translationLink = qxRow("translate", "অনুবাদ পরিবর্তন", "কুরআনের অনুবাদ নির্বাচন", () => openSettingsItem("translation"));
   [fontLink, audioLink, tafsirLink, translationLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
   settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink);
   body.appendChild(settingsLinks);
@@ -1735,7 +1739,7 @@ function openSettingsModal(initialPage) {
   body.appendChild(langSec);
 
   // 3. Gesture and animation (small switches at the right; gesture rows come from the QX_GESTURES list)
-  const gesSec = accSection("জেসচার ও অ্যানিমেশন", "swipe_right", "জেসচার ও অ্যানিমেশন চালু বা বন্ধ করুন");
+  const gesSec = accSection("জেসচার ও অ্যানিমেশন", "swipe_right", "জেসচার ও অ্যানিমেশন চালু বা বন্ধ করুন", true);
   QX_GESTURES.forEach(g => {
     const row = mk("label", "set-row");
     const lab = mk("span", "set-label", g.label);
