@@ -989,10 +989,10 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
           await contentDel(hadithMetaKey(hc.id));
           var lb=(window.HADITH_LOCAL_BOOKS||[]).find(function(b){return b.id===hc.local;});
           if(lb){
-            var storedCh=await contentGet('hadith-local-chapters|'+lb.id), delIds=[];
-            if(Array.isArray(storedCh)) delIds=storedCh.map(function(c){return c.id;});
-            if(!delIds.length){ for(var di=0;di<lb.chapters;di++) delIds.push(lb.start+di); }
-            for (let dj=0;dj<delIds.length;dj++) await contentDel('hadith-local|'+lb.id+'|'+delIds[dj]);
+            // Cached chapter index may be incomplete; delete the full configured range.
+            for(var di=0;di<lb.chapters;di++){
+              await contentDel('hadith-local|'+lb.id+'|'+(lb.start+di));
+            }
             await contentDel('hadith-local-chapters|'+lb.id);
           }
         } else { throw new Error('হাদিসের কিতাব শনাক্ত করা যায়নি'); }
