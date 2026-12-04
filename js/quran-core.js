@@ -198,8 +198,9 @@ window.qxShowConfirm = window.qxShowConfirm || function(message, onConfirm, onCa
     var ov=document.createElement('div'); ov.className='ac-ov'; ov.style.zIndex='140';
     var box=document.createElement('div'); box.className='ac-box';
     box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:16px">নিশ্চিত করুন</b><button type="button" class="pp-close" id="qxConfirmClose" style="position:static">×</button></div>'
-      +'<div style="line-height:1.7;margin:8px 0">'+message+'</div>'
+      +'<div id="qxConfirmMessage" style="line-height:1.7;margin:8px 0"></div>'
       +'<div class="ac-row" style="display:flex;gap:10px;margin-top:16px"><button type="button" class="ac-btn ghost" id="qxConfirmNo" style="flex:1;height:44px;border:1px solid var(--qx-border);border-radius:999px;background:var(--qx-card-bg)">বাতিল</button><button type="button" class="ac-btn" id="qxConfirmYes" style="flex:1;height:44px;border-radius:999px;background:var(--qx-main-color);color:#fff;border:0">সংরক্ষণ</button></div>';
+    box.querySelector('#qxConfirmMessage').textContent=String(message == null ? '' : message);
     ov.appendChild(box); document.body.appendChild(ov);
     var cleanup=function(){ try{ ov.remove(); }catch(e){} };
     var onNo=function(){ cleanup(); if(typeof onCancel==='function') onCancel(); };
@@ -215,8 +216,9 @@ window.qxShowAlert = window.qxShowAlert || function(message, onOk){
     var ov=document.createElement('div'); ov.className='ac-ov'; ov.style.zIndex='140';
     var box=document.createElement('div'); box.className='ac-box';
     box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:16px">নোটিশ</b><button type="button" class="pp-close" id="qxAlertClose" style="position:static">×</button></div>'
-      +'<div style="line-height:1.7;margin:8px 0">'+message+'</div>'
+      +'<div id="qxAlertMessage" style="line-height:1.7;margin:8px 0"></div>'
       +'<div class="ac-row" style="display:flex;gap:10px;margin-top:16px"><button type="button" class="ac-btn" id="qxAlertOk" style="flex:1;height:44px;border-radius:999px;background:var(--qx-main-color);color:#fff;border:0">ঠিক আছে</button></div>';
+    box.querySelector('#qxAlertMessage').textContent=String(message == null ? '' : message);
     ov.appendChild(box); document.body.appendChild(ov);
     var cleanup=function(){ try{ ov.remove(); }catch(e){} if(typeof onOk==='function') onOk(); };
     ov.addEventListener('click',function(e){ if(e.target===ov) cleanup(); });
@@ -923,7 +925,9 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       console.error('Downloads popup error:', err);
       const box = document.getElementById('gridPopupBox'), overlay=document.getElementById('gridPopupOverlay');
       if(box && overlay && overlay.classList.contains('open')){
-        box.innerHTML='<div class="pp-header"><h3>{{download}} ডাউনলোড</h3><button type="button" class="pp-close" aria-label="বন্ধ করুন">{{close}}</button></div><div class="pp-mini" style="text-align:center;padding:20px 12px">ডাউনলোড তালিকা লোড হয়নি।<br><small>'+String(err && err.message || err)+'</small></div>';
+        box.innerHTML='<div class="pp-header"><h3>{{download}} ডাউনলোড</h3><button type="button" class="pp-close" aria-label="বন্ধ করুন">{{close}}</button></div><div id="qxDownloadsError" class="pp-mini" style="text-align:center;padding:20px 12px">ডাউনলোড তালিকা লোড হয়নি।</div>';
+        const errorText=box.querySelector('#qxDownloadsError');
+        if(errorText) errorText.textContent+=' ' + String(err && err.message || err || '');
       }
     }
   }
