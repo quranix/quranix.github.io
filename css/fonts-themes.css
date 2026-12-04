@@ -127,7 +127,7 @@
   --qx-c-navy: #1f2a44;
   --qx-c-gray: #e5e7eb;
   --qx-c-line: #d1d5db;
-  --qx-c-hover: #d9dce2;
+  --qx-c-hover: #f0f2f5;
   --qx-c-mist: #e8ebf0;
   --qx-c-meta: #6b6b6b;
   --qx-c-green: #4cc79b;
@@ -138,7 +138,7 @@
   --qx-c-night-outer: #08101b;
   --qx-c-night-ink: #0b1727;
   --qx-c-night-chip: #11253d;
-  --qx-c-night-raise: #273449;
+  --qx-c-night-raise: #334155;
   --qx-c-night-border: #4a5a6a;
   --qx-c-night-muted: #a7b0be;
   --qx-bg: var(--qx-c-white);
