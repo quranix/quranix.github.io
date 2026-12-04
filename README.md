@@ -2,6 +2,10 @@
 
 বাংলা কুরআন পড়া, শোনা ও আমল ট্র্যাক করার একটি ওয়েব অ্যাপ (PWA)। ফোনে ইনস্টল করা যায় এবং ইন্টারনেট ছাড়াও চলে।
 
+## Development Plan
+
+- [Implementation Roadmap & Structure Map](docs/IMPLEMENTATION-ROADMAP.md) — ছয়টি implementation phase, navigation/settings/page-header map এবং file responsibility map।
+
 ## প্রধান ফিচার
 
 - কুরআন পড়া: সূরা, পারা, মাক্কী/মাদানী, সংরক্ষিত তালিকা
