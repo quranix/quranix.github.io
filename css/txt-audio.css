@@ -229,7 +229,7 @@ body.reader-active #app {
 /* ⋯ মেনু খোলা থাকলে ওই আয়াত-কার্ডটি পরের কার্ডগুলোর ওপরে থাকবে */
 .ayah:has(.ayah-menu.open) {
   position: relative;
-  z-index: 40;
+  z-index: 1;
 }
 
 .surah-list-heading .qx-search {
@@ -1816,14 +1816,15 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 }
 
 .qx-surah-banner.qx-sb2 .qx-sb-bism {
-  grid-row:3;
-  grid-column:1;
-  justify-self:stretch;
-  width:100%;
-  align-self:center;
+  position:absolute;
+  top:50%;
+  left:50%;
+  z-index:2;
   display:block;
-  margin:0;
+  width:max-content;
   max-width:100%;
+  margin:0;
+  transform:translate(-50%,-50%);
   text-align:center;
   font-family:'QXIslamic',serif;
   font-size:clamp(260px,40vw,420px);
@@ -1831,11 +1832,8 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   font-style:normal;
   line-height:.14;
   white-space:nowrap;
-  text-align:center;
   color:#fff;
   user-select:none;
-  position:relative;
-  z-index:1;
 }
 
 .qx-sb2 .qx-sb-bottom {
@@ -2092,16 +2090,17 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 .qx-fa-main-play.loading { animation: qxPlayPulse 1s ease-in-out infinite; }
 
 
-/* Light Mode cards: the former normal fill becomes the hover/active surface. */
-html[data-theme="light"]:not([data-hc]) .ayah,
-html[data-theme="light"]:not([data-hc]) .qx-settings-card {
-  background:transparent;
+/* Shared card surfaces use the active theme variables in every color mode. */
+.ayah,
+.qx-settings-card {
+  background:var(--qx-card-bg);
   transition:background-color .16s ease;
 }
-html[data-theme="light"]:not([data-hc]) .ayah:hover,
-html[data-theme="light"]:not([data-hc]) .ayah:active,
-html[data-theme="light"]:not([data-hc]) .qx-settings-card:hover,
-html[data-theme="light"]:not([data-hc]) .qx-settings-card:active,
-html[data-theme="light"]:not([data-hc]) .qx-settings-card:focus-visible {
+
+.ayah:hover,
+.ayah:active,
+.qx-settings-card:hover,
+.qx-settings-card:active,
+.qx-settings-card:focus-visible {
   background:var(--qx-hover);
 }
