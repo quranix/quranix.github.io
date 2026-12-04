@@ -543,25 +543,42 @@ window.openAyahCard = function(label, ar, bn){
     ctx.globalAlpha=.25; ctx.strokeRect(52,52,W-104,H-104); ctx.globalAlpha=1;
     ctx.fillStyle=th.accent; ctx.font='600 34px "Hind Siliguri", sans-serif'; ctx.textAlign='center';
     ctx.fillText('—  Quranix  —', W/2, 108);
-    var y=200;
-    var sidePadding=Math.round(W*0.12);
+    var sidePadding=Math.round(W*0.16);
     var textWidth=W-(sidePadding*2);
-    // Arabic (RTL) - keep a clear inner margin on both sides.
+    var topPadding=Math.round(H*0.18);
+    var footerSpace=state.showRef ? 178 : 112;
+    var maxTextHeight=H-topPadding-footerSpace;
+    var arSize=ar.length>220 ? 62 : ar.length>120 ? 72 : 84;
+    var bnSize=28;
+    var arLines=[], bnLines=[];
+    var arLineHeight, bnLineHeight;
+    function measureTextBlocks(){
+      ctx.direction='rtl'; ctx.textAlign='right';
+      ctx.font=arSize+'px "Noto Naskh Arabic", serif';
+      arLines=wrap(ctx, ar, textWidth);
+      arLineHeight=arSize*1.72;
+      ctx.direction='ltr'; ctx.textAlign='center';
+      ctx.font=bnSize+'px "Hind Siliguri", sans-serif';
+      bnLines=state.showBn ? wrap(ctx, bn, textWidth) : [];
+      bnLineHeight=bnSize*1.58;
+    }
+    measureTextBlocks();
+    while(arSize>42 && arLines.length*arLineHeight + (state.showBn ? 54+bnLines.length*bnLineHeight : 0) > maxTextHeight){
+      arSize-=2;
+      if(bnSize>21) bnSize=Math.max(21,bnSize-1);
+      measureTextBlocks();
+    }
+    var y=topPadding+arSize;
     ctx.direction='rtl'; ctx.textAlign='right';
-    var arSize = ar.length>220 ? 62 : ar.length>120 ? 72 : 84;
     ctx.font=arSize+'px "Noto Naskh Arabic", serif'; ctx.fillStyle=th.ar;
-    var arLines=wrap(ctx, ar, textWidth);
-    // centre block: if too many lines, shrink
-    while(arLines.length* (arSize*1.9) > H*0.52 && arSize>44){ arSize-=4; ctx.font=arSize+'px "Noto Naskh Arabic", serif'; arLines=wrap(ctx, ar, textWidth); }
-    // For RTL, canvas draws each line from the padded right edge.
-    arLines.forEach(function(l){ ctx.fillText(l, W-sidePadding, y); y+=arSize*1.9; });
+    arLines.forEach(function(l){ ctx.fillText(l, W-sidePadding, y); y+=arLineHeight; });
     ctx.direction='ltr'; ctx.textAlign='center';
-    y+=18; ctx.fillStyle=th.accent; ctx.fillRect(W/2-60, y, 120, 3); y+=58;
     if(state.showBn){
-      ctx.font='28px "Hind Siliguri", sans-serif'; ctx.fillStyle=th.bn;
-      var bnLines=wrap(ctx, bn, textWidth);
-      bnLines.forEach(function(l){ ctx.fillText(l, W/2, y); y+=44; });
-      y+=20;
+      y+=Math.max(24,Math.round(H*0.035));
+      ctx.fillStyle=th.accent; ctx.fillRect(W/2-60, y, 120, 3);
+      y+=Math.max(34,Math.round(H*0.045));
+      ctx.font=bnSize+'px "Hind Siliguri", sans-serif'; ctx.fillStyle=th.bn;
+      bnLines.forEach(function(l){ ctx.fillText(l, W/2, y); y+=bnLineHeight; });
     }
     if(state.showRef){
       ctx.font='600 30px "Hind Siliguri", sans-serif'; ctx.fillStyle=th.muted; ctx.fillText(label, W/2, H-110);
