@@ -1013,7 +1013,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       window.qxHideTransientPanel(document.getElementById('tajweedLegend'));
       return;
     }
-    if(e.target.closest('#tajweedToggle')) { setTimeout(apply, 400); return; }
+    if(e.target.closest('#tajweedToggle')) { localStorage.setItem('quranix_tajweed_legend','1'); setTimeout(apply, 400); return; }
     if(e.target.closest('#tajweedLegend')) { revealLegend(); return; }
     if(e.target.closest('#app .surah-item, #app .home-tile, #app .home-quick-btn')) setTimeout(apply, 400);
   });
