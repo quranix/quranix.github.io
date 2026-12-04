@@ -506,6 +506,8 @@ window.openAyahCard = function(label, ar, bn){
     {name:'গোলাপি', bg:'#3b1f3a', bg2:'#5a2d57', ar:'#ffffff', bn:'#f5d9e8', muted:'#d9a8c8', accent:'#ffd98a'},
   ];
   var state={theme:0, aspect:'4:5', showBn:true, showRef:true};
+  var watermark=new Image();
+  watermark.src='icons/icon-192x192.png';
   var ov=document.createElement('div'); ov.className='ac-ov';
   var box=document.createElement('div'); box.className='ac-box';
   box.innerHTML='<div class="ac-head"><span>{{image}} আয়াতের ছবি</span><button id="acClose">{{close}}</button></div>'
@@ -528,26 +530,36 @@ window.openAyahCard = function(label, ar, bn){
     var th=THEMES[state.theme]; var sz=sizes(), W=sz[0], H=sz[1]; canvas.width=W; canvas.height=H;
     var g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,th.bg); g.addColorStop(1,th.bg2);
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // Quranix logo watermark at 2.5% opacity, behind the verse text.
+    if(watermark.complete && watermark.naturalWidth){
+      var markSize=Math.round(Math.min(W,H)*0.24);
+      ctx.save();
+      ctx.globalAlpha=0.025;
+      ctx.drawImage(watermark,(W-markSize)/2,(H-markSize)/2,markSize,markSize);
+      ctx.restore();
+    }
     // border + corner ornaments
     ctx.strokeStyle=th.accent; ctx.globalAlpha=.55; ctx.lineWidth=3; ctx.strokeRect(36,36,W-72,H-72);
     ctx.globalAlpha=.25; ctx.strokeRect(52,52,W-104,H-104); ctx.globalAlpha=1;
     ctx.fillStyle=th.accent; ctx.font='600 34px "Hind Siliguri", sans-serif'; ctx.textAlign='center';
     ctx.fillText('—  Quranix  —', W/2, 108);
     var y=200;
-    // Arabic (RTL) - draw bottom-to-top lines reversed order handled by canvas RTL
+    var sidePadding=Math.round(W*0.12);
+    var textWidth=W-(sidePadding*2);
+    // Arabic (RTL) - keep a clear inner margin on both sides.
     ctx.direction='rtl'; ctx.textAlign='right';
     var arSize = ar.length>220 ? 62 : ar.length>120 ? 72 : 84;
     ctx.font=arSize+'px "Noto Naskh Arabic", serif'; ctx.fillStyle=th.ar;
-    var arLines=wrap(ctx, ar, W-180);
+    var arLines=wrap(ctx, ar, textWidth);
     // centre block: if too many lines, shrink
-    while(arLines.length* (arSize*1.9) > H*0.52 && arSize>44){ arSize-=4; ctx.font=arSize+'px "Noto Naskh Arabic", serif'; arLines=wrap(ctx, ar, W-180); }
-    // For RTL, canvas draws each line; start x = right margin
-    arLines.forEach(function(l){ ctx.fillText(l, W-90, y); y+=arSize*1.9; });
+    while(arLines.length* (arSize*1.9) > H*0.52 && arSize>44){ arSize-=4; ctx.font=arSize+'px "Noto Naskh Arabic", serif'; arLines=wrap(ctx, ar, textWidth); }
+    // For RTL, canvas draws each line from the padded right edge.
+    arLines.forEach(function(l){ ctx.fillText(l, W-sidePadding, y); y+=arSize*1.9; });
     ctx.direction='ltr'; ctx.textAlign='center';
     y+=18; ctx.fillStyle=th.accent; ctx.fillRect(W/2-60, y, 120, 3); y+=58;
     if(state.showBn){
       ctx.font='28px "Hind Siliguri", sans-serif'; ctx.fillStyle=th.bn;
-      var bnLines=wrap(ctx, bn, W-180);
+      var bnLines=wrap(ctx, bn, textWidth);
       bnLines.forEach(function(l){ ctx.fillText(l, W/2, y); y+=44; });
       y+=20;
     }
@@ -590,7 +602,8 @@ window.openAyahCard = function(label, ar, bn){
     if(typeof showToast==='function') showToast('শেয়ার সমর্থিত নয়, ছবি ডাউনলোড করে দিলাম');
   };
   renderChips();
-  // wait for Arabic font, then draw
+  // Redraw when the local Quranix logo has loaded, then wait for Arabic fonts.
+  watermark.onload=function(){ draw(); };
   if(document.fonts && document.fonts.load){ Promise.all([document.fonts.load('84px "Noto Naskh Arabic"'),document.fonts.load('28px "Hind Siliguri"'),document.fonts.load('600 34px "Hind Siliguri"')]).catch(function(){}).finally(function(){ draw(); setTimeout(draw, 300); }); }
   draw();
 };
