@@ -1107,7 +1107,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     HADITH_CORPUS.forEach(function(c){
       var st=packages[packageKey('hadith',c.id)]||{};
       var hDone=st.status==='complete' && st.src==='local';
-      var label=hDone?'অফলাইনে পড়ুন':st.status==='paused'?'ডাউনলোড চালান':(st.status==='incomplete'||st.status==='complete')?'আবার ডাউনলোড করুন':'ডাউনলোড';
+      var label=hDone?'পড়ুন':st.status==='paused'?'ডাউনলোড চালান':(st.status==='incomplete'||st.status==='complete')?'আবার ডাউনলোড করুন':'ডাউনলোড';
       html+='<button class="pp-btn" data-hadith-dl="'+c.id+'" data-search="'+c.name.toLowerCase()+'"><span class="ms" style="font-size:var(--qx-fs-xl);margin-right:4px" data-nosnippet>'+(hDone?'{{menu_book}}':'{{download}}')+'</span>'+c.name+'<small style="display:block;opacity:.75">'+label+'</small></button>';
     });
     html+='</div></div>';
@@ -1160,7 +1160,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       html+='<div class="dl-item" data-qx-category="'+qxDlEscapeHtml(type)+'" data-qx-state="'+state+'"><div><b>'+safeLabel+'</b><br><small>'+statusText+'</small></div><div class="qx-file-item-actions">';
       if(complete && type==='tafsir') html+='<button type="button" class="dl-btn" data-pkgread-tafsir="'+safeId+'"><span class="ms">menu_book</span> সরাসরি পড়ুন</button>';
       if(complete && type==='translation') html+='<button type="button" class="dl-btn" data-pkgread-translation="'+safeId+'"><span class="ms">menu_book</span> পড়ুন</button>';
-      if(complete && type==='hadith' && corpus && item.src==='local') html+='<button type="button" class="dl-btn" data-pkgread-hadith="'+safeId+'"><span class="ms">menu_book</span> অফলাইনে পড়ুন</button>';
+      if(complete && type==='hadith' && corpus && item.src==='local') html+='<button type="button" class="dl-btn" data-pkgread-hadith="'+safeId+'"><span class="ms">menu_book</span> পড়ুন</button>';
       if(!complete) html+='<button type="button" class="dl-btn" data-pkgretry="'+safeKey+'"><span class="ms">download</span> আবার ডাউনলোড</button>';
       html+='<button type="button" class="dl-btn ghost" data-pkgdel="'+safeKey+'" aria-label="ডাউনলোড মুছুন"><span class="ms">delete</span></button></div></div>';
     });
