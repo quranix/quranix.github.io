@@ -572,7 +572,7 @@ body.reader-active #app {
   border-bottom: 1px solid var(--qx-border);
 }
 
-body.quran-mode #quranFeatureControls {
+body.quran-mode.reader-active #quranFeatureControls {
   display: flex;
 }
 
@@ -754,6 +754,7 @@ body.quran-mode.hifz-on #hifzBar {
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   background: var(--qx-card-bg);
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
@@ -768,7 +769,7 @@ body.quran-mode.hifz-on #hifzBar {
   width:24px;
   height:24px;
   flex:0 0 24px;
-  margin-left:auto;
+  margin-left:0;
   padding:0;
   border:0;
   border-radius:50%;
