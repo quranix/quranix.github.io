@@ -37,6 +37,7 @@
 | `index.html` | HTML shell, head metadata, মূল app containers, header/footer/navigation markup, CSS link এবং JavaScript script loading order। ফাইলে `[NAME] start/end` marker-ও আছে। | নতুন UI container, meta/PWA link, CSS/JS load বা markup structure নিয়ে কাজ হলে। |
 | `quran-data.js` | মূল কুরআন dataset; আরবি আয়াত ও অন্তর্ভুক্ত অনুবাদ-সংক্রান্ত data। | built-in Quran text/data যাচাই বা সংশোধনের প্রয়োজন হলে। বড় data file—অপ্রয়োজনে সম্পাদনা নয়। |
 | `manifest.json` | PWA app name, short name, description, start URL, scope, display mode, orientation, theme/background color এবং app icons। | Install identity, app icon বা PWA metadata বদলালে। |
+| `themes.json` | সব built-in, seasonal ও online theme-এর একক data source; theme ID, নাম, tag, season/type এবং color palette। | Theme picker, seasonal visibility, saved theme ও fallback পরিবর্তন হলে। |
 | `sw.js` | Service Worker; core asset list, optional asset list, offline cache, cache cleanup, full-surah audio cache এবং fetch/install/activate lifecycle। | Offline/cache সমস্যা বা নতুন asset cache-এ অন্তর্ভুক্ত করতে হলে। **সব কাজ শেষে এটিই সর্বশেষে আপডেট করতে হবে।** |
 
 ## ২. HTML ও Asset Loading Order
@@ -167,7 +168,7 @@
 | Hadith | `data/hadith.js`, `js/quran-core.js`, `js/quran-cards.js` | `css/tools.css` | offline collection/download থাকলে core ও SW-ও দেখুন। |
 | Topics / Dictionary | `data/topics.js`, `data/dictionary.js`, `js/quran-core.js` | `css/tools.css` | list, detail ও search behavior যাচাই। |
 | More menu / Grid navigation | `js/app-settings.js`, প্রয়োজনে `js/app-core.js` | `css/base.css`, `css/tools.css`, `css/settings.css` | popup container `index.html`-এ আছে কি না দেখুন। |
-| Settings / Themes / Gestures | `js/app-settings.js` | `css/settings.css`, `css/fonts-themes.css` | stored preference ও initialization পরীক্ষা। |
+| Settings / Themes / Gestures | `js/app-settings.js`, `themes.json` | `css/settings.css`, `css/fonts-themes.css` | stored preference, theme data, seasonal visibility ও fallback পরীক্ষা। |
 | Download Manager / offline packages | `js/quran-core.js`, `js/app-settings.js` | `css/settings.css` | IndexedDB/content DB, package status, delete/read action এবং SW cache আলাদা করে যাচাই। |
 | Help / Donate / Support popup | `js/app-settings.js` | `css/settings.css` | popup markup/labels ও external link behavior পরীক্ষা। |
 | PWA install prompt | `js/app-features.js`, `js/app-settings.js` | প্রয়োজনে `css/base.css` | `manifest.json`, install event এবং `sw.js` একসঙ্গে দেখুন। |

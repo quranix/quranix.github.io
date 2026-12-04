@@ -1450,7 +1450,7 @@ function openSettingsModal(initialPage) {
   const themeSec = accSection("রং ও থিম", "palette", "অ্যাপের রং ও থিম বদলান");
   const themeGrid = mk("div", "qx-settings-theme-grid");
   themeSec.appendChild(themeGrid);
-  // থিমের তালিকা উপরের [THEMES: presets + seasons] ব্লকে; এখানে শুধু এখন চালু সিজনের থিমগুলো দেখানো হয়
+  // সব থিম themes.json থেকে আসে; এখানে শুধু বর্তমানে দৃশ্যমান থিমগুলো দেখানো হয়
   const qxThemeApply = (theme, silent) => window.qxThemeApply(theme, silent);
   function qxRenderThemeCard(theme){
     const card = mk("button", "qx-settings-theme-card"); card.type="button"; card.dataset.themeId=theme.id;
