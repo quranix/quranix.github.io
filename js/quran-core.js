@@ -349,8 +349,25 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
   }
   function saveMeta(m){ try{ localStorage.setItem('quranix_dl_meta', JSON.stringify(m)); return true; }catch(e){ console.warn('[QX] Audio metadata could not be saved',e); return false; } }
   function pad(n){ return String(n).padStart(3,'0'); }
-  function urlFor(rec, s, a){ return 'https://everyayah.com/data/'+rec+'/'+pad(s)+pad(a)+'.mp3'; }
-  function keyFor(rec,s,a){ return rec+'/'+pad(s)+pad(a); }
+  var DEFAULT_RECITER='Saood_ash-Shuraym_128kbps';
+  function validReciter(rec){
+    var allowed=typeof RECITERS!=='undefined'&&Array.isArray(RECITERS)?RECITERS.map(function(item){return item[0];}):[DEFAULT_RECITER];
+    return allowed.indexOf(rec)>=0?rec:DEFAULT_RECITER;
+  }
+  function validAyahAddress(s,a){
+    s=Number(s); a=Number(a);
+    if(!Number.isInteger(s)||s<1||s>114||!Number.isInteger(a)||a<1) return false;
+    var info=typeof SURAH_META!=='undefined'&&Array.isArray(SURAH_META)?SURAH_META[s-1]:null;
+    return !!(info&&a<=Number(info.ayahs));
+  }
+  function urlFor(rec, s, a){
+    if(!validAyahAddress(s,a)) throw new Error('Invalid Quran audio address');
+    return 'https://everyayah.com/data/'+encodeURIComponent(validReciter(rec))+'/'+pad(Number(s))+pad(Number(a))+'.mp3';
+  }
+  function keyFor(rec,s,a){
+    if(!validAyahAddress(s,a)) throw new Error('Invalid Quran audio address');
+    return validReciter(rec)+'/'+pad(Number(s))+pad(Number(a));
+  }
   function currentSurah(){
     var list=window._activeAyahList||[];
     if(list.length && list[0] && list[0].s) return {n:list[0].s.number, name:list[0].s.englishName, count:list.length, list:list};
@@ -358,7 +375,13 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
     return null;
   }
   // The player's current reciter is a let in the main script, so this part reads it from localStorage.
-  function reciterNow(){ try{ var v=localStorage.getItem('reciter'); return v?JSON.parse(v):'Saood_ash-Shuraym_128kbps'; }catch(e){ return 'Saood_ash-Shuraym_128kbps'; } }
+  function reciterNow(){
+    try{
+      var stored=localStorage.getItem('reciter');
+      var value=stored?JSON.parse(stored):DEFAULT_RECITER;
+      return validReciter(value);
+    }catch(e){ return DEFAULT_RECITER; }
+  }
   // IIFE-র বাইরের প্লেয়ার কোড (playAyahAtIndex, qxPreloadNextAyah) এগুলো এখান দিয়ে ব্যবহার করে
   window.qxAudioDb = { get: get, keyFor: keyFor, urlFor: urlFor, reciterNow: reciterNow };
   function reciterName(id){ var f=(typeof RECITERS!=='undefined'?RECITERS:[]).find(function(r){return r[0]===id}); return f?f[1]:id; }
