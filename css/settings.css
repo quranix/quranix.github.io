@@ -218,7 +218,7 @@ summary.set-title::-webkit-details-marker {
 summary.set-title:focus-visible {
   outline: 2px solid var(--qx-main-color);
   outline-offset: 2px;
-  border-radius: var(--qx-radius);
+  border-radius: 0;
 }
 
 .set-row {
