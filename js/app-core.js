@@ -145,6 +145,8 @@
 /* ===== নামাজের সময়, তাসবিহ, দোয়া ===== */
 function qxNavHighlight(m){
   document.body.classList.toggle("quran-mode", m === "quran");
+  const quranSettingsButton = document.getElementById("headerQuranSettingsBtn");
+  if (quranSettingsButton) quranSettingsButton.hidden = m !== "quran";
   const isHome = m === "quran" && tab === "home";
   const homeButton = document.getElementById("navHome");
   if (homeButton) {
