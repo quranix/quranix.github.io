@@ -368,11 +368,9 @@ async function openOfflineHadithCollection(collection){
 }
 // [PAGE: Hadith Offline Collection Detail] end
 // [PAGE: Hadith] start
-function renderHadith(){if(typeof showOther==='function')showOther('{{i_hadith}} হাদিস প্যাকেজ');const appEl = document.getElementById('app');var today=hadithToday();var tc=document.createElement('div');tc.className='hadith-pkg';tc.innerHTML='<h3>{{i_hadith}} আজকের হাদিস</h3><div class="ar" style="font-family:var(--qx-font-arabic);font-size:22px;direction:rtl;text-align:right;color:var(--qx-main-color)">'+today.ar+'</div><b>'+today.title+'</b><div class="note">'+today.bn+'</div><div class="ref" style="font-size:var(--qx-fs-xs);color:var(--qx-meta-color)">{{auto_stories}} '+today.ref+'</div>';tc.onclick=function(){openHadithDetail(today.pkg,today.idx);};appEl.appendChild(tc);var info=document.createElement('div');info.className='note';info.style.textAlign='center';info.textContent='একে একে পড়ো, মুখস্থ হলে চিহ্নিত করো — ৬টি সহিহ গ্রন্থসহ';appEl.appendChild(info);
-
-// --- NEW: 6 books on top (from data/hadith.js chunk system) - ayat style ---
+function renderHadith(){if(typeof showOther==='function')showOther('{{i_hadith}} হাদিস প্যাকেজ');const appEl = document.getElementById('app');var today=hadithToday();var tc=document.createElement('div');tc.className='hadith-pkg';tc.innerHTML='<h3>{{i_hadith}} আজকের হাদিস</h3><div class="ar" style="font-family:var(--qx-font-arabic);font-size:22px;direction:rtl;text-align:right;color:var(--qx-main-color)">'+today.ar+'</div><b>'+today.title+'</b><div class="note">'+today.bn+'</div><div class="ref" style="font-size:var(--qx-fs-xs);color:var(--qx-meta-color)">{{auto_stories}} '+today.ref+'</div>';tc.onclick=function(){openHadithDetail(today.pkg,today.idx);};appEl.appendChild(tc);// --- NEW: 6 books on top (from data/hadith.js chunk system) - ayat style ---
 if(typeof HADITH_LOCAL_BOOKS!=='undefined' && typeof renderLocalHadithBooks==='function'){
-  var topTitle=document.createElement('div'); topTitle.className='home-section-title'; topTitle.style.marginTop='8px'; topTitle.textContent='কুতুবুস সিত্তাহ · ৬টি হাদিসগ্রন্থ (আয়াত স্টাইল)';
+  var topTitle=document.createElement('div'); topTitle.className='home-section-title'; topTitle.style.marginTop='8px'; topTitle.textContent='কুতুবুস সিত্তাহ · ৬টি হাদিসগ্রন্থ';
   appEl.appendChild(topTitle);
   var topGrid=document.createElement('div'); topGrid.className='hadith-books-grid';
   HADITH_LOCAL_BOOKS.forEach(function(b){
@@ -386,7 +384,7 @@ if(typeof HADITH_LOCAL_BOOKS!=='undefined' && typeof renderLocalHadithBooks==='f
 }
 
 // --- OLD QX: 40 hadith, Qudsi, Short - niche thakbe ---
-var qxTitle=document.createElement('div'); qxTitle.className='home-section-title'; qxTitle.style.marginTop='20px'; qxTitle.textContent='QX সংকলন · আগের হাদিসগুলো';
+var qxTitle=document.createElement('div'); qxTitle.className='home-section-title'; qxTitle.style.marginTop='20px'; qxTitle.textContent='QX হাদিস সংকলন';
 appEl.appendChild(qxTitle);
 
 var pkgs=[{k:'nawawi',icon:'{{menu_book}}',name:'৪০ হাদিস (ইমাম নববী)',desc:'ইমাম নববীর সংকলন থেকে সোর্স-যাচাইকৃত নির্বাচিত হাদিস',count:HADITH_DATA.nawawi.length},{k:'qudsi',icon:'{{auto_awesome}}',name:'হাদিসে কুদসি',desc:'আল্লাহর কথা, রাসূল ﷺ-এর ভাষায় — হাদিস কুদসি থেকে সোর্স-যাচাইকৃত',count:HADITH_DATA.qudsi.length},{k:'short',icon:'{{lightbulb}}',name:'ছোট হাদিস — দৈনন্দিন জীবন',desc:'ছোট ছোট হাদিস, মুখস্থ করা সহজ — প্রতিদিন ১টা',count:HADITH_DATA.short.length}];pkgs.forEach(function(pk){var mem={};try{mem=JSON.parse(localStorage.getItem('quranix_hadith_mem')||'{}');}catch(e){}var done=0;for (let i=0;i<pk.count;i++){if(mem[pk.k+':'+i])done++;}var card=document.createElement('div');card.className='hadith-pkg';card.innerHTML='<h3>'+pk.icon+' '+pk.name+'</h3><div class="sub">'+pk.desc+'</div><div class="khatam-row" style="margin-top:8px"><span>'+(typeof toBn==='function'?toBn(pk.count):pk.count)+'টি হাদিস</span><span>মুখস্থ: '+(typeof toBn==='function'?toBn(done):done)+'/'+(typeof toBn==='function'?toBn(pk.count):pk.count)+'</span><span style="color:var(--qx-main-color);font-weight:700">খোলো {{chevron_right}}</span></div><div class="goal-track"><div class="goal-fill" style="width:'+Math.round(done/pk.count*100)+'%" ></div></div>';card.onclick=function(){renderHadithList(pk.k,pk.name);};appEl.appendChild(card);});
