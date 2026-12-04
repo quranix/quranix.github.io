@@ -128,7 +128,7 @@ window.qxThemeApply = function(theme, silent){
   const saved = preset || (theme && theme.id ? theme : null) || P.find(t => t.id === "default") || P[0];
   if(!saved) return false;
   const colors = saved.colors || {};
-  ["--qx-home-bg","--qx-home-card-bg","--qx-home-accent","--qx-home-text"].forEach(k => {
+  ["--qx-home-bg","--qx-home-card-bg","--qx-home-accent","--qx-home-accent-dark","--qx-home-text"].forEach(k => {
     if(colors[k]) root.style.setProperty(k, colors[k]); else root.style.removeProperty(k);
   });
   root.dataset.qxTheme = saved.id;
