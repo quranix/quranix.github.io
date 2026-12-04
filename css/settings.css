@@ -63,8 +63,8 @@ html[data-qx-theme="adha"],.qx-settings-theme-card[data-theme-id="adha"],.qx-pop
 .qx-pop-note {display:block;margin:12px 2px 8px;color:var(--qx-meta-color);font-size:12px;line-height:1.5;}
 
 /* থিম বাছাই করলে রঙ শুধু বাইরের ব্যাকগ্রাউন্ডে নয়, পুরো UI-তে।
-   থিমের রঙ apps.js এ --qx-home-accent এ সেট হয়; শান্তি থিমে আগের চেহারাই (টিল) থাকে, Quranix-এর নিজের পান্না সবুজ। */
-html[data-qx-theme]:not([data-qx-theme="shanti"]):not([data-theme="dark"]) {
+   থিমের রঙ app-settings.js এ --qx-home-accent এ সেট হয়; যে থিমে flat: true, তাতে UI টিন্ট হয় না (আগের টিল চেহারা থাকে)। */
+html[data-qx-theme]:not([data-qx-flat]):not([data-theme="dark"]):not([data-hc]) {
   --qx-main-color: var(--qx-home-accent, var(--qx-c-teal));
   --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 10%, var(--qx-c-white));
   --qx-bg: color-mix(in srgb, var(--qx-main-color) 5%, var(--qx-c-white));
@@ -74,9 +74,9 @@ html[data-qx-theme]:not([data-qx-theme="shanti"]):not([data-theme="dark"]) {
   --qx-main-soft: color-mix(in srgb, var(--qx-main-color) 16%, transparent);
 }
 
-html[data-qx-theme]:not([data-qx-theme="shanti"]) body > header { background:var(--qx-bg); border-bottom-color:var(--qx-border); }
+html[data-qx-theme]:not([data-qx-flat]) body > header { background:var(--qx-bg); border-bottom-color:var(--qx-border); }
 
-html[data-qx-theme]:not([data-qx-theme="shanti"]) #gridDropdown { background:var(--qx-bg); border-color:var(--qx-border); }
+html[data-qx-theme]:not([data-qx-flat]) #gridDropdown { background:var(--qx-bg); border-color:var(--qx-border); }
 html[data-qx-theme] #gridPopupBox { background:var(--qx-card-bg); border-color:var(--qx-border); }
 
 .qx-settings-theme-card {
@@ -100,7 +100,7 @@ html[data-qx-theme] #gridPopupBox { background:var(--qx-card-bg); border-color:v
 
 }
 
-html[data-qx-theme]:not([data-qx-theme="shanti"])[data-theme="dark"] {
+html[data-qx-theme]:not([data-qx-flat])[data-theme="dark"]:not([data-hc]) {
   /* ডার্কে থিমের রঙ হালকা করে নেওয়া হয়, যাতে গাঢ় ব্যাকগ্রাউন্ডে পড়া যায় */
   --qx-main-color: color-mix(in srgb, var(--qx-home-accent, var(--qx-c-green)) 62%, #ffffff);
   --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-night-outer));
