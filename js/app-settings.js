@@ -783,6 +783,51 @@ function qxCleanAlerts(x){
   };
 }
 
+function qxCleanKhatam(source){
+  const total=6236;
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const days=Number(source.days);
+  const start=typeof source.start==="string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(source.start) ? source.start : "";
+  if(!Number.isInteger(days) || days<1 || days>730 || !start) return undefined;
+  const dateParts=start.split("-").map(Number), startDate=new Date(Date.UTC(dateParts[0],dateParts[1]-1,dateParts[2]));
+  if(startDate.getUTCFullYear()!==dateParts[0] || startDate.getUTCMonth()!==dateParts[1]-1 || startDate.getUTCDate()!==dateParts[2]) return undefined;
+  let bits;
+  if(typeof source.bits==="string" && source.bits.length===total && /^[01]{6236}$/.test(source.bits)) bits=source.bits;
+  else {
+    const current=Number.isInteger(source.current) ? Math.max(0,Math.min(total,source.current)) : 0;
+    bits="1".repeat(current)+"0".repeat(total-current);
+  }
+  const log={};
+  if(source.log && typeof source.log==="object" && !Array.isArray(source.log)){
+    Object.keys(source.log).slice(0,1000).forEach(function(date){
+      if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return;
+      const p=date.split("-").map(Number), d=new Date(Date.UTC(p[0],p[1]-1,p[2]));
+      if(p[0]<1900 || p[0]>2100 || d.getUTCFullYear()!==p[0] || d.getUTCMonth()!==p[1]-1 || d.getUTCDate()!==p[2]) return;
+      const n=source.log[date];
+      if(Number.isFinite(n) && n>=0 && n<=total) log[date]=Math.floor(n);
+    });
+  }
+  const ticks={};
+  if(source.ticks && typeof source.ticks==="object" && !Array.isArray(source.ticks)){
+    Object.keys(source.ticks).slice(0,730).forEach(function(key){
+      if(!/^\\d{1,3}$/.test(key)) return;
+      const day=Number(key), tick=source.ticks[key];
+      if(!Number.isInteger(day) || day<1 || day>days || !tick || typeof tick!=="object" || Array.isArray(tick) || !Array.isArray(tick.runs) || tick.runs.length>total) return;
+      let previousEnd=-1, moved=0, valid=true;
+      const runs=[];
+      for(const run of tick.runs){
+        if(!Array.isArray(run) || run.length!==2 || !Number.isInteger(run[0]) || !Number.isInteger(run[1]) ||
+           run[0]<0 || run[1]<=run[0] || run[1]>total || run[0]<previousEnd){ valid=false; break; }
+        runs.push([run[0],run[1]]); moved+=run[1]-run[0]; previousEnd=run[1];
+      }
+      if(!valid || (tick.n!==undefined && (!Number.isInteger(tick.n) || tick.n<0 || tick.n>total))) return;
+      ticks[day]={n:Number.isInteger(tick.n)?tick.n:moved,runs:runs};
+    });
+  }
+  const created=typeof source.created==="string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(source.created) ? source.created : start;
+  return {days:days,start:start,created:created,log:log,bits:bits,ticks:ticks};
+}
+
 function qxCleanAppPrefs(source){
   if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
   const out={};
@@ -947,6 +992,7 @@ function qxSafeParseBackup(raw){
     if(d.goal !== undefined) d.goal = qxCleanGoal(d.goal);
     if(d.prayerAlerts !== undefined) d.prayerAlerts = qxCleanAlerts(d.prayerAlerts);
     if(d.tracker !== undefined) d.tracker = qxCleanTracker(d.tracker);
+    if(d.khatam !== undefined) d.khatam = qxCleanKhatam(d.khatam);
     if(d.appPrefs !== undefined) d.appPrefs = qxCleanAppPrefs(d.appPrefs);
     return parsed;
   }catch(e){
