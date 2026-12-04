@@ -539,7 +539,7 @@ function renderQuranHome(){
   document.body.classList.remove("inside-page");
   titleEl.textContent = tab === "home" ? "Quranix" : "আল-কুরআন";
   const featureControls = document.getElementById("quranFeatureControls");
-  if (featureControls) featureControls.style.display = tab === "home" ? "none" : "flex";
+  if (featureControls) featureControls.style.display = "none";
   navEl.style.display = "flex";
   updateAudioBarPos();
   document.body.classList.remove("reader-active");
@@ -845,6 +845,8 @@ function qxSyncHeader(){
 // [PAGE: Reader shell] start
 function showReader(title){
   document.body.classList.add("reader-active");
+  const featureControls = document.getElementById("quranFeatureControls");
+  if (featureControls) featureControls.style.display = "flex";
   titleEl.textContent = "আল-কুরআন";
   navEl.style.display = "none";
   updateAudioBarPos();
