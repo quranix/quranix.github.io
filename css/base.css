@@ -1533,6 +1533,18 @@ nav button b .ms {
   margin: 0;
 }
 
+nav button b .qx-quran-rehal {
+  display:block;
+  width:24px;
+  height:24px;
+  overflow:visible;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.55;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
 .home-tiles {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
