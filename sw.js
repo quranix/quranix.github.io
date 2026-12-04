@@ -4,7 +4,7 @@
    BASED ON: your sw.js (v2.0.109) structure + v2.0.119 version from sw_2aa6e4.js
 */
 
-const CACHE = 'quranix-v2.0.193';
+const CACHE = 'quranix-v2.0.194';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v2';
 const CACHE_PREFIX = 'quranix-';
 
