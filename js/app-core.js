@@ -2348,11 +2348,20 @@ function renderDua(){
     shortSurahHolder.replaceChildren(mk("div", "qx-gh", "সূরা ফাতিহা ও শেষের তিনটি সূরা"));
     shortSurahs.forEach(([number, name], index) => {
       const ayahs = results[index];
-      const section = mk("section", "qx-dua-surah-section");
-      section.appendChild(mk("div", "qx-gh", "সূরা " + name));
+      const section = mk("details", "qx-dua-surah-section");
+      const summary = mk("summary", "qx-dua-surah-toggle");
+      const numberBadge = mk("span", "qx-dua-surah-number", toBn(number));
+      const copy = mk("span", "qx-dua-surah-copy");
+      copy.appendChild(mk("b", null, "সূরা " + name));
+      copy.appendChild(mk("small", null, toBn(ayahs.length) + " আয়াত"));
+      const chevron = mk("span", "ms qx-dua-surah-chevron", "expand_more");
+      summary.append(numberBadge, copy, chevron);
+      section.appendChild(summary);
+      const ayahList = mk("div", "qx-dua-surah-ayahs");
       ayahs.forEach(a => {
-        section.appendChild(ayahCard("সূরা " + name + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a));
+        ayahList.appendChild(ayahCard("সূরা " + name + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a));
       });
+      section.appendChild(ayahList);
       shortSurahHolder.appendChild(section);
     });
   }).catch(() => {
