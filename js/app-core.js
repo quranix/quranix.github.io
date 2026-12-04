@@ -197,6 +197,8 @@ function showOther(title){
   // Invalidate pending async reader loads so they cannot repaint this destination page.
   if(typeof window.qxInvalidateReaderRender === "function") window.qxInvalidateReaderRender();
   document.body.classList.remove("reader-active", "quran-mode");
+  const featureControls = document.getElementById("quranFeatureControls");
+  if (featureControls) featureControls.style.display = "none";
   document.body.classList.add("inside-page");
   titleEl.textContent = qxMainHeaderTitle(title);
   qxSyncHeader();
@@ -1765,9 +1767,6 @@ function qxFlipSet(el, ms, noAnim){
 
 // [PAGE: Prayer] start
 function renderPrayer(){
-  const featureControls=document.getElementById("quranFeatureControls");
-  if(featureControls) featureControls.style.display="flex";
-
   window.qxCdResync = null;
   stopCompass();
   showOther("নামাজ ও কিবলা");
