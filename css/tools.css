@@ -2911,8 +2911,7 @@ html[data-theme="dark"] .hijri-info-overlay {
 
 /* ---------- Settings panel ---------- */
 
-html.in-app #pwaBanner,
-html.in-app .install-menu-item {
+html.in-app #pwaBanner {
   display: none;
 }
 
