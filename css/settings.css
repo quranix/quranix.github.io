@@ -1023,12 +1023,11 @@ body.inside-page .ayah .bn {
 .qx-file-storage-head small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); text-align:right; }
 .qx-file-storage-track { height:9px; overflow:hidden; border-radius:var(--qx-radius-pill); background:var(--qx-border); }
 .qx-file-storage-track span { display:block; width:0; height:100%; border-radius:inherit; background:var(--qx-main-color); transition:width .25s ease; }
-.qx-file-list .dl-item { width:100%; box-sizing:border-box; }
 .qx-file-list .dl-item > div:first-child { flex:1 1 auto; min-width:0; }
 .qx-file-item-actions { display:flex; flex:0 1 auto; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
 .qx-file-list [data-qx-all-section] { margin:16px 0 8px; }
 
-.qx-file-list .dl-item { display:block; text-align:left; }
+.qx-file-list .dl-item { display:block; width:100%; box-sizing:border-box; text-align:left; }
 .qx-file-list .dl-item > * { text-align:left; }
 .qx-file-list .dl-item .ms { flex:0 0 auto; }
 .qx-file-section-title { grid-column:1/-1; }
