@@ -55,16 +55,23 @@ document.getElementById("themeToggle").textContent = initialTheme === "dark" ? "
    eid = ঈদুল ফিতরের ৩ দিন আগে থেকে ৭ দিন পর | adha = ঈদুল আজহার ৩ দিন আগে থেকে ৩ দিন পর
    সিজন শেষ হলে সিজনাল থিম লুকিয়ে যায় এবং সক্রিয় থাকলে আগের বাছা থিমে (না থাকলে Quranix) ফিরে যায়।
    ব্যানারের রঙ ও প্যাটার্ন index.html-এর [THEME-BANNER] অংশে, থিমের id ধরে (data-qx-theme / data-theme-id)। */
-window.QX_THEME_PRESETS = [
-  {id:"default", name:"Quranix", tag:"কুরআনের নিজস্ব পান্না সবুজ", colors:{"--qx-home-bg":"#E6F2EC","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#0E7C58","--qx-home-text":"#064E3B"}},
-  {id:"shanti", name:"শান্তি", tag:"স্থির ও শীতল টিল", colors:{"--qx-home-bg":"#E8F5F3","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#0F766E","--qx-home-text":"#134E4A"}},
-  {id:"rahmat", name:"রহমত", tag:"আসমান থেকে নেমে আসা করুণা", season:"ramadan", colors:{"--qx-home-bg":"#E6F1FA","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#2B7BB9","--qx-home-text":"#0F3F66"}},
-  {id:"maghfirat", name:"মাগফিরাত", tag:"গুনাহ ধুয়ে যাওয়ার শান্তি", season:"ramadan", colors:{"--qx-home-bg":"#ECE9F7","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#5B4BA6","--qx-home-text":"#2D2468"}},
-  {id:"najat", name:"নাজাত", tag:"মুক্তির ভোর", season:"ramadan", colors:{"--qx-home-bg":"#FFF1E0","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#C96F12","--qx-home-text":"#6B3500"}},
-  {id:"qadr", name:"লাইলাতুল কদর", tag:"হাজার মাসের চেয়ে উত্তম রাত", season:"qadr", colors:{"--qx-home-bg":"#E8EAF6","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#2F3F9E","--qx-home-text":"#1A237E"}},
-  {id:"eid", name:"ঈদুল ফিতর", tag:"শাওয়ালের নতুন চাঁদের আনন্দ", season:"eid", colors:{"--qx-home-bg":"#FFF6DD","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#9A6B12","--qx-home-text":"#5C3D00"}},
-  {id:"adha", name:"ঈদুল আজহা", tag:"হজ্জ ও কুরবানির স্মরণ", season:"adha", colors:{"--qx-home-bg":"#F1EEE6","--qx-home-card-bg":"#FFFFFF","--qx-home-accent":"#7A5A12","--qx-home-text":"#2B2208"}}
-];
+window.QX_THEME_PRESETS = [];
+window.qxThemesReady = fetch("themes.json", {cache:"no-cache"})
+  .then(function(response){
+    if(!response.ok) throw new Error("Theme data unavailable: " + response.status);
+    return response.json();
+  })
+  .then(function(data){
+    if(!data || !Array.isArray(data.themes) || !data.themes.some(function(theme){ return theme.id === "default"; })) {
+      throw new Error("Invalid theme data");
+    }
+    window.QX_THEME_PRESETS = data.themes;
+    return window.QX_THEME_PRESETS;
+  })
+  .catch(function(error){
+    console.error("Quranix theme data could not be loaded:", error);
+    return [];
+  });
 /* বাংলাদেশের হিজরি তারিখ: উম্মুল কুরা তারিখ থেকে ১ দিন পিছিয়ে (বাংলাদেশে মাস সাধারণত সৌদির ১ দিন পরে শুরু হয়)।
    নিজে থেকে মিলে যায়, হাতে কমানো/বাড়ানোর কিছু নেই। */
 window.qxBdHijri = function(date){
@@ -101,13 +108,14 @@ window.qxThemeIsExpired = function(id){
 /* সিজনাল থিম শেষ হলে যেখানে ফিরবে: সিজনাল থিম বাছার আগে শেষ যে সাধারণ থিম বাছা ছিল; না থাকলে Quranix */
 window.qxThemeFallback = function(){
   const P = window.QX_THEME_PRESETS, prev = lsGet("qx_theme_prev", null);
-  return P.find(t => t.id === prev && !t.season) || P[0];
+  return P.find(t => t.id === prev && !t.season) || P.find(t => t.id === "default") || P[0] || null;
 };
 /* থিম প্রয়োগ (সেটিংস, পপ আপ ও অ্যাপ চালুর সময় একই ফাংশন)। silent = true হলে টোস্ট দেখায় না। */
 window.qxThemeApply = function(theme, silent){
   const root = document.documentElement, P = window.QX_THEME_PRESETS;
   const preset = theme && theme.id ? P.find(t => t.id === theme.id) : null;
-  const saved = preset || (theme && theme.id ? theme : P[0]);
+  const saved = preset || (theme && theme.id ? theme : null) || P.find(t => t.id === "default") || P[0];
+  if(!saved) return false;
   const colors = saved.colors || {};
   ["--qx-home-bg","--qx-home-card-bg","--qx-home-accent","--qx-home-text"].forEach(k => {
     if(colors[k]) root.style.setProperty(k, colors[k]); else root.style.removeProperty(k);
@@ -140,7 +148,9 @@ window.qxThemeApply = function(theme, silent){
 window.qxThemeSeasonPopup = function(){
   try {
     if(typeof qxSheet !== "function" || document.querySelector(".sheet-ov,.modal-overlay")) return;
-    const P = window.QX_THEME_PRESETS, byId = id => P.find(t => t.id === id);
+    const P = window.QX_THEME_PRESETS;
+    if(!P.length) return;
+    const byId = id => P.find(t => t.id === id);
     const POPUPS = [
       {season:"eid", title:"ঈদুল ফিতর", text:"ঈদের আনন্দে অ্যাপের নতুন থিম এসেছে।", themes:["eid"]},
       {season:"adha", title:"ঈদুল আজহা", text:"ঈদুল আজহার জন্য অ্যাপের নতুন থিম এসেছে।", themes:["adha"]},
@@ -174,17 +184,19 @@ window.qxThemeSeasonPopup = function(){
   } catch(e) {}
 };
 (function qxThemePopupStart(){
-  const go = () => setTimeout(window.qxThemeSeasonPopup, 2500);
+  const go = () => window.qxThemesReady.then(function(){ setTimeout(window.qxThemeSeasonPopup, 2500); });
   if(document.readyState === "complete") go(); else window.addEventListener("load", go);
 })();
 // [THEMES: presets + seasons] end
 
 // Persisted Theme & language preferences are restored during app startup.
 (function qxRestoreThemeAndLanguage(){
-  let saved = lsGet("qx_theme_config", null);
-  if(saved && saved.id && window.qxThemeIsExpired(saved.id)) saved = window.qxThemeFallback();
-  if(!saved || !saved.id) saved = window.QX_THEME_PRESETS[0];
-  window.qxThemeApply(saved, true);
+  window.qxThemesReady.then(function(themes){
+    let saved = lsGet("qx_theme_config", null);
+    if(saved && saved.id && window.qxThemeIsExpired(saved.id)) saved = window.qxThemeFallback();
+    if(!saved || !saved.id) saved = themes.find(function(theme){ return theme.id === "default"; }) || themes[0];
+    if(saved) window.qxThemeApply(saved, true);
+  });
   const lang = lsGet("qx_lang","bn");
   document.documentElement.setAttribute("lang",lang === "en" ? "en" : "bn");
 })();
@@ -1435,7 +1447,6 @@ function openSettingsModal(initialPage) {
   const themeGrid = mk("div", "qx-settings-theme-grid");
   themeSec.appendChild(themeGrid);
   // থিমের তালিকা উপরের [THEMES: presets + seasons] ব্লকে; এখানে শুধু এখন চালু সিজনের থিমগুলো দেখানো হয়
-  const qxThemePresets = window.QX_THEME_PRESETS.filter(t => window.qxThemeSeasonActive(t.season));
   const qxThemeApply = (theme, silent) => window.qxThemeApply(theme, silent);
   function qxRenderThemeCard(theme){
     const card = mk("button", "qx-settings-theme-card"); card.type="button"; card.dataset.themeId=theme.id;
@@ -1452,16 +1463,19 @@ function openSettingsModal(initialPage) {
     }
     card.onclick=()=>{ qxThemeApply(theme); const nb = card.querySelector(".qx-theme-new"); if(nb) nb.remove(); }; themeGrid.appendChild(card);
   }
-  const currentTheme = lsGet("qx_theme_config", null);
-  qxThemePresets.forEach(qxRenderThemeCard);
-  fetch("themes.json", {cache:"no-cache"}).then(r=>r.ok?r.json():null).then(data=>{
-    if(data && Array.isArray(data.themes)) data.themes.forEach(t=>qxRenderThemeCard(t));
-    const selected=lsGet("qx_theme_config", null);
-    // সিজন শেষ হয়ে গেলে সক্রিয় সিজনাল থিম আগের বাছা থিমে ফিরবে (না থাকলে Quranix)
+  window.qxThemesReady.then(function(themes){
+    const available = themes.filter(function(theme){ return window.qxThemeSeasonActive(theme.season); });
+    available.forEach(qxRenderThemeCard);
+    const selected = lsGet("qx_theme_config", null);
     if(selected && window.qxThemeIsExpired(selected.id)) qxThemeApply(window.qxThemeFallback(), true);
     else if(selected) qxThemeApply(selected, true);
-    else { const preset=qxThemePresets.find(t=>t.id===lsGet("qx_theme","default")) || qxThemePresets[0]; qxThemeApply(preset, true); }
-  }).catch(()=>{ if(currentTheme) qxThemeApply(window.qxThemeIsExpired(currentTheme.id) ? window.qxThemeFallback() : currentTheme, true); });
+    else {
+      const preset = available.find(function(theme){ return theme.id === lsGet("qx_theme","default"); })
+        || available.find(function(theme){ return theme.id === "default"; })
+        || available[0];
+      if(preset) qxThemeApply(preset, true);
+    }
+  });
   body.appendChild(themeSec);
 
   // 2. Interface language preference (translations are not present in source)

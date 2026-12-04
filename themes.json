@@ -1,8 +1,118 @@
 {
   "v": 1,
-  "updated": "2026-05-13",
+  "updated": "2026-12-04",
   "cdn_base": "https://quranix.github.io",
   "themes": [
+    {
+      "id": "default",
+      "name": "Quranix",
+      "name_bn": "Quranix",
+      "tag": "কুরআনের নিজস্ব পান্না সবুজ",
+      "type": "builtin",
+      "colors": {
+        "--qx-home-bg": "#E6F2EC",
+        "--qx-home-card-bg": "#FFFFFF",
+        "--qx-home-accent": "#0E7C58",
+        "--qx-home-text": "#064E3B"
+      }
+    },
+    {
+      "id": "shanti",
+      "name": "শান্তি",
+      "name_bn": "শান্তি",
+      "tag": "স্থির ও শীতল টিল",
+      "type": "builtin",
+      "colors": {
+        "--qx-home-bg": "#E8F5F3",
+        "--qx-home-card-bg": "#FFFFFF",
+        "--qx-home-accent": "#0F766E",
+        "--qx-home-text": "#134E4A"
+      }
+    },
+    {
+      "id": "rahmat",
+      "name": "রহমত",
+      "name_bn": "রহমত",
+      "tag": "আসমান থেকে নেমে আসা করুণা",
+      "type": "builtin",
+      "season": "ramadan",
+      "colors": {
+        "--qx-home-bg": "#E6F1FA",
+        "--qx-home-card-bg": "#FFFFFF",
+        "--qx-home-accent": "#2B7BB9",
+        "--qx-home-text": "#0F3F66"
+      }
+    },
+    {
+      "id": "maghfirat",
+      "name": "মাগফিরাত",
+      "name_bn": "মাগফিরাত",
+      "tag": "গুনাহ ধুয়ে যাওয়ার শান্তি",
+      "type": "builtin",
+      "season": "ramadan",
+      "colors": {
+        "--qx-home-bg": "#ECE9F7",
+        "--qx-home-card-bg": "#FFFFFF",
+        "--qx-home-accent": "#5B4BA6",
+        "--qx-home-text": "#2D2468"
+      }
+    },
+    {
+      "id": "najat",
+      "name": "নাজাত",
+      "name_bn": "নাজাত",
+      "tag": "মুক্তির ভোর",
+      "type": "builtin",
+      "season": "ramadan",
+      "colors": {
+        "--qx-home-bg": "#FFF1E0",
+        "--qx-home-card-bg": "#FFFFFF",
+        "--qx-home-accent": "#C96F12",
+        "--qx-home-text": "#6B3500"
+      }
+    },
+    {
+      "id": "qadr",
+      "name": "লাইলাতুল কদর",
+      "name_bn": "লাইলাতুল কদর",
+      "tag": "হাজার মাসের চেয়ে উত্তম রাত",
+      "type": "builtin",
+      "season": "qadr",
+      "colors": {
+        "--qx-home-bg": "#E8EAF6",
+        "--qx-home-card-bg": "#FFFFFF",
+        "--qx-home-accent": "#2F3F9E",
+        "--qx-home-text": "#1A237E"
+      }
+    },
+    {
+      "id": "eid",
+      "name": "ঈদুল ফিতর",
+      "name_bn": "ঈদুল ফিতর",
+      "tag": "শাওয়ালের নতুন চাঁদের আনন্দ",
+      "type": "builtin",
+      "season": "eid",
+      "colors": {
+        "--qx-home-bg": "#FFF6DD",
+        "--qx-home-card-bg": "#FFFFFF",
+        "--qx-home-accent": "#9A6B12",
+        "--qx-home-text": "#5C3D00"
+      }
+    },
+    {
+      "id": "adha",
+      "name": "ঈদুল আজহা",
+      "name_bn": "ঈদুল আজহা",
+      "tag": "হজ্জ ও কুরবানির স্মরণ",
+      "type": "builtin",
+      "season": "adha",
+      "colors": {
+        "--qx-home-bg": "#F1EEE6",
+        "--qx-home-card-bg": "#FFFFFF",
+        "--qx-home-accent": "#7A5A12",
+        "--qx-home-text": "#2B2208"
+      }
+    },
     {
       "id": "eid-bliss-2026",
       "name": "Eid Bliss",
