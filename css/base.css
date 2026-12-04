@@ -826,7 +826,7 @@ html,body,button,input,select,textarea {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  z-index: 10050;
+  z-index: 130;
   background: var(--qx-bg);
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
