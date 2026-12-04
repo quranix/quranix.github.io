@@ -1005,15 +1005,11 @@ body.inside-page .ayah .bn {
 
 .qx-file-back { width:32px; height:32px; display:grid; place-items:center; border:1px solid var(--qx-border); border-radius:9px; background:var(--qx-card-bg); color:var(--qx-text-color); cursor:pointer; flex:none; }
 
-.qx-file-tools { display:flex; align-items:center; gap:6px; min-width:min(100%,280px); flex:1; justify-content:flex-end; }
-
 .qx-file-view { width:36px; height:36px; border:1px solid var(--qx-border); border-radius:10px; background:var(--qx-card-bg); color:var(--qx-text-color); display:grid; place-items:center; cursor:pointer; }
 
 .qx-file-chevron { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--qx-meta-color); font-size:20px; }
 .qx-file-folders [data-qx-folder] { position:relative; }
-.qx-file-list { display:none; min-width:0; }
-.qx-file-tools .pp-input { flex:1 1 auto; min-width:0; }
-.qx-file-folders { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 14px; }
+.qx-file-list { display:none; min-width:0; }.qx-file-folders { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 14px; }
 .qx-file-list .dl-item { background:var(--qx-card-bg); }
 .qx-file-section-title { color:var(--qx-main-color); font-size:var(--qx-fs-md); }
 .qx-file-folder { position:relative; display:flex; flex-direction:row; align-items:center; gap:12px; min-width:0; width:100%; padding:12px 38px 12px 13px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; cursor:pointer; }
@@ -1052,8 +1048,6 @@ body.inside-page .ayah .bn {
 
 .qx-file-path small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
 
-.qx-file-tools .pp-input { flex:1; min-width:100px; margin:0; }
-
 .qx-file-view.is-active { color:var(--qx-main-color); border-color:var(--qx-main-color); background:var(--qx-main-soft); }
 
 .qx-download-undo-toast button { border:0;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px 6px; }
@@ -1083,8 +1077,6 @@ body.inside-page .ayah .bn {
 .qx-file-folder { padding:11px 34px 11px 11px; }
 
 .qx-file-toolbar { align-items:stretch; }
-
-.qx-file-tools { min-width:100%; }
 
 .qx-file-list.is-grid { grid-template-columns:1fr; }
 
