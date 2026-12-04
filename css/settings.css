@@ -95,7 +95,7 @@ html[data-qx-theme] #gridPopupBox { background:var(--qx-card-bg); border-color:v
 
 [data-home-theme="maghfirat"] .qx-home-theme-bg {background:linear-gradient(180deg,#E8EAF6 0%,#C5CAE9 100%)}
 
-@media(max-width:360px) {
+@media(max-width:360px){
 .qx-settings-theme-grid {grid-template-columns:1fr}
 
 }
@@ -196,8 +196,10 @@ html[data-qx-theme]:not([data-qx-flat])[data-theme="dark"]:not([data-hc]) {
   box-sizing: border-box;
 }
 
-summary.set-title:hover {
+@media (hover: hover) {
+summary.set-title:hover{
   background: var(--qx-hover);
+}
 }
 
 summary.set-title::-webkit-details-marker {
@@ -354,7 +356,7 @@ label.set-row {
   overflow: hidden;
 }
 
-@media (max-width: 360px) {
+@media (max-width: 360px){
 .set-choice-control { flex-basis: 36%; width: 36%; }
 
 }
@@ -557,7 +559,7 @@ html.in-app .install-menu-item.show {
   line-height: 1.35;
 }
 
-@media(max-width:520px) {
+@media(max-width:520px){
 .audio-status {
     order: 4;
   }
@@ -602,7 +604,7 @@ body.inside-page .ayah .bn {
   text-overflow: ellipsis;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px){
 #gridDropdown.g-settings-view {
     width: min(420px, calc(100vw - 2 * var(--qx-gutter) - 4px));
     right: 12px;
@@ -628,8 +630,10 @@ body.inside-page .ayah .bn {
   background: var(--qx-card-bg);
 }
 
-[data-theme="dark"] .qx-de-addcard:hover {
+@media (hover: hover) {
+[data-theme="dark"] .qx-de-addcard:hover{
   background: var(--qx-hover);
+}
 }
 
 [data-theme="dark"] .qx-de-addcard .qx-de-name {
@@ -868,8 +872,10 @@ body.inside-page .ayah .bn {
   margin:20px 16px 0;
 }
 
-.qx-de-addcard:hover {
+@media (hover: hover) {
+.qx-de-addcard:hover{
   background:var(--qx-hover);
+}
 }
 
 .qx-de-row.dragging {
@@ -1083,7 +1089,7 @@ body.inside-page .ayah .bn {
 /* লেখাসহ বাটন: একই padding ও উচ্চতা */
 .qx-btn,.pp-btn,.dl-btn {padding:var(--qx-btn-pad-y) var(--qx-btn-pad-x);min-height:var(--qx-btn-min-h);border-radius:var(--qx-radius-lg);box-sizing:border-box;}
 
-@media(max-width:480px) {
+@media(max-width:480px){
 #gridPopupBox:has(.qx-file-toolbar) { padding:12px; background:var(--qx-card-bg); }
 
 .qx-file-folder { padding:11px 34px 11px 11px; }
@@ -1099,7 +1105,7 @@ body.inside-page .ayah .bn {
   color: var(--qx-danger);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 520px){
 .dl-grid.cols-2 {
     grid-template-columns: 1fr;
   }
@@ -1377,7 +1383,7 @@ body.inside-page .ayah .bn {
   text-align: center;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce){
 #gridPopupBox .qx-donate * {
     transition: none;
   }
@@ -1389,7 +1395,7 @@ body.inside-page .ayah .bn {
   height: 20px;
 }
 
-@media (max-width: 360px) {
+@media (max-width: 360px){
 #gridPopupBox .qx-donate .qx-send-number {
     font-size: calc(22px * var(--qx-scale));
     letter-spacing: 1px;
