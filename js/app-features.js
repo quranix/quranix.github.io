@@ -2509,3 +2509,179 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 // [SURAH-NAMES-BN] end
+
+
+/* [PAGE-HEADER-CONTROLS] start */
+/* Page-specific header actions for Tasbih, Ramadan, Tracker and Dictionary. */
+(function(){
+  "use strict";
+  var tools = document.querySelector(".header-tools");
+  if (!tools) return;
+  var searchBtn = document.getElementById("headerSearchBtn");
+  var themeBtn = document.getElementById("themeToggle");
+  var activeMode = "quran";
+  var buttons = {};
+
+  function makeButton(id, icon, label, title, action){
+    var b = document.createElement("button");
+    b.id = id;
+    b.type = "button";
+    b.className = "header-btn";
+    b.hidden = true;
+    b.setAttribute("aria-label", label);
+    b.title = title;
+    var span = document.createElement("span");
+    span.className = "ms";
+    span.setAttribute("aria-hidden", "true");
+    span.setAttribute("data-nosnippet", "");
+    span.textContent = icon;
+    b.appendChild(span);
+    b.addEventListener("click", function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      action();
+    });
+    tools.insertBefore(b, themeBtn || null);
+    buttons[id] = b;
+    return b;
+  }
+
+  function scrollToElement(el){
+    if (!el || typeof el.scrollIntoView !== "function") return false;
+    el.scrollIntoView({ behavior:"smooth", block:"start" });
+    return true;
+  }
+  function showToast(message){
+    if (typeof window.showToast === "function") window.showToast(message);
+    else if (typeof window.toast === "function") window.toast(message);
+  }
+
+  makeButton("qxHeaderTasbihDhikrBtn", "self_improvement", "জিকির নির্বাচন", "জিকির বাছাই", function(){
+    if (typeof window.qxGetTasbihDhikr !== "function" || typeof window.qxSelectTasbihDhikr !== "function" || typeof window.qxSheet !== "function") return;
+    var items = window.qxGetTasbihDhikr();
+    window.qxSheet("জিকির বাছাই", function(box, close){
+      var list = document.createElement("div");
+      list.style.cssText = "display:flex;flex-direction:column;gap:8px;";
+      items.forEach(function(item){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "qx-btn" + (item.selected ? "" : " ghost");
+        b.style.cssText = "width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;";
+        var name = document.createElement("span");
+        name.textContent = item.name;
+        var count = document.createElement("small");
+        count.textContent = item.count;
+        b.setAttribute("aria-pressed", item.selected ? "true" : "false");
+        b.append(name, count);
+        b.onclick = function(){ window.qxSelectTasbihDhikr(item.key); close(); };
+        list.appendChild(b);
+      });
+      box.appendChild(list);
+    });
+  });
+
+  makeButton("qxHeaderTasbihSettingsBtn", "tune", "গণনার শব্দ ও কম্পন", "তাসবিহ সেটিংস", function(){
+    if (typeof window.qxGetTasbihFeedbackSettings !== "function" || typeof window.qxSetTasbihFeedbackSettings !== "function" || typeof window.qxSheet !== "function") return;
+    var current = window.qxGetTasbihFeedbackSettings();
+    window.qxSheet("গণনার ফিডব্যাক", function(box, close){
+      function addToggle(labelText, checked){
+        var label = document.createElement("label");
+        label.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:var(--qx-fs-md);";
+        var text = document.createElement("span");
+        text.textContent = labelText;
+        var input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = checked;
+        input.style.cssText = "width:20px;height:20px;accent-color:var(--qx-main-color);";
+        label.append(text, input);
+        box.appendChild(label);
+        return input;
+      }
+      var sound = addToggle("গণনার শব্দ", current.sound);
+      var vibration = addToggle("গণনার কম্পন", current.vibration);
+      var save = document.createElement("button");
+      save.type = "button";
+      save.className = "qx-btn";
+      save.style.cssText = "width:100%;margin-top:10px;";
+      save.textContent = "সংরক্ষণ করুন";
+      save.onclick = function(){
+        window.qxSetTasbihFeedbackSettings({ sound:sound.checked, vibration:vibration.checked });
+        close();
+        showToast("তাসবিহ সেটিংস সংরক্ষিত হয়েছে");
+      };
+      box.appendChild(save);
+    });
+  });
+
+  makeButton("qxHeaderRamadanCalendarBtn", "calendar_month", "রমজান ক্যালেন্ডার", "রমজান ক্যালেন্ডার", function(){
+    scrollToElement(document.querySelector("#app .qx-rm-calendar"));
+  });
+  makeButton("qxHeaderRamadanTimesBtn", "schedule", "সেহরি ও ইফতারের সময়", "সেহরি ও ইফতারের সময়", function(){
+    var table = document.querySelector("#app .qx-rm-days");
+    if (!scrollToElement(table)) showToast("রমজানের সময়সূচি পাওয়া যায়নি");
+  });
+
+  makeButton("qxHeaderTrackerStatsBtn", "query_stats", "পরিসংখ্যান", "ট্র্যাকার পরিসংখ্যান", function(){
+    scrollToElement(document.querySelector("#app .trk-sum-wrap") || document.querySelector("#app .trk-head"));
+  });
+  makeButton("qxHeaderTrackerHabitsBtn", "edit_note", "হ্যাবিট ও কাজ সাজান", "হ্যাবিট ও কাজ", function(){
+    var headings = document.querySelectorAll("#app .trk-cat h3");
+    var target = null;
+    headings.forEach(function(h){
+      if ((h.textContent || "").indexOf("নিজের হ্যাবিট ট্র্যাকার") !== -1) target = h.closest(".trk-cat");
+    });
+    if (!scrollToElement(target)) showToast("হ্যাবিট ট্র্যাকার পাওয়া যায়নি");
+  });
+
+  makeButton("qxHeaderDictTypeBtn", "category", "শব্দের ধরন বাছাই", "শব্দের ধরন", function(){
+    var sortButton = document.querySelector("#app .qx-topic-sort button[aria-label^='শব্দের ধরন']");
+    if (sortButton) sortButton.click();
+    else showToast("শব্দের ধরন বাছাই এখন পাওয়া যাচ্ছে না");
+  });
+
+  function syncHeader(mode){
+    activeMode = mode || activeMode;
+    Object.keys(buttons).forEach(function(id){ buttons[id].hidden = true; });
+    if (searchBtn) searchBtn.hidden = ["quran","prayer","more","dict"].indexOf(activeMode) === -1;
+    if (activeMode === "tasbih"){
+      buttons.qxHeaderTasbihDhikrBtn.hidden = false;
+      buttons.qxHeaderTasbihSettingsBtn.hidden = false;
+    } else if (activeMode === "ramadan"){
+      buttons.qxHeaderRamadanCalendarBtn.hidden = false;
+      buttons.qxHeaderRamadanTimesBtn.hidden = false;
+    } else if (activeMode === "tracker"){
+      buttons.qxHeaderTrackerStatsBtn.hidden = false;
+      buttons.qxHeaderTrackerHabitsBtn.hidden = false;
+    } else if (activeMode === "dict"){
+      buttons.qxHeaderDictTypeBtn.hidden = false;
+    }
+  }
+
+  if (searchBtn){
+    var previousSearchHandler = searchBtn.onclick;
+    searchBtn.onclick = function(e){
+      if (activeMode === "dict"){
+        e.preventDefault();
+        e.stopPropagation();
+        var input = document.querySelector("#app .qx-dict150-list .qx-search input, #app .qx-search input");
+        if (input){
+          input.focus();
+          input.scrollIntoView({ behavior:"smooth", block:"center" });
+        } else showToast("শব্দার্থের সার্চ বক্স পাওয়া যায়নি");
+        return;
+      }
+      if (typeof previousSearchHandler === "function") previousSearchHandler.call(this, e);
+    };
+  }
+
+  if (typeof window.qxNavHighlight === "function"){
+    var previousNavHighlight = window.qxNavHighlight;
+    window.qxNavHighlight = function(mode){
+      var result = previousNavHighlight.apply(this, arguments);
+      syncHeader(mode);
+      return result;
+    };
+  }
+  syncHeader("quran");
+})();
+ /* [PAGE-HEADER-CONTROLS] end */

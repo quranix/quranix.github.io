@@ -2184,8 +2184,30 @@ function duaTabs(cur){
   });
   return w;
 }
-let ts = lsGet("tasbih", { k:"sub", c:{ sub:0, ham:0, akb:0, free:0 }, t:33 });
+let ts = lsGet("tasbih", { k:"sub", c:{ sub:0, ham:0, akb:0, free:0 }, t:33, sound:false, vibration:true });
 if (!ts.c) ts.c = {};
+if (typeof ts.sound !== "boolean") ts.sound = false;
+if (typeof ts.vibration !== "boolean") ts.vibration = true;
+function qxTasbihPlayCountSound(cycleDone){
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = window.__qxTasbihAudioContext || (window.__qxTasbihAudioContext = new AudioCtx());
+    if (ctx.state === "suspended") ctx.resume().catch(function(){});
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(cycleDone ? 1046 : 740, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.07, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  } catch(e){}
+}
 function renderTasbih(){
   const featureControls=document.getElementById("quranFeatureControls");
   if(featureControls) featureControls.style.display="none";
@@ -2194,19 +2216,6 @@ function renderTasbih(){
   app.appendChild(duaTabs("tasbih"));
   const page = mk("div", "qx-sec-page qx-tsb qx-tsb-page");
   const cur = DHIKR.find(d => d[0] === ts.k) || DHIKR[0];
-
-  // জিকির বাছাই: প্রতিটা কার্ডে নাম ও এ পর্যন্ত গণনা
-  const sel = mk("div", "qx-tsb-sel");
-  DHIKR.forEach(d => {
-    const b = mk("button", "qx-tsb-chip" + (d[0] === ts.k ? " on" : ""));
-    b.type = "button";
-    b.setAttribute("aria-pressed", d[0] === ts.k ? "true" : "false");
-    b.appendChild(mk("b", "", d[1]));
-    b.appendChild(mk("small", "", toBn(ts.c[d[0]] || 0)));
-    b.onclick = () => { ts.k = d[0]; lsSet("tasbih", ts); renderTasbih(); };
-    sel.appendChild(b);
-  });
-  page.appendChild(sel);
 
   // আরবি জিকির, গোল কাউন্টার ও লক্ষ্য-নিয়ন্ত্রণ একই পূর্ণ-প্রস্থ কার্ডে থাকবে।
   const ph = mk("div", "ayah qx-sec-card qx-tsb-phrase");
@@ -2251,8 +2260,10 @@ function renderTasbih(){
     const c = (ts.c[ts.k] || 0) + 1; ts.c[ts.k] = c; lsSet("tasbih", ts); upd();
     cnt.classList.remove("tap"); void cnt.offsetWidth; cnt.classList.add("tap");
     btn.classList.remove("ripple"); void btn.offsetWidth; btn.classList.add("ripple");
-    if (ts.t && c % ts.t === 0) { btn.classList.remove("cycle-done"); void btn.offsetWidth; btn.classList.add("cycle-done"); }
-    try { if (navigator.vibrate) navigator.vibrate(ts.t && c % ts.t === 0 ? [120, 60, 120] : 12); } catch(e){}
+    const cycleDone = !!(ts.t && c % ts.t === 0);
+    if (ts.sound) qxTasbihPlayCountSound(cycleDone);
+    try { if (ts.vibration && navigator.vibrate) navigator.vibrate(cycleDone ? [120, 60, 120] : 12); } catch(e){}
+    if (cycleDone) { btn.classList.remove("cycle-done"); void btn.offsetWidth; btn.classList.add("cycle-done"); }
   };
   upd();
   wrap.appendChild(btn);
@@ -2275,6 +2286,19 @@ function renderTasbih(){
   page.appendChild(ph);
   app.appendChild(page);
 }
+window.qxGetTasbihDhikr = function(){
+  return DHIKR.map(function(d){ return { key:d[0], name:d[1], count:toBn(ts.c[d[0]] || 0), selected:d[0] === ts.k }; });
+};
+window.qxSelectTasbihDhikr = function(key){
+  if (!DHIKR.some(function(d){ return d[0] === key; })) return false;
+  ts.k = key; lsSet("tasbih", ts); renderTasbih(); return true;
+};
+window.qxGetTasbihFeedbackSettings = function(){ return { sound:ts.sound === true, vibration:ts.vibration !== false }; };
+window.qxSetTasbihFeedbackSettings = function(settings){
+  ts.sound = !!(settings && settings.sound);
+  ts.vibration = !!(settings && settings.vibration);
+  lsSet("tasbih", ts); return true;
+};
 // [PAGE: Tasbih (+ duaTabs)] end
 
 // [PAGE: Dua (+ DUAS data)] start
