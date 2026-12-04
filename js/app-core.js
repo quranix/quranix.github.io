@@ -2322,20 +2322,41 @@ function renderDua(){
     items.forEach((d, i) => page.appendChild(qxDuaCard(d, i + 1)));
   });
   page.appendChild(mk("div", "qx-gh", "কুরআনের সূরা ও আয়াত"));
-  const holder = mk("div");
-  page.appendChild(holder);
+  const quranAyahHolder = mk("div", "qx-dua-quran-ayahs");
+  quranAyahHolder.appendChild(mk("div", "qx-gh", "আয়াতুল কুরসী"));
+  quranAyahHolder.appendChild(mk("div", "qx-muted", "লোড হচ্ছে…"));
+  page.appendChild(quranAyahHolder);
   loadSurahAyahs(2).then(l => {
     const a = l[254];
-    if (a && holder.isConnected) holder.replaceWith(qxDuaCard(["আয়াতুল কুরসী", cleanText(a), a.bn, "সূরা বাকারা ২:২৫৫"], 1, { quranKey: "2:255" }));
-  }).catch(() => {});
-  [[112,"ইখলাস",4],[113,"ফালাক",5],[114,"নাস",6]].forEach(([n,nm,c]) => {
-    const rowEl = item(n, "সূরা " + nm, "আয়াত " + toBn(c), "", () => openSurah(n));
-    const sv2 = mk("button", "star qx-star"); sv2.type = "button"; sv2.setAttribute("aria-label", "সংরক্ষণ করুন");
-    const skey = "surah:" + n;
-    sv2.textContent = savedHas("dua", skey) ? "{{star:f}}" : "{{star}}";
-    sv2.onclick = (e) => { e.stopPropagation(); const on = savedToggle("dua", skey, { title: "সূরা " + nm, ar: "", bn: "আয়াত " + toBn(c), src: "সূরা " + nm }); sv2.textContent = on ? "{{star:f}}" : "{{star}}"; };
-    rowEl.appendChild(sv2);
-    page.appendChild(rowEl);
+    if (!a || !quranAyahHolder.isConnected) return;
+    window._activeAyahList = l;
+    quranAyahHolder.replaceChildren(mk("div", "qx-gh", "আয়াতুল কুরসী"));
+    quranAyahHolder.appendChild(ayahCard("সূরা বাকারা · আয়াত ২৫৫", cleanText(a), a.bn, a));
+  }).catch(() => {
+    if (quranAyahHolder.isConnected) quranAyahHolder.replaceChildren(mk("div", "qx-gh", "আয়াতুল কুরসী"), mk("div", "qx-muted", "আয়াত লোড করা যায়নি। আবার চেষ্টা করুন।"));
+  });
+
+  const shortSurahs = [[112,"ইখলাস"],[113,"ফালাক"],[114,"নাস"]];
+  const shortSurahHolder = mk("div", "qx-dua-short-surahs");
+  shortSurahHolder.appendChild(mk("div", "qx-gh", "শেষের তিনটি সূরা"));
+  shortSurahHolder.appendChild(mk("div", "qx-muted", "লোড হচ্ছে…"));
+  page.appendChild(shortSurahHolder);
+  Promise.all(shortSurahs.map(([number]) => loadSurahAyahs(number))).then(results => {
+    if (!shortSurahHolder.isConnected) return;
+    const allAyahs = results.flat();
+    window._activeAyahList = allAyahs;
+    shortSurahHolder.replaceChildren(mk("div", "qx-gh", "শেষের তিনটি সূরা"));
+    shortSurahs.forEach(([number, name], index) => {
+      const ayahs = results[index];
+      const section = mk("section", "qx-dua-surah-section");
+      section.appendChild(mk("div", "qx-gh", "সূরা " + name));
+      ayahs.forEach(a => {
+        section.appendChild(ayahCard("সূরা " + name + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a));
+      });
+      shortSurahHolder.appendChild(section);
+    });
+  }).catch(() => {
+    if (shortSurahHolder.isConnected) shortSurahHolder.replaceChildren(mk("div", "qx-gh", "শেষের তিনটি সূরা"), mk("div", "qx-muted", "সূরাগুলো লোড করা যায়নি। আবার চেষ্টা করুন।"));
   });
   app.appendChild(page);
 }
