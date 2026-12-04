@@ -8,7 +8,7 @@ dua,
 hadith/topics/dictionary{
   background: var(--qx-border);
   color: var(--qx-text-color);
-}@media (hover: hover) {
+}@media (hover: hover) and (pointer: fine) {
 plus shared UI overrides.
    Load order: fonts-themes.css -> base.css -> txt-audio.css -> tools.css -> settings.css
    Rule order inside this file matters (equal-specificity rules): do not re-sort. */
@@ -1160,7 +1160,7 @@ html[data-reduced-motion] .qx-fd.flip b {
   transition: background .18s ease,border-color .18s ease,transform .15s ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .hijri-day.today:hover{
   background: var(--qx-main-color);
 }
@@ -1240,7 +1240,7 @@ html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri
   content: var(--qi-s);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 html body [role="button"]:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
 html body button:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
 html body .g-menu-item:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before{
@@ -2316,7 +2316,7 @@ summary.set-title::after {
   font-size: calc(24px * var(--qx-scale));
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .set-stepper button:hover{
   background: var(--qx-main-soft);
   color: var(--qx-main-color);
@@ -2883,7 +2883,7 @@ button[aria-pressed="true"] .ms:where(:not([data-i="hijri"], .he-ic .ms)),
   font-variation-settings: 'FILL' 1;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 button:hover .ms:where(:not([data-i="hijri"], .he-ic .ms)),
 [role="button"]:hover .ms:where(:not([data-i="hijri"], .he-ic .ms)){
   font-variation-settings: 'FILL' 1;
@@ -2962,7 +2962,7 @@ html.in-app #pwaBanner {
   cursor: pointer;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .set-select:hover{
   border-color: var(--qx-main-color);
 }
@@ -3057,7 +3057,7 @@ html.in-app #pwaBanner {
   background: var(--qx-card-bg);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .surah-item:hover{
   border-color: var(--qx-main-color);
   background: var(--qx-tile-bg);
@@ -3074,7 +3074,7 @@ html.in-app #pwaBanner {
   border: 1px solid var(--qx-border);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .header-btn:hover,
 #back:hover{
   border-color: var(--qx-main-color);
@@ -3233,7 +3233,7 @@ body .audio-bar.with-nav {
   font-weight: 600;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .g-menu-item:hover,
 .g-quick-btn:hover{
   background: var(--qx-hover);
@@ -3251,7 +3251,7 @@ body .audio-bar.with-nav {
   line-height: 28px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .home-quick-btn:hover,
 .home-tile:hover{
   background: var(--qx-card-bg);
@@ -3294,7 +3294,7 @@ body .audio-bar.with-nav {
   color: var(--qx-main-color);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .qx-tool-btn:hover{
   border-color: var(--qx-main-color);
   color: var(--qx-main-color);
@@ -3319,7 +3319,7 @@ body .audio-bar.with-nav {
   border-color: transparent;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 #gridDropdown .g-menu-item:hover{
   background: var(--qx-tile-bg);
   border-color: transparent;
@@ -3343,7 +3343,7 @@ body .audio-bar.with-nav {
 }
 
 @media (hover:none){
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .home-tile:hover{
     transform: none;
     box-shadow: var(--qx-shadow);
@@ -3367,7 +3367,7 @@ body .audio-bar.with-nav {
 
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .pp-opt:hover,
 .pp-result:hover,
 .g-quick-btn:hover,
@@ -3464,7 +3464,7 @@ body .audio-bar.with-nav {
   border-color: var(--qx-main-color);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .hijri-day:hover{
   background: var(--qx-hover);
   border-color: var(--qx-main-color);
@@ -3661,7 +3661,7 @@ body .audio-bar.with-nav {
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .hadith-book-card:hover{
   border-color: var(--qx-main-color);
   background: var(--qx-hover);
@@ -3810,7 +3810,7 @@ body.inside-page .ayah-actions {
   border-color: var(--qx-main-color);
 }
 
-@media (hover:hover){
+@media (hover: hover) and (pointer: fine){
 .item:hover,.hadith-pkg:hover,.asma-card:hover,.khatam-card:hover {
     border-color: var(--qx-main-color);
   }
@@ -4004,7 +4004,7 @@ nav button {
   background: color-mix(in srgb, var(--qx-main-color) 22%, var(--qx-border));
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .qx-view-btn:hover{
   border-color: var(--qx-main-color);
   background: var(--qx-hover);
@@ -4171,7 +4171,7 @@ nav button {
   color: var(--qx-meta-color);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .close-btn:hover,
 .pp-close:hover,
 .qx-district-sheet-close:hover,
@@ -5243,12 +5243,12 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 #gridMenu { background:transparent; }
 #gridMenu:active,
 #gridMenu[aria-expanded="true"]{ background:transparent; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 #gridMenu:hover{ background:transparent; }
 }
 #gridMenu svg rect { fill:transparent; transition:fill .16s ease; }
 #gridMenu:active svg rect,
 #gridMenu[aria-expanded="true"] svg rect{ fill:currentColor; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 #gridMenu:hover svg rect{ fill:currentColor; }
 }
