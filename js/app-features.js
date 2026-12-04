@@ -2717,17 +2717,17 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     Object.keys(buttons).forEach(function(id){ buttons[id].hidden = true; });
 
     var homeButton = document.getElementById("navHome");
-    var isQuranHome = activeMode === "quran" && homeButton && homeButton.classList.contains("on");
-    var searchAllowed = ["quran","prayer","more","dua","hadith","dict","asma"].indexOf(activeMode) !== -1;
+    var isQuranHome = activeMode === "quran" && homeButton && homeButton.classList.contains("on") &&
+      !document.body.classList.contains("reader-active") && !(typeof reading !== "undefined" && reading);
+    var searchAllowed = true;
     if (activeMode === "dua") searchAllowed = hasPageElement(".qx-dua-headerbar");
     if (activeMode === "hadith") searchAllowed = hasPageElement(".qx-hadith-headerbar");
     if (activeMode === "dict") searchAllowed = hasPageElement(".qx-search input");
     if (activeMode === "asma") searchAllowed = hasPageElement(".qx-asma-headerbar");
-    if (isQuranHome) searchAllowed = false;
     if (searchBtn) searchBtn.hidden = !searchAllowed;
     if (quranSettingsBtn) quranSettingsBtn.hidden = activeMode !== "quran";
     var gridMenu = document.getElementById("gridMenu");
-    if (gridMenu) gridMenu.hidden = ["prayer","quran","dua","tasbih"].indexOf(activeMode) !== -1;
+    if (gridMenu) gridMenu.hidden = !(isQuranHome || activeMode === "more");
 
     if (activeMode === "prayer" &&
         hasPageElement("select[aria-label='নামাজের সময়ের জন্য অবস্থান নির্বাচন']") &&
