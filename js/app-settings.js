@@ -1447,8 +1447,9 @@ function openSettingsModal(initialPage) {
   const fontLink = qxRow("text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", () => window.qxOpenSettingsPopup("font"));
   const audioLink = qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", () => window.qxOpenSettingsPopup("audio"));
   const tafsirLink = qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", () => window.qxOpenSettingsPopup("tafsir"));
-  [fontLink, audioLink, tafsirLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
-  settingsLinks.append(fontLink, audioLink, tafsirLink);
+  const translationLink = qxRow("translate", "অনুবাদ পরিবর্তন", "কুরআনের অনুবাদ নির্বাচন", () => window.qxOpenSettingsPopup("translation"));
+  [fontLink, audioLink, tafsirLink, translationLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
+  settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink);
   body.appendChild(settingsLinks);
 
   function renderSettingsHome() {
@@ -1656,7 +1657,7 @@ setInterval(checkPrayerAlerts, 5000);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && overlay.classList.contains('open')) closePopup(); });
   function openPopup(type){
     if(type==='settings'){ openSettingsModal(); return; }
-    if(type==='font' || type==='content-settings'){ closeDropdown(); if(typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup(type === 'font' ? 'font' : 'content'); return; }
+    if(type==='font' || type==='translation' || type==='tafsir' || type==='audio' || type==='content-settings'){ closeDropdown(); if(typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup(type === 'content-settings' ? 'content' : type); return; }
         if(type==='share'){ closeDropdown(); shareApp(); return; }
     if(type==='fullaudio'){ closeDropdown(); if(typeof window.qxOpenFullSurahAudioPage==='function') window.qxOpenFullSurahAudioPage(); else toast('ফুল অডিও পেজ এখন খোলা যাচ্ছে না'); return; }
     closeDropdown();
