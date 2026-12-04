@@ -226,6 +226,12 @@ body.reader-active #app {
   border-left: 3px solid var(--qx-main-color);
 }
 
+/* ⋯ মেনু খোলা থাকলে ওই আয়াত-কার্ডটি পরের কার্ডগুলোর ওপরে থাকবে */
+.ayah:has(.ayah-menu.open) {
+  position: relative;
+  z-index: 40;
+}
+
 .surah-list-heading .qx-search {
   width: 100%;
   margin: 0 0 10px 0;
@@ -1815,15 +1821,15 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   display:block;
   margin:0;
   max-width:100%;
-  font-family:'Scheherazade New',serif;
-  font-feature-settings:"liga" 1;
-  font-variant-ligatures:common-ligatures;
-  white-space:nowrap;
-  font-size:clamp(30px,calc(var(--qx-fs-ar) + 8px),54px);
+  font-family:'QXIslamic',serif;
+  font-size:clamp(260px,40vw,420px);
   font-weight:400;
-  line-height:1.8;
+  font-style:normal;
+  line-height:.14;
+  white-space:nowrap;
   text-align:center;
   color:#fff;
+  user-select:none;
   position:relative;
   z-index:1;
 }
@@ -1880,7 +1886,7 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   .qx-sb2 .qx-sb-top,.qx-sb2 .qx-sb-bottom {gap:8px;}
   .qx-sb2 .qx-sb-ar {font-size:calc(var(--qx-fs-ar) * .68);}
   .qx-sb2 .qx-sb-bn-name {font-size:.86em;}
-  .qx-sb2 .qx-sb-bism {font-size:clamp(21px,calc(var(--qx-fs-ar) + 2px),38px);}
+  .qx-sb2 .qx-sb-bism {font-size:clamp(240px,80vw,300px);}
 }
 
 /* শব্দার্থ ও বিষয়ভিত্তিক পেজ: একই টুলবার — [সংখ্যা] [সার্চ] [সর্ট] [গ্রিড/লিস্ট] */
