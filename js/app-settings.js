@@ -449,11 +449,29 @@ function qxGestureSet(id, on){
 }
 qxGestureApply();
 
-/* বর্তমান পেজ রিফ্রেশ: নামাজের সময় হলে নতুন করে হিসাব, নইলে বর্তমান পেজ আবার আঁকা */
-function qxRefreshNow(){
-  if (mode === "prayer" && typeof renderPrayer === "function") renderPrayer();
-  else renderHome();
-  if (typeof showToast === "function") showToast(mode === "prayer" ? "নামাজের সময় রিফ্রেশ হয়েছে" : "রিফ্রেশ হয়েছে");
+/* হার্ড রিফ্রেশ: আগে সার্ভার থেকে অ্যাপ-শেল ও কোড ফাইল সিঙ্ক, তারপর পেজ রিলোড। */
+async function qxRefreshNow(){
+  try {
+    const sw = navigator.serviceWorker;
+    const controller = sw && sw.controller;
+    if (controller && typeof MessageChannel !== "undefined") {
+      await new Promise(function(resolve){
+        const channel = new MessageChannel();
+        let settled = false;
+        const finish = function(){
+          if (settled) return;
+          settled = true;
+          try { channel.port1.close(); } catch(e) {}
+          resolve();
+        };
+        channel.port1.onmessage = finish;
+        try { controller.postMessage({ type:"QX_HARD_REFRESH" }, [channel.port2]); }
+        catch(e) { finish(); return; }
+        setTimeout(finish, 15000);
+      });
+    }
+  } catch(e) {}
+  window.location.reload();
 }
 
 /* কুরআন পড়ার পেজে পরের/আগের সূরা বা পারা খোলে। dir: +1 পরের, −1 আগের */
@@ -638,10 +656,7 @@ function qxReaderStep(dir){
     const el = indicator();
     el.classList.add("snap", "spin"); el.style.transform = "translateY(18px)"; el.style.opacity = "1";
     try{ if (navigator.vibrate) navigator.vibrate(12); }catch(e){}
-    setTimeout(function(){
-      try{ qxRefreshNow(); }catch(e){}
-      setTimeout(function(){ el.classList.remove("spin"); el.firstChild.style.transform = ""; reset(); busy = false; }, 500);
-    }, 150);
+    qxRefreshNow().catch(function(){ window.location.reload(); });
   }
   document.addEventListener("touchend", end, { passive: true });
   document.addEventListener("touchcancel", function(){ if (pulling) reset(); }, { passive: true });
@@ -2050,9 +2065,13 @@ setInterval(checkPrayerAlerts, 5000);
   window.QX_BN_SURAH=BN_SURAH;
   // ---- SEARCH : 2 modes ----
   var searchMode='word';
+  function isGlobalSearchContext(){
+    var homeButton=document.getElementById('navHome');
+    return mode!=='quran' || !!(homeButton && homeButton.classList.contains('on'));
+  }
   function renderSearchPopup(){
     box.classList.add('wide'); box.classList.toggle('wide-fixed', searchMode==='word');
-    var isGlobalSearch = (mode==='prayer'||mode==='more');
+    var isGlobalSearch = isGlobalSearchContext();
     box.innerHTML = head('{{search}} '+(isGlobalSearch?'গ্লোবাল সার্চ':'কুরআন সার্চ')) +
       '<div class="pp-tabs" role="tablist" aria-label="সার্চের ধরন"><button id="ppTabWord" type="button" role="tab" aria-controls="ppSearchBody" tabindex="'+(searchMode==='word'?'0':'-1')+'" aria-selected="'+(searchMode==='word'?'true':'false')+'" class="'+(searchMode==='word'?'on':'')+'">শব্দ দিয়ে</button><button id="ppTabNum" type="button" role="tab" aria-controls="ppSearchBody" tabindex="'+(searchMode==='num'?'0':'-1')+'" aria-selected="'+(searchMode==='num'?'true':'false')+'" class="'+(searchMode==='num'?'on':'')+'">সূরা ও আয়াত</button></div>' +
       '<div id="ppSearchBody"></div>';
@@ -2467,7 +2486,7 @@ setInterval(checkPrayerAlerts, 5000);
         }
       }
     }catch(e){}
-    if((mode==='prayer'||mode==='more') && word){
+    if(isGlobalSearchContext() && word){
       var quranMatchCount=(out.match(/class="pp-result"/g)||[]).length;
       if(quranMatchCount) out='<div class="pp-mini" style="margin:14px 0 6px;font-weight:800;color:var(--qx-main-color)">কুরআন · '+(typeof toBn==='function'?toBn(quranMatchCount):quranMatchCount)+'</div>'+out;
       out += buildGlobalSearchResults(word,hre);
@@ -2475,7 +2494,7 @@ setInterval(checkPrayerAlerts, 5000);
     if(!out) out='<div class="pp-mini">কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</div>';
     resEl.innerHTML=out;
     var requestSequence=++globalSearchSequence;
-    if(mode==='prayer'||mode==='more'){
+    if(isGlobalSearchContext()){
       var extraHost=document.createElement('div');
       extraHost.id='ppGlobalTranslationResults';
       resEl.appendChild(extraHost);
