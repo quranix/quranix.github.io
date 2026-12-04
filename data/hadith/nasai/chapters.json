@@ -1,0 +1,314 @@
+[
+  {
+    "id": 0,
+    "name_en": "Purification",
+    "name_bn": "পবিত্রতা",
+    "hadith_count": 0
+  },
+  {
+    "id": 1,
+    "name_en": "Water",
+    "name_bn": "পানি",
+    "hadith_count": 0
+  },
+  {
+    "id": 2,
+    "name_en": "Menstruation and Istihadah",
+    "name_bn": "হায়েয ও ইস্তিহাযা",
+    "hadith_count": 0
+  },
+  {
+    "id": 3,
+    "name_en": "Ghusl and Tayammum",
+    "name_bn": "গোসল ও তায়াম্মুম",
+    "hadith_count": 0
+  },
+  {
+    "id": 4,
+    "name_en": "Salat",
+    "name_bn": "সালাত",
+    "hadith_count": 0
+  },
+  {
+    "id": 5,
+    "name_en": "Mawaqit (The Times)",
+    "name_bn": "ওয়াক্ত",
+    "hadith_count": 0
+  },
+  {
+    "id": 6,
+    "name_en": "Adhan",
+    "name_bn": "আযান",
+    "hadith_count": 0
+  },
+  {
+    "id": 7,
+    "name_en": "Masajid",
+    "name_bn": "মসজিদ",
+    "hadith_count": 0
+  },
+  {
+    "id": 8,
+    "name_en": "Qiblah",
+    "name_bn": "কিবলা",
+    "hadith_count": 0
+  },
+  {
+    "id": 9,
+    "name_en": "Imamah",
+    "name_bn": "ইমামতি",
+    "hadith_count": 0
+  },
+  {
+    "id": 10,
+    "name_en": "The Commencement of Prayer",
+    "name_bn": "সালাত শুরু",
+    "hadith_count": 0
+  },
+  {
+    "id": 11,
+    "name_en": "Tatbiq",
+    "name_bn": "তাতবীক",
+    "hadith_count": 0
+  },
+  {
+    "id": 12,
+    "name_en": "Sahw (Forgetfulness)",
+    "name_bn": "সাহু",
+    "hadith_count": 0
+  },
+  {
+    "id": 13,
+    "name_en": "Jumu'ah",
+    "name_bn": "জুমুআ",
+    "hadith_count": 0
+  },
+  {
+    "id": 14,
+    "name_en": "Shortening Prayer in Travel",
+    "name_bn": "সফরে সালাত সংক্ষেপ",
+    "hadith_count": 0
+  },
+  {
+    "id": 15,
+    "name_en": "Eclipses",
+    "name_bn": "গ্রহণ",
+    "hadith_count": 0
+  },
+  {
+    "id": 16,
+    "name_en": "Istisqa (Rain)",
+    "name_bn": "ইসতিসকা",
+    "hadith_count": 0
+  },
+  {
+    "id": 17,
+    "name_en": "Fear Prayer",
+    "name_bn": "ভয়কালীন সালাত",
+    "hadith_count": 0
+  },
+  {
+    "id": 18,
+    "name_en": "The Two Eids",
+    "name_bn": "দুই ঈদ",
+    "hadith_count": 0
+  },
+  {
+    "id": 19,
+    "name_en": "Qiyam Al-Lail and Voluntary Prayers",
+    "name_bn": "কিয়ামুল লাইল ও নফল",
+    "hadith_count": 0
+  },
+  {
+    "id": 20,
+    "name_en": "Funerals",
+    "name_bn": "জানাযা",
+    "hadith_count": 0
+  },
+  {
+    "id": 21,
+    "name_en": "Fasting",
+    "name_bn": "সাওম",
+    "hadith_count": 0
+  },
+  {
+    "id": 22,
+    "name_en": "Zakat",
+    "name_bn": "যাকাত",
+    "hadith_count": 0
+  },
+  {
+    "id": 23,
+    "name_en": "Hajj",
+    "name_bn": "হজ্জ",
+    "hadith_count": 0
+  },
+  {
+    "id": 24,
+    "name_en": "Jihad",
+    "name_bn": "জিহাদ",
+    "hadith_count": 0
+  },
+  {
+    "id": 25,
+    "name_en": "Marriage",
+    "name_bn": "বিবাহ",
+    "hadith_count": 0
+  },
+  {
+    "id": 26,
+    "name_en": "Divorce",
+    "name_bn": "তালাক",
+    "hadith_count": 0
+  },
+  {
+    "id": 27,
+    "name_en": "Horses, Racing and Shooting",
+    "name_bn": "ঘোড়া, দৌড় ও তীর",
+    "hadith_count": 0
+  },
+  {
+    "id": 28,
+    "name_en": "Distributing (Al-Fay)",
+    "name_bn": "ফায় বণ্টন",
+    "hadith_count": 0
+  },
+  {
+    "id": 29,
+    "name_en": "Oaths and Vows",
+    "name_bn": "কসম ও মান্নত",
+    "hadith_count": 0
+  },
+  {
+    "id": 30,
+    "name_en": "Agriculture",
+    "name_bn": "কৃষি",
+    "hadith_count": 0
+  },
+  {
+    "id": 31,
+    "name_en": "Love of Horses",
+    "name_bn": "ঘোড়া ভালোবাসা",
+    "hadith_count": 0
+  },
+  {
+    "id": 32,
+    "name_en": "Aqiqah",
+    "name_bn": "আকীকা",
+    "hadith_count": 0
+  },
+  {
+    "id": 33,
+    "name_en": "Al-Fara' and Al-Atirah",
+    "name_bn": "ফারা ও আতীরা",
+    "hadith_count": 0
+  },
+  {
+    "id": 34,
+    "name_en": "Hunting and Slaughtering",
+    "name_bn": "শিকার ও যবেহ",
+    "hadith_count": 0
+  },
+  {
+    "id": 35,
+    "name_en": "Ad-Dahaya (Sacrifice)",
+    "name_bn": "কুরবানী",
+    "hadith_count": 0
+  },
+  {
+    "id": 36,
+    "name_en": "Financial Transactions",
+    "name_bn": "লেনদেন",
+    "hadith_count": 0
+  },
+  {
+    "id": 37,
+    "name_en": "Oaths (Qasamah), Retaliation and Blood Money",
+    "name_bn": "কাসামা, কিসাস ও দিয়াত",
+    "hadith_count": 0
+  },
+  {
+    "id": 38,
+    "name_en": "Cutting off the Hand of the Thief",
+    "name_bn": "চোরের হাত কাটা",
+    "hadith_count": 0
+  },
+  {
+    "id": 39,
+    "name_en": "Faith and its Signs",
+    "name_bn": "ঈমান ও তার নিদর্শন",
+    "hadith_count": 0
+  },
+  {
+    "id": 40,
+    "name_en": "Adornment",
+    "name_bn": "সাজসজ্জা",
+    "hadith_count": 0
+  },
+  {
+    "id": 41,
+    "name_en": "The Etiquette of Judges",
+    "name_bn": "বিচারকের শিষ্টাচার",
+    "hadith_count": 0
+  },
+  {
+    "id": 42,
+    "name_en": "Seeking Refuge with Allah",
+    "name_bn": "আল্লাহর কাছে আশ্রয়",
+    "hadith_count": 0
+  },
+  {
+    "id": 43,
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
+  },
+  {
+    "id": 44,
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
+  },
+  {
+    "id": 45,
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
+  },
+  {
+    "id": 46,
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
+  },
+  {
+    "id": 47,
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
+  },
+  {
+    "id": 48,
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
+  },
+  {
+    "id": 49,
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
+  },
+  {
+    "id": 50,
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
+  },
+  {
+    "id": 51,
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
+  }
+]

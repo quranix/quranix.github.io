@@ -1,0 +1,248 @@
+[
+  {
+    "id": 1,
+    "name_en": "Purification (Taharah)",
+    "name_bn": "পবিত্রতা",
+    "hadith_count": 0
+  },
+  {
+    "id": 2,
+    "name_en": "Prayer (Salat)",
+    "name_bn": "সালাত",
+    "hadith_count": 0
+  },
+  {
+    "id": 3,
+    "name_en": "The Book Of The Witr",
+    "name_bn": "বিতর",
+    "hadith_count": 0
+  },
+  {
+    "id": 4,
+    "name_en": "The Book Of Zakat",
+    "name_bn": "যাকাত",
+    "hadith_count": 0
+  },
+  {
+    "id": 5,
+    "name_en": "The Book Of Lost and Found Items",
+    "name_bn": "পাওয়া বস্তু",
+    "hadith_count": 0
+  },
+  {
+    "id": 6,
+    "name_en": "The Book Of Fasting (Al-Sawm)",
+    "name_bn": "সাওম",
+    "hadith_count": 0
+  },
+  {
+    "id": 7,
+    "name_en": "The Book Of Hajj",
+    "name_bn": "হজ্জ",
+    "hadith_count": 0
+  },
+  {
+    "id": 8,
+    "name_en": "Marriage (Kitab Al-Nikah)",
+    "name_bn": "বিবাহ",
+    "hadith_count": 0
+  },
+  {
+    "id": 9,
+    "name_en": "Divorce (Kitab Al-Talaq)",
+    "name_bn": "তালাক",
+    "hadith_count": 0
+  },
+  {
+    "id": 10,
+    "name_en": "Fasting (Not part of Hajj)",
+    "name_bn": "নফল সাওম",
+    "hadith_count": 0
+  },
+  {
+    "id": 11,
+    "name_en": "Jihad (Kitab Al-Jihad)",
+    "name_bn": "জিহাদ",
+    "hadith_count": 0
+  },
+  {
+    "id": 12,
+    "name_en": "Sacrifice (Kitab Al-Dahaya)",
+    "name_bn": "কুরবানী",
+    "hadith_count": 0
+  },
+  {
+    "id": 13,
+    "name_en": "Hunting",
+    "name_bn": "শিকার",
+    "hadith_count": 0
+  },
+  {
+    "id": 14,
+    "name_en": "Wills (Kitab Al-Wasaya)",
+    "name_bn": "ওসিয়ত",
+    "hadith_count": 0
+  },
+  {
+    "id": 15,
+    "name_en": "Shares of Inheritance (Kitab Al-Fara'id)",
+    "name_bn": "ফারায়েয",
+    "hadith_count": 0
+  },
+  {
+    "id": 16,
+    "name_en": "Tribute, Spoils, and Rulership (Kitab Al-Kharaj)",
+    "name_bn": "খারাজ ও ফায়",
+    "hadith_count": 0
+  },
+  {
+    "id": 17,
+    "name_en": "Blood Money (Kitab Al-Diyat)",
+    "name_bn": "দিয়াত",
+    "hadith_count": 0
+  },
+  {
+    "id": 18,
+    "name_en": "The Book Of The Sunnah",
+    "name_bn": "সুন্নাহ",
+    "hadith_count": 0
+  },
+  {
+    "id": 19,
+    "name_en": "The Book Of Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 0
+  },
+  {
+    "id": 20,
+    "name_en": "The Book Of Foods",
+    "name_bn": "খাদ্য",
+    "hadith_count": 0
+  },
+  {
+    "id": 21,
+    "name_en": "Medicine (Kitab Al-Tibb)",
+    "name_bn": "চিকিৎসা",
+    "hadith_count": 0
+  },
+  {
+    "id": 22,
+    "name_en": "Divination and Omens (Kitab Al-Kahanah)",
+    "name_bn": "গণনা ও শুভ-অশুভ",
+    "hadith_count": 0
+  },
+  {
+    "id": 23,
+    "name_en": "The Book Of Manumission of Slaves",
+    "name_bn": "দাসমুক্তি",
+    "hadith_count": 0
+  },
+  {
+    "id": 24,
+    "name_en": "The Book Of Speech",
+    "name_bn": "কথাবার্তা",
+    "hadith_count": 0
+  },
+  {
+    "id": 25,
+    "name_en": "The Book Of Bathing (Ghusl)",
+    "name_bn": "গোসল",
+    "hadith_count": 0
+  },
+  {
+    "id": 26,
+    "name_en": "The Book Of Oaths and Vows",
+    "name_bn": "কসম ও মান্নত",
+    "hadith_count": 0
+  },
+  {
+    "id": 27,
+    "name_en": "Commercial Transactions (Kitab Al-Buyu)",
+    "name_bn": "বেচাকেনা",
+    "hadith_count": 0
+  },
+  {
+    "id": 28,
+    "name_en": "Wages (Kitab Al-Ijarah)",
+    "name_bn": "মজুরি",
+    "hadith_count": 0
+  },
+  {
+    "id": 29,
+    "name_en": "The Office of the Judge (Kitab Al-Aqdiyah)",
+    "name_bn": "বিচারকের দায়িত্ব",
+    "hadith_count": 0
+  },
+  {
+    "id": 30,
+    "name_en": "Knowledge (Kitab Al-Ilm)",
+    "name_bn": "ইলম",
+    "hadith_count": 0
+  },
+  {
+    "id": 31,
+    "name_en": "Drinks and Foods",
+    "name_bn": "পানীয় ও খাদ্য",
+    "hadith_count": 0
+  },
+  {
+    "id": 32,
+    "name_en": "Clothing (Kitab Al-Libas)",
+    "name_bn": "পোশাক",
+    "hadith_count": 0
+  },
+  {
+    "id": 33,
+    "name_en": "Combing the Hair (Kitab Al-Tarajjul)",
+    "name_bn": "চুল আঁচড়ানো",
+    "hadith_count": 0
+  },
+  {
+    "id": 34,
+    "name_en": "Signet-Rings (Kitab Al-Khatam)",
+    "name_bn": "আংটি",
+    "hadith_count": 0
+  },
+  {
+    "id": 35,
+    "name_en": "Trials and Fierce Battles (Kitab Al-Fitan)",
+    "name_bn": "ফিতনা ও যুদ্ধ",
+    "hadith_count": 0
+  },
+  {
+    "id": 36,
+    "name_en": "The Mahdi (Kitab Al-Mahdi)",
+    "name_bn": "মাহদী",
+    "hadith_count": 0
+  },
+  {
+    "id": 37,
+    "name_en": "Battles (Kitab Al-Malahim)",
+    "name_bn": "যুদ্ধসমূহ",
+    "hadith_count": 0
+  },
+  {
+    "id": 38,
+    "name_en": "Prescribed Punishments (Kitab Al-Hudud)",
+    "name_bn": "হুদূদ",
+    "hadith_count": 0
+  },
+  {
+    "id": 39,
+    "name_en": "The Book Of Diyat",
+    "name_bn": "দিয়াত",
+    "hadith_count": 0
+  },
+  {
+    "id": 40,
+    "name_en": "The Book Of Sunnah",
+    "name_bn": "সুন্নাহ",
+    "hadith_count": 0
+  },
+  {
+    "id": 41,
+    "name_en": "General Behavior (Kitab Al-Adab)",
+    "name_bn": "শিষ্টাচার",
+    "hadith_count": 0
+  }
+]

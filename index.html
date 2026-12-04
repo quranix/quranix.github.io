@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<!--
+QURANIX VERSION: v2.0.133
+QX FILE EDIT RULES
+1. NO OVERRIDE RULE - Do not add duplicate rules that override previous ones. Edit existing rule directly.
+2. NO !important - Never use !important in any CSS.
+3. NO KEEPING OLD RULE + ADDING NEW RULE - When changing a rule, replace old rule, do not keep old and add new.
+4. DO NOT MINIFY OR MAKE UNREADABLE - Keep code formatted, readable, with line breaks.
+
+ABOUT THIS FILE
+- This file has the page markup only. CSS is in css/ (fonts-themes, base, txt-audio, tools, settings; keep this link order).
+- The JavaScript is in separate files. Do not change the script order at the bottom of this file:
+  quran-data.js, data/topics.js, data/dictionary.js, data/district.js, data/district-images.js, js/quran-core.js, js/quran-cards.js, js/quran-pages.js, data/hadith.js, js/app-core.js, js/app-settings.js, js/app-features.js
+- After you change any file in the app, raise the CACHE number in sw.js so offline users get the new files.
+- Every block has [NAME] start and [NAME] end markers. Keep them. When you add a new function or block, add its markers.
+-->
+<html lang="bn" translate="no" class="notranslate qx-booting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quranix | বাংলা কুরআন</title>
+<!-- [SEO-META] start -->
+<meta name="description" content="Quranix: অর্থসহ সম্পূর্ণ বাংলা কুরআন, শব্দে শব্দে অর্থ, তাজভিদ, হিফজ, তাফসির ও অডিও এক অ্যাপে।">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quranix | বাংলা কুরআন">
+<meta property="og:description" content="Quranix: অর্থসহ সম্পূর্ণ বাংলা কুরআন, শব্দে শব্দে অর্থ, তাজভিদ, হিফজ, তাফসির ও অডিও এক অ্যাপে।">
+<meta property="og:url" content="https://quranix.github.io/">
+<!-- [SEO-META] end -->
+<meta name="theme-color" content="#0F766E">
+<meta name="google" content="notranslate">
+<meta name="googlebot" content="notranslate">
+<meta http-equiv="Content-Language" content="bn">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Quranix">
+<script>document.documentElement.classList.add('icons-pending');setTimeout(function(){document.documentElement.classList.remove('icons-pending');},2500);</script>
+<script>
+/* [THEME-FIRST-PAINT] start — saved theme is applied before the stylesheet's first paint */
+(function(){
+  var root = document.documentElement;
+  try {
+    var savedTheme = localStorage.getItem("theme");
+    try { savedTheme = JSON.parse(savedTheme); } catch(e) {}
+    root.setAttribute("data-theme", savedTheme === "light" ? "light" : "dark");
+  } catch(e) {
+    root.setAttribute("data-theme", "dark");
+  }
+  var finishBoot = function(){
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ root.classList.remove("qx-booting"); });
+    });
+  };
+  if (document.readyState === "complete") finishBoot();
+  else window.addEventListener("load", finishBoot, { once: true });
+})();
+</script>
+<script>
+/* [IN-APP-DETECT] start — isInApp(): অ্যাপের ভিতরে (ইনস্টল করা PWA / Capacitor / TWA) চললে true; সাধারণ ব্রাউজার ট্যাবে false */
+(function(){
+  function mm(q){ try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch(e){ return false; } }
+  window.isInApp = function(){
+    try {
+      if (mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || mm('(display-mode: minimal-ui)') || mm('(display-mode: window-controls-overlay)')) return true;
+      if (window.navigator.standalone === true) return true;
+      if (window.Capacitor && (typeof window.Capacitor.isNativePlatform !== 'function' || window.Capacitor.isNativePlatform())) return true;
+      if (typeof document.referrer === 'string' && document.referrer.indexOf('android-app://') === 0) return true;
+      if (/; wv\)/.test(navigator.userAgent || '')) return true;
+    } catch(e){}
+    return false;
+  };
+  if (window.isInApp()) {
+    document.documentElement.classList.add('in-app');
+    try { localStorage.setItem('quranix_installed', '1'); } catch(e){}
+  }
+})();
+/* [IN-APP-DETECT] end */
+</script>
+<link rel="preload" href="fonts/material-symbols-rounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hind-siliguri-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts-themes.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/txt-audio.css">
+<link rel="stylesheet" href="css/tools.css">
+<link rel="stylesheet" href="css/settings.css">
+</head>
+<body class="quran-mode">
+<!-- [SPLASH] start -->
+<div id="qxSplash">
+  <img src="icons/icon-192x192.png" alt="Quranix">
+  <b>QURANIX</b>
+</div>
+<!-- [SPLASH] end -->
+<a class="qx-skip-link" href="#app">মূল কনটেন্টে যান</a>
+<!-- [HEADER] start -->
+<header>
+  <div class="bar">
+    <!-- [HEADER > Width toggle item] -->
+    <button id="widthToggle" class="header-btn" aria-label="পড়ার প্রস্থ পরিবর্তন করুন" title="পড়ার প্রস্থ: সংকীর্ণ / পূর্ণ" aria-pressed="false"><svg class="ms-svg-fill wt-wide" viewBox="0 0 24 24" aria-hidden="true"><path d="M4,20q-0.82,0-1.41-0.59T2,18V6Q2,5.18 2.59,4.59T4,4H20q0.83,0 1.41,0.59Q22,5.18 22,6V18q0,0.82-0.59,1.41T20,20H4ZM20,6H4V18H20V6ZM4,6V18V6Zm5,9V9L6,12l3,3Zm9-3L15,9v6l3-3Z"/></svg><span class="ms wt-narrow" aria-hidden="true" data-nosnippet>fullscreen_exit</span></button>
+    <!-- [HEADER > Back button item] -->
+    <button id="back" class="back-btn-hidden" type="button" aria-label="পেছনে যান"><span class="ms" aria-hidden="true" data-nosnippet>chevron_left</span></button>
+    <!-- [HEADER > Logo item] -->
+    <img class="app-logo" src="icons/icon-192x192.png" alt="Quranix" width="32" height="32" style="cursor:pointer;border-radius:var(--qx-radius)" role="button" tabindex="0" title="Home">
+    <!-- [HEADER > Title item] -->
+    <h1 id="title">Quranix</h1>
+    <!-- [HEADER > Tools group] -->
+    <div class="header-tools">
+      <!-- [HEADER > Search button item] -->
+      <button id="headerSearchBtn" class="header-btn" type="button" aria-label="সার্চ খুলুন" title="সার্চ"><span class="ms" aria-hidden="true" data-nosnippet>search</span></button>
+      <!-- [HEADER > Theme toggle item] -->
+      <button id="themeToggle" class="header-btn" type="button" aria-label="থিম পরিবর্তন করুন" aria-pressed="false" title="ডার্ক/লাইট"><span class="ms" aria-hidden="true" data-nosnippet>dark_mode</span></button>
+      <!-- [HEADER > More-menu button item] -->
+      <button id="gridMenu" class="header-btn" type="button" aria-label="অতিরিক্ত মেনু খুলুন" aria-controls="gridDropdown" aria-expanded="false" title="মেনু">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+      </button>
+      
+      <!-- [GRID-NAV-MENU] start -->
+      <div id="gridDropdown">
+        <div class="g-quick" id="gQuick"></div>
+
+        <button class="g-menu-item qx-settings-card" data-popup="fullaudio"><span><span class="ms" aria-hidden="true" data-nosnippet>headphones</span><span class="g-menu-text">বাংলা কুরআন<span class="g-menu-sub">অর্থসহ সম্পূর্ণ কুরআন</span></span></span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        
+        <button class="g-menu-item qx-settings-card" data-popup="hijri"><span><span class="ms qi" data-i="hijri" aria-hidden="true"></span>হিজরি ক্যালেন্ডার</span><small id="gHijriMini"><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+       
+        <button class="g-menu-item qx-settings-card" data-popup="downloads"><span><span class="ms" aria-hidden="true" data-nosnippet>download</span>ডাউনলোড</span><small id="gDlMini"><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+
+        <button class="g-menu-item qx-settings-card" data-popup="settings"><span><svg class="ms-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+     
+        <button class="g-menu-item qx-settings-card" data-popup="backup"><span><span class="ms" aria-hidden="true" data-nosnippet>save</span>ব্যাকআপ ও রিস্টোর</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+  
+        <button class="g-menu-item install-menu-item" data-popup="pwa"><span><span class="ms" aria-hidden="true" data-nosnippet>smartphone</span>Quranix অ্যাপ</span><small id="gPwaMini">ইনস্টল করুন <span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+      
+        <button class="g-menu-item qx-settings-card" data-popup="share"><span><span class="ms" aria-hidden="true" data-nosnippet>share</span>অ্যাপ শেয়ার করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+       
+        <button class="g-menu-item qx-settings-card" data-popup="donate"><span><span class="ms" aria-hidden="true" data-nosnippet>volunteer_activism</span>সহযোগিতা করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button class="g-menu-item qx-settings-card" data-popup="help"><span><span class="ms" aria-hidden="true" data-nosnippet>help</span>ব্যবহার নির্দেশিকা</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+      </div>
+    </div>
+  </div> 
+  <!-- [GRID-NAV-MENU] end --> 
+
+  <!-- [HEADER > Reader progress bar item] -->
+  <div class="reader-progress" id="readerProgress" role="progressbar" aria-label="পাঠের অগ্রগতি" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="reader-progress-track"><div class="reader-progress-fill" id="readerProgressFill"></div></div></div>
+</header>
+<!-- [HEADER] end -->
+
+<!-- [CONTROLS] start -->
+<div id="controls">
+    <!-- [CONTROLS > Surah search item] -->
+    <input id="q" placeholder="সূরা খুঁজুন...">
+    <!-- [CONTROLS > Translation select item] -->
+    <div class="controls-trans-wrap">
+      <select id="transSel">
+        <option value="bn.bengali">অনুবাদ: মাওলানা মুহিউদ্দীন খান</option>
+        <option value="bn.zakaria">অনুবাদ: ড. আবু বকর মুহাম্মাদ যাকারিয়া</option>
+        <option value="en.sahih">English: Saheeh International (Online API)</option>
+        <option value="en.yusufali">English: Abdullah Yusuf Ali (Online API)</option>
+        <option value="en.asad">English: Muhammad Asad (Online API)</option>
+        <option value="en.pickthall">English: Marmaduke Pickthall (Offline download)</option>
+      </select>
+    </div>
+    <!-- [CONTROLS > Quick jump item] -->
+    <div class="quick-jump" id="quickJumpBox">
+      <select id="jumpSurah" style="flex:2"></select>
+      <input id="jumpAyah" type="number" min="1" placeholder="আয়াত নং" style="flex:1">
+      <button id="jumpGo">যান</button>
+    </div>
+    <!-- [CONTROLS > Tabs item] -->
+    <div class="tabs" id="tabs"></div>
+</div>
+<!-- [CONTROLS] end -->
+
+<!-- [QURAN-FEATURE-CONTROLS] start -->
+<div id="quranFeatureControls" role="group" aria-label="কুরআন পাঠের ফিচার"></div>
+<!-- [QURAN-FEATURE-CONTROLS] end -->
+
+<!-- [HIFZ-BAR] removed: Hifz is controlled by the single Quran feature toggle -->
+
+
+<!-- [WW-BAR] start -->
+<div id="wwBar" class="ww-bar"><span class="ms" aria-hidden="true" data-nosnippet>abc</span> <b>শব্দে শব্দে মোড</b><span>যেকোনো আরবি শব্দে ট্যাপ করো</span><span id="wwBarClose" style="margin-left:auto;cursor:pointer"><span class="ms" aria-hidden="true" data-nosnippet>close</span></span></div>
+<!-- [WW-BAR] end -->
+<!-- [TAJWEED-LEGEND] start -->
+<div id="tajweedLegend"><button type="button" id="tajweedLegendClose" aria-label="তাজভিদ লেজেন্ড লুকান" title="লুকান"><span class="ms" aria-hidden="true">close</span></button><span><i class="tj-dot" style="background:var(--qx-tj-ghunnah)"></i>গুন্নাহ</span><span><i class="tj-dot" style="background:var(--qx-tj-qalqalah)"></i>ক্বলক্বলাহ</span><span><i class="tj-dot" style="background:var(--qx-tj-ikhfa)"></i>ইখফা</span><span><i class="tj-dot" style="background:var(--qx-tj-idgham)"></i>ইদগাম</span><span><i class="tj-dot" style="background:var(--qx-tj-iqlab)"></i>ইক্বলাব</span><span><i class="tj-dot" style="background:var(--qx-tj-madd)"></i>মাদ</span></div>
+<!-- [TAJWEED-LEGEND] end -->
+
+<!-- [APP-MOUNT] start -->
+<main id="app" tabindex="-1"></main>
+<!-- [APP-MOUNT] end -->
+<!-- [DOWNLOAD-BAR] start -->
+<div id="dlBar"><div class="dl-txt"><b id="dlTitle"><span class="ms" aria-hidden="true" data-nosnippet>download</span> এই সূরার তেলাওয়াত</b><small id="dlSub">অফলাইনে শোনার জন্য</small></div><button class="dl-btn" id="dlBtn"><span class="ms" aria-hidden="true" data-nosnippet>download</span> ডাউনলোড</button><button class="dl-btn ghost" id="dlManageBtn"><span class="ms" aria-hidden="true" data-nosnippet>folder_open</span> ম্যানেজ</button></div>
+<!-- [DOWNLOAD-BAR] end -->
+<!-- [AUDIO-BAR] start -->
+<div id="audioBar" class="audio-bar" role="region" aria-label="অডিও প্লেয়ার">
+  <div class="audio-inner qx-audio-v3">
+    <!-- [AUDIO-BAR > Title and top buttons item] -->
+    <div class="audio-top-row"><div class="audio-info"><b id="audioTitle">সূরা · আয়াত</b><small id="audioReciterLabel">মিশারি রশিদ আল-আফাসি</small></div><div class="audio-top-actions"><button id="audioHide" type="button" aria-label="মিনিমাইজ"><span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_down</span></button><button id="audioClose" type="button" aria-label="প্লেয়ার বন্ধ করো"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div></div>
+    <!-- [AUDIO-BAR > Time item: directly below the #D9E6E5 title banner] -->
+    <div class="audio-bottom"><span id="audioCurrentTime">০:০০</span><div class="audio-progress-top"><input id="audioSeek" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="অডিও অগ্রগতি"><div class="audio-progress-fill" id="audioProgressFill"></div></div><span id="audioDuration">০:০০</span></div>
+    <!-- [AUDIO-BAR > Controls item] -->
+    <div class="audio-ctrls qx-audio-ctrls-v3"><button id="audioRepeat" type="button" class="qx-side-btn" aria-label="আয়াত পুনরাবৃত্তি চালু করুন" aria-pressed="false"><span class="ms" aria-hidden="true" data-nosnippet>repeat_one</span></button><button id="audioPrev" type="button" class="qx-side-btn" aria-label="আগের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_previous</span></button><button id="audioPlayPause" type="button" class="qx-center-btn primary" aria-label="অডিও চালাও"><span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span></button><button id="audioNext" type="button" class="qx-side-btn" aria-label="পরের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_next</span></button><button id="audioSleepTimer" type="button" class="qx-side-btn" aria-label="স্লিপ টাইমার"><span class="ms" aria-hidden="true" data-nosnippet>bedtime</span></button></div>
+    <!-- [AUDIO-BAR > Status item] -->
+    <div class="audio-status" id="audioStatus" aria-live="polite"></div>
+  </div>
+</div>
+<!-- [AUDIO-BAR] end -->
+<!-- [AUDIO-FLOAT] start -->
+<div id="audioFloat" class="audio-float" style="display:none"><button id="audioFloatBtn" type="button" aria-label="অডিও দেখাও"><span class="ms" aria-hidden="true" data-nosnippet>headphones</span></button></div>
+<!-- [AUDIO-FLOAT] end -->
+
+<!-- [FOOTER-MENU] start -->
+<nav id="nav" aria-label="প্রধান নেভিগেশন">
+  <!-- [FOOTER-MENU > Home item] -->
+  <button id="navHome" type="button"><b><span class="ms" aria-hidden="true" data-nosnippet>home</span></b><span>হোম</span></button>
+  <!-- [FOOTER-MENU > Prayer item] -->
+  <button data-m="prayer"><b><span class="ms qi" data-i="mosque" aria-hidden="true"></span></b><span>নামাজ</span></button>
+  <!-- [FOOTER-MENU > Quran item] -->
+  <button data-m="quran" class="on"><b><span class="ms qi" data-i="quran" aria-hidden="true" data-nosnippet></span></b><span>কুরআন</span></button>
+  <!-- [FOOTER-MENU > Dua and Tasbih item] -->
+  <button data-m="dua"><b><span class="ms qi" data-i="dua" aria-hidden="true"></span></b><span>দোয়া ও তাসবিহ</span></button>
+  <!-- [FOOTER-MENU > More item] -->
+  <button data-m="more"><b><span class="ms" aria-hidden="true" data-nosnippet>menu_open</span></b><span>আরও</span></button>
+</nav>
+<!-- [FOOTER-MENU] end -->
+
+<!-- [GRID-POPUP] start -->
+<div id="gridPopupOverlay"><div id="gridPopupBox"></div></div>
+<!-- [GRID-POPUP] end -->
+<!-- [SCRIPTS] start -->
+<script>
+/* [AUDIO-BAR-HEIGHT] start — প্লেয়ার বারের উচ্চতা --qx-audio-h এ রাখে, যাতে বারের নিচে শেষ আয়াত ঢাকা না পড়ে।
+   অটো স্ক্রল ও "নিজে স্ক্রল করলে বন্ধ" লজিক এখন js/quran.js এ। */
+(function(){
+  function bar(){ return document.getElementById('audioBar'); }
+  function setBarH(){
+    var b = bar();
+    if (b) document.documentElement.style.setProperty('--qx-audio-h', b.offsetHeight + 'px');
+  }
+  if (window.ResizeObserver) {
+    window.addEventListener('load', function(){
+      var b = bar();
+      if (b) new ResizeObserver(setBarH).observe(b);
+      setBarH();
+    });
+  }
+  window.addEventListener('resize', setBarH);
+})();
+/* [AUDIO-BAR-HEIGHT] end */
+</script>
+<script src="quran-data.js"></script>
+<script src="data/topics.js"></script>
+<script src="data/dictionary.js"></script>
+<script src="data/district.js"></script>
+<script src="data/district-images.js"></script>
+<script src="js/quran-core.js"></script>
+<script src="js/quran-cards.js"></script>
+<script src="js/quran-pages.js"></script>
+<script src="data/hadith.js"></script>
+<script src="js/app-core.js"></script>
+<script src="js/app-settings.js"></script>
+<script src="js/app-features.js"></script>
+<!-- [SCRIPTS] end -->
+
+
+<script>
+/* [READER-PROGRESS-OFFSET] start — keeps the thin progress indicator aligned below the sticky header */
+(function(){
+  var header = document.querySelector('header');
+  function setTop(){
+    if(header) document.documentElement.style.setProperty('--qx-hdr-h', header.offsetHeight + 'px');
+  }
+  setTop();
+  window.addEventListener('resize', setTop);
+  window.addEventListener('load', setTop);
+  if(window.ResizeObserver && header) new ResizeObserver(setTop).observe(header);
+})();
+/* [READER-PROGRESS-OFFSET] end */
+
+/* [DOWNLOAD-FEEDBACK] start — shows downloading / error / done state on download buttons */
+(function(){
+  function setStatus(el, text, state){
+    var status = el && (el.querySelector('.dl-status') || el.querySelector('#qxPackageStatus') || el.querySelector('#dlSub'));
+    if(status){ status.textContent=text; status.className=(status.className||'').replace(/\bdownloading\b|\bfailed\b|\bdone\b/g,'').trim()+' '+state; }
+  }
+  function setFill(el,pct){
+    if(!el) return;
+    var fill=el.querySelector('.dl-fill') || el.querySelector('#qxPackageProgressBar');
+    if(fill) fill.style.width=Math.max(0,Math.min(100,Number(pct)||0))+'%';
+    var label=el.querySelector('#qxPackagePct'); if(label) label.textContent=Math.max(0,Math.min(100,Number(pct)||0))+'%';
+  }
+  function showDownloading(el,pct){ setStatus(el,'ডাউনলোড হচ্ছে... '+pct+'%','downloading'); setFill(el,pct); }
+  function showError(el,msg){ setStatus(el,msg||'কানেকশন দুর্বল, আবার চেষ্টা করুন','failed'); }
+  function showDone(el){ setStatus(el,'ডাউনলোড করা ✓','done'); setFill(el,100); }
+  window.qxDownloadFix={showDownloading:showDownloading,showError:showError,showDone:showDone};
+})();
+/* [DOWNLOAD-FEEDBACK] end */
+</script>
+
+
+<!-- [SUPPORT-QURANIX-SCRIPT] start -->
+<script>
+/* [DONATE-POPUP] start */
+(function(){
+  /* একই নম্বরের ওয়ালেটগুলো একটি কার্ডে দেখায়; নম্বর আলাদা হলে আলাদা কার্ড হবে */
+  var WALLETS = [
+    { name: 'bKash',  number: '01627168957', color: '#e2136e', pkg: 'com.bKash.customerapp' },
+    { name: 'Nagad',  number: '01627168957', color: '#d9531e', pkg: 'com.konasl.nagad' },
+    { name: 'Rocket', number: '01627168957', color: '#8c3494', pkg: 'com.dbbl.mbs.apps.main' },
+    { name: 'Upay',   number: '01627168957', color: '#1f6fb5', pkg: 'bd.com.upay.customer' }
+  ];
+
+  var ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+  var ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+  var ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>';
+  var ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>';
+
+  var overlay = document.getElementById('gridPopupOverlay');
+  var box = document.getElementById('gridPopupBox');
+  if (!overlay || !box) return;
+
+  /* নম্বরে x থাকলে সেটা এখনো বসানো হয়নি ধরা হয় */
+  function isReady(number){ return !/x/i.test(number); }
+
+  function groupByNumber(){
+    var groups = [];
+    for (var i = 0; i < WALLETS.length; i++) {
+      var found = null;
+      for (var j = 0; j < groups.length; j++) {
+        if (groups[j].number === WALLETS[i].number) { found = groups[j]; break; }
+      }
+      if (!found) { found = { number: WALLETS[i].number, wallets: [] }; groups.push(found); }
+      found.wallets.push(WALLETS[i]);
+    }
+    return groups;
+  }
+
+  function closeMenu(){
+    var dd = document.getElementById('gridDropdown');
+    if (dd) dd.classList.remove('open');
+    var gm = document.getElementById('gridMenu');
+    if (gm) gm.setAttribute('aria-expanded', 'false');
+  }
+
+  function closePopup(){ overlay.classList.remove('open'); }
+
+  function isDonateOpen(){ return !!box.querySelector('.qx-donate'); }
+
+  function headerHtml(title){
+    return '<div class="pp-header"><h3>' + title + '</h3>' +
+      '<button type="button" class="pp-close" data-qx-act="close" aria-label="বন্ধ করুন"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div>';
+  }
+
+  function sendCardHtml(group){
+    var ready = isReady(group.number);
+    var chips = '';
+    for (var i = 0; i < group.wallets.length; i++) {
+      var w = group.wallets[i];
+      chips += '<button type="button" class="qx-send-chip" data-qx-act="wallet" data-qx-number="' + w.number + '" data-qx-pkg="' + w.pkg + '" data-qx-name="' + w.name + '" style="--chip-color:' + w.color + '"' + (ready ? '' : ' disabled') + '>' + w.name + '</button>';
+    }
+    return '<div class="qx-send-card">' +
+      '<div class="qx-send-label">Send Money করুন এই নম্বরে</div>' +
+      '<div class="qx-send-number" dir="ltr">' + group.number + '</div>' +
+      '<button type="button" class="qx-copy-btn" data-qx-act="copy" data-qx-number="' + group.number + '"' + (ready ? '' : ' disabled') + '>' +
+        ICON_COPY + '<span class="qx-copy-label" aria-live="polite">' + (ready ? 'নম্বর কপি করুন' : 'নম্বর সেট হয়নি') + '</span></button>' +
+      '<div class="qx-send-chips">' + chips + '</div>' +
+      '<div class="qx-send-hint" aria-live="polite">ওয়ালেটের নামে ট্যাপ করলে নম্বর কপি হয়ে অ্যাপ বা সাইট খুলবে</div>' +
+      '</div>';
+  }
+
+  function donatePageHtml(){
+    var cards = '';
+    var groups = groupByNumber();
+    for (var i = 0; i < groups.length; i++) { cards += sendCardHtml(groups[i]); }
+    return '<div class="qx-donate">' + headerHtml('সহযোগিতা করুন') +
+      '<div class="qx-donate-hero">' +
+        '<div class="qx-donate-heart">' + ICON_HEART + '</div>' +
+        '<h2>Quranix-কে সহযোগিতা করুন</h2>' +
+        '<p>আপনার সহযোগিতা অ্যাপটির উন্নয়ন ও রক্ষণাবেক্ষণে কাজে লাগবে।</p>' +
+        '<span class="qx-donate-voluntary">সম্পূর্ণ ঐচ্ছিক — সহযোগিতা ছাড়াও অ্যাপ ব্যবহার করা যাবে</span>' +
+      '</div>' +
+      cards +
+      '<details class="qx-how"><summary>কীভাবে পাঠাবেন?' + ICON_EXPAND + '</summary>' +
+        '<ol class="qx-steps">' +
+          '<li>উপরের “নম্বর কপি করুন” বাটনে চাপ দিন।</li>' +
+          '<li>মোবাইলে bKash, Nagad, Rocket বা Upay অ্যাপ খুলে Send Money বেছে নিন এবং কপি করা নম্বর বসান।</li>' +
+          '<li>সামর্থ্য অনুযায়ী পরিমাণ লিখে পিন দিয়ে সম্পন্ন করুন।</li>' +
+          '<li>পাঠানোর আগে নম্বরটি আরেকবার যাচাই করে নিন।</li>' +
+        '</ol>' +
+      '</details>' +
+      '<div class="qx-other">' +
+        '<p>অ্যাপটি আপনার পরিচিতদের সাথে শেয়ার করুন এবং আমাদের জন্য দুআ করুন।</p>' +
+        '<button type="button" class="qx-share-btn" data-qx-act="share">' + ICON_SHARE + '<span class="qx-share-label">অ্যাপটি শেয়ার করুন</span></button>' +
+      '</div>' +
+      '<p class="qx-thanks">জাযাকাল্লাহু খাইরান। আল্লাহ আপনার সহযোগিতা কবুল করুন।</p>' +
+      '</div>';
+  }
+
+  function render(html){
+    box.innerHTML = html;
+    box.scrollTop = 0;
+  }
+
+  function openDonate(){
+    closeMenu();
+    box.className = '';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', 'সহযোগিতা করুন');
+    render(donatePageHtml());
+    overlay.classList.add('open');
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) resolve(); else reject();
+      } catch (err) { reject(err); }
+    });
+  }
+
+  /* বাটনের লেখা কিছুক্ষণের জন্য বদলে আগের অবস্থায় ফেরায় */
+  function flashLabel(btn, text, icon){
+    var label = btn.querySelector('.qx-copy-label') || btn.querySelector('.qx-share-label');
+    var svg = btn.querySelector('svg');
+    if (!label) return;
+    var oldText = label.textContent;
+    var oldIcon = svg ? svg.outerHTML : '';
+    label.textContent = text;
+    if (svg && icon) svg.outerHTML = icon;
+    btn.disabled = true;
+    setTimeout(function(){
+      label.textContent = oldText;
+      var cur = btn.querySelector('svg');
+      if (cur && oldIcon) cur.outerHTML = oldIcon;
+      btn.disabled = false;
+    }, 1800);
+  }
+
+  function onCopy(btn){
+    var number = btn.getAttribute('data-qx-number');
+    if (!number || !isReady(number)) return;
+    copyText(number).then(function(){
+      flashLabel(btn, 'কপি হয়েছে', ICON_CHECK);
+    }, function(){
+      flashLabel(btn, 'কপি করা যায়নি');
+    });
+  }
+
+  function onWallet(chip){
+    var number = chip.getAttribute('data-qx-number');
+    var pkg = chip.getAttribute('data-qx-pkg');
+    var name = chip.getAttribute('data-qx-name');
+    var hint = chip.closest('.qx-send-card').querySelector('.qx-send-hint');
+    if (!number || !isReady(number)) return;
+    copyText(number).then(function(){
+      if (hint) hint.textContent = name + '-এর জন্য নম্বর কপি হয়েছে';
+    }, function(){
+      if (hint) hint.textContent = 'কপি করা যায়নি, নম্বরটি হাতে লিখে নিন';
+    });
+    if (!pkg) return;
+    var store = 'https://play.google.com/store/apps/details?id=' + pkg;
+    if (/android/i.test(navigator.userAgent)) {
+      /* অ্যাপ ইনস্টল থাকলে সরাসরি খুলবে, না থাকলে Play Store */
+      location.href = 'intent://#Intent;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+    } else {
+      window.open(store, '_blank', 'noopener');
+    }
+  }
+
+  function appLink(){ return location.href.split('#')[0]; }
+
+  function onShare(btn){
+    var data = { title: 'Quranix | বাংলা কুরআন', text: 'অর্থসহ বাংলা কুরআন, অডিও ও আরও অনেক কিছু এক অ্যাপে।', url: appLink() };
+    if (navigator.share) {
+      navigator.share(data).catch(function(){});
+      return;
+    }
+    copyText(data.url).then(function(){
+      flashLabel(btn, 'লিংক কপি হয়েছে', ICON_CHECK);
+    }, function(){
+      flashLabel(btn, 'শেয়ার করা যায়নি');
+    });
+  }
+
+  /* মেনুর সহযোগিতা আইটেম: আগের হ্যান্ডলারের আগে ধরে এই পপআপ খোলে */
+  document.addEventListener('click', function(e){
+    var item = e.target && e.target.closest ? e.target.closest('.g-menu-item[data-popup="donate"]') : null;
+    if (!item) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openDonate();
+  }, true);
+
+  box.addEventListener('click', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('[data-qx-act]') : null;
+    if (!el || !isDonateOpen()) return;
+    var act = el.getAttribute('data-qx-act');
+    if (act === 'close') closePopup();
+    else if (act === 'copy') onCopy(el);
+    else if (act === 'share') onShare(el);
+    else if (act === 'wallet') onWallet(el);
+  });
+
+  overlay.addEventListener('click', function(e){
+    if (e.target === overlay && isDonateOpen()) closePopup();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && overlay.classList.contains('open') && isDonateOpen()) closePopup();
+  });
+})();
+/* [DONATE-POPUP] end */
+</script>
+<!-- [SUPPORT-QURANIX-SCRIPT] end -->
+
+<script>
+/* [SPLASH-HIDE] start */
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    var s = document.getElementById('qxSplash');
+    if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 400); }
+  }, 800);
+});
+/* [SPLASH-HIDE] end */
+</script>
+<script>
+/* [NAV-HEIGHT] start — ফুটারের আসল উচ্চতা --qx-nav-h এ রাখে, যাতে প্লেয়ার পেজ ঠিক জায়গায় বসে */
+(function(){
+  function setNavH(){
+    var n = document.querySelector('nav');
+    if (n) document.documentElement.style.setProperty('--qx-nav-h', n.offsetHeight + 'px');
+  }
+  setNavH();
+  window.addEventListener('load', setNavH);
+  window.addEventListener('resize', setNavH);
+  window.addEventListener('orientationchange', setNavH);
+})();
+/* [NAV-HEIGHT] end */
+</script>
+</body>
+
+</html>
