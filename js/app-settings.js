@@ -796,7 +796,7 @@ function qxCleanHadithMem(source){
   if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
   const out={};
   Object.keys(source).slice(0,10000).forEach(function(key){
-    if(!/^(nawawi|qudsi|short):\\d{1,4}$/.test(key)) return;
+    if(!/^(nawawi|qudsi|short):\d{1,4}$/.test(key)) return;
     if(source[key]===true || source[key]===1) out[key]=1;
   });
   return out;
