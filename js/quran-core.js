@@ -382,6 +382,9 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
     if(!validAyahAddress(s,a)) throw new Error('Invalid Quran audio address');
     return validReciter(rec)+'/'+pad(Number(s))+pad(Number(a));
   }
+  function validAudioBlob(blob){
+    return typeof Blob!=='undefined' && blob instanceof Blob && blob.size>0;
+  }
   function currentSurah(){
     var list=window._activeAyahList||[];
     if(list.length && list[0] && list[0].s) return {n:list[0].s.number, name:list[0].s.englishName, count:list.length, list:list};
@@ -445,7 +448,11 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
           var audioItems=cur.list&&cur.list.length?cur.list:null;
           if(!audioItems && count>0){audioItems=Array.from({length:count},function(_,i){return {s:{number:cur.n},no:i+1};});}
           if(!audioItems || audioItems.length!==count || !audioItems.every(function(a,i){return a&&a.s&&Number(a.s.number)===Number(cur.n)&&Number(a.no)===i+1;})) throw new Error('আয়াতের তালিকা যাচাই করা যায়নি; কোনো ফাইল মুছিনি');
-          for(let i=0;i<audioItems.length;i++) await del(keyFor(rec,audioItems[i].s.number,audioItems[i].no));
+          var fullAudioPackage=packageMeta()['audio|'+rec];
+          var keepForFullPackage=!!(fullAudioPackage && fullAudioPackage.status==='complete');
+          if(!keepForFullPackage){
+            for(let i=0;i<audioItems.length;i++) await del(keyFor(rec,audioItems[i].s.number,audioItems[i].no));
+          }
           delete m[k];
           if(!saveMeta(m)) throw new Error('ডাউনলোডের তথ্য সংরক্ষণ করা যায়নি');
           if(typeof showToast==='function') showToast('ডাউনলোড মুছে ফেলা হয়েছে');
@@ -464,7 +471,18 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
       var done=0, failed=0;
       for (let i=0;i<list.length;i++){
         var a=list[i]; var key=keyFor(rec,a.s.number,a.no);
-        try{ var ex=await get(key); if(!ex){ var r=await fetch(urlFor(rec,a.s.number,a.no)); if(!r.ok) throw new Error('HTTP '+r.status); await put(key, await r.blob()); } done++; }
+        try{
+          var ex=await get(key);
+          if(!validAudioBlob(ex)){
+            if(ex) await del(key);
+            var r=await fetch(urlFor(rec,a.s.number,a.no));
+            if(!r.ok) throw new Error('HTTP '+r.status);
+            var freshBlob=await r.blob();
+            if(!validAudioBlob(freshBlob)) throw new Error('খালি বা অবৈধ অডিও ফাইল');
+            await put(key,freshBlob);
+          }
+          done++;
+        }
         catch(e){ failed++; }
         if(btn) btn.textContent='{{hourglass_top}} '+Math.round((i+1)/list.length*100)+'% ('+(window.toBn?toBn(i+1):i+1)+'/'+(window.toBn?toBn(list.length):list.length)+')';
         if((i%5)===4) await new Promise(function(r){setTimeout(r,30)});
@@ -515,7 +533,7 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
       if(item){
         var rec = reciterNow();
         var blob = await get(keyFor(rec, item.s.number, item.no));
-        if(blob){
+        if(validAudioBlob(blob)){
           if(offlineAudioObjectUrl) URL.revokeObjectURL(offlineAudioObjectUrl);
           offlineAudioObjectUrl = URL.createObjectURL(blob);
           currentPlayIdx = idx;
@@ -856,12 +874,13 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
             await jobPauseWait(job);
             var audioKey=keyFor(rec,surah.number,ai);
             var blob=await get(audioKey);
-            if(!blob){
+            if(!validAudioBlob(blob)){
+              if(blob) await del(audioKey);
               job.controller=new AbortController();
               var audioResponse=await fetch(urlFor(rec,surah.number,ai),{signal:job.controller.signal});
               if(!audioResponse.ok) throw new Error('অডিও ফাইল পাওয়া যায়নি: '+surah.number+':'+ai+' (HTTP '+audioResponse.status+')');
               blob=await audioResponse.blob();
-              if(!blob || !blob.size) throw new Error('খালি অডিও ফাইল: '+surah.number+':'+ai);
+              if(!validAudioBlob(blob)) throw new Error('খালি বা অবৈধ অডিও ফাইল: '+surah.number+':'+ai);
               await put(audioKey,blob);
             }
             job.done++; job.bytes+=blob.size||0; job.message='অডিও ডাউনলোড হচ্ছে';
@@ -984,7 +1003,9 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         // Keep any audio files that are also part of a separately downloaded single-surah package.
         for (let si=0;si<list.length;si++){
           var singleKey=list[si].number+'|'+id;
-          if(audioMeta[singleKey]) continue;
+          var singleInfo=audioMeta[singleKey];
+          var singleComplete=!!(singleInfo && Number(singleInfo.count)===Number(list[si].numberOfAyahs));
+          if(singleComplete) continue;
           for (let ai=1;ai<=Number(list[si].numberOfAyahs);ai++) await del(keyFor(String(id),list[si].number,ai));
         }
       } else { throw new Error('অজানা প্যাকেজের ধরন'); }
