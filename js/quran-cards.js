@@ -508,6 +508,10 @@ function qxTopicSortOnly(){
 }
 function qxIco(name, filled){
   name = String(name);
+  var standardIcons = { i_hadith: 'menu_book', i_learn: 'school' };
+  if(standardIcons[name]) {
+    return '<span class="ms' + (filled ? ' f' : '') + '" aria-hidden="true" data-nosnippet>' + standardIcons[name] + '</span>';
+  }
   if(name.indexOf('i_') === 0) return '<span class="ms qi' + (filled ? ' f' : '') + '" data-i="' + name.slice(2) + '" aria-hidden="true" data-nosnippet></span>';
   return '<span class="ms' + (filled ? ' f' : '') + '" aria-hidden="true" data-nosnippet>' + name + '</span>';
 }
