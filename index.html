@@ -135,7 +135,8 @@ ABOUT THIS FILE
       
         <button class="g-menu-item qx-settings-card" data-popup="share"><span><span class="ms" aria-hidden="true" data-nosnippet>share</span>অ্যাপ শেয়ার করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
        
-        <button class="g-menu-item qx-settings-card" data-popup="help"><span><svg class="ms-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>সহযোগিতা করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button class="g-menu-item qx-settings-card" data-popup="donate"><span><span class="ms" aria-hidden="true" data-nosnippet>volunteer_activism</span>সহযোগিতা করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button class="g-menu-item qx-settings-card" data-popup="help"><span><span class="ms" aria-hidden="true" data-nosnippet>help</span>ব্যবহার নির্দেশিকা</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
       </div>
     </div>
   </div> 
@@ -499,7 +500,7 @@ ABOUT THIS FILE
 
   /* মেনুর সহযোগিতা আইটেম: আগের হ্যান্ডলারের আগে ধরে এই পপআপ খোলে */
   document.addEventListener('click', function(e){
-    var item = e.target && e.target.closest ? e.target.closest('.g-menu-item[data-popup="help"]') : null;
+    var item = e.target && e.target.closest ? e.target.closest('.g-menu-item[data-popup="donate"]') : null;
     if (!item) return;
     e.preventDefault();
     e.stopPropagation();
