@@ -1061,7 +1061,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         var labels={folders:'ফোল্ডার',all:'সব ফাইল',translation:'অনুবাদ',tafsir:'তাফসির',audio:'অডিও',hadith:'হাদিস'};
         var crumb=box.querySelector('#qxDlCrumb');
         if(crumb) crumb.textContent=labels[folder]||'ফোল্ডার';
-        folders.style.display=folder==='folders'?'flex':'none';
+        folders.style.display=folder==='folders'?'grid':'none';
         list.style.display=folder==='folders'?'none':'block';
         items.forEach(function(item){
           item.style.display=(folder==='all'||item.dataset.qxCategory===folder)?'':'none';
