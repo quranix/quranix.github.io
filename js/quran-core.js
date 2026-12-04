@@ -341,7 +341,12 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
       });
     });
   }
-  function meta(){ try{ return JSON.parse(localStorage.getItem('quranix_dl_meta')||'{}'); }catch(e){ return {}; } }
+  function meta(){
+    try{
+      var value=JSON.parse(localStorage.getItem('quranix_dl_meta')||'{}');
+      return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+    }catch(e){ return {}; }
+  }
   function saveMeta(m){ try{ localStorage.setItem('quranix_dl_meta', JSON.stringify(m)); return true; }catch(e){ console.warn('[QX] Audio metadata could not be saved',e); return false; } }
   function pad(n){ return String(n).padStart(3,'0'); }
   function urlFor(rec, s, a){ return 'https://everyayah.com/data/'+rec+'/'+pad(s)+pad(a)+'.mp3'; }
@@ -1058,7 +1063,11 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     if(packageJob && !packageJob.finished){
       html+='<div class="dl-item" data-qx-category="'+(packageJob.type||'')+'" style="display:block;background:color-mix(in srgb,var(--qx-main-color) 8%, var(--qx-card-bg));border-color:var(--qx-main-color)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="qxPackageStatus">'+packageJob.message+'</b><small id="qxPackagePct" class="pp-mini">0%</small></div><div style="width:100%;height:10px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden;margin:10px 0"><div id="qxPackageProgressBar" style="height:100%;width:0%;background:var(--qx-main-color);border-radius:var(--qx-radius-pill);transition:width .2s"></div></div><progress id="qxPackageProgress" max="100" value="0" style="width:100%;height:4px;opacity:0;position:absolute;pointer-events:none"></progress><div style="display:flex;gap:8px"><button class="dl-btn" id="qxPackageAction">বিরতি</button><button class="dl-btn ghost" id="qxPackageCancel">বাতিল</button></div></div>';
     }
-    var entries=Object.keys(packages).filter(function(k){return ['complete','incomplete','paused'].includes(packages[k].status);});
+    var entries=Object.keys(packages).filter(function(k){
+      var item=packages[k];
+      return item&&typeof item==='object'&&!Array.isArray(item) &&
+        ['complete','incomplete','paused'].includes(item.status);
+    });
     var visibleEntries=entries.filter(function(k){return hiddenDownloads.indexOf('package:'+k)<0;});
     var hasPackages = visibleEntries.length>0;
     visibleEntries.forEach(function(key){
