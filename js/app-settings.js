@@ -799,7 +799,7 @@ function qxCleanAppPrefs(source){
 function qxCleanTracker(source){
   if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
   function validDateKey(key){
-    if(typeof key!=="string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return false;
+    if(typeof key!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
     const parts=key.split("-").map(Number), year=parts[0], month=parts[1], day=parts[2];
     if(year<1900 || year>2100 || month<1 || month>12 || day<1 || day>31) return false;
     const date=new Date(Date.UTC(year,month-1,day));
