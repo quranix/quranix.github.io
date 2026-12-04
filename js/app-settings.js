@@ -1299,6 +1299,7 @@ function qxOpenSettingsPopup(kind) {
   if (dd && dd.classList.contains("open") && gm) gm.click();
   const titles = {
     font: "ফন্ট কাস্টমাইজেশন",
+    quran: "কুরআন সেটিংস",
     translation: "অনুবাদ পরিবর্তন",
     tafsir: "তাফসির পরিবর্তন",
     audio: "অডিও পরিবর্তন",
@@ -1359,7 +1360,39 @@ function qxOpenSettingsPopup(kind) {
 
   const body = mk("div", "settings-body");
   const section = mk("div", "set-sec qx-settings-page-section");
-  if (kind === "font") {
+  if (kind === "quran") {
+    const fontPreview = mk("div", "qx-quran-settings-preview", "الْحَمْدُ لِلَّٰهِ رَبِّ الْعَالَمِينَ");
+    fontPreview.style.fontFamily = draft.arFont;
+    fontPreview.style.fontSize = draft.fs + "px";
+    section.appendChild(choiceField("আরবি ফন্ট", AR_FONTS, val => draft.arFont === val, val => {
+      draft.arFont = val;
+      fontPreview.style.fontFamily = val;
+    }));
+    const fontSizeRow = mk("div", "set-row qx-quran-font-size");
+    const fontSizeLabel = mk("label", "set-label", "আরবি লেখার আকার");
+    const fontSizeValue = mk("small", null, toBn(draft.fs) + "px");
+    fontSizeLabel.appendChild(fontSizeValue);
+    const fontSizeRange = document.createElement("input");
+    fontSizeRange.type = "range";
+    fontSizeRange.min = "20";
+    fontSizeRange.max = "52";
+    fontSizeRange.step = "1";
+    fontSizeRange.value = String(draft.fs);
+    fontSizeRange.setAttribute("aria-label", "আরবি লেখার আকার");
+    fontSizeRange.style.width = "100%";
+    fontSizeRange.style.accentColor = "var(--qx-main-color)";
+    fontSizeRange.oninput = function(){
+      draft.fs = Number(fontSizeRange.value);
+      fontSizeValue.textContent = toBn(draft.fs) + "px";
+      fontPreview.style.fontSize = draft.fs + "px";
+    };
+    fontSizeRow.appendChild(fontSizeLabel);
+    fontSizeRow.appendChild(fontSizeRange);
+    section.appendChild(fontSizeRow);
+    section.appendChild(fontPreview);
+    section.appendChild(choiceField("তেলাওয়াতকারী (ক্বারি)", (typeof RECITERS !== "undefined" ? RECITERS : []), val => String(draft.reciter) === String(val), val => { draft.reciter = val; }));
+    section.appendChild(choiceField("তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), val => String(draft.tafsir) === String(val), val => { draft.tafsir = val; }));
+  } else if (kind === "font") {
     section.appendChild(choiceField("অ্যাপের সাইজ", [
       ["lite", "Light (সবচেয়ে বড়)"], ["medium", "Medium"], ["small", "Small"]
     ], val => draft.uiSize === val, val => { draft.uiSize = val; }));
@@ -1399,7 +1432,32 @@ function qxOpenSettingsPopup(kind) {
   const cancel = mk("button", "switch-btn", "বাতিল"); cancel.type = "button"; cancel.onclick = close;
   const done = mk("button", "switch-btn on", "সম্পন্ন"); done.type = "button";
   done.onclick = () => {
-    if (kind === "font") {
+    if (kind === "quran") {
+      appPrefs.arFont = draft.arFont;
+      fs = draft.fs;
+      try { localStorage.setItem("fs", String(fs)); } catch (e) {}
+      document.documentElement.style.setProperty("--qx-fs-ar-base", fs + "px");
+      lsSet("appPrefs", appPrefs);
+      applyAppPrefs();
+
+      if (typeof tafsirId !== "undefined") {
+        tafsirId = parseInt(draft.tafsir, 10);
+        lsSet("tafsirId", tafsirId);
+        const tafsirMini = document.getElementById("gTafsirMini");
+        const selectedTafsir = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(x => String(x[0]) === String(draft.tafsir));
+        if (tafsirMini && selectedTafsir) tafsirMini.textContent = selectedTafsir[1] + " ›";
+      }
+
+      currentReciter = draft.reciter;
+      lsSet("reciter", currentReciter);
+      try { localStorage.setItem("reciter", JSON.stringify(currentReciter)); } catch (e) {}
+      const reciterLabel = document.getElementById("audioReciterLabel");
+      if (reciterLabel && typeof getReciterName === "function") reciterLabel.textContent = getReciterName(currentReciter);
+      if (typeof currentPlayIdx !== "undefined" && currentPlayIdx >= 0 && typeof audioObj !== "undefined" && !audioObj.paused && typeof playAyahAtIndex === "function") playAyahAtIndex(currentPlayIdx);
+      const reciterMini = document.getElementById("gReciterMini");
+      if (reciterMini && typeof getReciterName === "function") reciterMini.textContent = getReciterName(currentReciter);
+      showToast("কুরআন সেটিংস সংরক্ষণ করা হয়েছে");
+    } else if (kind === "font") {
       appPrefs.uiSize = draft.uiSize;
       appPrefs.bnFs = draft.bnFs;
       appPrefs.arFont = draft.arFont;
@@ -1859,6 +1917,13 @@ setInterval(checkPrayerAlerts, 5000);
   const headerSearchBtn = document.getElementById('headerSearchBtn');
   if(headerSearchBtn){
     headerSearchBtn.onclick=function(e){ e.stopPropagation(); if(typeof openPopup==='function') openPopup('search'); else if(window.openGridPopup) window.openGridPopup('search'); };
+  }
+  const headerQuranSettingsBtn = document.getElementById("headerQuranSettingsBtn");
+  if(headerQuranSettingsBtn){
+    headerQuranSettingsBtn.onclick = function(e){
+      e.stopPropagation();
+      if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("quran");
+    };
   }
   document.addEventListener('click',function(e){ if(!dd.contains(e.target)&&!gridBtn.contains(e.target)&&!overlay.contains(e.target)){ closeDropdown(); }});
   document.addEventListener('click',function(e){
