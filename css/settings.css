@@ -196,7 +196,7 @@ html[data-qx-theme]:not([data-qx-flat])[data-theme="dark"]:not([data-hc]) {
   box-sizing: border-box;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 summary.set-title:hover{
   background: var(--qx-hover);
 }
@@ -630,7 +630,7 @@ body.inside-page .ayah .bn {
   background: var(--qx-card-bg);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 [data-theme="dark"] .qx-de-addcard:hover{
   background: var(--qx-hover);
 }
@@ -872,7 +872,7 @@ body.inside-page .ayah .bn {
   margin:20px 16px 0;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .qx-de-addcard:hover{
   background:var(--qx-hover);
 }
