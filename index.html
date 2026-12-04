@@ -508,20 +508,22 @@ ABOUT THIS FILE
       if (opened) opened.opener = null;
     }
 
-    copyText(number).then(function(){
+    /* Clipboard write ক্লিকের user gesture-এর মধ্যেই শুরু করি। Android intent
+       navigation-ও একই gesture-এ চালাই, যাতে ব্রাউজার app launch আটকে না দেয়। */
+    var copyResult = copyText(number);
+    if (isAndroid) {
+      /* ইনস্টল থাকলে MAIN/LAUNCHER intent দিয়ে অ্যাপ; না থাকলে Play Store */
+      location.href = launch;
+    } else if (opened && site) {
+      opened.location.href = site;
+    } else {
+      if (opened) opened.close();
+      if (hint) hint.textContent = 'এই ওয়ালেটের সাইট লিংক পাওয়া যায়নি';
+    }
+    copyResult.then(function(){
       if (hint) hint.textContent = name + '-এর জন্য নম্বর কপি হয়েছে';
     }, function(){
       if (hint) hint.textContent = 'কপি করা যায়নি, নম্বরটি হাতে লিখে নিন';
-    }).then(function(){
-      if (isAndroid) {
-        /* ইনস্টল থাকলে MAIN/LAUNCHER intent দিয়ে অ্যাপ; না থাকলে Play Store */
-        location.href = launch;
-      } else if (opened && site) {
-        opened.location.href = site;
-      } else {
-        if (opened) opened.close();
-        if (hint) hint.textContent += ' · এই ওয়ালেটের সাইট লিংক পাওয়া যায়নি';
-      }
     });
   }
 
