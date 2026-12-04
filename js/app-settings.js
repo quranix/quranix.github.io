@@ -1950,14 +1950,15 @@ setInterval(checkPrayerAlerts, 5000);
   var searchMode='word';
   function renderSearchPopup(){
     box.classList.add('wide'); box.classList.toggle('wide-fixed', searchMode==='word');
-    box.innerHTML = head('{{search}} সার্চ') +
+    var isGlobalSearch = (mode==='prayer'||mode==='more');
+    box.innerHTML = head('{{search}} '+(isGlobalSearch?'গ্লোবাল সার্চ':'কুরআন সার্চ')) +
       '<div class="pp-tabs" role="tablist" aria-label="সার্চের ধরন"><button id="ppTabWord" type="button" role="tab" aria-controls="ppSearchBody" tabindex="'+(searchMode==='word'?'0':'-1')+'" aria-selected="'+(searchMode==='word'?'true':'false')+'" class="'+(searchMode==='word'?'on':'')+'">শব্দ দিয়ে</button><button id="ppTabNum" type="button" role="tab" aria-controls="ppSearchBody" tabindex="'+(searchMode==='num'?'0':'-1')+'" aria-selected="'+(searchMode==='num'?'true':'false')+'" class="'+(searchMode==='num'?'on':'')+'">সূরা ও আয়াত</button></div>' +
       '<div id="ppSearchBody"></div>';
     document.getElementById('ppTabWord').onclick=function(){ searchMode='word'; renderSearchPopup(); };
     document.getElementById('ppTabNum').onclick=function(){ searchMode='num'; renderSearchPopup(); };
     const body = document.getElementById('ppSearchBody');
     if(searchMode==='word'){
-      body.innerHTML='<input class="pp-input" id="ppWordInput" type="search" autocomplete="off" aria-label="যেকোনো শব্দ, সূরা বা আয়াত নম্বর দিয়ে সার্চ করুন" placeholder="যেকোনো শব্দ, সূরা বা আয়াত নম্বর দিয়ে সার্চ করুন"><div id="ppWordStatus" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">শব্দ লিখলে সূরা ও আয়াতের মিল এখানে দেখাবে।</div><div id="ppWordResults" role="group" aria-label="সার্চের ফলাফল"></div>';
+      body.innerHTML='<input class="pp-input" id="ppWordInput" type="search" autocomplete="off" aria-label="যেকোনো শব্দ, সূরা বা আয়াত নম্বর দিয়ে সার্চ করুন" placeholder="'+(isGlobalSearch?'কুরআন, দোয়া, হাদিস, শব্দার্থ বা যেকোনো বিষয় খুঁজুন':'যেকোনো শব্দ, সূরা বা আয়াত নম্বর দিয়ে সার্চ করুন')+'"><div id="ppWordStatus" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">শব্দ লিখলে সূরা ও আয়াতের মিল এখানে দেখাবে।</div><div id="ppWordResults" role="group" aria-label="সার্চের ফলাফল"></div>';
       const inp = document.getElementById('ppWordInput');
       inp.focus();
       doWordSearch('');
@@ -2065,6 +2066,174 @@ setInterval(checkPrayerAlerts, 5000);
     var part = text.slice(start,start+max);
     return (start>0?'…':'')+hl(part,re)+(start+max<text.length?'…':'');
   }
+
+  // ---- GLOBAL CONTENT SEARCH (Home + More) ----
+  function globalSearchMatch(query, fields){
+    var q=normalizeQuranSearch(query);
+    if(!q) return false;
+    return fields.some(function(v){ return normalizeQuranSearch(v).includes(q); });
+  }
+  function buildGlobalSearchResults(query, hre){
+    var groups=[];
+    function addGroup(label, rows){
+      if(rows.length) groups.push('<div class="pp-mini" style="margin:14px 0 6px;font-weight:800;color:var(--qx-main-color)">'+label+' · '+(typeof toBn==='function'?toBn(rows.length):rows.length)+'</div>'+rows.join(''));
+    }
+    function row(type, key, title, detail){
+      return '<div class="pp-result" data-global="'+type+'" data-gid="'+String(key).replace(/"/g,'&quot;')+'"><b>'+hl(title,hre)+'</b><small>'+hlSnippet(detail,hre,125)+'</small></div>';
+    }
+
+    // Dua
+    var rows=[];
+    if(typeof DUAS!=='undefined' && Array.isArray(DUAS)){
+      DUAS.forEach(function(group,gi){
+        (group[1]||[]).forEach(function(d,di){
+          if(globalSearchMatch(query,[group[0],d[0],d[1],d[2],d[3]]))
+            rows.push(row('dua',gi+':'+di,d[0],group[0]+' · '+d[2]+' · '+d[3]));
+        });
+      });
+    }
+    addGroup('দোয়া',rows.slice(0,6));
+
+    // Tasbih / Dhikr
+    rows=[];
+    if(typeof DHIKR!=='undefined' && Array.isArray(DHIKR)){
+      DHIKR.forEach(function(d){
+        if(globalSearchMatch(query,d)) rows.push(row('dhikr',d[0],d[1],d[2]||'তাসবিহের জিকির'));
+      });
+    }
+    addGroup('তাসবিহ',rows.slice(0,6));
+
+    // Hadith collections currently bundled with the app
+    rows=[];
+    if(typeof HADITH_DATA!=='undefined' && HADITH_DATA){
+      Object.keys(HADITH_DATA).forEach(function(pkg){
+        (HADITH_DATA[pkg]||[]).forEach(function(h,i){
+          if(globalSearchMatch(query,h)) rows.push(row('hadith',pkg+':'+i,h[0],h[2]+' · '+h[3]));
+        });
+      });
+    }
+    if(typeof HADITH_LOCAL_BOOKS!=='undefined' && Array.isArray(HADITH_LOCAL_BOOKS)){
+      HADITH_LOCAL_BOOKS.forEach(function(b){
+        if(globalSearchMatch(query,[b.name,b.id])) rows.push(row('hadith-book',b.id,b.name,(typeof toBn==='function'?toBn(b.chapters):b.chapters)+' অধ্যায় · হাদিসগ্রন্থ'));
+      });
+    }
+    addGroup('Hadith',rows.slice(0,8));
+
+    // Ramadan article content
+    rows=[];
+    if(typeof RAMADAN_ARTICLE!=='undefined' && RAMADAN_ARTICLE){
+      if(globalSearchMatch(query,[RAMADAN_ARTICLE.intro])) rows.push(row('ramadan','intro','রমজান — পরিচিতি',RAMADAN_ARTICLE.intro));
+      (RAMADAN_ARTICLE.quotes||[]).forEach(function(q,i){
+        if(globalSearchMatch(query,[q.kind,q.ar,q.bn,q.ref])) rows.push(row('ramadan',String(i),q.kind+' — '+q.ref,q.bn));
+      });
+    }
+    addGroup('রমজান',rows.slice(0,6));
+
+    // Quranic dictionary
+    rows=[];
+    if(typeof QX_DICT150!=='undefined' && Array.isArray(QX_DICT150)){
+      QX_DICT150.forEach(function(d,i){
+        if(globalSearchMatch(query,[d[1],d[2],d[3],d[6]]))
+          rows.push(row('dict',String(i),d[2],d[1]+' · '+(d[6]||'')+' · '+(d[3]||'')));
+      });
+    }
+    addGroup('Dictionary · শব্দার্থ',rows.slice(0,6));
+
+    // 99 Names
+    rows=[];
+    if(typeof ASMA_DATA!=='undefined' && Array.isArray(ASMA_DATA)){
+      ASMA_DATA.forEach(function(d,i){
+        if(globalSearchMatch(query,d)) rows.push(row('asma',String(i),d[1]+' — '+d[2],d[0]+' · সূরা '+d[3]+' · '+d[4]));
+      });
+    }
+    addGroup('৯৯ নাম · আসমাউল হুসনা',rows.slice(0,6));
+
+    // Quran topic index
+    rows=[];
+    if(typeof QX_TOPICS!=='undefined' && Array.isArray(QX_TOPICS)){
+      QX_TOPICS.forEach(function(t,i){
+        if(globalSearchMatch(query,[t.bn,t.ar])) rows.push(row('topic',String(i),t.bn,t.ar+' · কুরআনে '+(typeof toBn==='function'?toBn(t.count):t.count)+' বার'));
+      });
+    }
+    addGroup('কুরআনের বিষয়',rows.slice(0,6));
+
+    // More-menu features and readable pages (titles/descriptions only; no personal Tracker records)
+    var features=[
+      ['khatam','খতম প্ল্যান','পড়ার পরিকল্পনা'],
+      ['asma','৯৯ নাম','আসমাউল হুসনা'],
+      ['dict','শব্দার্থ','কুরআনের ১৫০টি জরুরি শব্দ'],
+      ['zakat','যাকাত','যাকাতের পরিচিতি'],
+      ['hajj','হজ্জ','হজ্জের পরিচিতি'],
+      ['books','বই ও অনুচ্ছেদ','বই ও লেখা'],
+      ['tracker','ট্র্যাকার','প্রতিদিনের হিসাব'],
+      ['saved','সংরক্ষিত','বুকমার্ক ও ফেভারিট'],
+      ['audio-change','অডিও পরিবর্তন','তেলাওয়াতকারী নির্বাচন'],
+      ['tafseer-change','তাফসির পরিবর্তন','তাফসির নির্বাচন'],
+      ['translation-change','অনুবাদ পরিবর্তন','অনুবাদ নির্বাচন'],
+      ['fonts-changes','ফন্ট পরিবর্তন','আরবি ও বাংলা ফন্ট']
+    ];
+    rows=[];
+    features.forEach(function(f){
+      if(globalSearchMatch(query,f)) rows.push(row('feature',f[0],f[1],f[2]));
+    });
+    if(typeof QX_SECTIONS!=='undefined' && QX_SECTIONS){
+      Object.keys(QX_SECTIONS).forEach(function(k){
+        var s=QX_SECTIONS[k];
+        if(globalSearchMatch(query,[s.title,s.sub])) rows.push(row('feature',k,s.title,s.sub||'Quranix বিভাগ'));
+      });
+    }
+    addGroup('অন্যান্য ফিচার ও পেজ',rows.slice(0,8));
+    return groups.join('');
+  }
+  function activateGlobalSearchResult(el){
+    var type=el.dataset.global, key=el.dataset.gid||'';
+    closePopup();
+    if(type==='dua'){
+      var p=key.split(':').map(Number), d=(typeof DUAS!=='undefined'&&DUAS[p[0]]&&DUAS[p[0]][1])?DUAS[p[0]][1][p[1]]:null;
+      if(typeof setMode==='function') setMode('dua');
+      if(d) setTimeout(function(){
+        var cards=Array.prototype.slice.call(document.querySelectorAll('#app .qx-dua-page .qx-sec-card'));
+        var target=cards.find(function(c){return c.textContent.indexOf(d[0])>=0;});
+        if(target) target.scrollIntoView({behavior:'smooth',block:'center'});
+      },80);
+    } else if(type==='dhikr'){
+      if(typeof ts!=='undefined'&&ts){ ts.k=key; if(typeof lsSet==='function') lsSet('tasbih',ts); }
+      if(typeof setMode==='function') setMode('tasbih');
+    } else if(type==='hadith'){
+      var hp=key.split(':');
+      if(typeof openHadithDetail==='function') openHadithDetail(hp[0],Number(hp[1]));
+      else if(typeof setMode==='function') setMode('hadith');
+    } else if(type==='hadith-book'){
+      if(typeof openLocalHadithBook==='function') openLocalHadithBook(key);
+      else if(typeof setMode==='function') setMode('hadith');
+    } else if(type==='ramadan'){
+      if(typeof setMode==='function') setMode('ramadan');
+      if(key!=='intro') setTimeout(function(){
+        var cards=Array.prototype.slice.call(document.querySelectorAll('#app .qx-sec-page .qx-sec-card'));
+        var target=cards[Number(key)+1];
+        if(target) target.scrollIntoView({behavior:'smooth',block:'center'});
+      },80);
+    } else if(type==='dict'){
+      var idx=Number(key);
+      if(typeof QX_DICT150!=='undefined'&&QX_DICT150[idx]&&typeof renderDict150Detail==='function') renderDict150Detail(QX_DICT150[idx],idx+1);
+      else if(typeof setMode==='function') setMode('dict');
+    } else if(type==='asma'){
+      if(typeof openAsmaDetail==='function') openAsmaDetail(Number(key));
+      else if(typeof setMode==='function') setMode('asma');
+    } else if(type==='topic'){
+      var topic=typeof QX_TOPICS!=='undefined'?QX_TOPICS[Number(key)]:null;
+      if(topic&&topic.ayahs&&topic.ayahs[0]&&typeof openSurah==='function') openSurah(topic.ayahs[0][0],0,topic.ayahs[0][1]);
+      else if(typeof setMode==='function'){ tab='topic'; setMode('quran'); }
+    } else if(type==='feature'){
+      if(key==='khatam'&&typeof window.renderKhatamPopup==='function') window.renderKhatamPopup();
+      else if(key==='audio-change'&&typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup('audio');
+      else if(key==='tafseer-change'&&typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup('tafsir');
+      else if(key==='translation-change'&&typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup('translation');
+      else if(key==='fonts-changes'&&typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup('font');
+      else if(typeof setMode==='function') setMode(key);
+    }
+  }
+
   function doWordSearch(word){
     const resEl = document.getElementById('ppWordResults'); if(!resEl) return;
     const statusEl = document.getElementById('ppWordStatus');
@@ -2123,11 +2292,13 @@ setInterval(checkPrayerAlerts, 5000);
         }
       }
     }catch(e){}
+    if((mode==='prayer'||mode==='more') && word) out += buildGlobalSearchResults(word,hre);
     if(!out) out='<div class="pp-mini">কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</div>';
     resEl.innerHTML=out;
-    var resultCount=resEl.querySelectorAll('[data-surah],[data-ayah]').length;
+    var resultCount=resEl.querySelectorAll('[data-surah],[data-ayah],[data-global]').length;
     if(statusEl) statusEl.textContent=resultCount?'মোট '+resultCount+'টি ফলাফল দেখানো হয়েছে।':'কোনো ফলাফল পাওয়া যায়নি।';
     function activateWordResult(el){
+      if(el.dataset.global){ activateGlobalSearchResult(el); return; }
       closePopup();
       if(el.dataset.surah && typeof openSurah==='function') openSurah(parseInt(el.dataset.surah,10));
       else if(el.dataset.ayah && typeof openSurah==='function'){ var parts=el.dataset.ayah.split(':'); openSurah(parseInt(parts[0],10),0,parseInt(parts[1],10)); }
@@ -2135,7 +2306,7 @@ setInterval(checkPrayerAlerts, 5000);
     makeSearchResultsKeyboardAccessible(resEl,activateWordResult);
     resEl.querySelectorAll('[data-surah],[data-ayah]').forEach(function(el){ el.onclick=function(){ activateWordResult(el); }; });
     // Also sync home list filtering
-    if(qEl){ qEl.value=word; }
+    if(qEl && mode==='quran'){ qEl.value=word; }
   }
   // ---- FILTER ----
   function renderFilterPopup(){
