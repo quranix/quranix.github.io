@@ -1771,8 +1771,23 @@ setInterval(checkPrayerAlerts, 5000);
     body.innerHTML='<div class="pp-row"><select class="pp-input" id="ppSurahSel" aria-label="সূরা নির্বাচন করুন" style="flex:2"></select><select class="pp-input" id="ppAyahSel" aria-label="আয়াত নির্বাচন করুন" style="flex:1"></select></div>'+
       '<button class="pp-btn" id="ppGoBtn" type="button">যান {{chevron_right}}</button>';
     const ss = document.getElementById('ppSurahSel'), as=document.getElementById('ppAyahSel');
-    ss.innerHTML=list.map(function(s){ return '<option value="'+s.number+'">'+s.number+'. '+(bn(s.number)||s.englishName)+' · '+s.englishName+'</option>'; }).join('');
-    function fillAyah(){ var selectedNumber=parseInt(ss.value,10); var s=list.find(function(item){return item.number===selectedNumber;}); var n=s?s.numberOfAyahs:286; var h='<option value="0">আয়াত</option>'; for (let i=1;i<=n;i++) h+='<option value="'+i+'">আয়াত '+i+'</option>'; as.innerHTML=h; }
+    // Surah names may come from a remote API; assign them as text, never as HTML.
+    ss.textContent = "";
+    list.forEach(function(s){
+      const option = document.createElement("option");
+      option.value = String(Number(s.number));
+      option.textContent = String(s.number) + ". " + (bn(s.number) || String(s.englishName || "")) + " · " + String(s.englishName || "");
+      ss.appendChild(option);
+    });
+    function fillAyah(){
+      var selectedNumber=parseInt(ss.value,10);
+      var s=list.find(function(item){return Number(item.number)===selectedNumber;});
+      var n=s?Number(s.numberOfAyahs):286;
+      if(!Number.isInteger(n) || n<1 || n>286) n=286;
+      var h='<option value="0">আয়াত</option>';
+      for (let i=1;i<=n;i++) h+='<option value="'+i+'">আয়াত '+i+'</option>';
+      as.innerHTML=h;
+    }
     ss.onchange=fillAyah; fillAyah();
     function go(s,a){ closePopup(); if(typeof openSurah!=='function') return; if(a) openSurah(s,0,a); else openSurah(s); }
     document.getElementById('ppGoBtn').onclick=function(){ go(parseInt(ss.value,10),parseInt(as.value,10)||0); };
