@@ -230,7 +230,7 @@
         event.preventDefault();
         document.activeElement.click();
       } else if (event.key === "Tab") {
-        const focusables = Array.from(panel.querySelectorAll("button:not(:disabled), input")).filter(function (el) { return el.offsetParent !== null; });
+        const focusables = Array.from(panel.querySelectorAll("button:not(:disabled), input")).filter(function (el) { return el.getClientRects().length > 0; });
         if (!focusables.length) return;
         const first = focusables[0], last = focusables[focusables.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
