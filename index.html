@@ -60,7 +60,7 @@ ABOUT THIS FILE
         if(colors[key]) root.style.setProperty(key, colors[key]);
         else root.style.removeProperty(key);
       });
-      var imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\\//, "")) : "";
+      var imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\//, "")) : "";
       if(imagePath) root.style.setProperty("--qx-outer-bg", colors["--qx-home-bg"] || "#E5E7EB");
       else root.style.removeProperty("--qx-outer-bg");
       root.style.setProperty("--qx-theme-image", imagePath ? "url('" + imagePath + "')" : "none");
