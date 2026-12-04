@@ -15,7 +15,7 @@
 */
 
 // SECTION INDEX (search: "[NAME] start"). Blocks keep their original order (EDIT RULES #3).
-//   [APP-PREFS: header wiring, font size, theme toggle, applyAppPrefs, online/offline toasts]
+//   [APP-PREFS: header wiring, font size, display mode, applyAppPrefs, online/offline toasts]
 //   [BACK-NAVIGATION: back button, popstate, qxNav, openSurah/openJuz wrappers]
 //   [GESTURES: swipe, pull-to-refresh, long-press]
 //   [ANDROID-BACK (Capacitor)]
@@ -29,7 +29,7 @@
 //   [BARS-AUTO-HIDE on scroll]
 
 
-// [APP-PREFS: header wiring, font size, theme toggle, applyAppPrefs, online/offline toasts] start
+// [APP-PREFS: header wiring, font size, display mode, applyAppPrefs, online/offline toasts] start
 backBtn.onclick = () => {
   if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) { qxNav.swipeBack(); return; }
   if (readerPushed) { history.back(); return; }
@@ -1772,6 +1772,7 @@ function openSettingsModal(initialPage) {
     });
   };
   syncDisplayMode();
+  body.appendChild(displayModeSec);
 
   function renderSettingsHome() {
     liveSync.forEach(fn => fn());
