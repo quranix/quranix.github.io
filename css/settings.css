@@ -869,7 +869,7 @@ body.inside-page .ayah .bn {
 }
 
 .qx-de-addcard:hover {
-  background:#f9fafb;
+  background:var(--qx-hover);
 }
 
 .qx-de-row.dragging {
@@ -897,8 +897,8 @@ body.inside-page .ayah .bn {
   font-size: 11px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #e8f5e9;
-  color: #2e7d32;
+  background: var(--qx-success-soft);
+  color: var(--qx-success);
   font-weight: 600;
 }
 
@@ -972,8 +972,8 @@ body.inside-page .ayah .bn {
 }
 
 .dl-card .dl-status.done {
-  background: #e8f5e9;
-  color: #2e7d32;
+  background: var(--qx-success-soft);
+  color: var(--qx-success);
 }
 
 .dl-progress {
@@ -1071,13 +1071,13 @@ body.inside-page .ayah .bn {
 }
 
 .dl-card .dl-status.downloading {
-  background: #fff3e0;
-  color: #e65100;
+  background: var(--qx-warning-soft);
+  color: var(--qx-warning);
 }
 
 .offline-badge.offline {
-  background: #fff3e0;
-  color: #e65100;
+  background: var(--qx-warning-soft);
+  color: var(--qx-warning);
 }
 
 /* লেখাসহ বাটন: একই padding ও উচ্চতা */
@@ -1095,8 +1095,8 @@ body.inside-page .ayah .bn {
 }
 
 .dl-card .dl-status.failed {
-  background: #ffebee;
-  color: #c62828;
+  background: var(--qx-danger-soft);
+  color: var(--qx-danger);
 }
 
 @media (max-width: 520px) {
