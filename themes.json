@@ -124,8 +124,6 @@
         "--qx-home-accent": "#F9A825",
         "--qx-home-text": "#5D4037"
       },
-      "illust": "images/eid-bliss.webp",
-      "preview": "previews/eid-bliss.jpg",
       "author": "Quranix"
     },
     {
@@ -139,8 +137,6 @@
         "--qx-home-accent": "#FFCA28",
         "--qx-home-text": "#E8EAF6"
       },
-      "illust": "images/ramadan-night.webp",
-      "preview": "previews/ramadan-night.jpg",
       "author": "Quranix"
     }
   ]
