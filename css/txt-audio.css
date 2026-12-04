@@ -2090,16 +2090,17 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 .qx-fa-main-play.loading { animation: qxPlayPulse 1s ease-in-out infinite; }
 
 
-/* Light Mode cards: the former normal fill becomes the hover/active surface. */
-html[data-theme="light"]:not([data-hc]) .ayah,
-html[data-theme="light"]:not([data-hc]) .qx-settings-card {
+/* Shared card surfaces use the active theme variables in every color mode. */
+.ayah,
+.qx-settings-card {
   background:var(--qx-card-bg);
   transition:background-color .16s ease;
 }
-html[data-theme="light"]:not([data-hc]) .ayah:hover,
-html[data-theme="light"]:not([data-hc]) .ayah:active,
-html[data-theme="light"]:not([data-hc]) .qx-settings-card:hover,
-html[data-theme="light"]:not([data-hc]) .qx-settings-card:active,
-html[data-theme="light"]:not([data-hc]) .qx-settings-card:focus-visible {
+
+.ayah:hover,
+.ayah:active,
+.qx-settings-card:hover,
+.qx-settings-card:active,
+.qx-settings-card:focus-visible {
   background:var(--qx-hover);
 }
