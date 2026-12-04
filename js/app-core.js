@@ -461,37 +461,21 @@ function renderMore(){
     ["hajj", "i_hajj", "হজ্জ", "হজ্জের পরিচিতি", function(){ setMode("hajj"); }],
     ["books", "menu_book", "বই ও অনুচ্ছেদ", "বই ও লেখা", function(){ setMode("books"); }],
     ["tracker", "bar_chart", "ট্র্যাকার", "প্রতিদিনের হিসাব", function(){ setMode("tracker"); }],
-    ["saved", "star", "সংরক্ষিত", "বুকমার্ক ও ফেভারিট", function(){ setMode("saved"); }],
-    ["audio-change", "headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", function(){ if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("audio"); }, "tools"],
-    ["tafseer-change", "menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", function(){ if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("tafsir"); }, "tools"],
-    ["translation-change", "translate", "অনুবাদ পরিবর্তন", "অনুবাদ নির্বাচন", function(){ if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("translation"); }, "tools"],
-    ["fonts-changes", "text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", function(){ if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("font"); }, "tools"]
+    ["saved", "star", "সংরক্ষিত", "বুকমার্ক ও ফেভারিট", function(){ setMode("saved"); }]
   ];
   const draw = () => {
     app.innerHTML = "";
-    const mainDefs = defs.filter(d => d[5] !== "tools");
-    const toolDefs = defs.filter(d => d[5] === "tools");
     const groups = [
-      { title: "আরও", items: mainDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) },
-      { title: "টুলস", items: toolDefs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) }
+      { title: "আরও", items: defs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) }
     ];
     app.appendChild(qxPageTools("more", groups, draw));
     const arranged = qxPageArrange("more", defs.map(d => ({ id: d[0], d: d }))).visible;
     const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("more");
-    const visibleTools = arranged.filter(o => o.d[5] === "tools");
     const mainBox = mk("div", viewClass);
-    arranged.filter(o => o.d[5] !== "tools").forEach(o => {
+    arranged.forEach(o => {
       const d = o.d; mainBox.appendChild(qxRow(d[1], d[2], d[3], d[4]));
     });
     app.appendChild(mainBox);
-    if (visibleTools.length) {
-      app.appendChild(mk("div", "qx-more-tools-divider", "টুলস"));
-      const toolsBox = mk("div", viewClass);
-      visibleTools.forEach(o => {
-        const d = o.d; toolsBox.appendChild(qxRow(d[1], d[2], d[3], d[4]));
-      });
-      app.appendChild(toolsBox);
-    }
   };
   draw();
 }
