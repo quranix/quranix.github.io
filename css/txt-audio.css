@@ -152,14 +152,14 @@ body.reader-active #app {
   padding: 16px 18px;
   border: 0;
   color: #fff;
-  background: linear-gradient(118deg, #0b6b4b 0%, #07513f 52%, #063b35 100%);
+  background: var(--qx-banner-bg);
   border-radius: var(--qx-radius-lg);
-  box-shadow: 0 8px 22px color-mix(in srgb, #07513f 26%, transparent);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--qx-banner-mid) 26%, transparent);
 }
 
 .qx-surah-banner.madani {
-  background: linear-gradient(118deg, #0b6b4b 0%, #07513f 52%, #063b35 100%);
-  box-shadow: 0 8px 22px color-mix(in srgb, #07513f 26%, transparent);
+  background: var(--qx-banner-bg);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--qx-banner-mid) 26%, transparent);
 }
 
 .qx-surah-banner .bism {
