@@ -111,9 +111,11 @@ body.reader-active #app {
   background: transparent;
 }
 
+@media (hover: hover) {
 .ayah-actions > .icon-btn:hover,
-.ayah-actions > .star:hover {
+.ayah-actions > .star:hover{
   background: var(--qx-border);
+}
 }
 
 .ayah-actions {
@@ -807,8 +809,10 @@ body.quran-mode #tajweedLegend.show {
   padding: 0 2px;
 }
 
-.ww-word:hover {
+@media (hover: hover) {
+.ww-word:hover{
   background: color-mix(in srgb, var(--qx-main-color) 18%, transparent);
+}
 }
 
 body.ww-on .ayah .ar .ww-word {
@@ -1219,7 +1223,7 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   margin-top: 5px;
 }
 
-@supports (height:100dvh) {
+@supports (height:100dvh){
 .ww-sheet {
     max-height: 60dvh;
   }
@@ -1332,10 +1336,12 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   color: var(--qx-on-main);
 }
 
-.qx-nm .item:hover .qx-nm-chev {
+@media (hover: hover) {
+.qx-nm .item:hover .qx-nm-chev{
   transform: translateX(2px);
   background: var(--qx-main-color);
   color: var(--qx-on-main);
+}
 }
 
 .qx-nm .qx-nm-back:active, .qx-nm .qx-nm-prev:active, .qx-nm .qx-nm-next:active {
@@ -1476,13 +1482,13 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
   min-height: 52px;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce){
 .reader-progress,.reader-progress-fill {
     transition: none;
   }
 }
 
-@media (min-width:900px) {
+@media (min-width:900px){
 #app>.ayah {
     max-width: 100%;
   }
@@ -1883,7 +1889,7 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 .qx-sb2 .qx-sb-bn-name {font-size:.92em;font-weight:700;line-height:1.35;}
 .qx-sb2 .qx-sb-bn-sub {color:rgba(255,255,255,.8);font-size:.68em;line-height:1.3;}
 
-@media (max-width:520px) {
+@media (max-width:520px){
   .qx-surah-banner.qx-sb2 {min-height:138px;padding:14px 14px 12px;}
   .qx-sb2 .qx-sb-top,.qx-sb2 .qx-sb-bottom {gap:8px;}
   .qx-sb2 .qx-sb-ar {font-size:calc(var(--qx-fs-ar) * .68);}
@@ -1951,7 +1957,7 @@ main:has(.qx-full-audio-page) {
   padding: 12px;
 }
 
-@media (max-height: 650px) {
+@media (max-height: 650px){
 .qx-full-audio-page .qx-fa-hero-art .ms.qi {
     width: 100px;
     height: 100px;
@@ -2010,7 +2016,7 @@ main:has(.qx-full-audio-page) {
   display:grid;place-items:center;margin:0;padding:0;
 }
 
-@media(max-width:360px) {
+@media(max-width:360px){
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 {gap:4px;padding-left:8px;padding-right:8px;}
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-side-btn {width:40px;height:40px;min-width:40px;flex-basis:40px;}
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-center-btn {width:54px;height:54px;min-width:54px;flex-basis:54px;}
@@ -2097,10 +2103,12 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
   transition:background-color .16s ease;
 }
 
-.ayah:hover,
 .ayah:active,
-.qx-settings-card:hover,
-.qx-settings-card:active,
+.qx-settings-card:active {
+  background: var(--qx-hover);
+}
+
 .qx-settings-card:focus-visible {
-  background:var(--qx-hover);
+  outline: 2px solid var(--qx-main-color);
+  outline-offset: 2px;
 }
