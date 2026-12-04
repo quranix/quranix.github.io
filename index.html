@@ -488,18 +488,23 @@ ABOUT THIS FILE
   }
 
   function onWallet(chip){
-    var number = chip.getAttribute('data-qx-number');
-    var pkg = chip.getAttribute('data-qx-pkg');
     var name = chip.getAttribute('data-qx-name');
     var wallet = WALLETS.find(function(item){ return item.name === name; });
     var hint = chip.closest('.qx-send-card').querySelector('.qx-send-hint');
-    if (!number || !isReady(number)) return;
+    if (!wallet || !wallet.pkg || !isReady(wallet.number)) return;
 
+    // Package ID, number and destination are taken only from the fixed wallet allowlist.
+    var number = wallet.number;
+    var pkg = wallet.pkg;
     var isAndroid = /android/i.test(navigator.userAgent);
-    var store = 'https://play.google.com/store/apps/details?id=' + pkg;
+    var store = 'https://play.google.com/store/apps/details?id=' + encodeURIComponent(pkg);
     var launch = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='
       + pkg + ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
-    var site = wallet && wallet.site ? wallet.site : '';
+    var site = '';
+    try{
+      var siteUrl = new URL(wallet.site);
+      if (siteUrl.protocol === 'https:') site = siteUrl.href;
+    }catch(e){}
 
     /* নতুন ট্যাবটি ক্লিকের সময় খুলি, যাতে ব্রাউজারের popup blocker বাধা না দেয়। */
     var opened = null;
