@@ -1818,12 +1818,12 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   width:100%;
   height:1px;
   margin:0;
-  background:rgba(255,255,255,.32);
+  display:none;
 }
 
 .qx-surah-banner.qx-sb2 .qx-sb-bism {
   position:absolute;
-  top:50%;
+  top:calc(50% - 8px);
   left:50%;
   z-index:2;
   display:block;
