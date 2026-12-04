@@ -42,9 +42,14 @@ ABOUT THIS FILE
   try {
     var savedTheme = localStorage.getItem("theme");
     try { savedTheme = JSON.parse(savedTheme); } catch(e) {}
-    root.setAttribute("data-theme", savedTheme === "light" ? "light" : "dark");
+    if(savedTheme !== "light" && savedTheme !== "dark" && savedTheme !== "system") savedTheme = "system";
+    var systemDark = false;
+    try { systemDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch(e) {}
+    root.setAttribute("data-theme", savedTheme === "system" ? (systemDark ? "dark" : "light") : savedTheme);
   } catch(e) {
-    root.setAttribute("data-theme", "dark");
+    var fallbackDark = false;
+    try { fallbackDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch(e) {}
+    root.setAttribute("data-theme", fallbackDark ? "dark" : "light");
   }
   try {
     var raw = localStorage.getItem("qx_theme_config");
@@ -132,8 +137,6 @@ ABOUT THIS FILE
       <!-- [HEADER > Search button item] -->
       <button id="headerSearchBtn" class="header-btn" type="button" aria-label="সার্চ খুলুন" title="সার্চ"><span class="ms" aria-hidden="true" data-nosnippet>search</span></button>
       <button id="headerQuranSettingsBtn" class="header-btn" type="button" aria-label="কুরআন পড়ার সেটিংস" title="কুরআন সেটিংস" hidden><span class="ms" aria-hidden="true" data-nosnippet>tune</span></button>
-      <!-- [HEADER > Theme toggle item] -->
-      <button id="themeToggle" class="header-btn" type="button" aria-label="থিম পরিবর্তন করুন" aria-pressed="false" title="ডার্ক/লাইট"><span class="ms" aria-hidden="true" data-nosnippet>dark_mode</span></button>
       <!-- [HEADER > More-menu button item] -->
       <button id="gridMenu" class="header-btn" type="button" aria-label="অতিরিক্ত মেনু খুলুন" aria-controls="gridDropdown" aria-expanded="false" title="মেনু">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
