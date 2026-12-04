@@ -44,9 +44,33 @@ function setFs(d){
   try { localStorage.setItem("fs", fs); } catch(e){}
 }
 
-// Theme Toggle Logic
-const initialTheme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-document.getElementById("themeToggle").textContent = initialTheme === "dark" ? "{{light_mode}}" : "{{dark_mode}}";
+// Display mode: Light / Dark / System
+(function(){
+  const root = document.documentElement;
+  const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function getMode(){
+    const saved = lsGet("theme", "system");
+    return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
+  }
+  function applyMode(mode, persist){
+    const selected = mode === "light" || mode === "dark" || mode === "system" ? mode : "system";
+    const resolved = selected === "system" ? (media && media.matches ? "dark" : "light") : selected;
+    root.classList.add("theme-switching");
+    root.setAttribute("data-theme", resolved);
+    if(persist) lsSet("theme", selected);
+    if(typeof window.qxSyncThemeColor === "function") window.qxSyncThemeColor();
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
+    return selected;
+  }
+  window.qxGetDisplayMode = getMode;
+  window.qxSetDisplayMode = function(mode){ return applyMode(mode, true); };
+  if(media){
+    const onSystemThemeChange = function(){ if(getMode() === "system") applyMode("system", false); };
+    if(typeof media.addEventListener === "function") media.addEventListener("change", onSystemThemeChange);
+    else if(typeof media.addListener === "function") media.addListener(onSystemThemeChange);
+  }
+  applyMode(getMode(), !localStorage.getItem("theme"));
+})();
 
 // [THEMES: presets + seasons] start
 /* থিমের তালিকা এক জায়গায়। season না থাকলে থিম সব সময় থাকবে (Quranix, শান্তি)।
@@ -215,25 +239,6 @@ window.qxThemeSeasonPopup = function(){
   document.documentElement.setAttribute("lang",lang === "en" ? "en" : "bn");
 })();
 
-document.getElementById("themeToggle").onclick = () => {
-  const current = document.documentElement.getAttribute("data-theme");
-  let next = "dark";
-  if (current === "dark") next = "light";
-  else if (current === "light") next = "dark";
-  else {
-    next = window.matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark";
-  }
-  const root = document.documentElement;
-  root.classList.add("theme-switching");
-  root.setAttribute("data-theme", next);
-  window.qxSyncThemeColor();
-  lsSet("theme", next);
-  const tBtn = document.getElementById("themeToggle");
-  const tIcon = tBtn.querySelector(".ms");
-  const iconName = next === "dark" ? "light_mode" : "dark_mode";
-  if (tIcon) tIcon.textContent = iconName; else tBtn.textContent = "{{" + iconName + "}}";
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
-};
 
 // Phase 4: Font Selection, Accessibility, Backup/Restore, Reset, Onboarding & Android Support
 const AR_FONTS = [
@@ -1086,7 +1091,7 @@ function qxSafeParseBackup(raw){
     if(d.tzMode !== undefined){ const tzN = qxNormTz(d.tzMode); if(tzN === null) return null; d.tzMode = tzN; }
     if(d.dstAdd !== undefined && !Number.isFinite(d.dstAdd)) return null;
     if(d.fs !== undefined && (!Number.isFinite(d.fs) || d.fs < 20 || d.fs > 48)) return null;
-    if(d.theme !== undefined && d.theme !== null && d.theme !== "dark" && d.theme !== "light") return null;
+    if(d.theme !== undefined && d.theme !== null && d.theme !== "dark" && d.theme !== "light" && d.theme !== "system") return null;
     if(d.appPrefs !== undefined && (!d.appPrefs || typeof d.appPrefs !== "object" || Array.isArray(d.appPrefs))) return null;
     if(d.notes !== undefined) d.notes = qxCleanNotes(d.notes);
     if(d.goal !== undefined) d.goal = qxCleanGoal(d.goal);
@@ -1143,7 +1148,7 @@ function importUserBackup(file, onDone){
     if(d.edition === "bn.bengali" || d.edition === "bn.zakaria") add("edition", d.edition);
     if(d.reciter && RECITERS.some(r => r[0] === d.reciter)) add("reciter", d.reciter);
     if(Number.isFinite(d.fs) && d.fs >= 20 && d.fs <= 48) add("fs", d.fs);
-    if(d.theme === "dark" || d.theme === "light") add("theme", d.theme);
+    if(d.theme === "dark" || d.theme === "light" || d.theme === "system") add("theme", d.theme);
     if(d.appPrefs && typeof d.appPrefs === "object" && !Array.isArray(d.appPrefs)) add("appPrefs", { ...appPrefs, ...d.appPrefs });
 
     const previousValues = new Map();
@@ -1196,10 +1201,8 @@ function importUserBackup(file, onDone){
       fs = d.fs;
       document.documentElement.style.setProperty("--qx-fs-ar-base", fs + "px");
     }
-    if(d.theme === "dark" || d.theme === "light"){
-      document.documentElement.setAttribute("data-theme", d.theme);
-      const themeToggle = document.getElementById("themeToggle");
-      if(themeToggle) themeToggle.textContent = d.theme === "dark" ? "{{light_mode}}" : "{{dark_mode}}";
+    if(d.theme === "dark" || d.theme === "light" || d.theme === "system"){
+      window.qxSetDisplayMode(d.theme);
     }
     if(d.appPrefs && typeof d.appPrefs === "object" && !Array.isArray(d.appPrefs)){
       appPrefs = { ...appPrefs, ...d.appPrefs };
@@ -1739,10 +1742,43 @@ function openSettingsModal(initialPage) {
   settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink);
   body.appendChild(settingsLinks);
 
+  // Display mode is independent of decorative color/theme presets.
+  const displayModeSec = accSection("Display mode", "contrast", "Light, Dark অথবা ডিভাইসের সেটিং অনুসরণ করুন");
+  const displayModeOptions = mk("div", "qx-display-mode-options");
+  const displayModeButtons = {};
+  [["light","Light"],["dark","Dark"],["system","System"]].forEach(([value,label]) => {
+    const button = mk("button", "qx-settings-display-mode", label);
+    button.type = "button";
+    button.setAttribute("aria-pressed", "false");
+    button.onclick = () => {
+      window.qxSetDisplayMode(value);
+      Object.keys(displayModeButtons).forEach(key => {
+        const selected = key === value;
+        displayModeButtons[key].classList.toggle("on", selected);
+        displayModeButtons[key].setAttribute("aria-pressed", selected ? "true" : "false");
+      });
+      showToast("Display mode: " + label);
+    };
+    displayModeButtons[value] = button;
+    displayModeOptions.appendChild(button);
+  });
+  displayModeSec.appendChild(displayModeOptions);
+  const syncDisplayMode = () => {
+    const selected = window.qxGetDisplayMode();
+    Object.keys(displayModeButtons).forEach(key => {
+      const active = key === selected;
+      displayModeButtons[key].classList.toggle("on", active);
+      displayModeButtons[key].setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  };
+  syncDisplayMode();
+
   function renderSettingsHome() {
     liveSync.forEach(fn => fn());
     body.replaceChildren();
     body.appendChild(settingsLinks);
+    syncDisplayMode();
+    body.appendChild(displayModeSec);
     body.appendChild(themeSec);
     body.appendChild(langSec);
     body.appendChild(gesSec);
