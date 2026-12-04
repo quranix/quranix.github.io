@@ -783,6 +783,38 @@ function qxCleanAlerts(x){
   };
 }
 
+function qxCleanHadithBookmarks(source){
+  if(!Array.isArray(source) || source.length>10000) return undefined;
+  const collections=new Set(["Bukhari","Muslim","AbuDaud","At-tirmizi","Al-Nasai","Ibne-Mazah"]);
+  const seen=new Set(), out=[];
+  source.forEach(function(item){
+    if(!item || typeof item!=="object" || Array.isArray(item) ||
+       !["book","chapter","hadith"].includes(item.type) || !collections.has(item.col)) return;
+    const clean={type:item.type,col:item.col};
+    if(typeof item.colName==="string") clean.colName=item.colName.slice(0,120);
+    if(typeof item.title==="string") clean.title=item.title.slice(0,200);
+    if(typeof item.chapterTitle==="string") clean.chapterTitle=item.chapterTitle.slice(0,200);
+    if(item.type==="chapter" || item.type==="hadith"){
+      const chapter=Number(item.chapter);
+      if(!Number.isInteger(chapter) || chapter<0 || chapter>100) return;
+      clean.chapter=chapter;
+    }
+    if(item.type==="hadith"){
+      const hid=String(item.hid==null?"":item.hid);
+      if(!/^[A-Za-z0-9_-]{1,40}$/.test(hid)) return;
+      clean.hid=hid;
+    }
+    clean.id=item.type==="book" ? "book|"+clean.col :
+      item.type==="chapter" ? "chapter|"+clean.col+"|"+clean.chapter :
+      "hadith|"+clean.col+"|"+clean.hid;
+    clean.ts=Number.isFinite(item.ts) && item.ts>=0 ? item.ts : 0;
+    if(seen.has(clean.id)) return;
+    seen.add(clean.id);
+    out.push(clean);
+  });
+  return out;
+}
+
 function qxCleanKhatam(source){
   const total=6236;
   if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
@@ -992,6 +1024,7 @@ function qxSafeParseBackup(raw){
     if(d.goal !== undefined) d.goal = qxCleanGoal(d.goal);
     if(d.prayerAlerts !== undefined) d.prayerAlerts = qxCleanAlerts(d.prayerAlerts);
     if(d.tracker !== undefined) d.tracker = qxCleanTracker(d.tracker);
+    if(d.hadithBookmarks !== undefined) d.hadithBookmarks = qxCleanHadithBookmarks(d.hadithBookmarks);
     if(d.khatam !== undefined) d.khatam = qxCleanKhatam(d.khatam);
     if(d.appPrefs !== undefined) d.appPrefs = qxCleanAppPrefs(d.appPrefs);
     return parsed;
