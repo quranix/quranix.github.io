@@ -2292,7 +2292,11 @@ setInterval(checkPrayerAlerts, 5000);
         }
       }
     }catch(e){}
-    if((mode==='prayer'||mode==='more') && word) out += buildGlobalSearchResults(word,hre);
+    if((mode==='prayer'||mode==='more') && word){
+      var quranMatchCount=(out.match(/class="pp-result"/g)||[]).length;
+      if(quranMatchCount) out='<div class="pp-mini" style="margin:14px 0 6px;font-weight:800;color:var(--qx-main-color)">কুরআন · '+(typeof toBn==='function'?toBn(quranMatchCount):quranMatchCount)+'</div>'+out;
+      out += buildGlobalSearchResults(word,hre);
+    }
     if(!out) out='<div class="pp-mini">কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</div>';
     resEl.innerHTML=out;
     var resultCount=resEl.querySelectorAll('[data-surah],[data-ayah],[data-global]').length;
