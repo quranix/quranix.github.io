@@ -2067,7 +2067,9 @@ setInterval(checkPrayerAlerts, 5000);
   var searchMode='word';
   function isGlobalSearchContext(){
     var homeButton=document.getElementById('navHome');
-    return mode!=='quran' || !!(homeButton && homeButton.classList.contains('on'));
+    var isHome=!!(homeButton && homeButton.classList.contains('on') &&
+      !document.body.classList.contains('reader-active') && !(typeof reading !== 'undefined' && reading));
+    return mode!=='quran' || isHome;
   }
   function renderSearchPopup(){
     box.classList.add('wide'); box.classList.toggle('wide-fixed', searchMode==='word');
