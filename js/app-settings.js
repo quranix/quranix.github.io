@@ -1146,11 +1146,18 @@ function importUserBackup(file, onDone){
     if(d.appPrefs && typeof d.appPrefs === "object" && !Array.isArray(d.appPrefs)) add("appPrefs", { ...appPrefs, ...d.appPrefs });
 
     const previousValues = new Map();
+    // Snapshot every target key before changing anything. If a read fails, do not
+    // enter rollback: some keys may not have a known previous value yet.
     try{
       entries.forEach(([key]) => previousValues.set(key, localStorage.getItem(key)));
+    }catch(e){
+      showToast("ব্যাকআপ রিস্টোরের আগে ডেটা যাচাই করা যায়নি। স্টোরেজ অনুমতি পরীক্ষা করুন।");
+      return;
+    }
+    try{
       entries.forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)));
     }catch(e){
-      // Remove partially written values first, then restore the exact previous strings.
+      // All old values are known; remove the partial import, then restore snapshots.
       entries.forEach(([key]) => { try{ localStorage.removeItem(key); }catch(rollbackError){} });
       previousValues.forEach((value, key) => {
         if(value !== null){ try{ localStorage.setItem(key, value); }catch(rollbackError){} }
