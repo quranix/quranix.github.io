@@ -4,7 +4,7 @@
    BASED ON: your sw.js (v2.0.109) structure + v2.0.119 version from sw_2aa6e4.js
 */
 
-const CACHE = 'quranix-v2.0.200';
+const CACHE = 'quranix-v2.0.201';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v2';
 const CACHE_PREFIX = 'quranix-';
 
@@ -198,6 +198,19 @@ async function cacheFirst(request, cacheRequest) {
 }
 
 self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'QX_HARD_REFRESH') {
+    const reply = event.ports && event.ports[0];
+    event.waitUntil((async () => {
+      try {
+        await syncAssets();
+        if (reply) reply.postMessage({ ok:true });
+      } catch (error) {
+        console.warn('[Quranix SW] Hard refresh sync incomplete', error);
+        if (reply) reply.postMessage({ ok:false });
+      }
+    })());
+    return;
+  }
   if (event.data && event.data.type === 'QX_SYNC_ASSETS') {
     event.waitUntil(syncAssets().catch(error => {
       console.warn('[Quranix SW] Asset sync incomplete', error);
