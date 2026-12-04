@@ -1013,7 +1013,7 @@ body.inside-page .ayah .bn {
 .qx-file-folders [data-qx-folder] { position:relative; }
 .qx-file-list { display:none; min-width:0; }
 .qx-file-tools .pp-input { flex:1 1 auto; min-width:0; }
-.qx-file-folders { display:flex; flex-direction:column; gap:8px; margin:0 0 14px; }
+.qx-file-folders { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 14px; }
 .qx-file-list .dl-item { background:var(--qx-card-bg); }
 .qx-file-section-title { color:var(--qx-main-color); font-size:var(--qx-fs-md); }
 .qx-file-folder { position:relative; display:flex; flex-direction:row; align-items:center; gap:12px; min-width:0; width:100%; padding:12px 38px 12px 13px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; cursor:pointer; }
@@ -1079,8 +1079,6 @@ body.inside-page .ayah .bn {
 
 @media(max-width:480px) {
 #gridPopupBox:has(.qx-file-toolbar) { padding:12px; background:var(--qx-card-bg); }
-
-.qx-file-folders { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 
 .qx-file-folder { padding:11px 34px 11px 11px; }
 
@@ -1413,9 +1411,3 @@ body.inside-page .ayah .bn {
 .qx-tafsir-reader-ayah b { color:var(--qx-main-color); font-size:var(--qx-fs-sm); }
 .qx-tafsir-reader-ayah p { margin:7px 0 0; color:var(--qx-text-color); font-size:var(--qx-fs-md); line-height:1.8; white-space:pre-wrap; }
 
-
-/* Download Manager toolbar: folder title, search and file rows share one left edge. */
-.qx-file-toolbar { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:10px; }
-.qx-file-path { width:100%; min-width:0; }
-.qx-file-tools { width:100%; min-width:0; justify-content:flex-start; }
-.qx-file-tools .pp-input { width:100%; min-width:0; }
