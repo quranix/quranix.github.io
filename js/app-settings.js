@@ -783,6 +783,66 @@ function qxCleanAlerts(x){
   };
 }
 
+function qxCleanTracker(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  function validDateKey(key){
+    if(typeof key!=="string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return false;
+    const parts=key.split("-").map(Number), year=parts[0], month=parts[1], day=parts[2];
+    if(year<1900 || year>2100 || month<1 || month>12 || day<1 || day>31) return false;
+    const date=new Date(Date.UTC(year,month-1,day));
+    return date.getUTCFullYear()===year && date.getUTCMonth()===month-1 && date.getUTCDate()===day;
+  }
+  function cleanDayFlags(raw, allowed){
+    const out={};
+    if(!raw || typeof raw!=="object" || Array.isArray(raw)) return out;
+    Object.keys(raw).slice(0,5000).forEach(function(date){
+      if(!validDateKey(date)) return;
+      const sourceDay=raw[date];
+      if(!sourceDay || typeof sourceDay!=="object" || Array.isArray(sourceDay)) return;
+      const day={};
+      allowed.forEach(function(key){ if(sourceDay[key]===true || sourceDay[key]===1) day[key]=1; });
+      if(Object.keys(day).length) out[date]=day;
+    });
+    return out;
+  }
+  function cleanRoza(raw){
+    const out={};
+    if(!raw || typeof raw!=="object" || Array.isArray(raw)) return out;
+    Object.keys(raw).slice(0,5000).forEach(function(date){
+      if(validDateKey(date) && (raw[date]===true || raw[date]===1)) out[date]=1;
+    });
+    return out;
+  }
+  function cleanHabitDays(raw){
+    const out={};
+    if(!raw || typeof raw!=="object" || Array.isArray(raw)) return out;
+    Object.keys(raw).slice(0,5000).forEach(function(date){
+      if(validDateKey(date) && (raw[date]===true || raw[date]===1)) out[date]=1;
+    });
+    return out;
+  }
+  const habits=[], ids=new Set();
+  if(Array.isArray(source.habits)){
+    source.habits.slice(0,100).forEach(function(h,index){
+      if(!h || typeof h!=="object" || Array.isArray(h) ||
+         typeof h.name!=="string" || !h.name.trim() || h.name.trim().length>40) return;
+      const id=(typeof h.id==="number" && Number.isFinite(h.id)) ? String(h.id) :
+        (typeof h.id==="string" && h.id.length>0 && h.id.length<=80 ? h.id : "backup-habit-"+index);
+      if(ids.has(id)) return;
+      ids.add(id);
+      const habit={id:id,name:h.name.trim(),days:cleanHabitDays(h.days)};
+      if(typeof h.icon==="string" && h.icon.length<=8) habit.icon=h.icon;
+      habits.push(habit);
+    });
+  }
+  return {
+    namaz:cleanDayFlags(source.namaz,["fajr","dhuhr","asr","maghrib","isha"]),
+    roza:cleanRoza(source.roza),
+    dhikr:cleanDayFlags(source.dhikr,["morning","evening","sleep","durud"]),
+    habits:habits
+  };
+}
+
 function getLocalISO(){
   const d = new Date();
   const tzOffset = -d.getTimezoneOffset();
@@ -873,6 +933,7 @@ function qxSafeParseBackup(raw){
     if(d.notes !== undefined) d.notes = qxCleanNotes(d.notes);
     if(d.goal !== undefined) d.goal = qxCleanGoal(d.goal);
     if(d.prayerAlerts !== undefined) d.prayerAlerts = qxCleanAlerts(d.prayerAlerts);
+    if(d.tracker !== undefined) d.tracker = qxCleanTracker(d.tracker);
     return parsed;
   }catch(e){
     return null;
@@ -914,15 +975,7 @@ function importUserBackup(file, onDone){
     if(d.hadithRead && typeof d.hadithRead === "object" && !Array.isArray(d.hadithRead)) add("quranix_hadith_read", d.hadithRead);
     if(Array.isArray(d.hadithBookmarks)) add("quranix_hadith_bookmarks", d.hadithBookmarks);
     if(d.khatam && typeof d.khatam === "object" && !Array.isArray(d.khatam)) add("quranix_khatam", d.khatam);
-    if(d.tracker && typeof d.tracker === "object" && !Array.isArray(d.tracker)) {
-      const trackerSafe = {
-        namaz: d.tracker.namaz && typeof d.tracker.namaz === "object" && !Array.isArray(d.tracker.namaz) ? d.tracker.namaz : {},
-        roza: d.tracker.roza && typeof d.tracker.roza === "object" && !Array.isArray(d.tracker.roza) ? d.tracker.roza : {},
-        dhikr: d.tracker.dhikr && typeof d.tracker.dhikr === "object" && !Array.isArray(d.tracker.dhikr) ? d.tracker.dhikr : {},
-        habits: Array.isArray(d.tracker.habits) ? d.tracker.habits.filter(h => h && typeof h === "object" && typeof h.name === "string").slice(0,100) : []
-      };
-      add("quranix_tracker", trackerSafe);
-    }
+    if(d.tracker && typeof d.tracker === "object" && !Array.isArray(d.tracker)) add("quranix_tracker", d.tracker);
     if(d.edition === "bn.bengali" || d.edition === "bn.zakaria") add("edition", d.edition);
     if(d.reciter && RECITERS.some(r => r[0] === d.reciter)) add("reciter", d.reciter);
     if(Number.isFinite(d.fs) && d.fs >= 20 && d.fs <= 48) add("fs", d.fs);
