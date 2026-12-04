@@ -1533,16 +1533,12 @@ nav button b .ms {
   margin: 0;
 }
 
-nav button b .qx-quran-rehal {
+nav button b .ms.qi[data-i="quran"] {
   display:block;
   width:24px;
   height:24px;
-  overflow:visible;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.55;
-  stroke-linecap:round;
-  stroke-linejoin:round;
+  font-size:24px;
+  line-height:1;
 }
 
 .home-tiles {
