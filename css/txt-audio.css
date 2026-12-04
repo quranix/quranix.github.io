@@ -542,8 +542,8 @@ body.reader-active #app {
   overflow-y: auto;
   overscroll-behavior: contain;
   z-index: 30;
-  background: var(--qx-tile-bg);
-  border: 0;
+  background: var(--qx-card-bg);
+  border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
   box-shadow: 0 10px 25px rgba(0,0,0,.18);
   padding: calc(7px * var(--qx-scale));
@@ -552,6 +552,12 @@ body.reader-active #app {
 .ayah-menu.open {
   display: flex;
   flex-direction: column;
+}
+
+/* Keep menu items transparent so the opaque popup surface remains continuous. */
+.ayah-menu.open > button {
+  background: transparent;
+  color: var(--qx-text-color);
 }
 
 .ayah-menu.align-left {
