@@ -1766,7 +1766,13 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 .qx-surah-banner.qx-sb2 {
   position:relative;
   display:grid;
+  grid-template-columns:minmax(0,1fr);   /* একটাই কলাম — পুরো ব্যানার জুড়ে */
   grid-template-rows:auto 1px minmax(44px,1fr) auto;
+  justify-content:stretch;
+  justify-items:stretch;
+  box-sizing:border-box;
+  width:100%;
+  max-width:none;
   align-items:center;
   min-height:clamp(132px,19vw,168px);
   aspect-ratio:auto;
@@ -1778,6 +1784,8 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 
 .qx-sb2 .qx-sb-top {
   grid-row:1;
+  grid-column:1;
+  justify-self:stretch;
   position:relative;
   z-index:1;
   display:grid;
@@ -1791,6 +1799,8 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 
 .qx-sb2 .qx-sb-div {
   grid-row:2;
+  grid-column:1;
+  justify-self:stretch;
   width:100%;
   height:1px;
   margin:2px 0 0;
@@ -1799,6 +1809,7 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 
 .qx-surah-banner.qx-sb2 .qx-sb-bism {
   grid-row:3;
+  grid-column:1;
   justify-self:center;
   align-self:center;
   display:block;
@@ -1819,6 +1830,8 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 
 .qx-sb2 .qx-sb-bottom {
   grid-row:4;
+  grid-column:1;
+  justify-self:stretch;
   position:relative;
   z-index:1;
   display:flex;
