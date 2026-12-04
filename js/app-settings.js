@@ -110,6 +110,17 @@ window.qxThemeFallback = function(){
   const P = window.QX_THEME_PRESETS, prev = lsGet("qx_theme_prev", null);
   return P.find(t => t.id === prev && !t.season) || P.find(t => t.id === "default") || P[0] || null;
 };
+/* থিমের রঙ অনুযায়ী ব্রাউজারের address bar-এর রঙ মিলিয়ে দেয়। */
+window.qxSyncThemeColor = function(){
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(!meta) return;
+  requestAnimationFrame(function(){
+    const header = document.querySelector("body > header");
+    if(!header) return;
+    const color = getComputedStyle(header).backgroundColor;
+    if(color !== "rgba(0, 0, 0, 0)" && color !== "transparent") meta.setAttribute("content", color);
+  });
+};
 /* থিম প্রয়োগ (সেটিংস, পপ আপ ও অ্যাপ চালুর সময় একই ফাংশন)। silent = true হলে টোস্ট দেখায় না। */
 window.qxThemeApply = function(theme, silent){
   const root = document.documentElement, P = window.QX_THEME_PRESETS;
@@ -121,6 +132,7 @@ window.qxThemeApply = function(theme, silent){
     if(colors[k]) root.style.setProperty(k, colors[k]); else root.style.removeProperty(k);
   });
   root.dataset.qxTheme = saved.id;
+  if(saved.flat === true) root.dataset.qxFlat = "true"; else delete root.dataset.qxFlat;
   root.dataset.homeTheme = saved.id;
   const imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\//, "")) : "";
   /* বাইরের ব্যাকগ্রাউন্ড: ছবির থিমে থিমের রঙ; বাকিতে CSS-ই ঠিক করে (লাইট/ডার্ক দুই মোডে)।
@@ -141,6 +153,7 @@ window.qxThemeApply = function(theme, silent){
   lsSet("qx_theme", saved.id);
   lsSet("qx_theme_config", saved);
   document.querySelectorAll(".qx-settings-theme-card").forEach(card => card.classList.toggle("on", card.dataset.themeId === saved.id));
+  window.qxSyncThemeColor();
   // থিম সঙ্গে সঙ্গে প্রয়োগ হয়; নির্বাচিত কার্ডই পরিবর্তনের দৃশ্যমান নিশ্চিতকরণ।
 };
 /* মৌসুমের পপ আপ: রমজানের শুরু, লাইলাতুল কদর, দুই ঈদ। প্রতিটি হিজরি বছরে একবারই (থিম নিলেও, না নিলেও)।
@@ -196,6 +209,7 @@ window.qxThemeSeasonPopup = function(){
     if(saved && saved.id && window.qxThemeIsExpired(saved.id)) saved = window.qxThemeFallback();
     if(!saved || !saved.id) saved = themes.find(function(theme){ return theme.id === "default"; }) || themes[0];
     if(saved) window.qxThemeApply(saved, true);
+    window.qxSyncThemeColor();
   });
   const lang = lsGet("qx_lang","bn");
   document.documentElement.setAttribute("lang",lang === "en" ? "en" : "bn");
@@ -212,6 +226,7 @@ document.getElementById("themeToggle").onclick = () => {
   const root = document.documentElement;
   root.classList.add("theme-switching");
   root.setAttribute("data-theme", next);
+  window.qxSyncThemeColor();
   lsSet("theme", next);
   const tBtn = document.getElementById("themeToggle");
   const tIcon = tBtn.querySelector(".ms");
