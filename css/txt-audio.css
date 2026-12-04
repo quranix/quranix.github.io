@@ -1782,7 +1782,7 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   position:relative;
   z-index:1;
   display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,1fr) minmax(0,42%);
   direction:ltr;
   align-items:center;
   column-gap:12px;
@@ -1834,12 +1834,14 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 
 .qx-sb2 .qx-sb-ar {
   grid-column:2;
-  justify-self:end;
+  justify-self:stretch;
+  width:100%;
   min-width:0;
   max-width:100%;
   margin:0;
   text-align:right;
   direction:rtl;
+  overflow-wrap:anywhere;
   font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif;
   font-size:calc(var(--qx-fs-ar) * .78);
   line-height:1.7;
