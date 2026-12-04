@@ -1,13 +1,24 @@
-/* tools.css — feature pages: home, prayer times & azan, hijri, tasbih/qibla/zakat, tracker,
-   asma-ul-husna, dua, hadith/topics/dictionary, plus shared UI overrides.
+/* tools.css — feature pages: home,
+prayer times & azan,
+hijri,
+tasbih/qibla/zakat,
+tracker,
+asma-ul-husna,
+dua,
+hadith/topics/dictionary{
+  background: var(--qx-border);
+  color: var(--qx-text-color);
+}@media (hover: hover) {
+plus shared UI overrides.
    Load order: fonts-themes.css -> base.css -> txt-audio.css -> tools.css -> settings.css
    Rule order inside this file matters (equal-specificity rules): do not re-sort. */
 
 /* ---------- Shared UI overrides (header, nav, audio bar, buttons, focus, modals) ---------- */
 
-.icon-btn:hover {
+.icon-btn:hover{
   background: var(--qx-border);
   color: var(--qx-text-color);
+}
 }
 
 .ac-toggle input {
@@ -52,7 +63,7 @@
   -webkit-user-select: none;
 }
 
-@media(max-width:480px) {
+@media(max-width:480px){
 #gridPopupOverlay {
     padding: calc(10px * var(--qx-scale));
   }
@@ -71,7 +82,7 @@
 
 }
 
-@media (max-width: 420px) {
+@media (max-width: 420px){
 .qx-full-audio-page {
     padding-left: 9px;
     padding-right: 9px;
@@ -129,7 +140,7 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-height:480px) and (orientation:landscape) {
+@media (max-height:480px) and (orientation:landscape){
 .audio-bar.with-nav {
     bottom: calc(36px + env(safe-area-inset-bottom));
   }
@@ -157,7 +168,7 @@ body > header {
 
 }
 
-@media(max-width:380px) {
+@media(max-width:380px){
 #gridDropdown {
     width: min(300px,calc(100vw - 24px));
   }
@@ -168,7 +179,7 @@ nav button span {
 
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .surah-item {
     gap: 9px;
     padding: calc(10px * var(--qx-scale));
@@ -183,21 +194,21 @@ nav button span {
 
 }
 
-@media (min-width:600px) {
+@media (min-width:600px){
 .ac-box {
     max-width: 600px;
   }
 
 }
 
-@media(max-width:360px) {
+@media(max-width:360px){
 body.inside-page .ayah .ar {
     overflow-wrap: anywhere;
   }
 
 }
 
-@media (min-width:900px) {
+@media (min-width:900px){
 nav {
   left: 50%;
   right: auto;
@@ -246,7 +257,7 @@ main {
 
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .bar {
     gap: 7px;
   }
@@ -267,26 +278,26 @@ header h1#title {
 
 }
 
-@media (max-width:380px) {
+@media (max-width:380px){
 .switch-btn {
     min-width: 80px;
   }
 
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .qx-fa-topbar {margin-left:0;margin-right:0;padding-left:12px;padding-right:12px}
 
 }
 
-@media(max-width:380px) {
+@media(max-width:380px){
 .quick-jump {
     gap: 5px;
   }
 
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px){
 nav::before {
     border: 1px solid var(--qx-border);
     border-bottom: 0;
@@ -299,7 +310,7 @@ nav::after {
 
 }
 
-@media (max-width: 420px) {
+@media (max-width: 420px){
 .header-tools {
     gap: 4px;
   }
@@ -318,7 +329,7 @@ nav::after {
   color: var(--qx-meta-color);
 }
 
-@media(max-width:380px) {
+@media(max-width:380px){
 #gridPopupBox {
     width: calc(100vw - 20px);
     padding: calc(12px * var(--qx-scale));
@@ -326,7 +337,7 @@ nav::after {
 
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 body > header {
     padding-left: 10px;
     padding-right: 10px;
@@ -336,7 +347,7 @@ body > header {
 
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px){
 nav {
     border: 0;
     border-radius: 0;
@@ -345,7 +356,7 @@ nav {
 
 }
 
-@media(max-width:360px) {
+@media(max-width:360px){
 .header-btn {
     min-width: calc(40px * var(--qx-scale));
     min-height: calc(40px * var(--qx-scale));
@@ -359,7 +370,7 @@ nav {
   font-size: calc(24px * var(--qx-scale));
 }
 
-@media (max-width: 420px) {
+@media (max-width: 420px){
 .header-btn, #back {
     width: calc(38px * var(--qx-scale));
     height: calc(38px * var(--qx-scale));
@@ -370,7 +381,7 @@ nav {
 
 }
 
-@media (max-width: 360px) {
+@media (max-width: 360px){
 .header-btn, #back {
     width: calc(36px * var(--qx-scale));
     height: calc(36px * var(--qx-scale));
@@ -474,28 +485,28 @@ nav {
   min-height: 52px;
 }
 
-@media (min-width:900px) {
+@media (min-width:900px){
 .home-tiles {
     gap: 14px;
   }
 
 }
 
-@media(max-width:360px) {
+@media(max-width:360px){
 .home-browse-nav {
     gap: 6px;
   }
 
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .home-tiles {
     gap: 12px;
   }
 
 }
 
-@media (min-width:520px) {
+@media (min-width:520px){
 .home-tiles,
   .home-quick-actions {
     gap: 12px;
@@ -503,7 +514,7 @@ nav {
 
 }
 
-@media (max-width:380px) {
+@media (max-width:380px){
 .home-quick-actions,
   .home-category-grid {
     gap: 6px;
@@ -1011,19 +1022,19 @@ html[data-reduced-motion] .qx-fd.flip b {
   border-radius: var(--qx-radius-pill);
 }
 
-@media (max-width:380px) {
+@media (max-width:380px){
 .alert-row select {
     max-width: 100%;
   }
 
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .qx-fa-hero-art {min-height:240px}
 
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce){
 .qx-fd.flip b {
     animation: none;
   }
@@ -1067,14 +1078,14 @@ html[data-reduced-motion] .qx-fd.flip b {
   margin: 6px 0 8px;
 }
 
-@media (max-height:480px) and (orientation:landscape) {
+@media (max-height:480px) and (orientation:landscape){
 .hero {
     padding: calc(10px * var(--qx-scale));
   }
 
 }
 
-@media (max-width:380px) {
+@media (max-width:380px){
 .qx-district-sheet { padding:12px; }
 
 .qx-district-sheet .qx-district-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -1085,7 +1096,7 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 }
 
-@media(max-width:380px) {
+@media(max-width:380px){
 .qx-azan-prayer-row {padding:10px}
 
 .qx-azan-prayer-info {column-gap:7px}
@@ -1149,8 +1160,10 @@ html[data-reduced-motion] .qx-fd.flip b {
   transition: background .18s ease,border-color .18s ease,transform .15s ease;
 }
 
-.hijri-day.today:hover {
+@media (hover: hover) {
+.hijri-day.today:hover{
   background: var(--qx-main-color);
+}
 }
 
 .hijri-day .hnum {
@@ -1219,15 +1232,20 @@ html body .ms.qi.f:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::
 html body button.on .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
 html body button.active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
 html body button[aria-pressed="true"] .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body [role="button"]:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
 html body [role="button"]:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
 html body nav button.on .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body button:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
 html body button:focus-visible .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
 html body button:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body .g-menu-item:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before {
+html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before{
   content: var(--qi-s);
+}
+
+@media (hover: hover) {
+html body [role="button"]:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body button:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body .g-menu-item:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before{
+  content: var(--qi-s);
+}
 }
 
 .hijri-info-overlay.open {
@@ -1297,7 +1315,7 @@ html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri
   background: transparent;
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .hijri-info-overlay {
     padding: calc(10px * var(--qx-scale));
     align-items: flex-end;
@@ -1317,7 +1335,7 @@ html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri
   white-space: pre-line;
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .hijri-info-box {
     max-height: 88dvh;
     border-radius: var(--qx-radius-lg);
@@ -1343,14 +1361,14 @@ html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri
   -webkit-backdrop-filter: blur(6px);
 }
 
-@media (min-width:900px) {
+@media (min-width:900px){
 .hijri-cal {
     gap: 6px;
   }
 
 }
 
-@media (min-width:600px) {
+@media (min-width:600px){
 .hijri-day {
     min-height: calc(56px * var(--qx-scale));
     font-size: var(--qx-fs-sm);
@@ -1590,7 +1608,7 @@ html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri
   text-align: center;
 }
 
-@media (max-height:480px) and (orientation:landscape) {
+@media (max-height:480px) and (orientation:landscape){
 .tbtn {
     width: 150px;
     height: 150px;
@@ -1621,7 +1639,7 @@ html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri
   color: var(--qx-on-main);
 }
 
-@media (min-width:600px) {
+@media (min-width:600px){
 .tbtn {
     width: 240px;
     height: 240px;
@@ -1629,7 +1647,7 @@ html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri
 
 }
 
-@media (max-width:380px) {
+@media (max-width:380px){
 .compass-dial {
     width: min(76vw,230px);
     height: min(76vw,230px);
@@ -1879,7 +1897,7 @@ html[data-theme="dark"] .trk-cat {
 
 .trk-ring-badge { font-family:inherit; font-weight:700; font-size:11px; text-anchor:middle; }
 
-@media (prefers-reduced-motion:reduce) {
+@media (prefers-reduced-motion:reduce){
 .qx-tracker-home-fill { transition:none; }
 
 }
@@ -1892,7 +1910,7 @@ html[data-theme="dark"] .trk-cat {
 
 .trk-multi-arc { stroke-width:9; stroke-linecap:round; transition:stroke-dasharray .45s ease; }
 
-@media (max-width:390px) {
+@media (max-width:390px){
 .trk-multi-card { gap:10px; padding:12px; }
 
 .trk-multi-ring { flex-basis:40%; min-width:104px; }
@@ -1901,7 +1919,7 @@ html[data-theme="dark"] .trk-cat {
 
 }
 
-@media (prefers-reduced-motion:reduce) {
+@media (prefers-reduced-motion:reduce){
 .trk-multi-arc,.trk-ring-arc { transition:none; }
 
 }
@@ -2036,14 +2054,14 @@ nav button.on .dua-ic {
   border-bottom: 1px solid color-mix(in srgb, var(--qx-border) 80%, transparent);
 }
 
-@media (min-width:900px) {
+@media (min-width:900px){
 .asma-grid {
     grid-template-columns: repeat(4,1fr);
   }
 
 }
 
-@media (min-width:600px) {
+@media (min-width:600px){
 .asma-grid {
     grid-template-columns: repeat(3,1fr);
   }
@@ -2170,7 +2188,7 @@ nav button.on .dua-ic {
   line-height: 1.65;
 }
 
-@media(max-width:520px) {
+@media(max-width:520px){
 body.inside-page .ayah:not(.hadith-local) .no>span:first-child {
     flex: 1 1 100%;
   }
@@ -2298,9 +2316,11 @@ summary.set-title::after {
   font-size: calc(24px * var(--qx-scale));
 }
 
-.set-stepper button:hover {
+@media (hover: hover) {
+.set-stepper button:hover{
   background: var(--qx-main-soft);
   color: var(--qx-main-color);
+}
 }
 
 .set-stepper button:focus-visible {
@@ -2424,7 +2444,7 @@ summary.set-title::after {
   color:var(--qx-meta-color);
 }
 
-@media(max-width:520px) {
+@media(max-width:520px){
 .surah-item .ar-name {
     font-size: var(--qx-fs-xl);
   }
@@ -2663,7 +2683,7 @@ body.inside-page .ayah .no {
   min-height: calc(96px * var(--qx-scale));
 }
 
-@media(max-width:480px) {
+@media(max-width:480px){
 .pp-row select {
     min-width: 0;
     font-size: var(--qx-fs-md);
@@ -2739,14 +2759,14 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
 
 .qx-fa-progress span {display:none;}
 
-@media (min-width:700px) {
+@media (min-width:700px){
 .ayah .ar {
     line-height: 2.2;
   }
 
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .surah-item .ar-name {
     font-size: var(--qx-fs-xl);
     max-width: 31%;
@@ -2754,7 +2774,7 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
 
 }
 
-@media (min-width:900px) {
+@media (min-width:900px){
 body.inside-page #app {
     max-width: 940px;
     margin: 14px auto;
@@ -2788,7 +2808,7 @@ body.inside-page #app {
 
 .row2 select { min-width:0; width:100%; box-sizing:border-box; }
 
-@media (min-width:900px) {
+@media (min-width:900px){
 body:not(.read-wide) #app,
   body:not(.read-wide).inside-page #app {
     max-width: 720px;
@@ -2853,16 +2873,21 @@ body:not(.read-wide) #app,
 
 .ms.f:where(:not([data-i="hijri"], .he-ic .ms)),
 nav button.on .ms:where(:not([data-i="hijri"], .he-ic .ms)),
-button:hover .ms:where(:not([data-i="hijri"], .he-ic .ms)),
 button:active .ms:where(:not([data-i="hijri"], .he-ic .ms)),
 button:focus-visible .ms:where(:not([data-i="hijri"], .he-ic .ms)),
 button.on .ms:where(:not([data-i="hijri"], .he-ic .ms)),
 button.active .ms:where(:not([data-i="hijri"], .he-ic .ms)),
 button[aria-pressed="true"] .ms:where(:not([data-i="hijri"], .he-ic .ms)),
-[role="button"]:hover .ms:where(:not([data-i="hijri"], .he-ic .ms)),
 [role="button"]:active .ms:where(:not([data-i="hijri"], .he-ic .ms)),
-.g-menu-item:active .ms:where(:not([data-i="hijri"], .he-ic .ms)) {
+.g-menu-item:active .ms:where(:not([data-i="hijri"], .he-ic .ms)){
   font-variation-settings: 'FILL' 1;
+}
+
+@media (hover: hover) {
+button:hover .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+[role="button"]:hover .ms:where(:not([data-i="hijri"], .he-ic .ms)){
+  font-variation-settings: 'FILL' 1;
+}
 }
 
 html[data-theme="dark"] .hijri-info-overlay {
@@ -2879,7 +2904,7 @@ html[data-theme="dark"] .hijri-info-overlay {
 
 .trk-multi-legend i { flex:0 0 9px; width:9px; height:9px; border-radius:50%; background:var(--trk-legend-color); }
 
-@media (min-width:700px) {
+@media (min-width:700px){
 .hadith-pkg,.trk-cat {
     margin-left: 0;
     margin-right: 0;
@@ -2937,8 +2962,10 @@ html.in-app #pwaBanner {
   cursor: pointer;
 }
 
-.set-select:hover {
+@media (hover: hover) {
+.set-select:hover{
   border-color: var(--qx-main-color);
+}
 }
 
 .set-choice-value .ms { flex: 0 0 auto; color: var(--qx-meta-color); }
@@ -3030,9 +3057,11 @@ html.in-app #pwaBanner {
   background: var(--qx-card-bg);
 }
 
-.surah-item:hover {
+@media (hover: hover) {
+.surah-item:hover{
   border-color: var(--qx-main-color);
   background: var(--qx-tile-bg);
+}
 }
 
 .qx-row:first-child {
@@ -3045,10 +3074,12 @@ html.in-app #pwaBanner {
   border: 1px solid var(--qx-border);
 }
 
+@media (hover: hover) {
 .header-btn:hover,
-#back:hover {
+#back:hover{
   border-color: var(--qx-main-color);
   color: var(--qx-main-color);
+}
 }
 
 .qx-custom-copy-action.primary {
@@ -3150,7 +3181,7 @@ html.in-app #pwaBanner {
 
 .qx-fa-surah-pill {margin:0 2px 12px;padding:10px 12px;border-radius:999px;text-align:center;background:var(--qx-main-soft);color:var(--qx-main-color);font-size:13px;font-weight:650;}
 
-@media (max-height:480px) and (orientation:landscape) {
+@media (max-height:480px) and (orientation:landscape){
 body .audio-bar.with-nav {
     bottom: calc(36px + env(safe-area-inset-bottom));
   }
@@ -3171,7 +3202,7 @@ body .audio-bar.with-nav {
   padding: 12px 12px 4px;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 420px){
 .header-btn svg {
     width: calc(20px * var(--qx-scale));
     height: calc(20px * var(--qx-scale));
@@ -3183,7 +3214,7 @@ body .audio-bar.with-nav {
 
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .qx-fa-player {min-height:min(680px,calc(100svh - 205px));padding:14px 12px 12px}
 
 }
@@ -3202,12 +3233,14 @@ body .audio-bar.with-nav {
   font-weight: 600;
 }
 
+@media (hover: hover) {
 .g-menu-item:hover,
-.g-quick-btn:hover {
+.g-quick-btn:hover{
   background: var(--qx-hover);
   border-color: var(--qx-main-color);
   color: var(--qx-text-color);
   box-shadow: 0 2px 7px rgba(0,0,0,.07);
+}
 }
 
 .g-quick-btn .ms {
@@ -3218,12 +3251,14 @@ body .audio-bar.with-nav {
   line-height: 28px;
 }
 
+@media (hover: hover) {
 .home-quick-btn:hover,
-.home-tile:hover {
+.home-tile:hover{
   background: var(--qx-card-bg);
   border-color: var(--qx-main-color);
   box-shadow: 0 6px 18px rgba(0,0,0,0.08);
   transform: translateY(-2px);
+}
 }
 
 .home-browse-nav.is-sticky {
@@ -3254,10 +3289,16 @@ body .audio-bar.with-nav {
   box-shadow: none;
 }
 
-.qx-tool-btn:hover,
-.qx-tool-btn:active {
+.qx-tool-btn:active{
   border-color: var(--qx-main-color);
   color: var(--qx-main-color);
+}
+
+@media (hover: hover) {
+.qx-tool-btn:hover{
+  border-color: var(--qx-main-color);
+  color: var(--qx-main-color);
+}
 }
 
 .qx-tool-btn svg {
@@ -3273,10 +3314,16 @@ body .audio-bar.with-nav {
   box-shadow: none;
 }
 
-#gridDropdown .g-menu-item:hover,
-#gridDropdown .g-menu-item:focus-visible {
+#gridDropdown .g-menu-item:focus-visible{
   background: var(--qx-tile-bg);
   border-color: transparent;
+}
+
+@media (hover: hover) {
+#gridDropdown .g-menu-item:hover{
+  background: var(--qx-tile-bg);
+  border-color: transparent;
+}
 }
 
 .home-quick-btn:active,
@@ -3286,7 +3333,7 @@ body .audio-bar.with-nav {
   transform: translateY(0) scale(.985);
 }
 
-@media (min-width:520px) {
+@media (min-width:520px){
 .home-quick-btn,
   .home-tile {
     min-height: 88px;
@@ -3295,11 +3342,13 @@ body .audio-bar.with-nav {
 
 }
 
-@media (hover:none) {
-.home-tile:hover {
+@media (hover:none){
+@media (hover: hover) {
+.home-tile:hover{
     transform: none;
     box-shadow: var(--qx-shadow);
   }
+}
 
 }
 
@@ -3309,7 +3358,7 @@ body .audio-bar.with-nav {
   border-color: var(--qx-main-color);
 }
 
-@media (max-width:380px) {
+@media (max-width:380px){
 .home-quick-btn,
   .home-category-grid .home-tile {
     padding: calc(8px * var(--qx-scale)) calc(7px * var(--qx-scale));
@@ -3318,8 +3367,13 @@ body .audio-bar.with-nav {
 
 }
 
-.pp-opt:hover,.pp-result:hover,.g-quick-btn:hover,.ayah-menu button:hover {
+@media (hover: hover) {
+.pp-opt:hover,
+.pp-result:hover,
+.g-quick-btn:hover,
+.ayah-menu button:hover{
   background: var(--qx-hover);
+}
 }
 
 /* ---------- Prayer times, azan & flip clock ---------- */
@@ -3379,7 +3433,7 @@ body .audio-bar.with-nav {
 
 .qx-azan-prayer-row.active { border:2px solid var(--qx-main-color); background:var(--qx-main-soft); padding:11px 12px; }
 
-@media(max-width:380px) {
+@media(max-width:380px){
 .qx-azan-prayer-row.active {padding:9px 9px}
 
 }
@@ -3410,10 +3464,12 @@ body .audio-bar.with-nav {
   border-color: var(--qx-main-color);
 }
 
-.hijri-day:hover {
+@media (hover: hover) {
+.hijri-day:hover{
   background: var(--qx-hover);
   border-color: var(--qx-main-color);
   transform: translateY(-2px);
+}
 }
 
 /* ---------- Tracker, khatam & reading goal ---------- */
@@ -3605,9 +3661,11 @@ body .audio-bar.with-nav {
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.hadith-book-card:hover {
+@media (hover: hover) {
+.hadith-book-card:hover{
   border-color: var(--qx-main-color);
   background: var(--qx-hover);
+}
 }
 
 /* ---------- Settings panel ---------- */
@@ -3626,7 +3684,7 @@ body .audio-bar.with-nav {
   cursor: pointer;
 }
 
-@media(max-width:520px) {
+@media(max-width:520px){
 body.inside-page .ayah-actions {
     gap: 5px;
     width: 100%;
@@ -3673,14 +3731,14 @@ body.inside-page .ayah-actions {
   border-top: 1px solid rgba(0,0,0,.06);
 }
 
-@media(max-width:360px) {
+@media(max-width:360px){
 body.inside-page .ayah-actions {
     justify-content: flex-start;
   }
 
 }
 
-@media (max-width: 420px) {
+@media (max-width: 420px){
 .qx-fa-list-head h3 {
     font-size: 15px;
   }
@@ -3752,7 +3810,7 @@ body.inside-page .ayah-actions {
   border-color: var(--qx-main-color);
 }
 
-@media (hover:hover) {
+@media (hover:hover){
 .item:hover,.hadith-pkg:hover,.asma-card:hover,.khatam-card:hover {
     border-color: var(--qx-main-color);
   }
@@ -3837,14 +3895,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: var(--qx-main-color);
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .surah-item .mid b {
     font-size: var(--qx-fs);
   }
 
 }
 
-@media (min-width:900px) {
+@media (min-width:900px){
 nav button {
     min-height: calc(48px * var(--qx-scale));
   }
@@ -3946,12 +4004,14 @@ nav button {
   background: color-mix(in srgb, var(--qx-main-color) 22%, var(--qx-border));
 }
 
-.qx-view-btn:hover {
+@media (hover: hover) {
+.qx-view-btn:hover{
   border-color: var(--qx-main-color);
   background: var(--qx-hover);
 }
+}
 
-@media (max-width: 520px) {
+@media (max-width: 520px){
 .surah-meta .surah-revelation,
   .surah-meta .surah-ayah-count {
     min-height: calc(24px * var(--qx-scale));
@@ -4029,7 +4089,7 @@ nav button {
   border-color: var(--qx-main-color);
 }
 
-@media (max-width:380px) {
+@media (max-width:380px){
 .home-quick-btn>.ms:first-child,
   .home-category-grid .t-ic {
     flex-basis: 28px;
@@ -4111,7 +4171,13 @@ nav button {
   color: var(--qx-meta-color);
 }
 
-.close-btn:hover,.pp-close:hover,.qx-district-sheet-close:hover,.hijri-info-close:hover,.sheet-head>button:hover {background:var(--qx-ibtn-hover);color:var(--qx-text-color);}
+@media (hover: hover) {
+.close-btn:hover,
+.pp-close:hover,
+.qx-district-sheet-close:hover,
+.hijri-info-close:hover,
+.sheet-head>button:hover{background:var(--qx-ibtn-hover);color:var(--qx-text-color);}
+}
 
 .hijri-day.event:focus-visible,.hijri-upcoming:focus-visible {
   outline: 2px solid var(--qx-main-color);
@@ -4428,7 +4494,7 @@ nav button, .bottom-nav button {
   place-items: center;
 }
 
-@media (max-height:480px) and (orientation:landscape) {
+@media (max-height:480px) and (orientation:landscape){
 nav button {
     padding: calc(4px * var(--qx-scale)) 0;
     flex-direction: row;
@@ -4447,7 +4513,7 @@ nav button {
   margin: 12px 2px 4px;
 }
 
-@media(max-width:380px) {
+@media(max-width:380px){
 nav button {
     padding-left: 1px;
     padding-right: 1px;
@@ -4456,7 +4522,7 @@ nav button {
 
 }
 
-@media (min-width:600px) {
+@media (min-width:600px){
 nav button {
     font-size: var(--qx-fs-sm);
     flex: 0 1 150px;
@@ -4605,7 +4671,7 @@ body.inside-page .qx-saved .ayah .no {flex-wrap:nowrap;justify-content:space-bet
 
 .qx-fa-row-play.on {background:var(--qx-top-bar,var(--qx-main-color));color:var(--qx-on-main,#fff);}
 
-@media(max-width:420px) {
+@media(max-width:420px){
 header .bar {
     padding-left: 10px;
     padding-right: 10px;
@@ -4614,14 +4680,14 @@ header .bar {
 
 }
 
-@media (max-width: 420px) {
+@media (max-width: 420px){
 .header-btn .ms, #back .ms {
     font-size: calc(22px * var(--qx-scale));
   }
 
 }
 
-@media(max-width:380px) {
+@media(max-width:380px){
 .quick-jump select,.quick-jump input {
     font-size: var(--qx-fs-sm);
     padding-left: 7px;
@@ -4661,7 +4727,7 @@ header .bar {
   color: var(--qx-main-color);
 }
 
-@media(max-width:360px) {
+@media(max-width:360px){
 .home-browse-nav button {
     padding: calc(7px * var(--qx-scale)) calc(12px * var(--qx-scale));
     font-size: var(--qx-fs-sm);
@@ -4847,7 +4913,7 @@ html[data-size="lite"] .g-quick-btn .ms {
 
 .qx-azan-toggle .ms { display:block; width:1em; height:1em; line-height:1; text-align:center; font-size:21px; }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .qx-fa-hero-art .ms.qi {width:116px;height:116px;font-size:68px}
 
 }
@@ -4889,7 +4955,7 @@ html[data-size="lite"] .g-quick-btn .ms {
   color:var(--qx-text-color);
 }
 
-@media(max-width:520px) {
+@media(max-width:520px){
 body.inside-page .ayah .ar {
     line-height: 2.25;
   }
@@ -4918,7 +4984,7 @@ html[data-size="lite"] .ayah .ar {
   white-space: nowrap;
 }
 
-@media(max-width:420px) {
+@media(max-width:420px){
 .surah-item .mid small {
     font-size: var(--qx-fs-xs);
   }
@@ -4998,7 +5064,7 @@ html[data-size="lite"] .hadith-item .ar {
   color:var(--qx-text-color);
 }
 
-@media(max-width:520px) {
+@media(max-width:520px){
 body.inside-page .ayah {
     border-radius: var(--qx-radius-lg);
     padding: 2px calc(6px * var(--qx-scale));
@@ -5175,10 +5241,14 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 
 /* Grid Navigation icon: only the four panes fill; keep the button surface transparent. */
 #gridMenu { background:transparent; }
-#gridMenu:hover,
 #gridMenu:active,
-#gridMenu[aria-expanded="true"] { background:transparent; }
+#gridMenu[aria-expanded="true"]{ background:transparent; }
+@media (hover: hover) {
+#gridMenu:hover{ background:transparent; }
+}
 #gridMenu svg rect { fill:transparent; transition:fill .16s ease; }
-#gridMenu:hover svg rect,
 #gridMenu:active svg rect,
-#gridMenu[aria-expanded="true"] svg rect { fill:currentColor; }
+#gridMenu[aria-expanded="true"] svg rect{ fill:currentColor; }
+@media (hover: hover) {
+#gridMenu:hover svg rect{ fill:currentColor; }
+}
