@@ -456,13 +456,6 @@ nav {
   --qi-s: "\e806";
 }
 
-/* Hijri calendar icon stays outline even when its navigation item is active:
-   the fill rules above skip [data-i="hijri"]. */
-.ms.qi[data-i="qurbani"] {
-  --qi-o: "\e804";
-  --qi-s: "\e804";
-}
-
 /* ---------- Home page, hero & quick actions ---------- */
 
 .home-browse-heading h2 {
@@ -3713,8 +3706,7 @@ body.inside-page .ayah-actions {
 
 /* ---------- Icon font glyph map ---------- */
 
-.ms[data-i="hijri"],
-.ms[data-i="qurbani"] {
+.ms[data-i="hijri"] {
   font-variation-settings: 'FILL' 0;
 }
 
