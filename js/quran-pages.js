@@ -890,7 +890,9 @@ async function openSurah(n, y, targetAyah){
     sbDiv.setAttribute("aria-hidden", "true");
     surahHeader.appendChild(sbDiv);
     if (n !== 1 && n !== 9) {
-      const b = mkSb("span", "qx-sb-bism", "bismillah");
+      const b = mkSb("span", "qx-sb-bism", "\uFDFD");
+      b.setAttribute("lang", "ar");
+      b.setAttribute("dir", "rtl");
       b.setAttribute("aria-label", "بسم الله الرحمن الرحيم");
       surahHeader.appendChild(b);
     }
