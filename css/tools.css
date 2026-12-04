@@ -2212,8 +2212,8 @@ body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved
 
 .qx-theme-new {position:absolute;top:6px;left:6px;padding:2px 9px;border-radius:999px;background:var(--qx-main-color);color:var(--qx-on-main,#fff);font-size:11px;font-weight:700;line-height:1.5;}
 
-html[data-qx-theme]:not([data-qx-theme="shanti"]) .home-tile,
-html[data-qx-theme]:not([data-qx-theme="shanti"]) .set-row { background:var(--qx-card-bg); }
+html[data-qx-theme]:not([data-qx-flat]) .home-tile,
+html[data-qx-theme]:not([data-qx-flat]) .set-row { background:var(--qx-card-bg); }
 
 /* ---------- Settings panel ---------- */
 
