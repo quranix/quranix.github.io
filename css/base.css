@@ -623,7 +623,7 @@ body.inside-page h1 {
   top: 2px;
   left: 50%;
   transform: translateX(-50%);
-  background: #16a34a;
+  background: var(--qx-main-color);
   color: var(--qx-on-main);
   padding: 0;
   border-radius: 50%;
@@ -643,7 +643,7 @@ body.inside-page h1 {
   left: 50%;
   width: 8px;
   margin-left: -4px;
-  background: #16a34a;
+  background: var(--qx-main-color);
   border-radius: 5px;
 }
 
@@ -651,7 +651,7 @@ body.inside-page h1 {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #16a34a;
+  background: var(--qx-main-color);
   z-index: 2;
   border: 2px solid var(--qx-card-bg);
 }
