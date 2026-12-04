@@ -1215,7 +1215,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     {m:9,d:27,ic:'stars',name:'লাইলাতুল কদর',desc:'শেষ দশকের বেজোড় রাতগুলোতে খুঁজুন — ২৭ তারিখ নিশ্চিত নয়'},
     {m:10,d:1,ic:'star',name:'ঈদুল ফিতর',desc:'রমজান শেষে ঈদ'},
     {m:12,d:9,ic:'wb_sunny',name:'আরাফার দিন',desc:'হজের মূল দিন — হিজরি ৯ জিলহজ'},
-    {m:12,d:10,ic:'i_qurbani',name:'ঈদুল আজহা',desc:'কুরবানির ঈদ'},
+    {m:12,d:10,ic:'pets',name:'ঈদুল আজহা',desc:'কুরবানির ঈদ'},
   ];
   // Concise, source-based notes. Where a date/virtue is disputed, the popup says so explicitly.
   var EVENT_INFO={

@@ -1845,8 +1845,86 @@ function savedToggle(c, id, snap){
   return i < 0;
 }
 function qxSavedFromBackup(d){
-  if (d && d.saved && Array.isArray(d.saved.items) && Array.isArray(d.saved.folders)) return d.saved;
-  if (d && Array.isArray(d.bm)) return { items: d.bm.map(k => ({ c: "quran", id: k, f: null, ts: Date.now() })), folders: [] };
+  if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+
+  if (d.saved !== undefined) {
+    const raw = d.saved;
+    if (!raw || typeof raw !== "object" || Array.isArray(raw) ||
+        !Array.isArray(raw.items) || !Array.isArray(raw.folders) ||
+        raw.items.length > 10000 || raw.folders.length > 500) return null;
+
+    const folders = [];
+    const folderIds = new Set();
+    for (const folder of raw.folders) {
+      if (!folder || typeof folder !== "object" || Array.isArray(folder) ||
+          typeof folder.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(folder.id) ||
+          typeof folder.name !== "string" || !folder.name.trim() || folder.name.trim().length > 80 ||
+          folderIds.has(folder.id)) return null;
+      folderIds.add(folder.id);
+      folders.push({ id: folder.id, name: folder.name.trim() });
+    }
+
+    const items = [];
+    for (const item of raw.items) {
+      if (!item || typeof item !== "object" || Array.isArray(item) ||
+          !["quran", "hadith", "dua"].includes(item.c) ||
+          typeof item.id !== "string" || !item.id.trim() || item.id.length > 160 ||
+          /[\u0000-\u001f\u007f]/.test(item.id)) return null;
+
+      if (item.c === "quran") {
+        const parts = item.id.split(":");
+        const surah = Number(parts[0]), ayah = Number(parts[1]);
+        if (parts.length !== 2 || !Number.isInteger(surah) || surah < 1 || surah > 114 ||
+            !Number.isInteger(ayah) || ayah < 1 || ayah > 286) return null;
+      }
+
+      const cleanItem = {
+        c: item.c,
+        id: item.id.trim(),
+        f: typeof item.f === "string" && folderIds.has(item.f) ? item.f : null,
+        ts: Number.isFinite(item.ts) ? item.ts : Date.now()
+      };
+
+      if (item.snap && typeof item.snap === "object" && !Array.isArray(item.snap)) {
+        const snap = {};
+        const stringLimits = {
+          title: 500, ar: 20000, bn: 20000, en: 4000,
+          ref: 4000, src: 4000, book: 200
+        };
+        Object.keys(stringLimits).forEach(function(key) {
+          if (typeof item.snap[key] === "string") {
+            snap[key] = item.snap[key].slice(0, stringLimits[key]);
+          }
+        });
+        ["chapter", "hid"].forEach(function(key) {
+          const value = item.snap[key];
+          if (Number.isFinite(value) || (typeof value === "string" && value.length <= 80)) {
+            snap[key] = value;
+          }
+        });
+        cleanItem.snap = snap;
+      } else {
+        cleanItem.snap = null;
+      }
+      items.push(cleanItem);
+    }
+    return { items: items, folders: folders };
+  }
+
+  if (d.bm !== undefined) {
+    if (!Array.isArray(d.bm) || d.bm.length > 10000 ||
+        d.bm.some(function(key) {
+          if (typeof key !== "string") return true;
+          const parts = key.split(":");
+          const surah = Number(parts[0]), ayah = Number(parts[1]);
+          return parts.length !== 2 || !Number.isInteger(surah) || surah < 1 || surah > 114 ||
+            !Number.isInteger(ayah) || ayah < 1 || ayah > 286;
+        })) return null;
+    return {
+      items: d.bm.map(k => ({ c: "quran", id: k, f: null, ts: Date.now(), snap: null })),
+      folders: []
+    };
+  }
   return null;
 }
 let last = lsGet("last", null);

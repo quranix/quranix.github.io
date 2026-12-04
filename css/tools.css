@@ -397,8 +397,8 @@ nav {
 }
 
 .ms.qi[data-i="quran"] {
-  --qi-o: "\e851";
-  --qi-s: "\e851";
+  --qi-o: "\e861";
+  --qi-s: "\e861";
 }
 
 .ms.qi[data-i="hadith"] {
@@ -454,13 +454,6 @@ nav {
 .ms.qi[data-i="hijri"] {
   --qi-o: "\e806";
   --qi-s: "\e806";
-}
-
-/* Hijri calendar icon stays outline even when its navigation item is active:
-   the fill rules above skip [data-i="hijri"]. */
-.ms.qi[data-i="qurbani"] {
-  --qi-o: "\e804";
-  --qi-s: "\e804";
 }
 
 /* ---------- Home page, hero & quick actions ---------- */
@@ -1222,18 +1215,18 @@ html[data-reduced-motion] .qx-fd.flip b {
   flex-shrink: 0;
 }
 
-html body .ms.qi.f:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body button.on .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body button.active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body button[aria-pressed="true"] .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body [role="button"]:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body [role="button"]:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body nav button.on .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body button:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body button:focus-visible .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body button:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body .g-menu-item:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before,
-html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], [data-i="qurbani"], .he-ic .ms))::before {
+html body .ms.qi.f:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body button.on .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body button.active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body button[aria-pressed="true"] .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body [role="button"]:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body [role="button"]:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body nav button.on .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body button:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body button:focus-visible .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body button:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body .g-menu-item:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
+html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before {
   content: var(--qi-s);
 }
 
@@ -2858,17 +2851,17 @@ body:not(.read-wide) #app,
 
 /* ---------- Hijri calendar ---------- */
 
-.ms.f:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
-nav button.on .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
-button:hover .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
-button:active .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
-button:focus-visible .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
-button.on .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
-button.active .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
-button[aria-pressed="true"] .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
-[role="button"]:hover .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
-[role="button"]:active .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)),
-.g-menu-item:active .ms:where(:not([data-i="hijri"], [data-i="qurbani"], .he-ic .ms)) {
+.ms.f:where(:not([data-i="hijri"], .he-ic .ms)),
+nav button.on .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button:hover .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button:active .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button:focus-visible .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button.on .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button.active .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button[aria-pressed="true"] .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+[role="button"]:hover .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+[role="button"]:active .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+.g-menu-item:active .ms:where(:not([data-i="hijri"], .he-ic .ms)) {
   font-variation-settings: 'FILL' 1;
 }
 
@@ -3713,8 +3706,7 @@ body.inside-page .ayah-actions {
 
 /* ---------- Icon font glyph map ---------- */
 
-.ms[data-i="hijri"],
-.ms[data-i="qurbani"] {
+.ms[data-i="hijri"] {
   font-variation-settings: 'FILL' 0;
 }
 

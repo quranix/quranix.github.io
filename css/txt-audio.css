@@ -1771,6 +1771,7 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 /* সূরা ব্যানার: বামে বাংলা/ইংরেজি, ডানে আরবি; বিসমিল্লাহ কেন্দ্রে; ফুটারে আয়াত ও নাজিলের স্থান */
 .qx-surah-banner.qx-sb2 {
   position:relative;
+  margin:0;
   display:grid;
   grid-template-columns:minmax(0,1fr);   /* একটাই কলাম — পুরো ব্যানার জুড়ে */
   grid-template-rows:auto 1px minmax(44px,1fr) auto;
@@ -1816,7 +1817,8 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 .qx-surah-banner.qx-sb2 .qx-sb-bism {
   grid-row:3;
   grid-column:1;
-  justify-self:center;
+  justify-self:stretch;
+  width:100%;
   align-self:center;
   display:block;
   margin:0;

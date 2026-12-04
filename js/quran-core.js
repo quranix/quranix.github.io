@@ -304,48 +304,87 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
   function put(key, blob){
     return db().then(function(d){
       return new Promise(function(res,rej){
-        var tx=d.transaction(STORE,'readwrite');
-        tx.objectStore(STORE).put(blob,key);
-        tx.oncomplete=function(){closeAudioDb(d);res()};
-        tx.onerror=function(){var error=tx.error;closeAudioDb(d);rej(error)};
-        tx.onabort=function(){var error=tx.error;closeAudioDb(d);rej(error)};
+        try{
+          var tx=d.transaction(STORE,'readwrite');
+          tx.oncomplete=function(){closeAudioDb(d);res()};
+          tx.onerror=function(){var error=tx.error||new Error('Audio IndexedDB transaction failed');closeAudioDb(d);rej(error)};
+          tx.onabort=function(){var error=tx.error||new Error('Audio IndexedDB transaction aborted');closeAudioDb(d);rej(error)};
+          tx.objectStore(STORE).put(blob,key);
+        }catch(error){closeAudioDb(d);rej(error);}
       });
     });
   }
   function get(key){
     return db().then(function(d){
       return new Promise(function(res,rej){
-        var q=d.transaction(STORE).objectStore(STORE).get(key);
-        q.onsuccess=function(){var value=q.result||null;closeAudioDb(d);res(value)};
-        q.onerror=function(){var error=q.error;closeAudioDb(d);rej(error)};
+        try{
+          var tx=d.transaction(STORE,'readonly'), q=tx.objectStore(STORE).get(key), value=null;
+          q.onsuccess=function(){value=q.result||null;};
+          q.onerror=function(){var error=q.error||new Error('Audio IndexedDB read failed');closeAudioDb(d);rej(error)};
+          tx.oncomplete=function(){closeAudioDb(d);res(value)};
+          tx.onerror=function(){var error=tx.error||new Error('Audio IndexedDB read transaction failed');closeAudioDb(d);rej(error)};
+          tx.onabort=function(){var error=tx.error||new Error('Audio IndexedDB read transaction aborted');closeAudioDb(d);rej(error)};
+        }catch(error){closeAudioDb(d);rej(error);}
       });
     });
   }
   function del(key){
     return db().then(function(d){
       return new Promise(function(res,rej){
-        var tx=d.transaction(STORE,'readwrite');
-        tx.objectStore(STORE).delete(key);
-        tx.oncomplete=function(){closeAudioDb(d);res()};
-        tx.onerror=function(){var error=tx.error;closeAudioDb(d);rej(error)};
-        tx.onabort=function(){var error=tx.error;closeAudioDb(d);rej(error)};
+        try{
+          var tx=d.transaction(STORE,'readwrite');
+          tx.oncomplete=function(){closeAudioDb(d);res()};
+          tx.onerror=function(){var error=tx.error||new Error('Audio IndexedDB delete failed');closeAudioDb(d);rej(error)};
+          tx.onabort=function(){var error=tx.error||new Error('Audio IndexedDB delete transaction aborted');closeAudioDb(d);rej(error)};
+          tx.objectStore(STORE).delete(key);
+        }catch(error){closeAudioDb(d);rej(error);}
       });
     });
   }
   function keys(){
     return db().then(function(d){
       return new Promise(function(res,rej){
-        var q=d.transaction(STORE).objectStore(STORE).getAllKeys();
-        q.onsuccess=function(){var value=q.result||[];closeAudioDb(d);res(value)};
-        q.onerror=function(){var error=q.error;closeAudioDb(d);rej(error)};
+        try{
+          var tx=d.transaction(STORE,'readonly'), q=tx.objectStore(STORE).getAllKeys(), value=[];
+          q.onsuccess=function(){value=q.result||[];};
+          q.onerror=function(){var error=q.error||new Error('Audio IndexedDB key read failed');closeAudioDb(d);rej(error)};
+          tx.oncomplete=function(){closeAudioDb(d);res(value)};
+          tx.onerror=function(){var error=tx.error||new Error('Audio IndexedDB key transaction failed');closeAudioDb(d);rej(error)};
+          tx.onabort=function(){var error=tx.error||new Error('Audio IndexedDB key transaction aborted');closeAudioDb(d);rej(error)};
+        }catch(error){closeAudioDb(d);rej(error);}
       });
     });
   }
-  function meta(){ try{ return JSON.parse(localStorage.getItem('quranix_dl_meta')||'{}'); }catch(e){ return {}; } }
-  function saveMeta(m){ localStorage.setItem('quranix_dl_meta', JSON.stringify(m)); }
+  function meta(){
+    try{
+      var value=JSON.parse(localStorage.getItem('quranix_dl_meta')||'{}');
+      return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+    }catch(e){ return {}; }
+  }
+  function saveMeta(m){ try{ localStorage.setItem('quranix_dl_meta', JSON.stringify(m)); return true; }catch(e){ console.warn('[QX] Audio metadata could not be saved',e); return false; } }
   function pad(n){ return String(n).padStart(3,'0'); }
-  function urlFor(rec, s, a){ return 'https://everyayah.com/data/'+rec+'/'+pad(s)+pad(a)+'.mp3'; }
-  function keyFor(rec,s,a){ return rec+'/'+pad(s)+pad(a); }
+  var DEFAULT_RECITER='Saood_ash-Shuraym_128kbps';
+  function validReciter(rec){
+    var allowed=typeof RECITERS!=='undefined'&&Array.isArray(RECITERS)?RECITERS.map(function(item){return item[0];}):[DEFAULT_RECITER];
+    return allowed.indexOf(rec)>=0?rec:DEFAULT_RECITER;
+  }
+  function validAyahAddress(s,a){
+    s=Number(s); a=Number(a);
+    if(!Number.isInteger(s)||s<1||s>114||!Number.isInteger(a)||a<1) return false;
+    var info=typeof SURAH_META!=='undefined'&&Array.isArray(SURAH_META)?SURAH_META[s-1]:null;
+    return !!(info&&a<=Number(info.ayahs));
+  }
+  function urlFor(rec, s, a){
+    if(!validAyahAddress(s,a)) throw new Error('Invalid Quran audio address');
+    return 'https://everyayah.com/data/'+encodeURIComponent(validReciter(rec))+'/'+pad(Number(s))+pad(Number(a))+'.mp3';
+  }
+  function keyFor(rec,s,a){
+    if(!validAyahAddress(s,a)) throw new Error('Invalid Quran audio address');
+    return validReciter(rec)+'/'+pad(Number(s))+pad(Number(a));
+  }
+  function validAudioBlob(blob){
+    return typeof Blob!=='undefined' && blob instanceof Blob && blob.size>0;
+  }
   function currentSurah(){
     var list=window._activeAyahList||[];
     if(list.length && list[0] && list[0].s) return {n:list[0].s.number, name:list[0].s.englishName, count:list.length, list:list};
@@ -353,7 +392,13 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
     return null;
   }
   // The player's current reciter is a let in the main script, so this part reads it from localStorage.
-  function reciterNow(){ try{ var v=localStorage.getItem('reciter'); return v?JSON.parse(v):'Saood_ash-Shuraym_128kbps'; }catch(e){ return 'Saood_ash-Shuraym_128kbps'; } }
+  function reciterNow(){
+    try{
+      var stored=localStorage.getItem('reciter');
+      var value=stored?JSON.parse(stored):DEFAULT_RECITER;
+      return validReciter(value);
+    }catch(e){ return DEFAULT_RECITER; }
+  }
   // IIFE-র বাইরের প্লেয়ার কোড (playAyahAtIndex, qxPreloadNextAyah) এগুলো এখান দিয়ে ব্যবহার করে
   window.qxAudioDb = { get: get, keyFor: keyFor, urlFor: urlFor, reciterNow: reciterNow };
   function reciterName(id){ var f=(typeof RECITERS!=='undefined'?RECITERS:[]).find(function(r){return r[0]===id}); return f?f[1]:id; }
@@ -397,11 +442,22 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
     }
     if(m[k]){ // delete - custom ac-ov dialog
       window.qxShowConfirm('এই সূরার ডাউনলোড মুছে ফেলবা?', async function(){
-        var count=Number(cur.count||0);
-        if(!count && window.surahs){var sm=window.surahs.find(function(x){return Number(x.number)===Number(cur.n);});count=sm?Number(sm.numberOfAyahs||0):0;}
-        if(cur.list && cur.list.length){for (let i=0;i<cur.list.length;i++){try{await del(keyFor(rec,cur.list[i].s.number,cur.list[i].no));}catch(e){}}}
-        else {for (let ai=1;ai<=count;ai++){try{await del(keyFor(rec,cur.n,ai));}catch(e){}}}
-        delete m[k]; saveMeta(m); if(typeof showToast==='function') showToast('ডাউনলোড মুছে ফেলা হয়েছে'); refreshDlBar();
+        try{
+          var count=Number(cur.count||0);
+          if(!count && window.surahs){var sm=window.surahs.find(function(x){return Number(x.number)===Number(cur.n);});count=sm?Number(sm.numberOfAyahs||0):0;}
+          var audioItems=cur.list&&cur.list.length?cur.list:null;
+          if(!audioItems && count>0){audioItems=Array.from({length:count},function(_,i){return {s:{number:cur.n},no:i+1};});}
+          if(!audioItems || audioItems.length!==count || !audioItems.every(function(a,i){return a&&a.s&&Number(a.s.number)===Number(cur.n)&&Number(a.no)===i+1;})) throw new Error('আয়াতের তালিকা যাচাই করা যায়নি; কোনো ফাইল মুছিনি');
+          var fullAudioPackage=packageMeta()['audio|'+rec];
+          var keepForFullPackage=!!(fullAudioPackage && fullAudioPackage.status==='complete');
+          if(!keepForFullPackage){
+            for(let i=0;i<audioItems.length;i++) await del(keyFor(rec,audioItems[i].s.number,audioItems[i].no));
+          }
+          delete m[k];
+          if(!saveMeta(m)) throw new Error('ডাউনলোডের তথ্য সংরক্ষণ করা যায়নি');
+          if(typeof showToast==='function') showToast('ডাউনলোড মুছে ফেলা হয়েছে');
+        }catch(deleteError){ if(typeof showToast==='function') showToast('ডাউনলোড সম্পূর্ণ মুছতে পারেনি: '+deleteError.message); }
+        refreshDlBar();
       });
       return;
     }
@@ -409,17 +465,30 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
     downloading=true; refreshDlBar();
     try{
       var list=cur.list||[];
-      // if list missing, build from surahs count (fetch ayahs via openSurah already loaded, so list should exist)
+      var expectedCount=Number(cur.count||0);
+      if(!expectedCount && window.surahs){var surahMeta=window.surahs.find(function(x){return Number(x.number)===Number(cur.n);});expectedCount=surahMeta?Number(surahMeta.numberOfAyahs||0):0;}
+      if(!Array.isArray(list) || !expectedCount || list.length!==expectedCount || !list.every(function(a,i){return a&&a.s&&Number(a.s.number)===Number(cur.n)&&Number(a.no)===i+1;})) throw new Error('সূরার সম্পূর্ণ আয়াতের তালিকা পাওয়া যায়নি; ডাউনলোড শুরু করা হয়নি');
       var done=0, failed=0;
       for (let i=0;i<list.length;i++){
         var a=list[i]; var key=keyFor(rec,a.s.number,a.no);
-        try{ var ex=await get(key); if(!ex){ var r=await fetch(urlFor(rec,a.s.number,a.no)); if(!r.ok) throw new Error('HTTP '+r.status); await put(key, await r.blob()); } done++; }
+        try{
+          var ex=await get(key);
+          if(!validAudioBlob(ex)){
+            if(ex) await del(key);
+            var r=await fetch(urlFor(rec,a.s.number,a.no));
+            if(!r.ok) throw new Error('HTTP '+r.status);
+            var freshBlob=await r.blob();
+            if(!validAudioBlob(freshBlob)) throw new Error('খালি বা অবৈধ অডিও ফাইল');
+            await put(key,freshBlob);
+          }
+          done++;
+        }
         catch(e){ failed++; }
         if(btn) btn.textContent='{{hourglass_top}} '+Math.round((i+1)/list.length*100)+'% ('+(window.toBn?toBn(i+1):i+1)+'/'+(window.toBn?toBn(list.length):list.length)+')';
         if((i%5)===4) await new Promise(function(r){setTimeout(r,30)});
       }
       var mm=meta();
-      if(failed===0 && done===list.length){mm[k]={count:done, at:new Date().toISOString(), reciter:rec, name:cur.name};saveMeta(mm);}
+      if(failed===0 && done===list.length){mm[k]={count:done, at:new Date().toISOString(), reciter:rec, name:cur.name};if(!saveMeta(mm)) throw new Error('ডাউনলোডের তথ্য সংরক্ষণ করা যায়নি');}
       else {delete mm[k];saveMeta(mm);}
       if(typeof showToast==='function') showToast(failed?('ডাউনলোড অসম্পূর্ণ — '+done+'টি হয়েছে, '+failed+'টি হয়নি। আবার চেষ্টা করো।'):'{{check_circle:f}} ডাউনলোড শেষ! এখন অফলাইনে চলবে');
       if(sub) sub.textContent = failed ? ('অসম্পূর্ণ — '+done+'/'+list.length) : 'ডাউনলোড করা ✓';
@@ -464,7 +533,7 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
       if(item){
         var rec = reciterNow();
         var blob = await get(keyFor(rec, item.s.number, item.no));
-        if(blob){
+        if(validAudioBlob(blob)){
           if(offlineAudioObjectUrl) URL.revokeObjectURL(offlineAudioObjectUrl);
           offlineAudioObjectUrl = URL.createObjectURL(blob);
           currentPlayIdx = idx;
@@ -522,33 +591,45 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
   async function contentPut(key,value){
     var d=await contentDb();
     return new Promise(function(resolve,reject){
-      var tx=d.transaction(CONTENT_STORE,'readwrite');
-      tx.objectStore(CONTENT_STORE).put(value,key);
-      tx.oncomplete=function(){closeContentDb(d);resolve();};
-      tx.onerror=function(){var error=tx.error;closeContentDb(d);reject(error);};
-      tx.onabort=function(){var error=tx.error;closeContentDb(d);reject(error);};
+      try{
+        var tx=d.transaction(CONTENT_STORE,'readwrite');
+        tx.oncomplete=function(){closeContentDb(d);resolve();};
+        tx.onerror=function(){var error=tx.error||new Error('Content IndexedDB write failed');closeContentDb(d);reject(error);};
+        tx.onabort=function(){var error=tx.error||new Error('Content IndexedDB write transaction aborted');closeContentDb(d);reject(error);};
+        tx.objectStore(CONTENT_STORE).put(value,key);
+      }catch(error){closeContentDb(d);reject(error);}
     });
   }
   async function contentGet(key){
     var d=await contentDb();
     return new Promise(function(resolve,reject){
-      var q=d.transaction(CONTENT_STORE).objectStore(CONTENT_STORE).get(key);
-      q.onsuccess=function(){var value=q.result||null;closeContentDb(d);resolve(value);};
-      q.onerror=function(){var error=q.error;closeContentDb(d);reject(error);};
+      try{
+        var tx=d.transaction(CONTENT_STORE,'readonly'), q=tx.objectStore(CONTENT_STORE).get(key), value=null;
+        q.onsuccess=function(){value=q.result||null;};
+        q.onerror=function(){var error=q.error||new Error('Content IndexedDB read failed');closeContentDb(d);reject(error);};
+        tx.oncomplete=function(){closeContentDb(d);resolve(value);};
+        tx.onerror=function(){var error=tx.error||new Error('Content IndexedDB read transaction failed');closeContentDb(d);reject(error);};
+        tx.onabort=function(){var error=tx.error||new Error('Content IndexedDB read transaction aborted');closeContentDb(d);reject(error);};
+      }catch(error){closeContentDb(d);reject(error);}
     });
   }
   async function contentDel(key){
     var d=await contentDb();
     return new Promise(function(resolve,reject){
-      var tx=d.transaction(CONTENT_STORE,'readwrite');
-      tx.objectStore(CONTENT_STORE).delete(key);
-      tx.oncomplete=function(){closeContentDb(d);resolve();};
-      tx.onerror=function(){var error=tx.error;closeContentDb(d);reject(error);};
-      tx.onabort=function(){var error=tx.error;closeContentDb(d);reject(error);};
+      try{
+        var tx=d.transaction(CONTENT_STORE,'readwrite');
+        tx.oncomplete=function(){closeContentDb(d);resolve();};
+        tx.onerror=function(){var error=tx.error||new Error('Content IndexedDB delete failed');closeContentDb(d);reject(error);};
+        tx.onabort=function(){var error=tx.error||new Error('Content IndexedDB delete transaction aborted');closeContentDb(d);reject(error);};
+        tx.objectStore(CONTENT_STORE).delete(key);
+      }catch(error){closeContentDb(d);reject(error);}
     });
   }
-  function packageMeta(){ try{return JSON.parse(localStorage.getItem('quranix_content_packages')||'{}');}catch(e){return {};} }
-  function savePackageMeta(m){ localStorage.setItem('quranix_content_packages',JSON.stringify(m)); }
+  function packageMeta(){ try{ var value=JSON.parse(localStorage.getItem('quranix_content_packages')||'{}'); return value&&typeof value==='object'&&!Array.isArray(value)?value:{}; }catch(e){return {};} }
+  function qxDlEscapeHtml(value){
+    return String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function savePackageMeta(m){ try{ localStorage.setItem('quranix_content_packages',JSON.stringify(m)); return true; }catch(e){ console.warn('[QX] Package metadata could not be saved',e); return false; } }
   function editionLabel(){
     const sel = document.getElementById('transSel');
     if(!sel) return currentEdition;
@@ -698,7 +779,13 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     var metaMap=packageMeta(), key=packageKey(type,id);
     var previous=metaMap[key]||{};
     metaMap[key]={type:type,id:String(id),label:label,status:'downloading',done:0,bytes:previous.bytes||0,total:job.total,updated:new Date().toISOString()};
-    savePackageMeta(metaMap);
+    if(!savePackageMeta(metaMap)){
+      packageJob=null;
+      showToast('ডাউনলোডের অবস্থা সংরক্ষণ করা যায়নি; স্টোরেজ খালি করে আবার চেষ্টা করুন');
+      if(_immediateStatus) _immediateStatus.textContent='ডাউনলোড শুরু করা যায়নি: স্টোরেজ সমস্যা';
+      renderDownloadsPopup();
+      return;
+    }
     try{
       if(type==='translation'){
         for (let sn=1;sn<=114;sn++){
@@ -728,8 +815,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
           var tafData=await contentGet(tafKey);
           var tafExpected=Number(surahList[ts-1].numberOfAyahs||0);
           function validTafsirRows(rows){
-            if(!Array.isArray(rows)) return false;
-            if(!rows.length) return true;
+            if(!Array.isArray(rows) || !rows.length) return false;
             var seen={};
             return rows.every(function(row){
               var n=Number(row&&row.verse_number);
@@ -755,14 +841,14 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
                 if(byNo[n].indexOf(t)<0) byNo[n].push(t);
               });
               var rows=Object.keys(byNo).map(Number).sort(function(x,y){return x-y;}).map(function(n){return {verse_number:n,verse_key:ts+':'+n,text:byNo[n].join('\n\n')};});
-              return {status:200,rows:rows,validShape:true};
+              return {status:200,rows:rows,validShape:rows.length>0};
             };
             var tafResult={status:0,rows:[]};
             var tafSources=[TAFSIR_CDN,TAFSIR_CDN_MAIN,TAFSIR_RAW_CDN];
             for(var ti=0;ti<tafSources.length;ti++){
               try{
                 tafResult=await tafsirFromUrl(tafSources[ti]);
-                if(tafResult.rows.length || tafResult.validShape) break;
+                if(tafResult.rows.length) break;
               }catch(fetchError){
                 if(job.cancelled || (fetchError && fetchError.name==='AbortError')) throw fetchError;
                 tafResult={status:0,rows:[],networkError:fetchError};
@@ -788,12 +874,13 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
             await jobPauseWait(job);
             var audioKey=keyFor(rec,surah.number,ai);
             var blob=await get(audioKey);
-            if(!blob){
+            if(!validAudioBlob(blob)){
+              if(blob) await del(audioKey);
               job.controller=new AbortController();
               var audioResponse=await fetch(urlFor(rec,surah.number,ai),{signal:job.controller.signal});
               if(!audioResponse.ok) throw new Error('অডিও ফাইল পাওয়া যায়নি: '+surah.number+':'+ai+' (HTTP '+audioResponse.status+')');
               blob=await audioResponse.blob();
-              if(!blob || !blob.size) throw new Error('খালি অডিও ফাইল: '+surah.number+':'+ai);
+              if(!validAudioBlob(blob)) throw new Error('খালি বা অবৈধ অডিও ফাইল: '+surah.number+':'+ai);
               await put(audioKey,blob);
             }
             job.done++; job.bytes+=blob.size||0; job.message='অডিও ডাউনলোড হচ্ছে';
@@ -807,21 +894,26 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         var localBook=(window.HADITH_LOCAL_BOOKS||[]).find(function(b){return b.id===collection.local;});
         if(!localBook || typeof window.parseLocalHadithText!=='function') throw new Error('হাদিসের লোকাল ডেটা প্রস্তুত নয়');
         var localDir='data/hadith/'+localBook.id+'/';
-        var chapterList=null;
+        var chapterList=[];
         try{
           var clRes=await fetch(localDir+'chapters.json');
-          if(clRes.ok){ var clJson=await clRes.json(); if(Array.isArray(clJson) && clJson.length) chapterList=clJson; }
+          if(clRes.ok && typeof window.normalizeLocalHadithChapters==='function'){
+            chapterList=window.normalizeLocalHadithChapters(localBook.id,await clRes.json());
+          }
         }catch(e){}
-        if(!chapterList){
-          try{
-            var mRes=await fetch(localDir+'meta.json');
-            if(mRes.ok){ var mJson=await mRes.json(); if(mJson && Array.isArray(mJson.chapters) && mJson.chapters.length) chapterList=mJson.chapters; }
-          }catch(e){}
-        }
-        var chapterIds=chapterList ? chapterList.map(function(c){return c.id;}) : [];
-        if(!chapterIds.length){ for(var ci=0;ci<localBook.chapters;ci++) chapterIds.push(localBook.start+ci); }
+        try{
+          var mRes=await fetch(localDir+'meta.json');
+          if(mRes.ok && typeof window.normalizeLocalHadithChapters==='function'){
+            var mJson=await mRes.json();
+            var metaChapters=window.normalizeLocalHadithChapters(localBook.id,mJson&&mJson.chapters);
+            if(metaChapters.length>chapterList.length) chapterList=metaChapters;
+          }
+        }catch(e){}
+        // Always download the full configured chapter range; metadata files can be incomplete.
+        var chapterIds=[];
+        for(var ci=0;ci<localBook.chapters;ci++) chapterIds.push(localBook.start+ci);
         job.total=chapterIds.length;
-        if(chapterList) await contentPut('hadith-local-chapters|'+localBook.id,chapterList);
+        if(chapterList.length) await contentPut('hadith-local-chapters|'+localBook.id,chapterList);
         var missingChapters=[];
         for (let hi=0;hi<chapterIds.length;hi++){
           await jobPauseWait(job);
@@ -853,6 +945,8 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         throw new Error('অজানা প্যাকেজের ধরন');
       }
       if(job.cancelled) throw new Error('cancelled');
+      metaMap=packageMeta(); metaMap[key]={type:type,id:String(id),label:label,status:'complete',src:(type==='hadith'?'local':undefined),done:job.total,bytes:job.bytes,total:job.total,updated:new Date().toISOString()};
+      if(!savePackageMeta(metaMap)) throw new Error('ডাউনলোড সম্পন্ন হলেও অবস্থা সংরক্ষণ করা যায়নি; আবার চেষ্টা করুন');
       job.finished=true; job.message='ডাউনলোড করা ✓'; job.done=job.total; updatePackageProgress(job);
       // Green tick UI
       try{
@@ -861,7 +955,6 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         var doneStatus = document.getElementById('qxPackageStatus');
         if(doneStatus){ doneStatus.textContent = 'ডাউনলোড করা ✓'; doneStatus.style.color = '#16a34a'; }
       }catch(e){}
-      metaMap=packageMeta(); metaMap[key]={type:type,id:String(id),label:label,status:'complete',src:(type==='hadith'?'local':undefined),done:job.total,bytes:job.bytes,total:job.total,updated:new Date().toISOString()}; savePackageMeta(metaMap);
       showToast(label+' সম্পূর্ণ ডাউনলোড হয়েছে');
     }catch(error){
       job.finished=true;
@@ -886,34 +979,45 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     var key=packageKey(type,id), m=packageMeta();
     if(!m[key]) return;
     var _ok = await window.qxConfirmAsync('“'+(m[key].label||'প্যাকেজ')+'” ডাউনলোড মুছে ফেলবে?'); if(!_ok) return;
-    if(type==='translation' || type==='tafsir'){
-      for (let n=1;n<=114;n++) await contentDel((type==='translation'?'translation':'tafsir')+'|'+id+'|'+n);
-    } else if(type==='hadith'){
-      var hc=HADITH_CORPUS.find(function(c){return c.id===String(id);});
-      if(hc){
-        for (let hn=1;hn<=hc.chapters;hn++) await contentDel(hadithChapterKey(hc.id,hn));
-        await contentDel(hadithMetaKey(hc.id));
-        var lb=(window.HADITH_LOCAL_BOOKS||[]).find(function(b){return b.id===hc.local;});
-        if(lb){
-          var storedCh=await contentGet('hadith-local-chapters|'+lb.id), delIds=[];
-          if(Array.isArray(storedCh)) delIds=storedCh.map(function(c){return c.id;});
-          if(!delIds.length){ for(var di=0;di<lb.chapters;di++) delIds.push(lb.start+di); }
-          for (let dj=0;dj<delIds.length;dj++) await contentDel('hadith-local|'+lb.id+'|'+delIds[dj]);
-          await contentDel('hadith-local-chapters|'+lb.id);
+    try{
+      if(type==='translation' || type==='tafsir'){
+        for (let n=1;n<=114;n++) await contentDel((type==='translation'?'translation':'tafsir')+'|'+id+'|'+n);
+      } else if(type==='hadith'){
+        var hc=HADITH_CORPUS.find(function(c){return c.id===String(id);});
+        if(hc){
+          for (let hn=1;hn<=hc.chapters;hn++) await contentDel(hadithChapterKey(hc.id,hn));
+          await contentDel(hadithMetaKey(hc.id));
+          var lb=(window.HADITH_LOCAL_BOOKS||[]).find(function(b){return b.id===hc.local;});
+          if(lb){
+            // Cached chapter index may be incomplete; delete the full configured range.
+            for(var di=0;di<lb.chapters;di++){
+              await contentDel('hadith-local|'+lb.id+'|'+(lb.start+di));
+            }
+            await contentDel('hadith-local-chapters|'+lb.id);
+          }
+        } else { throw new Error('হাদিসের কিতাব শনাক্ত করা যায়নি'); }
+      } else if(type==='audio'){
+        var list=await allSurahList();
+        if(!Array.isArray(list) || list.length!==114) throw new Error('সূরার তালিকা যাচাই করা যায়নি');
+        var audioMeta=meta();
+        // Keep any audio files that are also part of a separately downloaded single-surah package.
+        for (let si=0;si<list.length;si++){
+          var singleKey=list[si].number+'|'+id;
+          var singleInfo=audioMeta[singleKey];
+          var singleComplete=!!(singleInfo && Number(singleInfo.count)===Number(list[si].numberOfAyahs));
+          if(singleComplete) continue;
+          for (let ai=1;ai<=Number(list[si].numberOfAyahs);ai++) await del(keyFor(String(id),list[si].number,ai));
         }
-      }
-
-    } else if(type==='audio'){
-      var list=await allSurahList();
-      var audioMeta=meta();
-      // Keep any audio files that are also part of a separately downloaded single-surah package.
-      for (let si=0;si<list.length;si++){
-        var singleKey=list[si].number+'|'+id;
-        if(audioMeta[singleKey]) continue;
-        for (let ai=1;ai<=Number(list[si].numberOfAyahs);ai++) await del(keyFor(String(id),list[si].number,ai));
-      }
+      } else { throw new Error('অজানা প্যাকেজের ধরন'); }
+      delete m[key];
+      if(!savePackageMeta(m)) throw new Error('ডাউনলোডের তথ্য সংরক্ষণ করা যায়নি');
+      showToast('প্যাকেজ মুছে ফেলা হয়েছে');
+    }catch(deleteError){
+      var latest=packageMeta();
+      if(latest[key]){latest[key].status='incomplete';latest[key].updated=new Date().toISOString();savePackageMeta(latest);}
+      showToast('প্যাকেজ সম্পূর্ণ মুছতে পারেনি: '+deleteError.message+'; বাকি ডেটা আবার মুছতে চেষ্টা করুন');
     }
-    delete m[key]; savePackageMeta(m); showToast('প্যাকেজ মুছে ফেলা হয়েছে'); renderDownloadsPopup(); refreshDlBar();
+    renderDownloadsPopup(); refreshDlBar();
   }
   async function getPackageStorage(){
     try{ if(navigator.storage&&navigator.storage.estimate){var e=await Promise.race([navigator.storage.estimate(), new Promise(function(resolve,reject){ setTimeout(reject,1500); })]);return {usage:e.usage||0,quota:e.quota||0};} }catch(e){}
@@ -975,20 +1079,18 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     savePackageMeta(packages);
     var html='<span id="qxDlMarker" hidden></span>'
       +'<div class="qx-file-toolbar"><div class="qx-file-path"><button type="button" id="qxDlBack" class="qx-file-back" aria-label="ফোল্ডার তালিকায় ফিরুন" title="ফোল্ডার তালিকায় ফিরুন"><span class="ms">arrow_back</span></button><span class="ms" aria-hidden="true">folder_open</span><b id="qxDlCrumb">সব ফাইল</b><small id="qxDlCount"></small></div>'
-      +'<div class="qx-file-tools"><input id="qxDlSearch" class="pp-input" placeholder="ফাইল বা ফোল্ডার খুঁজুন..." autocomplete="off">'
-      +'</div></div>'
-      +'<div id="qxDlFolders" class="qx-file-folders">'
+      +'</div>'
+      +'<div id="qxDlFolders" class="qx-file-folders">'+'<div class="qx-file-storage" id="qxDlStorage"><div class="qx-file-storage-head"><b>স্টোরেজ ব্যবহার</b><small id="qxDlStorageText">হিসাব করা হচ্ছে…</small></div><div class="qx-file-storage-track" role="progressbar" aria-label="ব্রাউজার স্টোরেজ ব্যবহার" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="qxDlStorageBar"></span></div></div>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="all"><span class="ms">folder</span><b>সব ফাইল</b><small>সব ডাউনলোড</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="translation"><span class="ms">translate</span><b>অনুবাদ</b><small>বাংলা ও English</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="tafsir"><span class="ms">menu_book</span><b>তাফসির</b><small>কুরআনের ব্যাখ্যা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="audio"><span class="ms">headphones</span><b>অডিও</b><small>কারি ও সূরা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="hadith"><span class="ms">library_books</span><b>হাদিস</b><small>হাদিসের কিতাব</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button></div>'
-      +'<div id="qxDlSearchInfo" class="pp-mini" style="display:none;margin-bottom:8px"></div>'
       +'<div id="qxDlFileList" class="qx-file-list">';
     var isDone=function(k){return packages[k]&&['complete','incomplete','paused'].includes(packages[k].status);};
     var card=function(btnId,title,note,btnText){return '<div class="dl-item" data-qx-category="translation" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" data-nosnippet>{{folder_open}}</span><b>'+title+'</b></div><small style="display:block;margin:4px 0 8px">'+note+'</small><button class="pp-btn" id="'+btnId+'">{{download}} '+btnText+'</button></div>';};
     if(!isDone(packageKey('translation','bn.zakaria'))) html+=card('qxDownloadTranslation','অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া','সম্পূর্ণ ১১৪ সূরার বাংলা অনুবাদ','সম্পূর্ণ অনুবাদ ডাউনলোড');
-    if(!isDone(packageKey('translation','en.pickthall'))) html+=card('qxDownloadEnglishOffline','English · Marmaduke Pickthall','ইংরেজি অনুবাদ সম্পূর্ণ ১১৪ সূরা ডাউনলোড করে অফলাইনে পড়ুন','ইংরেজি অনুবাদ ডাউনলোড');
+    if(!isDone(packageKey('translation','en.pickthall'))) html+=card('qxDownloadEnglishOffline','English · Marmaduke Pickthall','ইংরেজি অনুবাদ সম্পূর্ণ ১১৪ সূরা ডাউনলোড করুন','ইংরেজি অনুবাদ ডাউনলোড');
     var pendingTafsir=TAFSIRS.filter(function(t){return !isDone(packageKey('tafsir',t[0]));});
     if(pendingTafsir.length){
       html+='<div class="dl-item" data-qx-category="tafsir" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" data-nosnippet>{{menu_book}}</span><b>তাফসির</b></div><small style="display:block;margin:4px 0 8px">সম্পূর্ণ কুরআনের তাফসির অফলাইনে সংরক্ষণ করুন</small><div class="dl-grid cols-2">';
@@ -1001,38 +1103,66 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       pendingAudio.forEach(function(r){html+='<button class="pp-btn" data-audio-dl="'+r[0]+'">{{download}} '+r[1]+'</button>';});
       html+='</div></div>';
     }
-    html+='<div class="dl-item" data-qx-category="hadith" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" style="display:grid;place-items:center;width:28px;height:28px;border-radius:var(--qx-radius);background:var(--qx-main-soft);color:var(--qx-main-color);font-size:var(--qx-fs-xl)" data-nosnippet>{{i_hadith}}</span><b>হাদিসের কিতাব</b></div><small style="display:block;margin:4px 0 8px">কিতাব নির্বাচন করে ডাউনলোড করুন অথবা সংরক্ষিত কিতাব অফলাইনে পড়ুন</small><div class="dl-grid cols-2">';
+    html+='<div class="dl-item" data-qx-category="hadith" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" style="display:grid;place-items:center;width:28px;height:28px;border-radius:var(--qx-radius);background:var(--qx-main-soft);color:var(--qx-main-color);font-size:var(--qx-fs-xl)" data-nosnippet>{{i_hadith}}</span><b>হাদিসের কিতাব</b></div><small style="display:block;margin:4px 0 8px">কিতাব নির্বাচন করে ডাউনলোড করুন অথবা সংরক্ষিত কিতাব খুলুন</small><div class="dl-grid cols-2">';
     HADITH_CORPUS.forEach(function(c){
       var st=packages[packageKey('hadith',c.id)]||{};
       var hDone=st.status==='complete' && st.src==='local';
-      var label=hDone?'অফলাইনে পড়ুন':st.status==='paused'?'ডাউনলোড চালান':(st.status==='incomplete'||st.status==='complete')?'আবার ডাউনলোড করুন':'ডাউনলোড';
-      html+='<button class="pp-btn" data-hadith-dl="'+c.id+'" data-search="'+c.name.toLowerCase()+'"><span class="ms" style="font-size:var(--qx-fs-xl);margin-right:4px" data-nosnippet>'+(hDone?'{{menu_book}}':'{{download}}')+'</span>'+c.name+'<small style="display:block;opacity:.75">'+label+'</small></button>';
+      var label=hDone?'পড়ুন':st.status==='paused'?'ডাউনলোড চালান':(st.status==='incomplete'||st.status==='complete')?'আবার ডাউনলোড করুন':'ডাউনলোড';
+      html+='<button class="pp-btn" data-hadith-dl="'+qxDlEscapeHtml(c.id)+'" data-search="'+qxDlEscapeHtml(c.name.toLowerCase())+'"><span class="ms" style="font-size:var(--qx-fs-xl);margin-right:4px" data-nosnippet>'+(hDone?'{{menu_book}}':'{{download}}')+'</span>'+qxDlEscapeHtml(c.name)+'<small style="display:block;opacity:.75">'+label+'</small></button>';
     });
     html+='</div></div>';
     var m=meta(), ks=Object.keys(m);
-    var visibleSurahAudio=ks.filter(function(k){return hiddenDownloads.indexOf('surah-audio:'+k)<0;});
+    var visibleSurahAudio=ks.filter(function(k){
+      var parts=k.split('|'), sn=Number(parts[0]);
+      return parts.length===2 && Number.isInteger(sn) && sn>=1 && sn<=114 &&
+        /^[A-Za-z0-9_-]{1,80}$/.test(parts[1]) && hiddenDownloads.indexOf('surah-audio:'+k)<0;
+    });
     var hasSurahAudio = visibleSurahAudio.length>0;
     if(visibleSurahAudio.length){
       html+='<h4 class="qx-file-section-title" style="margin:16px 0 8px;display:flex;align-items:center;gap:8px"><span class="ms" style="display:grid;place-items:center;width:28px;height:28px;border-radius:var(--qx-radius);background:var(--qx-main-soft);color:var(--qx-main-color);font-size:var(--qx-fs-xl)" data-nosnippet>{{headphones}}</span> সূরা-ভিত্তিক অডিও ডাউনলোড</h4>';
-      visibleSurahAudio.forEach(function(k){var info=m[k],parts=k.split('|'),sn=parseInt(parts[0],10); html+='<div class="dl-item" data-qx-category="audio"><div><b>'+(info.name||('সূরা '+sn))+'</b><br><small>'+getReciterName(info.reciter)+' · '+info.count+' আয়াত</small></div><div style="display:flex;gap:6px"><button class="dl-btn ghost" data-hide-dl="surah-audio:'+k+'" aria-label="তালিকা থেকে লুকান">×</button><button class="dl-btn ghost" data-del="'+k+'">{{delete}}</button></div></div>';});
+      visibleSurahAudio.forEach(function(k){
+        var info=m[k]&&typeof m[k]==='object'&&!Array.isArray(m[k])?m[k]:{};
+        var parts=k.split('|'), sn=Number(parts[0]), count=Number(info.count);
+        var name=qxDlEscapeHtml(info.name||('সূরা '+sn));
+        var reciter=qxDlEscapeHtml(getReciterName(info.reciter));
+        var countText=Number.isInteger(count)&&count>=1&&count<=286?count:'';
+        var safeKey=qxDlEscapeHtml(k);
+        html+='<div class="dl-item" data-qx-category="audio"><div><b>'+name+'</b><br><small>'+reciter+(countText!==''?' · '+countText+' আয়াত':'')+'</small></div><div style="display:flex;gap:6px"><button class="dl-btn ghost" data-hide-dl="surah-audio:'+safeKey+'" aria-label="তালিকা থেকে লুকান">×</button><button class="dl-btn ghost" data-del="'+safeKey+'">{{delete}}</button></div></div>';
+      });
     }
     if(packageJob && !packageJob.finished){
-      html+='<div class="dl-item" data-qx-category="'+(packageJob.type||'')+'" style="display:block;background:color-mix(in srgb,var(--qx-main-color) 8%, var(--qx-card-bg));border-color:var(--qx-main-color)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="qxPackageStatus">'+packageJob.message+'</b><small id="qxPackagePct" class="pp-mini">0%</small></div><div style="width:100%;height:10px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden;margin:10px 0"><div id="qxPackageProgressBar" style="height:100%;width:0%;background:var(--qx-main-color);border-radius:var(--qx-radius-pill);transition:width .2s"></div></div><progress id="qxPackageProgress" max="100" value="0" style="width:100%;height:4px;opacity:0;position:absolute;pointer-events:none"></progress><div style="display:flex;gap:8px"><button class="dl-btn" id="qxPackageAction">বিরতি</button><button class="dl-btn ghost" id="qxPackageCancel">বাতিল</button></div></div>';
+      html+='<div class="dl-item" data-qx-category="'+(packageJob.type||'')+'" style="display:block;background:color-mix(in srgb,var(--qx-main-color) 8%, var(--qx-card-bg));border-color:var(--qx-main-color)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="qxPackageStatus">'+qxDlEscapeHtml(packageJob.message)+'</b><small id="qxPackagePct" class="pp-mini">0%</small></div><div style="width:100%;height:10px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden;margin:10px 0"><div id="qxPackageProgressBar" style="height:100%;width:0%;background:var(--qx-main-color);border-radius:var(--qx-radius-pill);transition:width .2s"></div></div><progress id="qxPackageProgress" max="100" value="0" style="width:100%;height:4px;opacity:0;position:absolute;pointer-events:none"></progress><div style="display:flex;gap:8px"><button class="dl-btn" id="qxPackageAction">বিরতি</button><button class="dl-btn ghost" id="qxPackageCancel">বাতিল</button></div></div>';
     }
-    var entries=Object.keys(packages).filter(function(k){return ['complete','incomplete','paused'].includes(packages[k].status);});
+    var entries=Object.keys(packages).filter(function(k){
+      var item=packages[k];
+      return item&&typeof item==='object'&&!Array.isArray(item) &&
+        ['complete','incomplete','paused'].includes(item.status);
+    });
     var visibleEntries=entries.filter(function(k){return hiddenDownloads.indexOf('package:'+k)<0;});
+    visibleEntries.sort(function(a,b){
+      return (packages[a].status==='complete'?0:1)-(packages[b].status==='complete'?0:1);
+    });
     var hasPackages = visibleEntries.length>0;
+    var allSectionState='';
     visibleEntries.forEach(function(key){
       var parts=key.split('|'), type=parts.shift(), id=parts.join('|'), item=packages[key]||{};
-      if(type!=='tafsir' && type!=='translation' && type!=='audio') return;
-      var label=item.label|| (type==='tafsir'?tafsirLabel(id):type==='translation'?(id==='bn.zakaria'?'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া':'English translation'):('অডিও · '+getReciterName(id)));
+      if(type!=='tafsir' && type!=='translation' && type!=='audio' && type!=='hadith') return;
       var complete=item.status==='complete';
+      var state=complete?'completed':'incomplete';
+      if(state!==allSectionState){
+        html+='<h4 class="qx-file-section-title" data-qx-all-section="'+state+'">'+(complete?'সম্পন্ন':'অসম্পূর্ণ / বিরতিতে')+'</h4>';
+        allSectionState=state;
+      }
+      var corpus=type==='hadith'?HADITH_CORPUS.find(function(c){return c.id===id;}):null;
+      var label=item.label||(type==='tafsir'?tafsirLabel(id):type==='translation'?(id==='bn.zakaria'?'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া':'English translation'):type==='audio'?('অডিও · '+getReciterName(id)):(corpus?corpus.name:'হাদিসের কিতাব'));
       var statusText=complete?'ডাউনলোড সম্পন্ন · অফলাইনে ব্যবহারযোগ্য':item.status==='paused'?'ডাউনলোড বিরতিতে আছে':'ডাউনলোড অসম্পূর্ণ · আবার শুরু করা যাবে';
-      html+='<div class="dl-item" data-qx-category="'+type+'"><div><b>'+label+'</b><br><small>'+statusText+'</small></div><div style="display:flex;align-items:center;gap:6px">';
-      if(complete && type==='tafsir') html+='<button type="button" class="dl-btn" data-pkgread-tafsir="'+id+'"><span class="ms">menu_book</span> সরাসরি পড়ুন</button>';
-      if(complete && type==='translation') html+='<button type="button" class="dl-btn" data-pkgread-translation="'+id+'"><span class="ms">menu_book</span> পড়ুন</button>';
-      if(!complete) html+='<button type="button" class="dl-btn" data-pkgretry="'+key+'"><span class="ms">download</span> আবার ডাউনলোড</button>';
-      html+='<button type="button" class="dl-btn ghost" data-pkgdel="'+key+'" aria-label="ডাউনলোড মুছুন"><span class="ms">delete</span></button></div></div>';
+      var safeLabel=qxDlEscapeHtml(label), safeId=qxDlEscapeHtml(id), safeKey=qxDlEscapeHtml(key);
+      html+='<div class="dl-item" data-qx-category="'+qxDlEscapeHtml(type)+'" data-qx-state="'+state+'"><div><b>'+safeLabel+'</b><br><small>'+statusText+'</small></div><div class="qx-file-item-actions">';
+      if(complete && type==='tafsir') html+='<button type="button" class="dl-btn" data-pkgread-tafsir="'+safeId+'"><span class="ms">menu_book</span> সরাসরি পড়ুন</button>';
+      if(complete && type==='translation') html+='<button type="button" class="dl-btn" data-pkgread-translation="'+safeId+'"><span class="ms">menu_book</span> পড়ুন</button>';
+      if(complete && type==='hadith' && corpus && item.src==='local') html+='<button type="button" class="dl-btn" data-pkgread-hadith="'+safeId+'"><span class="ms">menu_book</span> পড়ুন</button>';
+      if(!complete) html+='<button type="button" class="dl-btn" data-pkgretry="'+safeKey+'"><span class="ms">download</span> আবার ডাউনলোড</button>';
+      html+='<button type="button" class="dl-btn ghost" data-pkgdel="'+safeKey+'" aria-label="ডাউনলোড মুছুন"><span class="ms">delete</span></button></div></div>';
     });
 
     if(!hasPackages && !hasSurahAudio){
@@ -1042,16 +1172,11 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     html+='</div>';
     var qxScrollEls=[box,overlay,box.parentElement].filter(Boolean), qxScrollTops=qxScrollEls.map(function(e){return e.scrollTop;});
     box.innerHTML=html;
-    var qxDlActiveFolder='folders';
-    var qxDlApplyFilter=function(){};
-    var qxDlItems=[], qxDlHeadings=[];
     (function(){
       var list=box.querySelector('#qxDlFileList'), folders=box.querySelector('#qxDlFolders');
       if(!list||!folders) return;
       var items=Array.prototype.slice.call(list.querySelectorAll('.dl-item'));
       var headings=Array.prototype.slice.call(list.querySelectorAll('h4'));
-      qxDlItems=items;
-      qxDlHeadings=headings;
       Array.prototype.slice.call(list.children).forEach(function(node){
         if(!node.classList || !node.classList.contains('dl-item')) return;
         if(!node.dataset.qxCategory){
@@ -1062,20 +1187,19 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       var active='folders';
       function showFolder(folder){
         active=folder;
-        qxDlActiveFolder=folder;
         list.setAttribute('data-active-folder',folder);
         var back=box.querySelector('#qxDlBack');
         if(back) back.style.display=folder==='folders'?'none':'grid';
         var labels={folders:'ফোল্ডার',all:'সব ফাইল',translation:'অনুবাদ',tafsir:'তাফসির',audio:'অডিও',hadith:'হাদিস'};
         var crumb=box.querySelector('#qxDlCrumb');
         if(crumb) crumb.textContent=labels[folder]||'ফোল্ডার';
-        folders.style.display=folder==='folders'?'flex':'none';
+        folders.style.display=folder==='folders'?'grid':'none';
         list.style.display=folder==='folders'?'none':'block';
         items.forEach(function(item){
           item.style.display=(folder==='all'||item.dataset.qxCategory===folder)?'':'none';
         });
         headings.forEach(function(h){h.style.display=folder==='all'?'':'none';});
-        qxDlApplyFilter();
+        list.querySelectorAll('[data-qx-all-section]').forEach(function(h){h.style.display=folder==='all'?'':'none';});
       }
       var backButton=box.querySelector('#qxDlBack');
       if(backButton) backButton.addEventListener('click',function(){showFolder('folders');});
@@ -1085,6 +1209,27 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       });
       var count=box.querySelector('#qxDlCount'); if(count) count.textContent=items.length+' আইটেম';
       showFolder('folders');
+      (function(){
+        var textEl=box.querySelector('#qxDlStorageText'), bar=box.querySelector('#qxDlStorageBar'), track=box.querySelector('.qx-file-storage-track');
+        if(!textEl||!bar||!track) return;
+        if(!navigator.storage || typeof navigator.storage.estimate!=='function'){
+          textEl.textContent='এই ব্রাউজারে তথ্য পাওয়া যায়নি';
+          return;
+        }
+        navigator.storage.estimate().then(function(data){
+          var usage=Number(data.usage), quota=Number(data.quota);
+          if(!Number.isFinite(usage)||!Number.isFinite(quota)||quota<=0) throw new Error('Storage estimate unavailable');
+          var percent=Math.min(100,Math.max(0,usage/quota*100));
+          var format=function(bytes){
+            var units=['B','KB','MB','GB'], value=bytes, index=0;
+            while(value>=1024&&index<units.length-1){value/=1024;index++;}
+            return (index===0?Math.round(value):value.toFixed(1))+' '+units[index];
+          };
+          textEl.textContent=format(usage)+' / '+format(quota)+' ('+Math.round(percent)+'%)';
+          bar.style.width=percent+'%';
+          track.setAttribute('aria-valuenow',String(Math.round(percent)));
+        }).catch(function(){textEl.textContent='স্টোরেজের তথ্য পাওয়া যায়নি';});
+      })();
 
       box.querySelectorAll('.qx-file-folder').forEach(function(b){
         var cat=b.dataset.qxFolder, n=items.filter(function(x){return cat==='all'||x.dataset.qxCategory===cat;}).length;
@@ -1095,65 +1240,6 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       var qxRestoreScroll=function(){ qxScrollEls.forEach(function(e,i){ e.scrollTop=qxScrollTops[i]; }); };
       qxRestoreScroll(); requestAnimationFrame(qxRestoreScroll);
     }
-    (function(){
-      var searchInput=box.querySelector('#qxDlSearch');
-      var infoEl=box.querySelector('#qxDlSearchInfo');
-      var folders=box.querySelector('#qxDlFolders');
-      if(!searchInput||!infoEl||!folders) return;
-      qxDlApplyFilter=function(){
-        var q=(searchInput.value||'').trim().toLocaleLowerCase();
-        var visibleCount=0;
-        if(qxDlActiveFolder==='folders'){
-          Array.prototype.slice.call(folders.querySelectorAll('[data-qx-folder]')).forEach(function(folder){
-            var match=!q||(folder.textContent||'').toLocaleLowerCase().indexOf(q)>=0;
-            folder.style.display=match?'':'none';
-            if(match) visibleCount++;
-          });
-        }else{
-          qxDlItems.forEach(function(item){
-            var inFolder=qxDlActiveFolder==='all'||item.dataset.qxCategory===qxDlActiveFolder;
-            var txt=(item.textContent||'').toLocaleLowerCase()+' '+(item.getAttribute('data-search')||'').toLocaleLowerCase();
-            var matches=inFolder&&(!q||txt.indexOf(q)>=0);
-            var buttons=item.querySelectorAll('.dl-grid button');
-            if(buttons.length){
-              var anyButton=false;
-              buttons.forEach(function(button){
-                var buttonMatch=inFolder&&(!q||(button.textContent||'').toLocaleLowerCase().indexOf(q)>=0);
-                button.style.display=buttonMatch?'':'none';
-                if(buttonMatch) anyButton=true;
-              });
-              matches=inFolder&&(q?anyButton:true);
-            }
-            item.style.display=matches?'':'none';
-            if(matches) visibleCount++;
-          });
-          qxDlHeadings.forEach(function(h){h.style.display=qxDlActiveFolder==='all'?'':'none';});
-        }
-        if(q){
-          infoEl.style.display='block';
-          infoEl.textContent=visibleCount?visibleCount+'টি ফলাফল পাওয়া গেছে':'কোনো ফলাফল পাওয়া যায়নি';
-        }else{
-          infoEl.style.display='none';
-          infoEl.textContent='';
-        }
-      };
-      searchInput.addEventListener('input',qxDlApplyFilter);
-      try{ if(qxFirstRender&&window.innerWidth>480) searchInput.focus({preventScroll:true}); }catch(e){}
-    })();
-    (function(){
-      var prog=document.getElementById('qxPackageProgress');
-      var pctEl=document.getElementById('qxPackagePct');
-      var barEl=document.getElementById('qxPackageProgressBar');
-      if(prog && pctEl){
-        setInterval(function(){
-          if(prog && pctEl){
-            var v=prog.value||0;
-            pctEl.textContent=v+'%';
-            if(barEl) barEl.style.width=v+'%';
-          }
-        }, 300);
-      }
-    })();
     var bind=function(id,fn){var el=box.querySelector('#'+id);if(el)el.onclick=fn;};
     bind('qxDownloadTranslation',function(){runPackage('translation','bn.zakaria','অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া');});
     bind('qxDownloadEnglishOffline',function(){runPackage('translation','en.pickthall','English · Marmaduke Pickthall (Offline)');});
@@ -1175,6 +1261,14 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       overlay.classList.remove('open');
       openSurah(1);
     };});
+    box.querySelectorAll('[data-pkgread-hadith]').forEach(function(b){
+      b.onclick=function(){
+        var id=b.dataset.pkgreadHadith, corpus=HADITH_CORPUS.find(function(c){return c.id===id;});
+        if(!corpus || typeof openLocalHadithBook!=='function') return;
+        overlay.classList.remove('open');
+        openLocalHadithBook(corpus.local);
+      };
+    });
     box.querySelectorAll('[data-pkgread-tafsir]').forEach(function(b){
       b.onclick=async function(){
         var id=b.dataset.pkgreadTafsir, label=tafsirLabel(id);

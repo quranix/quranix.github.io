@@ -4,7 +4,7 @@
    BASED ON: your sw.js (v2.0.109) structure + v2.0.119 version from sw_2aa6e4.js
 */
 
-const CACHE = 'quranix-v2.0.163';
+const CACHE = 'quranix-v2.0.167';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v2';
 const CACHE_PREFIX = 'quranix-';
 
@@ -14,6 +14,8 @@ const CORE_ASSETS = [
   './manifest.json',
   './themes.json',
   './css/fonts-themes.css',
+  './fonts/TiroBangla-Regular-bn.woff2',
+  './fonts/TiroBangla-Italic-bn.woff2',
   './css/base.css',
   './css/txt-audio.css',
   './css/tools.css',

@@ -153,7 +153,7 @@
 |---|---|---|---|
 | সূরা ব্যানার | `js/quran-pages.js` | `css/txt-audio.css` | বিসমিল্লাহ দেখানো/না দেখানোর condition-ও JS-এ। |
 | আয়াত card ও আয়াতের action | `js/quran-cards.js`, প্রয়োজনে `js/quran-core.js` | `css/txt-audio.css` | সংশ্লিষ্ট event ও reader state যাচাই। |
-| Quran tabs, Surah/Juz reader | `js/quran-pages.js` | `css/txt-audio.css` | navigation state-এর জন্য `js/app-settings.js)-ও লাগতে পারে। |
+| Quran tabs, Surah/Juz reader | `js/quran-pages.js` | `css/txt-audio.css` | navigation state-এর জন্য `js/app-settings.js`-ও লাগতে পারে। |
 | Tafsir / translation selection ও offline content | `js/quran-core.js`, `js/quran-cards.js` | `css/txt-audio.css` | package data/cache এবং reader action একসঙ্গে পরীক্ষা। |
 | Audio player / full-surah audio | `js/quran-cards.js`, `js/app-features.js` | `css/txt-audio.css`, প্রয়োজনে `css/tools.css` | `audio/surah-audio-manifest.json`, offline audio cache ও `sw.js`। |
 | Hifz mode | `js/app-features.js` | `css/txt-audio.css` | আয়াত DOM/class ও translation visibility পরীক্ষা। |
@@ -169,7 +169,7 @@
 | Topics / Dictionary | `data/topics.js`, `data/dictionary.js`, `js/quran-core.js` | `css/tools.css` | list, detail ও search behavior যাচাই। |
 | More menu / Grid navigation | `js/app-settings.js`, প্রয়োজনে `js/app-core.js` | `css/base.css`, `css/tools.css`, `css/settings.css` | popup container `index.html`-এ আছে কি না দেখুন। |
 | Settings / Themes / Gestures | `js/app-settings.js`, `themes.json` | `css/settings.css`, `css/fonts-themes.css` | stored preference, theme data, seasonal visibility ও fallback পরীক্ষা। |
-| Download Manager / offline packages | `js/quran-core.js`, `js/app-settings.js` | `css/settings.css` | IndexedDB/content DB, package status, delete/read action এবং SW cache আলাদা করে যাচাই। |
+| Download Manager / offline packages | `js/quran-core.js`, `js/app-settings.js` | `css/settings.css` | Download Home-এ folder Grid ও browser storage usage bar; All Files-এ সম্পন্ন/অসম্পূর্ণ ভাগ; folder অনুযায়ী package list; retry, read ও delete action। Package persistence ও offline cache আলাদাভাবে যাচাই। |
 | Help / Donate / Support popup | `js/app-settings.js` | `css/settings.css` | popup markup/labels ও external link behavior পরীক্ষা। |
 | PWA install prompt | `js/app-features.js`, `js/app-settings.js` | প্রয়োজনে `css/base.css` | `manifest.json`, install event এবং `sw.js` একসঙ্গে দেখুন। |
 | App navigation / back / auto-hide bars | `js/app-settings.js`, `js/app-core.js` | `css/base.css` | history, mode state ও scroll behavior পরীক্ষা। |
