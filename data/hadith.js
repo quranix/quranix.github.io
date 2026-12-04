@@ -234,7 +234,7 @@ function hadithLocalBookInfo(bookId){
 }
 function normalizeLocalHadithChapters(bookId, raw){
   var book=hadithLocalBookInfo(bookId);
-  if(!book || !Array.isArray(raw) || !raw.length || raw.length>book.chapters) return [];
+  if(!book || !Array.isArray(raw) || raw.length!==book.chapters) return [];
   var seen=new Set(), clean=[];
   for(var i=0;i<raw.length;i++){
     var row=raw[i];
