@@ -2796,7 +2796,7 @@ body:not(.read-wide) #app,
 
 }
 
-.qx-fa-brand strong {font-size:15px;font-weight:700;color:#fff;}
+.qx-fa-brand strong {font-size:15px;font-weight:700;color:var(--qx-on-main,#fff);}
 
 .qx-fa-single-main strong {font-size:14px;color:var(--qx-text-color);}
 
@@ -3075,7 +3075,7 @@ html.in-app .install-menu-item {
   border-color: var(--qx-main-color);
 }
 
-.qx-fa-topbar .qx-fa-back {width:36px;height:36px;flex:0 0 36px;border:0;background:transparent;color:#fff;font-size:22px;}
+.qx-fa-topbar .qx-fa-back {width:36px;height:36px;flex:0 0 36px;border:0;background:transparent;color:var(--qx-on-main,#fff);font-size:22px;}
 
 .qx-fa-row.current {
   border-color: var(--qx-main-color);
@@ -4604,7 +4604,7 @@ body.inside-page .qx-saved .ayah .no {flex-wrap:nowrap;justify-content:space-bet
   display: block;
 }
 
-.qx-fa-row-play.on {background:var(--qx-top-bar,#0a4a3a);color:#fff;}
+.qx-fa-row-play.on {background:var(--qx-top-bar,var(--qx-main-color));color:var(--qx-on-main,#fff);}
 
 @media(max-width:420px) {
 header .bar {
@@ -4681,7 +4681,7 @@ header .bar {
   font-size: calc(22px * var(--qx-scale));
 }
 
-.qx-azan-toggle.on { color:#15803d; background:#dcfce7; border-color:#86efac; }
+.qx-azan-toggle.on { color:var(--qx-main-color); background:var(--qx-main-soft); border-color:var(--qx-main-color); }
 
 .hero-snd .ms {
   font-size: calc(22px * var(--qx-scale));
