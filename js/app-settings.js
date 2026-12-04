@@ -783,6 +783,19 @@ function qxCleanAlerts(x){
   };
 }
 
+function qxCleanAppPrefs(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const out={};
+  if(Array.isArray(AR_FONTS) && AR_FONTS.some(function(item){return item[0]===source.arFont;})) out.arFont=source.arFont;
+  if(Array.isArray(BN_FONTS) && BN_FONTS.some(function(item){return item[0]===source.bnFont;})) out.bnFont=source.bnFont;
+  if(Number.isFinite(source.bnFs) && source.bnFs>=13 && source.bnFs<=24) out.bnFs=Math.round(source.bnFs);
+  if(["small","medium","lite"].includes(source.uiSize)) out.uiSize=source.uiSize;
+  ["onboarded","highContrast","reducedMotion"].forEach(function(key){
+    if(typeof source[key]==="boolean") out[key]=source[key];
+  });
+  return out;
+}
+
 function qxCleanTracker(source){
   if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
   function validDateKey(key){
@@ -934,6 +947,7 @@ function qxSafeParseBackup(raw){
     if(d.goal !== undefined) d.goal = qxCleanGoal(d.goal);
     if(d.prayerAlerts !== undefined) d.prayerAlerts = qxCleanAlerts(d.prayerAlerts);
     if(d.tracker !== undefined) d.tracker = qxCleanTracker(d.tracker);
+    if(d.appPrefs !== undefined) d.appPrefs = qxCleanAppPrefs(d.appPrefs);
     return parsed;
   }catch(e){
     return null;
