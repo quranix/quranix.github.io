@@ -221,19 +221,19 @@ summary.set-title:focus-visible {
   min-height: calc(52px * var(--qx-scale));
   padding: calc(10px * var(--qx-scale)) calc(16px * var(--qx-scale));
   margin: 0 0 calc(8px * var(--qx-scale));
+  border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
   background: var(--qx-card-bg);
-  box-shadow: var(--qx-shadow);
+  box-shadow: none;
   font-size: var(--qx-fs);
   color: var(--qx-text-color);
   cursor: pointer;
-  border: 0;
-  transition: transform .12s, box-shadow .15s;
+  transition: transform .12s, background-color .15s;
 }
 
 .set-row:active {
   transform: scale(.98);
-  box-shadow: var(--qx-shadow);
+  background: var(--qx-tile-bg);
 }
 
 label.set-row {
