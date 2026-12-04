@@ -164,7 +164,12 @@
   --qx-shadow: 0 2px 10px rgba(0,0,0,0.05);
   --qx-highlight: #dfe3e8;
   --qx-danger: #d32f2f;
+  --qx-danger-soft: color-mix(in srgb, var(--qx-danger) 12%, transparent);
   --qx-success: #2e7d32;
+  --qx-success-soft: color-mix(in srgb, var(--qx-success) 12%, transparent);
+  --qx-warning: #e65100;
+  --qx-warning-soft: color-mix(in srgb, var(--qx-warning) 14%, transparent);
+  --qx-muted: var(--qx-meta-color);
   --qx-event: #e67e22;
   --qx-tj-ghunnah: #e67e22;
   --qx-tj-qalqalah: #2563eb;
@@ -238,7 +243,11 @@ html.qx-booting {
   --qx-shadow: 0 4px 14px rgba(0,0,0,0.22);
   --qx-highlight: #4b544e;
   --qx-danger: #f87171;
+  --qx-danger-soft: color-mix(in srgb, var(--qx-danger) 16%, transparent);
   --qx-success: #4ade80;
+  --qx-success-soft: color-mix(in srgb, var(--qx-success) 16%, transparent);
+  --qx-warning: #fb923c;
+  --qx-warning-soft: color-mix(in srgb, var(--qx-warning) 18%, transparent);
   --qx-tj-qalqalah: #60a5fa;
   --qx-tj-idgham: #c084fc;
   --qx-tj-iqlab: #f472b6;
