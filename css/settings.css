@@ -509,7 +509,7 @@ html.in-app .install-menu-item.show {
 }
 
 [data-theme="dark"] .qx-sheet-switch.on {
-  background: #0F766E;
+  background: var(--qx-main-color);
 }
 
 .qx-sheet-switch::after {
@@ -606,7 +606,7 @@ body.inside-page .ayah .bn {
 [data-theme="dark"] .set-switch::after {background:#e5e7eb;}
 
 [data-theme="dark"] .qx-ios-toggle.on {
-  background: #0F766E;
+  background: var(--qx-main-color);
 }
 
 [data-theme="dark"] .set-switch {background:#4a5568;}
