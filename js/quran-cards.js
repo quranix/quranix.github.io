@@ -1869,7 +1869,7 @@ function qxSavedFromBackup(d){
       if (!item || typeof item !== "object" || Array.isArray(item) ||
           !["quran", "hadith", "dua"].includes(item.c) ||
           typeof item.id !== "string" || !item.id.trim() || item.id.length > 160 ||
-          /[\\u0000-\\u001f\\u007f]/.test(item.id)) return null;
+          /[\u0000-\u001f\u007f]/.test(item.id)) return null;
 
       if (item.c === "quran") {
         const parts = item.id.split(":");
