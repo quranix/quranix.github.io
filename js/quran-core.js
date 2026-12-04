@@ -958,27 +958,26 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       +'<button type="button" class="qx-file-folder" data-qx-folder="translation"><span class="ms">translate</span><b>অনুবাদ</b><small>বাংলা ও English</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="tafsir"><span class="ms">menu_book</span><b>তাফসির</b><small>কুরআনের ব্যাখ্যা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="audio"><span class="ms">headphones</span><b>অডিও</b><small>কারি ও সূরা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
-      +'<button type="button" class="qx-file-folder" data-qx-folder="hadith"><span class="ms">library_books</span><b>হাদিস</b><small>হাদিসের কিতাব</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
-      +'<button type="button" class="qx-file-folder" data-qx-folder="storage"><span class="ms">storage</span><b>স্টোরেজ</b><small>ব্যবহৃত জায়গা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button></div>'
+      +'<button type="button" class="qx-file-folder" data-qx-folder="hadith"><span class="ms">library_books</span><b>হাদিস</b><small>হাদিসের কিতাব</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button></div>'
       +'<div id="qxDlSearchInfo" class="pp-mini" style="display:none;margin-bottom:8px"></div>'
       +'<div id="qxDlFileList" class="qx-file-list">';
     var isDone=function(k){return packages[k]&&packages[k].status==='complete';};
-    var card=function(btnId,title,note,btnText){return '<div class="dl-item" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" data-nosnippet>{{folder_open}}</span><b>'+title+'</b></div><small style="display:block;margin:4px 0 8px">'+note+'</small><button class="pp-btn" id="'+btnId+'">{{download}} '+btnText+'</button></div>';};
+    var card=function(btnId,title,note,btnText){return '<div class="dl-item" data-qx-category="translation" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" data-nosnippet>{{folder_open}}</span><b>'+title+'</b></div><small style="display:block;margin:4px 0 8px">'+note+'</small><button class="pp-btn" id="'+btnId+'">{{download}} '+btnText+'</button></div>';};
     if(!isDone(packageKey('translation','bn.zakaria'))) html+=card('qxDownloadTranslation','অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া','সম্পূর্ণ ১১৪ সূরার বাংলা অনুবাদ','সম্পূর্ণ অনুবাদ ডাউনলোড');
     if(!isDone(packageKey('translation','en.pickthall'))) html+=card('qxDownloadEnglishOffline','English · Marmaduke Pickthall','ইংরেজি অনুবাদ সম্পূর্ণ ১১৪ সূরা ডাউনলোড করে অফলাইনে পড়ুন','ইংরেজি অনুবাদ ডাউনলোড');
     var pendingTafsir=TAFSIRS.filter(function(t){return !isDone(packageKey('tafsir',t[0]));});
     if(pendingTafsir.length){
-      html+='<div class="dl-item" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" data-nosnippet>{{menu_book}}</span><b>তাফসির</b></div><small style="display:block;margin:4px 0 8px">সম্পূর্ণ কুরআনের তাফসির অফলাইনে সংরক্ষণ করুন</small><div class="dl-grid cols-2">';
+      html+='<div class="dl-item" data-qx-category="tafsir" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" data-nosnippet>{{menu_book}}</span><b>তাফসির</b></div><small style="display:block;margin:4px 0 8px">সম্পূর্ণ কুরআনের তাফসির অফলাইনে সংরক্ষণ করুন</small><div class="dl-grid cols-2">';
       pendingTafsir.forEach(function(t){html+='<button class="pp-btn" data-tafsir-dl="'+t[0]+'">{{download}} '+t[1]+'</button>';});
       html+='</div></div>';
     }
     var pendingAudio=RECITERS.filter(function(r){return !isDone(packageKey('audio',r[0]));});
     if(pendingAudio.length){
-      html+='<div class="dl-item" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" data-nosnippet>{{volume_up}}</span><b>অডিও তিলাওয়াত</b></div><small style="display:block;margin:4px 0 8px">কারি অনুযায়ী সম্পূর্ণ কুরআন ডাউনলোড করুন</small><div class="dl-grid cols-2">';
+      html+='<div class="dl-item" data-qx-category="audio" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" data-nosnippet>{{volume_up}}</span><b>অডিও তিলাওয়াত</b></div><small style="display:block;margin:4px 0 8px">কারি অনুযায়ী সম্পূর্ণ কুরআন ডাউনলোড করুন</small><div class="dl-grid cols-2">';
       pendingAudio.forEach(function(r){html+='<button class="pp-btn" data-audio-dl="'+r[0]+'">{{download}} '+r[1]+'</button>';});
       html+='</div></div>';
     }
-    html+='<div class="dl-item" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" style="display:grid;place-items:center;width:28px;height:28px;border-radius:var(--qx-radius);background:var(--qx-main-soft);color:var(--qx-main-color);font-size:var(--qx-fs-xl)" data-nosnippet>{{i_hadith}}</span><b>হাদিসের কিতাব</b></div><small style="display:block;margin:4px 0 8px">কিতাব নির্বাচন করে ডাউনলোড করুন অথবা সংরক্ষিত কিতাব অফলাইনে পড়ুন</small><div class="dl-grid cols-2">';
+    html+='<div class="dl-item" data-qx-category="hadith" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" style="display:grid;place-items:center;width:28px;height:28px;border-radius:var(--qx-radius);background:var(--qx-main-soft);color:var(--qx-main-color);font-size:var(--qx-fs-xl)" data-nosnippet>{{i_hadith}}</span><b>হাদিসের কিতাব</b></div><small style="display:block;margin:4px 0 8px">কিতাব নির্বাচন করে ডাউনলোড করুন অথবা সংরক্ষিত কিতাব অফলাইনে পড়ুন</small><div class="dl-grid cols-2">';
     HADITH_CORPUS.forEach(function(c){
       var st=packages[packageKey('hadith',c.id)]||{};
       var hDone=st.status==='complete' && st.src==='local';
@@ -991,7 +990,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     var hasSurahAudio = visibleSurahAudio.length>0;
     if(visibleSurahAudio.length){
       html+='<h4 class="qx-file-section-title" style="margin:16px 0 8px;display:flex;align-items:center;gap:8px"><span class="ms" style="display:grid;place-items:center;width:28px;height:28px;border-radius:var(--qx-radius);background:var(--qx-main-soft);color:var(--qx-main-color);font-size:var(--qx-fs-xl)" data-nosnippet>{{headphones}}</span> সূরা-ভিত্তিক অডিও ডাউনলোড</h4>';
-      visibleSurahAudio.forEach(function(k){var info=m[k],parts=k.split('|'),sn=parseInt(parts[0],10); html+='<div class="dl-item"><div><b>'+(info.name||('সূরা '+sn))+'</b><br><small>'+getReciterName(info.reciter)+' · '+info.count+' আয়াত</small></div><div style="display:flex;gap:6px"><button class="dl-btn ghost" data-hide-dl="surah-audio:'+k+'" aria-label="তালিকা থেকে লুকান">×</button><button class="dl-btn ghost" data-del="'+k+'">{{delete}}</button></div></div>';});
+      visibleSurahAudio.forEach(function(k){var info=m[k],parts=k.split('|'),sn=parseInt(parts[0],10); html+='<div class="dl-item" data-qx-category="audio"><div><b>'+(info.name||('সূরা '+sn))+'</b><br><small>'+getReciterName(info.reciter)+' · '+info.count+' আয়াত</small></div><div style="display:flex;gap:6px"><button class="dl-btn ghost" data-hide-dl="surah-audio:'+k+'" aria-label="তালিকা থেকে লুকান">×</button><button class="dl-btn ghost" data-del="'+k+'">{{delete}}</button></div></div>';});
     }
     if(packageJob && !packageJob.finished){
       html+='<div class="dl-item" style="display:block;background:color-mix(in srgb,var(--qx-main-color) 8%, var(--qx-card-bg));border-color:var(--qx-main-color)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="qxPackageStatus">'+packageJob.message+'</b><small id="qxPackagePct" class="pp-mini">0%</small></div><div style="width:100%;height:10px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden;margin:10px 0"><div id="qxPackageProgressBar" style="height:100%;width:0%;background:var(--qx-main-color);border-radius:var(--qx-radius-pill);transition:width .2s"></div></div><progress id="qxPackageProgress" max="100" value="0" style="width:100%;height:4px;opacity:0;position:absolute;pointer-events:none"></progress><div style="display:flex;gap:8px"><button class="dl-btn" id="qxPackageAction">বিরতি</button><button class="dl-btn ghost" id="qxPackageCancel">বাতিল</button></div></div>';
@@ -1026,22 +1025,12 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       var headings=Array.prototype.slice.call(list.querySelectorAll('h4'));
       qxDlItems=items;
       qxDlHeadings=headings;
-      var currentSection='translation';
       Array.prototype.slice.call(list.children).forEach(function(node){
-        if(node.matches && node.matches('h4')){
-          var heading=(node.textContent||'').toLowerCase();
-          currentSection=heading.indexOf('অডিও')>=0?'audio':heading.indexOf('প্যাকেজ')>=0?'packages':'all';
-          return;
-        }
         if(!node.classList || !node.classList.contains('dl-item')) return;
-        var t=(node.textContent||'').toLowerCase(), cat=currentSection;
-        if(t.indexOf('স্টোরেজ স্ট্যাটাস')>=0) cat='storage';
-        else if(t.indexOf('তাফসির')>=0) cat='tafsir';
-        else if(t.indexOf('হাদিস')>=0 || node.querySelector('[data-hadith-dl]')) cat='hadith';
-        else if(t.indexOf('অডিও')>=0 || t.indexOf('কারি')>=0 || node.querySelector('[data-audio-dl]')) cat='audio';
-        else if(t.indexOf('অনুবাদ')>=0 || t.indexOf('translation')>=0 || t.indexOf('english')>=0) cat='translation';
-        if(cat==='all') cat='packages';
-        node.setAttribute('data-qx-category',cat);
+        if(!node.dataset.qxCategory){
+          var packageButton=node.querySelector('[data-hadith-dl]');
+          if(packageButton) node.dataset.qxCategory='hadith';
+        }
       });
       var active='folders';
       function showFolder(folder){
@@ -1050,7 +1039,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         list.setAttribute('data-active-folder',folder);
         var back=box.querySelector('#qxDlBack');
         if(back) back.style.display=folder==='folders'?'none':'grid';
-        var labels={folders:'ফোল্ডার',all:'সব ফাইল',translation:'অনুবাদ',tafsir:'তাফসির',audio:'অডিও',hadith:'হাদিস',storage:'স্টোরেজ'};
+        var labels={folders:'ফোল্ডার',all:'সব ফাইল',translation:'অনুবাদ',tafsir:'তাফসির',audio:'অডিও',hadith:'হাদিস'};
         var crumb=box.querySelector('#qxDlCrumb');
         if(crumb) crumb.textContent=labels[folder]||'ফোল্ডার';
         folders.style.display=folder==='folders'?'flex':'none';
