@@ -89,7 +89,7 @@ window.qxThemeSeasonKey = function(season){
   if(!h) return null;
   if(season === "ramadan") return h.month === 9 ? "ramadan-" + h.year : null;
   if(season === "qadr") return (h.month === 9 && h.day >= 21) ? "qadr-" + h.year : null;
-  const w = season === "eid" ? {m:10, d:1, from:-7, to:3} : season === "adha" ? {m:12, d:10, from:-3, to:3} : null;
+  const w = season === "eid" ? {m:10, d:1, from:-3, to:7} : season === "adha" ? {m:12, d:10, from:-3, to:3} : null;
   if(!w) return null;
   for(let i = w.from; i <= w.to; i++){
     const x = window.qxBdHijri(new Date(now.getTime() + i * 86400000));
