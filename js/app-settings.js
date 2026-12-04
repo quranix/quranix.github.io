@@ -1532,10 +1532,10 @@ function openSettingsModal(initialPage) {
     return row;
   }
 
-  // Collapsible section: <details> + <summary>, three parts (font, translation/tafsir/audio, gesture/animation)
-  function accSection(title, ico, subtitle) {
-    const sec = mk("div", "set-sec qx-settings-card");
-    const sum = mk("div", "set-title set-title-static");
+  // Settings section; optionally use native details/summary for collapsible content.
+  function accSection(title, ico, subtitle, collapsible) {
+    const sec = mk(collapsible ? "details" : "div", "set-sec qx-settings-card");
+    const sum = mk(collapsible ? "summary" : "div", "set-title set-title-static");
     if (ico) sum.appendChild(qxSetIco(ico));
     const copy = mk("span", "qx-settings-card-copy");
     copy.appendChild(mk("b", null, title));
@@ -1739,7 +1739,7 @@ function openSettingsModal(initialPage) {
   body.appendChild(langSec);
 
   // 3. Gesture and animation (small switches at the right; gesture rows come from the QX_GESTURES list)
-  const gesSec = accSection("জেসচার ও অ্যানিমেশন", "swipe_right", "জেসচার ও অ্যানিমেশন চালু বা বন্ধ করুন");
+  const gesSec = accSection("জেসচার ও অ্যানিমেশন", "swipe_right", "জেসচার ও অ্যানিমেশন চালু বা বন্ধ করুন", true);
   QX_GESTURES.forEach(g => {
     const row = mk("label", "set-row");
     const lab = mk("span", "set-label", g.label);
