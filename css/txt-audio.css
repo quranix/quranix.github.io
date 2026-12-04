@@ -111,7 +111,7 @@ body.reader-active #app {
   background: transparent;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .ayah-actions > .icon-btn:hover,
 .ayah-actions > .star:hover{
   background: var(--qx-border);
@@ -809,7 +809,7 @@ body.quran-mode #tajweedLegend.show {
   padding: 0 2px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .ww-word:hover{
   background: color-mix(in srgb, var(--qx-main-color) 18%, transparent);
 }
@@ -1336,7 +1336,7 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   color: var(--qx-on-main);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .qx-nm .item:hover .qx-nm-chev{
   transform: translateX(2px);
   background: var(--qx-main-color);
@@ -2101,11 +2101,6 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 .qx-settings-card {
   background:var(--qx-card-bg);
   transition:background-color .16s ease;
-}
-
-.ayah:active,
-.qx-settings-card:active {
-  background: var(--qx-hover);
 }
 
 .qx-settings-card:focus-visible {
