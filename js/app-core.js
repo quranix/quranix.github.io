@@ -1982,67 +1982,28 @@ function renderPrayer(){
     featureText.append(mk("strong", "", selectedEntry ? selectedEntry.name : "জেলা নির্বাচন করুন"), mk("small", "", selectedEntry ? selectedEntry.div + " বিভাগ" : "আপনার জেলা নির্বাচন করতে চাপ দিন"));
     selectedCard.append(featureArt, featureText, mk("span", "qx-district-feature-action", "{{keyboard_arrow_down}}"));
 
-    const sheet = mk("div", "qx-district-sheet-ov");
-    const sheetBox = mk("div", "qx-district-sheet");
-    const sheetHead = mk("div", "qx-district-sheet-head");
-    sheetHead.append(mk("strong", "", "জেলা নির্বাচন করুন"));
-    const closeBtn = mk("button", "qx-district-sheet-close", "{{close}}");
-    closeBtn.type = "button";
-    const closeSheet = () => sheet.classList.remove("open");
-    closeBtn.onclick = closeSheet;
-    sheetHead.appendChild(closeBtn);
-    const searchWrap = mk("label", "qx-loc-search");
-    searchWrap.setAttribute("aria-label", "জেলা খুঁজুন");
-    const searchIcon = mk("span", "qx-loc-search-icon", "{{search}}");
-    const districtSearch = document.createElement("input");
-    districtSearch.type = "search";
-    districtSearch.placeholder = "জেলার নাম লিখে খুঁজুন…";
-    districtSearch.setAttribute("aria-label", "জেলার নাম লিখে খুঁজুন");
-    searchWrap.append(searchIcon, districtSearch);
-    const districtGrid = mk("div", "qx-district-grid");
-    const currentDistrict = () => loc.dist || (districtEntries.some(d => d.name === loc.n) ? loc.n : "");
-    const districtButtons = districtEntries.map((d, i) => {
-      const card = mk("button", "district-item district-art-card");
-      card.type = "button";
-      card.dataset.search = (d.name + " " + d.div).toLocaleLowerCase("bn");
-      card.dataset.district = d.name;
-      card.setAttribute("aria-label", d.name + ", " + d.div + " বিভাগ নির্বাচন করুন");
-      const art = mk("span", "district-art art-" + ((i % 8) + 1));
-      art.setAttribute("aria-hidden", "true");
-      const artImg = (typeof getDistrictImage === "function") ? getDistrictImage(d.name) : "";
-      if (artImg) art.style.setProperty("--district-art-bg", "url('" + artImg + "')");
-      else art.style.filter = "hue-rotate(" + ((i * 47) % 360) + "deg)";
-      const mark = mk("span", "district-name", d.name);
-      const division = mk("small", "district-division", d.div + " বিভাগ");
-      card.append(art, mark, division);
-      card.onclick = () => {
-        loc = { n:d.name, lat:Number(d.lat), lng:Number(d.lng), div:d.div, dist:d.name };
-        lsSet("loc", loc);
-        closeSheet();
-        renderPrayer();
-      };
-      districtGrid.appendChild(card);
-      return card;
-    });
-    const applyDistrictSearch = () => {
-      const q = districtSearch.value.trim().toLocaleLowerCase("bn");
-      const selected = currentDistrict();
-      districtButtons.forEach((card) => {
-        const hit = !q || card.dataset.search.includes(q);
-        card.hidden = !hit;
-        const isSelected = card.dataset.district === selected;
-        card.classList.toggle("selected", isSelected);
-        card.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    selectedCard.onclick = () => {
+      if (!window.QXPicker) return;
+      window.QXPicker.open({
+        anchor: selectedCard,
+        title: "জেলা নির্বাচন করুন",
+        ariaLabel: "বাংলাদেশের ৬৪ জেলার তালিকা",
+        selectedValue: currentDistrict(),
+        options: districtEntries.map((d) => ({
+          value: d.name,
+          label: d.name,
+          description: d.div + " বিভাগ"
+        })),
+        onSelect: (value) => {
+          const d = districtEntries.find((entry) => entry.name === value);
+          if (!d) return;
+          loc = { n:d.name, lat:Number(d.lat), lng:Number(d.lng), div:d.div, dist:d.name };
+          lsSet("loc", loc);
+          renderPrayer();
+        }
       });
     };
-    districtSearch.addEventListener("input", applyDistrictSearch);
-    selectedCard.onclick = () => { sheet.classList.add("open"); districtSearch.focus(); };
-    sheet.onclick = (e) => { if (e.target === sheet) closeSheet(); };
-    sheetBox.append(sheetHead, searchWrap, districtGrid);
-    sheet.appendChild(sheetBox);
-    districtWrap.append(districtTitle, selectedCard, sheet);
     app.appendChild(districtWrap);
-    applyDistrictSearch();
   }
 
   // আলাদা GPS অপশন: ওপরের ড্রপডাউন থেকে স্বাধীন; চাপলে লোকেশন নিয়ে বিভাগ, জেলা ও থানা/উপজেলা নিজে ভরে দেয়
