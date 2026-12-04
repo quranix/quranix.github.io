@@ -1017,6 +1017,17 @@ body.inside-page .ayah .bn {
 .qx-file-folder small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); margin-left:auto; }
 .qx-file-folder > .ms { color:var(--qx-main-color); font-size:25px; flex:0 0 25px; }
 .qx-file-path b { font-size:var(--qx-fs-lg); }
+.qx-file-storage { grid-column:1/-1; min-width:0; padding:12px; margin:0 0 4px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); }
+.qx-file-storage-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.qx-file-storage-head b { color:var(--qx-text-color); font-size:var(--qx-fs-sm); }
+.qx-file-storage-head small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); text-align:right; }
+.qx-file-storage-track { height:9px; overflow:hidden; border-radius:var(--qx-radius-pill); background:var(--qx-border); }
+.qx-file-storage-track span { display:block; width:0; height:100%; border-radius:inherit; background:var(--qx-main-color); transition:width .25s ease; }
+.qx-file-list .dl-item { width:100%; box-sizing:border-box; }
+.qx-file-list .dl-item > div:first-child { flex:1 1 auto; min-width:0; }
+.qx-file-item-actions { display:flex; flex:0 1 auto; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
+.qx-file-list [data-qx-all-section] { margin:16px 0 8px; }
+
 .qx-file-list .dl-item { display:block; text-align:left; }
 .qx-file-list .dl-item > * { text-align:left; }
 .qx-file-list .dl-item .ms { flex:0 0 auto; }
