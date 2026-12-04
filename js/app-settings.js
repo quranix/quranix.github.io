@@ -855,6 +855,7 @@ function qxSafeParseBackup(raw){
     const parsed = JSON.parse(raw);
     if(!parsed || parsed.app !== "Quranix" || !parsed.data || typeof parsed.data !== "object" || Array.isArray(parsed.data)) return null;
     const d = parsed.data;
+    if ((d.saved !== undefined || d.bm !== undefined) && !qxSavedFromBackup(d)) return null;
     if(d.bm !== undefined && !Array.isArray(d.bm)) return null;
     if(d.notes !== undefined && (!d.notes || typeof d.notes !== "object" || Array.isArray(d.notes))) return null;
     ["hifzMem", "hadithMem", "hadithRead"].forEach(function(key){
