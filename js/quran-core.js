@@ -1019,6 +1019,9 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     }
     var entries=Object.keys(packages).filter(function(k){return ['complete','incomplete','paused'].includes(packages[k].status);});
     var visibleEntries=entries.filter(function(k){return hiddenDownloads.indexOf('package:'+k)<0;});
+    visibleEntries.sort(function(a,b){
+      return (packages[a].status==='complete'?0:1)-(packages[b].status==='complete'?0:1);
+    });
     var hasPackages = visibleEntries.length>0;
     var allSectionState='';
     visibleEntries.forEach(function(key){
@@ -1036,7 +1039,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       html+='<div class="dl-item" data-qx-category="'+type+'" data-qx-state="'+state+'"><div><b>'+label+'</b><br><small>'+statusText+'</small></div><div class="qx-file-item-actions">';
       if(complete && type==='tafsir') html+='<button type="button" class="dl-btn" data-pkgread-tafsir="'+id+'"><span class="ms">menu_book</span> সরাসরি পড়ুন</button>';
       if(complete && type==='translation') html+='<button type="button" class="dl-btn" data-pkgread-translation="'+id+'"><span class="ms">menu_book</span> পড়ুন</button>';
-      if(complete && type==='hadith' && corpus && corpus.src!=='remote') html+='<button type="button" class="dl-btn" data-pkgread-hadith="'+id+'"><span class="ms">menu_book</span> অফলাইনে পড়ুন</button>';
+      if(complete && type==='hadith' && corpus && item.src==='local') html+='<button type="button" class="dl-btn" data-pkgread-hadith="'+id+'"><span class="ms">menu_book</span> অফলাইনে পড়ুন</button>';
       if(!complete) html+='<button type="button" class="dl-btn" data-pkgretry="'+key+'"><span class="ms">download</span> আবার ডাউনলোড</button>';
       html+='<button type="button" class="dl-btn ghost" data-pkgdel="'+key+'" aria-label="ডাউনলোড মুছুন"><span class="ms">delete</span></button></div></div>';
     });
@@ -1151,6 +1154,14 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       overlay.classList.remove('open');
       openSurah(1);
     };});
+    box.querySelectorAll('[data-pkgread-hadith]').forEach(function(b){
+      b.onclick=function(){
+        var id=b.dataset.pkgreadHadith, corpus=HADITH_CORPUS.find(function(c){return c.id===id;});
+        if(!corpus || typeof openLocalHadithBook!=='function') return;
+        overlay.classList.remove('open');
+        openLocalHadithBook(corpus.local);
+      };
+    });
     box.querySelectorAll('[data-pkgread-hadith]').forEach(function(b){
       b.onclick=function(){
         var id=b.dataset.pkgreadHadith, corpus=HADITH_CORPUS.find(function(c){return c.id===id;});
