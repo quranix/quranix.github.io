@@ -204,6 +204,13 @@ summary.set-title::-webkit-details-marker {
   display: none;
 }
 
+.g-settings-panel .qx-settings-card,
+.g-settings-panel .set-row,
+.g-settings-panel summary.set-title {
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .set-sec[open] > summary.set-title::after {
   transform: rotate(-135deg);
 }
@@ -222,17 +229,17 @@ summary.set-title:focus-visible {
   padding: calc(10px * var(--qx-scale)) calc(16px * var(--qx-scale));
   margin: 0 0 calc(8px * var(--qx-scale));
   border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius-lg);
+  border-radius: 0;
   background: var(--qx-card-bg);
   box-shadow: none;
   font-size: var(--qx-fs);
   color: var(--qx-text-color);
   cursor: pointer;
-  transition: transform .12s, background-color .15s;
+  transition: background-color .15s;
 }
 
 .set-row:active {
-  transform: scale(.98);
+  transform: none;
   background: var(--qx-tile-bg);
 }
 
