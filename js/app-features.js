@@ -2642,7 +2642,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   function syncHeader(mode){
     activeMode = mode || activeMode;
     Object.keys(buttons).forEach(function(id){ buttons[id].hidden = true; });
-    if (searchBtn) searchBtn.hidden = ["tasbih","ramadan","tracker"].indexOf(activeMode) !== -1;
+    if (searchBtn) searchBtn.hidden = ["quran","prayer","more","dict"].indexOf(activeMode) === -1;
     if (activeMode === "tasbih"){
       buttons.qxHeaderTasbihDhikrBtn.hidden = false;
       buttons.qxHeaderTasbihSettingsBtn.hidden = false;
