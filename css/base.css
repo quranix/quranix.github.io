@@ -899,7 +899,7 @@ html,body,button,input,select,textarea {
   transition: background-color .18s ease, color .18s ease, border-color .18s ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .pp-close:hover,
 .close-btn:hover{
   background: var(--qx-hover);
@@ -1560,7 +1560,7 @@ nav button b .ms.qi[data-i="quran"] {
   line-height: 1;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .home-tile:hover .t-ic .ms{
   transform: scale(1.08);
 }
@@ -1677,7 +1677,7 @@ body.bars-hidden .home-browse-nav.is-sticky {
   margin: 12px 0;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .qx-row:hover{
   background: var(--qx-hover);
 }
@@ -1699,7 +1699,7 @@ body.bars-hidden .home-browse-nav.is-sticky {
   color: var(--qx-meta-color);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .qx-list.qx-list-spaced .qx-row:hover{
   background: var(--qx-hover);
 }
@@ -1916,7 +1916,7 @@ body.qx-hdr-inner .app-logo {
   display: none;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .app-logo:hover{
   transform: scale(1.05);
 }
@@ -1985,7 +1985,7 @@ body.read-wide #widthToggle .wt-narrow {
   transition: transform .2s;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 .g-menu-item + .g-menu-item:hover{
   border-color: color-mix(in srgb, var(--qx-border) 55%, transparent);
 }
@@ -2260,7 +2260,7 @@ body.qx-home-edit-mode .home-quick-btn::after {
   color: var(--qx-text-color);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
 [data-theme="dark"] .home-tile:hover{
   box-shadow: 0 8px 20px rgba(0,0,0,0.3);
 }
