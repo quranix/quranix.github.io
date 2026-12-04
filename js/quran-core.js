@@ -230,13 +230,14 @@ window.qxShowPrompt = window.qxShowPrompt || function(message, defaultVal, onCon
   try{
     var ov=document.createElement('div'); ov.className='ac-ov'; ov.style.zIndex='140';
     var box=document.createElement('div'); box.className='ac-box';
-    var def=(defaultVal||'').replace(/"/g,'&quot;');
     box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:16px">ইনপুট দিন</b><button type="button" class="pp-close" id="qxPromptClose" style="position:static">×</button></div>'
-      +'<div style="line-height:1.7;margin:8px 0">'+message+'</div>'
-      +'<input type="text" id="qxPromptInput" value="'+def+'" style="width:100%;height:44px;padding:0 14px;border:1px solid var(--qx-border);border-radius:12px;background:var(--qx-card-bg);margin-top:8px" />'
+      +'<div id="qxPromptMessage" style="line-height:1.7;margin:8px 0"></div>'
+      +'<input type="text" id="qxPromptInput" style="width:100%;height:44px;padding:0 14px;border:1px solid var(--qx-border);border-radius:12px;background:var(--qx-card-bg);margin-top:8px" />'
       +'<div class="ac-row" style="display:flex;gap:10px;margin-top:16px"><button type="button" class="ac-btn ghost" id="qxPromptNo" style="flex:1;height:44px;border:1px solid var(--qx-border);border-radius:999px;background:var(--qx-card-bg)">বাতিল</button><button type="button" class="ac-btn" id="qxPromptYes" style="flex:1;height:44px;border-radius:999px;background:var(--qx-main-color);color:#fff;border:0">সংরক্ষণ</button></div>';
+    box.querySelector('#qxPromptMessage').textContent=String(message == null ? '' : message);
     ov.appendChild(box); document.body.appendChild(ov);
     var input=box.querySelector('#qxPromptInput');
+    input.value=String(defaultVal == null ? '' : defaultVal);
     setTimeout(function(){ try{ input.focus(); input.select(); }catch(e){} },100);
     var cleanup=function(val){ try{ ov.remove(); }catch(e){} if(typeof onConfirm==='function') onConfirm(val); };
     ov.addEventListener('click',function(e){ if(e.target===ov) cleanup(null); });

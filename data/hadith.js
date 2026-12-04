@@ -296,7 +296,10 @@ function renderLocalHadithBooks(){
   var grid=document.createElement('div'); grid.className='hadith-books-grid';
   HADITH_LOCAL_BOOKS.forEach(function(b){
     var card=document.createElement('button'); card.type='button'; card.className='hadith-book-card';
-    card.innerHTML='<span class="t-ic" style="display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)">{{menu_book}}</span><b>'+b.name+'</b><small>'+(typeof toBn==='function'?toBn(b.chapters):b.chapters)+' অধ্যায়</small>';
+    var icon=document.createElement('span'); icon.className='t-ic'; icon.style.cssText='display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)'; icon.textContent='{{menu_book}}';
+    var name=document.createElement('b'); name.textContent=String(b.name || '');
+    var count=document.createElement('small'); count.textContent=(typeof toBn==='function'?toBn(b.chapters):b.chapters)+' অধ্যায়';
+    card.appendChild(icon); card.appendChild(name); card.appendChild(count);
     card.onclick=function(){ openLocalHadithBook(b.id); };
     grid.appendChild(card);
   });
