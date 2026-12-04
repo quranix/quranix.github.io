@@ -899,10 +899,12 @@ html,body,button,input,select,textarea {
   transition: background-color .18s ease, color .18s ease, border-color .18s ease;
 }
 
+@media (hover: hover) {
 .pp-close:hover,
-.close-btn:hover {
+.close-btn:hover{
   background: var(--qx-hover);
   color: var(--qx-text-color);
+}
 }
 
 .pp-close:focus-visible,
@@ -1558,8 +1560,10 @@ nav button b .ms.qi[data-i="quran"] {
   line-height: 1;
 }
 
-.home-tile:hover .t-ic .ms {
+@media (hover: hover) {
+.home-tile:hover .t-ic .ms{
   transform: scale(1.08);
+}
 }
 
 .home-tile .tile-copy {
@@ -1673,8 +1677,10 @@ body.bars-hidden .home-browse-nav.is-sticky {
   margin: 12px 0;
 }
 
-.qx-row:hover {
+@media (hover: hover) {
+.qx-row:hover{
   background: var(--qx-hover);
+}
 }
 
 .qx-row-ic {
@@ -1693,8 +1699,10 @@ body.bars-hidden .home-browse-nav.is-sticky {
   color: var(--qx-meta-color);
 }
 
-.qx-list.qx-list-spaced .qx-row:hover {
+@media (hover: hover) {
+.qx-list.qx-list-spaced .qx-row:hover{
   background: var(--qx-hover);
+}
 }
 
 /* [CLASS qx-gh-*] start */
@@ -1908,8 +1916,10 @@ body.qx-hdr-inner .app-logo {
   display: none;
 }
 
-.app-logo:hover {
+@media (hover: hover) {
+.app-logo:hover{
   transform: scale(1.05);
+}
 }
 
 .app-logo:active {
@@ -1975,8 +1985,10 @@ body.read-wide #widthToggle .wt-narrow {
   transition: transform .2s;
 }
 
-.g-menu-item + .g-menu-item:hover {
+@media (hover: hover) {
+.g-menu-item + .g-menu-item:hover{
   border-color: color-mix(in srgb, var(--qx-border) 55%, transparent);
+}
 }
 
 .g-menu-item > span:first-child {
@@ -2248,8 +2260,10 @@ body.qx-home-edit-mode .home-quick-btn::after {
   color: var(--qx-text-color);
 }
 
-[data-theme="dark"] .home-tile:hover {
+@media (hover: hover) {
+[data-theme="dark"] .home-tile:hover{
   box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
 }
 
 .cache-status {
@@ -2303,7 +2317,7 @@ html:not([data-reduced-motion]) nav button[data-m="more"]:not(.on) b {
   }
 }
 
-@media(max-width:520px) {
+@media(max-width:520px){
 body.inside-page main {
     padding-left: 10px;
     padding-right: 10px;
@@ -2568,7 +2582,7 @@ body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:
 
 .row2:has(select[aria-label="বিভাগ নির্বাচন"]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 
-@media (max-width:520px) {
+@media (max-width:520px){
 .row2:has(select[aria-label="বিভাগ নির্বাচন"]) { grid-template-columns:1fr; gap:7px; }
 .row2:has(select[aria-label="বিভাগ নির্বাচন"]) select { min-height:42px; }
 }
