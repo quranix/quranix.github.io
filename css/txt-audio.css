@@ -744,6 +744,7 @@ body.quran-mode.hifz-on #hifzBar {
 
 #tajweedLegend {
   display: none;
+  position:relative;
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
@@ -753,6 +754,21 @@ body.quran-mode.hifz-on #hifzBar {
   padding: calc(8px * var(--qx-scale)) calc(10px * var(--qx-scale));
   margin: 8px 0;
   font-size: var(--qx-fs-xs);
+}
+
+#tajweedLegend #tajweedLegendClose {
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  margin-left:auto;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:var(--qx-main-soft);
+  color:var(--qx-text-color);
+  cursor:pointer;
 }
 
 body.quran-mode #tajweedLegend.show {
