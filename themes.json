@@ -22,6 +22,7 @@
       "name_bn": "শান্তি",
       "tag": "স্থির ও শীতল টিল",
       "type": "builtin",
+      "flat": true,
       "colors": {
         "--qx-home-bg": "#E8F5F3",
         "--qx-home-card-bg": "#FFFFFF",
@@ -39,7 +40,7 @@
       "colors": {
         "--qx-home-bg": "#E6F1FA",
         "--qx-home-card-bg": "#FFFFFF",
-        "--qx-home-accent": "#2B7BB9",
+        "--qx-home-accent": "#2874AE",
         "--qx-home-text": "#0F3F66"
       }
     },
@@ -67,7 +68,7 @@
       "colors": {
         "--qx-home-bg": "#FFF1E0",
         "--qx-home-card-bg": "#FFFFFF",
-        "--qx-home-accent": "#C96F12",
+        "--qx-home-accent": "#A55B0F",
         "--qx-home-text": "#6B3500"
       }
     },
@@ -95,7 +96,7 @@
       "colors": {
         "--qx-home-bg": "#FFF6DD",
         "--qx-home-card-bg": "#FFFFFF",
-        "--qx-home-accent": "#9A6B12",
+        "--qx-home-accent": "#946711",
         "--qx-home-text": "#5C3D00"
       }
     },
