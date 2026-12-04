@@ -402,7 +402,7 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
           if(!count && window.surahs){var sm=window.surahs.find(function(x){return Number(x.number)===Number(cur.n);});count=sm?Number(sm.numberOfAyahs||0):0;}
           var audioItems=cur.list&&cur.list.length?cur.list:null;
           if(!audioItems && count>0){audioItems=Array.from({length:count},function(_,i){return {s:{number:cur.n},no:i+1};});}
-          if(!audioItems || audioItems.length!==count) throw new Error('আয়াতের তালিকা যাচাই করা যায়নি; কোনো ফাইল মুছিনি');
+          if(!audioItems || audioItems.length!==count || !audioItems.every(function(a,i){return a&&a.s&&Number(a.s.number)===Number(cur.n)&&Number(a.no)===i+1;})) throw new Error('আয়াতের তালিকা যাচাই করা যায়নি; কোনো ফাইল মুছিনি');
           for(let i=0;i<audioItems.length;i++) await del(keyFor(rec,audioItems[i].s.number,audioItems[i].no));
           delete m[k];
           if(!saveMeta(m)) throw new Error('ডাউনলোডের তথ্য সংরক্ষণ করা যায়নি');
@@ -418,7 +418,7 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
       var list=cur.list||[];
       var expectedCount=Number(cur.count||0);
       if(!expectedCount && window.surahs){var surahMeta=window.surahs.find(function(x){return Number(x.number)===Number(cur.n);});expectedCount=surahMeta?Number(surahMeta.numberOfAyahs||0):0;}
-      if(!Array.isArray(list) || !expectedCount || list.length!==expectedCount || !list.every(function(a){return a&&a.s&&Number(a.s.number)===Number(cur.n)&&Number.isInteger(Number(a.no))&&Number(a.no)>0;})) throw new Error('সূরার সম্পূর্ণ আয়াতের তালিকা পাওয়া যায়নি; ডাউনলোড শুরু করা হয়নি');
+      if(!Array.isArray(list) || !expectedCount || list.length!==expectedCount || !list.every(function(a,i){return a&&a.s&&Number(a.s.number)===Number(cur.n)&&Number(a.no)===i+1;})) throw new Error('সূরার সম্পূর্ণ আয়াতের তালিকা পাওয়া যায়নি; ডাউনলোড শুরু করা হয়নি');
       var done=0, failed=0;
       for (let i=0;i<list.length;i++){
         var a=list[i]; var key=keyFor(rec,a.s.number,a.no);
