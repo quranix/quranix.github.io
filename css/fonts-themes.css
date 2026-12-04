@@ -63,6 +63,22 @@
 }
 
 @font-face {
+  font-family: "Tiro Bangla";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/TiroBangla-Regular-bn.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "Tiro Bangla";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/TiroBangla-Italic-bn.woff2) format("woff2");
+}
+
+@font-face {
   font-family: "Noto Serif Bengali";
   font-style: normal;
   font-weight: 400;
