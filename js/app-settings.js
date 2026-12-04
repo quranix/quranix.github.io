@@ -1560,8 +1560,18 @@ setInterval(checkPrayerAlerts, 5000);
     dd.querySelectorAll('.g-settings-panel').forEach(function(el){ el.remove(); });
     dd.classList.remove('g-settings-view');
   }
+  function positionDropdown(){
+    const rect = gridBtn.getBoundingClientRect();
+    const top = Math.max(8, Math.ceil(rect.bottom + 8));
+    dd.style.top = top + 'px';
+    dd.style.right = Math.max(8, Math.ceil(window.innerWidth - rect.right)) + 'px';
+    dd.style.maxHeight = Math.max(160, Math.floor(window.innerHeight - top - 12)) + 'px';
+  }
   function closeDropdown(){
     dd.classList.remove('open');
+    dd.style.removeProperty('top');
+    dd.style.removeProperty('right');
+    dd.style.removeProperty('max-height');
     resetDropdownSubmenu();
     gridBtn.style.background='';
     gridBtn.style.color='';
@@ -1576,10 +1586,12 @@ setInterval(checkPrayerAlerts, 5000);
     }
     resetDropdownSubmenu();
     dd.classList.add('open');
+    positionDropdown();
     gridBtn.style.background='var(--qx-main-color)';
     gridBtn.style.color='var(--qx-on-main)';
     gridBtn.setAttribute('aria-expanded', 'true');
   };
+  window.addEventListener('resize', function(){ if(dd.classList.contains('open')) positionDropdown(); }, {passive:true});
   const headerSearchBtn = document.getElementById('headerSearchBtn');
   if(headerSearchBtn){
     headerSearchBtn.onclick=function(e){ e.stopPropagation(); if(typeof openPopup==='function') openPopup('search'); else if(window.openGridPopup) window.openGridPopup('search'); };
@@ -1628,7 +1640,7 @@ setInterval(checkPrayerAlerts, 5000);
     else if(type==='khatam') renderKhatamPopup();
     else if(type==='downloads') renderDownloadsPopup('open');
     else if(type==='about') renderAboutPopup();
-    else if(type==='help') renderHelpPopup();
+    else if(type==='help'){ closePopup(); openHelpModal(false); }
     else if(type==='hadith'){ closePopup(); if(typeof setMode==='function') setMode('hadith'); }
     else if(type==='pwa'){ renderPwaPopup(); }
     else if(type==='hijri'){ closePopup(); if(typeof setMode==='function') setMode('hijri'); }
