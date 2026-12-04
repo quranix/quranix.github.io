@@ -639,42 +639,61 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
   }
 
   async function runPackage(type,id,label){
-    // Immediate feedback - Task 47
+    if(packageJob && !packageJob.finished){ showToast('আগের ডাউনলোডটি আগে শেষ বা বাতিল করো'); return; }
+
+    // প্রস্তুতির সময়কে ডাউনলোড শুরু হয়েছে বলে দেখানো হবে না।
     var _immediateStatus = document.getElementById('qxPackageStatus');
     var _immediatePct = document.getElementById('qxPackagePct');
-    if(_immediateStatus){ _immediateStatus.textContent = 'ডাউনলোড হচ্ছে... 0%'; }
-    if(_immediatePct){ _immediatePct.textContent = '0%'; }
+    if(_immediateStatus) _immediateStatus.textContent = 'প্রস্তুতি চলছে...';
+    if(_immediatePct) _immediatePct.textContent = '0%';
     var _dlBar = document.getElementById('qxPackageProgressBar');
-    if(_dlBar){ _dlBar.style.width = '0%'; }
-    if(typeof window.qxDownloadFix !== 'undefined'){
-      var card = document.querySelector('.dl-card, .download-card, #qxPackageStatus');
-      window.qxDownloadFix.showDownloading(card ? card.closest('.dl-item') : null, 0);
-    }
-
-    if(packageJob && !packageJob.finished){ showToast('আগের ডাউনলোডটি আগে শেষ বা বাতিল করো'); return; }
+    if(_dlBar) _dlBar.style.width = '0%';
     if(!navigator.onLine){ 
       showToast('কানেকশন দুর্বল, আবার চেষ্টা করুন'); 
       if(_immediateStatus) _immediateStatus.textContent = 'কানেকশন দুর্বল, আবার চেষ্টা করুন';
       return; 
     }
-    if(type==='audio'){ var _ok = await window.qxConfirmAsync('সম্পূর্ণ কুরআনের ৬,২৩৬টি অডিও ফাইল ডাউনলোড হবে। এতে অনেক স্টোরেজ ও ডেটা লাগতে পারে। চালিয়ে যাবে?'); if(!_ok) return; }
+    if(type==='audio'){
+      var _ok = await window.qxConfirmAsync('সম্পূর্ণ কুরআনের ৬,২৩৬টি অডিও ফাইল ডাউনলোড হবে। এতে অনেক স্টোরেজ ও ডেটা লাগতে পারে। চালিয়ে যাবে?');
+      if(!_ok){ if(_immediateStatus) _immediateStatus.textContent = 'ডাউনলোড শুরু করা হয়নি'; return; }
+    }
     if(navigator.storage && navigator.storage.estimate){
       try{
         var estimate=await navigator.storage.estimate();
-        if(estimate.quota && estimate.usage/estimate.quota>.95){ showToast('ডিভাইসের স্টোরেজ প্রায় পূর্ণ। আগে জায়গা খালি করো।'); return; }
+        if(estimate.quota && estimate.usage/estimate.quota>.95){
+          showToast('ডিভাইসের স্টোরেজ প্রায় পূর্ণ। আগে জায়গা খালি করো।');
+          if(_immediateStatus) _immediateStatus.textContent = 'স্টোরেজ প্রায় পূর্ণ';
+          return;
+        }
       }catch(e){}
     }
     if(navigator.storage && navigator.storage.persist){
       try{ await navigator.storage.persist(); }catch(e){}
     }
     var surahList;
-    try{ surahList=await allSurahList(); }catch(e){ showToast('সূরার তালিকা পাওয়া যায়নি: '+e.message); return; }
-    if(!surahList || surahList.length!==114){ showToast('পূর্ণ ১১৪ সূরার তালিকা যাচাই করা যায়নি'); return; }
+    try{ surahList=await allSurahList(); }catch(e){
+      showToast('সূরার তালিকা পাওয়া যায়নি: '+e.message);
+      if(_immediateStatus) _immediateStatus.textContent = 'সূরার তালিকা পাওয়া যায়নি';
+      return;
+    }
+    if(!surahList || surahList.length!==114){
+      showToast('পূর্ণ ১১৪ সূরার তালিকা যাচাই করা যায়নি');
+      if(_immediateStatus) _immediateStatus.textContent = 'সূরার তালিকা যাচাই করা যায়নি';
+      return;
+    }
     var totalAyahs=surahList.reduce(function(sum,item){return sum+Number(item.numberOfAyahs||0);},0);
-    if(totalAyahs!==6236){ showToast('আয়াতের মোট সংখ্যা যাচাইয়ে সমস্যা হয়েছে ('+totalAyahs+')'); return; }
+    if(totalAyahs!==6236){
+      showToast('আয়াতের মোট সংখ্যা যাচাইয়ে সমস্যা হয়েছে ('+totalAyahs+')');
+      if(_immediateStatus) _immediateStatus.textContent = 'আয়াতের সংখ্যা যাচাই করা যায়নি';
+      return;
+    }
 
     var job={type:type,id:String(id),label:label,done:0,bytes:0,total:type==='audio'?totalAyahs:(type==='hadith'?(HADITH_CORPUS.find(function(c){return c.id===String(id);})||{chapters:0}).chapters:114),paused:false,cancelled:false,finished:false,message:'প্রস্তুতি চলছে',controller:null};
     packageJob=job;
+    if(typeof window.qxDownloadFix !== 'undefined'){
+      var card = document.querySelector('.dl-card, .download-card, #qxPackageStatus');
+      window.qxDownloadFix.showDownloading(card ? card.closest('.dl-item') : null, 0);
+    }
     renderDownloadsPopup().then(function(){updatePackageProgress(job);});
     var metaMap=packageMeta(), key=packageKey(type,id);
     var previous=metaMap[key]||{};
