@@ -244,6 +244,7 @@ const AR_FONTS = [
 ];
 const BN_FONTS = [
   ['"Hind Siliguri",sans-serif', "হিন্দ শিলিগুড়ি"],
+  ['"Tiro Bangla",serif', "টাইরো বাংলা"],
   ['"Noto Serif Bengali",serif', "নোটো সেরিফ বাংলা"],
   ['"Kalpurush",sans-serif', "কালপুরুষ"]
 ];
@@ -263,7 +264,7 @@ function qxFontStack(v){
   v=String(v||'');
   var m=v.match(/,\s*(sans-serif|serif)\s*$/), g=m?m[1]:'sans-serif';
   v=v.replace(/,\s*(sans-serif|serif)\s*$/,'');
-  ['"Hind Siliguri"','"Noto Serif Bengali"','"Kalpurush"','"Noto Sans Bengali"'].forEach(function(f){ if(v.indexOf(f)<0) v+=','+f; });
+  ['"Hind Siliguri"','"Tiro Bangla"','"Noto Serif Bengali"','"Kalpurush"','"Noto Sans Bengali"'].forEach(function(f){ if(v.indexOf(f)<0) v+=','+f; });
   return v+','+g;
 }
 
