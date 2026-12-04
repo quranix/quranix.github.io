@@ -9,6 +9,31 @@
 
 
 
+// [TRANSIENT-PANELS] start
+/* Tajweed legend ও Word-by-Word hint একই auto-hide/show আচরণ ব্যবহার করে। */
+(function(){
+  var timers = new WeakMap();
+  window.qxShowTransientPanel = function(panel, delay){
+    if(!panel) return;
+    var oldTimer = timers.get(panel);
+    if(oldTimer) clearTimeout(oldTimer);
+    panel.classList.add('show');
+    timers.set(panel, setTimeout(function(){
+      panel.classList.remove('show');
+      timers.delete(panel);
+    }, Number(delay) > 0 ? Number(delay) : 5000));
+  };
+  window.qxHideTransientPanel = function(panel){
+    if(!panel) return;
+    var oldTimer = timers.get(panel);
+    if(oldTimer) clearTimeout(oldTimer);
+    timers.delete(panel);
+    panel.classList.remove('show');
+  };
+})();
+// [TRANSIENT-PANELS] end
+
+
 // [HIFZ-MODE] start
 /* ===== STEP 1: HIFZ MODE ===== */
 (function(){
@@ -878,7 +903,6 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
 /* ===== TAJWEED COLOR CODE ===== */
 (function(){
   var ON = localStorage.getItem('quranix_tajweed')==='1';
-  var legendHideTimer = null;
   window.tajweedOn = ON;
   function isComb(ch){ var c=ch.charCodeAt(0); return (c>=0x064B && c<=0x0652) || c===0x0670 || c===0x0653 || c===0x0654 || c===0x0655; }
   function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -940,13 +964,8 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     });
     const leg = document.getElementById('tajweedLegend');
     if(leg){
-      clearTimeout(legendHideTimer);
-      if(ON){
-        leg.classList.add('show');
-        legendHideTimer=setTimeout(function(){ leg.classList.remove('show'); },5000);
-      }else{
-        leg.classList.remove('show');
-      }
+      if(ON) window.qxShowTransientPanel(leg, 5000);
+      else window.qxHideTransientPanel(leg);
     }
     const tg = document.getElementById('tajweedToggle'); if(tg) tg.classList.toggle('on', ON);
     const mini = document.getElementById('gTajweedMini'); if(mini) mini.textContent=ON?'চালু {{chevron_right}}':'বন্ধ {{chevron_right}}';
@@ -965,22 +984,13 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     b.classList.toggle('on', ON);
   }
   addTajweedQuick(); setTimeout(addTajweedQuick, 700);
-  // Tajweed color remains available from the Quran reader controls.
-  const lc = document.getElementById('tajweedLegendClose');
-  if(lc) lc.onclick=function(e){
-    if(e) e.stopPropagation();
-    clearTimeout(legendHideTimer);
-    const leg=document.getElementById('tajweedLegend');
-    if(leg) leg.classList.remove('show');
-  };
+  // Tajweed color remains active when its information panel auto-hides.
   // Apply after surah loads (ayahCards render later)
   function revealLegend(){
     if(!ON) return;
     var leg=document.getElementById('tajweedLegend');
     if(!leg) return;
-    clearTimeout(legendHideTimer);
-    leg.classList.add('show');
-    legendHideTimer=setTimeout(function(){ leg.classList.remove('show'); },5000);
+    window.qxShowTransientPanel(leg, 5000);
   }
   document.addEventListener('click', function(e){
     if(e.target.closest('#tajweedLegendClose')) return;
@@ -1053,7 +1063,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     return html;
   }
   window.renderAyahArabic=renderAyahArabic;
-  function apply(){
+  function apply(showHint){
     window.wwOn=ON; localStorage.setItem('quranix_ww', ON?'1':'0');
     document.body.classList.toggle('ww-on', ON);
     const tg = document.getElementById('wwToggle'); if(tg) tg.classList.toggle('on', ON);
@@ -1062,15 +1072,23 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       var raw=el.dataset.raw||el.textContent; el.dataset.raw=raw;
       el.innerHTML=renderAyahArabic(raw, parseInt(el.dataset.surah||0,10), parseInt(el.dataset.ayah||0,10));
     });
-    // The hint bar shows only when the page really has tappable Quran words.
-    const bar = document.getElementById('wwBar'); if(bar) bar.classList.toggle('show', ON && !!document.querySelector('.ww-word'));
+    // The hint panel auto-hides independently; Word-by-Word mode stays active.
+    const bar = document.getElementById('wwBar');
+    if(bar){
+      if(ON && document.querySelector('.ww-word')){
+        if(showHint) window.qxShowTransientPanel(bar, 5000);
+      }else{
+        window.qxHideTransientPanel(bar);
+      }
+    }
   }
-  window.toggleWordMode=function(){ ON=!ON; apply(); };
+  window.toggleWordMode=function(){ ON=!ON; apply(true); };
   // Click delegation for words
   document.addEventListener('click', function(e){
     var w=e.target.closest('.ww-word'); if(!w) return;
     if(!ON) return;
     e.stopPropagation(); e.preventDefault();
+    window.qxShowTransientPanel(document.getElementById('wwBar'), 5000);
     openWordSheet(w);
   });
   async function openWordSheet(el){
@@ -1117,9 +1135,20 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     tools.appendChild(b);
   }
   addBtn(); setTimeout(addBtn, 600);
-  const bc =document.getElementById('wwBarClose'); if(bc) bc.onclick=function(){ ON=false; apply(); };
-  document.addEventListener('click', function(){ setTimeout(function(){ if(ON) apply(); }, 400); });
-  setTimeout(apply, 800);
+  const bar = document.getElementById('wwBar');
+  const bc = document.getElementById('wwBarClose');
+  if(bc) bc.onclick=function(e){
+    if(e) { e.preventDefault(); e.stopPropagation(); }
+    window.qxHideTransientPanel(bar);
+  };
+  if(bar) bar.addEventListener('click', function(e){
+    if(e.target.closest('#wwBarClose')) return;
+    if(ON) window.qxShowTransientPanel(bar, 5000);
+  });
+  document.addEventListener('click', function(){
+    setTimeout(function(){ if(ON) apply(false); }, 400);
+  });
+  setTimeout(function(){ apply(true); }, 800);
 })();
 // [WORD-BY-WORD] end
 
