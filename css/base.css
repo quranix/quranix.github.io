@@ -68,7 +68,7 @@ h1 {
   border-radius: var(--qx-radius);
 }
 
-.header-btn {
+.header-btn:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: center;
