@@ -2519,7 +2519,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   if (!tools) return;
   var searchBtn = document.getElementById("headerSearchBtn");
   var quranSettingsBtn = document.getElementById("headerQuranSettingsBtn");
-  var themeBtn = document.getElementById("themeToggle");
+  var menuBtn = document.getElementById("gridMenu");
   var activeMode = "quran";
   var buttons = {};
 
@@ -2542,7 +2542,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       e.stopPropagation();
       action();
     });
-    tools.insertBefore(b, themeBtn || null);
+    tools.insertBefore(b, menuBtn || null);
     buttons[id] = b;
     return b;
   }
@@ -2726,7 +2726,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (isQuranHome) searchAllowed = false;
     if (searchBtn) searchBtn.hidden = !searchAllowed;
     if (quranSettingsBtn) quranSettingsBtn.hidden = activeMode !== "quran";
-    if (themeBtn) themeBtn.hidden = ["quran","dua","tasbih"].indexOf(activeMode) !== -1;
     var gridMenu = document.getElementById("gridMenu");
     if (gridMenu) gridMenu.hidden = ["prayer","quran","dua","tasbih"].indexOf(activeMode) !== -1;
 
