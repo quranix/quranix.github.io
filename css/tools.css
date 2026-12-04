@@ -15,9 +15,11 @@ plus shared UI overrides.
 
 /* ---------- Shared UI overrides (header, nav, audio bar, buttons, focus, modals) ---------- */
 
-.icon-btn:hover{
+@media (hover: hover) and (pointer: fine) {
+.icon-btn:hover {
   background: var(--qx-border);
   color: var(--qx-text-color);
+}
 }
 }
 
@@ -3342,15 +3344,7 @@ body .audio-bar.with-nav {
 
 }
 
-@media (hover:none){
-@media (hover: hover) and (pointer: fine) {
-.home-tile:hover{
-    transform: none;
-    box-shadow: var(--qx-shadow);
-  }
-}
 
-}
 
 .g-quick-btn.on {
   background: var(--qx-main-color);
