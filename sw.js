@@ -4,7 +4,7 @@
    BASED ON: your sw.js (v2.0.109) structure + v2.0.119 version from sw_2aa6e4.js
 */
 
-const CACHE = 'quranix-v2.0.202';
+const CACHE = 'quranix-v2.0.203';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v2';
 const CACHE_PREFIX = 'quranix-';
 
@@ -20,6 +20,7 @@ const CORE_ASSETS = [
   './css/txt-audio.css',
   './css/tools.css',
   './css/settings.css',
+  './css/qx-picker.css',
   './quran-data.js', // keep for backward compat
   './data/topics.js',
   './data/dictionary.js',
@@ -32,6 +33,7 @@ const CORE_ASSETS = [
   './js/app-core.js',
   './js/app-settings.js',
   './js/app-features.js',
+  './js/qx-picker.js',
   './audio/surah-audio-manifest.json'
 ];
 
