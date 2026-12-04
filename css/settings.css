@@ -77,7 +77,7 @@ html[data-qx-theme]:not([data-qx-theme="shanti"]):not([data-theme="dark"]) {
 html[data-qx-theme]:not([data-qx-theme="shanti"]) body > header { background:var(--qx-bg); border-bottom-color:var(--qx-border); }
 
 html[data-qx-theme]:not([data-qx-theme="shanti"]) #gridDropdown { background:var(--qx-bg); border-color:var(--qx-border); }
-html[data-qx-theme]:not([data-qx-theme="shanti"]) #gridPopupBox { background:var(--qx-card-bg); border-color:var(--qx-border); }
+html[data-qx-theme] #gridPopupBox { background:var(--qx-card-bg); border-color:var(--qx-border); }
 
 .qx-settings-theme-card {
   text-align: left;
