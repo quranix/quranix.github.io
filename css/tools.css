@@ -795,8 +795,8 @@ html[data-reduced-motion] .qx-fd.flip b {
   min-height: 50px;
   border: 0;
   border-radius: 999px;
-  background: #16a34a;
-  color: #fff;
+  background: var(--qx-main-color);
+  color: var(--qx-on-main,#fff);
   cursor: pointer;
 }
 
@@ -1038,8 +1038,8 @@ html[data-reduced-motion] .qx-fd.flip b {
   transform: translateY(-50%);
   width: 20px;
   height: 20px;
-  background: #16a34a;
-  color: #fff;
+  background: var(--qx-main-color);
+  color: var(--qx-on-main,#fff);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -3348,11 +3348,11 @@ body .audio-bar.with-nav {
 
 .trk-prayer span { flex: 0 0 96px; font-weight: 600; font-size: var(--qx-fs-sm); }
 
-.district-art-card.selected {border:2px solid #16a34a;}
+ .district-art-card.selected {border:2px solid var(--qx-main-color);}
 
 .alert-row.active {
-  border-color: #16a34a;
-  background: #f0fdf4;
+  border-color: var(--qx-main-color);
+  background: var(--qx-main-soft);
 }
 
 .hero-date.qx-cal-transparent {
@@ -3373,12 +3373,12 @@ body .audio-bar.with-nav {
 }
 
 .district-item.selected {
-  border:2px solid #16a34a;
-  background:var(--qx-main-soft,#f0fdf4);
-  color:var(--qx-main-color,#15803d);
+  border:2px solid var(--qx-main-color);
+  background:var(--qx-main-soft);
+  color:var(--qx-main-color);
 }
 
-.qx-azan-prayer-row.active { border:2px solid #16a34a; background:rgba(22,163,74,.08); padding:11px 12px; }
+.qx-azan-prayer-row.active { border:2px solid var(--qx-main-color); background:var(--qx-main-soft); padding:11px 12px; }
 
 @media(max-width:380px) {
 .qx-azan-prayer-row.active {padding:9px 9px}
@@ -4570,8 +4570,8 @@ body.inside-page .qx-saved .ayah .no {flex-wrap:nowrap;justify-content:space-bet
   font-weight: 400;
 }
 
-.qx-ios-toggle.on {
-  background: #0F766E;
+ .qx-ios-toggle.on {
+  background: var(--qx-main-color);
 }
 
 /* ---------- Downloads & file manager ---------- */
