@@ -2270,7 +2270,7 @@ summary.set-title {
   cursor: pointer;
   min-height: calc(68px * var(--qx-scale));
   padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
-  border-radius: var(--qx-radius-lg);
+  border-radius: 0;
   box-sizing: border-box;
   transition: background-color .18s ease;
 }
@@ -2332,7 +2332,7 @@ summary.set-title::after {
 /* Compact choice controls use the same row/card language as the grid menu. */
 .settings-body .set-row {
   gap: 8px;
-  margin: 2px 0;
+  margin: 0 0 calc(8px * var(--qx-scale));
   padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
 }
 
@@ -5088,6 +5088,89 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-tsb-page { gap:6px; }
 .qx-dua-page > .qx-gh { margin-block:4px; }
 .qx-dua-page > .ayah.qx-sec-card { margin-block:0; }
+
+.qx-dua-short-surahs {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.qx-dua-surah-section {
+  margin:0;
+  border:0;
+}
+
+.qx-dua-surah-toggle {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:var(--qx-item-min-height);
+  padding:var(--qx-item-padding);
+  border:1px solid var(--qx-border);
+  border-radius:var(--qx-radius-lg);
+  background:var(--qx-card-bg);
+  color:var(--qx-text-color);
+  cursor:pointer;
+  list-style:none;
+}
+
+.qx-dua-surah-toggle::-webkit-details-marker { display:none; }
+
+.qx-dua-surah-number {
+  display:grid;
+  flex:0 0 calc(36px * var(--qx-scale));
+  place-items:center;
+  width:calc(36px * var(--qx-scale));
+  height:calc(36px * var(--qx-scale));
+  border-radius:var(--qx-radius);
+  background:var(--qx-main-color);
+  color:var(--qx-on-main);
+  font-size:var(--qx-fs-md);
+  font-weight:700;
+}
+
+.qx-dua-surah-copy {
+  display:flex;
+  flex:1;
+  min-width:0;
+  flex-direction:column;
+  gap:2px;
+}
+
+.qx-dua-surah-copy b {
+  color:var(--qx-text-color);
+  font-size:var(--qx-fs-lg);
+  line-height:1.35;
+}
+
+.qx-dua-surah-copy small {
+  color:var(--qx-meta-color);
+  font-size:var(--qx-fs-sm);
+}
+
+.qx-dua-surah-chevron {
+  flex:0 0 auto;
+  color:var(--qx-meta-color);
+  font-size:22px;
+  transition:transform .18s ease;
+}
+
+.qx-dua-surah-section[open] > .qx-dua-surah-toggle .qx-dua-surah-chevron {
+  transform:rotate(180deg);
+}
+
+.qx-dua-surah-ayahs {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding-top:8px;
+}
+
+.qx-dua-surah-ayahs > .ayah {
+  width:100%;
+  max-width:100%;
+  margin:0;
+}
 
 
 /* Grid Navigation icon: only the four panes fill; keep the button surface transparent. */
