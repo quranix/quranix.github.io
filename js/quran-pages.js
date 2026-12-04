@@ -866,7 +866,6 @@ async function openSurah(n, y, targetAyah){
   msg("লোড হচ্ছে…");
   try {
     const ayahs = await loadSurahAyahs(n);
-    const bism = await loadBismillah();
     if (renderToken !== readerRenderToken) return;
     app.innerHTML = "";
 
@@ -887,8 +886,12 @@ async function openSurah(n, y, targetAyah){
     sbAr.setAttribute("lang", "ar"); sbAr.setAttribute("dir", "rtl");
     sbTop.append(sbBn, sbAr);
     surahHeader.appendChild(sbTop);
+    const sbDiv = mkSb("div", "qx-sb-div");
+    sbDiv.setAttribute("aria-hidden", "true");
+    surahHeader.appendChild(sbDiv);
     if (n !== 1 && n !== 9) {
-      const b = mkSb("div", "bism qx-sb-bism", bism);
+      const b = mkSb("span", "qx-sb-bism", "bismillah");
+      b.setAttribute("aria-label", "بسم الله الرحمن الرحيم");
       surahHeader.appendChild(b);
     }
     const sbBottom = mkSb("div", "qx-sb-bottom");
