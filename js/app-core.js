@@ -2336,16 +2336,16 @@ function renderDua(){
     if (quranAyahHolder.isConnected) quranAyahHolder.replaceChildren(mk("div", "qx-gh", "আয়াতুল কুরসী"), mk("div", "qx-muted", "আয়াত লোড করা যায়নি। আবার চেষ্টা করুন।"));
   });
 
-  const shortSurahs = [[112,"ইখলাস"],[113,"ফালাক"],[114,"নাস"]];
+  const shortSurahs = [[1,"ফাতিহা"],[112,"ইখলাস"],[113,"ফালাক"],[114,"নাস"]];
   const shortSurahHolder = mk("div", "qx-dua-short-surahs");
-  shortSurahHolder.appendChild(mk("div", "qx-gh", "শেষের তিনটি সূরা"));
+  shortSurahHolder.appendChild(mk("div", "qx-gh", "সূরা ফাতিহা ও শেষের তিনটি সূরা"));
   shortSurahHolder.appendChild(mk("div", "qx-muted", "লোড হচ্ছে…"));
   page.appendChild(shortSurahHolder);
   Promise.all(shortSurahs.map(([number]) => loadSurahAyahs(number))).then(results => {
     if (!shortSurahHolder.isConnected) return;
     const allAyahs = results.flat();
     window._activeAyahList = allAyahs;
-    shortSurahHolder.replaceChildren(mk("div", "qx-gh", "শেষের তিনটি সূরা"));
+    shortSurahHolder.replaceChildren(mk("div", "qx-gh", "সূরা ফাতিহা ও শেষের তিনটি সূরা"));
     shortSurahs.forEach(([number, name], index) => {
       const ayahs = results[index];
       const section = mk("section", "qx-dua-surah-section");
@@ -2356,7 +2356,7 @@ function renderDua(){
       shortSurahHolder.appendChild(section);
     });
   }).catch(() => {
-    if (shortSurahHolder.isConnected) shortSurahHolder.replaceChildren(mk("div", "qx-gh", "শেষের তিনটি সূরা"), mk("div", "qx-muted", "সূরাগুলো লোড করা যায়নি। আবার চেষ্টা করুন।"));
+    if (shortSurahHolder.isConnected) shortSurahHolder.replaceChildren(mk("div", "qx-gh", "সূরা ফাতিহা ও শেষের তিনটি সূরা"), mk("div", "qx-muted", "সূরাগুলো লোড করা যায়নি। আবার চেষ্টা করুন।"));
   });
   app.appendChild(page);
 }
