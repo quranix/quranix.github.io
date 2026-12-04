@@ -474,7 +474,7 @@ ABOUT THIS FILE
     var store = 'https://play.google.com/store/apps/details?id=' + pkg;
     var launch = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='
       + pkg + ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
-    var site = wallet && wallet.site ? wallet.site : 'https://www.google.com/';
+    var site = wallet && wallet.site ? wallet.site : '';
 
     /* নতুন ট্যাবটি ক্লিকের সময় খুলি, যাতে ব্রাউজারের popup blocker বাধা না দেয়। */
     var opened = null;
@@ -491,10 +491,11 @@ ABOUT THIS FILE
       if (isAndroid) {
         /* ইনস্টল থাকলে MAIN/LAUNCHER intent দিয়ে অ্যাপ; না থাকলে Play Store */
         location.href = launch;
-      } else if (opened) {
+      } else if (opened && site) {
         opened.location.href = site;
-      } else if (hint) {
-        hint.textContent += ' · সাইট খুলতে পপ-আপ অনুমতি দিন';
+      } else {
+        if (opened) opened.close();
+        if (hint) hint.textContent += ' · এই ওয়ালেটের সাইট লিংক পাওয়া যায়নি';
       }
     });
   }
