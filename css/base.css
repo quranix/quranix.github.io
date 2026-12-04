@@ -2227,19 +2227,19 @@ body.qx-home-edit-mode .home-quick-btn::after {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #c62828;
-  color: #fff;
+  background: var(--qx-danger);
+  color: var(--qx-on-main);
   font-size: 14px;
   display: grid;
   place-items: center;
   z-index: 2;
 }
 
-[data-home-theme="rahmat"] {--qx-home-bg:#E8F5E9;--qx-home-card-bg:#FFFFFF;--qx-home-accent:#2E7D32;--qx-home-text:#1B5E20;--qx-home-soft:color-mix(in srgb,var(--qx-home-accent) 14%,transparent)}
+/* Theme palette is applied centrally by qxThemeApply() from themes.json. */
 
-[data-home-theme="maghfirat"] {--qx-home-bg:#E8EAF6;--qx-home-card-bg:#FFFFFF;--qx-home-accent:#5C6BC0;--qx-home-text:#283593;--qx-home-soft:color-mix(in srgb,var(--qx-home-accent) 14%,transparent)}
+/* Theme palette is applied centrally by qxThemeApply() from themes.json. */
 
-[data-home-theme="najat"] {--qx-home-bg:#FFF3E0;--qx-home-card-bg:#FFFFFF;--qx-home-accent:#EF6C00;--qx-home-text:#E65100;--qx-home-soft:color-mix(in srgb,var(--qx-home-accent) 14%,transparent)}
+/* Theme palette is applied centrally by qxThemeApply() from themes.json. */
 
 [data-home-theme] .home-section-title {color:var(--qx-home-text)}
 
