@@ -822,6 +822,35 @@ function qxCleanHadithRead(source){
   return out;
 }
 
+function qxCleanTasbih(source){
+  if(!source || typeof source!=="object" || Array.isArray(source) ||
+     !source.c || typeof source.c!=="object" || Array.isArray(source.c)) return undefined;
+  const keys=["sub","ham","akb","free"], counts={};
+  keys.forEach(function(key){
+    const value=source.c[key];
+    counts[key]=Number.isFinite(value)&&value>=0?Math.min(1000000000,Math.floor(value)):0;
+  });
+  return {
+    k:keys.includes(source.k)?source.k:"sub",
+    c:counts,
+    t:[0,33,99,100].includes(source.t)?source.t:33
+  };
+}
+function qxCleanLast(source){
+  if(!source || typeof source!=="object" || Array.isArray(source) ||
+     !["s","j"].includes(source.t) || !Number.isInteger(source.n)) return undefined;
+  const max=source.t==="s"?114:30;
+  if(source.n<1 || source.n>max) return undefined;
+  return {t:source.t,n:source.n};
+}
+function qxCleanLocation(source){
+  if(!source || typeof source!=="object" || Array.isArray(source) ||
+     !Number.isFinite(source.lat) || !Number.isFinite(source.lng) ||
+     source.lat < -90 || source.lat > 90 || source.lng < -180 || source.lng > 180 ||
+     typeof source.n!=="string" || source.n.length>120) return undefined;
+  return {lat:source.lat,lng:source.lng,n:source.n};
+}
+
 function qxCleanHadithBookmarks(source){
   if(!Array.isArray(source) || source.length>10000) return undefined;
   const collections=new Set(["Bukhari","Muslim","AbuDaud","At-tirmizi","Al-Nasai","Ibne-Mazah"]);
@@ -1064,6 +1093,9 @@ function qxSafeParseBackup(raw){
     if(d.tracker !== undefined) d.tracker = qxCleanTracker(d.tracker);
     if(d.hadithBookmarks !== undefined) d.hadithBookmarks = qxCleanHadithBookmarks(d.hadithBookmarks);
     if(d.khatam !== undefined) d.khatam = qxCleanKhatam(d.khatam);
+    if(d.tasbih !== undefined) d.tasbih = qxCleanTasbih(d.tasbih);
+    if(d.last !== undefined) d.last = qxCleanLast(d.last);
+    if(d.loc !== undefined) d.loc = qxCleanLocation(d.loc);
     if(d.appPrefs !== undefined) d.appPrefs = qxCleanAppPrefs(d.appPrefs);
     return parsed;
   }catch(e){
