@@ -785,12 +785,13 @@ function ayahCard(label, ar, bn, a, removable){
   if (menuItems.length) {
     const more = document.createElement("button"); more.type = "button"; more.setAttribute("aria-label", "আয়াতের আরও বিকল্প"); more.setAttribute("aria-haspopup", "menu"); more.setAttribute("aria-expanded", "false"); more.className = "more-btn"; more.title = "আরও"; more.textContent = "{{more_horiz}}";
     const menu = document.createElement("div"); menu.className = "ayah-menu"; menu.setAttribute("role", "menu");
-    const closeMenu = (restoreFocus) => { menu.classList.remove("open", "open-up", "align-left"); more.setAttribute("aria-expanded", "false"); if (restoreFocus) more.focus(); };
+    const closeMenu = (restoreFocus) => { menu.classList.remove("open", "open-up", "align-left"); menu.style.maxHeight = ""; more.setAttribute("aria-expanded", "false"); if (restoreFocus) more.focus(); };
     more.onclick = (e) => {
       e.stopPropagation();
       const wasOpen = menu.classList.contains("open");
       document.querySelectorAll(".ayah-menu.open").forEach(m => { m.classList.remove("open", "open-up", "align-left"); const trigger=m.parentElement && m.parentElement.querySelector(".more-btn"); if(trigger) trigger.setAttribute("aria-expanded", "false"); });
       if (wasOpen) return;
+      menu.style.maxHeight = "";
       menu.innerHTML = "";
       menuItems.filter(m => !m[2] || m[2]()).forEach(([lbl, fn]) => {
         const it = document.createElement("button"); it.type = "button"; it.setAttribute("role", "menuitem"); it.textContent = lbl();
@@ -798,9 +799,23 @@ function ayahCard(label, ar, bn, a, removable){
         menu.appendChild(it);
       });
       menu.classList.add("open"); more.setAttribute("aria-expanded", "true");
-      const rect=more.getBoundingClientRect();
+      const rect = more.getBoundingClientRect();
       if (rect.right > window.innerWidth - 12) menu.classList.add("align-left");
-      if (rect.bottom + Math.min(menu.scrollHeight, 320) > window.innerHeight - 12 && rect.top > window.innerHeight / 2) menu.classList.add("open-up");
+
+      // Keep an upward-opening menu below the surah banner instead of covering it.
+      const banner = app.querySelector(".qx-surah-banner");
+      const bannerRect = banner ? banner.getBoundingClientRect() : null;
+      const safeTop = bannerRect && bannerRect.bottom > 0 ? bannerRect.bottom + 6 : 12;
+      const spaceAbove = Math.max(0, rect.top - safeTop);
+      const spaceBelow = Math.max(0, window.innerHeight - rect.bottom - 12);
+      const naturalHeight = Math.min(menu.scrollHeight, 420, window.innerHeight * 0.6);
+
+      if (spaceBelow < naturalHeight && spaceAbove > spaceBelow) {
+        menu.classList.add("open-up");
+        menu.style.maxHeight = Math.min(naturalHeight, spaceAbove) + "px";
+      } else if (spaceBelow < naturalHeight) {
+        menu.style.maxHeight = spaceBelow + "px";
+      }
       const first=menu.querySelector("button"); if(first) first.focus();
     };
     more.addEventListener("keydown", (e) => { if(e.key === "ArrowDown" && !menu.classList.contains("open")){ e.preventDefault(); more.click(); } });
