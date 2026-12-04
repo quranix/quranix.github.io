@@ -327,21 +327,23 @@ async function loadLocalHadithMeta(book){
 async function loadLocalHadithChapters(book){
   var bookInfo=hadithLocalBookInfo(book);
   if(!bookInfo) return [];
+  var best=[];
   try{
     var res = await fetch('data/hadith/'+bookInfo.id+'/chapters.json');
-    if(res.ok){
-      var list = normalizeLocalHadithChapters(bookInfo.id,await res.json());
-      if(list.length) return list;
-    }
+    if(res.ok) best=normalizeLocalHadithChapters(bookInfo.id,await res.json());
   }catch(e){}
+  try{
+    var meta=await loadLocalHadithMeta(bookInfo.id);
+    if(meta && Array.isArray(meta.chapters) && meta.chapters.length>best.length) best=meta.chapters;
+  }catch(e1){}
   try{
     if(window.quranixPackageStore && window.quranixPackageStore.getLocalHadithChapters){
       var stored = await window.quranixPackageStore.getLocalHadithChapters(bookInfo.id);
       var checked=normalizeLocalHadithChapters(bookInfo.id,stored);
-      if(checked.length) return checked;
+      if(checked.length>best.length) best=checked;
     }
   }catch(e2){}
-  return [];
+  return best;
 }
 
 function renderLocalHadithBooks(){
@@ -430,3 +432,5 @@ window.renderLocalHadithBooks = renderLocalHadithBooks;
 window.openLocalHadithBook = openLocalHadithBook;
 window.openLocalHadithChapter = openLocalHadithChapter;
 window.HADITH_LOCAL_BOOKS = HADITH_LOCAL_BOOKS;
+window.normalizeLocalHadithChapters = normalizeLocalHadithChapters;
+window.normalizeLocalHadithRows = normalizeLocalHadithRows;
