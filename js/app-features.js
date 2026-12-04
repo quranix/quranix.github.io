@@ -2568,6 +2568,14 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (!scrollToElement(target)) showToast(message || "বিভাগের তালিকা পাওয়া যায়নি");
   }
 
+  function openPageControl(selector, message){
+    var target = document.querySelector(selector);
+    if (!target) { showToast(message || "এই নিয়ন্ত্রণটি পাওয়া যায়নি"); return; }
+    scrollToElement(target);
+    try { target.focus(); } catch(e) {}
+    try { if (typeof target.showPicker === "function") target.showPicker(); else target.click(); } catch(e) {}
+  }
+
   function hasPageElement(selector){
     return !!document.querySelector("#app " + selector);
   }
@@ -2638,6 +2646,14 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     });
   });
 
+  // Prayer: বর্তমান নামাজের সময় পেজের বিদ্যমান লোকেশন ও আসর-পদ্ধতি নির্বাচন।
+  makeButton("qxHeaderPrayerLocationBtn", "location_on", "নামাজের অবস্থান", "অবস্থান নির্বাচন", function(){
+    openPageControl("#app select[aria-label='নামাজের সময়ের জন্য অবস্থান নির্বাচন']", "অবস্থান নির্বাচন পাওয়া যায়নি");
+  });
+  makeButton("qxHeaderPrayerAsrBtn", "schedule", "আসরের হিসাব পদ্ধতি", "আসরের পদ্ধতি", function(){
+    openPageControl("#app select[aria-label='আসরের হিসাব পদ্ধতি নির্বাচন']", "আসরের হিসাব পদ্ধতি পাওয়া যায়নি");
+  });
+
   // Hadith: মূল প্যাকেজ পেজের category bar; প্যাকেজের ভেতরে local search input।
   makeButton("qxHeaderHadithCategoryBtn", "category", "হাদিসের বিভাগ", "হাদিসের বিভাগ", function(){
     openCategoryBar("#app .qx-hadith-headerbar .qx-page-header-categories", "হাদিসের বিভাগ পাওয়া যায়নি");
@@ -2700,15 +2716,26 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     activeMode = mode || activeMode;
     Object.keys(buttons).forEach(function(id){ buttons[id].hidden = true; });
 
+    var homeButton = document.getElementById("navHome");
+    var isQuranHome = activeMode === "quran" && homeButton && homeButton.classList.contains("on");
     var searchAllowed = ["quran","prayer","more","dua","hadith","dict","asma"].indexOf(activeMode) !== -1;
     if (activeMode === "dua") searchAllowed = hasPageElement(".qx-dua-headerbar");
     if (activeMode === "hadith") searchAllowed = hasPageElement(".qx-hadith-headerbar");
     if (activeMode === "dict") searchAllowed = hasPageElement(".qx-search input");
     if (activeMode === "asma") searchAllowed = hasPageElement(".qx-asma-headerbar");
+    if (isQuranHome) searchAllowed = false;
     if (searchBtn) searchBtn.hidden = !searchAllowed;
     if (quranSettingsBtn) quranSettingsBtn.hidden = activeMode !== "quran";
+    if (themeBtn) themeBtn.hidden = ["quran","dua","tasbih"].indexOf(activeMode) !== -1;
+    var gridMenu = document.getElementById("gridMenu");
+    if (gridMenu) gridMenu.hidden = ["prayer","quran","dua","tasbih"].indexOf(activeMode) !== -1;
 
-    if (activeMode === "dua" && hasPageElement(".qx-dua-headerbar")) {
+    if (activeMode === "prayer" &&
+        hasPageElement("select[aria-label='নামাজের সময়ের জন্য অবস্থান নির্বাচন']") &&
+        hasPageElement("select[aria-label='আসরের হিসাব পদ্ধতি নির্বাচন']")) {
+      buttons.qxHeaderPrayerLocationBtn.hidden = false;
+      buttons.qxHeaderPrayerAsrBtn.hidden = false;
+    } else if (activeMode === "dua" && hasPageElement(".qx-dua-headerbar")) {
       buttons.qxHeaderDuaCategoryBtn.hidden = false;
     } else if (activeMode === "tasbih") {
       buttons.qxHeaderTasbihDhikrBtn.hidden = false;
