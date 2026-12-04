@@ -1156,7 +1156,8 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       var corpus=type==='hadith'?HADITH_CORPUS.find(function(c){return c.id===id;}):null;
       var label=item.label||(type==='tafsir'?tafsirLabel(id):type==='translation'?(id==='bn.zakaria'?'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া':'English translation'):type==='audio'?('অডিও · '+getReciterName(id)):(corpus?corpus.name:'হাদিসের কিতাব'));
       var statusText=complete?'ডাউনলোড সম্পন্ন · অফলাইনে ব্যবহারযোগ্য':item.status==='paused'?'ডাউনলোড বিরতিতে আছে':'ডাউনলোড অসম্পূর্ণ · আবার শুরু করা যাবে';
-      var safeLabel=qxDlEscapeHtml(label), safeId=qxDlEscapeHtml(id), safeKey=qxDlEscapeHtml(key);\n      html+='<div class="dl-item" data-qx-category="'+qxDlEscapeHtml(type)+'" data-qx-state="'+state+'"><div><b>'+safeLabel+'</b><br><small>'+statusText+'</small></div><div class="qx-file-item-actions">';
+      var safeLabel=qxDlEscapeHtml(label), safeId=qxDlEscapeHtml(id), safeKey=qxDlEscapeHtml(key);
+      html+='<div class="dl-item" data-qx-category="'+qxDlEscapeHtml(type)+'" data-qx-state="'+state+'"><div><b>'+safeLabel+'</b><br><small>'+statusText+'</small></div><div class="qx-file-item-actions">';
       if(complete && type==='tafsir') html+='<button type="button" class="dl-btn" data-pkgread-tafsir="'+safeId+'"><span class="ms">menu_book</span> সরাসরি পড়ুন</button>';
       if(complete && type==='translation') html+='<button type="button" class="dl-btn" data-pkgread-translation="'+safeId+'"><span class="ms">menu_book</span> পড়ুন</button>';
       if(complete && type==='hadith' && corpus && item.src==='local') html+='<button type="button" class="dl-btn" data-pkgread-hadith="'+safeId+'"><span class="ms">menu_book</span> অফলাইনে পড়ুন</button>';
@@ -1274,14 +1275,6 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       overlay.classList.remove('open');
       openSurah(1);
     };});
-    box.querySelectorAll('[data-pkgread-hadith]').forEach(function(b){
-      b.onclick=function(){
-        var id=b.dataset.pkgreadHadith, corpus=HADITH_CORPUS.find(function(c){return c.id===id;});
-        if(!corpus || typeof openLocalHadithBook!=='function') return;
-        overlay.classList.remove('open');
-        openLocalHadithBook(corpus.local);
-      };
-    });
     box.querySelectorAll('[data-pkgread-hadith]').forEach(function(b){
       b.onclick=function(){
         var id=b.dataset.pkgreadHadith, corpus=HADITH_CORPUS.find(function(c){return c.id===id;});
