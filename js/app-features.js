@@ -505,7 +505,7 @@ window.openAyahCard = function(label, ar, bn){
     {name:'মধ্যরাত', bg:'#101820', bg2:'#1d2f3a', ar:'#ffffff', bn:'#cfe3e8', muted:'#8fa8b0', accent:'#ffd98a'},
     {name:'গোলাপি', bg:'#3b1f3a', bg2:'#5a2d57', ar:'#ffffff', bn:'#f5d9e8', muted:'#d9a8c8', accent:'#ffd98a'},
   ];
-  var state={theme:0, aspect:'4:5', showBn:true, showRef:true};
+  var state={theme:0, aspect:'4:5', showBn:true, showRef:true, noFit:false, fitMsg:''};
   var watermark=new Image();
   watermark.src='icons/icon-192x192.png';
   var ov=document.createElement('div'); ov.className='ac-ov';
@@ -526,6 +526,31 @@ window.openAyahCard = function(label, ar, bn){
     words.forEach(function(w){ var test=line?line+' '+w:w; if(ctx.measureText(test).width>maxW && line){ lines.push(line); line=w; } else line=test; });
     if(line) lines.push(line); return lines;
   }
+  function fitLayout(H, withBn, textWidth){
+    var baseAr=ar.length>220?62:(ar.length>120?72:84);
+    for(var scale=1;scale>=0.299;scale-=0.05){
+      var arSize=Math.max(36,Math.floor(baseAr*scale));
+      ctx.direction='rtl'; ctx.textAlign='right';
+      ctx.font=arSize+'px "Noto Naskh Arabic", serif';
+      var arLines=wrap(ctx,ar,textWidth);
+      var bnSize=Math.max(20,Math.floor(28*scale));
+      var bnLines=[];
+      if(withBn){
+        ctx.direction='ltr'; ctx.textAlign='center';
+        ctx.font=bnSize+'px "Hind Siliguri", sans-serif';
+        bnLines=wrap(ctx,bn,textWidth);
+      }
+      var endY=200+(arLines.length*arSize*1.9)+18+3+58;
+      if(withBn) endY+=(bnLines.length*bnSize*1.57)+20;
+      if(endY<=H-160) return {ok:true,arSize:arSize,bnSize:bnSize,arLines:arLines,bnLines:bnLines};
+    }
+    return {ok:false,arSize:36,bnSize:20,arLines:[],bnLines:[]};
+  }
+  function notifyFit(msg){
+    if(state.fitMsg===msg) return;
+    state.fitMsg=msg;
+    if(msg && typeof showToast==='function') showToast(msg);
+  }
   function draw(){
     var th=THEMES[state.theme]; var sz=sizes(), W=sz[0], H=sz[1]; canvas.width=W; canvas.height=H;
     var g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,th.bg); g.addColorStop(1,th.bg2);
@@ -543,49 +568,68 @@ window.openAyahCard = function(label, ar, bn){
     ctx.globalAlpha=.25; ctx.strokeRect(52,52,W-104,H-104); ctx.globalAlpha=1;
     ctx.fillStyle=th.accent; ctx.font='600 34px "Hind Siliguri", sans-serif'; ctx.textAlign='center';
     ctx.fillText('—  Quranix  —', W/2, 108);
-    var y=200;
     var sidePadding=Math.round(W*0.12);
     var textWidth=W-(sidePadding*2);
-    // Arabic (RTL) - keep a clear inner margin on both sides.
+    var fit=fitLayout(H,state.showBn,textWidth);
+    var showBnNow=state.showBn;
+    if(!fit.ok && state.showBn){
+      fit=fitLayout(H,false,textWidth);
+      showBnNow=false;
+      if(fit.ok) notifyFit('আয়াত বড়, তাই এই ছবিতে বাংলা অনুবাদ বাদ গেছে');
+    }
+    state.noFit=!fit.ok;
+    if(state.noFit){
+      var tallFit=fitLayout(1920,false,textWidth);
+      notifyFit(tallFit.ok?'এই আয়াতটি ৯:১৬ স্টোরি সাইজে তৈরি করুন':'আয়াতটি ছবির জন্য অনেক বড়; সংক্ষিপ্ত আয়াত ব্যবহার করুন');
+      // সীমার মধ্যে যতটুকু সম্ভব দেখানো হবে; Export/Share বন্ধ থাকবে।
+      fit=fitLayout(H,false,textWidth);
+      if(!fit.arLines.length){
+        ctx.direction='rtl'; ctx.textAlign='right'; ctx.font='36px "Noto Naskh Arabic", serif';
+        fit.arLines=wrap(ctx,ar,textWidth); fit.arSize=36;
+      }
+      showBnNow=false;
+    }else if(showBnNow || !state.showBn){
+      notifyFit('');
+    }
+    var y=200;
     ctx.direction='rtl'; ctx.textAlign='right';
-    var arSize = ar.length>220 ? 62 : ar.length>120 ? 72 : 84;
-    ctx.font=arSize+'px "Noto Naskh Arabic", serif'; ctx.fillStyle=th.ar;
-    var arLines=wrap(ctx, ar, textWidth);
-    // centre block: if too many lines, shrink
-    while(arLines.length* (arSize*1.9) > H*0.52 && arSize>44){ arSize-=4; ctx.font=arSize+'px "Noto Naskh Arabic", serif'; arLines=wrap(ctx, ar, textWidth); }
-    // For RTL, canvas draws each line from the padded right edge.
-    arLines.forEach(function(l){ ctx.fillText(l, W-sidePadding, y); y+=arSize*1.9; });
+    ctx.font=fit.arSize+'px "Noto Naskh Arabic", serif'; ctx.fillStyle=th.ar;
+    fit.arLines.forEach(function(l){ ctx.fillText(l,W-sidePadding,y); y+=fit.arSize*1.9; });
     ctx.direction='ltr'; ctx.textAlign='center';
-    y+=18; ctx.fillStyle=th.accent; ctx.fillRect(W/2-60, y, 120, 3); y+=58;
-    if(state.showBn){
-      ctx.font='28px "Hind Siliguri", sans-serif'; ctx.fillStyle=th.bn;
-      var bnLines=wrap(ctx, bn, textWidth);
-      bnLines.forEach(function(l){ ctx.fillText(l, W/2, y); y+=44; });
+    y+=18; ctx.fillStyle=th.accent; ctx.fillRect(W/2-60,y,120,3); y+=58;
+    if(showBnNow){
+      ctx.font=fit.bnSize+'px "Hind Siliguri", sans-serif'; ctx.fillStyle=th.bn;
+      fit.bnLines.forEach(function(l){ ctx.fillText(l,W/2,y); y+=fit.bnSize*1.57; });
       y+=20;
     }
     if(state.showRef){
-      ctx.font='600 30px "Hind Siliguri", sans-serif'; ctx.fillStyle=th.muted; ctx.fillText(label, W/2, H-110);
+      ctx.font='600 30px "Hind Siliguri", sans-serif'; ctx.fillStyle=th.muted; ctx.fillText(label,W/2,H-110);
     }
-    ctx.font='24px "Hind Siliguri", sans-serif'; ctx.fillStyle=th.muted; ctx.fillText('Quranix', W/2, H-68);
+    ctx.font='24px "Hind Siliguri", sans-serif'; ctx.fillStyle=th.muted; ctx.fillText('Quranix',W/2,H-68);
   }
   function renderChips(){
     var tw=box.querySelector('#acThemes'); tw.innerHTML='';
     THEMES.forEach(function(th,i){ var b=document.createElement('button'); b.className='ac-chip'+(i===state.theme?' on':''); b.textContent=th.name; b.onclick=function(){ state.theme=i; renderChips(); draw(); }; tw.appendChild(b); });
-    box.querySelectorAll('#acAspects .ac-chip').forEach(function(b){ b.classList.toggle('on', b.dataset.a===state.aspect); b.onclick=function(){ state.aspect=b.dataset.a; box.querySelectorAll('#acAspects .ac-chip').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); draw(); }; });
+    box.querySelectorAll('#acAspects .ac-chip').forEach(function(b){ b.classList.toggle('on',b.dataset.a===state.aspect); b.onclick=function(){ state.aspect=b.dataset.a; box.querySelectorAll('#acAspects .ac-chip').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); draw(); }; });
   }
   box.querySelector('#acBn').onchange=function(){ state.showBn=this.checked; draw(); };
   box.querySelector('#acRef').onchange=function(){ state.showRef=this.checked; draw(); };
   box.querySelector('#acClose').onclick=function(){ ov.remove(); };
   ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
-  async function toBlob(){ return new Promise(function(res){ canvas.toBlob(res, 'image/png'); }); }
-  box.querySelector('#acDl').onclick=async function(){ var blob=await toBlob(); if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; } var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='quranix-ayah.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(url); }, 800); if(typeof showToast==='function') showToast('ছবি ডাউনলোড হয়েছে'); };
+  async function toBlob(){ return new Promise(function(res){ canvas.toBlob(res,'image/png'); }); }
+  box.querySelector('#acDl').onclick=async function(){
+    if(state.noFit){ if(typeof showToast==='function') showToast('এই আয়াতটি নির্বাচিত ছবির আকারে ফিট হচ্ছে না'); return; }
+    var blob=await toBlob(); if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; }
+    var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='quranix-ayah.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ try{document.body.removeChild(a);}catch(e){} URL.revokeObjectURL(url); },800); if(typeof showToast==='function') showToast('ছবি ডাউনলোড হয়েছে');
+  };
   box.querySelector('#acShare').onclick=async function(){
+    if(state.noFit){ if(typeof showToast==='function') showToast('এই আয়াতটি নির্বাচিত ছবির আকারে ফিট হচ্ছে না'); return; }
     var blob=await toBlob();
     if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; }
-    var file=new File([blob], 'quranix-ayah.png', {type:'image/png'});
+    var file=new File([blob],'quranix-ayah.png',{type:'image/png'});
     if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
       try{
-        await navigator.share({title:label, text:'['+label+']\n'+bn+'\n— Quranix', files:[file]});
+        await navigator.share({title:label,text:'['+label+']\n'+bn+'\n— Quranix',files:[file]});
         return;
       }catch(e){
         // Do not download a duplicate file when the user explicitly cancels sharing.
@@ -598,13 +642,13 @@ window.openAyahCard = function(label, ar, bn){
     a.href=imageUrl;
     a.download='quranix-ayah.png';
     a.click();
-    setTimeout(function(){ URL.revokeObjectURL(imageUrl); }, 1000);
+    setTimeout(function(){ URL.revokeObjectURL(imageUrl); },1000);
     if(typeof showToast==='function') showToast('শেয়ার সমর্থিত নয়, ছবি ডাউনলোড করে দিলাম');
   };
   renderChips();
   // Redraw when the local Quranix logo has loaded, then wait for Arabic fonts.
   watermark.onload=function(){ draw(); };
-  if(document.fonts && document.fonts.load){ Promise.all([document.fonts.load('84px "Noto Naskh Arabic"'),document.fonts.load('28px "Hind Siliguri"'),document.fonts.load('600 34px "Hind Siliguri"')]).catch(function(){}).finally(function(){ draw(); setTimeout(draw, 300); }); }
+  if(document.fonts && document.fonts.load){ Promise.all([document.fonts.load('84px "Noto Naskh Arabic"'),document.fonts.load('28px "Hind Siliguri"'),document.fonts.load('600 34px "Hind Siliguri"')]).catch(function(){}).finally(function(){ draw(); setTimeout(draw,300); }); }
   draw();
 };
 // [AYAH-IMAGE-CARD] end
