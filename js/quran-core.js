@@ -1108,7 +1108,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       var st=packages[packageKey('hadith',c.id)]||{};
       var hDone=st.status==='complete' && st.src==='local';
       var label=hDone?'পড়ুন':st.status==='paused'?'ডাউনলোড চালান':(st.status==='incomplete'||st.status==='complete')?'আবার ডাউনলোড করুন':'ডাউনলোড';
-      html+='<button class="pp-btn" data-hadith-dl="'+c.id+'" data-search="'+c.name.toLowerCase()+'"><span class="ms" style="font-size:var(--qx-fs-xl);margin-right:4px" data-nosnippet>'+(hDone?'{{menu_book}}':'{{download}}')+'</span>'+c.name+'<small style="display:block;opacity:.75">'+label+'</small></button>';
+      html+='<button class="pp-btn" data-hadith-dl="'+qxDlEscapeHtml(c.id)+'" data-search="'+qxDlEscapeHtml(c.name.toLowerCase())+'"><span class="ms" style="font-size:var(--qx-fs-xl);margin-right:4px" data-nosnippet>'+(hDone?'{{menu_book}}':'{{download}}')+'</span>'+qxDlEscapeHtml(c.name)+'<small style="display:block;opacity:.75">'+label+'</small></button>';
     });
     html+='</div></div>';
     var m=meta(), ks=Object.keys(m);
@@ -1131,7 +1131,7 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       });
     }
     if(packageJob && !packageJob.finished){
-      html+='<div class="dl-item" data-qx-category="'+(packageJob.type||'')+'" style="display:block;background:color-mix(in srgb,var(--qx-main-color) 8%, var(--qx-card-bg));border-color:var(--qx-main-color)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="qxPackageStatus">'+packageJob.message+'</b><small id="qxPackagePct" class="pp-mini">0%</small></div><div style="width:100%;height:10px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden;margin:10px 0"><div id="qxPackageProgressBar" style="height:100%;width:0%;background:var(--qx-main-color);border-radius:var(--qx-radius-pill);transition:width .2s"></div></div><progress id="qxPackageProgress" max="100" value="0" style="width:100%;height:4px;opacity:0;position:absolute;pointer-events:none"></progress><div style="display:flex;gap:8px"><button class="dl-btn" id="qxPackageAction">বিরতি</button><button class="dl-btn ghost" id="qxPackageCancel">বাতিল</button></div></div>';
+      html+='<div class="dl-item" data-qx-category="'+(packageJob.type||'')+'" style="display:block;background:color-mix(in srgb,var(--qx-main-color) 8%, var(--qx-card-bg));border-color:var(--qx-main-color)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="qxPackageStatus">'+qxDlEscapeHtml(packageJob.message)+'</b><small id="qxPackagePct" class="pp-mini">0%</small></div><div style="width:100%;height:10px;background:var(--qx-border);border-radius:var(--qx-radius-pill);overflow:hidden;margin:10px 0"><div id="qxPackageProgressBar" style="height:100%;width:0%;background:var(--qx-main-color);border-radius:var(--qx-radius-pill);transition:width .2s"></div></div><progress id="qxPackageProgress" max="100" value="0" style="width:100%;height:4px;opacity:0;position:absolute;pointer-events:none"></progress><div style="display:flex;gap:8px"><button class="dl-btn" id="qxPackageAction">বিরতি</button><button class="dl-btn ghost" id="qxPackageCancel">বাতিল</button></div></div>';
     }
     var entries=Object.keys(packages).filter(function(k){
       var item=packages[k];
@@ -1240,20 +1240,6 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       var qxRestoreScroll=function(){ qxScrollEls.forEach(function(e,i){ e.scrollTop=qxScrollTops[i]; }); };
       qxRestoreScroll(); requestAnimationFrame(qxRestoreScroll);
     }
-    (function(){
-      var prog=document.getElementById('qxPackageProgress');
-      var pctEl=document.getElementById('qxPackagePct');
-      var barEl=document.getElementById('qxPackageProgressBar');
-      if(prog && pctEl){
-        setInterval(function(){
-          if(prog && pctEl){
-            var v=prog.value||0;
-            pctEl.textContent=v+'%';
-            if(barEl) barEl.style.width=v+'%';
-          }
-        }, 300);
-      }
-    })();
     var bind=function(id,fn){var el=box.querySelector('#'+id);if(el)el.onclick=fn;};
     bind('qxDownloadTranslation',function(){runPackage('translation','bn.zakaria','অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া');});
     bind('qxDownloadEnglishOffline',function(){runPackage('translation','en.pickthall','English · Marmaduke Pickthall (Offline)');});
