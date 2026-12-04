@@ -975,15 +975,13 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     savePackageMeta(packages);
     var html='<span id="qxDlMarker" hidden></span>'
       +'<div class="qx-file-toolbar"><div class="qx-file-path"><button type="button" id="qxDlBack" class="qx-file-back" aria-label="ফোল্ডার তালিকায় ফিরুন" title="ফোল্ডার তালিকায় ফিরুন"><span class="ms">arrow_back</span></button><span class="ms" aria-hidden="true">folder_open</span><b id="qxDlCrumb">সব ফাইল</b><small id="qxDlCount"></small></div>'
-      +'<div class="qx-file-tools"><input id="qxDlSearch" class="pp-input" placeholder="ফাইল বা ফোল্ডার খুঁজুন..." autocomplete="off">'
-      +'</div></div>'
+      +'</div>'
       +'<div id="qxDlFolders" class="qx-file-folders">'
       +'<button type="button" class="qx-file-folder" data-qx-folder="all"><span class="ms">folder</span><b>সব ফাইল</b><small>সব ডাউনলোড</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="translation"><span class="ms">translate</span><b>অনুবাদ</b><small>বাংলা ও English</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="tafsir"><span class="ms">menu_book</span><b>তাফসির</b><small>কুরআনের ব্যাখ্যা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="audio"><span class="ms">headphones</span><b>অডিও</b><small>কারি ও সূরা</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button>'
       +'<button type="button" class="qx-file-folder" data-qx-folder="hadith"><span class="ms">library_books</span><b>হাদিস</b><small>হাদিসের কিতাব</small><span class="ms qx-file-chevron" aria-hidden="true">chevron_right</span></button></div>'
-      +'<div id="qxDlSearchInfo" class="pp-mini" style="display:none;margin-bottom:8px"></div>'
       +'<div id="qxDlFileList" class="qx-file-list">';
     var isDone=function(k){return packages[k]&&['complete','incomplete','paused'].includes(packages[k].status);};
     var card=function(btnId,title,note,btnText){return '<div class="dl-item" data-qx-category="translation" style="display:block"><div class="set-title" style="margin-bottom:6px"><span class="ms" data-nosnippet>{{folder_open}}</span><b>'+title+'</b></div><small style="display:block;margin:4px 0 8px">'+note+'</small><button class="pp-btn" id="'+btnId+'">{{download}} '+btnText+'</button></div>';};
@@ -1042,16 +1040,11 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
     html+='</div>';
     var qxScrollEls=[box,overlay,box.parentElement].filter(Boolean), qxScrollTops=qxScrollEls.map(function(e){return e.scrollTop;});
     box.innerHTML=html;
-    var qxDlActiveFolder='folders';
-    var qxDlApplyFilter=function(){};
-    var qxDlItems=[], qxDlHeadings=[];
     (function(){
       var list=box.querySelector('#qxDlFileList'), folders=box.querySelector('#qxDlFolders');
       if(!list||!folders) return;
       var items=Array.prototype.slice.call(list.querySelectorAll('.dl-item'));
       var headings=Array.prototype.slice.call(list.querySelectorAll('h4'));
-      qxDlItems=items;
-      qxDlHeadings=headings;
       Array.prototype.slice.call(list.children).forEach(function(node){
         if(!node.classList || !node.classList.contains('dl-item')) return;
         if(!node.dataset.qxCategory){
@@ -1062,7 +1055,6 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       var active='folders';
       function showFolder(folder){
         active=folder;
-        qxDlActiveFolder=folder;
         list.setAttribute('data-active-folder',folder);
         var back=box.querySelector('#qxDlBack');
         if(back) back.style.display=folder==='folders'?'none':'grid';
@@ -1075,7 +1067,6 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
           item.style.display=(folder==='all'||item.dataset.qxCategory===folder)?'':'none';
         });
         headings.forEach(function(h){h.style.display=folder==='all'?'':'none';});
-        qxDlApplyFilter();
       }
       var backButton=box.querySelector('#qxDlBack');
       if(backButton) backButton.addEventListener('click',function(){showFolder('folders');});
@@ -1095,51 +1086,6 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
       var qxRestoreScroll=function(){ qxScrollEls.forEach(function(e,i){ e.scrollTop=qxScrollTops[i]; }); };
       qxRestoreScroll(); requestAnimationFrame(qxRestoreScroll);
     }
-    (function(){
-      var searchInput=box.querySelector('#qxDlSearch');
-      var infoEl=box.querySelector('#qxDlSearchInfo');
-      var folders=box.querySelector('#qxDlFolders');
-      if(!searchInput||!infoEl||!folders) return;
-      qxDlApplyFilter=function(){
-        var q=(searchInput.value||'').trim().toLocaleLowerCase();
-        var visibleCount=0;
-        if(qxDlActiveFolder==='folders'){
-          Array.prototype.slice.call(folders.querySelectorAll('[data-qx-folder]')).forEach(function(folder){
-            var match=!q||(folder.textContent||'').toLocaleLowerCase().indexOf(q)>=0;
-            folder.style.display=match?'':'none';
-            if(match) visibleCount++;
-          });
-        }else{
-          qxDlItems.forEach(function(item){
-            var inFolder=qxDlActiveFolder==='all'||item.dataset.qxCategory===qxDlActiveFolder;
-            var txt=(item.textContent||'').toLocaleLowerCase()+' '+(item.getAttribute('data-search')||'').toLocaleLowerCase();
-            var matches=inFolder&&(!q||txt.indexOf(q)>=0);
-            var buttons=item.querySelectorAll('.dl-grid button');
-            if(buttons.length){
-              var anyButton=false;
-              buttons.forEach(function(button){
-                var buttonMatch=inFolder&&(!q||(button.textContent||'').toLocaleLowerCase().indexOf(q)>=0);
-                button.style.display=buttonMatch?'':'none';
-                if(buttonMatch) anyButton=true;
-              });
-              matches=inFolder&&(q?anyButton:true);
-            }
-            item.style.display=matches?'':'none';
-            if(matches) visibleCount++;
-          });
-          qxDlHeadings.forEach(function(h){h.style.display=qxDlActiveFolder==='all'?'':'none';});
-        }
-        if(q){
-          infoEl.style.display='block';
-          infoEl.textContent=visibleCount?visibleCount+'টি ফলাফল পাওয়া গেছে':'কোনো ফলাফল পাওয়া যায়নি';
-        }else{
-          infoEl.style.display='none';
-          infoEl.textContent='';
-        }
-      };
-      searchInput.addEventListener('input',qxDlApplyFilter);
-      try{ if(qxFirstRender&&window.innerWidth>480) searchInput.focus({preventScroll:true}); }catch(e){}
-    })();
     (function(){
       var prog=document.getElementById('qxPackageProgress');
       var pctEl=document.getElementById('qxPackagePct');
