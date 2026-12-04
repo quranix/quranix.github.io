@@ -826,7 +826,7 @@ html,body,button,input,select,textarea {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  z-index: 130;
+  z-index: 10050;
   background: var(--qx-bg);
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
@@ -848,7 +848,7 @@ html,body,button,input,select,textarea {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 10060;
   background: rgba(0,0,0,.55);
   align-items: center;
   justify-content: center;
