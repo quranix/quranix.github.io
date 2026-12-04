@@ -987,6 +987,7 @@ function openHelpModal(isFirstTime){
 
   const header = document.createElement("div"); header.className = "modal-header";
   const h3 = document.createElement("h3"); h3.id = "helpDialogTitle"; h3.textContent = isFirstTime ? "স্বাগতম Quranix-এ" : "ব্যবহার নির্দেশিকা ও সহায়তা";
+  header.appendChild(h3);
   const close = document.createElement("button"); close.className = "close-btn"; close.textContent = "{{close}}";
   close.onclick = () => {
     appPrefs.onboarded = true;
