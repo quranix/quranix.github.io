@@ -304,40 +304,54 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
   function put(key, blob){
     return db().then(function(d){
       return new Promise(function(res,rej){
-        var tx=d.transaction(STORE,'readwrite');
-        tx.objectStore(STORE).put(blob,key);
-        tx.oncomplete=function(){closeAudioDb(d);res()};
-        tx.onerror=function(){var error=tx.error;closeAudioDb(d);rej(error)};
-        tx.onabort=function(){var error=tx.error;closeAudioDb(d);rej(error)};
+        try{
+          var tx=d.transaction(STORE,'readwrite');
+          tx.oncomplete=function(){closeAudioDb(d);res()};
+          tx.onerror=function(){var error=tx.error||new Error('Audio IndexedDB transaction failed');closeAudioDb(d);rej(error)};
+          tx.onabort=function(){var error=tx.error||new Error('Audio IndexedDB transaction aborted');closeAudioDb(d);rej(error)};
+          tx.objectStore(STORE).put(blob,key);
+        }catch(error){closeAudioDb(d);rej(error);}
       });
     });
   }
   function get(key){
     return db().then(function(d){
       return new Promise(function(res,rej){
-        var q=d.transaction(STORE).objectStore(STORE).get(key);
-        q.onsuccess=function(){var value=q.result||null;closeAudioDb(d);res(value)};
-        q.onerror=function(){var error=q.error;closeAudioDb(d);rej(error)};
+        try{
+          var tx=d.transaction(STORE,'readonly'), q=tx.objectStore(STORE).get(key), value=null;
+          q.onsuccess=function(){value=q.result||null;};
+          q.onerror=function(){var error=q.error||new Error('Audio IndexedDB read failed');closeAudioDb(d);rej(error)};
+          tx.oncomplete=function(){closeAudioDb(d);res(value)};
+          tx.onerror=function(){var error=tx.error||new Error('Audio IndexedDB read transaction failed');closeAudioDb(d);rej(error)};
+          tx.onabort=function(){var error=tx.error||new Error('Audio IndexedDB read transaction aborted');closeAudioDb(d);rej(error)};
+        }catch(error){closeAudioDb(d);rej(error);}
       });
     });
   }
   function del(key){
     return db().then(function(d){
       return new Promise(function(res,rej){
-        var tx=d.transaction(STORE,'readwrite');
-        tx.objectStore(STORE).delete(key);
-        tx.oncomplete=function(){closeAudioDb(d);res()};
-        tx.onerror=function(){var error=tx.error;closeAudioDb(d);rej(error)};
-        tx.onabort=function(){var error=tx.error;closeAudioDb(d);rej(error)};
+        try{
+          var tx=d.transaction(STORE,'readwrite');
+          tx.oncomplete=function(){closeAudioDb(d);res()};
+          tx.onerror=function(){var error=tx.error||new Error('Audio IndexedDB delete failed');closeAudioDb(d);rej(error)};
+          tx.onabort=function(){var error=tx.error||new Error('Audio IndexedDB delete transaction aborted');closeAudioDb(d);rej(error)};
+          tx.objectStore(STORE).delete(key);
+        }catch(error){closeAudioDb(d);rej(error);}
       });
     });
   }
   function keys(){
     return db().then(function(d){
       return new Promise(function(res,rej){
-        var q=d.transaction(STORE).objectStore(STORE).getAllKeys();
-        q.onsuccess=function(){var value=q.result||[];closeAudioDb(d);res(value)};
-        q.onerror=function(){var error=q.error;closeAudioDb(d);rej(error)};
+        try{
+          var tx=d.transaction(STORE,'readonly'), q=tx.objectStore(STORE).getAllKeys(), value=[];
+          q.onsuccess=function(){value=q.result||[];};
+          q.onerror=function(){var error=q.error||new Error('Audio IndexedDB key read failed');closeAudioDb(d);rej(error)};
+          tx.oncomplete=function(){closeAudioDb(d);res(value)};
+          tx.onerror=function(){var error=tx.error||new Error('Audio IndexedDB key transaction failed');closeAudioDb(d);rej(error)};
+          tx.onabort=function(){var error=tx.error||new Error('Audio IndexedDB key transaction aborted');closeAudioDb(d);rej(error)};
+        }catch(error){closeAudioDb(d);rej(error);}
       });
     });
   }
@@ -559,29 +573,38 @@ window.qxPromptAsync = window.qxPromptAsync || function(message, def){
   async function contentPut(key,value){
     var d=await contentDb();
     return new Promise(function(resolve,reject){
-      var tx=d.transaction(CONTENT_STORE,'readwrite');
-      tx.objectStore(CONTENT_STORE).put(value,key);
-      tx.oncomplete=function(){closeContentDb(d);resolve();};
-      tx.onerror=function(){var error=tx.error;closeContentDb(d);reject(error);};
-      tx.onabort=function(){var error=tx.error;closeContentDb(d);reject(error);};
+      try{
+        var tx=d.transaction(CONTENT_STORE,'readwrite');
+        tx.oncomplete=function(){closeContentDb(d);resolve();};
+        tx.onerror=function(){var error=tx.error||new Error('Content IndexedDB write failed');closeContentDb(d);reject(error);};
+        tx.onabort=function(){var error=tx.error||new Error('Content IndexedDB write transaction aborted');closeContentDb(d);reject(error);};
+        tx.objectStore(CONTENT_STORE).put(value,key);
+      }catch(error){closeContentDb(d);reject(error);}
     });
   }
   async function contentGet(key){
     var d=await contentDb();
     return new Promise(function(resolve,reject){
-      var q=d.transaction(CONTENT_STORE).objectStore(CONTENT_STORE).get(key);
-      q.onsuccess=function(){var value=q.result||null;closeContentDb(d);resolve(value);};
-      q.onerror=function(){var error=q.error;closeContentDb(d);reject(error);};
+      try{
+        var tx=d.transaction(CONTENT_STORE,'readonly'), q=tx.objectStore(CONTENT_STORE).get(key), value=null;
+        q.onsuccess=function(){value=q.result||null;};
+        q.onerror=function(){var error=q.error||new Error('Content IndexedDB read failed');closeContentDb(d);reject(error);};
+        tx.oncomplete=function(){closeContentDb(d);resolve(value);};
+        tx.onerror=function(){var error=tx.error||new Error('Content IndexedDB read transaction failed');closeContentDb(d);reject(error);};
+        tx.onabort=function(){var error=tx.error||new Error('Content IndexedDB read transaction aborted');closeContentDb(d);reject(error);};
+      }catch(error){closeContentDb(d);reject(error);}
     });
   }
   async function contentDel(key){
     var d=await contentDb();
     return new Promise(function(resolve,reject){
-      var tx=d.transaction(CONTENT_STORE,'readwrite');
-      tx.objectStore(CONTENT_STORE).delete(key);
-      tx.oncomplete=function(){closeContentDb(d);resolve();};
-      tx.onerror=function(){var error=tx.error;closeContentDb(d);reject(error);};
-      tx.onabort=function(){var error=tx.error;closeContentDb(d);reject(error);};
+      try{
+        var tx=d.transaction(CONTENT_STORE,'readwrite');
+        tx.oncomplete=function(){closeContentDb(d);resolve();};
+        tx.onerror=function(){var error=tx.error||new Error('Content IndexedDB delete failed');closeContentDb(d);reject(error);};
+        tx.onabort=function(){var error=tx.error||new Error('Content IndexedDB delete transaction aborted');closeContentDb(d);reject(error);};
+        tx.objectStore(CONTENT_STORE).delete(key);
+      }catch(error){closeContentDb(d);reject(error);}
     });
   }
   function packageMeta(){ try{ var value=JSON.parse(localStorage.getItem('quranix_content_packages')||'{}'); return value&&typeof value==='object'&&!Array.isArray(value)?value:{}; }catch(e){return {};} }
