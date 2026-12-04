@@ -15,7 +15,92 @@ function asmaToday(){var d=new Date();return ASMA_DATA[(d.getDate()-1)%99];}
 function buildAsmaCard(){var t=asmaToday();var idx=ASMA_DATA.indexOf(t);var box=document.createElement('div');box.className='khatam-card';box.innerHTML='<div class="khatam-row"><b>{{i_asma}} আজকের নাম</b><span>'+(typeof toBn==='function'?toBn(idx+1):idx+1)+' / ৯৯</span></div><div style="text-align:center"><div style="font-family:var(--qx-font-arabic);font-size:30px;color:var(--qx-main-color)">'+t[0]+'</div><b>'+t[1]+' — '+t[2]+'</b><div class="trk-mini">'+t[4]+'</div></div><div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">৯৯ নাম দেখো {{chevron_right}}</span><span>সূরা '+t[3]+'</span></div>';box.onclick=function(){if(typeof setMode==='function')setMode('asma');};return box;}
 // [CARD: Asma of the Day] end
 // [PAGE: Asma ul Husna] start
-function renderAsma(){if(typeof showOther==='function')showOther('{{i_asma}} আসমাউল হুসনা');const appEl = document.getElementById('app');var favs={};try{favs=JSON.parse(localStorage.getItem('quranix_asma_fav')||'{}');}catch(e){}var counts={};try{counts=JSON.parse(localStorage.getItem('quranix_asma_count')||'{}');}catch(e){}var t=asmaToday();var top=document.createElement('div');top.className='asma-top';top.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><small>{{i_asma}} আজকের নাম · '+(ASMA_DATA.indexOf(t)+1)+' / ৯৯</small><span class="asma-arrow ms">chevron_right</span></div><div class="ar">'+t[0]+'</div><b>'+t[1]+' — '+t[2]+'</b><div><small>রেফারেন্স: সূরা '+t[3]+' · '+t[4]+'</small></div>';top.onclick=function(){openAsmaDetail(ASMA_DATA.indexOf(t));};appEl.appendChild(top);var info=document.createElement('div');info.className='trk-mini';info.style.textAlign='center';info.textContent='৯৯টি নাম মুখস্থ করো, প্রতিটা নামে ট্যাপ করে অর্থ + কুরআনের রেফারেন্স দেখো। {{star:f}} প্রিয় করো, {{i_tasbih}} জিকির করো।';appEl.appendChild(info);var search=document.createElement('input');search.className='asma-search';search.placeholder='নাম খুঁজুন... যেমন: রহমান, গাফুর, রজ্জাক';appEl.appendChild(search);var grid=document.createElement('div');grid.className='asma-grid';appEl.appendChild(grid);function draw(filter){grid.innerHTML='';ASMA_DATA.forEach(function(item,i){var txt=(item[1]+' '+item[2]+' '+item[0]).toLowerCase();if(filter&&txt.indexOf(filter.toLowerCase())<0)return;var c=document.createElement('div');c.className='asma-card'+(favs[i]?' fav':'');c.innerHTML='<div class="ar">'+item[0]+'</div><b>'+(typeof toBn==='function'?toBn(i+1):i+1)+'. '+item[1]+'</b><small>'+item[2]+'</small><div class="trk-mini">সূরা '+item[3]+(counts[i]?' · {{i_tasbih}} '+counts[i]+' বার':'')+'</div>';c.onclick=function(){openAsmaDetail(i);};grid.appendChild(c);});}search.oninput=function(){draw(search.value);};draw('');}
+function renderAsma(){
+  if(typeof showOther==='function') showOther('{{i_asma}} আসমাউল হুসনা');
+  const appEl=document.getElementById('app');
+  var favs={};try{favs=JSON.parse(localStorage.getItem('quranix_asma_fav')||'{}');}catch(e){}
+  var counts={};try{counts=JSON.parse(localStorage.getItem('quranix_asma_count')||'{}');}catch(e){}
+
+  // ৯৯ নামের জন্য আলাদা Header Bar: নাম, অর্থ ও ব্যাখ্যা—তিন ক্ষেত্রেই অনুসন্ধান।
+  var headerBar=document.createElement('div');
+  headerBar.className='qx-page-headerbar qx-asma-headerbar';
+  var search=document.createElement('input');
+  search.type='search';
+  search.className='qx-page-header-search';
+  search.placeholder='৯৯ নাম, অর্থ বা ব্যাখ্যা খুঁজুন…';
+  search.setAttribute('aria-label','আল্লাহর নাম, অর্থ বা ব্যাখ্যা খুঁজুন');
+  headerBar.appendChild(search);
+  var categoryNav=document.createElement('div');
+  categoryNav.className='qx-page-header-categories';
+  categoryNav.setAttribute('aria-label','কোন তথ্যের মধ্যে খুঁজবেন');
+  headerBar.appendChild(categoryNav);
+  appEl.appendChild(headerBar);
+
+  var activeField='all';
+  var categoryButtons=[];
+  function addField(key,label){
+    var button=document.createElement('button');
+    button.type='button';
+    button.className='qx-page-category'+(key===activeField?' on':'');
+    button.textContent=label;
+    button.setAttribute('aria-pressed',key===activeField?'true':'false');
+    button.onclick=function(){
+      activeField=key;
+      categoryButtons.forEach(function(entry){
+        var on=entry.key===key;
+        entry.button.classList.toggle('on',on);
+        entry.button.setAttribute('aria-pressed',on?'true':'false');
+      });
+      draw(search.value);
+    };
+    categoryNav.appendChild(button);
+    categoryButtons.push({key:key,button:button});
+  }
+  addField('all','সব');
+  addField('name','নাম');
+  addField('meaning','অর্থ');
+  addField('explanation','ব্যাখ্যা');
+
+  var t=asmaToday();
+  var top=document.createElement('div');
+  top.className='asma-top';
+  top.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><small>{{i_asma}} আজকের নাম · '+(ASMA_DATA.indexOf(t)+1)+' / ৯৯</small><span class="asma-arrow ms">chevron_right</span></div><div class="ar">'+t[0]+'</div><b>'+t[1]+' — '+t[2]+'</b><div><small>রেফারেন্স: সূরা '+t[3]+' · '+t[4]+'</small></div>';
+  top.onclick=function(){openAsmaDetail(ASMA_DATA.indexOf(t));};
+  appEl.appendChild(top);
+
+  var info=document.createElement('div');
+  info.className='trk-mini';
+  info.style.textAlign='center';
+  info.textContent='৯৯টি নাম মুখস্থ করো, প্রতিটা নামে ট্যাপ করে অর্থ + কুরআনের রেফারেন্স দেখো। {{star:f}} প্রিয় করো, {{i_tasbih}} জিকির করো।';
+  appEl.appendChild(info);
+
+  var grid=document.createElement('div');
+  grid.className='asma-grid';
+  appEl.appendChild(grid);
+
+  function draw(filter){
+    grid.innerHTML='';
+    var term=String(filter||'').trim().toLocaleLowerCase();
+    ASMA_DATA.forEach(function(item,i){
+      var nameText=(item[1]+' '+item[0]).toLocaleLowerCase();
+      var meaningText=String(item[2]||'').toLocaleLowerCase();
+      var explanationText=String(item[4]||'').toLocaleLowerCase();
+      var hay=activeField==='name'?nameText:
+        activeField==='meaning'?meaningText:
+        activeField==='explanation'?explanationText:
+        nameText+' '+meaningText+' '+explanationText;
+      if(term&&hay.indexOf(term)<0)return;
+      var card=document.createElement('div');
+      card.className='asma-card'+(favs[i]?' fav':'');
+      card.innerHTML='<div class="ar">'+item[0]+'</div><b>'+(typeof toBn==='function'?toBn(i+1):i+1)+'. '+item[1]+'</b><small>'+item[2]+'</small><div class="trk-mini">সূরা '+item[3]+(counts[i]?' · {{i_tasbih}} '+counts[i]+' বার':'')+'</div>';
+      card.onclick=function(){openAsmaDetail(i);};
+      grid.appendChild(card);
+    });
+    if(!grid.children.length)grid.textContent='এই অনুসন্ধানে কোনো নাম পাওয়া যায়নি।';
+  }
+  search.oninput=function(){draw(search.value);};
+  draw('');
+}
 // [PAGE: Asma ul Husna] end
 // [PAGE: Asma Detail] start
 function openAsmaDetail(idx){var item=ASMA_DATA[idx];var favs={};try{favs=JSON.parse(localStorage.getItem('quranix_asma_fav')||'{}');}catch(e){}var counts={};try{counts=JSON.parse(localStorage.getItem('quranix_asma_count')||'{}');}catch(e){}var ov=document.createElement('div');ov.className='ac-ov';ov.style.zIndex='130';var box=document.createElement('div');box.className='ac-box';box.innerHTML='<div class="ac-head"><span>'+(typeof toBn==='function'?toBn(idx+1):idx+1)+' / ৯৯ — '+item[1]+'</span><button id="asmaX">{{close}}</button></div><div class="qx-asma-hero"><div class="qx-asma-bn"><b>'+item[1]+'</b><span>'+item[2]+'</span></div><div class="qx-asma-div" aria-hidden="true"></div><div class="qx-asma-ar" lang="ar" dir="rtl">'+item[0]+'</div></div><div class="trk-cat" style="margin:12px 0 0"><b>{{menu_book}} সংক্ষিপ্ত পরিচয়</b><div style="margin-top:6px;line-height:1.7">'+item[4]+'</div><div class="trk-mini" style="margin-top:8px">{{auto_stories}} কুরআন রেফারেন্স: <b>সূরা '+item[3]+'</b> — এই নামটি এই সূরায় এসেছে।</div></div><div class="ac-row"><button class="ac-btn ghost" id="asmaFav">'+(favs[idx]?'{{star:f}} প্রিয় থেকে সরাও':'{{star}} প্রিয় করো')+'</button><button class="ac-btn" id="asmaTasbih">{{i_tasbih}} জিকির +১ (<span id="asmaCnt">'+(counts[idx]||0)+'</span>)</button></div><div class="ac-row"><button class="ac-btn ghost" id="asmaPrev">{{chevron_left}} আগের নাম</button><button class="ac-btn ghost" id="asmaNext">পরের নাম {{chevron_right}}</button></div><div class="ac-row"><button class="ac-btn" id="asmaShare">{{share}} এই নাম শেয়ার করো</button></div>';ov.appendChild(box);document.body.appendChild(ov);var close=function(){ov.remove();if(typeof mode!=='undefined'&&mode==='asma')renderAsma();};box.querySelector('#asmaX').onclick=close;ov.onclick=function(e){if(e.target===ov)close();};box.querySelector('#asmaFav').onclick=function(){if(favs[idx])delete favs[idx];else favs[idx]=1;localStorage.setItem('quranix_asma_fav',JSON.stringify(favs));this.textContent=favs[idx]?'{{star:f}} প্রিয় থেকে সরাও':'{{star}} প্রিয় করো';};box.querySelector('#asmaTasbih').onclick=function(){counts[idx]=(counts[idx]||0)+1;localStorage.setItem('quranix_asma_count',JSON.stringify(counts));box.querySelector('#asmaCnt').textContent=counts[idx];if(typeof showToast==='function')showToast(item[1]+' — '+counts[idx]+' বার');};box.querySelector('#asmaPrev').onclick=function(){ov.remove();openAsmaDetail((idx+98)%99);};box.querySelector('#asmaNext').onclick=function(){ov.remove();openAsmaDetail((idx+1)%99);};box.querySelector('#asmaShare').onclick=async function(){var text=''+item[1]+' — '+item[2]+'\n'+item[4]+'\nরেফারেন্স: সূরা '+item[3]+'\n— Quranix · আসমাউল হুসনা';await shareTextOrCopy(text,item[1],'শেয়ার করা যায়নি, টেক্সট কপি করা হয়েছে!');};}
