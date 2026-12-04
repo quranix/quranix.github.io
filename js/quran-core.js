@@ -829,21 +829,26 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         var localBook=(window.HADITH_LOCAL_BOOKS||[]).find(function(b){return b.id===collection.local;});
         if(!localBook || typeof window.parseLocalHadithText!=='function') throw new Error('হাদিসের লোকাল ডেটা প্রস্তুত নয়');
         var localDir='data/hadith/'+localBook.id+'/';
-        var chapterList=null;
+        var chapterList=[];
         try{
           var clRes=await fetch(localDir+'chapters.json');
-          if(clRes.ok){ var clJson=await clRes.json(); if(Array.isArray(clJson) && clJson.length) chapterList=clJson; }
+          if(clRes.ok && typeof window.normalizeLocalHadithChapters==='function'){
+            chapterList=window.normalizeLocalHadithChapters(localBook.id,await clRes.json());
+          }
         }catch(e){}
-        if(!chapterList){
-          try{
-            var mRes=await fetch(localDir+'meta.json');
-            if(mRes.ok){ var mJson=await mRes.json(); if(mJson && Array.isArray(mJson.chapters) && mJson.chapters.length) chapterList=mJson.chapters; }
-          }catch(e){}
-        }
-        var chapterIds=chapterList ? chapterList.map(function(c){return c.id;}) : [];
-        if(!chapterIds.length){ for(var ci=0;ci<localBook.chapters;ci++) chapterIds.push(localBook.start+ci); }
+        try{
+          var mRes=await fetch(localDir+'meta.json');
+          if(mRes.ok && typeof window.normalizeLocalHadithChapters==='function'){
+            var mJson=await mRes.json();
+            var metaChapters=window.normalizeLocalHadithChapters(localBook.id,mJson&&mJson.chapters);
+            if(metaChapters.length>chapterList.length) chapterList=metaChapters;
+          }
+        }catch(e){}
+        // Always download the full configured chapter range; metadata files can be incomplete.
+        var chapterIds=[];
+        for(var ci=0;ci<localBook.chapters;ci++) chapterIds.push(localBook.start+ci);
         job.total=chapterIds.length;
-        if(chapterList) await contentPut('hadith-local-chapters|'+localBook.id,chapterList);
+        if(chapterList.length) await contentPut('hadith-local-chapters|'+localBook.id,chapterList);
         var missingChapters=[];
         for (let hi=0;hi<chapterIds.length;hi++){
           await jobPauseWait(job);
