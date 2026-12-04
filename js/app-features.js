@@ -977,7 +977,8 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     });
     const leg = document.getElementById('tajweedLegend');
     if(leg){
-      if(ON) window.qxShowTransientPanel(leg, 5000);
+      var legendVisible=localStorage.getItem('quranix_tajweed_legend')!=='0';
+      if(ON && legendVisible) window.qxShowTransientPanel(leg, 5000);
       else window.qxHideTransientPanel(leg);
     }
     const tg = document.getElementById('tajweedToggle'); if(tg) tg.classList.toggle('on', ON);
@@ -1003,10 +1004,15 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if(!ON) return;
     var leg=document.getElementById('tajweedLegend');
     if(!leg) return;
+    localStorage.setItem('quranix_tajweed_legend','1');
     window.qxShowTransientPanel(leg, 5000);
   }
   document.addEventListener('click', function(e){
-    if(e.target.closest('#tajweedLegendClose')) return;
+    if(e.target.closest('#tajweedLegendClose')){
+      localStorage.setItem('quranix_tajweed_legend','0');
+      window.qxHideTransientPanel(document.getElementById('tajweedLegend'));
+      return;
+    }
     if(e.target.closest('#tajweedToggle')) { setTimeout(apply, 400); return; }
     if(e.target.closest('#tajweedLegend')) { revealLegend(); return; }
     if(e.target.closest('#app .surah-item, #app .home-tile, #app .home-quick-btn')) setTimeout(apply, 400);
