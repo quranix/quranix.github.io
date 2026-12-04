@@ -787,7 +787,7 @@ function qxCleanKhatam(source){
   const total=6236;
   if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
   const days=Number(source.days);
-  const start=typeof source.start==="string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(source.start) ? source.start : "";
+  const start=typeof source.start==="string" && /^\d{4}-\\d{2}-\\d{2}$/.test(source.start) ? source.start : "";
   if(!Number.isInteger(days) || days<1 || days>730 || !start) return undefined;
   const dateParts=start.split("-").map(Number), startDate=new Date(Date.UTC(dateParts[0],dateParts[1]-1,dateParts[2]));
   if(startDate.getUTCFullYear()!==dateParts[0] || startDate.getUTCMonth()!==dateParts[1]-1 || startDate.getUTCDate()!==dateParts[2]) return undefined;
@@ -800,7 +800,7 @@ function qxCleanKhatam(source){
   const log={};
   if(source.log && typeof source.log==="object" && !Array.isArray(source.log)){
     Object.keys(source.log).slice(0,1000).forEach(function(date){
-      if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return;
+      if(!/^\d{4}-\\d{2}-\\d{2}$/.test(date)) return;
       const p=date.split("-").map(Number), d=new Date(Date.UTC(p[0],p[1]-1,p[2]));
       if(p[0]<1900 || p[0]>2100 || d.getUTCFullYear()!==p[0] || d.getUTCMonth()!==p[1]-1 || d.getUTCDate()!==p[2]) return;
       const n=source.log[date];
@@ -810,7 +810,7 @@ function qxCleanKhatam(source){
   const ticks={};
   if(source.ticks && typeof source.ticks==="object" && !Array.isArray(source.ticks)){
     Object.keys(source.ticks).slice(0,730).forEach(function(key){
-      if(!/^\\d{1,3}$/.test(key)) return;
+      if(!/^\d{1,3}$/.test(key)) return;
       const day=Number(key), tick=source.ticks[key];
       if(!Number.isInteger(day) || day<1 || day>days || !tick || typeof tick!=="object" || Array.isArray(tick) || !Array.isArray(tick.runs) || tick.runs.length>total) return;
       let previousEnd=-1, moved=0, valid=true;
@@ -824,7 +824,7 @@ function qxCleanKhatam(source){
       ticks[day]={n:Number.isInteger(tick.n)?tick.n:moved,runs:runs};
     });
   }
-  const created=typeof source.created==="string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(source.created) ? source.created : start;
+  const created=typeof source.created==="string" && /^\d{4}-\\d{2}-\\d{2}$/.test(source.created) ? source.created : start;
   return {days:days,start:start,created:created,log:log,bits:bits,ticks:ticks};
 }
 
