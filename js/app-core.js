@@ -1201,20 +1201,37 @@ function renderQiblaView(){
   const gpsBtn = mk("button", null, "{{location_on}} GPS আপডেট");
   gpsBtn.onclick = () => useGps(sensorStatus);
 
+  let compassHasHeading = false;
   const attachOrientation = () => {
     stopCompass();
+    compassHasHeading = false;
+    sensorStatus.textContent = "সেন্সর সংযোগ হয়েছে। উত্তর দিক নির্ণয় করা হচ্ছে—ফোনটি সমতল রাখুন।";
     const handler = (e) => {
       let heading = null;
-      if (typeof e.webkitCompassHeading === "number" && Number.isFinite(e.webkitCompassHeading)) heading = e.webkitCompassHeading;
-      else if (e.absolute === true && typeof e.alpha === "number" && Number.isFinite(e.alpha)) heading = 360 - e.alpha; // relative (non-absolute) ইভেন্ট বাদ
-      if (heading !== null && !isNaN(heading)) {
-        ring.style.transform = `rotate(${-heading}deg)`;
-        const diff = Math.abs(((heading - qInfo.deg + 540) % 360) - 180);
-        dial.classList.toggle("qibla-aligned", diff <= 6);
-        sensorStatus.textContent = diff <= 6
-          ? `{{check_circle:f}} আপনি কিবলার দিকে আছেন (${toBn(Math.round(heading))}°)`
-          : `ডিভাইসের দিক: ${toBn(Math.round(heading))}° · কিবলা: ${toBn(qInfo.deg)}°`;
+      if (typeof e.webkitCompassHeading === "number" && Number.isFinite(e.webkitCompassHeading)) {
+        heading = e.webkitCompassHeading;
+      } else if (e.absolute === true && typeof e.alpha === "number" && Number.isFinite(e.alpha)) {
+        const screenAngle = (window.screen && window.screen.orientation && Number.isFinite(window.screen.orientation.angle))
+          ? window.screen.orientation.angle
+          : (typeof window.orientation === "number" ? window.orientation : 0);
+        heading = (360 - e.alpha + screenAngle + 360) % 360;
       }
+      // Relative alpha has no north reference, so never treat it as a compass bearing.
+      if (heading === null || !Number.isFinite(heading)) {
+        if (!compassHasHeading && typeof e.alpha === "number" && e.absolute !== true) {
+          sensorStatus.textContent = "সেন্সর পাওয়া গেছে, কিন্তু উত্তরমুখী (absolute) দিক পাওয়া যাচ্ছে না। ডিভাইসের কম্পাস/লোকেশন অনুমতি পরীক্ষা করুন।";
+        }
+        return;
+      }
+      compassHasHeading = true;
+      heading = (heading + 360) % 360;
+      ring.style.transform = "rotate(" + (-heading) + "deg)";
+      const diff = Math.abs(((heading - qInfo.deg + 540) % 360) - 180);
+      dial.classList.toggle("qibla-aligned", diff <= 6);
+      sensorBtn.textContent = "{{check_circle:f}} সেন্সর সক্রিয়";
+      sensorStatus.textContent = diff <= 6
+        ? "{{check_circle:f}} আপনি কিবলার দিকে আছেন (" + toBn(Math.round(heading)) + "°)"
+        : "ডিভাইসের দিক: " + toBn(Math.round(heading)) + "° · কিবলা: " + toBn(qInfo.deg) + "°";
     };
     window.addEventListener("deviceorientationabsolute", handler, true);
     window.addEventListener("deviceorientation", handler, true);
@@ -1225,30 +1242,35 @@ function renderQiblaView(){
   };
 
   sensorBtn.onclick = async () => {
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+    if (typeof DeviceOrientationEvent === "undefined") {
+      sensorStatus.textContent = "এই ব্রাউজারে কম্পাস সেন্সর সাপোর্ট নেই। উপরে দেখানো কিবলা ডিগ্রি অনুসরণ করুন।";
+      return;
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
       try {
         const perm = await DeviceOrientationEvent.requestPermission();
-        if (perm === "granted") {
-          attachOrientation();
-          sensorBtn.textContent = "{{check_circle:f}} সেন্সর সক্রিয়";
-          showToast("কম্পাস সেন্সর চালু হয়েছে");
-        } else {
-          sensorStatus.textContent = "কম্পাস সেন্সর অনুমতি দেওয়া হয়নি। ডায়ালে দেখানো ডিগ্রি অনুসরণ করুন।";
+        if (perm !== "granted") {
+          sensorStatus.textContent = "কম্পাস সেন্সরের অনুমতি দেওয়া হয়নি। ব্রাউজার/ডিভাইস সেটিংসে Motion & Orientation অনুমতি দিন।";
+          return;
         }
       } catch(e) {
-        sensorStatus.textContent = "সেন্সর চালু করা যায়নি।";
-      }
-    } else {
-      if (typeof DeviceOrientationEvent === "undefined") {
-        sensorStatus.textContent = "এই ব্রাউজারে কম্পাস সেন্সর সাপোর্ট নেই। উপরে দেখানো কিবলা ডিগ্রি অনুসরণ করুন।";
+        sensorStatus.textContent = "সেন্সর অনুমতি নেওয়া যায়নি। পেজটি HTTPS-এ খুলে আবার চেষ্টা করুন।";
         return;
       }
-      attachOrientation();
-      sensorBtn.textContent = "{{check_circle:f}} সেন্সর সক্রিয়";
-      sensorStatus.textContent = "সেন্সর চালু হয়েছে। ফোনটি ধীরে ঘোরান এবং কম্পাস স্থিতিশীল হওয়া পর্যন্ত অপেক্ষা করুন।";
-      showToast("কম্পাস সেন্সর সক্রিয়");
     }
+    attachOrientation();
+    sensorBtn.textContent = "সেন্সর সংযোগ হচ্ছে…";
+    showToast("কম্পাস সেন্সর চালু করার চেষ্টা চলছে");
   };
+
+  // Android/সমর্থিত ব্রাউজারে permission prompt লাগে না—পেজ খুললেই সেন্সর সংযোগ শুরু হবে।
+  // iOS-এ requestPermission থাকলে ব্যবহারকারীর বোতাম চাপা আবশ্যক।
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") {
+    attachOrientation();
+    sensorBtn.textContent = "সেন্সর সংযোগ হচ্ছে…";
+  } else if (typeof DeviceOrientationEvent === "undefined") {
+    sensorStatus.textContent = "এই ব্রাউজারে কম্পাস সেন্সর সাপোর্ট নেই। উপরে দেখানো কিবলা ডিগ্রি অনুসরণ করুন।";
+  }
 
   btnRow.appendChild(sensorBtn);
   btnRow.appendChild(gpsBtn);
