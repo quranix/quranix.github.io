@@ -2370,12 +2370,67 @@ function renderDua(){
   if(featureControls) featureControls.style.display="none";
 
   showOther("দোয়া ও তাসবিহ");
+
+  const headerBar = mk("div", "qx-page-headerbar qx-dua-headerbar");
+  const search = mk("input", "qx-page-header-search");
+  search.type = "search";
+  search.placeholder = "দোয়া খুঁজুন…";
+  search.setAttribute("aria-label", "দোয়া খুঁজুন");
+  headerBar.appendChild(search);
+  const categoryNav = mk("div", "qx-page-header-categories");
+  categoryNav.setAttribute("aria-label", "দোয়ার বিভাগ");
+  headerBar.appendChild(categoryNav);
+  app.appendChild(headerBar);
+
   app.appendChild(duaTabs("dua"));
   const page = mk("div", "qx-sec-page qx-dua-page");
+  let activeCategory = "*";
+  const categoryButtons = [];
+  const addCategory = (key, label) => {
+    const button = mk("button", "qx-page-category" + (key === activeCategory ? " on" : ""), label);
+    button.type = "button";
+    button.setAttribute("aria-pressed", key === activeCategory ? "true" : "false");
+    button.onclick = () => {
+      activeCategory = key;
+      categoryButtons.forEach(([k, b]) => {
+        const on = k === key;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      applyDuaFilter();
+    };
+    categoryNav.appendChild(button);
+    categoryButtons.push([key, button]);
+  };
+  addCategory("*", "সব");
+  DUAS.forEach(([g]) => addCategory(g, g));
+
   DUAS.forEach(([g, items]) => {
-    page.appendChild(mk("div", "qx-gh", g + " · " + toBn(items.length)));
-    items.forEach((d, i) => page.appendChild(qxDuaCard(d, i + 1)));
+    const section = mk("section", "qx-dua-category");
+    section.dataset.category = g;
+    section.appendChild(mk("div", "qx-gh", g + " · " + toBn(items.length)));
+    items.forEach((d, i) => {
+      const card = qxDuaCard(d, i + 1);
+      card.classList.add("qx-dua-search-item");
+      section.appendChild(card);
+    });
+    page.appendChild(section);
   });
+
+  function applyDuaFilter() {
+    const term = search.value.trim().toLocaleLowerCase();
+    page.querySelectorAll(".qx-dua-category").forEach(section => {
+      const categoryMatch = activeCategory === "*" || section.dataset.category === activeCategory;
+      let visible = 0;
+      section.querySelectorAll(".qx-dua-search-item").forEach(card => {
+        const match = !term || card.textContent.toLocaleLowerCase().includes(term);
+        card.hidden = !(categoryMatch && match);
+        if (!card.hidden) visible++;
+      });
+      section.hidden = !categoryMatch || visible === 0;
+    });
+  }
+  search.addEventListener("input", applyDuaFilter);
   page.appendChild(mk("div", "qx-gh", "কুরআনের সূরা ও আয়াত"));
   const quranAyahHolder = mk("div", "qx-dua-quran-ayahs");
   quranAyahHolder.appendChild(mk("div", "qx-gh", "আয়াতুল কুরসী"));

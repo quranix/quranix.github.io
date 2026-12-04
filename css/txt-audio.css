@@ -916,8 +916,12 @@ body.quran-mode .ww-bar.show {
 }
 
 .ayah.hadith-local .no {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: nowrap;
   gap: 8px;
+  width: 100%;
   margin-bottom: 0;
 }
 
@@ -943,6 +947,28 @@ body.quran-mode .ww-bar.show {
   gap: 4px;
   margin: 0;
   padding: 0;
+}
+
+.ayah.hadith-local > .ar,
+.ayah.hadith-local > .bn,
+.ayah.hadith-local > .en {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-card-bg);
+}
+
+.ayah.hadith-local > .ar {
+  line-height: 1.9;
+}
+
+.ayah.hadith-local > .bn,
+.ayah.hadith-local > .en {
+  line-height: 1.75;
 }
 
 .ayah.hadith-local .hadith-source {

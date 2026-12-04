@@ -368,27 +368,126 @@ async function openOfflineHadithCollection(collection){
 }
 // [PAGE: Hadith Offline Collection Detail] end
 // [PAGE: Hadith] start
-function renderHadith(){if(typeof showOther==='function')showOther('{{i_hadith}} হাদিস প্যাকেজ');const appEl = document.getElementById('app');var today=hadithToday();var tc=document.createElement('div');tc.className='hadith-pkg';tc.innerHTML='<h3>{{i_hadith}} আজকের হাদিস</h3><div class="ar" style="font-family:var(--qx-font-arabic);font-size:22px;direction:rtl;text-align:right;color:var(--qx-main-color)">'+today.ar+'</div><b>'+today.title+'</b><div class="note">'+today.bn+'</div><div class="ref" style="font-size:var(--qx-fs-xs);color:var(--qx-meta-color)">{{auto_stories}} '+today.ref+'</div>';tc.onclick=function(){openHadithDetail(today.pkg,today.idx);};appEl.appendChild(tc);// --- NEW: 6 books on top (from data/hadith.js chunk system) - ayat style ---
-if(typeof HADITH_LOCAL_BOOKS!=='undefined' && typeof renderLocalHadithBooks==='function'){
-  var topTitle=document.createElement('div'); topTitle.className='home-section-title'; topTitle.style.marginTop='8px'; topTitle.textContent='কুতুবুস সিত্তাহ · ৬টি হাদিসগ্রন্থ';
-  appEl.appendChild(topTitle);
-  var topGrid=document.createElement('div'); topGrid.className='hadith-books-grid';
-  HADITH_LOCAL_BOOKS.forEach(function(b){
-    var card=document.createElement('button'); card.type='button'; card.className='hadith-book-card';
-    card.setAttribute('aria-label',b.name+' · '+b.chapters+' অধ্যায়');
-    card.innerHTML='<span class="t-ic" style="display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)">{{menu_book}}</span><b>'+b.name+'</b><small>'+toBn(b.chapters)+' অধ্যায়</small>';
-    card.onclick=function(){ if(typeof openLocalHadithBook==='function') openLocalHadithBook(b.id); else if(typeof renderLocalHadithBooks==='function') renderLocalHadithBooks(); };
-    topGrid.appendChild(card);
+function renderHadith(){
+  if(typeof showOther==='function') showOther('{{i_hadith}} হাদিস প্যাকেজ');
+  const appEl = document.getElementById('app');
+
+  const headerBar = document.createElement('div');
+  headerBar.className = 'qx-page-headerbar qx-hadith-headerbar';
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.className = 'qx-page-header-search';
+  search.placeholder = 'হাদিস খুঁজুন…';
+  search.setAttribute('aria-label', 'হাদিস খুঁজুন');
+  headerBar.appendChild(search);
+  const categoryNav = document.createElement('div');
+  categoryNav.className = 'qx-page-header-categories';
+  categoryNav.setAttribute('aria-label', 'হাদিসের বিভাগ');
+  headerBar.appendChild(categoryNav);
+  appEl.appendChild(headerBar);
+
+  let activeCategory = '*';
+  const categoryButtons = [];
+  function addCategory(key, label){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'qx-page-category' + (key === activeCategory ? ' on' : '');
+    button.textContent = label;
+    button.setAttribute('aria-pressed', key === activeCategory ? 'true' : 'false');
+    button.onclick = function(){
+      activeCategory = key;
+      categoryButtons.forEach(function(entry){
+        const on = entry.key === key;
+        entry.button.classList.toggle('on', on);
+        entry.button.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      applyHadithFilter();
+    };
+    categoryNav.appendChild(button);
+    categoryButtons.push({key:key,button:button});
+  }
+  addCategory('*', 'সব');
+  addCategory('today', 'আজকের হাদিস');
+  addCategory('books', 'কুতুবুস সিত্তাহ');
+  addCategory('qx', 'QX সংকলন');
+
+  const today = hadithToday();
+  const todayCard = document.createElement('div');
+  todayCard.className = 'hadith-pkg';
+  todayCard.dataset.hadithCategory = 'today';
+  todayCard.dataset.hadithSearchItem = 'true';
+  todayCard.innerHTML = '<h3>{{i_hadith}} আজকের হাদিস</h3><div class="ar" style="font-family:var(--qx-font-arabic);font-size:22px;direction:rtl;text-align:right;color:var(--qx-main-color)">'+today.ar+'</div><b>'+today.title+'</b><div class="note">'+today.bn+'</div><div class="ref" style="font-size:var(--qx-fs-xs);color:var(--qx-meta-color)">{{auto_stories}} '+today.ref+'</div>';
+  todayCard.onclick = function(){ openHadithDetail(today.pkg,today.idx); };
+  appEl.appendChild(todayCard);
+
+  const bookSection = document.createElement('section');
+  bookSection.className = 'qx-hadith-category-section';
+  bookSection.dataset.hadithSection = 'books';
+  if(typeof HADITH_LOCAL_BOOKS !== 'undefined' && typeof renderLocalHadithBooks === 'function'){
+    const topTitle = document.createElement('div');
+    topTitle.className = 'home-section-title';
+    topTitle.style.marginTop = '8px';
+    topTitle.textContent = 'কুতুবুস সিত্তাহ · ৬টি হাদিসগ্রন্থ';
+    bookSection.appendChild(topTitle);
+    const topGrid = document.createElement('div');
+    topGrid.className = 'hadith-books-grid';
+    HADITH_LOCAL_BOOKS.forEach(function(b){
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'hadith-book-card';
+      card.dataset.hadithCategory = 'books';
+      card.dataset.hadithSearchItem = 'true';
+      card.setAttribute('aria-label',b.name+' · '+b.chapters+' অধ্যায়');
+      card.innerHTML = '<span class="t-ic" style="display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)">{{menu_book}}</span><b>'+b.name+'</b><small>'+toBn(b.chapters)+' অধ্যায়</small>';
+      card.onclick = function(){ if(typeof openLocalHadithBook === 'function') openLocalHadithBook(b.id); else if(typeof renderLocalHadithBooks === 'function') renderLocalHadithBooks(); };
+      topGrid.appendChild(card);
+    });
+    bookSection.appendChild(topGrid);
+  }
+  appEl.appendChild(bookSection);
+
+  const qxSection = document.createElement('section');
+  qxSection.className = 'qx-hadith-category-section';
+  qxSection.dataset.hadithSection = 'qx';
+  const qxTitle = document.createElement('div');
+  qxTitle.className = 'home-section-title';
+  qxTitle.style.marginTop = '20px';
+  qxTitle.textContent = 'QX হাদিস সংকলন';
+  qxSection.appendChild(qxTitle);
+
+  const packages = [
+    {k:'nawawi',icon:'{{menu_book}}',name:'৪০ হাদিস (ইমাম নববী)',desc:'ইমাম নববীর সংকলন থেকে সোর্স-যাচাইকৃত নির্বাচিত হাদিস',count:HADITH_DATA.nawawi.length},
+    {k:'qudsi',icon:'{{auto_awesome}}',name:'হাদিসে কুদসি',desc:'আল্লাহর কথা, রাসূল ﷺ-এর ভাষায় — হাদিস কুদসি থেকে সোর্স-যাচাইকৃত',count:HADITH_DATA.qudsi.length},
+    {k:'short',icon:'{{lightbulb}}',name:'ছোট হাদিস — দৈনন্দিন জীবন',desc:'ছোট ছোট হাদিস, মুখস্থ করা সহজ — প্রতিদিন ১টা',count:HADITH_DATA.short.length}
+  ];
+  packages.forEach(function(pk){
+    let mem = {};
+    try{ mem = JSON.parse(localStorage.getItem('quranix_hadith_mem') || '{}'); }catch(e){}
+    let done = 0;
+    for(let i=0;i<pk.count;i++){ if(mem[pk.k+':'+i]) done++; }
+    const card = document.createElement('div');
+    card.className = 'hadith-pkg';
+    card.dataset.hadithCategory = 'qx';
+    card.dataset.hadithSearchItem = 'true';
+    card.innerHTML = '<h3>'+pk.icon+' '+pk.name+'</h3><div class="sub">'+pk.desc+'</div><div class="khatam-row" style="margin-top:8px"><span>'+(typeof toBn==='function'?toBn(pk.count):pk.count)+'টি হাদিস</span><span>মুখস্থ: '+(typeof toBn==='function'?toBn(done):done)+'/'+(typeof toBn==='function'?toBn(pk.count):pk.count)+'</span><span style="color:var(--qx-main-color);font-weight:700">খোলো {{chevron_right}}</span></div><div class="goal-track"><div class="goal-fill" style="width:'+Math.round(done/pk.count*100)+'%" ></div></div>';
+    card.onclick = function(){ renderHadithList(pk.k,pk.name); };
+    qxSection.appendChild(card);
   });
-  appEl.appendChild(topGrid);
-}
+  appEl.appendChild(qxSection);
 
-// --- OLD QX: 40 hadith, Qudsi, Short - niche thakbe ---
-var qxTitle=document.createElement('div'); qxTitle.className='home-section-title'; qxTitle.style.marginTop='20px'; qxTitle.textContent='QX হাদিস সংকলন';
-appEl.appendChild(qxTitle);
-
-var pkgs=[{k:'nawawi',icon:'{{menu_book}}',name:'৪০ হাদিস (ইমাম নববী)',desc:'ইমাম নববীর সংকলন থেকে সোর্স-যাচাইকৃত নির্বাচিত হাদিস',count:HADITH_DATA.nawawi.length},{k:'qudsi',icon:'{{auto_awesome}}',name:'হাদিসে কুদসি',desc:'আল্লাহর কথা, রাসূল ﷺ-এর ভাষায় — হাদিস কুদসি থেকে সোর্স-যাচাইকৃত',count:HADITH_DATA.qudsi.length},{k:'short',icon:'{{lightbulb}}',name:'ছোট হাদিস — দৈনন্দিন জীবন',desc:'ছোট ছোট হাদিস, মুখস্থ করা সহজ — প্রতিদিন ১টা',count:HADITH_DATA.short.length}];pkgs.forEach(function(pk){var mem={};try{mem=JSON.parse(localStorage.getItem('quranix_hadith_mem')||'{}');}catch(e){}var done=0;for (let i=0;i<pk.count;i++){if(mem[pk.k+':'+i])done++;}var card=document.createElement('div');card.className='hadith-pkg';card.innerHTML='<h3>'+pk.icon+' '+pk.name+'</h3><div class="sub">'+pk.desc+'</div><div class="khatam-row" style="margin-top:8px"><span>'+(typeof toBn==='function'?toBn(pk.count):pk.count)+'টি হাদিস</span><span>মুখস্থ: '+(typeof toBn==='function'?toBn(done):done)+'/'+(typeof toBn==='function'?toBn(pk.count):pk.count)+'</span><span style="color:var(--qx-main-color);font-weight:700">খোলো {{chevron_right}}</span></div><div class="goal-track"><div class="goal-fill" style="width:'+Math.round(done/pk.count*100)+'%" ></div></div>';card.onclick=function(){renderHadithList(pk.k,pk.name);};appEl.appendChild(card);});
-// CDN-ভিত্তিক ছয়টি কিতাবের কার্ড Hadith পেজ থেকে সরানো হয়েছে; Download মেনুতে থাকবে।
+  function applyHadithFilter(){
+    const term = search.value.trim().toLocaleLowerCase();
+    appEl.querySelectorAll('[data-hadith-search-item="true"]').forEach(function(item){
+      const categoryMatch = activeCategory === '*' || item.dataset.hadithCategory === activeCategory;
+      const textMatch = !term || item.textContent.toLocaleLowerCase().includes(term);
+      item.hidden = !(categoryMatch && textMatch);
+    });
+    todayCard.hidden = activeCategory !== '*' && activeCategory !== 'today' || (!!term && !todayCard.textContent.toLocaleLowerCase().includes(term));
+    bookSection.hidden = activeCategory !== '*' && activeCategory !== 'books' || !bookSection.querySelector('[data-hadith-search-item="true"]:not([hidden])');
+    qxSection.hidden = activeCategory !== '*' && activeCategory !== 'qx' || !qxSection.querySelector('[data-hadith-search-item="true"]:not([hidden])');
+  }
+  search.addEventListener('input', applyHadithFilter);
+  applyHadithFilter();
 }
 // [PAGE: Hadith] end
 

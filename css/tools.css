@@ -2226,6 +2226,67 @@ body.inside-page .ayah:not(.hadith-local) .no>span:first-child {
 
 body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved .ayah .no>span.ayah-number {flex:0 1 auto;min-width:0;white-space:normal;}
 
+/* Page-specific search and category header bars for Dua and Hadith. */
+.qx-page-headerbar {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0 0 12px;
+  padding: 10px var(--qx-gutter);
+  border-bottom: 1px solid var(--qx-border);
+  background: var(--qx-card-bg);
+}
+
+.qx-page-header-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 13px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-bg);
+  color: var(--qx-text-color);
+  font: inherit;
+}
+
+.qx-page-header-categories {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 1px 0 4px;
+  scrollbar-width: thin;
+}
+
+.qx-page-category {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--qx-border);
+  border-radius: 999px;
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  font: inherit;
+  font-size: var(--qx-fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.qx-page-category.on {
+  border-color: var(--qx-main-color);
+  background: var(--qx-main-soft);
+  color: var(--qx-main-color);
+  font-weight: 600;
+}
+
+.qx-dua-category[hidden],
+.qx-hadith-category-section[hidden],
+.qx-page-headerbar [hidden] {
+  display: none !important;
+}
+
 /* ---------- Themes & theme picker ---------- */
 
 .qx-home-theme-wrap {position:relative;overflow:hidden;border-radius:var(--qx-radius-lg);isolation:isolate}

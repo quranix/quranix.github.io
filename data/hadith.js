@@ -202,11 +202,6 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle){
   ref.textContent=bookName + ' · ' + chapterName;
 
   d.appendChild(no);
-  if(extra && extra.title){
-    var ttl=document.createElement('div'); ttl.className='hadith-title'; ttl.style.cssText='font-weight:700;color:var(--qx-main-color);margin:6px 0';
-    ttl.textContent=extra.title;
-    d.appendChild(ttl);
-  }
   if(ar) d.appendChild(arEl);
   if(bn) d.appendChild(bnEl);
   if(en) d.appendChild(enEl);
