@@ -1415,3 +1415,9 @@ body.inside-page .ayah .bn {
 .qx-tafsir-reader-ayah b { color:var(--qx-main-color); font-size:var(--qx-fs-sm); }
 .qx-tafsir-reader-ayah p { margin:7px 0 0; color:var(--qx-text-color); font-size:var(--qx-fs-md); line-height:1.8; white-space:pre-wrap; }
 
+
+
+/* Quran header reading-settings popup */
+.qx-quran-font-size{display:flex;flex-direction:column;align-items:stretch;gap:9px}
+.qx-quran-font-size .set-label{display:flex;justify-content:space-between;align-items:center}
+.qx-quran-settings-preview{padding:12px 8px;text-align:center;line-height:1.9;border-radius:var(--qx-radius);background:var(--qx-card-bg);color:var(--qx-text-color);overflow-wrap:anywhere}
