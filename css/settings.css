@@ -102,7 +102,7 @@ html[data-qx-theme] #gridPopupBox { background:var(--qx-card-bg); border-color:v
 
 html[data-qx-theme]:not([data-qx-flat])[data-theme="dark"]:not([data-hc]) {
   /* ডার্কে থিমের রঙ হালকা করে নেওয়া হয়, যাতে গাঢ় ব্যাকগ্রাউন্ডে পড়া যায় */
-  --qx-main-color: color-mix(in srgb, var(--qx-home-accent, var(--qx-c-green)) 62%, #ffffff);
+  --qx-main-color: color-mix(in srgb, var(--qx-home-accent-dark, var(--qx-home-accent, var(--qx-c-green))) 62%, #ffffff);
   --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-night-outer));
   --qx-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-night));
   --qx-card-bg: color-mix(in srgb, var(--qx-main-color) 10%, var(--qx-c-night));
