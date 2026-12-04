@@ -2568,6 +2568,10 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (!scrollToElement(target)) showToast(message || "বিভাগের তালিকা পাওয়া যায়নি");
   }
 
+  function hasPageElement(selector){
+    return !!document.querySelector("#app " + selector);
+  }
+
   // Dua: বিদ্যমান দোয়া সার্চ এবং বিদ্যমান বিভাগ তালিকা।
   makeButton("qxHeaderDuaCategoryBtn", "category", "দোয়ার বিভাগ", "দোয়ার বিভাগ", function(){
     openCategoryBar("#app .qx-dua-headerbar .qx-page-header-categories", "দোয়ার বিভাগ পাওয়া যায়নি");
@@ -2695,25 +2699,31 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   function syncHeader(mode){
     activeMode = mode || activeMode;
     Object.keys(buttons).forEach(function(id){ buttons[id].hidden = true; });
-    if (searchBtn) searchBtn.hidden = ["quran","prayer","more","dua","hadith","dict","asma"].indexOf(activeMode) === -1;
+
+    var searchAllowed = ["quran","prayer","more","dua","hadith","dict","asma"].indexOf(activeMode) !== -1;
+    if (activeMode === "dua") searchAllowed = hasPageElement(".qx-dua-headerbar");
+    if (activeMode === "hadith") searchAllowed = hasPageElement(".qx-hadith-headerbar");
+    if (activeMode === "dict") searchAllowed = hasPageElement(".qx-search input");
+    if (activeMode === "asma") searchAllowed = hasPageElement(".qx-asma-headerbar");
+    if (searchBtn) searchBtn.hidden = !searchAllowed;
     if (quranSettingsBtn) quranSettingsBtn.hidden = activeMode !== "quran";
 
-    if (activeMode === "dua") {
+    if (activeMode === "dua" && hasPageElement(".qx-dua-headerbar")) {
       buttons.qxHeaderDuaCategoryBtn.hidden = false;
     } else if (activeMode === "tasbih") {
       buttons.qxHeaderTasbihDhikrBtn.hidden = false;
       buttons.qxHeaderTasbihSettingsBtn.hidden = false;
-    } else if (activeMode === "hadith") {
+    } else if (activeMode === "hadith" && hasPageElement(".qx-hadith-headerbar")) {
       buttons.qxHeaderHadithCategoryBtn.hidden = false;
-    } else if (activeMode === "ramadan") {
+    } else if (activeMode === "ramadan" && hasPageElement(".qx-rm-calendar")) {
       buttons.qxHeaderRamadanCalendarBtn.hidden = false;
       buttons.qxHeaderRamadanTimesBtn.hidden = false;
-    } else if (activeMode === "tracker") {
+    } else if (activeMode === "tracker" && hasPageElement(".trk-head")) {
       buttons.qxHeaderTrackerStatsBtn.hidden = false;
       buttons.qxHeaderTrackerHabitsBtn.hidden = false;
-    } else if (activeMode === "dict") {
+    } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {
       buttons.qxHeaderDictTypeBtn.hidden = false;
-    } else if (activeMode === "asma") {
+    } else if (activeMode === "asma" && hasPageElement(".qx-asma-headerbar")) {
       buttons.qxHeaderAsmaMeaningBtn.hidden = false;
     }
   }
@@ -2728,7 +2738,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       }
       if (activeMode === "hadith") {
         e.preventDefault(); e.stopPropagation();
-        focusPageSearch("#app .qx-hadith-headerbar .qx-page-header-search, #app input.asma-search", "হাদিসের সার্চ বক্স পাওয়া যায়নি");
+        focusPageSearch("#app .qx-hadith-headerbar .qx-page-header-search", "হাদিসের সার্চ বক্স পাওয়া যায়নি");
         return;
       }
       if (activeMode === "asma") {
@@ -2738,7 +2748,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       }
       if (activeMode === "dict") {
         e.preventDefault(); e.stopPropagation();
-        focusPageSearch("#app .qx-dict150-list input[type='search'], #app .qx-dict150-list .qx-search, #app .qx-search input", "শব্দার্থের সার্চ বক্স পাওয়া যায়নি");
+        focusPageSearch("#app .qx-search input", "শব্দার্থের সার্চ বক্স পাওয়া যায়নি");
         return;
       }
       if (typeof previousSearchHandler === "function") previousSearchHandler.call(this, e);
@@ -2752,6 +2762,11 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       syncHeader(mode);
       return result;
     };
+  }
+  var appRoot = document.getElementById("app");
+  if (appRoot && typeof MutationObserver !== "undefined") {
+    var pageHeaderObserver = new MutationObserver(function(){ syncHeader(activeMode); });
+    pageHeaderObserver.observe(appRoot, { childList:true, subtree:true });
   }
   syncHeader("quran");
 })();
