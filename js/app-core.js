@@ -242,7 +242,22 @@ var QX_SECTIONS = {
 function qxRow(icon, title, sub, onclick){
   const b = mk("button", "qx-row");
   b.type = "button";
-  b.innerHTML = '<span class="qx-row-ic">{{' + icon + '}}</span><span class="qx-row-tx"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="qx-row-go">{{chevron_right}}</span>';
+
+  // Only fixed icon tokens are rendered as markup; all user-facing text stays text.
+  const iconEl = mk("span", "qx-row-ic");
+  iconEl.innerHTML = "{{" + icon + "}}";
+
+  const textEl = mk("span", "qx-row-tx");
+  const titleEl = mk("b", "", title == null ? "" : String(title));
+  textEl.appendChild(titleEl);
+  if (sub) textEl.appendChild(mk("small", "", String(sub)));
+
+  const goEl = mk("span", "qx-row-go");
+  goEl.innerHTML = "{{chevron_right}}";
+
+  b.appendChild(iconEl);
+  b.appendChild(textEl);
+  b.appendChild(goEl);
   b.onclick = onclick;
   return b;
 }

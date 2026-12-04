@@ -14,6 +14,8 @@ const CORE_ASSETS = [
   './manifest.json',
   './themes.json',
   './css/fonts-themes.css',
+  './fonts/TiroBangla-Regular-bn.woff2',
+  './fonts/TiroBangla-Italic-bn.woff2',
   './css/base.css',
   './css/txt-audio.css',
   './css/tools.css',

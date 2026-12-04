@@ -244,6 +244,7 @@ const AR_FONTS = [
 ];
 const BN_FONTS = [
   ['"Hind Siliguri",sans-serif', "হিন্দ শিলিগুড়ি"],
+  ['"Tiro Bangla",serif', "টাইরো বাংলা"],
   ['"Noto Serif Bengali",serif', "নোটো সেরিফ বাংলা"],
   ['"Kalpurush",sans-serif', "কালপুরুষ"]
 ];
@@ -263,7 +264,7 @@ function qxFontStack(v){
   v=String(v||'');
   var m=v.match(/,\s*(sans-serif|serif)\s*$/), g=m?m[1]:'sans-serif';
   v=v.replace(/,\s*(sans-serif|serif)\s*$/,'');
-  ['"Hind Siliguri"','"Noto Serif Bengali"','"Kalpurush"','"Noto Sans Bengali"'].forEach(function(f){ if(v.indexOf(f)<0) v+=','+f; });
+  ['"Hind Siliguri"','"Tiro Bangla"','"Noto Serif Bengali"','"Kalpurush"','"Noto Sans Bengali"'].forEach(function(f){ if(v.indexOf(f)<0) v+=','+f; });
   return v+','+g;
 }
 
@@ -783,6 +784,224 @@ function qxCleanAlerts(x){
   };
 }
 
+function qxCleanHifzMem(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const out={};
+  Object.keys(source).slice(0,10000).forEach(function(key){
+    if(!key || key.length>160 || ["__proto__","prototype","constructor"].includes(key)) return;
+    if(source[key]===true || source[key]===1) out[key]=1;
+  });
+  return out;
+}
+function qxCleanHadithMem(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const out={};
+  Object.keys(source).slice(0,10000).forEach(function(key){
+    if(!/^(nawawi|qudsi|short):\d{1,4}$/.test(key)) return;
+    if(source[key]===true || source[key]===1) out[key]=1;
+  });
+  return out;
+}
+function qxCleanHadithRead(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const allowed=new Set(["Bukhari","Muslim","AbuDaud","At-tirmizi","Al-Nasai","Ibne-Mazah"]);
+  const out={};
+  Object.keys(source).slice(0,10000).forEach(function(key){
+    const parts=key.split("|");
+    if(parts.length!==3 || parts[0]!=="hadith" || !allowed.has(parts[1]) ||
+       !/^[A-Za-z0-9_-]{1,40}$/.test(parts[2])) return;
+    const value=source[key];
+    if(value===true || value===1){ out[key]=1; return; }
+    if(!value || typeof value!=="object" || Array.isArray(value)) return;
+    const clean={};
+    ["title","book","ar","bn","en","ref"].forEach(function(field){
+      if(typeof value[field]==="string") clean[field]=value[field].slice(0,field==="ar"||field==="bn"?50000:1000);
+    });
+    clean.ts=Number.isFinite(value.ts)&&value.ts>=0?value.ts:0;
+    out[key]=clean;
+  });
+  return out;
+}
+
+function qxCleanTasbih(source){
+  if(!source || typeof source!=="object" || Array.isArray(source) ||
+     !source.c || typeof source.c!=="object" || Array.isArray(source.c)) return undefined;
+  const keys=["sub","ham","akb","free"], counts={};
+  keys.forEach(function(key){
+    const value=source.c[key];
+    counts[key]=Number.isFinite(value)&&value>=0?Math.min(1000000000,Math.floor(value)):0;
+  });
+  return {
+    k:keys.includes(source.k)?source.k:"sub",
+    c:counts,
+    t:[0,33,99,100].includes(source.t)?source.t:33
+  };
+}
+function qxCleanLast(source){
+  if(!source || typeof source!=="object" || Array.isArray(source) ||
+     !["s","j"].includes(source.t) || !Number.isInteger(source.n)) return undefined;
+  const max=source.t==="s"?114:30;
+  if(source.n<1 || source.n>max) return undefined;
+  return {t:source.t,n:source.n};
+}
+function qxCleanLocation(source){
+  if(!source || typeof source!=="object" || Array.isArray(source) ||
+     !Number.isFinite(source.lat) || !Number.isFinite(source.lng) ||
+     source.lat < -90 || source.lat > 90 || source.lng < -180 || source.lng > 180 ||
+     typeof source.n!=="string" || source.n.length>120) return undefined;
+  return {lat:source.lat,lng:source.lng,n:source.n};
+}
+
+function qxCleanHadithBookmarks(source){
+  if(!Array.isArray(source) || source.length>10000) return undefined;
+  const collections=new Set(["Bukhari","Muslim","AbuDaud","At-tirmizi","Al-Nasai","Ibne-Mazah"]);
+  const seen=new Set(), out=[];
+  source.forEach(function(item){
+    if(!item || typeof item!=="object" || Array.isArray(item) ||
+       !["book","chapter","hadith"].includes(item.type) || !collections.has(item.col)) return;
+    const clean={type:item.type,col:item.col};
+    if(typeof item.colName==="string") clean.colName=item.colName.slice(0,120);
+    if(typeof item.title==="string") clean.title=item.title.slice(0,200);
+    if(typeof item.chapterTitle==="string") clean.chapterTitle=item.chapterTitle.slice(0,200);
+    if(item.type==="chapter" || item.type==="hadith"){
+      const chapter=Number(item.chapter);
+      if(!Number.isInteger(chapter) || chapter<0 || chapter>100) return;
+      clean.chapter=chapter;
+    }
+    if(item.type==="hadith"){
+      const hid=String(item.hid==null?"":item.hid);
+      if(!/^[A-Za-z0-9_-]{1,40}$/.test(hid)) return;
+      clean.hid=hid;
+    }
+    clean.id=item.type==="book" ? "book|"+clean.col :
+      item.type==="chapter" ? "chapter|"+clean.col+"|"+clean.chapter :
+      "hadith|"+clean.col+"|"+clean.hid;
+    clean.ts=Number.isFinite(item.ts) && item.ts>=0 ? item.ts : 0;
+    if(seen.has(clean.id)) return;
+    seen.add(clean.id);
+    out.push(clean);
+  });
+  return out;
+}
+
+function qxCleanKhatam(source){
+  const total=6236;
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const days=Number(source.days);
+  const start=typeof source.start==="string" && /^\d{4}-\d{2}-\d{2}$/.test(source.start) ? source.start : "";
+  if(!Number.isInteger(days) || days<1 || days>730 || !start) return undefined;
+  const dateParts=start.split("-").map(Number), startDate=new Date(Date.UTC(dateParts[0],dateParts[1]-1,dateParts[2]));
+  if(startDate.getUTCFullYear()!==dateParts[0] || startDate.getUTCMonth()!==dateParts[1]-1 || startDate.getUTCDate()!==dateParts[2]) return undefined;
+  let bits;
+  if(typeof source.bits==="string" && source.bits.length===total && /^[01]{6236}$/.test(source.bits)) bits=source.bits;
+  else {
+    const current=Number.isInteger(source.current) ? Math.max(0,Math.min(total,source.current)) : 0;
+    bits="1".repeat(current)+"0".repeat(total-current);
+  }
+  const log={};
+  if(source.log && typeof source.log==="object" && !Array.isArray(source.log)){
+    Object.keys(source.log).slice(0,1000).forEach(function(date){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      const p=date.split("-").map(Number), d=new Date(Date.UTC(p[0],p[1]-1,p[2]));
+      if(p[0]<1900 || p[0]>2100 || d.getUTCFullYear()!==p[0] || d.getUTCMonth()!==p[1]-1 || d.getUTCDate()!==p[2]) return;
+      const n=source.log[date];
+      if(Number.isFinite(n) && n>=0 && n<=total) log[date]=Math.floor(n);
+    });
+  }
+  const ticks={};
+  if(source.ticks && typeof source.ticks==="object" && !Array.isArray(source.ticks)){
+    Object.keys(source.ticks).slice(0,730).forEach(function(key){
+      if(!/^\d{1,3}$/.test(key)) return;
+      const day=Number(key), tick=source.ticks[key];
+      if(!Number.isInteger(day) || day<1 || day>days || !tick || typeof tick!=="object" || Array.isArray(tick) || !Array.isArray(tick.runs) || tick.runs.length>total) return;
+      let previousEnd=-1, moved=0, valid=true;
+      const runs=[];
+      for(const run of tick.runs){
+        if(!Array.isArray(run) || run.length!==2 || !Number.isInteger(run[0]) || !Number.isInteger(run[1]) ||
+           run[0]<0 || run[1]<=run[0] || run[1]>total || run[0]<previousEnd){ valid=false; break; }
+        runs.push([run[0],run[1]]); moved+=run[1]-run[0]; previousEnd=run[1];
+      }
+      if(!valid || (tick.n!==undefined && (!Number.isInteger(tick.n) || tick.n<0 || tick.n>total))) return;
+      ticks[day]={n:Number.isInteger(tick.n)?tick.n:moved,runs:runs};
+    });
+  }
+  const created=typeof source.created==="string" && /^\d{4}-\d{2}-\d{2}$/.test(source.created) ? source.created : start;
+  return {days:days,start:start,created:created,log:log,bits:bits,ticks:ticks};
+}
+
+function qxCleanAppPrefs(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const out={};
+  if(Array.isArray(AR_FONTS) && AR_FONTS.some(function(item){return item[0]===source.arFont;})) out.arFont=source.arFont;
+  if(Array.isArray(BN_FONTS) && BN_FONTS.some(function(item){return item[0]===source.bnFont;})) out.bnFont=source.bnFont;
+  if(Number.isFinite(source.bnFs) && source.bnFs>=13 && source.bnFs<=24) out.bnFs=Math.round(source.bnFs);
+  if(["small","medium","lite"].includes(source.uiSize)) out.uiSize=source.uiSize;
+  ["onboarded","highContrast","reducedMotion"].forEach(function(key){
+    if(typeof source[key]==="boolean") out[key]=source[key];
+  });
+  return out;
+}
+
+function qxCleanTracker(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  function validDateKey(key){
+    if(typeof key!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+    const parts=key.split("-").map(Number), year=parts[0], month=parts[1], day=parts[2];
+    if(year<1900 || year>2100 || month<1 || month>12 || day<1 || day>31) return false;
+    const date=new Date(Date.UTC(year,month-1,day));
+    return date.getUTCFullYear()===year && date.getUTCMonth()===month-1 && date.getUTCDate()===day;
+  }
+  function cleanDayFlags(raw, allowed){
+    const out={};
+    if(!raw || typeof raw!=="object" || Array.isArray(raw)) return out;
+    Object.keys(raw).slice(0,5000).forEach(function(date){
+      if(!validDateKey(date)) return;
+      const sourceDay=raw[date];
+      if(!sourceDay || typeof sourceDay!=="object" || Array.isArray(sourceDay)) return;
+      const day={};
+      allowed.forEach(function(key){ if(sourceDay[key]===true || sourceDay[key]===1) day[key]=1; });
+      if(Object.keys(day).length) out[date]=day;
+    });
+    return out;
+  }
+  function cleanRoza(raw){
+    const out={};
+    if(!raw || typeof raw!=="object" || Array.isArray(raw)) return out;
+    Object.keys(raw).slice(0,5000).forEach(function(date){
+      if(validDateKey(date) && (raw[date]===true || raw[date]===1)) out[date]=1;
+    });
+    return out;
+  }
+  function cleanHabitDays(raw){
+    const out={};
+    if(!raw || typeof raw!=="object" || Array.isArray(raw)) return out;
+    Object.keys(raw).slice(0,5000).forEach(function(date){
+      if(validDateKey(date) && (raw[date]===true || raw[date]===1)) out[date]=1;
+    });
+    return out;
+  }
+  const habits=[], ids=new Set();
+  if(Array.isArray(source.habits)){
+    source.habits.slice(0,100).forEach(function(h,index){
+      if(!h || typeof h!=="object" || Array.isArray(h) ||
+         typeof h.name!=="string" || !h.name.trim() || h.name.trim().length>40) return;
+      const id=(typeof h.id==="number" && Number.isFinite(h.id)) ? String(h.id) :
+        (typeof h.id==="string" && h.id.length>0 && h.id.length<=80 ? h.id : "backup-habit-"+index);
+      if(ids.has(id)) return;
+      ids.add(id);
+      const habit={id:id,name:h.name.trim(),days:cleanHabitDays(h.days)};
+      if(typeof h.icon==="string" && h.icon.length<=8) habit.icon=h.icon;
+      habits.push(habit);
+    });
+  }
+  return {
+    namaz:cleanDayFlags(source.namaz,["fajr","dhuhr","asr","maghrib","isha"]),
+    roza:cleanRoza(source.roza),
+    dhikr:cleanDayFlags(source.dhikr,["morning","evening","sleep","durud"]),
+    habits:habits
+  };
+}
+
 function getLocalISO(){
   const d = new Date();
   const tzOffset = -d.getTimezoneOffset();
@@ -855,12 +1074,12 @@ function qxSafeParseBackup(raw){
     const parsed = JSON.parse(raw);
     if(!parsed || parsed.app !== "Quranix" || !parsed.data || typeof parsed.data !== "object" || Array.isArray(parsed.data)) return null;
     const d = parsed.data;
+    if ((d.saved !== undefined || d.bm !== undefined) && !qxSavedFromBackup(d)) return null;
     if(d.bm !== undefined && !Array.isArray(d.bm)) return null;
     if(d.notes !== undefined && (!d.notes || typeof d.notes !== "object" || Array.isArray(d.notes))) return null;
-    ["hifzMem", "hadithMem", "hadithRead"].forEach(function(key){
-      if(d[key] !== undefined && (!d[key] || typeof d[key] !== "object" || Array.isArray(d[key]))) throw new Error("Invalid " + key);
-      if(d[key] && Object.keys(d[key]).length > 10000) throw new Error("Too many " + key + " entries");
-    });
+    if(d.hifzMem !== undefined) d.hifzMem=qxCleanHifzMem(d.hifzMem);
+    if(d.hadithMem !== undefined) d.hadithMem=qxCleanHadithMem(d.hadithMem);
+    if(d.hadithRead !== undefined) d.hadithRead=qxCleanHadithRead(d.hadithRead);
     if(d.hadithBookmarks !== undefined && !Array.isArray(d.hadithBookmarks)) return null;
     if(d.hadithBookmarks && d.hadithBookmarks.length > 10000) return null;
     if(d.khatam !== undefined && d.khatam !== null && (!d.khatam || typeof d.khatam !== "object" || Array.isArray(d.khatam))) return null;
@@ -872,6 +1091,13 @@ function qxSafeParseBackup(raw){
     if(d.notes !== undefined) d.notes = qxCleanNotes(d.notes);
     if(d.goal !== undefined) d.goal = qxCleanGoal(d.goal);
     if(d.prayerAlerts !== undefined) d.prayerAlerts = qxCleanAlerts(d.prayerAlerts);
+    if(d.tracker !== undefined) d.tracker = qxCleanTracker(d.tracker);
+    if(d.hadithBookmarks !== undefined) d.hadithBookmarks = qxCleanHadithBookmarks(d.hadithBookmarks);
+    if(d.khatam !== undefined) d.khatam = qxCleanKhatam(d.khatam);
+    if(d.tasbih !== undefined) d.tasbih = qxCleanTasbih(d.tasbih);
+    if(d.last !== undefined) d.last = qxCleanLast(d.last);
+    if(d.loc !== undefined) d.loc = qxCleanLocation(d.loc);
+    if(d.appPrefs !== undefined) d.appPrefs = qxCleanAppPrefs(d.appPrefs);
     return parsed;
   }catch(e){
     return null;
@@ -913,15 +1139,7 @@ function importUserBackup(file, onDone){
     if(d.hadithRead && typeof d.hadithRead === "object" && !Array.isArray(d.hadithRead)) add("quranix_hadith_read", d.hadithRead);
     if(Array.isArray(d.hadithBookmarks)) add("quranix_hadith_bookmarks", d.hadithBookmarks);
     if(d.khatam && typeof d.khatam === "object" && !Array.isArray(d.khatam)) add("quranix_khatam", d.khatam);
-    if(d.tracker && typeof d.tracker === "object" && !Array.isArray(d.tracker)) {
-      const trackerSafe = {
-        namaz: d.tracker.namaz && typeof d.tracker.namaz === "object" && !Array.isArray(d.tracker.namaz) ? d.tracker.namaz : {},
-        roza: d.tracker.roza && typeof d.tracker.roza === "object" && !Array.isArray(d.tracker.roza) ? d.tracker.roza : {},
-        dhikr: d.tracker.dhikr && typeof d.tracker.dhikr === "object" && !Array.isArray(d.tracker.dhikr) ? d.tracker.dhikr : {},
-        habits: Array.isArray(d.tracker.habits) ? d.tracker.habits.filter(h => h && typeof h === "object" && typeof h.name === "string").slice(0,100) : []
-      };
-      add("quranix_tracker", trackerSafe);
-    }
+    if(d.tracker && typeof d.tracker === "object" && !Array.isArray(d.tracker)) add("quranix_tracker", d.tracker);
     if(d.edition === "bn.bengali" || d.edition === "bn.zakaria") add("edition", d.edition);
     if(d.reciter && RECITERS.some(r => r[0] === d.reciter)) add("reciter", d.reciter);
     if(Number.isFinite(d.fs) && d.fs >= 20 && d.fs <= 48) add("fs", d.fs);
@@ -929,11 +1147,18 @@ function importUserBackup(file, onDone){
     if(d.appPrefs && typeof d.appPrefs === "object" && !Array.isArray(d.appPrefs)) add("appPrefs", { ...appPrefs, ...d.appPrefs });
 
     const previousValues = new Map();
+    // Snapshot every target key before changing anything. If a read fails, do not
+    // enter rollback: some keys may not have a known previous value yet.
     try{
       entries.forEach(([key]) => previousValues.set(key, localStorage.getItem(key)));
+    }catch(e){
+      showToast("ব্যাকআপ রিস্টোরের আগে ডেটা যাচাই করা যায়নি। স্টোরেজ অনুমতি পরীক্ষা করুন।");
+      return;
+    }
+    try{
       entries.forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)));
     }catch(e){
-      // Remove partially written values first, then restore the exact previous strings.
+      // All old values are known; remove the partial import, then restore snapshots.
       entries.forEach(([key]) => { try{ localStorage.removeItem(key); }catch(rollbackError){} });
       previousValues.forEach((value, key) => {
         if(value !== null){ try{ localStorage.setItem(key, value); }catch(rollbackError){} }
@@ -1770,8 +1995,23 @@ setInterval(checkPrayerAlerts, 5000);
     body.innerHTML='<div class="pp-row"><select class="pp-input" id="ppSurahSel" aria-label="সূরা নির্বাচন করুন" style="flex:2"></select><select class="pp-input" id="ppAyahSel" aria-label="আয়াত নির্বাচন করুন" style="flex:1"></select></div>'+
       '<button class="pp-btn" id="ppGoBtn" type="button">যান {{chevron_right}}</button>';
     const ss = document.getElementById('ppSurahSel'), as=document.getElementById('ppAyahSel');
-    ss.innerHTML=list.map(function(s){ return '<option value="'+s.number+'">'+s.number+'. '+(bn(s.number)||s.englishName)+' · '+s.englishName+'</option>'; }).join('');
-    function fillAyah(){ var selectedNumber=parseInt(ss.value,10); var s=list.find(function(item){return item.number===selectedNumber;}); var n=s?s.numberOfAyahs:286; var h='<option value="0">আয়াত</option>'; for (let i=1;i<=n;i++) h+='<option value="'+i+'">আয়াত '+i+'</option>'; as.innerHTML=h; }
+    // Surah names may come from a remote API; assign them as text, never as HTML.
+    ss.textContent = "";
+    list.forEach(function(s){
+      const option = document.createElement("option");
+      option.value = String(Number(s.number));
+      option.textContent = String(s.number) + ". " + (bn(s.number) || String(s.englishName || "")) + " · " + String(s.englishName || "");
+      ss.appendChild(option);
+    });
+    function fillAyah(){
+      var selectedNumber=parseInt(ss.value,10);
+      var s=list.find(function(item){return Number(item.number)===selectedNumber;});
+      var n=s?Number(s.numberOfAyahs):286;
+      if(!Number.isInteger(n) || n<1 || n>286) n=286;
+      var h='<option value="0">আয়াত</option>';
+      for (let i=1;i<=n;i++) h+='<option value="'+i+'">আয়াত '+i+'</option>';
+      as.innerHTML=h;
+    }
     ss.onchange=fillAyah; fillAyah();
     function go(s,a){ closePopup(); if(typeof openSurah!=='function') return; if(a) openSurah(s,0,a); else openSurah(s); }
     document.getElementById('ppGoBtn').onclick=function(){ go(parseInt(ss.value,10),parseInt(as.value,10)||0); };
