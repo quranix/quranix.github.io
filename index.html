@@ -306,10 +306,10 @@ ABOUT THIS FILE
 (function(){
   /* একই নম্বরের ওয়ালেটগুলো একটি কার্ডে দেখায়; নম্বর আলাদা হলে আলাদা কার্ড হবে */
   var WALLETS = [
-    { name: 'bKash',  number: '01627168957', color: '#e2136e', pkg: 'com.bKash.customerapp' },
-    { name: 'Nagad',  number: '01627168957', color: '#d9531e', pkg: 'com.konasl.nagad' },
-    { name: 'Rocket', number: '01627168957', color: '#8c3494', pkg: 'com.dbbl.mbs.apps.main' },
-    { name: 'Upay',   number: '01627168957', color: '#1f6fb5', pkg: 'bd.com.upay.customer' }
+    { name: 'bKash',  number: '01627168957', color: '#e2136e', pkg: 'com.bKash.customerapp', site: 'https://www.bkash.com/' },
+    { name: 'Nagad',  number: '01627168957', color: '#d9531e', pkg: 'com.konasl.nagad', site: 'https://nagad.com.bd/' },
+    { name: 'Rocket', number: '01627168957', color: '#8c3494', pkg: 'com.dbbl.mbs.apps.main', site: 'https://www.dutchbanglabank.com/rocket/' },
+    { name: 'Upay',   number: '01627168957', color: '#1f6fb5', pkg: 'bd.com.upay.customer', site: 'https://www.ucb.com.bd/' }
   ];
 
   var ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
@@ -466,21 +466,37 @@ ABOUT THIS FILE
     var number = chip.getAttribute('data-qx-number');
     var pkg = chip.getAttribute('data-qx-pkg');
     var name = chip.getAttribute('data-qx-name');
+    var wallet = WALLETS.find(function(item){ return item.name === name; });
     var hint = chip.closest('.qx-send-card').querySelector('.qx-send-hint');
     if (!number || !isReady(number)) return;
+
+    var isAndroid = /android/i.test(navigator.userAgent);
+    var store = 'https://play.google.com/store/apps/details?id=' + pkg;
+    var launch = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='
+      + pkg + ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+    var site = wallet && wallet.site ? wallet.site : 'https://www.google.com/';
+
+    /* নতুন ট্যাবটি ক্লিকের সময় খুলি, যাতে ব্রাউজারের popup blocker বাধা না দেয়। */
+    var opened = null;
+    if (!isAndroid) {
+      opened = window.open('about:blank', '_blank');
+      if (opened) opened.opener = null;
+    }
+
     copyText(number).then(function(){
       if (hint) hint.textContent = name + '-এর জন্য নম্বর কপি হয়েছে';
     }, function(){
       if (hint) hint.textContent = 'কপি করা যায়নি, নম্বরটি হাতে লিখে নিন';
+    }).then(function(){
+      if (isAndroid) {
+        /* ইনস্টল থাকলে MAIN/LAUNCHER intent দিয়ে অ্যাপ; না থাকলে Play Store */
+        location.href = launch;
+      } else if (opened) {
+        opened.location.href = site;
+      } else if (hint) {
+        hint.textContent += ' · সাইট খুলতে পপ-আপ অনুমতি দিন';
+      }
     });
-    if (!pkg) return;
-    var store = 'https://play.google.com/store/apps/details?id=' + pkg;
-    if (/android/i.test(navigator.userAgent)) {
-      /* অ্যাপ ইনস্টল থাকলে সরাসরি খুলবে, না থাকলে Play Store */
-      location.href = 'intent://#Intent;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
-    } else {
-      window.open(store, '_blank', 'noopener');
-    }
   }
 
   function appLink(){ return location.href.split('#')[0]; }
