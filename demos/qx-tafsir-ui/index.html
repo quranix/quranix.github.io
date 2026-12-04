@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <title>QX Tafsir UI — Demo</title>
+  <link rel="stylesheet" href="qx-tafsir-ui.css">
+</head>
+<body>
+  <main class="qx-tafsir-demo">
+    <header class="demo-topbar">
+      <a class="back-link" href="#" aria-label="পেছনে যান">‹</a>
+      <div class="topbar-title"><span class="eyebrow">QURANIX · READER CONCEPT</span><h1>তাফসির</h1></div>
+      <button class="icon-button" id="themeToggle" type="button" aria-label="থিম পরিবর্তন">◐</button>
+    </header>
+    <section class="reader-toolbar" aria-label="তাফসির নির্বাচন">
+      <label class="select-wrap"><span>তাফসির</span><select id="tafsirSelect"><option value="demo-a">বাংলা তাফসির · নমুনা A</option><option value="demo-b">বাংলা তাফসির · নমুনা B</option></select></label>
+      <label class="select-wrap surah-select"><span>সূরা</span><select id="surahSelect"><option value="2">আল-বাকারা</option><option value="1">আল-ফাতিহা</option><option value="3">আলে ইমরান</option></select></label>
+    </section>
+    <nav class="view-tabs" aria-label="কনটেন্ট বিভাগ"><button class="tab is-active" data-tab="tafsir" type="button">তাফসির</button><button class="tab" data-tab="references" type="button">তথ্যসূত্র <span class="count" id="referenceCount">৩</span></button></nav>
+    <section class="verse-heading">
+      <div class="verse-kicker"><span class="ornament">۞</span><span id="verseMeta">সূরা আল-বাকারা · আয়াত ২৫৫</span></div>
+      <h2 id="verseTitle">আয়াতুল কুরসি</h2>
+      <div class="arabic" lang="ar" dir="rtl">اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ</div>
+      <p class="translation">এখানে নির্বাচিত অনুবাদ API বা স্থানীয় ডেটা থেকে দেখানো হবে।</p>
+    </section>
+    <section class="reading-controls" aria-label="পাঠ নিয়ন্ত্রণ"><span>পাঠের আকার</span><button id="fontDown" type="button" aria-label="ফন্ট ছোট করুন">A−</button><button id="fontUp" type="button" aria-label="ফন্ট বড় করুন">A+</button><span class="control-divider"></span><button id="lineToggle" type="button" aria-pressed="false">আরামদায়ক লাইন</button></section>
+    <section id="tafsirPanel" class="content-panel" data-panel="tafsir"><div class="section-heading"><div><span class="eyebrow">COMMENTARY</span><h3>ব্যাখ্যা</h3></div><span class="source-chip" id="sourceChip">নমুনা ডেটা</span></div><div id="tafsirContent" class="tafsir-copy"></div><div class="content-footer"><span>কনটেন্ট: API response</span><button id="copyTafsir" type="button">লেখা কপি করুন</button></div></section>
+    <section id="referencesPanel" class="content-panel references-panel" data-panel="references" hidden><div class="section-heading"><div><span class="eyebrow">SOURCES</span><h3>তথ্যসূত্র</h3></div></div><ol id="referenceList" class="reference-list"></ol><p class="reference-note">তথ্যসূত্র API-তে থাকলে এখানে দেখানো হবে। কোনো তথ্য না থাকলে এই অংশটি লুকানোও রাখা যাবে।</p></section>
+    <footer class="demo-footer"><span class="demo-dot"></span> UI ডেমো — মূল Quranix সাইটে যুক্ত নয়</footer>
+  </main>
+  <script src="qx-tafsir-ui.js"></script>
+</body>
+</html>
