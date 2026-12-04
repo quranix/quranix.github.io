@@ -2512,12 +2512,13 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 
 
 /* [PAGE-HEADER-CONTROLS] start */
-/* Page-specific header actions for Tasbih, Ramadan, Tracker and Dictionary. */
+/* প্রতিটি পেজের জন্য আলাদা Header Bar controls ও বিদ্যমান local search-এর সংযোগ। */
 (function(){
   "use strict";
   var tools = document.querySelector(".header-tools");
   if (!tools) return;
   var searchBtn = document.getElementById("headerSearchBtn");
+  var quranSettingsBtn = document.getElementById("headerQuranSettingsBtn");
   var themeBtn = document.getElementById("themeToggle");
   var activeMode = "quran";
   var buttons = {};
@@ -2546,18 +2547,37 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     return b;
   }
 
-  function scrollToElement(el){
-    if (!el || typeof el.scrollIntoView !== "function") return false;
-    el.scrollIntoView({ behavior:"smooth", block:"start" });
-    return true;
-  }
   function showToast(message){
     if (typeof window.showToast === "function") window.showToast(message);
     else if (typeof window.toast === "function") window.toast(message);
   }
+  function scrollToElement(el){
+    if (!el || typeof el.scrollIntoView !== "function") return false;
+    el.scrollIntoView({ behavior:"smooth", block:"center" });
+    return true;
+  }
+  function focusPageSearch(selector, message){
+    var input = document.querySelector(selector);
+    if (!input) { showToast(message || "এই পেজের সার্চ বক্স পাওয়া যায়নি"); return false; }
+    scrollToElement(input);
+    input.focus();
+    return true;
+  }
+  function openCategoryBar(selector, message){
+    var target = document.querySelector(selector);
+    if (!scrollToElement(target)) showToast(message || "বিভাগের তালিকা পাওয়া যায়নি");
+  }
 
+  // Dua: বিদ্যমান দোয়া সার্চ এবং বিদ্যমান বিভাগ তালিকা।
+  makeButton("qxHeaderDuaCategoryBtn", "category", "দোয়ার বিভাগ", "দোয়ার বিভাগ", function(){
+    openCategoryBar("#app .qx-dua-headerbar .qx-page-header-categories", "দোয়ার বিভাগ পাওয়া যায়নি");
+  });
+
+  // Tasbih: বিদ্যমান জিকির নির্বাচন ও গণনার শব্দ/কম্পন সেটিংস।
   makeButton("qxHeaderTasbihDhikrBtn", "self_improvement", "জিকির নির্বাচন", "জিকির বাছাই", function(){
-    if (typeof window.qxGetTasbihDhikr !== "function" || typeof window.qxSelectTasbihDhikr !== "function" || typeof window.qxSheet !== "function") return;
+    if (typeof window.qxGetTasbihDhikr !== "function" || typeof window.qxSelectTasbihDhikr !== "function" || typeof window.qxSheet !== "function") {
+      showToast("জিকির নির্বাচন এখন খোলা যাচ্ছে না"); return;
+    }
     var items = window.qxGetTasbihDhikr();
     window.qxSheet("জিকির বাছাই", function(box, close){
       var list = document.createElement("div");
@@ -2579,9 +2599,10 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       box.appendChild(list);
     });
   });
-
   makeButton("qxHeaderTasbihSettingsBtn", "tune", "গণনার শব্দ ও কম্পন", "তাসবিহ সেটিংস", function(){
-    if (typeof window.qxGetTasbihFeedbackSettings !== "function" || typeof window.qxSetTasbihFeedbackSettings !== "function" || typeof window.qxSheet !== "function") return;
+    if (typeof window.qxGetTasbihFeedbackSettings !== "function" || typeof window.qxSetTasbihFeedbackSettings !== "function" || typeof window.qxSheet !== "function") {
+      showToast("তাসবিহ সেটিংস এখন খোলা যাচ্ছে না"); return;
+    }
     var current = window.qxGetTasbihFeedbackSettings();
     window.qxSheet("গণনার ফিডব্যাক", function(box, close){
       function addToggle(labelText, checked){
@@ -2613,16 +2634,22 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     });
   });
 
-  makeButton("qxHeaderRamadanCalendarBtn", "calendar_month", "রমজান ক্যালেন্ডার", "রমজান ক্যালেন্ডার", function(){
-    scrollToElement(document.querySelector("#app .qx-rm-calendar"));
-  });
-  makeButton("qxHeaderRamadanTimesBtn", "schedule", "সেহরি ও ইফতারের সময়", "সেহরি ও ইফতারের সময়", function(){
-    var table = document.querySelector("#app .qx-rm-days");
-    if (!scrollToElement(table)) showToast("রমজানের সময়সূচি পাওয়া যায়নি");
+  // Hadith: মূল প্যাকেজ পেজের category bar; প্যাকেজের ভেতরে local search input।
+  makeButton("qxHeaderHadithCategoryBtn", "category", "হাদিসের বিভাগ", "হাদিসের বিভাগ", function(){
+    openCategoryBar("#app .qx-hadith-headerbar .qx-page-header-categories", "হাদিসের বিভাগ পাওয়া যায়নি");
   });
 
+  // Ramadan: ক্যালেন্ডার ও সেহরি/ইফতারের সময়সূচি।
+  makeButton("qxHeaderRamadanCalendarBtn", "calendar_month", "রমজান ক্যালেন্ডার", "রমজান ক্যালেন্ডার", function(){
+    if (!scrollToElement(document.querySelector("#app .qx-rm-calendar"))) showToast("রমজান ক্যালেন্ডার পাওয়া যায়নি");
+  });
+  makeButton("qxHeaderRamadanTimesBtn", "schedule", "সেহরি ও ইফতারের সময়", "সেহরি ও ইফতারের সময়", function(){
+    if (!scrollToElement(document.querySelector("#app .qx-rm-days"))) showToast("রমজানের সময়সূচি পাওয়া যায়নি");
+  });
+
+  // Tracker: পরিসংখ্যান ও অভ্যাস/কাজ সম্পাদনার অংশ।
   makeButton("qxHeaderTrackerStatsBtn", "query_stats", "পরিসংখ্যান", "ট্র্যাকার পরিসংখ্যান", function(){
-    scrollToElement(document.querySelector("#app .trk-sum-wrap") || document.querySelector("#app .trk-head"));
+    if (!scrollToElement(document.querySelector("#app .trk-sum-wrap") || document.querySelector("#app .trk-head"))) showToast("পরিসংখ্যান পাওয়া যায়নি");
   });
   makeButton("qxHeaderTrackerHabitsBtn", "edit_note", "হ্যাবিট ও কাজ সাজান", "হ্যাবিট ও কাজ", function(){
     var headings = document.querySelectorAll("#app .trk-cat h3");
@@ -2633,48 +2660,92 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (!scrollToElement(target)) showToast("হ্যাবিট ট্র্যাকার পাওয়া যায়নি");
   });
 
+  // Dictionary: বিদ্যমান শব্দের ধরন filter এবং বিদ্যমান search field।
   makeButton("qxHeaderDictTypeBtn", "category", "শব্দের ধরন বাছাই", "শব্দের ধরন", function(){
     var sortButton = document.querySelector("#app .qx-topic-sort button[aria-label^='শব্দের ধরন']");
     if (sortButton) sortButton.click();
     else showToast("শব্দের ধরন বাছাই এখন পাওয়া যাচ্ছে না");
   });
 
+  // ৯৯ নাম: বিদ্যমান search filter এবং অর্থ/ব্যাখ্যার field selector।
+  makeButton("qxHeaderAsmaMeaningBtn", "menu_book", "অর্থ ও ব্যাখ্যা", "অর্থ/ব্যাখ্যা বাছাই", function(){
+    var nav = document.querySelector("#app .qx-asma-headerbar .qx-page-header-categories");
+    if (!nav) { showToast("অর্থ ও ব্যাখ্যার অপশন পাওয়া যায়নি"); return; }
+    var choices = Array.prototype.slice.call(nav.querySelectorAll(".qx-page-category"));
+    var meaning = choices.find(function(b){ return b.textContent.trim() === "অর্থ"; });
+    var explanation = choices.find(function(b){ return b.textContent.trim() === "ব্যাখ্যা"; });
+    if (typeof window.qxSheet === "function") {
+      window.qxSheet("কোন তথ্য দেখবেন?", function(box, close){
+        [[meaning,"অর্থ"],[explanation,"ব্যাখ্যা"]].forEach(function(entry){
+          if (!entry[0]) return;
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "qx-btn ghost";
+          b.style.cssText = "width:100%;margin:4px 0;";
+          b.textContent = entry[1];
+          b.onclick = function(){ entry[0].click(); close(); };
+          box.appendChild(b);
+        });
+      });
+    } else {
+      scrollToElement(nav);
+    }
+  });
+
   function syncHeader(mode){
     activeMode = mode || activeMode;
     Object.keys(buttons).forEach(function(id){ buttons[id].hidden = true; });
-    if (searchBtn) searchBtn.hidden = ["quran","prayer","more","dict"].indexOf(activeMode) === -1;
-    if (activeMode === "tasbih"){
+    if (searchBtn) searchBtn.hidden = ["quran","prayer","more","dua","hadith","dict","asma"].indexOf(activeMode) === -1;
+    if (quranSettingsBtn) quranSettingsBtn.hidden = activeMode !== "quran";
+
+    if (activeMode === "dua") {
+      buttons.qxHeaderDuaCategoryBtn.hidden = false;
+    } else if (activeMode === "tasbih") {
       buttons.qxHeaderTasbihDhikrBtn.hidden = false;
       buttons.qxHeaderTasbihSettingsBtn.hidden = false;
-    } else if (activeMode === "ramadan"){
+    } else if (activeMode === "hadith") {
+      buttons.qxHeaderHadithCategoryBtn.hidden = false;
+    } else if (activeMode === "ramadan") {
       buttons.qxHeaderRamadanCalendarBtn.hidden = false;
       buttons.qxHeaderRamadanTimesBtn.hidden = false;
-    } else if (activeMode === "tracker"){
+    } else if (activeMode === "tracker") {
       buttons.qxHeaderTrackerStatsBtn.hidden = false;
       buttons.qxHeaderTrackerHabitsBtn.hidden = false;
-    } else if (activeMode === "dict"){
+    } else if (activeMode === "dict") {
       buttons.qxHeaderDictTypeBtn.hidden = false;
+    } else if (activeMode === "asma") {
+      buttons.qxHeaderAsmaMeaningBtn.hidden = false;
     }
   }
 
-  if (searchBtn){
+  if (searchBtn) {
     var previousSearchHandler = searchBtn.onclick;
     searchBtn.onclick = function(e){
-      if (activeMode === "dict"){
-        e.preventDefault();
-        e.stopPropagation();
-        var input = document.querySelector("#app .qx-dict150-list .qx-search input, #app .qx-search input");
-        if (input){
-          input.focus();
-          input.scrollIntoView({ behavior:"smooth", block:"center" });
-        } else showToast("শব্দার্থের সার্চ বক্স পাওয়া যায়নি");
+      if (activeMode === "dua") {
+        e.preventDefault(); e.stopPropagation();
+        focusPageSearch("#app .qx-dua-headerbar .qx-page-header-search", "দোয়ার সার্চ বক্স পাওয়া যায়নি");
+        return;
+      }
+      if (activeMode === "hadith") {
+        e.preventDefault(); e.stopPropagation();
+        focusPageSearch("#app .qx-hadith-headerbar .qx-page-header-search, #app input.asma-search", "হাদিসের সার্চ বক্স পাওয়া যায়নি");
+        return;
+      }
+      if (activeMode === "asma") {
+        e.preventDefault(); e.stopPropagation();
+        focusPageSearch("#app .qx-asma-headerbar .qx-page-header-search", "৯৯ নামের সার্চ বক্স পাওয়া যায়নি");
+        return;
+      }
+      if (activeMode === "dict") {
+        e.preventDefault(); e.stopPropagation();
+        focusPageSearch("#app .qx-dict150-list input[type='search'], #app .qx-dict150-list .qx-search, #app .qx-search input", "শব্দার্থের সার্চ বক্স পাওয়া যায়নি");
         return;
       }
       if (typeof previousSearchHandler === "function") previousSearchHandler.call(this, e);
     };
   }
 
-  if (typeof window.qxNavHighlight === "function"){
+  if (typeof window.qxNavHighlight === "function") {
     var previousNavHighlight = window.qxNavHighlight;
     window.qxNavHighlight = function(mode){
       var result = previousNavHighlight.apply(this, arguments);
@@ -2684,4 +2755,4 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   }
   syncHeader("quran");
 })();
- /* [PAGE-HEADER-CONTROLS] end */
+/* [PAGE-HEADER-CONTROLS] end */
