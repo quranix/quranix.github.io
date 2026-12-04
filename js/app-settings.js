@@ -2067,6 +2067,61 @@ setInterval(checkPrayerAlerts, 5000);
     return (start>0?'…':'')+hl(part,re)+(start+max<text.length?'…':'');
   }
 
+  var globalTranslationIndexCache = Object.create(null);
+  var globalSearchSequence = 0;
+  async function getGlobalTranslationIndex(edition){
+    if(globalTranslationIndexCache[edition]) return globalTranslationIndexCache[edition];
+    var promise=(async function(){
+      var all=[];
+      if(!window.quranixPackageStore || typeof window.quranixPackageStore.getTranslation!=='function') return all;
+      var next=1, workers=[];
+      async function worker(){
+        while(next<=114){
+          var surahNo=next++;
+          try{
+            var chapter=await window.quranixPackageStore.getTranslation(edition,surahNo);
+            if(Array.isArray(chapter)){
+              var meta=(typeof LOCAL!=='undefined'&&LOCAL&&LOCAL.meta)?LOCAL.meta[surahNo-1]:null;
+              var surah=(typeof surahs!=='undefined'&&surahs)?surahs.find(function(x){return Number(x.number)===surahNo;}):null;
+              chapter.forEach(function(row){
+                var text=row && (row.bn||row.text||row.translation||'');
+                if(text) all.push({surah:surahNo,ayah:Number(row.no)||0,name:(meta&&meta.en)||(surah&&surah.englishName)||('সূরা '+surahNo),text:String(text)});
+              });
+            }
+          }catch(e){}
+        }
+      }
+      for(var i=0;i<6;i++) workers.push(worker());
+      await Promise.all(workers);
+      return all;
+    })();
+    globalTranslationIndexCache[edition]=promise;
+    try{return await promise;}catch(e){delete globalTranslationIndexCache[edition];return [];}
+  }
+  async function appendGlobalTranslationResults(query,hre,host,sequence){
+    if(!host || String(query).trim().length<2 || typeof currentEdition==='undefined' || currentEdition==='bn.bengali' || !window.quranixPackageStore) return;
+    var edition=currentEdition;
+    var rows=await getGlobalTranslationIndex(edition);
+    if(sequence!==globalSearchSequence || !host.isConnected) return;
+    var q=normalizeQuranSearch(query), matches=[];
+    for(var i=0;i<rows.length && matches.length<8;i++){
+      var r=rows[i];
+      if(normalizeQuranSearch(r.text).includes(q)){
+        matches.push('<div class="pp-result" data-ayah="'+r.surah+':'+r.ayah+'" role="button" tabindex="0"><b>'+hl(r.name,hre)+' · আয়াত '+hl(r.ayah,hre)+'</b><small>'+hlSnippet(r.text,hre,125)+'</small></div>');
+      }
+    }
+    if(matches.length){
+      host.innerHTML='<div class="pp-mini" style="margin:14px 0 6px;font-weight:800;color:var(--qx-main-color)">নির্বাচিত অনুবাদ · '+(typeof toBn==='function'?toBn(matches.length):matches.length)+'</div>'+matches.join('');
+      host.querySelectorAll('[data-ayah]').forEach(function(el){
+        var activate=function(){var p=el.dataset.ayah.split(':');if(typeof openSurah==='function')openSurah(Number(p[0]),0,Number(p[1]));};
+        el.onclick=activate;
+        el.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}};
+      });
+      var status=document.getElementById('ppWordStatus');
+      if(status){var total=document.querySelectorAll('#ppWordResults [data-surah],#ppWordResults [data-ayah],#ppWordResults [data-global]').length;status.textContent='মোট '+total+'টি ফলাফল দেখানো হয়েছে।';}
+    }
+  }
+
   // ---- GLOBAL CONTENT SEARCH (Home + More) ----
   function globalSearchMatch(query, fields){
     var q=normalizeQuranSearch(query);
@@ -2157,6 +2212,16 @@ setInterval(checkPrayerAlerts, 5000);
     }
     addGroup('কুরআনের বিষয়',rows.slice(0,6));
 
+    // Kalima and other bundled short Islamic text
+    rows=[];
+    if(typeof KALIMA_DATA!=='undefined' && Array.isArray(KALIMA_DATA)){
+      KALIMA_DATA.forEach(function(k,i){
+        if(globalSearchMatch(query,[k.title,k.ar,k.bn,k.ref]))
+          rows.push(row('kalima',String(i),k.title,k.bn+' · '+k.ref));
+      });
+    }
+    addGroup('কালিমা',rows.slice(0,6));
+
     // More-menu features and readable pages (titles/descriptions only; no personal Tracker records)
     var features=[
       ['khatam','খতম প্ল্যান','পড়ার পরিকল্পনা'],
@@ -2220,6 +2285,14 @@ setInterval(checkPrayerAlerts, 5000);
     } else if(type==='asma'){
       if(typeof openAsmaDetail==='function') openAsmaDetail(Number(key));
       else if(typeof setMode==='function') setMode('asma');
+    } else if(type==='kalima'){
+      var ki=Number(key), kd=typeof KALIMA_DATA!=='undefined'?KALIMA_DATA[ki]:null;
+      if(typeof setMode==='function') setMode('kalima');
+      if(kd) setTimeout(function(){
+        var cards=Array.prototype.slice.call(document.querySelectorAll('#app .qx-sec-page .qx-sec-card'));
+        var target=cards.find(function(c){return c.textContent.indexOf(kd.title)>=0;});
+        if(target){target.classList.add('open');target.scrollIntoView({behavior:'smooth',block:'center'});}
+      },100);
     } else if(type==='topic'){
       var topic=typeof QX_TOPICS!=='undefined'?QX_TOPICS[Number(key)]:null;
       if(topic&&topic.ayahs&&topic.ayahs[0]&&typeof openSurah==='function') openSurah(topic.ayahs[0][0],0,topic.ayahs[0][1]);
@@ -2299,6 +2372,13 @@ setInterval(checkPrayerAlerts, 5000);
     }
     if(!out) out='<div class="pp-mini">কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</div>';
     resEl.innerHTML=out;
+    var requestSequence=++globalSearchSequence;
+    if(mode==='prayer'||mode==='more'){
+      var extraHost=document.createElement('div');
+      extraHost.id='ppGlobalTranslationResults';
+      resEl.appendChild(extraHost);
+      appendGlobalTranslationResults(word,hre,extraHost,requestSequence);
+    }
     var resultCount=resEl.querySelectorAll('[data-surah],[data-ayah],[data-global]').length;
     if(statusEl) statusEl.textContent=resultCount?'মোট '+resultCount+'টি ফলাফল দেখানো হয়েছে।':'কোনো ফলাফল পাওয়া যায়নি।';
     function activateWordResult(el){
