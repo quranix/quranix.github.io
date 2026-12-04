@@ -229,6 +229,44 @@ const HADITH_LOCAL_BOOKS = [
   {id:'ibnmajah', name:'সুনানে ইবনে মাজাহ', en:'Sunan Ibn Majah', chapters:38, start:0}
 ];
 
+function hadithLocalBookInfo(bookId){
+  return HADITH_LOCAL_BOOKS.find(function(book){ return book.id===bookId; }) || null;
+}
+function normalizeLocalHadithChapters(bookId, raw){
+  var book=hadithLocalBookInfo(bookId);
+  if(!book || !Array.isArray(raw) || !raw.length || raw.length>book.chapters) return [];
+  var seen=new Set(), clean=[];
+  for(var i=0;i<raw.length;i++){
+    var row=raw[i];
+    if(!row || typeof row!=='object' || Array.isArray(row)) return [];
+    var id=Number(row.id);
+    if(!Number.isInteger(id) || id<book.start || id>=book.start+book.chapters || seen.has(id)) return [];
+    if((row.name_bn!==undefined && typeof row.name_bn!=='string') ||
+       (row.name_en!==undefined && typeof row.name_en!=='string')) return [];
+    var bn=String(row.name_bn||'').trim(), en=String(row.name_en||'').trim();
+    if(bn.length>200 || en.length>200) return [];
+    var hadithCount=row.hadith_count===undefined?0:Number(row.hadith_count);
+    if(!Number.isInteger(hadithCount) || hadithCount<0 || hadithCount>100000) return [];
+    seen.add(id);
+    clean.push({id:id,name_bn:bn,name_en:en,hadith_count:hadithCount});
+  }
+  return clean;
+}
+function normalizeLocalHadithRows(raw){
+  if(!Array.isArray(raw) || !raw.length || raw.length>10000) return null;
+  for(var i=0;i<raw.length;i++){
+    var row=raw[i];
+    if(!row || typeof row!=='object' || Array.isArray(row)) return null;
+    var ar=row.ar!==undefined?row.ar:row.arabic;
+    var bn=row.bn!==undefined?row.bn:(row.text!==undefined?row.text:row.translation);
+    if(typeof ar!=='string' || !ar.trim() || ar.length>30000 ||
+       typeof bn!=='string' || !bn.trim() || bn.length>50000) return null;
+    if(row.en!==undefined && typeof row.en!=='string') return null;
+    if(row.en && row.en.length>30000) return null;
+  }
+  return raw;
+}
+
 // chunk file er text theke hadith array ber kore (download + reader duitai eta use kore)
 function parseLocalHadithText(text){
   // Chunk data is JSON inside an ES module declaration; never execute it as JavaScript.
@@ -240,46 +278,67 @@ function parseLocalHadithText(text){
   if(start < 0 || end <= start) throw new Error('array bounds not found');
 
   var arr = JSON.parse(text.slice(start, end + 1));
-  if(!Array.isArray(arr)) throw new Error('hadiths data is not an array');
-  return arr;
+  var validated = normalizeLocalHadithRows(arr);
+  if(!validated) throw new Error('hadiths data failed schema validation');
+  return validated;
 }
 
 async function loadLocalHadithChapter(book, chapterId){
-  // download kora thakle offline store theke age nibo
+  var bookInfo=hadithLocalBookInfo(book), chapter=Number(chapterId);
+  if(!bookInfo || !Number.isInteger(chapter) || chapter<bookInfo.start || chapter>=bookInfo.start+bookInfo.chapters) return [];
   try{
     if(window.quranixPackageStore && window.quranixPackageStore.getLocalHadith){
-      var stored = await window.quranixPackageStore.getLocalHadith(book, chapterId);
-      if(Array.isArray(stored) && stored.length) return stored;
+      var stored = await window.quranixPackageStore.getLocalHadith(book, chapter);
+      var checked = normalizeLocalHadithRows(stored);
+      if(checked) return checked;
     }
   }catch(e0){}
-  var url = 'data/hadith/'+book+'/chapter-'+chapterId+'.js';
+  var url = 'data/hadith/'+bookInfo.id+'/chapter-'+chapter+'.js';
   try{
     var res = await fetch(url);
     if(!res.ok) throw new Error('HTTP '+res.status);
     return parseLocalHadithText(await res.text());
   }catch(e){
-    console.error('[hadith] load failed', book, chapterId, e);
+    console.error('[hadith] load failed', book, chapter, e);
     return [];
   }
 }
 
 async function loadLocalHadithMeta(book){
+  var bookInfo=hadithLocalBookInfo(book);
+  if(!bookInfo) return null;
   try{
-    var res = await fetch('data/hadith/'+book+'/meta.json');
+    var res = await fetch('data/hadith/'+bookInfo.id+'/meta.json');
     if(!res.ok) return null;
-    return await res.json();
+    var raw=await res.json();
+    if(!raw || typeof raw!=='object' || Array.isArray(raw)) return null;
+    var chapters=normalizeLocalHadithChapters(bookInfo.id,raw.chapters);
+    if(!chapters.length) return null;
+    var totalHadith=Number(raw.totalHadith);
+    return {
+      collection:bookInfo.id,
+      totalChapters:Number.isInteger(Number(raw.totalChapters))?Number(raw.totalChapters):chapters.length,
+      totalHadith:Number.isInteger(totalHadith)&&totalHadith>=0?totalHadith:0,
+      chapters:chapters
+    };
   }catch(e){ return null; }
 }
 
 async function loadLocalHadithChapters(book){
+  var bookInfo=hadithLocalBookInfo(book);
+  if(!bookInfo) return [];
   try{
-    var res = await fetch('data/hadith/'+book+'/chapters.json');
-    if(res.ok){ var list = await res.json(); if(Array.isArray(list) && list.length) return list; }
+    var res = await fetch('data/hadith/'+bookInfo.id+'/chapters.json');
+    if(res.ok){
+      var list = normalizeLocalHadithChapters(bookInfo.id,await res.json());
+      if(list.length) return list;
+    }
   }catch(e){}
   try{
     if(window.quranixPackageStore && window.quranixPackageStore.getLocalHadithChapters){
-      var stored = await window.quranixPackageStore.getLocalHadithChapters(book);
-      if(Array.isArray(stored)) return stored;
+      var stored = await window.quranixPackageStore.getLocalHadithChapters(bookInfo.id);
+      var checked=normalizeLocalHadithChapters(bookInfo.id,stored);
+      if(checked.length) return checked;
     }
   }catch(e2){}
   return [];
