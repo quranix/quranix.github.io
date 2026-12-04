@@ -396,8 +396,8 @@ label.set-row {
   height:32px;
   border:0;
   border-radius:999px;
-  background:#0F766E;
-  color:#fff;
+  background:var(--qx-main-color);
+  color:var(--qx-on-main,#fff);
   font-size:18px;
   font-weight:600;
   display:grid;
@@ -505,7 +505,7 @@ html.in-app .install-menu-item.show {
   font-weight:500;
   letter-spacing:.5px;
   text-transform:uppercase;
-  color:#8e8e93;
+  color:var(--qx-meta-color);
 }
 
 [data-theme="dark"] .qx-sheet-switch.on {
@@ -647,7 +647,7 @@ body.inside-page .ayah .bn {
   gap:12px;
   padding:8px 16px 14px;
   margin-bottom:4px;
-  border-bottom:1px solid rgba(0,0,0,.06);
+  border-bottom:1px solid var(--qx-border);
 }
 
 .qx-de-reset {
@@ -659,7 +659,7 @@ body.inside-page .ayah .bn {
   padding:6px 14px;
   border:0;
   border-radius:999px;
-  background:#fff;
+  background:var(--qx-card-bg);
   color: var(--qx-main-color);
   font-size:13px;
   font-weight:600;
@@ -682,8 +682,8 @@ body.inside-page .ayah .bn {
   gap:12px;
   padding:0 16px;
   min-height:52px;
-  border-bottom:1px solid rgba(0,0,0,.06);
-  background:#fff;
+  border-bottom:1px solid var(--qx-border);
+  background:var(--qx-card-bg);
   transition:background .15s;
 }
 
@@ -750,7 +750,7 @@ body.inside-page .ayah .bn {
   flex-direction:column;
   margin:0 16px;
   border-radius:12px;
-  background:#fff;
+  background:var(--qx-card-bg);
   box-shadow:0 1px 3px rgba(0,0,0,.08);
   overflow:hidden;
 }
@@ -763,7 +763,7 @@ body.inside-page .ayah .bn {
 
 .qx-de-addcard .qx-de-name {
   font-size:15px;
-  color:#000;
+  color:var(--qx-text-color);
 }
 
 .qx-de-plus {
@@ -773,8 +773,8 @@ body.inside-page .ayah .bn {
   width:28px;
   height:28px;
   border-radius:50%;
-  background:#0F766E;
-  color:#fff;
+  background:var(--qx-main-color);
+  color:var(--qx-on-main,#fff);
   font-size:18px;
 }
 
@@ -800,8 +800,8 @@ body.inside-page .ayah .bn {
   width:100%;
   height:50px;
   border-radius:12px;
-  background:#0F766E;
-  color:#fff;
+  background:var(--qx-main-color);
+  color:var(--qx-on-main,#fff);
   font-size:17px;
   font-weight:600;
   border:0;
@@ -817,7 +817,7 @@ body.inside-page .ayah .bn {
   font-weight:500;
   letter-spacing:.5px;
   text-transform:uppercase;
-  color:#8e8e93;
+  color:var(--qx-meta-color);
 }
 
 .qx-de-gt {
@@ -827,8 +827,8 @@ body.inside-page .ayah .bn {
   font-weight:600;
   letter-spacing:.4px;
   text-transform:uppercase;
-  color:#8e8e93;
-  background:#fff;
+  color:var(--qx-meta-color);
+  background:var(--qx-card-bg);
 }
 
 .qx-de-addcard {
@@ -838,8 +838,8 @@ body.inside-page .ayah .bn {
   min-height:52px;
   padding:0 16px;
   border:0;
-  border-bottom:1px solid rgba(0,0,0,.06);
-  background:#fff;
+  border-bottom:1px solid var(--qx-border);
+  background:var(--qx-card-bg);
   text-align:left;
   cursor:pointer;
   transition:background .15s;
