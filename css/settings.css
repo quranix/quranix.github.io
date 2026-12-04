@@ -997,7 +997,7 @@ body.inside-page .ayah .bn {
 
 .qx-download-undo-toast { display:flex;align-items:center;justify-content:space-between;gap:12px; }
 
-#gridPopupBox:has(.qx-file-toolbar) { padding: 16px; }
+#gridPopupBox:has(.qx-file-toolbar) { padding: 16px; background:var(--qx-card-bg); }
 
 .qx-file-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px; }
 
@@ -1078,7 +1078,7 @@ body.inside-page .ayah .bn {
 .qx-btn,.pp-btn,.dl-btn {padding:var(--qx-btn-pad-y) var(--qx-btn-pad-x);min-height:var(--qx-btn-min-h);border-radius:var(--qx-radius-lg);box-sizing:border-box;}
 
 @media(max-width:480px) {
-#gridPopupBox:has(.qx-file-toolbar) { padding:12px; }
+#gridPopupBox:has(.qx-file-toolbar) { padding:12px; background:var(--qx-card-bg); }
 
 .qx-file-folders { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 
