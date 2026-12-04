@@ -36,7 +36,7 @@ ABOUT THIS FILE
 <meta name="apple-mobile-web-app-title" content="Quranix">
 <script>document.documentElement.classList.add('icons-pending');setTimeout(function(){document.documentElement.classList.remove('icons-pending');},2500);</script>
 <script>
-/* [THEME-FIRST-PAINT] start — saved theme is applied before the stylesheet's first paint */
+/* [THEME-FIRST-PAINT] start — saved app and color themes are applied before the stylesheet's first paint */
 (function(){
   var root = document.documentElement;
   try {
@@ -46,6 +46,27 @@ ABOUT THIS FILE
   } catch(e) {
     root.setAttribute("data-theme", "dark");
   }
+  try {
+    var raw = localStorage.getItem("qx_theme_config");
+    var saved = raw ? JSON.parse(raw) : null;
+    if(saved && saved.id) {
+      var colors = saved.colors || {};
+      var colorKeys = ["--qx-home-bg","--qx-home-card-bg","--qx-home-accent","--qx-home-accent-dark","--qx-home-text"];
+      root.dataset.qxTheme = saved.id;
+      root.dataset.homeTheme = saved.id;
+      if(saved.flat === true) root.dataset.qxFlat = "true";
+      else delete root.dataset.qxFlat;
+      colorKeys.forEach(function(key){
+        if(colors[key]) root.style.setProperty(key, colors[key]);
+        else root.style.removeProperty(key);
+      });
+      var imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\\//, "")) : "";
+      if(imagePath) root.style.setProperty("--qx-outer-bg", colors["--qx-home-bg"] || "#E5E7EB");
+      else root.style.removeProperty("--qx-outer-bg");
+      root.style.setProperty("--qx-theme-image", imagePath ? "url('" + imagePath + "')" : "none");
+      root.style.setProperty("--qx-theme-overlay", imagePath ? "rgba(255,255,255,.08)" : "transparent");
+    }
+  } catch(e) {}
   var finishBoot = function(){
     requestAnimationFrame(function(){
       requestAnimationFrame(function(){ root.classList.remove("qx-booting"); });
