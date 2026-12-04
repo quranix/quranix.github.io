@@ -2321,7 +2321,7 @@ summary.set-title::after {
   border-radius: 999px;
   cursor: pointer;
   transition: background-color .22s ease;
-  background: #c9d1cf;
+  background: var(--qx-border);
 }
 
 .set-switch:focus-visible {
@@ -2379,7 +2379,7 @@ summary.set-title::after {
 .qx-ios-toggle {
   width: 44px;
   height: 26px;
-  background: #E5E7EB;
+  background: var(--qx-border);
   border-radius: 999px;
   position: relative;
   transition: background-color .2s ease;
@@ -2387,7 +2387,7 @@ summary.set-title::after {
 }
 
 .qx-ios-toggle.on i {
-  background: #CCFBF1;
+  background: var(--qx-success-soft);
   transform: translateX(18px);
 }
 
@@ -2421,7 +2421,7 @@ summary.set-title::after {
   min-width:48px;
   text-align:center;
   font-size:15px;
-  color:#8e8e93;
+  color:var(--qx-meta-color);
 }
 
 @media(max-width:520px) {
@@ -2516,7 +2516,7 @@ body.inside-page .ayah .no {
 .qx-de-ttl p {
   margin:4px 0 0;
   font-size:13px;
-  color:#8e8e93;
+  color:var(--qx-meta-color);
   line-height:1.3;
 }
 
@@ -2557,8 +2557,8 @@ body.inside-page .ayah .no {
 }
 
 .dl-actions button.danger {
-  color: #c62828;
-  border-color: #ffcdd2;
+  color: var(--qx-danger);
+  border-color: var(--qx-danger-soft);
 }
 
 .dl-actions button:disabled {
