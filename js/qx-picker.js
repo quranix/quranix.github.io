@@ -71,7 +71,7 @@
     const panel = document.createElement("section");
     panel.className = "qx-picker-panel";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-modal", "true");
+    if (isMobile) panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-label", settings.title || settings.ariaLabel || "একটি অপশন নির্বাচন করুন");
 
     const heading = document.createElement("div");
@@ -119,7 +119,7 @@
     list.id = id + "-list";
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-label", settings.ariaLabel || settings.title || "অপশন");
-    if (anchor.id) anchor.setAttribute("aria-controls", list.id);
+    anchor.setAttribute("aria-controls", list.id);
     panel.appendChild(list);
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
@@ -196,14 +196,18 @@
       } else if (visible.length && empty) {
         empty.remove();
       }
-      activeIndex = -1;
-      if (visible.length) setActive(0);
+      activeIndex = visible.length ? 0 : -1;
+      visible.forEach(function (button, index) {
+        button.classList.toggle("is-active", index === activeIndex);
+        button.tabIndex = index === activeIndex ? 0 : -1;
+      });
     }
 
     if (search) {
       search.addEventListener("input", filterOptions);
       search.addEventListener("keydown", function (event) {
         if (event.key === "ArrowDown") { event.preventDefault(); setActive(0); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); setActive(visibleButtons().length - 1); }
         else if (event.key === "Escape") { event.preventDefault(); closePicker(true); }
       });
     }
@@ -241,6 +245,9 @@
     function positionPanel() {
       if (isMobile) {
         const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        overlay.style.top = (window.visualViewport ? window.visualViewport.offsetTop : 0) + "px";
+        overlay.style.bottom = "auto";
+        overlay.style.height = viewportHeight + "px";
         panel.style.maxHeight = Math.max(180, Math.min(viewportHeight * 0.78, 640)) + "px";
         return;
       }
