@@ -17,9 +17,9 @@
  *
  * LOAD ORDER:
  *   MUST: picker -> core. core uses picker functions.
- *   Full: quran-data.js, topics.js, dictionary.js, district.js, district-images.js,
- *         quran-core.js, quran.js, hadith.js, core.js, apps.js
- *   LOADS AFTER: quran.js (needs ayahCard etc), quran-core.js
+ *   Full: quran-data.js, data/topics-dictionary.js, data/district.js, js/quran.js,
+ *         data/hadith.js, js/core.js, js/apps.js
+ *   LOADS AFTER: quran.js (needs ayahCard etc)
  *   LOADS BEFORE: apps.js (apps.js uses setMode, qxNavHighlight from this file)
  *
  * EDIT RULES:
@@ -36,7 +36,7 @@
  *   [MORE-MENU] - grid menu, search popup, settings popup
  *   [BARS] - auto-hide logic
  *
- * @version      v2.0.216
+ * @version      v2.0.217
  * ===========================================================================
  */
 
@@ -464,10 +464,10 @@
    1. Keep the code formatted and readable. Do not minify.
    2. Change a function where it is. Do not keep the old one and add a new one with the same name.
    3. Some blocks run as soon as the file loads. Keep their order. Do not move blocks up or down.
-   4. Do not change the script order in index.html. Order: js/app-core.js, js/app-settings.js, js/app-features.js.
+   4. Do not change the script order in index.html. Order: quran-data.js, data/topics-dictionary.js, data/district.js, js/quran.js, data/hadith.js, js/core.js, js/apps.js.
    5. After any change, raise the CACHE number in sw.js (example: quranix-v23 to quranix-v24).
 
-   LOAD ORDER: quran-data.js, data/topics.js, data/dictionary.js, data/district.js, data/district-images.js, js/quran.js, data/hadith.js, js/app-core.js, js/app-settings.js, js/app-features.js
+   LOAD ORDER: quran-data.js, data/topics-dictionary.js, data/district.js, js/quran.js, data/hadith.js, js/core.js, js/apps.js
 */
 
 // SECTION INDEX (search: "[NAME] start"). Blocks keep their original order (EDIT RULES #3).

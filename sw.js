@@ -3,8 +3,8 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.216';
-const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v2';
+const CACHE = 'quranix-v2.0.218';
+const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
 const CORE_ASSETS = [
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   './fonts/TiroBangla-Italic-bn.woff2',
   './quran-data.js',
   './data/topics-dictionary.js',
+  './data/district.js',
   './js/quran.js',
   './data/hadith.js',
   './js/core.js',
@@ -26,7 +27,6 @@ const CORE_ASSETS = [
 ];
 
 const OPTIONAL_ASSETS = [
-  './data/district.js',
   './fonts/material-symbols-rounded.woff2',
   './fonts/islamic-icons.ttf',
   './fonts/hind-siliguri-300.woff',

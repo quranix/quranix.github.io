@@ -18,10 +18,9 @@
  *
  * LOAD ORDER:
  *   MUST: cards -> pages. pages uses functions from cards.
- *   Full app order: quran-data.js, data/topics.js, data/dictionary.js, data/district.js,
- *                   data/district-images.js, js/quran-core.js, js/quran.js, data/hadith.js,
- *                   js/core.js, js/apps.js
- *   LOADS AFTER: quran-data.js, topics.js, dictionary.js, district.js, quran-core.js
+ *   Full app order: quran-data.js, data/topics-dictionary.js, data/district.js,
+ *                   js/quran.js, data/hadith.js, js/core.js, js/apps.js
+ *   LOADS AFTER: quran-data.js, data/topics-dictionary.js, data/district.js
  *   LOADS BEFORE: hadith.js, core.js, apps.js (apps.js uses many names from this file)
  *
  * EDIT RULES:
@@ -46,7 +45,7 @@
  *   No duplicate function names (verified). cards defines buildAsmaCard used by pages' renderHome.
  *   If reversed, renderHome will be undefined. Size: 3379 lines, ~233KB.
  *
- * @version      v2.0.216
+ * @version      v2.0.217
  * ===========================================================================
  */
 
@@ -2786,7 +2785,7 @@ function renderTopics(){
 let qxDictQ = "", qxDictFilter = "all";
 
 /* ===== ১৫০ শব্দের অভিধান (শব্দার্থ ট্যাব ও "আরও" পেজ) =====
-   ডেটা (QX_DICT150, QX_DICT150_CATS, QX_DICT150_SOURCE, QX_DICT150_MEANING_SRC) এখন data/dictionary.js-এ। নিচে শুধু UI কোড। */
+   ডেটা (QX_DICT150, QX_DICT150_CATS, QX_DICT150_SOURCE, QX_DICT150_MEANING_SRC) এখন data/topics-dictionary.js-এ। নিচে শুধু UI কোড। */
 
 let qxDict150Q = "", qxDict150Cat = 0;
 

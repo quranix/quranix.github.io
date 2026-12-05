@@ -2145,6 +2145,8 @@ body.bars-hidden .home-browse-nav.is-sticky {
   }
 }
 
+/* [ANIMATION fadeInOut] end */
+
 .alert-row select {
   max-width: 58%;
   min-width: 145px;
@@ -2627,6 +2629,8 @@ html[data-theme="dark"] #gridDropdown .g-menu-item > span:first-child > .ms {
   }
 }
 
+/* [ANIMATION qxTsbDone] end */
+
 .ms-svg {
   width: 1em;
   height: 1em;
@@ -2656,6 +2660,8 @@ html[data-theme="dark"] #gridDropdown .g-menu-item > span:first-child > .ms {
   } 100% { opacity: 0;
   }
 }
+
+/* [ANIMATION qxTsbRipple] end */
 
 .qx-search-wrap {
   display: flex;
@@ -2950,6 +2956,8 @@ body.qx-g-ptr {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--qx-main-color) 55%, transparent); }
   100% { box-shadow: 0 0 0 14px transparent; }
 }
+
+/* [ANIMATION qxDblPulse] end */
 
 .qx-sheet-group {
   margin: 12px 0 4px;
@@ -4061,7 +4069,6 @@ body.quran-mode .ww-bar.show {
   flex-wrap: nowrap;
   gap: 8px;
   width: 100%;
-  margin-bottom: 0;
 }
 
 .ayah.hadith-local .no > .ayah-number {
@@ -4086,28 +4093,6 @@ body.quran-mode .ww-bar.show {
   gap: 4px;
   margin: 0;
   padding: 0;
-}
-
-.ayah.hadith-local > .ar,
-.ayah.hadith-local > .bn,
-.ayah.hadith-local > .en {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  margin: 8px 0 0;
-  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
-  border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius);
-  background: var(--qx-card-bg);
-}
-
-.ayah.hadith-local > .ar {
-  line-height: 1.9;
-}
-
-.ayah.hadith-local > .bn,
-.ayah.hadith-local > .en {
-  line-height: 1.75;
 }
 
 .ayah.hadith-local .hadith-source {
