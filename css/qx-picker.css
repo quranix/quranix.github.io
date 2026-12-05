@@ -34,9 +34,16 @@
   right: 10px;
   top: 50%;
   transform: translateY(-50%);
-  font-family: "Material Symbols Rounded";
+  font-family: 'MSLocal','Material Symbols Rounded';
+  font-weight: 200;
+  font-style: normal;
   font-size: 20px;
   line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  font-feature-settings: 'liga' 1, 'calt' 1;
+  font-variation-settings: 'FILL' 0;
   pointer-events: none;
 }
 
