@@ -410,8 +410,8 @@ nav {
 }
 
 .ms.qi[data-i="quran"] {
-  --qi-o: "\e861";
-  --qi-s: "\e861";
+  --qi-o: "\e818";
+  --qi-s: "\e836";
 }
 
 .ms.qi[data-i="hadith"] {
