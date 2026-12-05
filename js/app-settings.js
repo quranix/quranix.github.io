@@ -1452,37 +1452,13 @@ function qxOpenSettingsPopup(kind) {
   const body = mk("div", "settings-body");
   const section = mk("div", "set-sec qx-settings-page-section");
   if (kind === "quran") {
-    const fontPreview = mk("div", "qx-quran-settings-preview", "الْحَمْدُ لِلَّٰهِ رَبِّ الْعَالَمِينَ");
-    fontPreview.style.fontFamily = draft.arFont;
-    fontPreview.style.fontSize = draft.fs + "px";
-    section.appendChild(choiceField("আরবি ফন্ট", AR_FONTS, val => draft.arFont === val, val => {
-      draft.arFont = val;
-      fontPreview.style.fontFamily = val;
-    }));
-    const fontSizeRow = mk("div", "set-row qx-quran-font-size");
-    const fontSizeLabel = mk("label", "set-label", "আরবি লেখার আকার");
-    const fontSizeValue = mk("small", null, toBn(draft.fs) + "px");
-    fontSizeLabel.appendChild(fontSizeValue);
-    const fontSizeRange = document.createElement("input");
-    fontSizeRange.type = "range";
-    fontSizeRange.min = "20";
-    fontSizeRange.max = "52";
-    fontSizeRange.step = "1";
-    fontSizeRange.value = String(draft.fs);
-    fontSizeRange.setAttribute("aria-label", "আরবি লেখার আকার");
-    fontSizeRange.style.width = "100%";
-    fontSizeRange.style.accentColor = "var(--qx-main-color)";
-    fontSizeRange.oninput = function(){
-      draft.fs = Number(fontSizeRange.value);
-      fontSizeValue.textContent = toBn(draft.fs) + "px";
-      fontPreview.style.fontSize = draft.fs + "px";
-    };
-    fontSizeRow.appendChild(fontSizeLabel);
-    fontSizeRow.appendChild(fontSizeRange);
-    section.appendChild(fontSizeRow);
-    section.appendChild(fontPreview);
-    section.appendChild(choiceField("তেলাওয়াতকারী (ক্বারি)", (typeof RECITERS !== "undefined" ? RECITERS : []), val => String(draft.reciter) === String(val), val => { draft.reciter = val; }));
-    section.appendChild(choiceField("তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), val => String(draft.tafsir) === String(val), val => { draft.tafsir = val; }));
+    const readingLinks = mk("div", "qx-settings-links");
+    [
+      qxRow("text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); }),
+      qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", function(){ window.qxOpenSettingsPopup("audio"); }),
+      qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", function(){ window.qxOpenSettingsPopup("tafsir"); })
+    ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
+    section.appendChild(readingLinks);
   } else if (kind === "font") {
     section.appendChild(choiceField("অ্যাপের সাইজ", [
       ["lite", "Light (সবচেয়ে বড়)"], ["medium", "Medium"], ["small", "Small"]
@@ -1520,8 +1496,9 @@ function qxOpenSettingsPopup(kind) {
   }
 
   const actions = mk("div", "qx-settings-page-actions");
-  const cancel = mk("button", "switch-btn", "বাতিল"); cancel.type = "button"; cancel.onclick = close;
+  const cancel = mk("button", "switch-btn", kind === "quran" ? "বন্ধ করুন" : "বাতিল"); cancel.type = "button"; cancel.onclick = close;
   const done = mk("button", "switch-btn on", "সম্পন্ন"); done.type = "button";
+  done.hidden = kind === "quran";
   done.onclick = () => {
     if (kind === "quran") {
       appPrefs.arFont = draft.arFont;
