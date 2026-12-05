@@ -1380,8 +1380,8 @@ function openHelpModal(isFirstTime){
 // Comprehensive Settings Modal (Phase 4)
 // [MODAL: Settings] start
 // [SETTINGS-POPUP: font / translation / tafsir / audio in a separate popup] start
-/* More page and More menu open these pages as their own popup (#gridPopupOverlay).
-   The same pages also stay inside Settings (openDedicatedSettingsPage). */
+/* Settings links and More menu open the same dedicated popup (#gridPopupOverlay).
+   Keep one renderer for Font, Translation, Tafsir and Audio settings. */
 function qxOpenSettingsPopup(kind) {
   const overlay = document.getElementById("gridPopupOverlay"), box = document.getElementById("gridPopupBox");
   if (!overlay || !box) return;
