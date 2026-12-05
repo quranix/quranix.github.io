@@ -36,7 +36,7 @@
  *   [MORE-MENU] - grid menu, search popup, settings popup
  *   [BARS] - auto-hide logic
  *
- * @version      v2.0.210
+ * @version      v2.0.216
  * ===========================================================================
  */
 
@@ -600,8 +600,6 @@
 /* ===== নামাজের সময়, তাসবিহ, দোয়া ===== */
 function qxNavHighlight(m){
   document.body.classList.toggle("quran-mode", m === "quran");
-  const quranSettingsButton = document.getElementById("headerQuranSettingsBtn");
-  if (quranSettingsButton) quranSettingsButton.hidden = m !== "quran";
   const isHome = m === "quran" && tab === "home";
   const homeButton = document.getElementById("navHome");
   if (homeButton) {
@@ -1215,7 +1213,7 @@ function qxSavedEntry(it, after){
     loadSurahAyahs(p[0]).then(function(list){
       const a = list[p[1] - 1]; body.innerHTML = "";
       if (!a) { body.appendChild(mk("div", "msg", "আয়াত পাওয়া যায়নি")); return; }
-      body.appendChild(ayahCard(a.s.englishName + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a, false));
+      body.appendChild(ayahCard(((window.QX_BN_SURAH && window.QX_BN_SURAH[a.s.number - 1]) ? "সূরা " + window.QX_BN_SURAH[a.s.number - 1] : a.s.englishName) + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a, false));
     }).catch(function(){ body.innerHTML = ""; body.appendChild(mk("div", "msg", "লোড করা যায়নি।")); });
   } else if (it.c === "hadith") {
     const h = mk("div", "ayah qx-saved-hadith");
@@ -1278,7 +1276,7 @@ function qxMemAyahEntry(key, after){
   loadSurahAyahs(p[0]).then(function(list){
     const a = list[p[1] - 1]; body.innerHTML = "";
     if (!a) { body.appendChild(mk("div", "msg", "আয়াত পাওয়া যায়নি")); return; }
-    body.appendChild(ayahCard(a.s.englishName + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a, false));
+    body.appendChild(ayahCard(((window.QX_BN_SURAH && window.QX_BN_SURAH[a.s.number - 1]) ? "সূরা " + window.QX_BN_SURAH[a.s.number - 1] : a.s.englishName) + " · আয়াত " + toBn(a.no), cleanText(a), a.bn, a, false));
   }).catch(function(){ body.innerHTML = ""; body.appendChild(mk("div", "msg", "লোড করা যায়নি।")); });
   const act = mk("div", "qx-saved-act");
   const rm = mk("button", "qx-link danger"); rm.type = "button"; rm.innerHTML = "{{delete}} মুখস্থ সরান";

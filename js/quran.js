@@ -46,7 +46,7 @@
  *   No duplicate function names (verified). cards defines buildAsmaCard used by pages' renderHome.
  *   If reversed, renderHome will be undefined. Size: 3379 lines, ~233KB.
  *
- * @version      v2.0.210
+ * @version      v2.0.216
  * ===========================================================================
  */
 
@@ -1974,24 +1974,66 @@ async function copyText(text, okMsg){
   }
   return legacyCopy();
 }
-// [SHEET: Tafseer] start
+// [SHEET: Tafseer] start - Phase 3.3 Dedicated redesign
 async function openTafseer(surahNo, ayahNo, label){
-  const tfName = (TAFSIRS.find(t => t[0] === tafsirId) || TAFSIRS[0])[1];
+  const tfEntry = TAFSIRS.find(t => t[0] === tafsirId) || TAFSIRS[0];
+  const tfName = tfEntry ? tfEntry[1] : "তাফসির";
+  const tfSlug = tfEntry ? tfEntry[2] : "";
   const previousFocus = document.activeElement;
-  const overlay = document.createElement("div"); overlay.className = "modal-overlay";
-  const content = document.createElement("div"); content.className = "modal-content"; content.setAttribute("role", "dialog"); content.setAttribute("aria-modal", "true"); content.setAttribute("aria-labelledby", "tafseerDialogTitle"); content.tabIndex = -1;
+  const overlay = document.createElement("div"); overlay.className = "modal-overlay qx-tafsir-overlay";
+  const content = document.createElement("div"); content.className = "modal-content qx-tafsir-modal"; content.setAttribute("role", "dialog"); content.setAttribute("aria-modal", "true"); content.setAttribute("aria-labelledby", "tafseerDialogTitle"); content.tabIndex = -1;
   
-  const header = document.createElement("div"); header.className = "modal-header";
-  const h3 = document.createElement("h3"); h3.id = "tafseerDialogTitle"; h3.textContent = tfName + " · " + label;
+  // Header with hierarchy: Surah + Ayah + Tafsir title
+  const header = document.createElement("div"); header.className = "modal-header qx-tafsir-header";
+  const headerMeta = document.createElement("div"); headerMeta.className = "qx-tafsir-header-meta";
+  const h3 = document.createElement("h3"); h3.id = "tafseerDialogTitle"; h3.className = "qx-tafsir-title";
+  // Try to get Surah name from QURAN_DATA if available
+  let surahName = "";
+  try {
+    if(typeof QURAN_DATA !== 'undefined' && QURAN_DATA[surahNo-1]) {
+      surahName = QURAN_DATA[surahNo-1].name || QURAN_DATA[surahNo-1].bnName || "";
+    }
+  } catch(e) {}
+  const surahLabel = surahName ? surahName + " · " : "";
+  h3.textContent = surahLabel + label;
+  const sub = document.createElement("small"); sub.className = "qx-tafsir-subtitle"; sub.textContent = tfName + (tfSlug ? " · " + tfSlug : "");
+  headerMeta.appendChild(h3); headerMeta.appendChild(sub);
   const close = document.createElement("button"); close.className = "close-btn"; close.textContent = "{{close}}";
   const dismissTafsir = () => { overlay.remove(); document.removeEventListener("keydown", onTafsirKeydown); if (previousFocus && previousFocus.isConnected) previousFocus.focus(); };
   const onTafsirKeydown = (e) => { if (e.key === "Escape") { e.preventDefault(); dismissTafsir(); } };
   close.setAttribute("aria-label", "তাফসির বন্ধ করুন"); close.onclick = dismissTafsir;
-  header.appendChild(close);
+  header.appendChild(headerMeta); header.appendChild(close);
   content.appendChild(header);
   
-  const body = document.createElement("div"); body.className = "tafseer-body" + (Number(tafsirId) === 164 ? " tafseer-ibn-kathir" : "");
-  body.textContent = "তাফসির লোড হচ্ছে…";
+  // Body with distinct sections: Arabic, Bengali, Tafsir
+  const body = document.createElement("div"); body.className = "tafseer-body qx-tafsir-body" + (Number(tafsirId) === 164 ? " tafseer-ibn-kathir" : "");
+  
+  // Try to get Arabic and Bengali from current ayah if available
+  let arText = "", bnText = "";
+  try {
+    const curAyah = document.querySelector('.ayah[data-surah="'+surahNo+'"][data-ayah="'+ayahNo+'"]');
+    if(curAyah){
+      const arEl = curAyah.querySelector('.ar'); if(arEl) arText = arEl.textContent.trim();
+      const bnEl = curAyah.querySelector('.bn'); if(bnEl) bnText = bnEl.textContent.trim();
+    }
+  } catch(e) {}
+  
+  const arDiv = document.createElement("div"); arDiv.className = "qx-tafsir-ar"; if(arText) arDiv.textContent = arText; else arDiv.style.display = "none";
+  const bnDiv = document.createElement("div"); bnDiv.className = "qx-tafsir-bn"; if(bnText) bnDiv.textContent = bnText; else bnDiv.style.display = "none";
+  const tafsirContent = document.createElement("div"); tafsirContent.className = "qx-tafsir-content"; tafsirContent.textContent = "তাফসির লোড হচ্ছে…";
+  
+  body.appendChild(arDiv); body.appendChild(bnDiv); body.appendChild(tafsirContent);
+  
+  // Navigation: prev/next ayah
+  const nav = document.createElement("div"); nav.className = "qx-tafsir-nav";
+  const prevBtn = document.createElement("button"); prevBtn.className = "qx-btn ghost"; prevBtn.innerHTML = "{{chevron_left}} পূর্ববর্তী";
+  const nextBtn = document.createElement("button"); nextBtn.className = "qx-btn ghost"; nextBtn.innerHTML = "পরবর্তী {{chevron_right}}";
+  prevBtn.onclick = () => { if(ayahNo > 1){ dismissTafsir(); openTafseer(surahNo, ayahNo-1, "আয়াত " + (ayahNo-1)); } };
+  nextBtn.onclick = () => { dismissTafsir(); openTafseer(surahNo, ayahNo+1, "আয়াত " + (ayahNo+1)); };
+  if(ayahNo <= 1) prevBtn.disabled = true;
+  nav.appendChild(prevBtn); nav.appendChild(nextBtn);
+  body.appendChild(nav);
+  
   content.appendChild(body);
   overlay.appendChild(content);
   overlay.onclick = (e) => { if (e.target === overlay) dismissTafsir(); };
@@ -2001,13 +2043,13 @@ async function openTafseer(surahNo, ayahNo, label){
     const cacheKey = `tafseer:${tafsirId}:${surahNo}:${ayahNo}`;
     const cached = cacheGet(cacheKey);
     if (cached) {
-      body.innerHTML = safeHtml(cached);
+      tafsirContent.innerHTML = safeHtml(cached);
       return;
     }
     if (window.quranixPackageStore) {
       const offlineTafsir = await window.quranixPackageStore.getTafsir(tafsirId, surahNo, ayahNo);
       if (offlineTafsir) {
-        body.innerHTML = safeHtml(offlineTafsir);
+        tafsirContent.innerHTML = safeHtml(offlineTafsir);
         return;
       }
     }
@@ -2018,19 +2060,19 @@ async function openTafseer(surahNo, ayahNo, label){
       try { const r2 = await fetch(`${TAFSIR_CDN_MAIN}${tafsirSlug}/${surahNo}/${ayahNo}.json`); if (r2.ok) r = r2; } catch(e) {}
     }
     if (r.status === 404) {
-      body.textContent = "এই আয়াতের জন্য নির্বাচিত তাফসিরে আলাদা ব্যাখ্যা নেই।";
+      tafsirContent.textContent = "এই আয়াতের জন্য নির্বাচিত তাফসিরে আলাদা ব্যাখ্যা নেই।";
       return;
     }
     if (!r.ok) throw new Error("Tafsir API HTTP " + r.status);
     const j = await r.json();
     if (j && j.text) {
       cacheSet(cacheKey, j.text);
-      body.innerHTML = safeHtml(j.text);
+      tafsirContent.innerHTML = safeHtml(j.text);
     } else {
-      body.textContent = "এই আয়াতের তাফসির পাওয়া যায়নি।";
+      tafsirContent.textContent = "এই আয়াতের তাফসির পাওয়া যায়নি।";
     }
   } catch(e) {
-    body.textContent = "তাফসির লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।";
+    tafsirContent.textContent = "তাফসির লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।";
   }
 }
 // [SHEET: Tafseer] end
@@ -3278,6 +3320,17 @@ function qxSyncHeader(){
   const isHome = mode === "quran" && tab === "home" && !body.classList.contains("reader-active") && !body.classList.contains("inside-page");
   body.classList.toggle("qx-hdr-inner", !isHome);
   backBtn.style.display = isHome ? "none" : "inline-flex";
+  /* হেডার কন্ট্রোল পেজ অনুযায়ী: গ্লোবাল সার্চ ও গ্রিড মেনু শুধু হোম ও আরও-তে;
+     কুরআনের অন্য পেজ ও রিডারে কুরআন সার্চ + রিডিং সেটিংস; বাকি পেজে এই তিনটি লুকানো। */
+  const isMore = mode === "more";
+  const isQuranPage = mode === "quran" && !isHome;
+  const showGlobalTools = isHome || isMore;
+  const gridButton = document.getElementById("gridMenu");
+  const searchButton = document.getElementById("headerSearchBtn");
+  const quranSettingsButton = document.getElementById("headerQuranSettingsBtn");
+  if (gridButton) gridButton.hidden = !showGlobalTools;
+  if (searchButton) searchButton.hidden = !(showGlobalTools || isQuranPage);
+  if (quranSettingsButton) quranSettingsButton.hidden = !isQuranPage;
 }
 // [HEADER-STATE] end
 

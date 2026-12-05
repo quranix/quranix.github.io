@@ -37,7 +37,7 @@
  *   [PAGE: Prayer] | [PAGE: Dua] | [PAGE: Tasbih] | [PAGE: Hadith] | [PAGE: Ramadan]
  *   [PAGE: Tracker] | [PAGE: Topics Detail] | [PAGE-HEADER-CONTROLS] | [APP-FEATURES]
  *
- * @version      v2.0.210
+ * @version      v2.0.216
  * ===========================================================================
  */
 
@@ -161,7 +161,7 @@ window.qxThemeSeasonKey = function(season){
   if(!h) return null;
   if(season === "ramadan") return h.month === 9 ? "ramadan-" + h.year : null;
   if(season === "qadr") return (h.month === 9 && h.day >= 21) ? "qadr-" + h.year : null;
-  const w = season === "eid" ? {m:10, d:1, from:-3, to:7} : season === "adha" ? {m:12, d:10, from:-3, to:3} : null;
+  const w = season === "eid" ? {m:10, d:1, from:-3, to:7} : season === "adha" ? {m:12, d:10, from:-3, to:7} : null;
   if(!w) return null;
   for(let i = w.from; i <= w.to; i++){
     const x = window.qxBdHijri(new Date(now.getTime() + i * 86400000));
@@ -2620,8 +2620,42 @@ setInterval(checkPrayerAlerts, 5000);
     var sb=box.querySelector('#ppAboutSource');
     if(sb) sb.onclick=function(){ renderSourcePopup(); };
   }
+  function walletLogoSvg(brand){
+    const colors = {bkash:'#e2136e', nagad:'#d9531e', rocket:'#8c3494', upay:'#1f6fb5'};
+    const c = colors[brand.toLowerCase()] || '#666';
+    const name = brand.charAt(0).toUpperCase() + brand.slice(1);
+    // Simple logo: colored circle with initial + brand name
+    return '<span class="qx-wallet-logo" style="display:inline-flex;align-items:center;gap:8px"><span style="width:32px;height:32px;border-radius:8px;background:'+c+';color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0">'+brand.charAt(0).toUpperCase()+'</span><b style="color:'+c+'">'+name+'</b></span>';
+  }
+  window.walletLogoSvg = walletLogoSvg;
+
+  window.qxOpenDonate = function(){
+    const overlay = document.createElement('div'); overlay.className='modal-overlay';
+    const content = document.createElement('div'); content.className='modal-content'; content.style.maxWidth='480px';
+    const header = document.createElement('div'); header.className='modal-header';
+    const h3 = document.createElement('h3'); h3.textContent='সহযোগিতা করুন';
+    const close = document.createElement('button'); close.className='close-btn'; close.textContent='{{close}}';
+    const dismiss = () => overlay.remove();
+    close.onclick = dismiss;
+    header.appendChild(h3); header.appendChild(close);
+    content.appendChild(header);
+    const body = document.createElement('div'); body.className='modal-body'; body.style.padding='16px'; body.style.display='flex'; body.style.flexDirection='column'; body.style.gap='14px';
+    body.innerHTML = '<div style="text-align:center;padding:8px 0"><div style="width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--qx-main-soft);color:var(--qx-main-color);font-size:28px"><span class="ms">volunteer_activism</span></div><b>Quranix-এর উন্নয়নে সহযোগিতা</b><p class="pp-mini" style="margin-top:7px">অ্যাপটি সম্পূর্ণ ফ্রি ও অফলাইন। আপনার স্বেচ্ছা সহযোগিতা উন্নয়ন ও রক্ষণাবেক্ষণে সাহায্য করবে। কোনো পেমেন্ট গেটওয়ে ব্যবহার করা হয় না — নম্বর কপি করে নিজস্ব অ্যাপ থেকে পাঠান।</p></div>'
+      + '<div style="display:grid;gap:10px">'
+      + '<div class="qx-donate-card" style="padding:12px;border:1px solid var(--qx-border);border-radius:12px;display:flex;justify-content:space-between;align-items:center"><div>'+walletLogoSvg('bKash')+'<div class="pp-mini" style="margin-top:4px">০১XXXXXXXXX (পার্সোনাল)</div></div><button class="qx-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01XXXXXXXXX\').then(()=>{if(window.showToast)showToast(\'নম্বর কপি হয়েছে\')})">কপি</button></div>'
+      + '<div class="qx-donate-card" style="padding:12px;border:1px solid var(--qx-border);border-radius:12px;display:flex;justify-content:space-between;align-items:center"><div>'+walletLogoSvg('Nagad')+'<div class="pp-mini" style="margin-top:4px">০১XXXXXXXXX (পার্সোনাল)</div></div><button class="qx-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01XXXXXXXXX\').then(()=>{if(window.showToast)showToast(\'নম্বর কপি হয়েছে\')})">কপি</button></div>'
+      + '<div class="qx-donate-card" style="padding:12px;border:1px solid var(--qx-border);border-radius:12px;display:flex;justify-content:space-between;align-items:center"><div>'+walletLogoSvg('Rocket')+'<div class="pp-mini" style="margin-top:4px">০১XXXXXXXXX-৫ (পার্সোনাল)</div></div><button class="qx-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01XXXXXXXXX5\').then(()=>{if(window.showToast)showToast(\'নম্বর কপি হয়েছে\')})">কপি</button></div>'
+      + '<div class="qx-donate-card" style="padding:12px;border:1px solid var(--qx-border);border-radius:12px;display:flex;justify-content:space-between;align-items:center"><div>'+walletLogoSvg('Upay')+'<div class="pp-mini" style="margin-top:4px">০১XXXXXXXXX (পার্সোনাল)</div></div><button class="qx-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01XXXXXXXXX\').then(()=>{if(window.showToast)showToast(\'নম্বর কপি হয়েছে\')})">কপি</button></div>'
+      + '</div>'
+      + '<p class="pp-mini" style="text-align:center;margin-top:4px">* নম্বরগুলো উদাহরণ — নিজের নম্বর বসান।</p>';
+    content.appendChild(body);
+    overlay.appendChild(content);
+    overlay.onclick = (e)=>{ if(e.target===overlay) dismiss(); };
+    document.body.appendChild(overlay);
+  };
+
   function renderHelpPopup(){
-    box.innerHTML='<div style="text-align:center;padding:12px 4px 6px"><div style="width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--qx-main-soft);color:var(--qx-main-color);font-size:28px"><span class="ms" data-nosnippet>volunteer_activism</span></div><b>Quranix-এর উন্নয়নে সহযোগিতা করুন</b><p class="pp-mini" style="margin-top:7px">অ্যাপটির উন্নয়ন, রক্ষণাবেক্ষণ ও ভবিষ্যৎ কার্যক্রমে আপনার সহযোগিতা মূল্যবান।</p><p class="pp-mini" style="margin-top:8px">সহযোগিতার নির্দিষ্ট পদ্ধতি ও পেমেন্ট তথ্য এখনো যুক্ত করা হয়নি।</p></div>';
+    box.innerHTML='<div style="text-align:center;padding:12px 4px 6px"><div style="width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--qx-main-soft);color:var(--qx-main-color);font-size:28px"><span class="ms" data-nosnippet>volunteer_activism</span></div><b>Quranix-এর উন্নয়নে সহযোগিতা করুন</b><p class="pp-mini" style="margin-top:7px">অ্যাপটির উন্নয়ন, রক্ষণাবেক্ষণ ও ভবিষ্যৎ কার্যক্রমে আপনার সহযোগিতা মূল্যবান।</p><p class="pp-mini" style="margin-top:8px">সহযোগিতার জন্য উপরের সহযোগিতা মেনু ব্যবহার করুন।</p></div>';
   }
 
   refreshMinis();

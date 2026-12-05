@@ -38,7 +38,7 @@
  *   - Do not create duplicate selectors - edit the existing rule
  *   - Do not add !important
  *
- * @version      1.0.1 - removed stray "}" before .ac-toggle input, merged
+ * @version      1.0.1 - removed stray closing brace before .ac-toggle input, merged
  *               duplicate rules, refreshed header
  * @date         2026-12-05
  * ===========================================================================
@@ -185,7 +185,7 @@
 }
 
 #qxSplash b {
-  color: #fff;
+  color: var(--qx-c-white);
   font-size: 18px;
   letter-spacing: 4px;
   font-family: sans-serif;
@@ -682,8 +682,8 @@ html[data-reduced-motion] .qx-fd.flip b {
   place-items: center;
   width: calc(34px * var(--qx-scale));
   height: calc(48px * var(--qx-scale));
-  background-image: linear-gradient(#fff 50%, #ececec 50%);
-  color: #1f2a29;
+  background-image: linear-gradient(var(--qx-c-white) 50%, var(--qx-c-gray) 50%);
+  color: var(--qx-c-navy);
   border-radius: 8px;
   box-shadow: 0 2px 5px rgba(0,0,0,.28);
   overflow: hidden;
@@ -760,7 +760,7 @@ html[data-reduced-motion] .qx-fd.flip b {
     linear-gradient(180deg,transparent 30%,rgba(0,0,0,.48));
 }
 
-.qx-district-feature-action { position:absolute; right:14px; bottom:16px; display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.22); color:#fff; backdrop-filter:blur(6px); }
+.qx-district-feature-action { position:absolute; right:14px; bottom:16px; display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.22); color:var(--qx-c-white); backdrop-filter:blur(6px); }
 
 .qx-district-sheet-ov { display:none; position:fixed; inset:0; z-index:1400; background:rgba(0,0,0,.45); align-items:flex-end; justify-content:center; }
 
@@ -1026,7 +1026,7 @@ html[data-reduced-motion] .qx-fd.flip b {
   font: inherit;
 }
 
-.qx-district-feature-text { position:absolute; left:16px; bottom:18px; display:flex; flex-direction:column; gap:4px; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.35); }
+.qx-district-feature-text { position:absolute; left:16px; bottom:18px; display:flex; flex-direction:column; gap:4px; color:var(--qx-c-white); text-shadow:0 1px 4px rgba(0,0,0,.35); }
 
 .prayer-time-card {
   min-height: 112px;
@@ -1040,7 +1040,7 @@ html[data-reduced-motion] .qx-fd.flip b {
   flex-direction: column;
   justify-content: flex-end;
   padding: 12px;
-  color: #fff;
+  color: var(--qx-c-white);
   text-shadow: 0 1px 4px rgba(0,0,0,0.6);
   background-size: cover;
   background-position: center;
@@ -1087,7 +1087,7 @@ html[data-reduced-motion] .qx-fd.flip b {
   width: 20px;
   height: 20px;
   background: var(--qx-main-color);
-  color: var(--qx-on-main,#fff);
+  color: var(--qx-on-main,var(--qx-c-white));
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -1113,7 +1113,7 @@ html[data-reduced-motion] .qx-fd.flip b {
   border: 0;
   border-radius: 999px;
   background: var(--qx-main-color);
-  color: var(--qx-on-main,#fff);
+  color: var(--qx-on-main,var(--qx-c-white));
   cursor: pointer;
   font: inherit;
   font-weight: 800;
@@ -1210,7 +1210,7 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 @media (hover: hover) and (pointer: fine) {
 .hijri-day.today:hover{
-  background: var(--qx-main-color);
+  background: var(--qx-hover);
 }
 }
 
@@ -1773,7 +1773,7 @@ html body .g-menu-item:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::b
 
 .qx-tracker-open-label { color:var(--qx-main-color); font-weight:700; }
 
-.qx-tracker-card-edit { position:absolute; right:10px; bottom:8px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-card-bg); color:var(--qx-text-color); padding:5px 10px; font:inherit; font-size:var(--qx-fs-xs); cursor:pointer; }
+.qx-tracker-card-edit { position:absolute; right:10px; bottom:12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-card-bg); color:var(--qx-text-color); padding:5px 10px; font:inherit; font-size:var(--qx-fs-xs); cursor:pointer; }
 
 .trk-row {
   display: flex;
@@ -2332,7 +2332,7 @@ body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved
 .qx-theme-card {position:relative;border:1px solid var(--qx-border);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--qx-card-bg);transition:transform .18s ease,border-color .18s ease;min-height:88px;display:flex;flex-direction:column}
 
 
-.qx-theme-new {position:absolute;top:6px;left:6px;padding:2px 9px;border-radius:999px;background:var(--qx-main-color);color:var(--qx-on-main,#fff);font-size:11px;font-weight:700;line-height:1.5;}
+.qx-theme-new {position:absolute;top:6px;left:6px;padding:2px 9px;border-radius:999px;background:var(--qx-main-color);color:var(--qx-on-main,var(--qx-c-white));font-size:11px;font-weight:700;line-height:1.5;}
 
 html[data-qx-theme]:not([data-qx-flat]) .home-tile,
 html[data-qx-theme]:not([data-qx-flat]) .set-row { background:var(--qx-card-bg); }
@@ -2623,7 +2623,7 @@ body.inside-page .ayah .no {
   width:4px;
   height:4px;
   border-radius:50%;
-  background:#8e8e93;
+  background:var(--qx-c-meta);
 }
 
 .qx-ptr {
@@ -2924,7 +2924,7 @@ body:not(.read-wide) #app,
 
 }
 
-.qx-fa-brand strong {font-size:15px;font-weight:700;color:var(--qx-on-main,#fff);}
+.qx-fa-brand strong {font-size:15px;font-weight:700;color:var(--qx-on-main,var(--qx-c-white));}
 
 .qx-fa-single-main strong {
   display:block;
@@ -3114,7 +3114,7 @@ html.in-app #pwaBanner {
 /* ---------- Shared UI overrides (header, nav, audio bar, buttons, focus, modals) ---------- */
 
 .audio-top-row .audio-info small {
-  color: #47645E;
+  color: var(--qx-c-teal-deep);
 }
 
 .g-menu-item {
@@ -3220,7 +3220,7 @@ html.in-app #pwaBanner {
 [data-theme="dark"] .qx-center-btn {
   background: var(--qx-main-color);
   color: var(--qx-on-main);
-  border: 1px solid color-mix(in srgb, var(--qx-main-color) 65%, #fff);
+  border: 1px solid color-mix(in srgb, var(--qx-main-color) 65%, var(--qx-c-white));
   box-shadow: 0 2px 10px rgba(0,0,0,.35);
 }
 
@@ -3228,7 +3228,7 @@ html.in-app #pwaBanner {
   border-color: var(--qx-main-color);
 }
 
-.qx-fa-topbar .qx-fa-back {width:36px;height:36px;flex:0 0 36px;border:0;background:transparent;color:var(--qx-on-main,#fff);font-size:22px;}
+.qx-fa-topbar .qx-fa-back {width:36px;height:36px;flex:0 0 36px;border:0;background:transparent;color:var(--qx-on-main,var(--qx-c-white));font-size:22px;}
 
 .qx-fa-row.current {
   border-color: var(--qx-main-color);
@@ -3573,9 +3573,10 @@ body .audio-bar.with-nav {
 }
 
 .hijri-day.today {
-  background: var(--qx-main-color);
-  color: var(--qx-on-main);
+  background: var(--qx-card-bg);
+  color: var(--qx-main-color);
   border-color: var(--qx-main-color);
+  box-shadow: inset 0 0 0 1px var(--qx-main-color);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -4098,7 +4099,7 @@ nav button {
 /* ১) সূরা তালিকার হেডার: ব্যানার radius, তীর/আইকনের সমান padding, ১১৪টি ট্যাগ ও সার্চ বক্স */
 .qx-full-audio-page .qx-fa-topbar {border-radius:18px;padding:10px 16px 10px 8px;gap:10px;}
 
-.qx-sb2 .qx-sb-chip {display:inline-flex;align-items:center;min-height:26px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:.7em;line-height:1;white-space:nowrap;}
+.qx-sb2 .qx-sb-chip {display:inline-flex;align-items:center;min-height:26px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:var(--qx-c-white);font-size:.7em;line-height:1;white-space:nowrap;}
 
 /* ৩) সিক বার: .qx-fa-progress এর সাথে শেয়ার করা স্টাইল থেকে আলাদা করে নিজস্ব নিয়ম */
 .audio-bar .audio-progress-top {
@@ -4277,8 +4278,6 @@ nav button {
 }
 
 @media (hover: hover) and (pointer: fine) {
-.close-btn:hover,
-.pp-close:hover,
 .qx-district-sheet-close:hover,
 .hijri-info-close:hover,
 .sheet-head>button:hover{background:var(--qx-ibtn-hover);color:var(--qx-text-color);}
@@ -4761,7 +4760,7 @@ body.inside-page .qx-saved .ayah .no {flex-wrap:nowrap;justify-content:space-bet
   display: block;
 }
 
-.qx-fa-row-play.on {background:var(--qx-top-bar,var(--qx-main-color));color:var(--qx-on-main,#fff);}
+.qx-fa-row-play.on {background:var(--qx-top-bar,var(--qx-main-color));color:var(--qx-on-main,var(--qx-c-white));}
 
 @media(max-width:420px){
 header .bar {
@@ -5048,7 +5047,7 @@ html[data-size="lite"] .g-quick-btn .ms {
   place-items: center;
   cursor: pointer;
   background:var(--qx-main-color);
-  color:var(--qx-on-main,#fff);
+  color:var(--qx-on-main,var(--qx-c-white));
   border:1px solid var(--qx-main-color);
 }
 
@@ -5138,7 +5137,7 @@ html[data-size="lite"] .ayah .ar {
 /* ---------- Hijri calendar ---------- */
 
 /* আইকন বাটন (✕ বন্ধ): পপ আপ, শিট, জেলা পিকার, হিজরি তথ্য — সব এক চেহারা */
-.close-btn,.pp-close,.qx-district-sheet-close,.hijri-info-close,.sheet-head>button {
+.qx-district-sheet-close,.hijri-info-close,.sheet-head>button {
   display:grid;place-items:center;flex:0 0 var(--qx-ibtn-size);width:var(--qx-ibtn-size);height:var(--qx-ibtn-size);
   box-sizing:border-box;padding:0;border:1px solid var(--qx-ibtn-border);border-radius:var(--qx-ibtn-radius);
   background:var(--qx-ibtn-bg);color:var(--qx-ibtn-color);font-size:calc(22px * var(--qx-scale));line-height:1;cursor:pointer;
@@ -5496,7 +5495,7 @@ html[data-qx-theme] #gridPopupBox { background:var(--qx-card-bg); border-color:v
 
 .qx-theme-card .check {position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--qx-main-color);color: var(--qx-on-main);display:none;place-items:center;font-size:12px}
 
-.qx-settings-theme-card .qx-theme-check {display:none;position:absolute;top:6px;right:6px;color:var(--qx-main-color);background:#fff;border-radius:50%;line-height:1;font-size:calc(22px * var(--qx-scale))}
+.qx-settings-theme-card .qx-theme-check {display:none;position:absolute;top:6px;right:6px;color:var(--qx-main-color);background:var(--qx-c-white);border-radius:50%;line-height:1;font-size:calc(22px * var(--qx-scale))}
 
 .qx-pop-theme .qx-btn {flex:0 0 auto;width:auto;margin:0;padding:0 14px;}
 
@@ -5700,13 +5699,13 @@ label.set-row {
   height: calc(22px * var(--qx-scale));
   border-radius: 50%;
   transition: transform .22s cubic-bezier(.2,.7,.3,1);
-  background: #fff;
+  background: var(--qx-c-white);
   box-shadow: 0 1px 3px rgba(0,0,0,.28);
 }
 
 .set-switch:checked::after {
   transform: translateX(calc(16px * var(--qx-scale)));
-  background: #fff;
+  background: var(--qx-c-white);
 }
 
 .set-select {
@@ -5813,7 +5812,7 @@ label.set-row {
   border:0;
   border-radius:999px;
   background:var(--qx-main-color);
-  color:var(--qx-on-main,#fff);
+  color:var(--qx-on-main,var(--qx-c-white));
   font-size:18px;
   font-weight:600;
   display:grid;
@@ -5851,7 +5850,7 @@ label.set-row {
 
 [data-theme="dark"] .set-switch:checked {background:var(--qx-main-color);}
 
-[data-theme="dark"] .set-switch:checked::after {background:#fff;}
+[data-theme="dark"] .set-switch:checked::after {background:var(--qx-c-white);}
 
 #gridDropdown .g-menu-item[data-popup="settings"] {
   margin-top:8px;
@@ -5861,7 +5860,7 @@ label.set-row {
 }
 
 .qx-sheet-switch.on::after {
-  background: #CCFBF1;
+  background: var(--qx-c-mint-hc);
   transform: translateX(18px);
 }
 
@@ -5936,7 +5935,7 @@ html.in-app .install-menu-item.show {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--qx-c-white);
   box-shadow: 0 1px 3px rgba(0,0,0,.2);
   transition: transform .2s ease, background-color .2s ease;
 }
@@ -5944,7 +5943,7 @@ html.in-app .install-menu-item.show {
 .qx-ios-toggle i {
   width: 20px;
   height: 20px;
-  background: #fff;
+  background: var(--qx-c-white);
   border-radius: 50%;
   position: absolute;
   top: 2px;
@@ -5962,7 +5961,7 @@ html.in-app .install-menu-item.show {
   margin-top: 2px;
   font-size: 12px;
   font-weight: 400;
-  color: #6b7280;
+  color: var(--qx-c-meta);
   line-height: 1.35;
 }
 
@@ -5996,11 +5995,11 @@ body.inside-page .ayah .bn {
 }
 
 [data-theme="dark"] .qx-sheet-switch {
-  background: #3a4556;
+  background: var(--qx-c-navy);
 }
 
 [data-theme="dark"] .qx-ios-toggle {
-  background: #3a4556;
+  background: var(--qx-c-navy);
 }
 
 .set-choice-row .set-label {
@@ -6019,13 +6018,13 @@ body.inside-page .ayah .bn {
 
 }
 
-[data-theme="dark"] .set-switch::after {background:#e5e7eb;}
+[data-theme="dark"] .set-switch::after {background:var(--qx-c-gray);}
 
 [data-theme="dark"] .qx-ios-toggle.on {
   background: var(--qx-main-color);
 }
 
-[data-theme="dark"] .set-switch {background:#4a5568;}
+[data-theme="dark"] .set-switch {background:var(--qx-c-night-border);}
 
 /* ---------- Dashboard editor & gestures ---------- */
 
@@ -6192,7 +6191,7 @@ body.inside-page .ayah .bn {
   height:28px;
   border-radius:50%;
   background:var(--qx-main-color);
-  color:var(--qx-on-main,#fff);
+  color:var(--qx-on-main,var(--qx-c-white));
   font-size:18px;
 }
 
@@ -6219,7 +6218,7 @@ body.inside-page .ayah .bn {
   height:50px;
   border-radius:12px;
   background:var(--qx-main-color);
-  color:var(--qx-on-main,#fff);
+  color:var(--qx-on-main,var(--qx-c-white));
   font-size:17px;
   font-weight:600;
   border:0;
@@ -6829,3 +6828,128 @@ body.inside-page .ayah .bn {
  * Next actions: Update index.html and sw.js as described in header
  * ===========================================================================
  */
+
+
+/* [TAFSIR-REDESIGN] start - Phase 3.3 Dedicated Tafsir UI redesign */
+.qx-tafsir-overlay .qx-tafsir-modal {
+  width: min(720px, calc(100vw - 24px));
+  max-width: 720px;
+  max-height: min(85vh, 800px);
+  display: flex;
+  flex-direction: column;
+}
+
+.qx-tafsir-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--qx-border);
+  position: sticky;
+  top: 0;
+  background: var(--qx-card-bg);
+  z-index: 1;
+}
+
+.qx-tafsir-header-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qx-tafsir-title {
+  font-size: var(--qx-fs-lg);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--qx-text-color);
+  margin: 0;
+}
+
+.qx-tafsir-subtitle {
+  font-size: var(--qx-fs-sm);
+  color: var(--qx-meta-color);
+  line-height: 1.4;
+}
+
+.qx-tafsir-body {
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 65ch;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.qx-tafsir-ar {
+  font-family: "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-size: calc(28px * var(--qx-scale));
+  line-height: 2;
+  text-align: right;
+  direction: rtl;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--qx-border);
+  background: color-mix(in srgb, var(--qx-main-color) 4%, var(--qx-card-bg));
+  color: var(--qx-text-color);
+}
+
+.qx-tafsir-bn {
+  font-size: var(--qx-fs-md);
+  line-height: 1.9;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--qx-border);
+  color: var(--qx-text-color);
+  background: var(--qx-card-bg);
+}
+
+.qx-tafsir-content {
+  font-size: var(--qx-fs);
+  line-height: 2;
+  padding: 20px;
+  color: var(--qx-text-color);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.qx-tafsir-content p {
+  margin: 0 0 16px;
+}
+
+.qx-tafsir-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--qx-border);
+  background: var(--qx-card-bg);
+  position: sticky;
+  bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .qx-tafsir-overlay .qx-tafsir-modal {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+    margin: 0;
+  }
+  .qx-tafsir-ar {
+    font-size: calc(24px * var(--qx-scale));
+    padding: 16px;
+  }
+  .qx-tafsir-bn, .qx-tafsir-content {
+    padding: 16px;
+  }
+}
+
+[data-theme="dark"] .qx-tafsir-ar {
+  background: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-card-bg));
+}
+/* [TAFSIR-REDESIGN] end */
