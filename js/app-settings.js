@@ -448,11 +448,9 @@ openJuz = async function(n, y){ pushReaderState(); return _origOpenJuz(n, y); };
 /* ===== জেসচার সিস্টেম =====
    নতুন জেসচার যোগ করতে: ১) QX_GESTURES তালিকায় একটা এন্ট্রি দিন, ২) নিচে তার হ্যান্ডলার লিখুন, শুরুতে qxGestureOn("id") দিয়ে চেক করুন।
    কাস্টমাইজেশন মেনুর "জেসচার" অংশে অন/অফ সুইচ নিজে থেকেই চলে আসবে। */
-/* জেসচার অংশের আইকন: Material Symbols (Rounded, FILL0) SVG পাথ; animation = তিনটা overlapping বৃত্ত (থিমের রঙে)।
-   এখানে নেই এমন নাম হলে আইকন ফন্ট (material-symbols-rounded.woff2) থেকে আসে। */
+/* জেসচার অংশের Material Symbols আইকন local material-symbols-rounded.woff2 ফন্ট থেকে আসে;
+   animation = তিনটি overlapping বৃত্তের নিজস্ব SVG চিহ্ন। */
 const QX_ICON_PATHS = {
-  swipe_right: '<path d="M11.83,22q-0.6,0-1.15-0.23T9.7,21.13L4.6,16l0.75-0.78q0.4-0.4 0.94-0.54T7.35,14.7L9,15.18V7Q9,6.57 9.29,6.29Q9.58,6 10,6t0.71,0.29T11,7V17.83L8.58,17.15l2.55,2.55q0.13,0.13 0.31,0.21T11.83,20H16q0.82,0 1.41-0.59T18,18V14q0-0.43 0.29-0.71T19,13t0.71,0.29T20,14v4q0,1.65-1.18,2.82T16,22H11.83ZM12,15V11q0-0.43 0.29-0.71T13,10t0.71,0.29T14,11v4H12Zm3,0V12q0-0.43 0.29-0.71T16,11q0.43,0 0.71,0.29T17,12v3H15ZM2,7Q2.75,4.35 5.55,2.67T12,1q2.35,0 4.53,0.77T20.5,4.02V2H22V7H17V5.5h2.9q-1.65-1.45-3.68-2.23T12,2.5q-2.95,0-5.21,1.2T3.58,7H2ZM14.5,17Z"/>',
-  swap_horiz: '<path d="M7,20L2,15l5-5l1.4,1.42L5.83,14H13v2H5.83L8.4,18.58L7,20Zm10-6l-1.4-1.43L18.18,10H11V8h7.18L15.6,5.43L17,4l5,5l-5,5Z"/>',
   animation: '<circle cx="6" cy="12" r="6" fill-opacity=".3"/><circle cx="12" cy="12" r="6" fill-opacity=".6"/><circle cx="18" cy="12" r="6"/>'
 };
 function qxSetIco(name){
