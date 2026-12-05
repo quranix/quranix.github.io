@@ -471,10 +471,10 @@ function renderMore(){
       title: "ইসলামিক জ্ঞান",
       items: [
         { id:"asma", icon:"i_asma", title:"৯৯ নাম", sub:"আসমাউল হুসনা", action:function(){ setMode("asma"); } },
-        { id:"dict", icon:"abc", title:"শব্দার্থ", sub:"কুরআনের ১৫০টি জরুরি শব্দ", action:function(){ setMode("dict"); } },
+        { id:"dict", icon:"dictionary", title:"শব্দার্থ", sub:"কুরআনের ১৫০টি জরুরি শব্দ", action:function(){ setMode("dict"); } },
         { id:"zakat", icon:"i_zakat", title:"যাকাত", sub:"যাকাতের পরিচিতি", action:function(){ setMode("zakat"); } },
         { id:"hajj", icon:"i_hajj", title:"হজ্জ", sub:"হজ্জের পরিচিতি", action:function(){ setMode("hajj"); } },
-        { id:"books", icon:"menu_book", title:"বই ও অনুচ্ছেদ", sub:"বই ও লেখা", action:function(){ setMode("books"); } },
+        { id:"books", icon:"article", title:"বই ও অনুচ্ছেদ", sub:"বই ও লেখা", action:function(){ setMode("books"); } },
         { id:"ramadan", icon:"i_ramadan", title:"রমজান", sub:"রমজান ক্যালেন্ডার ও আমল", action:function(){ setMode("ramadan"); } },
         { id:"kalima", icon:"i_kalima", title:"কালিমা", sub:"ঈমানের ঘোষণা", action:function(){ setMode("kalima"); } }
       ]
@@ -496,7 +496,7 @@ function renderMore(){
         { id:"install", icon:"smartphone", title:"Quranix অ্যাপ", sub:"ইনস্টল ও অ্যাপ ব্যবহার", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("pwa"); } },
         { id:"share", icon:"share", title:"শেয়ার", sub:"Quranix অন্যদের জানান", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("share"); } },
         { id:"donate", icon:"favorite", title:"সহযোগিতা করুন", sub:"Quranix-কে সহায়তা", action:function(){ if(typeof window.qxOpenDonate==="function") window.qxOpenDonate(); else if(typeof showToast==="function") showToast("সহযোগিতা পেজের তথ্য এখনো যুক্ত করা হয়নি"); } },
-        { id:"help", icon:"help", title:"Help Center", sub:"ব্যবহার নির্দেশিকা", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("help"); } }
+        { id:"help", icon:"help_center", title:"Help Center", sub:"ব্যবহার নির্দেশিকা", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("help"); } }
       ]
     }
   ];
