@@ -520,7 +520,7 @@ function renderMore(){
       })).visible;
       if(!arranged.length) return;
       const section = mk("section", "qx-more-group");
-      section.appendChild(mk("h2", "qx-more-group-title", group.title));
+      section.appendChild(mk("h2", "qx-more-tools-divider", group.title));
       const list = mk("div", viewClass);
       arranged.forEach(function(entry){
         const item = entry.item;
