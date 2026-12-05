@@ -2726,12 +2726,11 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       quran: true,
       more: true,
       dua: hasPageElement(".qx-dua-headerbar"),
-      hadith: hasPageElement(".qx-hadith-headerbar") || hasPageElement("input.asma-search"),
-      dict: hasPageElement(".qx-search input"),
-      asma: hasPageElement(".qx-asma-headerbar")
+      hadith: hasPageElement(".qx-hadith-headerbar"),
+      dict: hasPageElement(".qx-search input")
     };
     var searchAllowed = pageSearchReady[activeMode] === true;
-    var searchAllowed = pageSearchReady[activeMode] === true;    if (searchBtn) searchBtn.hidden = !searchAllowed;
+    if (searchBtn) searchBtn.hidden = !searchAllowed;
     if (quranSettingsBtn) quranSettingsBtn.hidden = activeMode !== "quran";
     var gridMenu = document.getElementById("gridMenu");
     if (gridMenu) gridMenu.hidden = !(isQuranHome || activeMode === "more");
@@ -2756,8 +2755,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       buttons.qxHeaderTrackerHabitsBtn.hidden = false;
     } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {
       buttons.qxHeaderDictTypeBtn.hidden = false;
-    } else if (activeMode === "asma" && hasPageElement(".qx-asma-headerbar")) {
-      buttons.qxHeaderAsmaMeaningBtn.hidden = false;
     }
   }
 
@@ -2772,11 +2769,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       if (activeMode === "hadith") {
         e.preventDefault(); e.stopPropagation();
         focusPageSearch("#app .qx-hadith-headerbar .qx-page-header-search, #app input.asma-search", "হাদিসের সার্চ বক্স পাওয়া যায়নি");
-        return;
-      }
-      if (activeMode === "asma") {
-        e.preventDefault(); e.stopPropagation();
-        focusPageSearch("#app .qx-asma-headerbar .qx-page-header-search", "৯৯ নামের সার্চ বক্স পাওয়া যায়নি");
         return;
       }
       if (activeMode === "dict") {
