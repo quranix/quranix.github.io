@@ -2687,31 +2687,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     else showToast("শব্দের ধরন বাছাই এখন পাওয়া যাচ্ছে না");
   });
 
-  // ৯৯ নাম: বিদ্যমান search filter এবং অর্থ/ব্যাখ্যার field selector।
-  makeButton("qxHeaderAsmaMeaningBtn", "menu_book", "অর্থ ও ব্যাখ্যা", "অর্থ/ব্যাখ্যা বাছাই", function(){
-    var nav = document.querySelector("#app .qx-asma-headerbar .qx-page-header-categories");
-    if (!nav) { showToast("অর্থ ও ব্যাখ্যার অপশন পাওয়া যায়নি"); return; }
-    var choices = Array.prototype.slice.call(nav.querySelectorAll(".qx-page-category"));
-    var meaning = choices.find(function(b){ return b.textContent.trim() === "অর্থ"; });
-    var explanation = choices.find(function(b){ return b.textContent.trim() === "ব্যাখ্যা"; });
-    if (typeof window.qxSheet === "function") {
-      window.qxSheet("কোন তথ্য দেখবেন?", function(box, close){
-        [[meaning,"অর্থ"],[explanation,"ব্যাখ্যা"]].forEach(function(entry){
-          if (!entry[0]) return;
-          var b = document.createElement("button");
-          b.type = "button";
-          b.className = "qx-btn ghost";
-          b.style.cssText = "width:100%;margin:4px 0;";
-          b.textContent = entry[1];
-          b.onclick = function(){ entry[0].click(); close(); };
-          box.appendChild(b);
-        });
-      });
-    } else {
-      scrollToElement(nav);
-    }
-  });
-
   function syncHeader(nextMode){
     // Source of truth is the app's global `mode` (it can change without qxNavHighlight, e.g. refresh restore).
     activeMode = nextMode || (typeof mode !== "undefined" && mode ? mode : activeMode);
