@@ -230,7 +230,7 @@ window.qxThemeSeasonPopup = function(){
 (function qxRestoreThemeAndLanguage(){
   window.qxThemesReady.then(function(themes){
     let saved = lsGet("qx_theme_config", null);
-    if(saved && saved.id && window.qxThemeIsExpired(saved.id)) saved = window.qxThemeFallback();
+    if(saved && saved.id && (!themes.some(function(theme){ return theme.id===saved.id; }) || window.qxThemeIsExpired(saved.id))) saved = window.qxThemeFallback();
     if(!saved || !saved.id) saved = themes.find(function(theme){ return theme.id === "default"; }) || themes[0];
     if(saved) window.qxThemeApply(saved, true);
     window.qxSyncThemeColor();
@@ -887,7 +887,27 @@ function qxCleanTasbih(source){
   return {
     k:keys.includes(source.k)?source.k:"sub",
     c:counts,
-    t:[0,33,99,100].includes(source.t)?source.t:33
+    t:[0,33,99,100].includes(source.t)?source.t:33,
+    sound:source.sound===true,
+    vibration:source.vibration!==false
+  };
+}
+
+const QX_BACKUP_EDITIONS=["bn.bengali","bn.zakaria","en.sahih","en.yusufali","en.asad","en.pickthall"];
+function qxCleanGestures(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const out={};
+  QX_GESTURES.forEach(function(item){
+    if(typeof source[item.id]==="boolean") out[item.id]=source[item.id];
+  });
+  return out;
+}
+function qxCleanTrackerCardCfg(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const goal=Number(source.goal);
+  return {
+    goal:Number.isFinite(goal)?Math.max(1,Math.min(100,Math.round(goal))):80,
+    color:typeof source.color==="string" && /^#[0-9a-fA-F]{6}$/.test(source.color)?source.color:"#16a34a"
   };
 }
 function qxCleanLast(source){
@@ -1096,6 +1116,9 @@ async function exportUserBackup(){
       reciter: lsGet("reciter", "Saood_ash-Shuraym_128kbps"),
       fs: parseInt(localStorage.getItem("fs")) || 30,
       theme: lsGet("theme", null),
+      themeId: lsGet("qx_theme", "default"),
+      gestures: qxGestureCfg(),
+      trackerCard: lsGet("quranix_tracker_card_cfg", null),
       appPrefs
     }
   };
@@ -1140,6 +1163,10 @@ function qxSafeParseBackup(raw){
     if(d.dstAdd !== undefined && !Number.isFinite(d.dstAdd)) return null;
     if(d.fs !== undefined && (!Number.isFinite(d.fs) || d.fs < 20 || d.fs > 48)) return null;
     if(d.theme !== undefined && d.theme !== null && d.theme !== "dark" && d.theme !== "light" && d.theme !== "system") return null;
+    if(d.edition !== undefined && !QX_BACKUP_EDITIONS.includes(d.edition)) return null;
+    if(d.themeId !== undefined && (typeof d.themeId !== "string" || !/^[a-z0-9-]{1,64}$/.test(d.themeId))) return null;
+    if(d.gestures !== undefined && (!d.gestures || typeof d.gestures !== "object" || Array.isArray(d.gestures))) return null;
+    if(d.trackerCard !== undefined && (!d.trackerCard || typeof d.trackerCard !== "object" || Array.isArray(d.trackerCard))) return null;
     if(d.appPrefs !== undefined && (!d.appPrefs || typeof d.appPrefs !== "object" || Array.isArray(d.appPrefs))) return null;
     if(d.notes !== undefined) d.notes = qxCleanNotes(d.notes);
     if(d.goal !== undefined) d.goal = qxCleanGoal(d.goal);
@@ -1148,6 +1175,8 @@ function qxSafeParseBackup(raw){
     if(d.hadithBookmarks !== undefined) d.hadithBookmarks = qxCleanHadithBookmarks(d.hadithBookmarks);
     if(d.khatam !== undefined) d.khatam = qxCleanKhatam(d.khatam);
     if(d.tasbih !== undefined) d.tasbih = qxCleanTasbih(d.tasbih);
+    if(d.gestures !== undefined) d.gestures = qxCleanGestures(d.gestures);
+    if(d.trackerCard !== undefined) d.trackerCard = qxCleanTrackerCardCfg(d.trackerCard);
     if(d.last !== undefined) d.last = qxCleanLast(d.last);
     if(d.loc !== undefined) d.loc = qxCleanLocation(d.loc);
     if(d.appPrefs !== undefined) d.appPrefs = qxCleanAppPrefs(d.appPrefs);
@@ -1181,6 +1210,9 @@ function importUserBackup(file, onDone){
     if(d.notes && typeof d.notes === "object" && !Array.isArray(d.notes)) add("notes", d.notes);
     if(d.goal && Array.isArray(d.goal.readKeys)) add("goal", d.goal);
     if(d.tasbih && d.tasbih.c && typeof d.tasbih.c === "object") add("tasbih", d.tasbih);
+    if(d.gestures && typeof d.gestures === "object") add("qxGestures", d.gestures);
+    if(d.trackerCard && typeof d.trackerCard === "object") add("quranix_tracker_card_cfg", d.trackerCard);
+    if(d.themeId && typeof d.themeId === "string") add("qx_theme", d.themeId);
     if(d.loc && Number.isFinite(d.loc.lat) && Number.isFinite(d.loc.lng) && typeof d.loc.n === "string") add("loc", d.loc);
     if(d.asr === 1 || d.asr === 2) add("asr", d.asr);
     if(d.calcMethod && CALC_METHODS[d.calcMethod]) add("calcMethod", d.calcMethod);
@@ -1193,7 +1225,7 @@ function importUserBackup(file, onDone){
     if(Array.isArray(d.hadithBookmarks)) add("quranix_hadith_bookmarks", d.hadithBookmarks);
     if(d.khatam && typeof d.khatam === "object" && !Array.isArray(d.khatam)) add("quranix_khatam", d.khatam);
     if(d.tracker && typeof d.tracker === "object" && !Array.isArray(d.tracker)) add("quranix_tracker", d.tracker);
-    if(d.edition === "bn.bengali" || d.edition === "bn.zakaria") add("edition", d.edition);
+    if(d.edition && QX_BACKUP_EDITIONS.includes(d.edition)) add("edition", d.edition);
     if(d.reciter && RECITERS.some(r => r[0] === d.reciter)) add("reciter", d.reciter);
     if(Number.isFinite(d.fs) && d.fs >= 20 && d.fs <= 48) add("fs", d.fs);
     if(d.theme === "dark" || d.theme === "light" || d.theme === "system") add("theme", d.theme);
@@ -1239,7 +1271,7 @@ function importUserBackup(file, onDone){
     if(typeof d.tzMode === "string") tzMode = d.tzMode;
     if(Number.isFinite(d.dstAdd)) dstAdd = d.dstAdd;
     if(d.prayerAlerts && d.prayerAlerts.prayers && typeof d.prayerAlerts.prayers === "object") alertCfg = d.prayerAlerts;
-    if(d.edition === "bn.bengali" || d.edition === "bn.zakaria"){
+    if(d.edition && QX_BACKUP_EDITIONS.includes(d.edition)){
       currentEdition = d.edition;
       const trSel = document.getElementById("transSel");
       if(trSel) trSel.value = currentEdition;
@@ -1251,6 +1283,14 @@ function importUserBackup(file, onDone){
     }
     if(d.theme === "dark" || d.theme === "light" || d.theme === "system"){
       window.qxSetDisplayMode(d.theme);
+    }
+    if(d.gestures && typeof d.gestures === "object") qxGestureApply();
+    if(d.themeId && typeof d.themeId === "string" && window.qxThemesReady){
+      window.qxThemesReady.then(function(themes){
+        const selected=themes.find(function(item){ return item.id===d.themeId; });
+        if(selected) window.qxThemeApply(selected,true);
+        else window.qxThemeApply(themes.find(function(item){ return item.id==="default"; }) || themes[0],true);
+      });
     }
     if(d.appPrefs && typeof d.appPrefs === "object" && !Array.isArray(d.appPrefs)){
       appPrefs = { ...appPrefs, ...d.appPrefs };
@@ -1859,7 +1899,7 @@ function openSettingsModal(initialPage) {
     const available = themes.filter(function(theme){ return window.qxThemeSeasonActive(theme.season); });
     available.forEach(qxRenderThemeCard);
     const selected = lsGet("qx_theme_config", null);
-    if(selected && window.qxThemeIsExpired(selected.id)) qxThemeApply(window.qxThemeFallback(), true);
+    if(selected && (!themes.some(function(theme){ return theme.id===selected.id; }) || window.qxThemeIsExpired(selected.id))) qxThemeApply(window.qxThemeFallback(), true);
     else if(selected) qxThemeApply(selected, true);
     else {
       const preset = available.find(function(theme){ return theme.id === lsGet("qx_theme","default"); })
