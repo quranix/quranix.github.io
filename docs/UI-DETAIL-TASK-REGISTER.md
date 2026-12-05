@@ -37,3 +37,8 @@
 - Do not add `!important`; preserve existing section markers, CSS rule order and JavaScript load order.
 - Do not update `sw.js` until all source, style, data and asset changes are complete.
 - No application code, runtime behavior, or Service Worker cache was changed by adding this task register.
+
+15. [ ] **Gesture icon renderer:** In `js/apps.js`, `qxSetIco(name)` currently writes the literal placeholder `{{name}}` for every non-SVG icon instead of rendering a Material Symbols ligature. Replace this placeholder with the existing local Material Symbols icon element/font path; do not add another icon source or duplicate renderer. Keep the existing animation SVG behavior.
+16. [ ] **Gesture icon mapping:** Verify the approved icon names for Swipe, Double Tap, Long Press, Pull to Refresh, and Home Long Press against the local `material-symbols-rounded.woff2` font. Use the intended glyphs (not alphabetic placeholders); keep all gesture icon definitions together in `js/apps.js`.
+17. [!] **Gesture icon visual validation:** Recheck the Settings → Gestures & Animation rows on mobile, tablet, and desktop. Confirm that no letters/placeholders (such as the S/A/P/P appearance in the reported screenshot) are visible, each icon matches its label, and the animation icon remains intact. Record browser/device validation separately from source implementation.
+
