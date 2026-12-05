@@ -36,5 +36,21 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/screenshot-narrow-1.png",
+      "sizes": "720x1445",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "হোম স্ক্রিন"
+    },
+    {
+      "src": "icons/screenshot-narrow-2.png",
+      "sizes": "720x1445",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "অডিও কুরআন"
+    }
   ]
 }

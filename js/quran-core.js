@@ -1266,8 +1266,8 @@ var HADITH_CDN='https://cdn.jsdelivr.net/gh/kafelanetwork/hadith-api@'+HADITH_CD
         var id=b.dataset.pkgreadHadith, corpus=HADITH_CORPUS.find(function(c){return c.id===id;});
         if(!corpus || typeof openLocalHadithBook!=='function') return;
         overlay.classList.remove('open');
+        if(typeof setMode==='function') setMode('hadith');
         openLocalHadithBook(corpus.local);
-      };
     });
     box.querySelectorAll('[data-pkgread-tafsir]').forEach(function(b){
       b.onclick=async function(){

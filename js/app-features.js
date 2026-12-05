@@ -2712,19 +2712,26 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     }
   });
 
-  function syncHeader(mode){
-    activeMode = mode || activeMode;
+  function syncHeader(nextMode){
+    // Source of truth is the app's global `mode` (it can change without qxNavHighlight, e.g. refresh restore).
+    activeMode = nextMode || (typeof mode !== "undefined" && mode ? mode : activeMode);
     Object.keys(buttons).forEach(function(id){ buttons[id].hidden = true; });
 
     var homeButton = document.getElementById("navHome");
     var isQuranHome = activeMode === "quran" && homeButton && homeButton.classList.contains("on") &&
       !document.body.classList.contains("reader-active") && !(typeof reading !== "undefined" && reading);
-    var searchAllowed = true;
-    if (activeMode === "dua") searchAllowed = hasPageElement(".qx-dua-headerbar");
-    if (activeMode === "hadith") searchAllowed = hasPageElement(".qx-hadith-headerbar");
-    if (activeMode === "dict") searchAllowed = hasPageElement(".qx-search input");
-    if (activeMode === "asma") searchAllowed = hasPageElement(".qx-asma-headerbar");
-    if (searchBtn) searchBtn.hidden = !searchAllowed;
+        // সার্চ বাটন শুধু সেই পেজে দেখাবে যেখানে সার্চ আছে: কুরআন ও আরও (গ্লোবাল সার্চ), অথবা পেজের নিজস্ব সার্চ বক্স।
+    // তালিকার বাইরের কোনো পেজে (নামাজ, তাসবিহ, রমজান, ট্র্যাকার ইত্যাদি) বাটন লুকানো থাকবে।
+    var pageSearchReady = {
+      quran: true,
+      more: true,
+      dua: hasPageElement(".qx-dua-headerbar"),
+      hadith: hasPageElement(".qx-hadith-headerbar") || hasPageElement("input.asma-search"),
+      dict: hasPageElement(".qx-search input"),
+      asma: hasPageElement(".qx-asma-headerbar")
+    };
+    var searchAllowed = pageSearchReady[activeMode] === true;
+    var searchAllowed = pageSearchReady[activeMode] === true;    if (searchBtn) searchBtn.hidden = !searchAllowed;
     if (quranSettingsBtn) quranSettingsBtn.hidden = activeMode !== "quran";
     var gridMenu = document.getElementById("gridMenu");
     if (gridMenu) gridMenu.hidden = !(isQuranHome || activeMode === "more");
@@ -2764,7 +2771,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       }
       if (activeMode === "hadith") {
         e.preventDefault(); e.stopPropagation();
-        focusPageSearch("#app .qx-hadith-headerbar .qx-page-header-search", "হাদিসের সার্চ বক্স পাওয়া যায়নি");
+        focusPageSearch("#app .qx-hadith-headerbar .qx-page-header-search, #app input.asma-search", "হাদিসের সার্চ বক্স পাওয়া যায়নি");
         return;
       }
       if (activeMode === "asma") {
@@ -2791,7 +2798,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   }
   var appRoot = document.getElementById("app");
   if (appRoot && typeof MutationObserver !== "undefined") {
-    var pageHeaderObserver = new MutationObserver(function(){ syncHeader(activeMode); });
+    var pageHeaderObserver = new MutationObserver(function(){ syncHeader(); });
     pageHeaderObserver.observe(appRoot, { childList:true, subtree:true });
   }
   syncHeader("quran");
