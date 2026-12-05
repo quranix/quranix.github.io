@@ -70,6 +70,7 @@
 
     const panel = document.createElement("section");
     panel.className = "qx-picker-panel";
+    panel.id = id + "-dialog";
     panel.setAttribute("role", "dialog");
     if (isMobile) panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-label", settings.title || settings.ariaLabel || "একটি অপশন নির্বাচন করুন");
@@ -119,7 +120,7 @@
     list.id = id + "-list";
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-label", settings.ariaLabel || settings.title || "অপশন");
-    anchor.setAttribute("aria-controls", list.id);
+    anchor.setAttribute("aria-controls", panel.id);
     panel.appendChild(list);
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
@@ -302,7 +303,7 @@
     trigger.type = "button";
     trigger.className = (select.className ? select.className + " " : "") + "qx-picker-trigger";
     trigger.style.cssText = select.style.cssText;
-    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-haspopup", "dialog");
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-label", labelForSelect(select));
     trigger.setAttribute("data-qx-picker-trigger", "");
