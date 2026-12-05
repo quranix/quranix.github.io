@@ -2410,7 +2410,8 @@ setInterval(checkPrayerAlerts, 5000);
       ['settings','সেটিংস','অ্যাপের পছন্দ ও কাস্টমাইজেশন'],
       ['pwa','Quranix অ্যাপ','ইনস্টল ও অ্যাপ ব্যবহার'],
       ['help','Help Center','ব্যবহার নির্দেশিকা'],
-      ['share','শেয়ার','Quranix অন্যদের জানান']
+      ['share','শেয়ার','Quranix অন্যদের জানান'],
+      ['donate','সহযোগিতা করুন','Quranix-কে সহায়তা']
     ];
     rows=[];
     features.forEach(function(f){
@@ -2475,6 +2476,8 @@ setInterval(checkPrayerAlerts, 5000);
     } else if(type==='feature'){
       if(key==='khatam'&&typeof window.renderKhatamPopup==='function') window.renderKhatamPopup();
       else if(['downloads','backup','settings','pwa','help','share'].indexOf(key)!==-1 && typeof window.openGridPopup==='function') window.openGridPopup(key);
+      else if(key==='donate' && typeof window.qxOpenDonate==='function') window.qxOpenDonate();
+      else if(key==='donate' && typeof showToast==='function') showToast('সহযোগিতা পেজের তথ্য এখনো যুক্ত করা হয়নি');
       else if(typeof setMode==='function') setMode(key);
     }
   }
