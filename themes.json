@@ -113,36 +113,6 @@
         "--qx-home-accent": "#7A5A12",
         "--qx-home-text": "#2B2208"
       }
-    },
-    {
-      "id": "eid-bliss-2026",
-      "name": "Eid Bliss",
-      "name_bn": "ঈদের আনন্দ",
-      "type": "online",
-      "season": "eid",
-      "colors": {
-        "--qx-home-bg": "#FFF8E1",
-        "--qx-home-card-bg": "#FFECB3",
-        "--qx-home-accent": "#956516",
-        "--qx-home-accent-dark": "#F9A825",
-        "--qx-home-text": "#5D4037"
-      },
-      "author": "Quranix"
-    },
-    {
-      "id": "ramadan-night",
-      "name": "Night of Power",
-      "name_bn": "কদরের রাত",
-      "type": "online",
-      "season": "qadr",
-      "colors": {
-        "--qx-home-bg": "#1A237E",
-        "--qx-home-card-bg": "#283593",
-        "--qx-home-accent": "#856915",
-        "--qx-home-accent-dark": "#FFCA28",
-        "--qx-home-text": "#E8EAF6"
-      },
-      "author": "Quranix"
     }
   ]
 }
