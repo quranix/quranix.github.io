@@ -441,4 +441,9 @@ Quranix App
 - [x] Completed and validated
 - [!] Needs review / blocked
 
-**বর্তমান অবস্থা:** এই Roadmap নথিভুক্ত। Phase 1 implementation শুরু বা সম্পন্ন হয়েছে—এমন status এখানে দেওয়া হয়নি।
+**বর্তমান অবস্থা (2026-12-05):** Phase 1 implementation শুরু হয়েছে এবং `codex/quranix-phase1` branch-এ কাজ চলছে।
+
+- Initial implementation: More page-এর তিনটি group ও item placement, More child page-এর Footer active state, 99 Names-এর dedicated Header control অপসারণ, Global Search-এর স্বতন্ত্র layout ও Home/More-only scope, এবং More child থেকে Back করে More page-এ ফেরার behavior।
+- Shared list picker-এর বর্তমান implementation পর্যালোচনা করা হয়েছে; এতে এক Core, mobile/tablet Bottom Sheet, desktop Dropdown, ৭টির বেশি item হলে Search, keyboard navigation, ARIA এবং বাংলা/ইংরেজি digit matching রয়েছে। এই Phase 1 slice-এ picker logic পরিবর্তন করা হয়নি।
+- **Pending:** browser/device interaction tests, সব route-এর Back/state-restore audit, এবং Donate action—বর্তমান source-এ কার্যকর Donate handler পাওয়া যায়নি; তাই UI entry এখন unavailable message দেখায়।
+- `sw.js` পরিবর্তন করা হয়নি। এই branch এখনো merge/push করা হয়নি।

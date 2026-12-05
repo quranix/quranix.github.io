@@ -154,7 +154,20 @@ function qxNavHighlight(m){
     if (isHome) homeButton.setAttribute("aria-current", "page");
     else homeButton.removeAttribute("aria-current");
   }
-  document.querySelectorAll("#nav button[data-m]").forEach(b => b.classList.toggle("on", !isHome && (b.dataset.m === m || (m === "tasbih" && b.dataset.m === "dua") || ((m === "tracker" || m === "saved" || m === "dict" || m === "hadith" || m === "asma") && b.dataset.m === "more"))));
+
+  const moreModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","khatam","tracker","saved","hadith","hijri"];
+  const isMorePage = moreModes.indexOf(m) !== -1 ||
+    (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
+  document.querySelectorAll("#nav button[data-m]").forEach(function(button){
+    const active = !isHome && (
+      button.dataset.m === m ||
+      (m === "tasbih" && button.dataset.m === "dua") ||
+      (isMorePage && button.dataset.m === "more")
+    );
+    button.classList.toggle("on", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
 }
 function setMode(m){
   mode = m; qEl.value = "";
@@ -279,7 +292,7 @@ function qxPageView(page){
   try{ return localStorage.getItem(QX_VIEW_KEY[page]) === "list" ? "list" : "grid"; }catch(e){ return "grid"; }
 }
 /* যে কার্ড ডিফল্টে লুকানো থাকবে (ড্যাশবোর্ড সাজানের "যোগ করতে পারেন" তালিকায় থাকে, চাইলে যোগ করা যায়) */
-const QX_DEFAULT_HIDDEN = { more: ["saved", "tracker"] };
+const QX_DEFAULT_HIDDEN = { more: [] };
 function qxPageCfg(page){
   const dh = (QX_DEFAULT_HIDDEN[page] || []).slice();
   try{
@@ -453,29 +466,69 @@ function qxPageTools(page, groups, onChange){
 // [PAGE: More] start
 function renderMore(){
   showOther("{{more_horiz}} আরও");
-  const defs = [
-    ["khatam", "calendar_month", "খতম প্ল্যান", "পড়ার পরিকল্পনা", function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); }],
-    ["asma", "i_asma", "৯৯ নাম", "আসমাউল হুসনা", function(){ setMode("asma"); }],
-    ["dict", "abc", "শব্দার্থ", "কুরআনের ১৫০টি জরুরি শব্দ", function(){ setMode("dict"); }],
-    ["zakat", "i_zakat", "যাকাত", "যাকাতের পরিচিতি", function(){ setMode("zakat"); }],
-    ["hajj", "i_hajj", "হজ্জ", "হজ্জের পরিচিতি", function(){ setMode("hajj"); }],
-    ["books", "menu_book", "বই ও অনুচ্ছেদ", "বই ও লেখা", function(){ setMode("books"); }],
-    ["tracker", "bar_chart", "ট্র্যাকার", "প্রতিদিনের হিসাব", function(){ setMode("tracker"); }],
-    ["saved", "star", "সংরক্ষিত", "বুকমার্ক ও ফেভারিট", function(){ setMode("saved"); }]
+  const groups = [
+    {
+      title: "ইসলামিক জ্ঞান",
+      items: [
+        { id:"asma", icon:"i_asma", title:"৯৯ নাম", sub:"আসমাউল হুসনা", action:function(){ setMode("asma"); } },
+        { id:"dict", icon:"abc", title:"শব্দার্থ", sub:"কুরআনের ১৫০টি জরুরি শব্দ", action:function(){ setMode("dict"); } },
+        { id:"zakat", icon:"i_zakat", title:"যাকাত", sub:"যাকাতের পরিচিতি", action:function(){ setMode("zakat"); } },
+        { id:"hajj", icon:"i_hajj", title:"হজ্জ", sub:"হজ্জের পরিচিতি", action:function(){ setMode("hajj"); } },
+        { id:"books", icon:"menu_book", title:"বই ও অনুচ্ছেদ", sub:"বই ও লেখা", action:function(){ setMode("books"); } },
+        { id:"ramadan", icon:"i_ramadan", title:"রমজান", sub:"রমজান ক্যালেন্ডার ও আমল", action:function(){ setMode("ramadan"); } },
+        { id:"kalima", icon:"i_kalima", title:"কালিমা", sub:"ঈমানের ঘোষণা", action:function(){ setMode("kalima"); } }
+      ]
+    },
+    {
+      title: "ব্যক্তিগত আমল",
+      items: [
+        { id:"khatam", icon:"calendar_month", title:"খতম প্ল্যান", sub:"পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup==="function") window.renderKhatamPopup(); } },
+        { id:"tracker", icon:"bar_chart", title:"ট্র্যাকার", sub:"প্রতিদিনের হিসাব", action:function(){ setMode("tracker"); } },
+        { id:"saved", icon:"star", title:"সংরক্ষিত", sub:"বুকমার্ক ও ফেভারিট", action:function(){ setMode("saved"); } }
+      ]
+    },
+    {
+      title: "অ্যাপ ও ডেটা",
+      items: [
+        { id:"downloads", icon:"download", title:"ডাউনলোড ম্যানেজার", sub:"অফলাইন কনটেন্ট", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("downloads"); } },
+        { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("backup"); } },
+        { id:"settings", icon:"tune", title:"সেটিংস", sub:"অ্যাপের পছন্দ ও কাস্টমাইজেশন", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("settings"); } },
+        { id:"install", icon:"smartphone", title:"Quranix অ্যাপ", sub:"ইনস্টল ও অ্যাপ ব্যবহার", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("pwa"); } },
+        { id:"share", icon:"share", title:"শেয়ার", sub:"Quranix অন্যদের জানান", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("share"); } },
+        { id:"donate", icon:"favorite", title:"সহযোগিতা করুন", sub:"Quranix-কে সহায়তা", action:function(){ if(typeof window.qxOpenDonate==="function") window.qxOpenDonate(); else if(typeof showToast==="function") showToast("সহযোগিতা পেজের তথ্য এখনো যুক্ত করা হয়নি"); } },
+        { id:"help", icon:"help", title:"Help Center", sub:"ব্যবহার নির্দেশিকা", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("help"); } }
+      ]
+    }
   ];
-  const draw = () => {
+
+  const draw = function(){
     app.innerHTML = "";
-    const groups = [
-      { title: "আরও", items: defs.map(d => ({ id: d[0], title: d[2], icon: d[1] })) }
-    ];
-    app.appendChild(qxPageTools("more", groups, draw));
-    const arranged = qxPageArrange("more", defs.map(d => ({ id: d[0], d: d }))).visible;
-    const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("more");
-    const mainBox = mk("div", viewClass);
-    arranged.forEach(o => {
-      const d = o.d; mainBox.appendChild(qxRow(d[1], d[2], d[3], d[4]));
+    const editGroups = groups.map(function(group){
+      return {
+        title: group.title,
+        items: group.items.map(function(item){
+          return { id:item.id, title:item.title, icon:item.icon };
+        })
+      };
     });
-    app.appendChild(mainBox);
+    app.appendChild(qxPageTools("more", editGroups, draw));
+
+    const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("more");
+    groups.forEach(function(group){
+      const arranged = qxPageArrange("more", group.items.map(function(item){
+        return { id:item.id, item:item };
+      })).visible;
+      if(!arranged.length) return;
+      const section = mk("section", "qx-more-group");
+      section.appendChild(mk("h2", "qx-more-tools-divider", group.title));
+      const list = mk("div", viewClass);
+      arranged.forEach(function(entry){
+        const item = entry.item;
+        list.appendChild(qxRow(item.icon, item.title, item.sub, item.action));
+      });
+      section.appendChild(list);
+      app.appendChild(section);
+    });
   };
   draw();
 }
