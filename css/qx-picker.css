@@ -69,7 +69,7 @@
 
 .qx-picker-overlay.is-dropdown {
   background: transparent;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .qx-picker-panel {
