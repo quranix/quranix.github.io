@@ -325,6 +325,12 @@ function handleBackNavigation(){
     qxNav.pushMode();
     return true;
   }
+  if (qxNav.moreChildPushed && mode !== "more") {
+    qxNav.moreChildPushed = false;
+    _origSetMode("more");
+    qxNav.restoreMoreScroll();
+    return true;
+  }
   if (mode !== "quran") {
     setMode("quran");
     return true;
@@ -346,7 +352,13 @@ var qxNav = {
   stale: 0,
   ignore: 0,
   modePushed: false,
+  moreChildPushed: false,
+  moreScrollY: 0,
   overlays: function(){ return document.querySelectorAll(this.overlaySelector); },
+  restoreMoreScroll: function(){
+    const y = this.moreScrollY || 0;
+    requestAnimationFrame(function(){ window.scrollTo(0, y); });
+  },
   closeTopOverlay: function(){
     const list = this.overlays();
     if (!list.length) return false;
@@ -378,7 +390,7 @@ var qxNav = {
     }
   },
   swipeBack: function(){
-    if (this.ovPushed > 0 || readerPushed || this.modePushed) { history.back(); return; }
+    if (this.ovPushed > 0 || readerPushed || this.moreChildPushed || this.modePushed) { history.back(); return; }
     handleBackNavigation();
   }
 };
@@ -389,6 +401,7 @@ window.addEventListener("popstate", (e) => {
   if (qxNav.ignore > 0) { qxNav.ignore--; return; }
   if (qxNav.ovPushed > 0) { qxNav.ovPushed--; qxNav.closeTopOverlay(); return; }
   if (readerPushed) readerPushed = false;
+  else if (qxNav.moreChildPushed && e.state && e.state.qx !== "more-child") qxNav.moreChildPushed = false;
   else if (qxNav.modePushed) qxNav.modePushed = false;
   handleBackNavigation();
   if (qxNav.stale > 0 && e.state && e.state.qx === "ov") { qxNav.stale--; qxNav.popTo(1); }
@@ -396,11 +409,25 @@ window.addEventListener("popstate", (e) => {
 
 const _origSetMode = setMode;
 setMode = function(m){
-  if (m !== "quran") qxNav.pushMode();
-  else {
-    const n = (qxNav.modePushed ? 1 : 0) + (readerPushed ? 1 : 0);
-    qxNav.modePushed = false; readerPushed = false;
+  const moreChildModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","tracker","saved","hadith","hijri"];
+  const isMoreChild = moreChildModes.indexOf(m) !== -1 ||
+    (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
+
+  if (m === "quran") {
+    const n = (qxNav.modePushed ? 1 : 0) + (qxNav.moreChildPushed ? 1 : 0) + (readerPushed ? 1 : 0);
+    qxNav.modePushed = false;
+    qxNav.moreChildPushed = false;
+    readerPushed = false;
     qxNav.popTo(n);
+  } else if (mode === "more" && isMoreChild && !qxNav.moreChildPushed) {
+    qxNav.moreScrollY = window.scrollY || 0;
+    try {
+      history.pushState({ qx: "more-child" }, "");
+      qxNav.moreChildPushed = true;
+    } catch(e){}
+  } else {
+    qxNav.moreChildPushed = false;
+    qxNav.pushMode();
   }
   return _origSetMode(m);
 };
