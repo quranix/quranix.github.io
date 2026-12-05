@@ -254,7 +254,7 @@ var QX_SECTIONS = {
   kalima: { icon: "i_kalima", title: "কালিমা", sub: "ঈমানের ঘোষণা" },
   hajj: { icon: "i_hajj", title: "হজ্জ", sub: "হজ্জের পরিচিতি" },
   zakat: { icon: "i_zakat", title: "যাকাত", sub: "যাকাতের পরিচিতি" },
-  books: { icon: "edit_note", title: "বই ও অনুচ্ছেদ", sub: "বই ও লেখা" }
+  books: { icon: "article", title: "বই ও অনুচ্ছেদ", sub: "বই ও লেখা" }
 };
 function qxRow(icon, title, sub, onclick){
   const b = mk("button", "qx-row");

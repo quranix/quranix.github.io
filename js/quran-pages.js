@@ -334,7 +334,7 @@ function qxDict150CountText(d){
 /* "আরও" পেজ থেকে খোলা অভিধান পেজ (mode = "dict") */
 // [PAGE: Dictionary (More page wrapper)] start
 function renderDictPage(){
-  showOther("{{abc}} শব্দার্থ");
+  showOther("{{dictionary}} শব্দার্থ");
   renderDict();
 }
 // [PAGE: Dictionary (More page wrapper)] end
