@@ -446,9 +446,17 @@ Quranix App
 - [x] Completed and validated
 - [!] Needs review / blocked
 
-**বর্তমান অবস্থা (2026-12-05):** Phase 1 implementation শুরু হয়েছে এবং `codex/quranix-phase1` branch-এ কাজ চলছে।
+**বর্তমান অবস্থা (2026-12-05):**
 
-- Initial implementation: More page-এর তিনটি group ও item placement, More child page-এর Footer active state, 99 Names-এর dedicated Header control অপসারণ, Global Search-এর স্বতন্ত্র layout ও Home/More-only scope, এবং More child থেকে Back করে More page-এ ফেরার behavior।
-- Shared list picker-এর বর্তমান implementation পর্যালোচনা করা হয়েছে; এতে এক Core, mobile/tablet Bottom Sheet, desktop Dropdown, ৭টির বেশি item হলে Search, keyboard navigation, ARIA এবং বাংলা/ইংরেজি digit matching রয়েছে। এই Phase 1 slice-এ picker logic পরিবর্তন করা হয়নি।
-- **Pending:** browser/device interaction tests, সব route-এর Back/state-restore audit, এবং Donate action—বর্তমান source-এ কার্যকর Donate handler পাওয়া যায়নি; তাই UI entry এখন unavailable message দেখায়।
-- `sw.js` পরিবর্তন করা হয়নি। এই branch এখনো merge/push করা হয়নি।
+### Phase 1 — Navigation & Page Structure
+- Implementation merged into `main` through [PR #11](https://github.com/quranix/quranix.github.io/pull/11).
+- Merge commit: `ff020ebb617f9fc2d8597bae284517017604cfd1`.
+- Implemented: More page grouping and placement, More child-page Footer active state, removal of dedicated 99 Names header controls, separate Global Search layout and Home/More-only scope, and shared responsive list picker.
+- **Pending validation:** browser/device interaction tests, Back Navigation and state-restore regression audit, and Donate action. The current Donate entry still reports that the feature is unavailable.
+- Phase 1 implementation is merged, but it is not marked fully validated until the pending tests are completed.
+
+### Phase 2 — Settings Architecture
+- Implementation is in progress on `codex/quranix-phase2-settings`, tracked by draft [PR #12](https://github.com/quranix/quranix.github.io/pull/12).
+- Scope: single-owner Quran Reading Settings links, shared dedicated Font/Translation/Tafsir/Audio popup renderer, removal of the obsolete duplicate settings renderer, theme catalog cleanup, and Backup/Restore compatibility for English editions, theme ID, gestures, Tracker card configuration, and Tasbih sound/vibration.
+- Static review and source checks are being performed; browser/device interaction and end-to-end Backup/Restore tests remain pending.
+- `sw.js` remains unchanged. Its cache/asset update is reserved until all planned source edits are complete.
