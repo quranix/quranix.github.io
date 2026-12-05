@@ -904,9 +904,9 @@ function qxCleanGestures(source){
 }
 function qxCleanTrackerCardCfg(source){
   if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
-  const goal=Number(source.goal);
+  const goal=Number.isFinite(source.goal)?source.goal:80;
   return {
-    goal:Number.isFinite(goal)?Math.max(1,Math.min(100,Math.round(goal))):80,
+    goal:Math.max(1,Math.min(100,Math.round(goal))),
     color:typeof source.color==="string" && /^#[0-9a-fA-F]{6}$/.test(source.color)?source.color:"#16a34a"
   };
 }
@@ -1163,8 +1163,7 @@ function qxSafeParseBackup(raw){
     if(d.dstAdd !== undefined && !Number.isFinite(d.dstAdd)) return null;
     if(d.fs !== undefined && (!Number.isFinite(d.fs) || d.fs < 20 || d.fs > 48)) return null;
     if(d.theme !== undefined && d.theme !== null && d.theme !== "dark" && d.theme !== "light" && d.theme !== "system") return null;
-    if(d.edition !== undefined && !QX_BACKUP_EDITIONS.includes(d.edition)) return null;
-    if(d.themeId !== undefined && (typeof d.themeId !== "string" || !/^[a-z0-9-]{1,64}$/.test(d.themeId))) return null;
+    if(d.themeId !== undefined && (typeof d.themeId !== "string" || !d.themeId.trim() || d.themeId.length > 64)) return null;
     if(d.gestures !== undefined && (!d.gestures || typeof d.gestures !== "object" || Array.isArray(d.gestures))) return null;
     if(d.trackerCard !== undefined && (!d.trackerCard || typeof d.trackerCard !== "object" || Array.isArray(d.trackerCard))) return null;
     if(d.appPrefs !== undefined && (!d.appPrefs || typeof d.appPrefs !== "object" || Array.isArray(d.appPrefs))) return null;
