@@ -467,7 +467,7 @@ const QX_GESTURES = [
   { id: "swipe",    icon: "swap_horiz", label: "সোয়াইপ বাঁ/ডান",   hint: "পেজ বা ট্যাব বদলাতে বাঁয়ে বা ডানে সোয়াইপ করুন" },
   { id: "dbl",      icon: "ads_click",  label: "ডাবল ট্যাপ",        hint: "আয়াতে ডাবল ট্যাপ করে সংরক্ষণ করুন" },
   { id: "long",     icon: "touch_long", label: "লং প্রেস",           hint: "আয়াত চেপে ধরে অতিরিক্ত অপশন খুলুন" },
-  { id: "ptr",      icon: "refresh",    label: "টেনে রিফ্রেশ",       hint: "পেজের একদম ওপরে থেকে নিচে টেনে রিফ্রেশ করুন" },
+  { id: "ptr",      icon: "progress_activity",    label: "টেনে রিফ্রেশ",       hint: "পেজের একদম ওপরে থেকে নিচে টেনে রিফ্রেশ করুন" },
   { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বা আরও পেজে চেপে ধরে সাজানোর অপশন খুলুন" }
 ];
 function qxGestureCfg(){
