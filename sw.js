@@ -1,9 +1,9 @@
 /* sw.js - RECOMMENDED FINAL
    WHAT IT IS: service worker for Quranix. Offline cache for app files, fonts and icons.
-   LOADED BY: index.html / js/app-core.js
+   LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.207';
+const CACHE = 'quranix-v2.0.210';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v2';
 const CACHE_PREFIX = 'quranix-';
 
@@ -12,27 +12,20 @@ const CORE_ASSETS = [
   './index.html',
   './manifest.json',
   './themes.json',
-  './css/fonts-themes.css',
+  './css/settings.css',
+  './css/features.css',
   './fonts/TiroBangla-Regular-bn.woff2',
   './fonts/TiroBangla-Italic-bn.woff2',
-  './css/base.css',
-  './css/txt-audio.css',
-  './css/tools.css',
-  './css/settings.css',
-  './css/qx-picker.css',
-  './quran-data.js', // keep for backward compat
+  './quran-data.js',
   './data/topics.js',
   './data/dictionary.js',
   './data/district.js',
   './data/district-images.js',
   './js/quran-core.js',
-  './js/quran-cards.js',
-  './js/quran-pages.js',
+  './js/quran.js',
   './data/hadith.js',
-  './js/app-core.js',
-  './js/app-settings.js',
-  './js/app-features.js',
-  './js/qx-picker.js',
+  './js/core.js',
+  './js/apps.js',
   './audio/surah-audio-manifest.json'
 ];
 

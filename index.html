@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-QURANIX VERSION: v2.0.133
+QURANIX VERSION: v2.0.210
 QX FILE EDIT RULES
 1. NO OVERRIDE RULE - Do not add duplicate rules that override previous ones. Edit existing rule directly.
 2. NO !important - Never use !important in any CSS.
@@ -8,9 +8,9 @@ QX FILE EDIT RULES
 4. DO NOT MINIFY OR MAKE UNREADABLE - Keep code formatted, readable, with line breaks.
 
 ABOUT THIS FILE
-- This file has the page markup only. CSS is in css/ (fonts-themes, base, txt-audio, tools, settings; keep this link order).
+- This file has the page markup only. CSS is in css/settings.css (fonts-themes, base, txt-audio, picker) then css/features.css (tools, settings panel, donate); keep this link order.
 - The JavaScript is in separate files. Do not change the script order at the bottom of this file:
-  quran-data.js, data/topics.js, data/dictionary.js, data/district.js, data/district-images.js, js/quran-core.js, js/quran-cards.js, js/quran-pages.js, data/hadith.js, js/app-core.js, js/app-settings.js, js/app-features.js
+  quran-data.js, data/topics.js, data/dictionary.js, data/district.js, data/district-images.js, js/quran-core.js, js/quran.js, data/hadith.js, js/core.js, js/apps.js
 - After you change any file in the app, raise the CACHE number in sw.js so offline users get the new files.
 - Every block has [NAME] start and [NAME] end markers. Keep them. When you add a new function or block, add its markers.
 -->
@@ -25,6 +25,11 @@ ABOUT THIS FILE
 <meta property="og:title" content="Quranix | বাংলা কুরআন">
 <meta property="og:description" content="Quranix: অর্থসহ সম্পূর্ণ বাংলা কুরআন, শব্দে শব্দে অর্থ, তাজভিদ, হিফজ, তাফসির ও অডিও এক অ্যাপে।">
 <meta property="og:url" content="https://quranix.github.io/">
+<meta property="og:image" content="https://quranix.github.io/icons/icon-512x512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://quranix.github.io/">
 <!-- [SEO-META] end -->
 <meta name="theme-color" content="#0F766E">
 <meta name="google" content="notranslate">
@@ -72,11 +77,13 @@ ABOUT THIS FILE
       root.style.setProperty("--qx-theme-overlay", imagePath ? "rgba(255,255,255,.08)" : "transparent");
     }
   } catch(e) {}
+  var removeBoot = function(){ root.classList.remove("qx-booting"); };
   var finishBoot = function(){
     requestAnimationFrame(function(){
-      requestAnimationFrame(function(){ root.classList.remove("qx-booting"); });
+      requestAnimationFrame(removeBoot);
     });
   };
+  setTimeout(removeBoot, 4000);
   if (document.readyState === "complete") finishBoot();
   else window.addEventListener("load", finishBoot, { once: true });
 })();
@@ -107,12 +114,8 @@ ABOUT THIS FILE
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/fonts-themes.css">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/txt-audio.css">
-<link rel="stylesheet" href="css/tools.css">
 <link rel="stylesheet" href="css/settings.css">
-<link rel="stylesheet" href="css/qx-picker.css">
+<link rel="stylesheet" href="css/features.css">
 </head>
 <body class="quran-mode">
 <!-- [SPLASH] start -->
@@ -164,9 +167,9 @@ ABOUT THIS FILE
         <button class="g-menu-item qx-settings-card" data-popup="donate"><span><span class="ms qi" data-i="zakat" aria-hidden="true" data-nosnippet></span>সহযোগিতা করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
         <button class="g-menu-item qx-settings-card" data-popup="help"><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor" aria-hidden="true" data-nosnippet><path d="M12.89,17.64q0.36-0.36 0.36-0.89t-0.36-0.89T12,15.5t-0.89,0.36q-0.36,0.36-0.36,0.89t0.36,0.89T12,18q0.53 0 0.89-0.36ZM11.1,14.15h1.85q0-0.9 0.2-1.32T14,11.75q0.88-0.88 1.24-1.46T15.6,8.95q0-1.32-0.9-2.14T12.28,6Q10.9 6 9.94,6.68T8.6,8.55L10.25,9.2q0.18-0.68 0.7-1.09T12.18,7.7q0.68 0 1.13,0.36q0.45,0.36 0.45,0.96q0,0.43-0.27,0.9t-0.93,1.05q-0.82,0.72-1.14,1.39T11.1,14.15ZM5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3H19q0.83,0 1.41,0.59T21,5V19q0,0.82-0.59,1.41T19,21H5Zm0-2H19V5H5V19ZM5,5V19V5Z"/></svg>ব্যবহার নির্দেশিকা</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
       </div>
+      <!-- [GRID-NAV-MENU] end -->
     </div>
-  </div> 
-  <!-- [GRID-NAV-MENU] end --> 
+  </div>
 
   <!-- [HEADER > Reader progress bar item] -->
   <div class="reader-progress" id="readerProgress" role="progressbar" aria-label="পাঠের অগ্রগতি" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="reader-progress-track"><div class="reader-progress-fill" id="readerProgressFill"></div></div></div>
@@ -179,7 +182,7 @@ ABOUT THIS FILE
     <input id="q" placeholder="সূরা খুঁজুন...">
     <!-- [CONTROLS > Translation select item] -->
     <div class="controls-trans-wrap">
-      <select id="transSel">
+      <select id="transSel" aria-label="অনুবাদ নির্বাচন করুন">
         <option value="bn.bengali">অনুবাদ: মাওলানা মুহিউদ্দীন খান</option>
         <option value="bn.zakaria">অনুবাদ: ড. আবু বকর মুহাম্মাদ যাকারিয়া</option>
         <option value="en.sahih">English: Saheeh International (Online API)</option>
@@ -190,8 +193,8 @@ ABOUT THIS FILE
     </div>
     <!-- [CONTROLS > Quick jump item] -->
     <div class="quick-jump" id="quickJumpBox">
-      <select id="jumpSurah" style="flex:2"></select>
-      <input id="jumpAyah" type="number" min="1" placeholder="আয়াত নং" style="flex:1">
+      <select id="jumpSurah" aria-label="সূরা নির্বাচন করুন" style="flex:2"></select>
+      <input id="jumpAyah" type="number" min="1" placeholder="আয়াত নং" aria-label="আয়াত নম্বর" style="flex:1">
       <button id="jumpGo">যান</button>
     </div>
     <!-- [CONTROLS > Tabs item] -->
@@ -207,10 +210,21 @@ ABOUT THIS FILE
 
 
 <!-- [WW-BAR] start -->
-<div id="wwBar" class="ww-bar"><span class="ms" aria-hidden="true" data-nosnippet>abc</span> <b>শব্দে শব্দে মোড</b><span>যেকোনো আরবি শব্দে ট্যাপ করো</span><span id="wwBarClose" style="margin-left:auto;cursor:pointer"><span class="ms" aria-hidden="true" data-nosnippet>close</span></span></div>
+<div id="wwBar" class="ww-bar"><span class="ms" aria-hidden="true" data-nosnippet>abc</span> <b>শব্দে শব্দে মোড</b><span>যেকোনো আরবি শব্দে ট্যাপ করো</span><span id="wwBarClose" role="button" tabindex="0" aria-label="শব্দে শব্দে মোড বন্ধ করুন" style="margin-left:auto;cursor:pointer"><span class="ms" aria-hidden="true" data-nosnippet>close</span></span></div>
 <!-- [WW-BAR] end -->
+<!-- [WW-BAR-KEYS] start -->
+<script>
+(function(){
+  var closeBtn = document.getElementById('wwBarClose');
+  if (!closeBtn) return;
+  closeBtn.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeBtn.click(); }
+  });
+})();
+</script>
+<!-- [WW-BAR-KEYS] end -->
 <!-- [TAJWEED-LEGEND] start -->
-<div id="tajweedLegend"><button type="button" id="tajweedLegendClose" aria-label="তাজভিদ লেজেন্ড লুকান" title="লুকান"><span class="ms" aria-hidden="true">close</span></button><span><i class="tj-dot" style="background:var(--qx-tj-ghunnah)"></i>গুন্নাহ</span><span><i class="tj-dot" style="background:var(--qx-tj-qalqalah)"></i>ক্বলক্বলাহ</span><span><i class="tj-dot" style="background:var(--qx-tj-ikhfa)"></i>ইখফা</span><span><i class="tj-dot" style="background:var(--qx-tj-idgham)"></i>ইদগাম</span><span><i class="tj-dot" style="background:var(--qx-tj-iqlab)"></i>ইক্বলাব</span><span><i class="tj-dot" style="background:var(--qx-tj-madd)"></i>মাদ</span></div>
+<div id="tajweedLegend"><button type="button" id="tajweedLegendClose" aria-label="তাজভিদ লেজেন্ড লুকান" title="লুকান"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button><span><i class="tj-dot" style="background:var(--qx-tj-ghunnah)"></i>গুন্নাহ</span><span><i class="tj-dot" style="background:var(--qx-tj-qalqalah)"></i>ক্বলক্বলাহ</span><span><i class="tj-dot" style="background:var(--qx-tj-ikhfa)"></i>ইখফা</span><span><i class="tj-dot" style="background:var(--qx-tj-idgham)"></i>ইদগাম</span><span><i class="tj-dot" style="background:var(--qx-tj-iqlab)"></i>ইক্বলাব</span><span><i class="tj-dot" style="background:var(--qx-tj-madd)"></i>মাদ</span></div>
 <!-- [TAJWEED-LEGEND] end -->
 
 <!-- [APP-MOUNT] start -->
@@ -282,12 +296,10 @@ ABOUT THIS FILE
 <script src="data/district.js"></script>
 <script src="data/district-images.js"></script>
 <script src="js/quran-core.js"></script>
-<script src="js/quran-cards.js"></script>
-<script src="js/quran-pages.js"></script>
+<script src="js/quran.js"></script>
 <script src="data/hadith.js"></script>
-<script src="js/app-core.js"></script>
-<script src="js/app-settings.js"></script>
-<script src="js/app-features.js"></script>
+<script src="js/core.js"></script>
+<script src="js/apps.js"></script>
 <!-- [SCRIPTS] end -->
 
 
@@ -371,7 +383,12 @@ ABOUT THIS FILE
     if (gm) gm.setAttribute('aria-expanded', 'false');
   }
 
-  function closePopup(){ overlay.classList.remove('open'); }
+  function closePopup(){
+    overlay.classList.remove('open');
+    box.removeAttribute('role');
+    box.removeAttribute('aria-modal');
+    box.removeAttribute('aria-label');
+  }
 
   function isDonateOpen(){ return !!box.querySelector('.qx-donate'); }
 
@@ -388,8 +405,7 @@ ABOUT THIS FILE
       chips += '<button type="button" class="qx-send-chip" data-qx-act="wallet" data-qx-number="' + w.number + '" data-qx-pkg="' + w.pkg + '" data-qx-name="' + w.name + '" style="--chip-color:' + w.color + '"' + (ready ? '' : ' disabled') + '>' + w.name + '</button>';
     }
     return '<div class="qx-send-card">' +
-      '<div class="qx-send-label">Send Money করুন এই নম্বরে</div>' +
-      '<div class="qx-send-number" dir="ltr">' + group.number + '</div>' +
+      '<div class="qx-send-label">Send Money করুন</div>' +
       '<button type="button" class="qx-copy-btn" data-qx-act="copy" data-qx-number="' + group.number + '"' + (ready ? '' : ' disabled') + '>' +
         ICON_COPY + '<span class="qx-copy-label" aria-live="polite">' + (ready ? 'নম্বর কপি করুন' : 'নম্বর সেট হয়নি') + '</span></button>' +
       '<div class="qx-send-chips">' + chips + '</div>' +
@@ -548,14 +564,8 @@ ABOUT THIS FILE
     });
   }
 
-  /* মেনুর সহযোগিতা আইটেম: আগের হ্যান্ডলারের আগে ধরে এই পপআপ খোলে */
-  document.addEventListener('click', function(e){
-    var item = e.target && e.target.closest ? e.target.closest('.g-menu-item[data-popup="donate"]') : null;
-    if (!item) return;
-    e.preventDefault();
-    e.stopPropagation();
-    openDonate();
-  }, true);
+  /* apps.js-এর openPopup('donate'), সার্চ রেজাল্ট ও core.js-এর মেনু এই হুক দিয়ে সহযোগিতা পপআপ খোলে */
+  window.qxOpenDonate = openDonate;
 
   box.addEventListener('click', function(e){
     var el = e.target && e.target.closest ? e.target.closest('[data-qx-act]') : null;
@@ -603,7 +613,7 @@ window.addEventListener('load', function(){
 })();
 /* [NAV-HEIGHT] end */
 </script>
-<script src="js/qx-picker.js"></script>
+
 </body>
 
 </html>
