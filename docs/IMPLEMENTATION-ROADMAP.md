@@ -114,7 +114,7 @@ Navigation rules:
 
 **Phase 1 decision status:** Footer-এর পাঁচটি item ও দায়িত্ব, More-এর তিনটি group ও item placement, page header controls, search scope, navigation hierarchy, Back/active/state-restore rules এবং shared list architecture-এর সিদ্ধান্ত চূড়ান্ত।
 
-**Phase 1 implementation status:** সিদ্ধান্ত নথিভুক্ত হলেও source-code implementation শুরু বা সম্পন্ন হয়েছে—এমন দাবি নয়। Implementation-এর আগে সংশ্লিষ্ট source review করতে হবে।
+**Phase 1 implementation status:** Phase 1-এর source implementation `codex/quranix-phase1` branch-এ সম্পন্ন করে PR #11-এর মাধ্যমে `main`-এ squash-merge করা হয়েছে (merge commit: `ff020ebb617f9fc2d8597bae284517017604cfd1`)। `sw.js` অপরিবর্তিত রাখা হয়েছে। বাস্তব browser/device testing এবং Back Navigation/state-restore regression এখনো সম্পূর্ণ নয়; তাই merge-কে পূর্ণ validation হিসেবে গণ্য করা যাবে না।
 
 ---
 
@@ -147,8 +147,13 @@ Navigation rules:
 - Cancel করলে unsaved change বাতিল; Done করলে change সংরক্ষণ।
 - popup reopen করলে saved value সঠিকভাবে দেখানো।
 - একই preference একাধিক জায়গা থেকে বদলালে একটিই source of truth ব্যবহার।
+- Quran Reading Settings হবে Font, Audio ও Tafsir-এর dedicated settings popup-এ যাওয়ার entry point; একই preference-এর দ্বিতীয় editable control থাকবে না।
+- Backup/Restore-এ display mode, theme preset, gesture configuration, Tracker card goal/color, Tasbih sound/vibration এবং সমর্থিত সব Translation edition সংরক্ষণ ও পুনরুদ্ধার করতে হবে। পুরোনো backup-এ নতুন field না থাকলেও restore ব্যর্থ হওয়া যাবে না।
+- সরিয়ে দেওয়া theme ID-সহ পুরোনো local preference বা backup restore হলে valid fallback theme প্রয়োগ করতে হবে।
 
-**Phase 2 completion condition:** প্রতিটি setting-এর একটিমাত্র নির্দিষ্ট অবস্থান, পরিষ্কার save/cancel behavior এবং duplicate-free settings architecture থাকতে হবে।
+**Phase 2 implementation status:** কাজ `codex/quranix-phase2-settings` branch-এ চলছে; merge বা পূর্ণ validation এখনো হয়নি।
+
+**Phase 2 completion condition:** প্রতিটি setting-এর একটিমাত্র নির্দিষ্ট অবস্থান, পরিষ্কার save/cancel behavior, backward-compatible backup/restore এবং duplicate-free settings architecture থাকতে হবে।
 
 ---
 
