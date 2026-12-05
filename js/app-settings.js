@@ -401,8 +401,7 @@ window.addEventListener("popstate", (e) => {
   if (qxNav.ignore > 0) { qxNav.ignore--; return; }
   if (qxNav.ovPushed > 0) { qxNav.ovPushed--; qxNav.closeTopOverlay(); return; }
   if (readerPushed) readerPushed = false;
-  else if (qxNav.moreChildPushed && e.state && e.state.qx !== "more-child") qxNav.moreChildPushed = false;
-  else if (qxNav.modePushed) qxNav.modePushed = false;
+  else if (!qxNav.moreChildPushed && qxNav.modePushed) qxNav.modePushed = false;
   handleBackNavigation();
   if (qxNav.stale > 0 && e.state && e.state.qx === "ov") { qxNav.stale--; qxNav.popTo(1); }
 });
@@ -426,7 +425,10 @@ setMode = function(m){
       qxNav.moreChildPushed = true;
     } catch(e){}
   } else {
-    qxNav.moreChildPushed = false;
+    if (qxNav.moreChildPushed) {
+      qxNav.moreChildPushed = false;
+      try { history.replaceState({ qx: "mode" }, ""); } catch(e){}
+    }
     qxNav.pushMode();
   }
   return _origSetMode(m);
