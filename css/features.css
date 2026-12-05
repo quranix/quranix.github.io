@@ -471,7 +471,7 @@ nav {
 
 .ms.qi[data-i="quran"] {
   --qi-o: "\e81b";
-  --qi-s: "\e83b";
+  --qi-s: "\e8f0";
 }
 
 .ms.qi[data-i="hadith"] {
@@ -1276,22 +1276,22 @@ html[data-reduced-motion] .qx-fd.flip b {
   flex-shrink: 0;
 }
 
-html body .ms.qi.f:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body button.on .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body button.active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body button[aria-pressed="true"] .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body [role="button"]:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body nav button.on .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body button:focus-visible .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body button:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body .g-menu-item:active .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before{
+html body .ms.qi.f:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body button.on .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body button.active .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body button[aria-pressed="true"] .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body [role="button"]:active .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body nav button.on .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body button:focus-visible .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body button:active .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body .g-menu-item:active .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before{
   content: var(--qi-s);
 }
 
 @media (hover: hover) and (pointer: fine) {
-html body [role="button"]:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body button:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before,
-html body .g-menu-item:hover .ms.qi:where(:not([data-i="quran"], [data-i="hijri"], .he-ic .ms))::before{
+html body [role="button"]:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body button:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before,
+html body .g-menu-item:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::before{
   content: var(--qi-s);
 }
 }
