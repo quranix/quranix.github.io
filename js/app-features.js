@@ -2768,7 +2768,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       }
       if (activeMode === "hadith") {
         e.preventDefault(); e.stopPropagation();
-        focusPageSearch("#app .qx-hadith-headerbar .qx-page-header-search, #app input.asma-search", "হাদিসের সার্চ বক্স পাওয়া যায়নি");
+        focusPageSearch("#app .qx-hadith-headerbar .qx-page-header-search", "হাদিসের সার্চ বক্স পাওয়া যায়নি");
         return;
       }
       if (activeMode === "dict") {
