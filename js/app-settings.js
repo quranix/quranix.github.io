@@ -1287,8 +1287,11 @@ function importUserBackup(file, onDone){
     if(d.themeId && typeof d.themeId === "string" && window.qxThemesReady){
       window.qxThemesReady.then(function(themes){
         const selected=themes.find(function(item){ return item.id===d.themeId; });
-        if(selected) window.qxThemeApply(selected,true);
-        else window.qxThemeApply(themes.find(function(item){ return item.id==="default"; }) || themes[0],true);
+        if(selected && !window.qxThemeIsExpired(d.themeId)) window.qxThemeApply(selected,true);
+        else {
+          const fallback=window.qxThemeFallback() || themes.find(function(item){ return item.id==="default"; }) || themes[0];
+          if(fallback) window.qxThemeApply(fallback,true);
+        }
       });
     }
     if(d.appPrefs && typeof d.appPrefs === "object" && !Array.isArray(d.appPrefs)){
