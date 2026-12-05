@@ -90,7 +90,7 @@ Navigation rules:
 
 - **Global Search:** কেবল Home ও More থেকে খোলা যাবে; এটি app-wide content/feature search-এর entry point।
 - **Page-specific Search:** Quran, Dua, Hadith, Dictionary এবং অন্য search-enabled page-এ search কেবল সেই page-এর content-এ কাজ করবে; Global Search-এর সঙ্গে scope বা result behavior মেশানো যাবে না।
-- Global Search-এর জন্য স্বতন্ত্র layout ও visual structure তৈরি করতে হবে। এটি **Qur’an Menu-এর layout থেকে আলাদা** হবে; Qur’an Menu-এর layout সরাসরি reuse করা যাবে না।
+- Global Search-এর layout **Qur’an Menu-এর layout অনুসরণ করবে**। অপ্রয়োজনীয় আলাদা visual structure তৈরি করা যাবে না; Global Search-এর নিজস্ব scope ও result behavior বজায় থাকবে।
 - Global Search-এর result grouping, category labels, empty state, no-result state এবং result selection/navigation আলাদাভাবে নির্ধারণ করতে হবে।
 - Global Search থেকে কোনো result খুললে সংশ্লিষ্ট destination page, header ও Back behavior সঠিকভাবে কাজ করতে হবে।
 
@@ -114,7 +114,7 @@ Navigation rules:
 
 **Phase 1 decision status:** Footer-এর পাঁচটি item ও দায়িত্ব, More-এর তিনটি group ও item placement, page header controls, search scope, navigation hierarchy, Back/active/state-restore rules এবং shared list architecture-এর সিদ্ধান্ত চূড়ান্ত।
 
-**Phase 1 implementation status:** Phase 1-এর source implementation `codex/quranix-phase1` branch-এ সম্পন্ন করে PR #11-এর মাধ্যমে `main`-এ squash-merge করা হয়েছে (merge commit: `ff020ebb617f9fc2d8597bae284517017604cfd1`)। `sw.js` অপরিবর্তিত রাখা হয়েছে। বাস্তব browser/device testing এবং Back Navigation/state-restore regression এখনো সম্পূর্ণ নয়; তাই merge-কে পূর্ণ validation হিসেবে গণ্য করা যাবে না।
+**Phase 1 implementation status:** Phase 1-এর source implementation PR #11-এর মাধ্যমে `main`-এ squash-merge হয়েছে (merge commit: `ff020ebb617f9fc2d8597bae284517017604cfd1`)। পরবর্তী merged updates-এ 99 Names-এর dedicated header controls সরানো এবং icon mapping সংশোধন করা হয়েছে। Global Search-এর layout Qur’an Menu-এর layout অনুসরণ করবে—এটাই বর্তমান সিদ্ধান্ত। Browser/device testing এবং Back Navigation/state-restore regression সম্পন্ন না হওয়া পর্যন্ত Phase 1-কে fully validated বলা যাবে না।
 
 ---
 
@@ -388,42 +388,66 @@ Quranix App
 | More | Global Search, Grid Navigation |
 | 99 Names | No dedicated Header controls; any search/filter remains page-local |
 
-**Search layout rule:** Global Search-এর নিজস্ব layout থাকবে এবং সেটি Qur’an Menu-এর layout থেকে আলাদা হবে। Global Search কেবল Home ও More-এ থাকবে; অন্য page-এর search page-local।
+**Search layout rule:** Global Search-এর layout Qur’an Menu-এর layout অনুসরণ করবে। Global Search কেবল Home ও More-এ থাকবে; অন্য page-এর search page-local।
 
 ## 4. Feature-to-file responsibility map
 
-এই ম্যাপ সম্ভাব্য file ownership নির্দেশ করে; বাস্তব edit-এর আগে সংশ্লিষ্ট source ও function পুনরায় যাচাই করতে হবে।
+নিচের তালিকা বর্তমান repository-র বাস্তব file structure ও `index.html`-এর load order অনুযায়ী। কোনো নির্দিষ্ট কাজের আগে সংশ্লিষ্ট function, selector ও data dependency source-এ পুনরায় যাচাই করতে হবে.
 
-| Layer / responsibility | Main files |
+| Layer / responsibility | Current files |
 |---|---|
-| App shell, page containers, header/footer markup | index.html |
-| Common layout, modal, buttons, inputs | css/base.css |
-| Fonts, icons ও theme variables | css/fonts-themes.css |
-| Quran reader, ayah, Tafsir ও audio visual styles | css/txt-audio.css |
-| Prayer, Dua, Tasbih, Hadith, Tracker ও tool styles | css/tools.css |
-| Settings ও settings popup styles | css/settings.css |
-| Quran core, data loading, offline content ও package logic | js/quran-core.js |
-| Ayah cards, shared sheets, audio engine ও helpers | js/quran-cards.js |
-| Quran tabs, reader shell ও Surah/Juz rendering | js/quran-pages.js |
-| Main navigation, Prayer, Qibla, Dua ও Tasbih logic | js/app-core.js |
-| Settings, preferences, Help, backup/restore ও More menu | js/app-settings.js |
-| Tracker, Khatam, Hijri, Hifz, Tajweed, PWA ও other feature logic | js/app-features.js |
-| Quran topic data | data/topics.js |
-| Dictionary data | data/dictionary.js |
-| Hadith data | data/hadith.js |
-| Main Quran text/data | quran-data.js |
-| PWA metadata | manifest.json |
-| Offline asset cache and Service Worker lifecycle | sw.js |
+| App shell, page containers, header/footer markup, CSS ও script loading | `index.html` |
+| Settings, theme, shared preferences ও settings popup styles | `css/settings.css` |
+| Quran reader এবং অন্যান্য feature/page styles | `css/features.css` |
+| Quran UI layer: reader, Surah/Juz, ayah cards, audio UI, topics, dictionary, Hadith views, notes/bookmarks ও 99 Names cards | `js/quran.js` |
+| Shared picker, navigation, dialogs, grid/More menu ও core app behavior | `js/core.js` |
+| Settings, backup/restore, Help/Donate, Prayer, Dua, Tasbih, Ramadan, Tracker, PWA ও অন্যান্য app features | `js/apps.js` |
+| Quran text ও built-in data | `quran-data.js` |
+| Topics ও 150-word dictionary data | `data/topics-dictionary.js` |
+| Bangladesh districts, upazilas, coordinates ও district images | `data/district.js` |
+| Hadith local loader and copy/share UI | `data/hadith.js` |
+| Hadith book/chapter datasets | `data/hadith/` |
+| Theme catalog | `themes.json` |
+| PWA metadata and icons | `manifest.json`, `icons/` |
+| Offline cache, asset lists and Service Worker lifecycle | `sw.js` |
+| Font and icon assets | `fonts/` |
+
+### Current CSS loading order
+
+`index.html` currently loads:
+1. `css/settings.css`
+2. `css/features.css`
+
+### Current JavaScript loading order in index.html
+
+`index.html` currently declares:
+1. `quran-data.js`
+2. `data/topics.js`
+3. `data/dictionary.js`
+4. `data/district.js`
+5. `data/district-images.js`
+6. `js/quran-core.js`
+7. `js/quran.js`
+8. `data/hadith.js`
+9. `js/core.js`
+10. `js/apps.js`
+
+**Dependency mismatch — audit required:** repository tree-তে বর্তমানে `data/topics.js`, `data/dictionary.js`, `data/district-images.js` ও `js/quran-core.js` নেই; merged content আছে যথাক্রমে `data/topics-dictionary.js` ও `data/district.js`-এ, আর Quran layer আছে `js/quran.js`-এ। কিন্তু `index.html` এবং `sw.js`-এ পুরোনো path এখনও reference করা হয়েছে। এই documentation update-এ runtime source বা Service Worker পরিবর্তন করা হয়নি। সংশ্লিষ্ট script dependency যাচাই করে আলাদা approved code fix প্রয়োজন.
+
+### Service Worker asset rule
+
+`sw.js`-এর `CORE_ASSETS`-এও বর্তমান path-গুলোর সঙ্গে মিলিয়ে audit করতে হবে। কোনো required core asset অনুপস্থিত থাকলে Service Worker install ব্যর্থ হতে পারে। সব source/data/style/asset change শেষ হওয়ার পরেই `sw.js`-এর asset list ও cache version update করতে হবে.
 
 ### Tafsir-specific file path
 
-- **Rendering / content flow:** প্রথমে js/quran-core.js, js/quran-cards.js এবং js/quran-pages.js-এ Tafsir-এর বর্তমান implementation খুঁজতে হবে।
-- **Visual design:** css/txt-audio.css-এ সংশ্লিষ্ট Tafsir selector ও responsive rules পর্যালোচনা করতে হবে।
-- **Settings:** Tafsir source/selection-এর preference flow js/app-settings.js ও Quran reader integration-এর সঙ্গে মিলিয়ে দেখতে হবে।
-- **Offline:** Tafsir data/package cache-এর প্রকৃত flow যাচাই করে প্রয়োজন হলে Service Worker asset strategy পর্যালোচনা করতে হবে।
+- **Rendering / content flow:** `js/quran.js`-এ `[SHEET: Tafseer]` section এবং সংশ্লিষ্ট reader integration পর্যালোচনা করতে হবে।
+- **Visual design:** `css/features.css`-এ Tafsir ও reader-সম্পর্কিত selectors দেখতে হবে।
+- **Settings:** `js/apps.js`-এ Tafsir selection popup/preference flow এবং `js/quran.js`-এর reader integration মিলিয়ে দেখতে হবে।
+- **Offline:** Tafsir data/package-এর প্রকৃত storage/cache flow যাচাই করে প্রয়োজন হলে `sw.js` strategy পর্যালোচনা করতে হবে.
 
-বিস্তারিত বর্তমান file/section index repository-র README.md-এর **Quranix — বিস্তারিত Feature & File Map** অংশে রাখা আছে। এই roadmap সেটির বিকল্প নয়।
+বিস্তারিত বর্তমান file map এই README-র **Repository Structure & File Map** অংশে রাখা হয়েছে.
 
+---
 ---
 
 # Part C — Implementation Workflow
