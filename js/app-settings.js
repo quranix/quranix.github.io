@@ -303,7 +303,11 @@ function handleBackNavigation(){
   if (qxNav.closeTopOverlay()) return true;
   if (document.querySelector(".qx-dict-detail")) {
     renderHome();
-    if (mode !== "quran") qxNav.pushMode();
+    if (qxNav.moreChildPushed) {
+      try { history.pushState({ qx: "more-child" }, ""); } catch(e){}
+    } else if (mode !== "quran") {
+      qxNav.pushMode();
+    }
     return true;
   }
   if (reading) {
