@@ -20,10 +20,21 @@
 ## Phase 1 — Navigation & Page Structure
 
 ### 1.1 Main navigation
-- Home, Prayer, Quran, Dua & Tasbih এবং More—এই পাঁচটি Footer navigation item-এর ভূমিকা ও page switching ঠিক করা।
-- প্রতিটি page-এর active state, back navigation এবং পুনরায় page-এ ফিরলে state restore যাচাই।
-- একই page-এ যাওয়ার duplicate navigation entry সরানো।
-- Footer navigation ও More menu-র দায়িত্ব আলাদা রাখা।
+
+Footer-এর পাঁচটি item এবং দায়িত্ব:
+- **Home:** Dashboard, Global Search ও Grid Navigation-এর প্রবেশপথ।
+- **Prayer:** নামাজের সময়, Qibla এবং সংশ্লিষ্ট prayer tools।
+- **Quran:** Quran browsing, reading ও reader settings।
+- **Dua & Tasbih:** Dua browsing/search এবং Tasbih counter—একটি shared Footer item-এর অধীনে।
+- **More:** বাকি secondary feature, app tools ও data/settings management-এর প্রবেশপথ।
+
+Navigation rules:
+- Footer-এর এই পাঁচটি item-ই থাকবে; secondary feature-এর জন্য নতুন Footer item যোগ করা যাবে না।
+- Footer page-এর active state current page/mode অনুযায়ী নির্ভুলভাবে দেখাতে হবে। More-এর child page খোলা থাকলে More active থাকবে।
+- More child page বা sub-page থেকে Back করলে আগের যৌক্তিক page/context-এ ফিরতে হবে; সরাসরি Home-এ পাঠানো যাবে না, যদি না সেটিই প্রকৃত previous destination হয়।
+- Main page-এ ফিরে এলে প্রাসঙ্গিক scroll, selected tab/filter এবং reader বা tool state অকারণে reset করা যাবে না। যে state ইচ্ছাকৃতভাবে reset হবে, তা feature-specific rule-এ নির্ধারণ করতে হবে।
+- একই destination-এ যাওয়ার duplicate navigation entry বা conflicting route রাখা যাবে না।
+- Footer navigation ও More menu-র দায়িত্ব আলাদা থাকবে।
 
 ### 1.2 More page grouping
 
@@ -56,28 +67,54 @@
 
 | Page | Header controls |
 |---|---|
-| Home | Global Search এবং প্রয়োজনীয় Home shortcuts |
-| Prayer | Location এবং Prayer Settings |
-| Quran | Search এবং Reading Settings |
+| Home | Global Search এবং Grid Navigation |
+| Prayer | Location এবং Prayer/Asr Settings |
+| Quran | Quran Search এবং Reading Settings |
 | Dua | Category browsing এবং Dua Search |
-| Tasbih | Dhikr selection এবং counting sound/vibration settings |
+| Tasbih | Dhikr selection এবং counting sound/vibration |
 | Hadith | Hadith Search এবং topic/category browsing |
 | Ramadan | Ramadan Calendar এবং Suhoor/Iftar times |
 | Tracker | Statistics এবং habit/task customization |
 | Dictionary | Word Search এবং word-type selection |
-| 99 Names | Name Search এবং meaning/explanation |
+| More | Global Search এবং Grid Navigation; Home-এর মতো shared entry behavior |
+| 99 Names | আলাদা dedicated Header control থাকবে না; page-এর ভেতরের search/filter থাকলে তা page-local থাকবে। |
 
-- Page বদলালে header controls-ও active page অনুযায়ী বদলাবে।
+- Page বদলালে header controls active page অনুযায়ী বদলাবে।
 - কোনো control যে page-এ কার্যকর নয়, সেখানে সেটি দেখানো যাবে না।
-- Search control-এর local/global behavior page-এর বিদ্যমান search capability অনুযায়ী নির্ধারিত হবে।
+- Prayer, Quran এবং Dua & Tasbih header-এ Dark Mode toggle বা Grid Navigation দেখানো যাবে না।
+- Grid Navigation শুধু Home ও More-এ থাকবে।
+- Search control-এর scope নির্দিষ্ট: Global Search শুধু Home ও More-এ; Quran, Dua, Hadith, Dictionary ইত্যাদির search সংশ্লিষ্ট page-এর মধ্যেই সীমাবদ্ধ থাকবে।
+- 99 Names-এর জন্য আলাদা Header control/button থাকবে না।
 
-### 1.4 Navigation and page relationship
+### 1.4 Search architecture and Global Search layout
+
+- **Global Search:** কেবল Home ও More থেকে খোলা যাবে; এটি app-wide content/feature search-এর entry point।
+- **Page-specific Search:** Quran, Dua, Hadith, Dictionary এবং অন্য search-enabled page-এ search কেবল সেই page-এর content-এ কাজ করবে; Global Search-এর সঙ্গে scope বা result behavior মেশানো যাবে না।
+- Global Search-এর জন্য স্বতন্ত্র layout ও visual structure তৈরি করতে হবে। এটি **Qur’an Menu-এর layout থেকে আলাদা** হবে; Qur’an Menu-এর layout সরাসরি reuse করা যাবে না।
+- Global Search-এর result grouping, category labels, empty state, no-result state এবং result selection/navigation আলাদাভাবে নির্ধারণ করতে হবে।
+- Global Search থেকে কোনো result খুললে সংশ্লিষ্ট destination page, header ও Back behavior সঠিকভাবে কাজ করতে হবে।
+
+### 1.5 Popup, Bottom Sheet and Dropdown shared list architecture
+
+- একটি shared list **Core** থাকবে; presentation form হবে দুইটি:
+  - **Mobile/Tablet:** Bottom Sheet
+  - **Desktop:** Dropdown
+- Popover form ব্যবহার করা হবে না।
+- Search field স্বয়ংক্রিয়ভাবে দেখাবে কেবল list item সংখ্যা ৭-এর বেশি হলে; threshold implementation-এ configurable রাখা যেতে পারে।
+- Keyboard navigation, visible focus, ARIA semantics/labels এবং screen-reader support বজায় রাখতে হবে।
+- বাংলা ও ইংরেজি digit—দুই ধরনের সংখ্যার input দিয়েই প্রাসঙ্গিক item match করতে হবে।
+- Mobile/Tablet-এ keyboard খুললে Bottom Sheet যেন keyboard-এর আড়ালে না পড়ে; sheet-এর content ও active input ব্যবহারযোগ্য থাকতে হবে।
+- একই list-এর filtering, selection ও keyboard behavior দুই presentation form-এ consistent থাকবে।
+
+### 1.6 Navigation and page relationship
 - Footer page, More page এবং sub-page-এর hierarchy নির্ধারণ।
-- Popup, bottom sheet ও full-page navigation-এর সঠিক ব্যবহার নির্ধারণ।
-- Direct link/shortcut থেকে page খুললেও সঠিক header ও back behavior নিশ্চিত করা।
+- Direct link/shortcut থেকে page খুললেও সঠিক header ও Back behavior নিশ্চিত করা।
 - Navigation-এর accessibility, touch target ও responsive behavior যাচাই।
+- Active state ও state restore-এর নিয়ম সব route/mode-এর জন্য consistent রাখতে হবে।
 
-**Phase 1 completion condition:** সব page কোথায় থাকবে, কীভাবে খোলা হবে, কোন header control দেখাবে এবং More-এর item কীভাবে grouped হবে—এসব নির্দিষ্ট ও duplicate-free হতে হবে।
+**Phase 1 decision status:** Footer-এর পাঁচটি item ও দায়িত্ব, More-এর তিনটি group ও item placement, page header controls, search scope, navigation hierarchy, Back/active/state-restore rules এবং shared list architecture-এর সিদ্ধান্ত চূড়ান্ত।
+
+**Phase 1 implementation status:** সিদ্ধান্ত নথিভুক্ত হলেও source-code implementation শুরু বা সম্পন্ন হয়েছে—এমন দাবি নয়। Implementation-এর আগে সংশ্লিষ্ট source review করতে হবে।
 
 ---
 
@@ -334,16 +371,19 @@ Quranix App
 
 | Page | Header responsibility |
 |---|---|
-| Home | Global Search, Home shortcuts |
-| Prayer | Location, Prayer Settings |
-| Quran | Search, Reading Settings |
+| Home | Global Search, Grid Navigation |
+| Prayer | Location, Prayer/Asr Settings |
+| Quran | Quran Search, Reading Settings |
 | Dua | Category browsing, Dua Search |
 | Tasbih | Dhikr selection, sound/vibration |
-| Hadith | Search, topic/category browsing |
+| Hadith | Page-local Search, topic/category browsing |
 | Ramadan | Calendar, Suhoor/Iftar times |
 | Tracker | Statistics, habit/task customization |
-| Dictionary | Word Search, word-type selection |
-| 99 Names | Name Search, meaning/explanation |
+| Dictionary | Page-local Word Search, word-type selection |
+| More | Global Search, Grid Navigation |
+| 99 Names | No dedicated Header controls; any search/filter remains page-local |
+
+**Search layout rule:** Global Search-এর নিজস্ব layout থাকবে এবং সেটি Qur’an Menu-এর layout থেকে আলাদা হবে। Global Search কেবল Home ও More-এ থাকবে; অন্য page-এর search page-local।
 
 ## 4. Feature-to-file responsibility map
 
