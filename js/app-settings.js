@@ -1578,7 +1578,7 @@ function qxOpenSettingsPopup(kind) {
 window.qxOpenSettingsPopup = qxOpenSettingsPopup;
 // [SETTINGS-POPUP: font / translation / tafsir / audio in a separate popup] end
 
-function openSettingsModal(initialPage) {
+function openSettingsModal() {
   const dd = document.getElementById("gridDropdown"), gm = document.getElementById("gridMenu");
   if (!dd) return;
   if(dd._qxSettingsKeydown){ document.removeEventListener("keydown", dd._qxSettingsKeydown); dd._qxSettingsKeydown=null; }
@@ -1608,28 +1608,7 @@ function openSettingsModal(initialPage) {
 
   const body = document.createElement("div"); body.className = "settings-body";
 
-  // Accordion controls register a syncer so they show the new values after a dedicated page saves.
-  const liveSync = [];
-  let collectSync = true;
-
-  // Row with a label, a live value and a − / + stepper
-  function sizeRow(label, getText, onMinus, onPlus, minusText, plusText) {
-    const row = mk("div", "set-row");
-    const lab = mk("span", "set-label", label);
-    const val = mk("small", null, getText());
-    lab.appendChild(val);
-    if (collectSync) liveSync.push(() => { val.textContent = getText(); });
-    const stepper = mk("div", "set-stepper");
-    const minus = mk("button", null, minusText); minus.type = "button"; minus.setAttribute("aria-label", label + " কমান");
-    const plus = mk("button", null, plusText); plus.type = "button"; plus.setAttribute("aria-label", label + " বাড়ান");
-    minus.onclick = () => { onMinus(); val.textContent = getText(); };
-    plus.onclick = () => { onPlus(); val.textContent = getText(); };
-    stepper.appendChild(minus); stepper.appendChild(plus);
-    row.appendChild(lab); row.appendChild(stepper);
-    return row;
-  }
-
-  // Select filled from [value, label] pairs
+  // Select filled from [value, label] pairs.
   function selectEl(label, options, isSelected, onChange) {
     const sel = document.createElement("select");
     sel.className = "set-select";
@@ -1640,21 +1619,7 @@ function openSettingsModal(initialPage) {
       sel.appendChild(o);
     });
     sel.onchange = () => onChange(sel.value);
-    if (collectSync) liveSync.push(() => { Array.from(sel.options).forEach(o => { o.selected = !!isSelected(o.value); }); });
     return sel;
-  }
-
-  function fontField(label, options, isSelected, onChange) {
-    const row = mk("div", "set-row set-choice-row");
-    row.appendChild(mk("span", "set-label", label));
-    const control = mk("span", "set-choice-control");
-    const select = selectEl(label, options, isSelected, onChange);
-    select.classList.remove("set-select");
-    select.classList.add("set-choice-select");
-    control.appendChild(select);
-    control.appendChild(mk("span", "ms", "chevron_right"));
-    row.appendChild(control);
-    return row;
   }
 
   // Settings section; optionally use native details/summary for collapsible content.
@@ -1670,128 +1635,6 @@ function openSettingsModal(initialPage) {
     return sec;
   }
 
-  // Dedicated settings pages: keep the original accordion controls below intact.
-  function openDedicatedSettingsPage(kind) {
-    collectSync = false;
-    const draft = {
-      uiSize: appPrefs.uiSize || "small",
-      fs: Number.isFinite(Number(fs)) ? Number(fs) : 30,
-      bnFs: appPrefs.bnFs || 16,
-      arFont: appPrefs.arFont || AR_FONTS[0][0],
-      bnFont: appPrefs.bnFont || BN_FONTS[0][0],
-      edition: currentEdition || "bn.bengali",
-      tafsir: (typeof tafsirId !== "undefined" ? tafsirId : 164),
-      reciter: currentReciter || "Saood_ash-Shuraym_128kbps"
-    };
-    body.replaceChildren();
-    const pageTitles = {
-      font: "Fonts changes",
-      translation: "Translation change",
-      tafsir: "Tafseer change",
-      audio: "Audio change",
-      content: "অনুবাদ, তাফসির ও অডিও"
-    };
-    const back = mk("button", "set-row qx-settings-back", "{{chevron_left}} ফিরে যান");
-    back.type = "button";
-    back.onclick = renderSettingsHome;
-    body.appendChild(back);
-    body.appendChild(mk("h4", "qx-settings-page-title", pageTitles[kind] || pageTitles.content));
-
-    if (kind === "font") {
-      const section = mk("div", "set-sec qx-settings-page-section");
-      section.appendChild(fontField("অ্যাপের সাইজ", [
-        ["lite", "Light (সবচেয়ে বড়)"], ["medium", "Medium"], ["small", "Small"]
-      ], val => draft.uiSize === val, val => { draft.uiSize = val; }));
-      section.appendChild(sizeRow("আরবি আকার", () => `${toBn(draft.fs)}px`, () => { draft.fs = Math.max(20, draft.fs - 2); }, () => { draft.fs = Math.min(52, draft.fs + 2); }, "A−", "A+"));
-      section.appendChild(sizeRow("বাংলা আকার", () => `${toBn(draft.bnFs)}px`, () => { draft.bnFs = Math.max(13, draft.bnFs - 1); }, () => { draft.bnFs = Math.min(24, draft.bnFs + 1); }, "অ−", "অ+"));
-      section.appendChild(fontField("আরবি ফন্ট", AR_FONTS, val => draft.arFont === val, val => { draft.arFont = val; }));
-      section.appendChild(fontField("বাংলা ফন্ট", BN_FONTS, val => draft.bnFont === val, val => { draft.bnFont = val; }));
-      body.appendChild(section);
-    } else {
-      const section = mk("div", "set-sec qx-settings-page-section");
-      if (kind === "translation" || kind === "content") {
-        section.appendChild(fontField("অনুবাদ", [
-          ["bn.bengali", "মাওলানা মুহিউদ্দীন খান"],
-          ["bn.zakaria", "ড. আবু বকর মুহাম্মাদ যাকারিয়া"],
-          ["en.sahih", "English · Saheeh International (Online)"],
-          ["en.yusufali", "English · Abdullah Yusuf Ali (Online)"],
-          ["en.asad", "English · Muhammad Asad (Online)"],
-          ["en.pickthall", "English · Marmaduke Pickthall (Offline)"]
-        ], val => draft.edition === val, val => { draft.edition = val; }));
-      }
-      if (kind === "tafsir" || kind === "content") {
-        section.appendChild(fontField("তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), val => String(draft.tafsir) === String(val), val => { draft.tafsir = val; }));
-      }
-      if (kind === "audio" || kind === "content") {
-        section.appendChild(fontField("তেলাওয়াতকারী (অডিও)", (typeof RECITERS !== "undefined" ? RECITERS : []), val => String(draft.reciter) === String(val), val => { draft.reciter = val; }));
-      }
-      body.appendChild(section);
-      const hints = {
-        translation: "অনুবাদের কিছু সংস্করণ ব্যবহার করতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ লাগতে পারে।",
-        tafsir: "তাফসিরের কিছু সংস্করণ ব্যবহার করতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ লাগতে পারে।",
-        audio: "অডিও চালাতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ থাকতে হবে।",
-        content: "অনুবাদ ও তাফসিরের কিছু সংস্করণ এবং অডিও চালাতে ইন্টারনেট বা আগে থেকে ডাউনলোড করা প্যাকেজ থাকতে হবে।"
-      };
-      body.appendChild(mk("p", "qx-g-hint qx-settings-page-hint", hints[kind] || hints.content));
-    }
-
-    const actions = mk("div", "qx-settings-page-actions");
-    const cancel = mk("button", "switch-btn", "বাতিল");
-    cancel.type = "button";
-    cancel.onclick = dismissSettings;
-    const done = mk("button", "switch-btn on", "সম্পন্ন");
-    done.type = "button";
-    done.onclick = () => {
-      if (kind === "font") {
-        appPrefs.uiSize = draft.uiSize;
-        appPrefs.bnFs = draft.bnFs;
-        appPrefs.arFont = draft.arFont;
-        appPrefs.bnFont = draft.bnFont;
-        fs = draft.fs;
-        try { localStorage.setItem("fs", String(fs)); } catch (e) {}
-        document.documentElement.style.setProperty("--qx-fs-ar-base", fs + "px");
-        lsSet("appPrefs", appPrefs);
-        applyAppPrefs();
-        showToast("ফন্ট সেটিংস সংরক্ষণ করা হয়েছে");
-      } else {
-        if (kind === "translation" || kind === "content") {
-          currentEdition = draft.edition;
-          lsSet("edition", currentEdition);
-          const trans = document.getElementById("transSel");
-          if (trans) { trans.value = currentEdition; trans.dispatchEvent(new Event("change")); }
-        }
-        if ((kind === "tafsir" || kind === "content") && typeof tafsirId !== "undefined") {
-          tafsirId = parseInt(draft.tafsir, 10);
-          lsSet("tafsirId", tafsirId);
-          const tafsirMini = document.getElementById("gTafsirMini");
-          const selectedTafsir = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(x => String(x[0]) === String(draft.tafsir));
-          if (tafsirMini && selectedTafsir) tafsirMini.textContent = selectedTafsir[1] + " ›";
-        }
-        if (kind === "audio" || kind === "content") {
-          currentReciter = draft.reciter;
-          lsSet("reciter", currentReciter);
-          try { localStorage.setItem("reciter", JSON.stringify(currentReciter)); } catch (e) {}
-          const reciterLabel = document.getElementById("audioReciterLabel");
-          if (reciterLabel && typeof getReciterName === "function") reciterLabel.textContent = getReciterName(currentReciter);
-          if (typeof currentPlayIdx !== "undefined" && currentPlayIdx >= 0 && typeof audioObj !== "undefined" && !audioObj.paused && typeof playAyahAtIndex === "function") playAyahAtIndex(currentPlayIdx);
-          const reciterMini = document.getElementById("gReciterMini");
-          if (reciterMini && typeof getReciterName === "function") reciterMini.textContent = getReciterName(currentReciter) + " ›";
-        }
-        const messages = {
-          translation: "অনুবাদ সেটিংস সংরক্ষণ করা হয়েছে",
-          tafsir: "তাফসির সেটিংস সংরক্ষণ করা হয়েছে",
-          audio: "অডিও সেটিংস সংরক্ষণ করা হয়েছে",
-          content: "অনুবাদ, তাফসির ও অডিও সেটিংস সংরক্ষণ করা হয়েছে"
-        };
-        showToast(messages[kind] || messages.content);
-      }
-      renderSettingsHome();
-    };
-    actions.appendChild(cancel);
-    actions.appendChild(done);
-    body.appendChild(actions);
-    body.scrollTop = 0;
-  }
   // Settings-এর সবার ওপরে: ফন্ট এবং অনুবাদ, তাফসির ও অডিও (আলাদা পেজ খোলে)
   const settingsLinks = mk("div", "qx-settings-links");
   const openSettingsItem = kind => {
@@ -1837,18 +1680,6 @@ function openSettingsModal(initialPage) {
   };
   syncDisplayMode();
   body.appendChild(displayModeSec);
-
-  function renderSettingsHome() {
-    liveSync.forEach(fn => fn());
-    body.replaceChildren();
-    body.appendChild(settingsLinks);
-    syncDisplayMode();
-    body.appendChild(displayModeSec);
-    body.appendChild(themeSec);
-    body.appendChild(langSec);
-    body.appendChild(gesSec);
-    body.scrollTop = 0;
-  }
 
   // 1B. Theme selection (local presets + theme catalog)
   const themeSec = accSection("রং ও থিম", "palette", "অ্যাপের রং ও থিম বদলান");
@@ -1928,7 +1759,6 @@ function openSettingsModal(initialPage) {
   dd.appendChild(content);
   dd.scrollTop = 0;
   document.addEventListener("keydown", onSettingsKeydown);
-  if (["font", "content", "audio", "tafsir", "translation"].includes(initialPage)) openDedicatedSettingsPage(initialPage);
 }
 // [MODAL: Settings] end
 
