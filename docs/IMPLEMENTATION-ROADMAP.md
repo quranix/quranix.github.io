@@ -114,7 +114,7 @@ Navigation rules:
 
 **Phase 1 decision status:** Footer-এর পাঁচটি item ও দায়িত্ব, More-এর তিনটি group ও item placement, page header controls, search scope, navigation hierarchy, Back/active/state-restore rules এবং shared list architecture-এর সিদ্ধান্ত চূড়ান্ত।
 
-**Phase 1 implementation status:** সিদ্ধান্ত নথিভুক্ত হলেও source-code implementation শুরু বা সম্পন্ন হয়েছে—এমন দাবি নয়। Implementation-এর আগে সংশ্লিষ্ট source review করতে হবে।
+**Phase 1 implementation status:** Phase 1-এর source implementation `codex/quranix-phase1` branch-এ সম্পন্ন করে PR #11-এর মাধ্যমে `main`-এ squash-merge করা হয়েছে (merge commit: `ff020ebb617f9fc2d8597bae284517017604cfd1`)। `sw.js` অপরিবর্তিত রাখা হয়েছে। বাস্তব browser/device testing এবং Back Navigation/state-restore regression এখনো সম্পূর্ণ নয়; তাই merge-কে পূর্ণ validation হিসেবে গণ্য করা যাবে না।
 
 ---
 
@@ -147,8 +147,13 @@ Navigation rules:
 - Cancel করলে unsaved change বাতিল; Done করলে change সংরক্ষণ।
 - popup reopen করলে saved value সঠিকভাবে দেখানো।
 - একই preference একাধিক জায়গা থেকে বদলালে একটিই source of truth ব্যবহার।
+- Quran Reading Settings হবে Font, Audio ও Tafsir-এর dedicated settings popup-এ যাওয়ার entry point; একই preference-এর দ্বিতীয় editable control থাকবে না।
+- Backup/Restore-এ display mode, theme preset, gesture configuration, Tracker card goal/color, Tasbih sound/vibration এবং সমর্থিত সব Translation edition সংরক্ষণ ও পুনরুদ্ধার করতে হবে। পুরোনো backup-এ নতুন field না থাকলেও restore ব্যর্থ হওয়া যাবে না।
+- সরিয়ে দেওয়া theme ID-সহ পুরোনো local preference বা backup restore হলে valid fallback theme প্রয়োগ করতে হবে।
 
-**Phase 2 completion condition:** প্রতিটি setting-এর একটিমাত্র নির্দিষ্ট অবস্থান, পরিষ্কার save/cancel behavior এবং duplicate-free settings architecture থাকতে হবে।
+**Phase 2 implementation status:** কাজ `codex/quranix-phase2-settings` branch-এ চলছে; merge বা পূর্ণ validation এখনো হয়নি।
+
+**Phase 2 completion condition:** প্রতিটি setting-এর একটিমাত্র নির্দিষ্ট অবস্থান, পরিষ্কার save/cancel behavior, backward-compatible backup/restore এবং duplicate-free settings architecture থাকতে হবে।
 
 ---
 
@@ -441,9 +446,17 @@ Quranix App
 - [x] Completed and validated
 - [!] Needs review / blocked
 
-**বর্তমান অবস্থা (2026-12-05):** Phase 1 implementation শুরু হয়েছে এবং `codex/quranix-phase1` branch-এ কাজ চলছে।
+**বর্তমান অবস্থা (2026-12-05):**
 
-- Initial implementation: More page-এর তিনটি group ও item placement, More child page-এর Footer active state, 99 Names-এর dedicated Header control অপসারণ, Global Search-এর স্বতন্ত্র layout ও Home/More-only scope, এবং More child থেকে Back করে More page-এ ফেরার behavior।
-- Shared list picker-এর বর্তমান implementation পর্যালোচনা করা হয়েছে; এতে এক Core, mobile/tablet Bottom Sheet, desktop Dropdown, ৭টির বেশি item হলে Search, keyboard navigation, ARIA এবং বাংলা/ইংরেজি digit matching রয়েছে। এই Phase 1 slice-এ picker logic পরিবর্তন করা হয়নি।
-- **Pending:** browser/device interaction tests, সব route-এর Back/state-restore audit, এবং Donate action—বর্তমান source-এ কার্যকর Donate handler পাওয়া যায়নি; তাই UI entry এখন unavailable message দেখায়।
-- `sw.js` পরিবর্তন করা হয়নি। এই branch এখনো merge/push করা হয়নি।
+### Phase 1 — Navigation & Page Structure
+- Implementation merged into `main` through [PR #11](https://github.com/quranix/quranix.github.io/pull/11).
+- Merge commit: `ff020ebb617f9fc2d8597bae284517017604cfd1`.
+- Implemented: More page grouping and placement, More child-page Footer active state, removal of dedicated 99 Names header controls, separate Global Search layout and Home/More-only scope, and shared responsive list picker.
+- **Pending validation:** browser/device interaction tests, Back Navigation and state-restore regression audit, and Donate action. The current Donate entry still reports that the feature is unavailable.
+- Phase 1 implementation is merged, but it is not marked fully validated until the pending tests are completed.
+
+### Phase 2 — Settings Architecture
+- Implementation is in progress on `codex/quranix-phase2-settings`, tracked by draft [PR #12](https://github.com/quranix/quranix.github.io/pull/12).
+- Scope: single-owner Quran Reading Settings links, shared dedicated Font/Translation/Tafsir/Audio popup renderer, removal of the obsolete duplicate settings renderer, theme catalog cleanup, and Backup/Restore compatibility for English editions, theme ID, gestures, Tracker card configuration, and Tasbih sound/vibration.
+- Static review and source checks are being performed; browser/device interaction and end-to-end Backup/Restore tests remain pending.
+- `sw.js` remains unchanged. Its cache/asset update is reserved until all planned source edits are complete.
