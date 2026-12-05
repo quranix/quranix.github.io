@@ -154,7 +154,20 @@ function qxNavHighlight(m){
     if (isHome) homeButton.setAttribute("aria-current", "page");
     else homeButton.removeAttribute("aria-current");
   }
-  document.querySelectorAll("#nav button[data-m]").forEach(b => b.classList.toggle("on", !isHome && (b.dataset.m === m || (m === "tasbih" && b.dataset.m === "dua") || ((m === "tracker" || m === "saved" || m === "dict" || m === "hadith" || m === "asma") && b.dataset.m === "more"))));
+
+  const moreModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","khatam","tracker","saved","hadith","hijri"];
+  const isMorePage = moreModes.indexOf(m) !== -1 ||
+    (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
+  document.querySelectorAll("#nav button[data-m]").forEach(function(button){
+    const active = !isHome && (
+      button.dataset.m === m ||
+      (m === "tasbih" && button.dataset.m === "dua") ||
+      (isMorePage && button.dataset.m === "more")
+    );
+    button.classList.toggle("on", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
 }
 function setMode(m){
   mode = m; qEl.value = "";
