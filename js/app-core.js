@@ -292,7 +292,7 @@ function qxPageView(page){
   try{ return localStorage.getItem(QX_VIEW_KEY[page]) === "list" ? "list" : "grid"; }catch(e){ return "grid"; }
 }
 /* যে কার্ড ডিফল্টে লুকানো থাকবে (ড্যাশবোর্ড সাজানের "যোগ করতে পারেন" তালিকায় থাকে, চাইলে যোগ করা যায়) */
-const QX_DEFAULT_HIDDEN = { more: ["saved", "tracker"] };
+const QX_DEFAULT_HIDDEN = { more: [] };
 function qxPageCfg(page){
   const dh = (QX_DEFAULT_HIDDEN[page] || []).slice();
   try{
