@@ -21,23 +21,17 @@ function renderAsma(){
   var favs={};try{favs=JSON.parse(localStorage.getItem('quranix_asma_fav')||'{}');}catch(e){}
   var counts={};try{counts=JSON.parse(localStorage.getItem('quranix_asma_count')||'{}');}catch(e){}
 
-  // ৯৯ নামের জন্য আলাদা Header Bar: নাম, অর্থ ও ব্যাখ্যা—তিন ক্ষেত্রেই অনুসন্ধান।
-  var headerBar=document.createElement('div');
-  headerBar.className='qx-page-headerbar qx-asma-headerbar';
   var search=document.createElement('input');
   search.type='search';
   search.className='qx-page-header-search';
   search.placeholder='৯৯ নাম, অর্থ বা ব্যাখ্যা খুঁজুন…';
   search.setAttribute('aria-label','আল্লাহর নাম, অর্থ বা ব্যাখ্যা খুঁজুন');
-  headerBar.appendChild(search);
-  var categoryNav=document.createElement('div');
-  categoryNav.className='qx-page-header-categories';
-  categoryNav.setAttribute('aria-label','কোন তথ্যের মধ্যে খুঁজবেন');
-  headerBar.appendChild(categoryNav);
-  appEl.appendChild(headerBar);
 
   var activeField='all';
   var categoryButtons=[];
+  var categoryNav=document.createElement('div');
+  categoryNav.className='qx-page-header-categories';
+  categoryNav.setAttribute('aria-label','কোন তথ্যের মধ্যে খুঁজবেন');
   function addField(key,label){
     var button=document.createElement('button');
     button.type='button';
@@ -73,6 +67,13 @@ function renderAsma(){
   info.style.textAlign='center';
   info.textContent='৯৯টি নাম মুখস্থ করো, প্রতিটা নামে ট্যাপ করে অর্থ + কুরআনের রেফারেন্স দেখো। {{star:f}} প্রিয় করো, {{i_tasbih}} জিকির করো।';
   appEl.appendChild(info);
+
+  // Search and filters stay within the page content; 99 Names has no dedicated header bar.
+  var toolbar=document.createElement('div');
+  toolbar.className='trk-cat';
+  toolbar.appendChild(search);
+  toolbar.appendChild(categoryNav);
+  appEl.appendChild(toolbar);
 
   var grid=document.createElement('div');
   grid.className='asma-grid';

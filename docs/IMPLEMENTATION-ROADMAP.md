@@ -151,7 +151,7 @@ Navigation rules:
 - Backup/Restore-এ display mode, theme preset, gesture configuration, Tracker card goal/color, Tasbih sound/vibration এবং সমর্থিত সব Translation edition সংরক্ষণ ও পুনরুদ্ধার করতে হবে। পুরোনো backup-এ নতুন field না থাকলেও restore ব্যর্থ হওয়া যাবে না।
 - সরিয়ে দেওয়া theme ID-সহ পুরোনো local preference বা backup restore হলে valid fallback theme প্রয়োগ করতে হবে।
 
-**Phase 2 implementation status:** কাজ `codex/quranix-phase2-settings` branch-এ চলছে; merge বা পূর্ণ validation এখনো হয়নি।
+**Phase 2 implementation status:** Settings Architecture-এর source implementation PR #12-এর মাধ্যমে `main`-এ merge হয়েছে (merge commit: `2b02ab5c0e3163a36970b342fc0b126ac12fda4e`)। `sw.js` অপরিবর্তিত। Browser/device interaction এবং end-to-end Backup/Restore পরীক্ষা এখনো বাকি; তাই implementation merged হলেও পূর্ণ validation সম্পন্ন নয়।
 
 **Phase 2 completion condition:** প্রতিটি setting-এর একটিমাত্র নির্দিষ্ট অবস্থান, পরিষ্কার save/cancel behavior, backward-compatible backup/restore এবং duplicate-free settings architecture থাকতে হবে।
 
@@ -456,7 +456,8 @@ Quranix App
 - Phase 1 implementation is merged, but it is not marked fully validated until the pending tests are completed.
 
 ### Phase 2 — Settings Architecture
-- Implementation is in progress on `codex/quranix-phase2-settings`, tracked by draft [PR #12](https://github.com/quranix/quranix.github.io/pull/12).
-- Scope: single-owner Quran Reading Settings links, shared dedicated Font/Translation/Tafsir/Audio popup renderer, removal of the obsolete duplicate settings renderer, theme catalog cleanup, and Backup/Restore compatibility for English editions, theme ID, gestures, Tracker card configuration, and Tasbih sound/vibration.
-- Static review and source checks are being performed; browser/device interaction and end-to-end Backup/Restore tests remain pending.
+- Implementation merged into `main` through [PR #12](https://github.com/quranix/quranix.github.io/pull/12).
+- Merge commit: `2b02ab5c0e3163a36970b342fc0b126ac12fda4e`.
+- Implemented: single-owner Quran Reading Settings links, dedicated Font/Translation/Tafsir/Audio settings popups, removal of the obsolete duplicate settings renderer, theme catalog cleanup, and Backup/Restore compatibility updates for editions, theme, gestures, Tracker configuration, and Tasbih sound/vibration.
+- **Pending validation:** browser/device interaction and end-to-end Backup/Restore tests. The merge is not marked fully validated until these tests are completed.
 - `sw.js` remains unchanged. Its cache/asset update is reserved until all planned source edits are complete.
