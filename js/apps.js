@@ -1969,7 +1969,10 @@ setInterval(checkPrayerAlerts, 5000);
     else if(type==='backup') renderBackupPopup();
     else if(type==='source') renderSourcePopup();
     else if(type==='khatam') renderKhatamPopup();
-    else if(type==='downloads') renderDownloadsPopup('open');
+    else if(type==='downloads'){
+      if(typeof window.renderDownloadsPopup === 'function') window.renderDownloadsPopup('open');
+      else toast('ডাউনলোড ম্যানেজার লোড হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
+    }
     else if(type==='about') renderAboutPopup();
     else if(type==='help'){ closePopup(); openHelpModal(false); }
     else if(type==='hadith'){ closePopup(); if(typeof setMode==='function') setMode('hadith'); }
@@ -4669,7 +4672,9 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
           <input id="qxFaSeek" type="range" min="0" max="1000" value="0" aria-label="অডিওর অবস্থান">
         </div>
         <div class="qx-fa-controls">
-          <button type="button" id="qxFaRepeat" aria-label="সূরা পুনরাবৃত্তি" title="সূরা পুনরাবৃত্তি" aria-pressed="false"><span class="ms" data-nosnippet>repeat_one</span></button>
+          <button type="button" id="qxFaRepeat" aria-label="সূরা পুনরাবৃত্তি" title="সূরা পুনরাবৃত্তি" aria-pressed="false">
+          <span class="ms" data-nosnippet>repeat</span>
+          </button>
           <button type="button" id="qxFaPrev" aria-label="আগের সূরা" title="আগের সূরা"><span class="ms" data-nosnippet>skip_previous</span></button>
           <button type="button" id="qxFaPlay" class="qx-fa-main-play" aria-label="Play/Pause" title="Play/Pause"><span class="ms" data-nosnippet>play_arrow</span></button>
           <button type="button" id="qxFaNext" aria-label="পরের সূরা" title="পরের সূরা"><span class="ms" data-nosnippet>skip_next</span></button>
