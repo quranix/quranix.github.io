@@ -44,7 +44,7 @@
  *   No duplicate function names (verified). cards defines buildAsmaCard used by pages' renderHome.
  *   If reversed, renderHome will be undefined. Size: 3379 lines, ~233KB.
  *
- * @version      v2.0.217
+ * @version      v2.0.218
  * ===========================================================================
  */
 
@@ -2983,19 +2983,10 @@ function qxSyncHeader(){
   const isHome = mode === "quran" && tab === "home" && !body.classList.contains("reader-active") && !body.classList.contains("inside-page");
   body.classList.toggle("qx-hdr-inner", !isHome);
   backBtn.style.display = isHome ? "none" : "inline-flex";
-  /* হেডার কন্ট্রোল পেজ অনুযায়ী: গ্লোবাল সার্চ ও গ্রিড মেনু শুধু হোম ও আরও-তে;
-     কুরআনের অন্য পেজ ও রিডারে কুরআন সার্চ + রিডিং সেটিংস; বাকি পেজে এই তিনটি লুকানো। */
-  const isMore = mode === "more";
-  const isQuranMenu = mode === "quran" && tab === "qmenu" && !body.classList.contains("reader-active");
-  const isQuranPage = mode === "quran" && !isHome && !isQuranMenu;
-  const showGlobalTools = isHome || isMore;
-  const gridButton = document.getElementById("gridMenu");
+  /* সার্চ বাটনের আইকন: হোম ও আরও-তে গ্লোব, বাকি পেজে search।
+     বাটনগুলো কখন দেখাবে/লুকাবে তা শুধু apps.js [PAGE-HEADER-CONTROLS] ঠিক করে। */
   const searchButton = document.getElementById("headerSearchBtn");
-  const quranSettingsButton = document.getElementById("headerQuranSettingsBtn");
-  if (gridButton) gridButton.hidden = !showGlobalTools;
-  if (searchButton) searchButton.hidden = !(showGlobalTools || isQuranPage);
-  if (searchButton) qxSetHeaderSearchIcon(searchButton, showGlobalTools);
-  if (quranSettingsButton) quranSettingsButton.hidden = !isQuranPage;
+  if (searchButton) qxSetHeaderSearchIcon(searchButton, isHome || mode === "more");
 }
 // [HEADER-STATE] end
 

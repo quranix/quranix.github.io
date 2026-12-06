@@ -36,7 +36,7 @@
  *   [MORE-MENU] - grid menu, search popup, settings popup
  *   [BARS] - auto-hide logic
  *
- * @version      v2.0.217
+ * @version      v2.0.218
  * ===========================================================================
  */
 
@@ -745,7 +745,7 @@ function qxPageView(page){
   try{ return localStorage.getItem(QX_VIEW_KEY[page]) === "list" ? "list" : "grid"; }catch(e){ return "grid"; }
 }
 /* যে কার্ড ডিফল্টে লুকানো থাকবে (ড্যাশবোর্ড সাজানের "যোগ করতে পারেন" তালিকায় থাকে, চাইলে যোগ করা যায়) */
-const QX_DEFAULT_HIDDEN = { more: [] };
+const QX_DEFAULT_HIDDEN = { more: ["font", "translation", "audio"] };
 function qxPageCfg(page){
   const dh = (QX_DEFAULT_HIDDEN[page] || []).slice();
   try{
@@ -912,7 +912,7 @@ function qxPageTools(page, groups, onChange){
     onChange();
   }));
   window.qxPageEditCtx = { page: page, groups: groups, onChange: onChange };   // লং প্রেসে ড্যাশবোর্ড সাজান খুলতে
-  bar.appendChild(mkBtn('<svg class="ms-svg-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="' + QX_DASH_EDIT_PATH + '"/></svg>', "ড্যাশবোর্ড সাজান — কার্ড সাজান, যোগ ও সরান", () => qxOpenCardSheet(page, groups, onChange)));
+  bar.appendChild(mkBtn('<span class="ms" style="font-weight:200">dashboard_2_edit</span>', "ড্যাশবোর্ড সাজান — কার্ড সাজান, যোগ ও সরান", () => qxOpenCardSheet(page, groups, onChange)));
   return bar;
 }
 // [PAGE-TOOLS: grid/list + card show/hide sheet] end
@@ -933,23 +933,16 @@ function renderMore(){
       ]
     },
     {
-      title: "ব্যক্তিগত আমল",
+      title: "টুলস",
       items: [
         { id:"khatam", icon:"calendar_month", title:"খতম প্ল্যান", sub:"পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup==="function") window.renderKhatamPopup(); } },
         { id:"tracker", icon:"bar_chart", title:"ট্র্যাকার", sub:"প্রতিদিনের হিসাব", action:function(){ setMode("tracker"); } },
-        { id:"saved", icon:"star", title:"সংরক্ষিত", sub:"বুকমার্ক ও ফেভারিট", action:function(){ setMode("saved"); } }
-      ]
-    },
-    {
-      title: "অ্যাপ ও ডেটা",
-      items: [
         { id:"downloads", icon:"download", title:"ডাউনলোড ম্যানেজার", sub:"অফলাইন কনটেন্ট", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("downloads"); } },
         { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("backup"); } },
-        { id:"settings", icon:"tune", title:"সেটিংস", sub:"অ্যাপের পছন্দ ও কাস্টমাইজেশন", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("settings"); } },
-        { id:"install", icon:"smartphone", title:"Quranix অ্যাপ", sub:"ইনস্টল ও অ্যাপ ব্যবহার", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("pwa"); } },
-        { id:"share", icon:"share", title:"শেয়ার", sub:"Quranix অন্যদের জানান", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("share"); } },
-        { id:"donate", icon:"favorite", title:"সহযোগিতা করুন", sub:"Quranix-কে সহায়তা", action:function(){ if(typeof window.qxOpenDonate==="function") window.qxOpenDonate(); else if(typeof showToast==="function") showToast("সহযোগিতা পেজের তথ্য এখনো যুক্ত করা হয়নি"); } },
-        { id:"help", icon:"help_center", title:"Help Center", sub:"ব্যবহার নির্দেশিকা", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("help"); } }
+        { id:"appearance", icon:"palette", title:"রং ও থিম", sub:"থিম ও ডিসপ্লে মোড", action:function(){ if(typeof window.qxOpenSettingsPopup==="function") window.qxOpenSettingsPopup("appearance"); } },
+        { id:"font", icon:"text_fields", title:"ফন্ট পরিবর্তন", sub:"আরবি ও বাংলা ফন্ট", action:function(){ if(typeof window.qxOpenSettingsPopup==="function") window.qxOpenSettingsPopup("font"); } },
+        { id:"translation", icon:"translate", title:"অনুবাদ পরিবর্তন", sub:"কুরআনের অনুবাদ নির্বাচন", action:function(){ if(typeof window.qxOpenSettingsPopup==="function") window.qxOpenSettingsPopup("translation"); } },
+        { id:"audio", icon:"headphones", title:"ক্বারী পরিবর্তন", sub:"তেলাওয়াতকারী নির্বাচন", action:function(){ if(typeof window.qxOpenSettingsPopup==="function") window.qxOpenSettingsPopup("audio"); } }
       ]
     }
   ];
