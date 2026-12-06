@@ -42,6 +42,23 @@
  * ===========================================================================
  */
 
+/* [SEARCH-ICON-ALIGN] start */
+.qx-picker-search > .ms,
+.qx-global-search-field > .ms,
+.qx-fa-search > .ms {
+  flex: 0 0 auto;
+  line-height: 1;
+}
+.qx-picker-search input,
+.qx-global-search-field .pp-input,
+.qx-fa-search input {
+  align-self: center;
+  line-height: 1.3;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* [SEARCH-ICON-ALIGN] end */
+
 /* ===========================================================================
  * TABLE OF CONTENTS
  * 1. [FONTS-THEMES]  - 318 lines - Fonts + :root / theme variables (MUST be first)
@@ -3906,32 +3923,18 @@ body.quran-mode.hifz-on #hifzBar {
 #tajweedLegend {
   display: none;
   position:relative;
-  gap: 8px;
+  gap: calc(8px * var(--qx-scale)) calc(14px * var(--qx-scale));
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   background: var(--qx-card-bg);
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
-  padding: calc(8px * var(--qx-scale)) calc(10px * var(--qx-scale));
+  padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
   margin: 8px 0;
   font-size: var(--qx-fs-xs);
 }
 
-#tajweedLegend #tajweedLegendClose {
-  display:grid;
-  place-items:center;
-  width:24px;
-  height:24px;
-  flex:0 0 24px;
-  margin-left:0;
-  padding:0;
-  border:0;
-  border-radius:50%;
-  background:var(--qx-main-soft);
-  color:var(--qx-text-color);
-  cursor:pointer;
-}
 
 body.quran-mode #tajweedLegend.show {
   display: flex;
@@ -4038,22 +4041,7 @@ body.ww-on .ayah .ar .ww-word {
   color: var(--qx-meta-color);
 }
 
-.ww-bar {
-  display: none;
-  gap: 8px;
-  align-items: center;
-  background: var(--qx-card-bg);
-  border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius-lg);
-  padding: calc(8px * var(--qx-scale)) calc(10px * var(--qx-scale));
-  margin: 8px 0;
-  font-size: var(--qx-fs-sm);
-  color: var(--qx-meta-color);
-}
 
-body.quran-mode .ww-bar.show {
-  display: flex;
-}
 
 .hadith-item .ar {
   font-size: calc(22px * var(--qx-scale));
