@@ -1719,7 +1719,7 @@ let fs = 30;
 try { fs = parseInt(localStorage.getItem("fs")) || 30; } catch(e){}
 document.documentElement.style.setProperty("--qx-fs-ar", fs + "px");
 
-const TABS = [["all","সব সূরা"],["topic","বিষয়ভিত্তিক আয়াত"],["dict","শব্দার্থ"],["juz","পারা"],["Meccan","মাক্কী"],["Medinan","মাদানী"],["bm","সংরক্ষিত"]];
+const TABS = [["all","সূরা"],["dict","শব্দার্থ"],["tafsir","তাফসীর"],["topic","বিষয়"],["nuzul","শানে নুযুল"]];
 
 /* [QURAN-MENU-DATA] start
    কুরআন মেনুর ক্যাটাগরি টাইল। ready() থাকলে সেটা সত্য হলেই টাইল দেখায়; সূত্রসহ কনটেন্ট তৈরি না হওয়া ক্যাটাগরি লুকানো থাকে।

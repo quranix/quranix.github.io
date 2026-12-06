@@ -18,7 +18,7 @@
  *               file. [FONTS-THEMES] must stay first (all others use var(--qx-*)).
  *
  * @notes (checked on 2026-12-05):
- *   - !important: 0
+ *   -: 0
  *   - :root blocks: 3 ([FONTS-THEMES] 1, [BASE] 2). Not merged on
  *     purpose: [data-theme] rules sit between them and order matters.
  *   - Font url() uses ../fonts/..., so the file must stay inside css/.
@@ -33,7 +33,7 @@
  *   - Edit sections directly here using markers [FONTS-THEMES] / [BASE] /
  *     [TXT-AUDIO] / [QX-PICKER]
  *   - Do not create duplicate selectors - edit the existing rule
- *   - Do not add !important
+ *   - Do not add
  *   - Keep rule order - theme overrides at the end of [FONTS-THEMES] are critical
  *
  * @version      2.0.1 - merged duplicate rules, fixed section markers,
@@ -1823,14 +1823,51 @@ html,body,button,input,select,textarea {
   height: calc(38px * var(--qx-scale));
   font: inherit;
   white-space: nowrap;
-  border: 1px solid var(--qx-border);
-  background: var(--qx-card-bg);
+  border: none;
+  background: var(--qx-tag-bg);
   color: var(--qx-text-color);
   border-radius: var(--qx-radius-pill);
   padding: calc(7px * var(--qx-scale)) calc(12px * var(--qx-scale));
   cursor: pointer;
   font-size: var(--qx-fs-sm);
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ac-chip.on {
+  background: var(--qx-main-soft);
+  color: var(--qx-main-color);
+}
+
+.ac-dot {
+  flex: 0 0 auto;
+  width: calc(36px * var(--qx-scale));
+  height: calc(36px * var(--qx-scale));
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ac-dot.on {
+  box-shadow: 0 0 0 2px var(--qx-bg), 0 0 0 4px var(--qx-main-color);
+}
+
+.ac-plat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--qx-main-soft);
+  color: var(--qx-main-color);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
 }
 
 .ac-row {
@@ -1852,15 +1889,6 @@ html,body,button,input,select,textarea {
   font-size: var(--qx-fs);
   font-weight: 600;
   cursor: pointer;
-}
-
-.ac-toggle {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: var(--qx-fs-md);
-  padding: calc(8px * var(--qx-scale)) 0;
-  border-bottom: 1px solid var(--qx-border);
 }
 
 /* [CLASS he-*] start */
@@ -5548,7 +5576,7 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
  *   2) css/base.css
  *   3) css/txt-audio.css
  *   4) css/qx-picker.css
- * Total: 4 files, ~5485 lines, 2 overlaps only, 0 !important
+ * Total: 4 files, ~5485 lines, 2 overlaps only, 0
  * Verified load order: fonts-themes -> base -> txt-audio -> picker
  * ===========================================================================
  */

@@ -2821,7 +2821,7 @@ setInterval(checkPrayerAlerts, 5000);
   }
   // Header toggle button
   function addToggle(){
-    const tools = document.getElementById('quranFeatureControls'); if(!tools||document.getElementById('hifzToggle')) return;
+    const tools = document.getElementById('gQuick') || document.getElementById('quranFeatureControls'); if(!tools||document.getElementById('hifzToggle')) return;
     var b=document.createElement('button'); b.id='hifzToggle'; b.className='g-quick-btn'; b.title='হিফজ মোড'; b.innerHTML='{{psychology}}<span>হিফজ</span>';
     b.setAttribute('aria-pressed', MODE!=='off' ? 'true' : 'false');
     b.onclick=function(){ MODE = (MODE==='off' ? 'bn' : 'off'); clearOv(); save(); applyMode(); };
@@ -3247,6 +3247,7 @@ window.openAyahCard = function(label, ar, bn){
     {name:'ক্রিম', bg:'#faf6ec', bg2:'#f0e6cc', ar:'#0b5c56', bn:'#3a3a32', muted:'#7a7a68', accent:'#0f766e'},
     {name:'মধ্যরাত', bg:'#101820', bg2:'#1d2f3a', ar:'#ffffff', bn:'#cfe3e8', muted:'#8fa8b0', accent:'#ffd98a'},
     {name:'গোলাপি', bg:'#3b1f3a', bg2:'#5a2d57', ar:'#ffffff', bn:'#f5d9e8', muted:'#d9a8c8', accent:'#ffd98a'},
+    {name:'নীল', bg:'#1e3a5f', bg2:'#152c4a', ar:'#ffffff', bn:'#d6e6f5', muted:'#9fb8d0', accent:'#ffd98a'},
   ];
   var state={theme:0, aspect:'4:5', showBn:true, showRef:true};
   var watermark=new Image();
@@ -3256,11 +3257,10 @@ window.openAyahCard = function(label, ar, bn){
   box.innerHTML='<div class="ac-head"><span>{{image}} আয়াতের ছবি</span><button id="acClose">{{close}}</button></div>'
     +'<canvas id="acCanvas" class="ac-canvas"></canvas>'
     +'<div class="ac-chips" id="acThemes"></div>'
-    +'<div class="ac-chips" id="acAspects"><button class="ac-chip" data-a="1:1">{{crop_square}} ১:১ পোস্ট</button><button class="ac-chip on" data-a="4:5">{{crop_portrait}} ৪:৫ পোস্ট</button><button class="ac-chip" data-a="9:16">{{smartphone}} ৯:১৬ স্টোরি</button></div>'
-    +'<label class="ac-toggle"><span>বাংলা অনুবাদ দেখাও</span><input type="checkbox" id="acBn" checked></label>'
-    +'<label class="ac-toggle"><span>সূরা · আয়াত রেফারেন্স দেখাও</span><input type="checkbox" id="acRef" checked></label>'
+    +'<div class="ac-chips" id="acAspects"><button class="ac-chip" data-a="1:1"><span class="ac-plat">f</span> Facebook</button><button class="ac-chip on" data-a="4:5">{{call}} WhatsApp</button><button class="ac-chip" data-a="9:16">{{photo_camera}} Story</button></div>'
+    +'<div class="ac-chips" id="acToggles"><button class="ac-chip on" id="acBn">{{translate}} অনুবাদ</button><button class="ac-chip on" id="acRef">{{bookmark}} রেফারেন্স</button></div>'
     +'<div class="ac-row"><button class="ac-btn ghost" id="acDl">{{download}} ডাউনলোড</button><button class="ac-btn" id="acShare">{{share}} শেয়ার করো</button></div>'
-    +'<div class="pp-mini" style="text-align:center">ছবিতে Quranix লেখা থাকবে · ফেসবুক / WhatsApp / স্টোরিতে সরাসরি শেয়ার করা যাবে</div>';
+    ;
   ov.appendChild(box); document.body.appendChild(ov);
   var canvas=box.querySelector('#acCanvas'); var ctx=canvas.getContext('2d');
   function sizes(){ if(state.aspect==='1:1') return [1080,1080]; if(state.aspect==='9:16') return [1080,1920]; return [1080,1350]; }
@@ -3330,11 +3330,11 @@ window.openAyahCard = function(label, ar, bn){
   }
   function renderChips(){
     var tw=box.querySelector('#acThemes'); tw.innerHTML='';
-    THEMES.forEach(function(th,i){ var b=document.createElement('button'); b.className='ac-chip'+(i===state.theme?' on':''); b.textContent=th.name; b.onclick=function(){ state.theme=i; renderChips(); draw(); }; tw.appendChild(b); });
+    THEMES.forEach(function(th,i){ var b=document.createElement('button'); b.type='button'; b.className='ac-dot'+(i===state.theme?' on':''); b.style.background=th.bg; b.setAttribute('aria-label', th.name); b.title=th.name; b.onclick=function(){ state.theme=i; renderChips(); draw(); }; tw.appendChild(b); });
     box.querySelectorAll('#acAspects .ac-chip').forEach(function(b){ b.classList.toggle('on', b.dataset.a===state.aspect); b.onclick=function(){ state.aspect=b.dataset.a; box.querySelectorAll('#acAspects .ac-chip').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); draw(); }; });
   }
-  box.querySelector('#acBn').onchange=function(){ state.showBn=this.checked; draw(); };
-  box.querySelector('#acRef').onchange=function(){ state.showRef=this.checked; draw(); };
+  box.querySelector('#acBn').onclick=function(){ state.showBn=!state.showBn; this.classList.toggle('on', state.showBn); draw(); };
+  box.querySelector('#acRef').onclick=function(){ state.showRef=!state.showRef; this.classList.toggle('on', state.showRef); draw(); };
   box.querySelector('#acClose').onclick=function(){ ov.remove(); };
   ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
   async function toBlob(){ return new Promise(function(res){ canvas.toBlob(res, 'image/png'); }); }
@@ -3746,7 +3746,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   window.setTajweed=function(v){ ON=!!v; apply(); };
   // Tajweed Color shortcut is placed in the first quick-grid row.
   function addTajweedQuick(){
-    const tools = document.getElementById('quranFeatureControls');
+    const tools = document.getElementById('gQuick') || document.getElementById('quranFeatureControls');
     if(!tools || document.getElementById('tajweedToggle')) return;
     var b=document.createElement('button');
     b.id='tajweedToggle'; b.className='g-quick-btn'; b.title='তাজভিদ কালার';
@@ -3890,7 +3890,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     }
   }
   function addBtn(){
-    const tools = document.getElementById('quranFeatureControls'); if(!tools||document.getElementById('wwToggle')) return;
+    const tools = document.getElementById('gQuick') || document.getElementById('quranFeatureControls'); if(!tools||document.getElementById('wwToggle')) return;
     var b=document.createElement('button'); b.id='wwToggle'; b.className='g-quick-btn'; b.title='শব্দে শব্দে অনুবাদ'; b.innerHTML='{{abc}}<span>শব্দে শব্দে</span>';
     b.onclick=function(){ window.toggleWordMode(); };
     tools.appendChild(b);
