@@ -159,7 +159,7 @@ function renderAsma(){
 }
 // [PAGE: Asma ul Husna] end
 // [PAGE: Asma Detail] start
-function openAsmaDetail(idx){var item=ASMA_DATA[idx];var favs={};try{favs=JSON.parse(localStorage.getItem('quranix_asma_fav')||'{}');}catch(e){}var counts={};try{counts=JSON.parse(localStorage.getItem('quranix_asma_count')||'{}');}catch(e){}var ov=document.createElement('div');ov.className='ac-ov';ov.style.zIndex='130';var box=document.createElement('div');box.className='ac-box';box.innerHTML='<div class="ac-head"><span>'+(typeof toBn==='function'?toBn(idx+1):idx+1)+' / ৯৯ — '+item[1]+'</span><button id="asmaX">{{close}}</button></div><div class="qx-asma-hero"><div class="qx-asma-bn"><b>'+item[1]+'</b><span>'+item[2]+'</span></div><div class="qx-asma-div" aria-hidden="true"></div><div class="qx-asma-ar" lang="ar" dir="rtl">'+item[0]+'</div></div><div class="trk-cat" style="margin:12px 0 0"><b>{{menu_book}} সংক্ষিপ্ত পরিচয়</b><div style="margin-top:6px;line-height:1.7">'+item[4]+'</div><div class="trk-mini" style="margin-top:8px">{{auto_stories}} কুরআন রেফারেন্স: <b>সূরা '+item[3]+'</b> — এই নামটি এই সূরায় এসেছে।</div></div><div class="ac-row"><button class="ac-btn ghost" id="asmaFav">'+(favs[idx]?'{{star:f}} প্রিয় থেকে সরাও':'{{star}} প্রিয় করো')+'</button><button class="ac-btn" id="asmaTasbih">{{i_tasbih}} জিকির +১ (<span id="asmaCnt">'+(counts[idx]||0)+'</span>)</button></div><div class="ac-row"><button class="ac-btn ghost" id="asmaPrev">{{chevron_left}} আগের নাম</button><button class="ac-btn ghost" id="asmaNext">পরের নাম {{chevron_right}}</button></div><div class="ac-row"><button class="ac-btn" id="asmaShare">{{share}} এই নাম শেয়ার করো</button></div>';ov.appendChild(box);document.body.appendChild(ov);var close=function(){ov.remove();if(typeof mode!=='undefined'&&mode==='asma')renderAsma();};box.querySelector('#asmaX').onclick=close;ov.onclick=function(e){if(e.target===ov)close();};box.querySelector('#asmaFav').onclick=function(){if(favs[idx])delete favs[idx];else favs[idx]=1;localStorage.setItem('quranix_asma_fav',JSON.stringify(favs));this.textContent=favs[idx]?'{{star:f}} প্রিয় থেকে সরাও':'{{star}} প্রিয় করো';};box.querySelector('#asmaTasbih').onclick=function(){counts[idx]=(counts[idx]||0)+1;localStorage.setItem('quranix_asma_count',JSON.stringify(counts));box.querySelector('#asmaCnt').textContent=counts[idx];if(typeof showToast==='function')showToast(item[1]+' — '+counts[idx]+' বার');};box.querySelector('#asmaPrev').onclick=function(){ov.remove();openAsmaDetail((idx+98)%99);};box.querySelector('#asmaNext').onclick=function(){ov.remove();openAsmaDetail((idx+1)%99);};box.querySelector('#asmaShare').onclick=async function(){var text=''+item[1]+' — '+item[2]+'\n'+item[4]+'\nরেফারেন্স: সূরা '+item[3]+'\n— Quranix · আসমাউল হুসনা';await shareTextOrCopy(text,item[1],'শেয়ার করা যায়নি, টেক্সট কপি করা হয়েছে!');};}
+function openAsmaDetail(idx){var item=ASMA_DATA[idx];var favs={};try{favs=JSON.parse(localStorage.getItem('quranix_asma_fav')||'{}');}catch(e){}var counts={};try{counts=JSON.parse(localStorage.getItem('quranix_asma_count')||'{}');}catch(e){}var ov=document.createElement('div');ov.className='ac-ov';ov.style.zIndex='130';var box=document.createElement('div');box.className='ac-box';box.innerHTML='<div class="ac-head"><span>'+(typeof toBn==='function'?toBn(idx+1):idx+1)+' / ৯৯ — '+item[1]+'</span><button id="asmaX">{{close}}</button></div><div class="qx-asma-hero"><div class="qx-asma-bn"><b>'+item[1]+'</b><span>'+item[2]+'</span></div><div class="qx-asma-div" aria-hidden="true"></div><div class="qx-asma-ar" lang="ar" dir="rtl">'+item[0]+'</div></div><div class="trk-cat" style="margin:12px 0 0"><b>{{menu_book}} সংক্ষিপ্ত পরিচয়</b><div style="margin-top:6px;line-height:1.7">'+item[4]+'</div><div class="trk-mini" style="margin-top:8px">{{auto_stories}} কুরআন রেফারেন্স: <b>সূরা '+item[3]+'</b> — এই নামটি এই সূরায় এসেছে।</div></div><div class="ac-row"><button class="ac-btn ghost" id="asmaFav">'+(favs[idx]?'{{star:f}} প্রিয় থেকে সরাও':'{{star}} প্রিয় করো')+'</button><button class="ac-btn" id="asmaTasbih">{{i_tasbih}} জিকির +১ (<span id="asmaCnt">'+(counts[idx]||0)+'</span>)</button></div><div class="ac-row"><button class="ac-btn ghost" id="asmaPrev">{{chevron_left}} আগের নাম</button><button class="ac-btn ghost" id="asmaNext">পরের নাম {{chevron_right}}</button></div><div class="ac-row"><button class="ac-btn" id="asmaShare">{{share}} এই নাম শেয়ার করো</button></div>';ov.appendChild(box);document.body.appendChild(ov);var close=function(){ov.remove();if(typeof mode!=='undefined'&&mode==='asma')renderAsma();};box.querySelector('#asmaX').onclick=close;ov.onclick=function(e){if(e.target===ov)close();};box.querySelector('#asmaFav').onclick=function(){if(favs[idx])delete favs[idx];else favs[idx]=1;localStorage.setItem('quranix_asma_fav',JSON.stringify(favs));this.textContent=favs[idx]?'{{star:f}} প্রিয় থেকে সরাও':'{{star}} প্রিয় করো';};box.querySelector('#asmaTasbih').onclick=function(){counts[idx]=(counts[idx]||0)+1;localStorage.setItem('quranix_asma_count',JSON.stringify(counts));box.querySelector('#asmaCnt').textContent=counts[idx];};box.querySelector('#asmaPrev').onclick=function(){ov.remove();openAsmaDetail((idx+98)%99);};box.querySelector('#asmaNext').onclick=function(){ov.remove();openAsmaDetail((idx+1)%99);};box.querySelector('#asmaShare').onclick=async function(){var text=''+item[1]+' — '+item[2]+'\n'+item[4]+'\nরেফারেন্স: সূরা '+item[3]+'\n— Quranix · আসমাউল হুসনা';await shareTextOrCopy(text,item[1],'শেয়ার করা যায়নি, টেক্সট কপি করা হয়েছে!');};}
 // [PAGE: Asma Detail] end
 window.renderAsma=renderAsma;window.buildAsmaCard=buildAsmaCard;window.openAsmaDetail=openAsmaDetail;
 
@@ -1721,6 +1721,17 @@ document.documentElement.style.setProperty("--qx-fs-ar", fs + "px");
 
 const TABS = [["all","সব সূরা"],["topic","বিষয়ভিত্তিক আয়াত"],["dict","শব্দার্থ"],["juz","পারা"],["Meccan","মাক্কী"],["Medinan","মাদানী"],["bm","সংরক্ষিত"]];
 
+/* [QURAN-MENU-DATA] start
+   কুরআন মেনুর ক্যাটাগরি টাইল। ready() থাকলে সেটা সত্য হলেই টাইল দেখায়; সূত্রসহ কনটেন্ট তৈরি না হওয়া ক্যাটাগরি লুকানো থাকে।
+   QX_QURAN_LIST_TABS = "কুরআন" ক্যাটাগরির ফিল্টার (সব সূরা, পারা, মাক্কী, মাদানী); সংরক্ষিত আলাদা পেজ খোলে। */
+const QX_QURAN_MENU = [
+  { id: "quran", icon: "i_quran", title: "কুরআন", sub: "সূরা ও পারা", tab: "all" },
+  { id: "dict", icon: "dictionary", title: "শব্দার্থ", sub: "কুরআনের ১৫০টি জরুরি শব্দ", tab: "dict" },
+  { id: "topic", icon: "category", title: "বিষয়", sub: "বিষয়ভিত্তিক আয়াত", tab: "topic" }
+];
+const QX_QURAN_LIST_TABS = ["all", "juz", "Meccan", "Medinan"];
+/* [QURAN-MENU-DATA] end */
+
 function toBn(n){ return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
 
 /* --- সংরক্ষিত: বুকমার্ক ও ফেভারিট একটাই ফিচার ---
@@ -2127,6 +2138,7 @@ function qxRestoreNav(){
   if (!sv || typeof sv !== "object") return;
   if (QX_NAV_MODES.indexOf(sv.mode) !== -1 || (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[sv.mode])) mode = sv.mode;
   if (sv.tab === "home") tab = "home";
+  else if (sv.tab === "qmenu") tab = "qmenu";
   else if (TABS.some(([k]) => k === sv.tab)) tab = sv.tab;
 }
 /* রিফ্রেশে বর্তমান মোড ও ট্যাব মনে রাখা (কী: quranix_view — রিসেটে নিজে মুছে যায়) */
@@ -2137,7 +2149,7 @@ function qxRestoreView(){
   try {
     var v = lsGet("quranix_view", null); if (!v) return;
     var okModes = ["quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict"];
-    var okTab = v.tab === "home" || TABS.some(function(t){ return t[0] === v.tab && t[0] !== "bm"; });
+    var okTab = v.tab === "home" || v.tab === "qmenu" || TABS.some(function(t){ return t[0] === v.tab && t[0] !== "bm"; });
     var okMode = okModes.indexOf(v.mode) >= 0 || !!QX_SECTIONS[v.mode];
     if (okTab) tab = v.tab === "home" ? "home" : v.tab;
     if (okMode && v.mode !== "quran") {
@@ -2626,10 +2638,11 @@ function renderQuranHome(){
   qxSyncHeader();
   /* Search controls must stay hidden on the page and appear only from the header search button. */
   controls.style.display = controls.classList.contains("open") ? "flex" : "none";
-  qEl.style.display = (tab === "juz" || tab === "topic" || tab === "dict" || tab === "bm") ? "none" : "block";
+  qEl.style.display = (tab === "juz" || tab === "topic" || tab === "dict" || tab === "bm" || tab === "qmenu") ? "none" : "block";
   app.innerHTML = "";
   if (tab === "bm") { tab = "all"; return setMode("saved"); }
   if (tab === "home") return;   /* home = tiles + label row only (built by buildHero) */
+  if (tab === "qmenu") return renderQuranMenu();
   const qVal = qEl.value.trim();
   /* home top boxes are built by buildHero() (4 square tiles) */
   if (last && tab !== "juz" && tab !== "all") {
@@ -2697,6 +2710,26 @@ function renderQuranHome(){
   app.appendChild(surahGrid);
 }
 // [PAGE: Quran Home] end
+
+// [PAGE: Quran Menu] start
+/* কুরআন মেনু: ক্যাটাগরির টাইল। টাইলে ট্যাপ করলে ওই ক্যাটাগরির আলাদা পেজ খোলে (ব্যাক = মেনুতে ফেরা)। */
+function renderQuranMenu(){
+  const grid = document.createElement("div");
+  grid.className = "home-tiles qx-quran-menu";
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "কুরআনের বিভাগ");
+  QX_QURAN_MENU.filter(m => typeof m.ready !== "function" || m.ready()).forEach(m => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "home-tile";
+    tile.setAttribute("aria-label", m.title + ": " + m.sub);
+    tile.innerHTML = '<span class="t-ic">' + qxIco(m.icon) + '</span><span class="tile-copy"><strong>' + m.title + '</strong><small>' + m.sub + '</small></span><span class="ms home-quick-go" aria-hidden="true" data-nosnippet>chevron_right</span>';
+    tile.onclick = () => { tab = m.tab; qEl.value = ""; renderTabs(); renderHome(); window.scrollTo(0, 0); };
+    grid.appendChild(tile);
+  });
+  app.appendChild(grid);
+}
+// [PAGE: Quran Menu] end
 
 function item(n, name, sub, arName, onClick){
   const d = document.createElement("div"); d.className = "item";
@@ -2937,6 +2970,14 @@ window.qxInvalidateReaderRender = function(){
 // [HEADER-STATE] start
 /* হোম পেজে লোগো। অন্য সব মেনু ও পেজে লোগোর জায়গায় ব্যাক বাটন বসে এবং শিরোনামে শুধু মূল আইটেমের নাম থাকে।
    হোম = কুরআন মোডের 'home' ট্যাব, রিডার ও ভিতরের পেজ বাদে। বডিতে qx-hdr-inner ক্লাস থাকলে লোগো লুকায়। */
+/* হোম ও আরও পেজে হেডারের সার্চ বাটনে গ্লোব (public), বাকি পেজে আগের search আইকন। */
+function qxSetHeaderSearchIcon(btn, isGlobal){
+  const ms = btn.querySelector(".ms");
+  if (ms) ms.textContent = isGlobal ? "public" : "search";
+  const label = isGlobal ? "গ্লোবাল সার্চ" : "কুরআন সার্চ";
+  btn.setAttribute("aria-label", label);
+  btn.title = label;
+}
 function qxSyncHeader(){
   const body = document.body;
   const isHome = mode === "quran" && tab === "home" && !body.classList.contains("reader-active") && !body.classList.contains("inside-page");
@@ -2945,13 +2986,15 @@ function qxSyncHeader(){
   /* হেডার কন্ট্রোল পেজ অনুযায়ী: গ্লোবাল সার্চ ও গ্রিড মেনু শুধু হোম ও আরও-তে;
      কুরআনের অন্য পেজ ও রিডারে কুরআন সার্চ + রিডিং সেটিংস; বাকি পেজে এই তিনটি লুকানো। */
   const isMore = mode === "more";
-  const isQuranPage = mode === "quran" && !isHome;
+  const isQuranMenu = mode === "quran" && tab === "qmenu" && !body.classList.contains("reader-active");
+  const isQuranPage = mode === "quran" && !isHome && !isQuranMenu;
   const showGlobalTools = isHome || isMore;
   const gridButton = document.getElementById("gridMenu");
   const searchButton = document.getElementById("headerSearchBtn");
   const quranSettingsButton = document.getElementById("headerQuranSettingsBtn");
   if (gridButton) gridButton.hidden = !showGlobalTools;
   if (searchButton) searchButton.hidden = !(showGlobalTools || isQuranPage);
+  if (searchButton) qxSetHeaderSearchIcon(searchButton, showGlobalTools);
   if (quranSettingsButton) quranSettingsButton.hidden = !isQuranPage;
 }
 // [HEADER-STATE] end

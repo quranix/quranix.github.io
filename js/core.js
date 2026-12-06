@@ -628,7 +628,7 @@ function setMode(m){
   renderHome();
 }
 document.querySelectorAll("#nav button[data-m]").forEach(b => b.onclick = () => {
-  if (b.dataset.m === "quran") { tab = "all"; renderTabs(); }
+  if (b.dataset.m === "quran") { tab = "qmenu"; renderTabs(); }
   setMode(b.dataset.m);
 });
 function mk(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -1766,7 +1766,6 @@ function renderQiblaView(){
     }
     attachOrientation();
     sensorBtn.textContent = "সেন্সর সংযোগ হচ্ছে…";
-    showToast("কম্পাস সেন্সর চালু করার চেষ্টা চলছে");
   };
 
   // Android/সমর্থিত ব্রাউজারে permission prompt লাগে না—পেজ খুললেই সেন্সর সংযোগ শুরু হবে।
@@ -1867,7 +1866,7 @@ function renderAlertsView(){
   soundSelect.value = draft.sound;
   soundLabel.appendChild(soundSelect); settings.appendChild(soundLabel);
   const testBtn = mk("button", "qx-azan-test-btn", "▶ টেস্ট অ্যালার্ট");
-  testBtn.type = "button"; testBtn.onclick = () => { playAdhanTone(draft.sound === "silent" ? "adhan" : draft.sound); showToast("টেস্ট অ্যালার্ট বাজানো হয়েছে"); };
+  testBtn.type = "button"; testBtn.onclick = () => { playAdhanTone(draft.sound === "silent" ? "adhan" : draft.sound); };
   settings.appendChild(testBtn);
   const alertNote = mk("div", "note-box qx-azan-note");
   const noteMark = mk("span", "qx-azan-note-mark", "*");

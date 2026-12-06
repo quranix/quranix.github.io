@@ -82,7 +82,7 @@ backBtn.onclick = () => {
   if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) { qxNav.swipeBack(); return; }
   if (readerPushed) { history.back(); return; }
   // কুরআনের ভিতরের ট্যাব (সব সূরা, পারা ইত্যাদি) থেকে ব্যাক = হোমে ফেরা।
-  if (mode === "quran" && tab !== "home" && !document.body.classList.contains("reader-active")) { tab = "home"; renderTabs(); renderHome(); window.scrollTo(0,0); return; }
+  if (mode === "quran" && tab !== "home" && !document.body.classList.contains("reader-active")) { tab = tab === "qmenu" ? "home" : "qmenu"; renderTabs(); renderHome(); window.scrollTo(0,0); return; }
   saveScroll(); reading = null; renderHome();
 };
 qEl.oninput = renderHome;
@@ -600,7 +600,7 @@ function qxReaderStep(dir){
 
     // কুরআনের তালিকা/বিষয়/পারা ট্যাবের ভেতরে একই মেনুর পরের বা আগের ট্যাবে যাবে।
     if (mode === "quran" && tab !== "home") {
-      const tabs = TABS.filter(([key]) => key !== "bm");
+      const tabs = TABS.filter(([key]) => QX_QURAN_LIST_TABS.indexOf(key) >= 0);
       const curTab = tabs.findIndex(([key]) => key === tab);
       if (curTab >= 0) {
         const nextTab = tabs[curTab + dir];
@@ -1387,19 +1387,20 @@ function openHelpModal(isFirstTime){
   content.appendChild(header);
 
   const steps = [
-    ["{{i_quran}} কুরআন পড়া ও আয়াতের টুল", "সূরা বা পারা বেছে আরবি পাঠ ও উপলভ্য বাংলা অনুবাদ পড়ুন। আয়াতের মেনু থেকে কপি, শেয়ার, বুকমার্ক, ব্যক্তিগত নোট এবং তাফসির খুলতে পারবেন।"],
-    ["{{menu_book}} শব্দে-শব্দে, তাজভিদ ও হিফজ", "কুরআন পাঠের ফিচার কন্ট্রোল থেকে শব্দে-শব্দে অর্থ, তাজভিদ রঙ এবং হিফজ মোড চালু করুন। প্রতিটি ফিচারের নির্দেশনা তার নিজস্ব কন্ট্রোলে দেখানো হয়।"],
-    ["{{volume_up}} অডিও ও অফলাইন ডাউনলোড", "আয়াতের অডিও বোতামে তেলাওয়াত চালু করুন। প্লেয়ার থেকে ক্বারী ও প্লেব্যাক নিয়ন্ত্রণ করুন। ডাউনলোড পেজে অনুবাদ, তাফসির, অডিও ও হাদিসের প্যাকেজ সংরক্ষণ করে অফলাইনে ব্যবহার করতে পারবেন।"],
-    ["{{i_hadith}} হাদিস ও সংরক্ষিত পাঠ", "আরও মেনু থেকে হাদিস খুলে সংকলন পড়ুন। সমর্থিত হাদিসে বুকমার্ক ও মুখস্থের অগ্রগতি চিহ্নিত করা যায়; ডাউনলোড ম্যানেজার থেকে কিতাব অফলাইনে রাখুন।"],
-    ["{{i_mosque}} নামাজ, কিবলা ও অ্যালার্ট", "নামাজ বিভাগে লোকেশন নির্ধারণ করে ওয়াক্ত ও কিবলা দেখুন। আপনার ডিভাইস ও ব্রাউজারের অনুমতি অনুযায়ী নামাজের অ্যালার্ট চালু করুন।"],
-    ["{{tune}} Settings ও কাস্টমাইজেশন", "Settings থেকে থিম, রং, জেসচার ও অ্যানিমেশন নিয়ন্ত্রণ করুন। ফন্ট, অনুবাদ, তাফসির ও অডিওর পছন্দ আলাদা পেজে পরিবর্তন করে Done চাপুন; Cancel চাপলে অসম্পূর্ণ পরিবর্তন বাতিল হবে।"],
-    ["{{save}} ব্যাকআপ ও রিস্টোর", "ব্যাকআপ ও রিস্টোর থেকে ব্যক্তিগত নোট, বুকমার্ক ও পাঠ-অগ্রগতির JSON ব্যাকআপ রাখুন। ডাউনলোড করা অডিও/কনটেন্ট আলাদা অফলাইন স্টোরেজে থাকে; JSON ব্যাকআপে সেগুলো অন্তর্ভুক্ত হয় না।"],
-    ["{{volunteer_activism}} ঐচ্ছিক সহযোগিতা", "সহযোগিতা পেজে bKash, Rocket, Nagad ও Upay-এর মাধ্যমে স্বেচ্ছায় সহায়তার তথ্য দেখুন। কোনো পেমেন্ট গেটওয়ে ব্যবহার না করেও নম্বর কপি করে নিজস্ব অ্যাপ থেকে পাঠাতে পারবেন।"]
+    ["{{i_quran}}", "কুরআন পাঠ", "সূরা বা পারা বেছে আরবি পাঠ ও বাংলা অনুবাদ পড়ুন। আয়াতের মেনু থেকে কপি, শেয়ার, বুকমার্ক, নোট ও তাফসির ব্যবহার করা যায়।"],
+    ["{{menu_book}}", "শব্দার্থ, তাজভিদ ও হিফজ", "কুরআন পাঠের কন্ট্রোল থেকে শব্দে-শব্দে অর্থ, তাজভিদের রং ও হিফজ মোড চালু বা বন্ধ করা যায়।"],
+    ["{{volume_up}}", "অডিও ও অফলাইন", "আয়াতের অডিও বোতামে চাপ দিলে তেলাওয়াত শুরু হয়; প্লেয়ার থেকে ক্বারী ও প্লেব্যাক পরিবর্তন করা যায়। ডাউনলোড পেজ থেকে অনুবাদ, তাফসির, অডিও ও হাদিসের প্যাকেজ নামিয়ে অফলাইনে ব্যবহার করুন।"],
+    ["{{i_hadith}}", "হাদিস", "আরও মেনু থেকে হাদিসের সংকলন পড়ুন। সমর্থিত হাদিসে বুকমার্ক ও মুখস্থের অগ্রগতি রাখা যায়। কিতাব অফলাইনে পড়তে ডাউনলোড ম্যানেজার ব্যবহার করুন।"],
+    ["{{i_mosque}}", "নামাজ ও কিবলা", "নামাজ বিভাগে লোকেশন নির্ধারণ করলে ওয়াক্ত ও কিবলা দেখা যায়। ডিভাইস ও ব্রাউজারের অনুমতি থাকলে নামাজের অ্যালার্টও চালু করা যায়।"],
+    ["{{tune}}", "সেটিংস", "সেটিংস থেকে থিম, রং, জেসচার ও অ্যানিমেশন পরিবর্তন করুন। ফন্ট, অনুবাদ, তাফসির ও অডিওর পছন্দ আলাদা পেজে ঠিক করে Done চাপুন; Cancel চাপলে পরিবর্তন বাতিল হবে।"],
+    ["{{save}}", "ব্যাকআপ ও রিস্টোর", "নোট, বুকমার্ক ও পাঠের অগ্রগতি JSON ফাইলে ব্যাকআপ করা যায়। ডাউনলোড করা অডিও ও কনটেন্ট এই ব্যাকআপে থাকে না; সেগুলো আলাদা অফলাইন স্টোরেজে সংরক্ষিত থাকে।"],
+    ["{{volunteer_activism}}", "সহযোগিতা", "ইচ্ছা হলে সহযোগিতা পেজে bKash, Rocket, Nagad ও Upay-এর নম্বর দেখে সহায়তা করতে পারেন। নম্বর কপি করে নিজের অ্যাপ থেকে পাঠাতে হবে; অ্যাপে কোনো পেমেন্ট গেটওয়ে নেই।"]
   ];
 
-  steps.forEach(([t, desc]) => {
+  steps.forEach(([icon, t, desc]) => {
     const box = mk("div", "help-step");
-    box.innerHTML = `<b style="color:var(--qx-main-color)">${t}</b><br>${desc}`;
+    box.style.cssText = "border:0;background:none;box-shadow:none;border-radius:0;padding:0;margin:0 0 22px";
+    box.innerHTML = `<div style="display:flex;align-items:center;gap:10px;color:var(--qx-main-color);font-weight:700"><span style="display:inline-flex;align-items:center;justify-content:center;width:24px;flex:none">${icon}</span><span>${t}</span></div><div style="margin-top:8px;line-height:1.8">${desc}</div>`;
     content.appendChild(box);
   });
 
@@ -1711,7 +1712,6 @@ function openSettingsModal() {
         displayModeButtons[key].classList.toggle("on", selected);
         displayModeButtons[key].setAttribute("aria-pressed", selected ? "true" : "false");
       });
-      showToast("Display mode: " + label);
     };
     displayModeButtons[value] = button;
     displayModeOptions.appendChild(button);
@@ -2012,7 +2012,7 @@ setInterval(checkPrayerAlerts, 5000);
     var introMarkup = isGlobalSearch ?
       '<div class="qx-global-search-intro"><span class="ms" aria-hidden="true">explore</span><div><b>সবকিছু এক জায়গায় খুঁজুন</b><small>কুরআন, দোয়া, হাদিস, শব্দার্থ ও Quranix-এর অন্যান্য বিষয়</small></div></div>' : '';
 
-    box.innerHTML = head('{{search}} '+(isGlobalSearch?'গ্লোবাল সার্চ':'কুরআন সার্চ')) +
+    box.innerHTML = head((isGlobalSearch?'{{public}} ':'{{search}} ')+(isGlobalSearch?'গ্লোবাল সার্চ':'কুরআন সার্চ')) +
       introMarkup + tabsMarkup + '<div id="ppSearchBody"></div>';
 
     if(!isGlobalSearch){
@@ -2629,15 +2629,21 @@ setInterval(checkPrayerAlerts, 5000);
   var origRenderQuranHome = window.renderQuranHome;
   function buildHero(){
     if(tab==='bm') return;
+    if(tab==='qmenu') return;
+    if(typeof mode!=='undefined' && mode!=='quran') return;
     var qv=qEl?qEl.value.trim():''; if(qv) return;
     const appEl = document.getElementById('app'); if(!appEl) return;
     appEl.querySelectorAll('.home-tiles,.home-browse-nav,.home-browse-heading,.home-section-title,.home-quick-actions,.qx-page-tools').forEach(function(el){el.remove();});
+    if(tab!=='home' && QX_QURAN_LIST_TABS.indexOf(tab)<0) return;
     var browse=document.createElement('section'); browse.className='home-browse-nav'+(tab==='home'?'':' is-sticky'); browse.setAttribute('role','group'); browse.setAttribute('aria-label','কুরআন ব্রাউজ করুন');
-    var browseItems=[['all','সব সূরা'],['topic','বিষয়ভিত্তিক আয়াত'],['dict','শব্দার্থ'],['juz','পারা'],['Meccan','মাক্কী'],['Medinan','মাদানী']];
+    var browseItems=[['all','সব সূরা'],['juz','পারা'],['Meccan','মাক্কী'],['Medinan','মাদানী'],['bm','সংরক্ষিত']];
     browseItems.forEach(function(pair){
       var b=document.createElement('button'); b.type='button'; b.textContent=pair[1]; b.setAttribute('aria-pressed',tab===pair[0]?'true':'false');
       if(tab===pair[0]){b.className='on';b.setAttribute('aria-current','page');}
-      b.onclick=function(){tab=pair[0];if(qEl)qEl.value='';if(typeof renderTabs==='function')renderTabs();if(typeof renderHome==='function')renderHome();window.scrollTo(0,0);};
+      b.onclick=function(){
+        if(pair[0]==='bm'){ setMode('saved'); window.scrollTo(0,0); return; }
+        tab=pair[0];if(qEl)qEl.value='';if(typeof renderTabs==='function')renderTabs();if(typeof renderHome==='function')renderHome();window.scrollTo(0,0);
+      };
       browse.appendChild(b);
     });
     if(tab!=='home'){ appEl.prepend(browse); return; }
@@ -2675,7 +2681,7 @@ setInterval(checkPrayerAlerts, 5000);
 
     var cTitle=document.createElement('div'); cTitle.className='home-section-title'; cTitle.textContent='বিষয়ভিত্তিক বিভাগ';
     var row=document.createElement('div'); row.className='home-tiles home-category-grid';
-    var navGo=function(m){ return function(){ if(m==='quran'){tab='all';if(typeof renderTabs==='function')renderTabs();setMode('quran');}else setMode(m); }; };
+    var navGo=function(m){ return function(){ if(m==='quran'){tab='qmenu';if(typeof renderTabs==='function')renderTabs();setMode('quran');}else setMode(m); }; };
     var cats=[
       ['i_quran','কুরআন','সূরা ও পারা',navGo('quran')],
       ['i_hadith','হাদিস','হাদিস সংকলন',navGo('hadith')],
@@ -3353,7 +3359,6 @@ window.openAyahCard = function(label, ar, bn){
     a.download='quranix-ayah.png';
     a.click();
     setTimeout(function(){ URL.revokeObjectURL(imageUrl); }, 1000);
-    if(typeof showToast==='function') showToast('শেয়ার সমর্থিত নয়, ছবি ডাউনলোড করে দিলাম');
   };
   renderChips();
   // Redraw when the local Quranix logo has loaded, then wait for Arabic fonts.
@@ -3567,7 +3572,6 @@ function renderTracker(){
   prayers.forEach(function(p){
     c1.appendChild(trkRow('{{i_mosque}} '+p[1], '', !!(d.namaz[td]||{})[p[0]], function(v){
       d.namaz[td]=d.namaz[td]||{}; if(v) d.namaz[td][p[0]]=1; else delete d.namaz[td][p[0]]; trkSave(d); renderTracker();
-      if(v && typeof showToast==='function') showToast(p[1]+' নামাজ');
     }));
   });
   var wk=document.createElement('div'); wk.className='trk-mini'; wk.style.marginTop='6px';
@@ -3762,17 +3766,11 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     window.qxShowTransientPanel(leg, 5000);
   }
   document.addEventListener('click', function(e){
-    if(e.target.closest('#tajweedLegendClose')){
-      localStorage.setItem('quranix_tajweed_legend','0');
-      window.qxHideTransientPanel(document.getElementById('tajweedLegend'));
-      return;
-    }
     if(e.target.closest('#tajweedToggle')) { localStorage.setItem('quranix_tajweed_legend','1'); return; }
     if(e.target.closest('#tajweedLegend')) { revealLegend(); return; }
     if(e.target.closest('#app .surah-item, #app .home-tile, #app .home-quick-btn')) setTimeout(apply, 400);
   });
   document.addEventListener('touchstart', function(e){
-    if(e.target.closest('#tajweedLegendClose')) return;
     if(e.target.closest('#tajweedToggle, #tajweedLegend')) revealLegend();
   }, {passive:true});
   setTimeout(apply, 800);
@@ -3845,15 +3843,6 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       var raw=el.dataset.raw||el.textContent; el.dataset.raw=raw;
       el.innerHTML=renderAyahArabic(raw, parseInt(el.dataset.surah||0,10), parseInt(el.dataset.ayah||0,10));
     });
-    // The hint panel auto-hides independently; Word-by-Word mode stays active.
-    const bar = document.getElementById('wwBar');
-    if(bar){
-      if(ON && document.querySelector('.ww-word')){
-        if(showHint) window.qxShowTransientPanel(bar, 5000);
-      }else{
-        window.qxHideTransientPanel(bar);
-      }
-    }
   }
   window.toggleWordMode=function(){ ON=!ON; apply(true); };
   // Click delegation for words
@@ -3861,7 +3850,6 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     var w=e.target.closest('.ww-word'); if(!w) return;
     if(!ON) return;
     e.stopPropagation(); e.preventDefault();
-    window.qxShowTransientPanel(document.getElementById('wwBar'), 5000);
     openWordSheet(w);
   });
   async function openWordSheet(el){
@@ -3908,16 +3896,6 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     tools.appendChild(b);
   }
   addBtn(); setTimeout(addBtn, 600);
-  const bar = document.getElementById('wwBar');
-  const bc = document.getElementById('wwBarClose');
-  if(bc) bc.onclick=function(e){
-    if(e) { e.preventDefault(); e.stopPropagation(); }
-    window.qxHideTransientPanel(bar);
-  };
-  if(bar) bar.addEventListener('click', function(e){
-    if(e.target.closest('#wwBarClose')) return;
-    if(ON) window.qxShowTransientPanel(bar, 5000);
-  });
   document.addEventListener('click', function(){
     setTimeout(function(){ if(ON) apply(false); }, 400);
   });
@@ -4462,7 +4440,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       front_hand:'\uD83E\uDD32',grid_view:'\u25A6',list_alt:'\u2630',headphones:'\uD83C\uDFA7',history:'\u27F2',history_edu:'\uD83D\uDCDC',home:'\uD83C\uDFE0',hourglass_top:'\u23F3',
       image:'\uD83D\uDDBC',info:'\u2139',light_mode:'\u2600',wb_sunny:'\u2600',lightbulb:'\uD83D\uDCA1',location_on:'\uD83D\uDCCD',menu_book:'\uD83D\uDCD6',
       more_horiz:'\u22EF',menu_open:'\u2630',mosque:'\uD83D\uDD4C',no_meals:'\u26D4',notifications:'\uD83D\uDD14',palette:'\uD83C\uDFA8',pause:'\u23F8',play_arrow:'\u25B6',
-      psychology:'\uD83E\uDDE0',push_pin:'\uD83D\uDCCC',radio_button_unchecked:'\u25CB',refresh:'\u27F3',sync:'\u27F3',save:'\uD83D\uDCBE',search:'\uD83D\uDD0D',
+      public:'\uD83C\uDF10',psychology:'\uD83E\uDDE0',push_pin:'\uD83D\uDCCC',radio_button_unchecked:'\u25CB',refresh:'\u27F3',sync:'\u27F3',save:'\uD83D\uDCBE',search:'\uD83D\uDD0D',
       share:'\u21EA',smartphone:'\uD83D\uDCF1',star:'\u2605',stars:'\u2605',target:'\u25CE',text_fields:'T',toll:'\u25C9',topic:'\uD83D\uDCD1',translate:'\u6587',
       view_in_ar:'\u25C8',view_list:'\u2630',menu:'\u2630',visibility:'\uD83D\uDC41',volume_up:'\uD83D\uDD0A',warning:'\u26A0',wb_twilight:'\uD83C\uDF06',
       add:'+',remove:'\u2212',favorite:'\u2665',bookmark:'\uD83D\uDD16',
