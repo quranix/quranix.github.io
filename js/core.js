@@ -3049,6 +3049,20 @@ function qxTasbihPlayCountSound(cycleDone){
     osc.stop(now + 0.13);
   } catch(e){}
 }
+/* তাসবিহ কম্পন: আগের ১২ms অনেক ডিভাইসে অনুভবই হয় না, তাই ৪০ms। কম্পন সমর্থিত না হলে
+   (যেমন iPhone/Safari বা কিছু ডেস্কটপ ব্রাউজার) প্রতি সেশনে একবার জানানো হয়। শব্দ আলাদা, এখানে প্রভাব নেই। */
+function qxTasbihVibrationSupported(){ return typeof navigator.vibrate === "function"; }
+function qxTasbihVibrate(cycleDone){
+  if (!qxTasbihVibrationSupported()) {
+    if (!window.__qxTasbihVibWarned) {
+      window.__qxTasbihVibWarned = true;
+      try { if (typeof showToast === "function") showToast("এই ডিভাইস বা ব্রাউজারে কম্পন সমর্থিত নয়"); } catch(e){}
+    }
+    return false;
+  }
+  try { return navigator.vibrate(cycleDone ? [150, 80, 150] : 40) !== false; } catch(e){ return false; }
+}
+window.qxTasbihVibrationSupported = qxTasbihVibrationSupported;
 function renderTasbih(){
   const featureControls=document.getElementById("quranFeatureControls");
   if(featureControls) featureControls.style.display="none";
@@ -3103,7 +3117,7 @@ function renderTasbih(){
     btn.classList.remove("ripple"); void btn.offsetWidth; btn.classList.add("ripple");
     const cycleDone = !!(ts.t && c % ts.t === 0);
     if (ts.sound) qxTasbihPlayCountSound(cycleDone);
-    try { if (ts.vibration && navigator.vibrate) navigator.vibrate(cycleDone ? [120, 60, 120] : 12); } catch(e){}
+    if (ts.vibration) qxTasbihVibrate(cycleDone);
     if (cycleDone) { btn.classList.remove("cycle-done"); void btn.offsetWidth; btn.classList.add("cycle-done"); }
   };
   upd();
@@ -3134,7 +3148,7 @@ window.qxSelectTasbihDhikr = function(key){
   if (!DHIKR.some(function(d){ return d[0] === key; })) return false;
   ts.k = key; lsSet("tasbih", ts); renderTasbih(); return true;
 };
-window.qxGetTasbihFeedbackSettings = function(){ return { sound:ts.sound === true, vibration:ts.vibration !== false }; };
+window.qxGetTasbihFeedbackSettings = function(){ return { sound:ts.sound === true, vibration:ts.vibration !== false, vibrationSupported:qxTasbihVibrationSupported() }; };
 window.qxSetTasbihFeedbackSettings = function(settings){
   ts.sound = !!(settings && settings.sound);
   ts.vibration = !!(settings && settings.vibration);

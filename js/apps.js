@@ -33,7 +33,7 @@
  *   [PAGE: Prayer] | [PAGE: Dua] | [PAGE: Tasbih] | [PAGE: Hadith] | [PAGE: Ramadan]
  *   [PAGE: Tracker] | [PAGE: Topics Detail] | [PAGE-HEADER-CONTROLS] | [APP-FEATURES]
  *
- * @version      v2.0.218
+ * @version      v2.0.219
  * ===========================================================================
  */
 
@@ -1144,7 +1144,8 @@ function getLocalISO(){
    নিয়ম:
    1. status() শুধু অবস্থা দেখে, কখনো অনুমতি চায় না।
    2. request() শুধু ব্যবহারকারীর বোতাম চাপার জবাবে ডাকতে হবে; কোনো কোড এটি নিজে থেকে ডাকবে না।
-   3. অবস্থার মান: "granted" | "prompt" | "denied" | "unsupported"
+   3. অবস্থার মান: "granted" | "prompt" | "denied" | "unknown" | "unsupported"
+      ("unknown" = ব্রাউজার অবস্থা নিশ্চিত করতে পারেনি; তখন ভুল করে "granted" দেখানো হয় না)
    4. অনুমতি "denied" হলে ব্রাউজার আবার প্রশ্ন করে না; ব্যবহারকারীকে ব্রাউজারের সাইট সেটিংস থেকে চালু করতে হয়। */
 window.qxPermissions = (function(){
   const NAMES = ["notifications", "geolocation", "motion"];
@@ -1157,8 +1158,28 @@ window.qxPermissions = (function(){
     granted: "অনুমতি দেওয়া আছে",
     prompt: "এখনো চাওয়া হয়নি",
     denied: "বন্ধ করা আছে",
-    unsupported: "এই ডিভাইসে নেই"
+    unsupported: "এই ডিভাইসে নেই",
+    unknown: "সেন্সরের সাড়া পাওয়া যায়নি"
   };
+
+  // সেন্সর সত্যিই ডেটা পাঠাচ্ছে কি না ছোট সময় শুনে যাচাই (null মান মানে সেন্সর নেই/বন্ধ)।
+  function probeMotion(ms){
+    return new Promise(function(resolve){
+      let done = false, timer = null;
+      function finish(v){
+        if (done) return; done = true; clearTimeout(timer);
+        window.removeEventListener("deviceorientation", onEvt, true);
+        window.removeEventListener("deviceorientationabsolute", onEvt, true);
+        resolve(v);
+      }
+      function onEvt(e){
+        if ([e.alpha, e.beta, e.gamma].some(function(n){ return typeof n === "number" && isFinite(n); })) finish(true);
+      }
+      window.addEventListener("deviceorientation", onEvt, true);
+      window.addEventListener("deviceorientationabsolute", onEvt, true);
+      timer = setTimeout(function(){ finish(false); }, ms);
+    });
+  }
 
   async function status(name){
     try {
@@ -1178,14 +1199,18 @@ window.qxPermissions = (function(){
         if (typeof DeviceOrientationEvent === "undefined") return "unsupported";
         // iOS: অবস্থা জানার উপায় নেই, বোতাম চাপলে তবেই অনুমতি চাওয়া যায়।
         if (typeof DeviceOrientationEvent.requestPermission === "function") return "prompt";
-        // Android Chrome: সাইট সেটিংসে "Motion sensors" বন্ধ থাকতে পারে।
+        // Android Chrome: সাইট সেটিংসে "Motion sensors" বন্ধ থাকলে কোনো একটি সেন্সর "denied" দেখায়।
         if (navigator.permissions && typeof navigator.permissions.query === "function") {
-          try {
-            const result = await navigator.permissions.query({ name: "magnetometer" });
-            return result.state === "denied" ? "denied" : "granted";
-          } catch(e){}
+          const sensors = ["magnetometer", "accelerometer", "gyroscope"];
+          for (let i = 0; i < sensors.length; i++) {
+            try {
+              const result = await navigator.permissions.query({ name: sensors[i] });
+              if (result.state === "denied") return "denied";
+            } catch(e){}
+          }
         }
-        return "granted";
+        // "denied" না হলেও আসল সেন্সর-ডেটা না এলে "granted" বলা যাবে না।
+        return (await probeMotion(1200)) ? "granted" : "unknown";
       }
     } catch(e){ return "prompt"; }
     return "unsupported";
@@ -1226,6 +1251,7 @@ window.qxPermissions = (function(){
 function qxBuildPermissionsSection(){
   const P = window.qxPermissions;
   const sec = qxAccSection("অনুমতি", "notifications_active", "ডিভাইসের কোন অনুমতি দেওয়া আছে দেখুন", true);
+  sec.open = true; // খুঁজে পাওয়া সহজ করতে Settings খুললেই খোলা থাকে
   P.names.forEach(function(name){
     const meta = P.labels[name];
     const row = mk("div", "set-row");
@@ -1241,9 +1267,22 @@ function qxBuildPermissionsSection(){
     sec.appendChild(row);
     async function refresh(){
       const state = await P.status(name);
-      hint.textContent = meta.sub + " · " + P.stateText[state] +
-        (state === "denied" ? "। ব্রাউজারের সাইট সেটিংস থেকে চালু করুন" : "");
-      btn.hidden = state !== "prompt";
+      // Never show granted incorrectly - probe already ensures real sensor data
+      let extra = "";
+      if (state === "denied") extra = "। ব্রাউজারের সাইট সেটিংস থেকে চালু করুন";
+      else if (state === "unknown") extra = "। কিবলা পেজে গিয়ে ফোন নাড়িয়ে সেন্সর যাচাই করুন";
+      else if (state === "unsupported") extra = "। এই ব্রাউজারে সমর্থিত নয়";
+      hint.textContent = meta.sub + " · " + P.stateText[state] + extra;
+      // Show button for prompt and unknown (allow retry), hide for granted/denied/unsupported
+      if (name === "motion") {
+        btn.hidden = !(state === "prompt" || state === "unknown");
+        btn.textContent = state === "unknown" ? "পুনরায় যাচাই করুন" : "অনুমতি দিন";
+      } else {
+        btn.hidden = state !== "prompt";
+        btn.textContent = "অনুমতি দিন";
+      }
+      // Visual indicator
+      row.setAttribute("data-perm-state", state);
     }
     btn.onclick = async function(){
       btn.disabled = true;
@@ -1779,17 +1818,53 @@ function qxOpenSettingsPopup(kind) {
   const close = function(){ if (typeof window.closeGridPopup === "function") window.closeGridPopup(); else { overlay.classList.remove("open"); box.innerHTML = ""; } };
 
   function sizeRow(label, getText, onMinus, onPlus, minusText, plusText) {
-    const row = mk("div", "set-row");
+    // Slider version - converts A-/A+ buttons to slider control
+    const row = mk("div", "set-row qx-size-row");
+    row.style.cssText = "flex-direction:column;align-items:stretch;gap:10px;padding:12px 0;";
+    const top = mk("div", "set-row-top");
+    top.style.cssText = "display:flex;justify-content:space-between;align-items:center;width:100%;";
     const lab = mk("span", "set-label", label);
-    const val = mk("small", null, getText());
+    const val = mk("small", "qx-size-val", getText());
+    val.style.cssText = "min-width:64px;text-align:right;font-weight:700;color:var(--qx-main-color);";
     lab.appendChild(val);
-    const stepper = mk("div", "set-stepper");
-    const minus = mk("button", null, minusText); minus.type = "button"; minus.setAttribute("aria-label", label + " কমান");
-    const plus = mk("button", null, plusText); plus.type = "button"; plus.setAttribute("aria-label", label + " বাড়ান");
-    minus.onclick = () => { onMinus(); val.textContent = getText(); };
-    plus.onclick = () => { onPlus(); val.textContent = getText(); };
-    stepper.appendChild(minus); stepper.appendChild(plus);
-    row.appendChild(lab); row.appendChild(stepper);
+    top.appendChild(lab);
+    const isArabic = label.includes("আরবি");
+    const min = isArabic ? 20 : 13;
+    const max = isArabic ? 52 : 24;
+    const step = 1;
+    const getCurrent = () => isArabic ? draft.fs : draft.bnFs;
+    const control = mk("div", "qx-slider-control");
+    control.style.cssText = "display:flex;align-items:center;gap:12px;width:100%;";
+    const minus = mk("button", "qx-slider-btn", minusText);
+    minus.type = "button";
+    minus.style.cssText = "width:40px;height:40px;border-radius:50%;border:1px solid var(--qx-border, rgba(127,127,127,.3));background:var(--qx-card-bg);font-weight:800;flex-shrink:0;";
+    minus.setAttribute("aria-label", label + " কমান");
+    const slider = document.createElement("input");
+    slider.type = "range";
+    slider.min = String(min);
+    slider.max = String(max);
+    slider.step = String(step);
+    slider.value = String(getCurrent());
+    slider.className = "qx-font-slider";
+    slider.setAttribute("aria-label", label);
+    slider.style.cssText = "flex:1;height:6px;accent-color:var(--qx-main-color);cursor:pointer;";
+    const plus = mk("button", "qx-slider-btn", plusText);
+    plus.type = "button";
+    plus.style.cssText = "width:40px;height:40px;border-radius:50%;border:1px solid var(--qx-border, rgba(127,127,127,.3));background:var(--qx-card-bg);font-weight:800;flex-shrink:0;";
+    plus.setAttribute("aria-label", label + " বাড়ান");
+    const updateVal = () => { val.textContent = getText(); };
+    minus.onclick = () => { onMinus(); slider.value = String(getCurrent()); updateVal(); slider.dispatchEvent(new Event("input", {bubbles:true})); };
+    plus.onclick = () => { onPlus(); slider.value = String(getCurrent()); updateVal(); slider.dispatchEvent(new Event("input", {bubbles:true})); };
+    slider.oninput = () => {
+      const nv = parseInt(slider.value, 10);
+      if (isArabic) draft.fs = nv; else draft.bnFs = nv;
+      updateVal();
+    };
+    control.appendChild(minus);
+    control.appendChild(slider);
+    control.appendChild(plus);
+    row.appendChild(top);
+    row.appendChild(control);
     return row;
   }
   function choiceField(label, options, isSelected, onChange) {
@@ -1840,11 +1915,11 @@ function qxOpenSettingsPopup(kind) {
       qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", function(){ window.qxOpenSettingsPopup("tafsir"); })
     ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
     section.appendChild(readingLinks);
-    // পড়ার সময় স্ক্রিন জাগিয়ে রাখা (লজিক quran.js-এর [WAKE-LOCK]); ডিফল্টে বন্ধ, ব্রাউজার সাপোর্ট না করলে সারিটাই দেখায় না।
+    // পড়ার সময় স্ক্রিন জাগিয়ে রাখা (লজিক quran.js-এর [WAKE-LOCK]); কুরআন ও হাদিস উভয়েই কাজ করে; ডিফল্টে বন্ধ
     if (window.qxWakeLock && window.qxWakeLock.supported()) {
       const wakeRow = mk("label", "set-row");
       const wakeLab = mk("span", "set-label", "পড়ার সময় স্ক্রিন জাগিয়ে রাখুন");
-      wakeLab.appendChild(mk("small", "qx-g-hint", "শুধু কুরআন পড়ার পেজে কাজ করে; ব্যাটারি বেশি খরচ হয়"));
+      wakeLab.appendChild(mk("small", "qx-g-hint", "কুরআন ও হাদিস পড়ার পেজে কাজ করে; ব্যাটারি বেশি খরচ হয়"));
       const wakeSwitch = document.createElement("input");
       wakeSwitch.type = "checkbox";
       wakeSwitch.className = "set-switch";
@@ -1856,7 +1931,7 @@ function qxOpenSettingsPopup(kind) {
         const inReader = document.body.classList.contains("reader-active");
         showToast(inReader && !held
           ? "এখন স্ক্রিন জাগিয়ে রাখা যায়নি। ব্যাটারি সেভার বন্ধ করে আবার চেষ্টা করুন।"
-          : "কুরআন পড়ার সময় স্ক্রিন জাগানো থাকবে");
+          : "কুরআন ও হাদিস পড়ার সময় স্ক্রিন জাগানো থাকবে");
       };
       wakeRow.appendChild(qxSetIco("wb_sunny"));
       wakeRow.appendChild(wakeLab);
@@ -1867,10 +1942,50 @@ function qxOpenSettingsPopup(kind) {
     section.appendChild(choiceField("অ্যাপের সাইজ", [
       ["lite", "Light (সবচেয়ে বড়)"], ["medium", "Medium"], ["small", "Small"]
     ], val => draft.uiSize === val, val => { draft.uiSize = val; }));
+    // Arabic size slider + preview
     section.appendChild(sizeRow("আরবি আকার", () => `${toBn(draft.fs)}px`, () => { draft.fs = Math.max(20, draft.fs - 2); }, () => { draft.fs = Math.min(52, draft.fs + 2); }, "A−", "A+"));
+    const arSizePreview = mk("div", "qx-font-preview qx-font-preview-ar");
+    arSizePreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:0 0 12px;font-size:22px;text-align:right;line-height:1.8;transition:font-size .2s, font-family .2s;border:1px solid var(--qx-border, rgba(127,127,127,.15));";
+    arSizePreview.setAttribute("lang","ar"); arSizePreview.setAttribute("dir","rtl");
+    arSizePreview.textContent = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ - নমুনা";
+    arSizePreview.style.fontSize = draft.fs + "px";
+    arSizePreview.style.fontFamily = draft.arFont;
+    section.appendChild(arSizePreview);
+    // Bangla size slider + preview
     section.appendChild(sizeRow("বাংলা আকার", () => `${toBn(draft.bnFs)}px`, () => { draft.bnFs = Math.max(13, draft.bnFs - 1); }, () => { draft.bnFs = Math.min(24, draft.bnFs + 1); }, "অ−", "অ+"));
-    section.appendChild(choiceField("আরবি ফন্ট", AR_FONTS, val => draft.arFont === val, val => { draft.arFont = val; }));
-    section.appendChild(choiceField("বাংলা ফন্ট", BN_FONTS, val => draft.bnFont === val, val => { draft.bnFont = val; }));
+    const bnSizePreview = mk("div", "qx-font-preview qx-font-preview-bn");
+    bnSizePreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:0 0 16px;font-size:16px;line-height:1.7;transition:font-size .2s, font-family .2s;border:1px solid var(--qx-border, rgba(127,127,127,.15));";
+    bnSizePreview.textContent = "বিসমিল্লাহির রাহমানির রাহিম - নমুনা লেখা, ফন্ট কেমন দেখাবে";
+    bnSizePreview.style.fontSize = draft.bnFs + "px";
+    bnSizePreview.style.fontFamily = draft.bnFont;
+    section.appendChild(bnSizePreview);
+    // Arabic font choice with live preview
+    const arFontPreview = mk("div", "qx-font-preview qx-font-preview-ar-choice");
+    arFontPreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:8px 0 16px;font-size:20px;text-align:right;line-height:1.8;border:1px dashed var(--qx-border, rgba(127,127,127,.2));";
+    arFontPreview.setAttribute("lang","ar"); arFontPreview.setAttribute("dir","rtl");
+    arFontPreview.textContent = "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ - ফন্ট প্রিভিউ";
+    arFontPreview.style.fontFamily = draft.arFont;
+    const arFontRow = choiceField("আরবি ফন্ট", AR_FONTS, val => draft.arFont === val, val => { draft.arFont = val; arFontPreview.style.fontFamily = val; arSizePreview.style.fontFamily = val; });
+    section.appendChild(arFontRow);
+    section.appendChild(arFontPreview);
+    // Bangla font choice with live preview
+    const bnFontPreview = mk("div", "qx-font-preview qx-font-preview-bn-choice");
+    bnFontPreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:8px 0;font-size:16px;line-height:1.6;border:1px dashed var(--qx-border, rgba(127,127,127,.2));";
+    bnFontPreview.textContent = "আলহামদুলিল্লাহি রাব্বিল আলামিন - বাংলা ফন্ট প্রিভিউ";
+    bnFontPreview.style.fontFamily = draft.bnFont;
+    const bnFontRow = choiceField("বাংলা ফন্ট", BN_FONTS, val => draft.bnFont === val, val => { draft.bnFont = val; bnFontPreview.style.fontFamily = val; bnSizePreview.style.fontFamily = val; });
+    section.appendChild(bnFontRow);
+    section.appendChild(bnFontPreview);
+    // Link slider updates to previews
+    setTimeout(() => {
+      const sliders = section.querySelectorAll("input.qx-font-slider");
+      sliders.forEach(slider => {
+        slider.addEventListener("input", () => {
+          arSizePreview.style.fontSize = draft.fs + "px";
+          bnSizePreview.style.fontSize = draft.bnFs + "px";
+        });
+      });
+    }, 0);
   } else {
     if (kind === "translation" || kind === "content") {
       section.appendChild(choiceField("অনুবাদ", [
@@ -2180,23 +2295,39 @@ function qxHandleShareTarget(){
   let params;
   try { params = new URLSearchParams(location.search); } catch(e){ return false; }
   if (!params.has("share_text") && !params.has("share_title") && !params.has("share_url")) return false;
-  const raw = params.get("share_text") || params.get("share_title") || "";
-  // রিফ্রেশ দিলে আবার না চলতে URL থেকে share_* মুছে দেওয়া হয়।
+  // Support both text and url, prefer text then title then url
+  let raw = params.get("share_text") || params.get("share_title") || params.get("share_url") || "";
+  // Clean URL params from location to avoid repeat on refresh
   try {
     const url = new URL(location.href);
     ["share_title", "share_text", "share_url"].forEach(function(k){ url.searchParams.delete(k); });
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   } catch(e){}
-  const text = raw.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
-  if (!text || /^https?:\/\/\S+$/i.test(text)) return false;
+  // If shared content is a URL with text, extract text part
+  let text = raw.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+  if (!text) return false;
+  // Allow URL as search query (previously blocked) - show in global search
+  const isUrlOnly = /^https?:\/\/\S+$/i.test(text);
   try {
-    QX_LAUNCH_ACTIONS.quran();
-    if (typeof window.openGridPopup !== "function") return false;
+    // Ensure Quran mode and global search popup open
+    if (typeof QX_LAUNCH_ACTIONS !== "undefined" && QX_LAUNCH_ACTIONS.quran) QX_LAUNCH_ACTIONS.quran();
+    else if (typeof setMode === "function") setMode("quran");
+    if (typeof window.openGridPopup !== "function") {
+      // Fallback: set search input directly if popup function missing
+      const fallbackInput = document.getElementById("q") || document.getElementById("ppWordInput");
+      if (fallbackInput) {
+        fallbackInput.value = text;
+        fallbackInput.dispatchEvent(new Event("input"));
+        return true;
+      }
+      return false;
+    }
     window.openGridPopup("search");
     const input = document.getElementById("ppWordInput");
     if (!input) return false;
     input.value = text;
     input.dispatchEvent(new Event("input"));
+    if (isUrlOnly && typeof showToast === "function") showToast("লিংক শেয়ার হয়েছে, সার্চে দেখানো হচ্ছে");
     return true;
   } catch(e){ console.error("Quranix share target failed:", e); return false; }
 }
@@ -5853,6 +5984,34 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (!scrollToElement(target)) showToast(message || "বিভাগের তালিকা পাওয়া যায়নি");
   }
 
+  /* হেডার বাটন থেকে বিভাগ বাছাই: পেজের বিদ্যমান category বাটনগুলো থেকে শিট বানায়;
+     বাছাই করলে মূল বাটনটিই চাপা হয়, তাই ফিল্টারের যুক্তি একটাই থাকে (এখানে নকল নেই)। */
+  function openCategorySheet(barSelector, title, message){
+    var bar = document.querySelector(barSelector);
+    var cats = bar ? Array.prototype.slice.call(bar.querySelectorAll(".qx-page-category")) : [];
+    if (!cats.length || typeof window.qxSheet !== "function") { showToast(message || "বিভাগের তালিকা পাওয়া যায়নি"); return; }
+    window.qxSheet(title, function(box, close){
+      var list = document.createElement("div");
+      list.style.cssText = "display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;";
+      cats.forEach(function(cat){
+        var on = cat.getAttribute("aria-pressed") === "true" || cat.classList.contains("on");
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "qx-btn" + (on ? "" : " ghost");
+        b.style.cssText = "width:100%;text-align:left;";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.textContent = cat.textContent;
+        b.onclick = function(){
+          close();
+          cat.click();
+          try { cat.scrollIntoView({ behavior:"smooth", block:"nearest", inline:"center" }); } catch(e){}
+        };
+        list.appendChild(b);
+      });
+      box.appendChild(list);
+    });
+  }
+
   function openPageControl(selector, message){
     var target = document.querySelector(selector);
     if (!target) { showToast(message || "এই নিয়ন্ত্রণটি পাওয়া যায়নি"); return; }
@@ -5865,9 +6024,12 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     return !!document.querySelector("#app " + selector);
   }
 
-  // Dua: বিদ্যমান দোয়া সার্চ এবং বিদ্যমান বিভাগ তালিকা।
-  makeButton("qxHeaderDuaCategoryBtn", "category", "দোয়ার বিভাগ", "দোয়ার বিভাগ", function(){
-    openCategoryBar("#app .qx-dua-headerbar .qx-page-header-categories", "দোয়ার বিভাগ পাওয়া যায়নি");
+  // Dua: বিদ্যমান দোয়া সার্চ এবং বিদ্যমান বিভাগ তালিকা - improved interaction
+  makeButton("qxHeaderDuaCategoryBtn", "category", "দোয়ার বিভাগ", "দোয়ার বিভাগ - দ্রুত নির্বাচন", function(){
+    // Improved: show sheet with search and quick select, not just scroll
+    const bar = document.querySelector("#app .qx-dua-headerbar .qx-page-header-categories");
+    if (!bar) { showToast("দোয়ার বিভাগ পাওয়া যায়নি"); return; }
+    openCategorySheet("#app .qx-dua-headerbar .qx-page-header-categories", "দোয়ার বিভাগ", "দোয়ার বিভাগ পাওয়া যায়নি");
   });
 
   // Tasbih: বিদ্যমান জিকির নির্বাচন ও গণনার শব্দ/কম্পন সেটিংস।
@@ -5902,11 +6064,18 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     }
     var current = window.qxGetTasbihFeedbackSettings();
     window.qxSheet("গণনার ফিডব্যাক", function(box, close){
-      function addToggle(labelText, checked){
+      function addToggle(labelText, checked, hintText){
         var label = document.createElement("label");
         label.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:var(--qx-fs-md);";
         var text = document.createElement("span");
         text.textContent = labelText;
+        if (hintText) {
+          var hint = document.createElement("small");
+          hint.className = "qx-g-hint";
+          hint.style.display = "block";
+          hint.textContent = hintText;
+          text.appendChild(hint);
+        }
         var input = document.createElement("input");
         input.type = "checkbox";
         input.checked = checked;
@@ -5916,7 +6085,9 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         return input;
       }
       var sound = addToggle("গণনার শব্দ", current.sound);
-      var vibration = addToggle("গণনার কম্পন", current.vibration);
+      var vibUnsupported = current.vibrationSupported === false;
+      var vibration = addToggle("গণনার কম্পন", current.vibration, vibUnsupported ? "এই ডিভাইস বা ব্রাউজারে কম্পন সমর্থিত নয়" : "");
+      if (vibUnsupported) vibration.disabled = true;
       var save = document.createElement("button");
       save.type = "button";
       save.className = "qx-btn";
@@ -5941,20 +6112,153 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 
   // Hadith: মূল প্যাকেজ পেজের category bar; প্যাকেজের ভেতরে local search input।
   makeButton("qxHeaderHadithCategoryBtn", "category", "হাদিসের বিভাগ", "হাদিসের বিভাগ", function(){
-    openCategoryBar("#app .qx-hadith-headerbar .qx-page-header-categories", "হাদিসের বিভাগ পাওয়া যায়নি");
+    openCategorySheet("#app .qx-hadith-headerbar .qx-page-header-categories", "হাদিসের বিভাগ", "হাদিসের বিভাগ পাওয়া যায়নি");
+  });
+  // Hadith Grade Filter - Sahih, Hasan, Daif
+  (function(){
+    window.qxHadithGrade = window.qxHadithGrade || (function(){
+      const KEY = "quranix_hadith_grade";
+      function get(){ try { return localStorage.getItem(KEY) || "all"; } catch(e){ return "all"; } }
+      function set(v){ try { localStorage.setItem(KEY, v); } catch(e){} }
+      return { get, set };
+    })();
+    function applyGradeFilter(grade){
+      window.qxHadithGrade.set(grade);
+      const allItems = document.querySelectorAll("#app .hadith-card, #app .hadith-local, #app .qx-hadith-item, #app [data-grade], #app .hadith-item");
+      if (!allItems.length) {
+        // Try to dispatch event for hadith.js to handle
+        try { document.dispatchEvent(new CustomEvent("qx-hadith-grade-filter", {detail:{grade}})); } catch(e){}
+        showToast(grade === "all" ? "সব গ্রেড দেখানো হচ্ছে" : grade + " হাদিস ফিল্টার করা হয়েছে");
+        return;
+      }
+      let visible = 0;
+      allItems.forEach(el => {
+        const g = (el.getAttribute("data-grade") || el.dataset.grade || el.getAttribute("data-qx-grade") || "").toLowerCase();
+        const text = (el.textContent || "").toLowerCase();
+        // Heuristic: check grade in text or attribute
+        const hasGrade = g.includes(grade) || text.includes(grade) || (grade === "sahih" && (g.includes("sahih") || text.includes("সহিহ") || text.includes("صحيح"))) || (grade === "hasan" && (g.includes("hasan") || text.includes("হাসান") || text.includes("حسن"))) || (grade === "daif" && (g.includes("daif") || g.includes("dhaif") || text.includes("দাঈফ") || text.includes("ضعيف")));
+        const show = grade === "all" || hasGrade;
+        el.style.display = show ? "" : "none";
+        if (show) visible++;
+      });
+      showToast(grade === "all" ? "সব হাদিস দেখানো হচ্ছে (" + visible + ")" : grade + " - " + visible + "টি হাদিস");
+    }
+    window.qxApplyHadithGradeFilter = applyGradeFilter;
+    function openGradeSheet(){
+      if (typeof window.qxSheet !== "function") { showToast("ফিল্টার এখন খোলা যাচ্ছে না"); return; }
+      const current = window.qxHadithGrade.get();
+      const grades = [
+        ["all", "সব গ্রেড", "সব হাদিস"],
+        ["sahih", "সহিহ (Sahih)", "বিশুদ্ধ"],
+        ["hasan", "হাসান (Hasan)", "ভালো"],
+        ["daif", "দাঈফ (Daif)", "দুর্বল"]
+      ];
+      window.qxSheet("হাদিসের গ্রেড ফিল্টার", function(box, close){
+        const list = document.createElement("div");
+        list.style.cssText = "display:flex;flex-direction:column;gap:8px;";
+        grades.forEach(([val, label, sub]) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "qx-btn" + (current === val ? "" : " ghost");
+          b.style.cssText = "width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;";
+          b.setAttribute("aria-pressed", current === val ? "true" : "false");
+          const left = document.createElement("span");
+          left.innerHTML = "<b>" + label + "</b><br><small class='qx-g-hint'>" + sub + "</small>";
+          const check = document.createElement("span");
+          check.textContent = current === val ? "✓" : "";
+          b.append(left, check);
+          b.onclick = function(){ close(); applyGradeFilter(val); };
+          list.appendChild(b);
+        });
+        box.appendChild(list);
+      });
+    }
+    makeButton("qxHeaderHadithGradeBtn", "verified", "হাদিসের গ্রেড", "গ্রেড ফিল্টার - Sahih/Hasan/Daif", function(){
+      openGradeSheet();
+    });
+  })();
+
+  // Ramadan: ক্যালেন্ডার ও সেহরি/ইফতারের সময়সূচি - separate views
+  function openRamadanCalendarView(){
+    const cal = document.querySelector("#app .qx-rm-calendar");
+    if (!cal) { showToast("রমজান ক্যালেন্ডার পাওয়া যায়নি"); return; }
+    if (typeof window.qxSheet !== "function") { scrollToElement(cal); return; }
+    window.qxSheet("রমজান ক্যালেন্ডার", function(box, close){
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "max-height:70vh;overflow-y:auto;";
+      const clone = cal.cloneNode(true);
+      clone.style.display = "block";
+      // Remove duplicate IDs to avoid conflicts
+      clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      wrap.appendChild(clone);
+      const note = document.createElement("p");
+      note.className = "qx-g-hint";
+      note.textContent = "ক্যালেন্ডার আলাদা ভিউতে দেখানো হচ্ছে। মূল পেজে স্ক্রল না করে এখানেই দেখুন।";
+      wrap.appendChild(note);
+      box.appendChild(wrap);
+    });
+  }
+  function openRamadanTimesView(){
+    const times = document.querySelector("#app .qx-rm-days");
+    const alt = document.querySelector("#app .qx-rm-times") || document.querySelector("#app .qx-rm-schedule");
+    const target = times || alt;
+    if (!target) { showToast("সেহরি ও ইফতারের সময়সূচি পাওয়া যায়নি"); return; }
+    if (typeof window.qxSheet !== "function") { scrollToElement(target); return; }
+    window.qxSheet("সেহরি ও ইফতার সময়সূচি", function(box, close){
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "max-height:70vh;overflow-y:auto;";
+      const clone = target.cloneNode(true);
+      clone.style.display = "block";
+      clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      wrap.appendChild(clone);
+      const info = document.createElement("div");
+      info.style.cssText = "margin-top:12px;padding:10px;border-radius:10px;background:var(--qx-card-bg);";
+      info.innerHTML = "<b>আজকের সময়</b><br><small class='qx-g-hint'>স্থানীয় সময় অনুযায়ী সেহরি ও ইফতার</small>";
+      wrap.appendChild(info);
+      box.appendChild(wrap);
+    });
+  }
+  makeButton("qxHeaderRamadanCalendarBtn", "calendar_month", "রমজান ক্যালেন্ডার", "রমজান ক্যালেন্ডার - আলাদা ভিউ", function(){
+    openRamadanCalendarView();
+  });
+  makeButton("qxHeaderRamadanTimesBtn", "schedule", "সেহরি ও ইফতারের সময়", "সেহরি ও ইফতার - আলাদা ভিউ", function(){
+    openRamadanTimesView();
   });
 
-  // Ramadan: ক্যালেন্ডার ও সেহরি/ইফতারের সময়সূচি।
-  makeButton("qxHeaderRamadanCalendarBtn", "calendar_month", "রমজান ক্যালেন্ডার", "রমজান ক্যালেন্ডার", function(){
-    if (!scrollToElement(document.querySelector("#app .qx-rm-calendar"))) showToast("রমজান ক্যালেন্ডার পাওয়া যায়নি");
-  });
-  makeButton("qxHeaderRamadanTimesBtn", "schedule", "সেহরি ও ইফতারের সময়", "সেহরি ও ইফতারের সময়", function(){
-    if (!scrollToElement(document.querySelector("#app .qx-rm-days"))) showToast("রমজানের সময়সূচি পাওয়া যায়নি");
-  });
-
-  // Tracker: পরিসংখ্যান ও অভ্যাস/কাজ সম্পাদনার অংশ।
-  makeButton("qxHeaderTrackerStatsBtn", "query_stats", "পরিসংখ্যান", "ট্র্যাকার পরিসংখ্যান", function(){
-    if (!scrollToElement(document.querySelector("#app .trk-sum-wrap") || document.querySelector("#app .trk-head"))) showToast("পরিসংখ্যান পাওয়া যায়নি");
+  // Tracker: পরিসংখ্যান - separate statistics view/report
+  function openTrackerStatsView(){
+    const summary = document.querySelector("#app .trk-sum-wrap") || document.querySelector("#app .trk-head");
+    const stats = document.querySelector("#app .trk-stats") || document.querySelector("#app .trk-summary");
+    const target = stats || summary;
+    if (!target) { showToast("পরিসংখ্যান পাওয়া যায়নি"); return; }
+    if (typeof window.qxSheet !== "function") { scrollToElement(target); return; }
+    window.qxSheet("ট্র্যাকার পরিসংখ্যান", function(box, close){
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "max-height:75vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;";
+      // Clone existing summary if available
+      const clone = target.cloneNode(true);
+      clone.style.display = "block";
+      clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      wrap.appendChild(clone);
+      // Build additional report from tracker data if available
+      try {
+        const report = document.createElement("div");
+        report.style.cssText = "padding:12px;border-radius:12px;background:var(--qx-card-bg);";
+        report.innerHTML = "<b>বিস্তারিত রিপোর্ট</b><div class='qx-g-hint' style='margin-top:6px'>আপনার ট্র্যাকার ডেটা থেকে তৈরি</div>";
+        // Try to get tracker data
+        const appRoot = document.getElementById("app");
+        const habitCount = appRoot ? appRoot.querySelectorAll(".trk-cat .trk-item").length : 0;
+        const habitInfo = document.createElement("div");
+        habitInfo.style.cssText = "margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;";
+        habitInfo.innerHTML = `<div style="padding:8px;background:var(--qx-surface);border-radius:8px;text-align:center"><b>${habitCount}</b><br><small>মোট হ্যাবিট</small></div><div style="padding:8px;background:var(--qx-surface);border-radius:8px;text-align:center"><b>—</b><br><small>আজকের অগ্রগতি</small></div>`;
+        report.appendChild(habitInfo);
+        wrap.appendChild(report);
+      } catch(e){}
+      box.appendChild(wrap);
+    });
+  }
+  makeButton("qxHeaderTrackerStatsBtn", "query_stats", "পরিসংখ্যান", "ট্র্যাকার পরিসংখ্যান - বিস্তারিত ভিউ", function(){
+    openTrackerStatsView();
   });
   makeButton("qxHeaderTrackerHabitsBtn", "edit_note", "হ্যাবিট ও কাজ সাজান", "হ্যাবিট ও কাজ", function(){
     var headings = document.querySelectorAll("#app .trk-cat h3");
@@ -6015,6 +6319,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       buttons.qxHeaderTasbihSettingsBtn.hidden = false;
     } else if (activeMode === "hadith" && hasPageElement(".qx-hadith-headerbar")) {
       buttons.qxHeaderHadithCategoryBtn.hidden = false;
+      if (buttons.qxHeaderHadithGradeBtn) buttons.qxHeaderHadithGradeBtn.hidden = false;
     } else if (activeMode === "ramadan" && hasPageElement(".qx-rm-calendar")) {
       buttons.qxHeaderRamadanCalendarBtn.hidden = false;
       buttons.qxHeaderRamadanTimesBtn.hidden = false;
