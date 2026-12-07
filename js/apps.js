@@ -28,8 +28,8 @@
  *
  * SECTION INDEX (search: "[NAME] start"):
  *   [APP-PREFS] | [BACK-NAVIGATION] | [GESTURES] | [ANDROID-BACK]
- *   [UTILS] | [BACKUP-RESTORE] | [MODAL: Help] | [MODAL: Settings]
- *   [PRAYER-ALERT-CHECK] | [APP-INIT] | [PWA-SHORTCUTS] | [MORE-MENU + POPUPS] | [BARS-AUTO-HIDE]
+ *   [UTILS] | [PERMISSIONS] | [REMINDER-STORE] | [APP-BADGE] | [BACKUP-RESTORE] | [MODAL: Help] | [MODAL: Settings]
+ *   [PRAYER-ALERT-CHECK] | [APP-INIT] | [PWA-SHORTCUTS] | [PWA-SHARE-TARGET] | [PWA-FILE-HANDLING] | [MORE-MENU + POPUPS] | [BARS-AUTO-HIDE]
  *   [PAGE: Prayer] | [PAGE: Dua] | [PAGE: Tasbih] | [PAGE: Hadith] | [PAGE: Ramadan]
  *   [PAGE: Tracker] | [PAGE: Topics Detail] | [PAGE-HEADER-CONTROLS] | [APP-FEATURES]
  *
@@ -63,12 +63,17 @@
 //   [GESTURES: swipe, pull-to-refresh, long-press]
 //   [ANDROID-BACK (Capacitor)]
 //   [UTILS: escape, clean data, timezone, ISO date]
+//   [PERMISSIONS: central device permission status + user-triggered requests]
+//   [REMINDER-STORE: reminder list saved in one localStorage key]
+//   [APP-BADGE: plain dot on the installed app icon (no number)]
 //   [BACKUP-RESTORE: export, import, reset]
 //   [MODAL: Help]
 //   [MODAL: Settings]
 //   [PRAYER-ALERT-CHECK (+ 5s timer)]
 //   [APP-INIT (restore view/nav)]
 //   [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)]
+//   [PWA-SHARE-TARGET: text shared from other apps opens global search]
+//   [PWA-FILE-HANDLING: PDF, audio, TXT and MD files opened with the installed app or file picker]
 //   [MORE-MENU + POPUPS: grid menu, search, filters, settings popups, home hero]
 //   [BARS-AUTO-HIDE on scroll]
 
@@ -1134,6 +1139,222 @@ function getLocalISO(){
 }
 // [UTILS: escape, clean data, timezone, ISO date] end
 
+// [PERMISSIONS: central device permission status + user-triggered requests] start
+/* কেন্দ্রীয় permission ম্যানেজমেন্ট (নোটিফিকেশন, অবস্থান, কম্পাস সেন্সর)।
+   নিয়ম:
+   1. status() শুধু অবস্থা দেখে, কখনো অনুমতি চায় না।
+   2. request() শুধু ব্যবহারকারীর বোতাম চাপার জবাবে ডাকতে হবে; কোনো কোড এটি নিজে থেকে ডাকবে না।
+   3. অবস্থার মান: "granted" | "prompt" | "denied" | "unsupported"
+   4. অনুমতি "denied" হলে ব্রাউজার আবার প্রশ্ন করে না; ব্যবহারকারীকে ব্রাউজারের সাইট সেটিংস থেকে চালু করতে হয়। */
+window.qxPermissions = (function(){
+  const NAMES = ["notifications", "geolocation", "motion"];
+  const LABELS = {
+    notifications: { title: "নোটিফিকেশন", sub: "নামাজের অ্যালার্ট ও রিমাইন্ডারের জন্য", icon: "notifications_active" },
+    geolocation:   { title: "অবস্থান (GPS)", sub: "নামাজের সময় ও কিবলার জন্য", icon: "location_on" },
+    motion:        { title: "কম্পাস সেন্সর", sub: "কিবলা কম্পাসের জন্য", icon: "explore" }
+  };
+  const STATE_TEXT = {
+    granted: "অনুমতি দেওয়া আছে",
+    prompt: "এখনো চাওয়া হয়নি",
+    denied: "বন্ধ করা আছে",
+    unsupported: "এই ডিভাইসে নেই"
+  };
+
+  async function status(name){
+    try {
+      if (name === "notifications") {
+        if (!("Notification" in window)) return "unsupported";
+        return Notification.permission === "default" ? "prompt" : Notification.permission;
+      }
+      if (name === "geolocation") {
+        if (!navigator.geolocation) return "unsupported";
+        if (navigator.permissions && typeof navigator.permissions.query === "function") {
+          const result = await navigator.permissions.query({ name: "geolocation" });
+          return result.state;
+        }
+        return "prompt";
+      }
+      if (name === "motion") {
+        if (typeof DeviceOrientationEvent === "undefined") return "unsupported";
+        // iOS: অবস্থা জানার উপায় নেই, বোতাম চাপলে তবেই অনুমতি চাওয়া যায়।
+        if (typeof DeviceOrientationEvent.requestPermission === "function") return "prompt";
+        // Android Chrome: সাইট সেটিংসে "Motion sensors" বন্ধ থাকতে পারে।
+        if (navigator.permissions && typeof navigator.permissions.query === "function") {
+          try {
+            const result = await navigator.permissions.query({ name: "magnetometer" });
+            return result.state === "denied" ? "denied" : "granted";
+          } catch(e){}
+        }
+        return "granted";
+      }
+    } catch(e){ return "prompt"; }
+    return "unsupported";
+  }
+
+  // শুধু ব্যবহারকারীর বোতাম চাপার জবাবে ডাকুন।
+  async function request(name){
+    const current = await status(name);
+    if (current !== "prompt") return current;
+    try {
+      if (name === "notifications") {
+        const answer = await Notification.requestPermission();
+        return answer === "default" ? "prompt" : answer;
+      }
+      if (name === "geolocation") {
+        // শুধু অনুমতির প্রশ্ন তোলার জন্য; পাওয়া অবস্থান কোথাও সংরক্ষণ হয় না।
+        return await new Promise(function(resolve){
+          navigator.geolocation.getCurrentPosition(
+            function(){ resolve("granted"); },
+            function(error){ resolve(error && error.code === 1 ? "denied" : "prompt"); },
+            { timeout: 12000, maximumAge: 600000 }
+          );
+        });
+      }
+      if (name === "motion" && typeof DeviceOrientationEvent !== "undefined" &&
+          typeof DeviceOrientationEvent.requestPermission === "function") {
+        const answer = await DeviceOrientationEvent.requestPermission();
+        return answer === "granted" ? "granted" : "denied";
+      }
+    } catch(e){ return "denied"; }
+    return status(name);
+  }
+
+  return { names: NAMES, labels: LABELS, stateText: STATE_TEXT, status: status, request: request };
+})();
+
+// Settings-এর "অনুমতি" অংশ: প্রতিটি অনুমতির অবস্থা দেখায়; "অনুমতি দিন" বোতাম শুধু তখনই আসে যখন অনুমতি এখনো চাওয়া হয়নি।
+function qxBuildPermissionsSection(){
+  const P = window.qxPermissions;
+  const sec = qxAccSection("অনুমতি", "notifications_active", "ডিভাইসের কোন অনুমতি দেওয়া আছে দেখুন", true);
+  P.names.forEach(function(name){
+    const meta = P.labels[name];
+    const row = mk("div", "set-row");
+    const lab = mk("span", "set-label", meta.title);
+    const hint = mk("small", "qx-g-hint", "যাচাই হচ্ছে…");
+    lab.appendChild(hint);
+    const btn = mk("button", "qx-btn", "অনুমতি দিন");
+    btn.type = "button";
+    btn.hidden = true;
+    row.appendChild(qxSetIco(meta.icon));
+    row.appendChild(lab);
+    row.appendChild(btn);
+    sec.appendChild(row);
+    async function refresh(){
+      const state = await P.status(name);
+      hint.textContent = meta.sub + " · " + P.stateText[state] +
+        (state === "denied" ? "। ব্রাউজারের সাইট সেটিংস থেকে চালু করুন" : "");
+      btn.hidden = state !== "prompt";
+    }
+    btn.onclick = async function(){
+      btn.disabled = true;
+      await P.request(name);
+      btn.disabled = false;
+      refresh();
+    };
+    refresh();
+  });
+  return sec;
+}
+// [PERMISSIONS: central device permission status + user-triggered requests] end
+
+// [REMINDER-STORE: reminder list saved in one localStorage key] start
+/* রিমাইন্ডারের তালিকা একটাই কী-তে থাকে: "quranix_reminders" → { version: 1, items: [...] }
+   প্রতিটি আইটেম: { id, type, time: "HH:MM", on: true/false, label }
+   type: suhoor | iftar | quran | dua | dhikr | custom
+   - নামাজের অ্যালার্ট আলাদা, "prayerAlerts" কী-তে (আগে থেকেই ব্যাকআপে আছে)।
+   - কী "quranix_" দিয়ে শুরু, তাই Full Reset নিজে থেকেই এটি মুছে দেয়।
+   - ব্যাকআপ রিস্টোরের ডেটাও এই qxCleanReminders দিয়ে যাচাই হয়।
+   - এখানে শুধু সেভ ও পড়া; কখন কীভাবে বাজবে তা পরের ধাপে core.js-এ। */
+const QX_REMINDER_KEY = "quranix_reminders";
+const QX_REMINDER_TYPES = ["suhoor", "iftar", "quran", "dua", "dhikr", "custom"];
+function qxCleanReminders(x){
+  if (!x || typeof x !== "object" || Array.isArray(x)) return undefined;
+  const items = [], seen = new Set();
+  (Array.isArray(x.items) ? x.items : []).slice(0, 50).forEach(function(it){
+    if (!it || typeof it !== "object") return;
+    const type = QX_REMINDER_TYPES.indexOf(it.type) !== -1 ? it.type : null;
+    const id = typeof it.id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(it.id) ? it.id : null;
+    const time = typeof it.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(it.time) ? it.time : null;
+    if (!type || !id || !time || seen.has(id)) return;
+    seen.add(id);
+    const label = typeof it.label === "string" ? it.label.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 60) : "";
+    items.push({ id: id, type: type, time: time, on: it.on === true, label: label });
+  });
+  return { version: 1, items: items };
+}
+window.qxReminders = {
+  key: QX_REMINDER_KEY,
+  types: QX_REMINDER_TYPES.slice(),
+  get: function(){ return qxCleanReminders(lsGet(QX_REMINDER_KEY, null)) || { version: 1, items: [] }; },
+  // সেভ হলে true, ব্যর্থ হলে (স্টোরেজ পূর্ণ/বন্ধ) false।
+  set: function(value){
+    const clean = qxCleanReminders(value);
+    if (!clean) return false;
+    try { localStorage.setItem(QX_REMINDER_KEY, JSON.stringify(clean)); return true; } catch(e){ return false; }
+  }
+};
+// [REMINDER-STORE: reminder list saved in one localStorage key] end
+
+// [APP-BADGE: plain dot on the installed app icon (no number)] start
+/* ইনস্টল করা অ্যাপের আইকনে সংখ্যাহীন ডট (navigator.setAppBadge() আর্গুমেন্ট ছাড়া)।
+   - শুধু যেখানে ব্রাউজার সাপোর্ট করে (Windows/macOS-এ Chrome ও Edge-এর ইনস্টল করা অ্যাপ); সাপোর্ট না থাকলে কিছুই দেখায় না।
+   - Android-এ এই API নেই; সেখানে আইকনের ডট অ্যান্ড্রয়েড নিজে দেখায় কেবল নোটিফিকেশন থাকলে।
+   - ডিফল্টে বন্ধ। Settings-এর "অ্যাপ আইকনে ডট" সুইচ চালু করলে তবেই কাজ করে।
+   - অ্যাপ লুকানো/ব্যাকগ্রাউন্ডে থাকা অবস্থায় আজান অ্যালার্ট বাজলে ডট দেখায়; অ্যাপে ফিরলেই মুছে যায়।
+   - কোনো permission লাগে না, কিছু সংরক্ষণ বা কোথাও পাঠানো হয় না। */
+window.qxAppBadge = (function(){
+  const KEY = "quranix_badge_on";
+  function supported(){ return typeof navigator.setAppBadge === "function"; }
+  function enabled(){ return lsGet(KEY, false) === true; }
+  function clear(){
+    if (!supported() || typeof navigator.clearAppBadge !== "function") return;
+    try { navigator.clearAppBadge().catch(function(){}); } catch(e){}
+  }
+  function show(){
+    if (!enabled() || !supported()) return;
+    try { navigator.setAppBadge().catch(function(){}); } catch(e){}
+  }
+  function setEnabled(value){
+    lsSet(KEY, !!value);
+    if (!value) clear();
+  }
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) clear(); });
+  window.addEventListener("focus", clear);
+  return { supported: supported, enabled: enabled, setEnabled: setEnabled, show: show, clear: clear };
+})();
+
+// আজান অ্যালার্ট বাজলে অ্যাপ লুকানো থাকলে ডট দেখানো (core.js-এর triggerPrayerAlert না বদলে এখানে মুড়ে নেওয়া)।
+(function(){
+  if (typeof triggerPrayerAlert !== "function") return;
+  const originalTriggerPrayerAlert = triggerPrayerAlert;
+  triggerPrayerAlert = function(){
+    const result = originalTriggerPrayerAlert.apply(this, arguments);
+    if (document.hidden) window.qxAppBadge.show();
+    return result;
+  };
+})();
+
+// Settings-এর "অ্যাপ আইকনে ডট" অংশ; ডিভাইস/ব্রাউজার সাপোর্ট না করলে null (কিছুই দেখায় না)।
+function qxBuildBadgeSection(){
+  if (!window.qxAppBadge.supported()) return null;
+  const sec = qxAccSection("অ্যাপ আইকনে ডট", "notifications_active", "অ্যাপ লুকানো থাকলে আজান অ্যালার্টে আইকনে ডট দেখাবে");
+  const row = mk("label", "set-row");
+  const lab = mk("span", "set-label", "ডট দেখান");
+  lab.appendChild(mk("small", "qx-g-hint", "অ্যাপে ফিরলে ডট চলে যায়"));
+  const sw = document.createElement("input");
+  sw.type = "checkbox";
+  sw.className = "set-switch";
+  sw.checked = window.qxAppBadge.enabled();
+  sw.setAttribute("aria-label", "অ্যাপ আইকনে ডট দেখান");
+  sw.onchange = function(){ window.qxAppBadge.setEnabled(sw.checked); };
+  row.appendChild(qxSetIco("notifications_active"));
+  row.appendChild(lab);
+  row.appendChild(sw);
+  sec.appendChild(row);
+  return sec;
+}
+// [APP-BADGE: plain dot on the installed app icon (no number)] end
+
 // [BACKUP-RESTORE: export, import, reset] start
 async function exportUserBackup(){
   const backup = {
@@ -1155,6 +1376,7 @@ async function exportUserBackup(){
       tzMode: lsGet("tzMode", "auto"),
       dstAdd: lsGet("dstAdd", 0),
       prayerAlerts: lsGet("prayerAlerts", null),
+      reminders: lsGet("quranix_reminders", null),
       tracker: lsGet("quranix_tracker", null),
       hifzMem: lsGet("quranix_hifz_mem", {}),
       hadithMem: lsGet("quranix_hadith_mem", {}),
@@ -1219,6 +1441,7 @@ function qxSafeParseBackup(raw){
     if(d.notes !== undefined) d.notes = qxCleanNotes(d.notes);
     if(d.goal !== undefined) d.goal = qxCleanGoal(d.goal);
     if(d.prayerAlerts !== undefined) d.prayerAlerts = qxCleanAlerts(d.prayerAlerts);
+    if(d.reminders !== undefined) d.reminders = qxCleanReminders(d.reminders);
     if(d.tracker !== undefined) d.tracker = qxCleanTracker(d.tracker);
     if(d.hadithBookmarks !== undefined) d.hadithBookmarks = qxCleanHadithBookmarks(d.hadithBookmarks);
     if(d.khatam !== undefined) d.khatam = qxCleanKhatam(d.khatam);
@@ -1267,6 +1490,7 @@ function importUserBackup(file, onDone){
     if(typeof d.tzMode === "string") add("tzMode", d.tzMode);
     if(Number.isFinite(d.dstAdd)) add("dstAdd", d.dstAdd);
     if(d.prayerAlerts && d.prayerAlerts.prayers && typeof d.prayerAlerts.prayers === "object") add("prayerAlerts", d.prayerAlerts);
+    if(d.reminders && Array.isArray(d.reminders.items)) add("quranix_reminders", d.reminders);
     if(d.hifzMem && typeof d.hifzMem === "object" && !Array.isArray(d.hifzMem)) add("quranix_hifz_mem", d.hifzMem);
     if(d.hadithMem && typeof d.hadithMem === "object" && !Array.isArray(d.hadithMem)) add("quranix_hadith_mem", d.hadithMem);
     if(d.hadithRead && typeof d.hadithRead === "object" && !Array.isArray(d.hadithRead)) add("quranix_hadith_read", d.hadithRead);
@@ -1825,6 +2049,13 @@ function openSettingsModal() {
   gesSec.appendChild(motionRow);
   body.appendChild(gesSec);
 
+  // 4. ডিভাইসের অনুমতি (নোটিফিকেশন, অবস্থান, কম্পাস): শুধু অবস্থা দেখায়; বোতাম চাপলে তবেই অনুমতি চায়
+  body.appendChild(qxBuildPermissionsSection());
+
+  // 5. অ্যাপ আইকনে ডট (শুধু সাপোর্ট থাকলে দেখায়; ডিফল্টে বন্ধ)
+  const badgeSec = qxBuildBadgeSection();
+  if (badgeSec) body.appendChild(badgeSec);
+
   content.appendChild(body);
   dd.classList.add("g-settings-view");
   dd.appendChild(content);
@@ -1857,7 +2088,7 @@ setInterval(checkPrayerAlerts, 5000);
     surahs = await loadSurahList();
     initQuickJump();
     renderHome();
-    qxHandleLaunchAction();
+    qxHandleLaunchAction() || qxHandleShareTarget();
     if (!appPrefs.onboarded) {
       setTimeout(() => openHelpModal(true), 400);
     }
@@ -1896,6 +2127,238 @@ function qxHandleLaunchAction(){
   try { run(); return true; } catch(e){ console.error("Quranix launch action failed:", e); return false; }
 }
 // [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)] end
+
+// [PWA-SHARE-TARGET: text shared from other apps (?share_text=...) opens global search] start
+/* অন্য অ্যাপ থেকে "শেয়ার" করে Quranix বাছলে manifest.json-এর share_target (GET) URL-এ লেখা পাঠায়:
+   ./?share_title=...&share_text=...&share_url=...
+   এখানে শেয়ার করা লেখা গ্লোবাল সার্চের বক্সে বসিয়ে সার্চ চালানো হয়।
+   - সার্চের জন্য text নেওয়া হয়, না থাকলে title; শুধু লিংক এলে (লেখা নেই) কিছু খোঁজা হয় না।
+   - লেখা সর্বোচ্চ ১২০ অক্ষর নেওয়া হয়; কিছু সংরক্ষণ বা কোথাও পাঠানো হয় না।
+   - কোনো permission লাগে না, কোনো ডিভাইস ফিচার চালু হয় না। */
+function qxHandleShareTarget(){
+  let params;
+  try { params = new URLSearchParams(location.search); } catch(e){ return false; }
+  if (!params.has("share_text") && !params.has("share_title") && !params.has("share_url")) return false;
+  const raw = params.get("share_text") || params.get("share_title") || "";
+  // রিফ্রেশ দিলে আবার না চলতে URL থেকে share_* মুছে দেওয়া হয়।
+  try {
+    const url = new URL(location.href);
+    ["share_title", "share_text", "share_url"].forEach(function(k){ url.searchParams.delete(k); });
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  } catch(e){}
+  const text = raw.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+  if (!text || /^https?:\/\/\S+$/i.test(text)) return false;
+  try {
+    QX_LAUNCH_ACTIONS.quran();
+    if (typeof window.openGridPopup !== "function") return false;
+    window.openGridPopup("search");
+    const input = document.getElementById("ppWordInput");
+    if (!input) return false;
+    input.value = text;
+    input.dispatchEvent(new Event("input"));
+    return true;
+  } catch(e){ console.error("Quranix share target failed:", e); return false; }
+}
+// [PWA-SHARE-TARGET: text shared from other apps (?share_text=...) opens global search] end
+
+// [PWA-FILE-HANDLING: PDF, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker] start
+/* manifest.json-এর file_handlers দিয়ে কম্পিউটারে PDF, TXT, MD বা অডিও ফাইলে "Open with → Quranix" করলে
+   ফাইলটি এখানে আসে। ফাইল শুধু ডিভাইসেই থাকে, কোথাও আপলোড বা নিজে থেকে সংরক্ষণ হয় না।
+   launchQueue না থাকলেও (যেমন ফোনে) window.qxPickDocFile() দিয়ে ফাইল বেছে খোলা যায়।
+   - অডিও: সাধারণ প্লেয়ারে খোলে (নিজে থেকে বাজে না, প্লে চাপতে হয়)।
+   - PDF, TXT, MD: আগে js/doqx.js লেজি লোড হয় (window.QXDoc.open({file, handle, kind}))।
+     doqx.js লোড না হলে বা না থাকলে সাধারণ ভিউয়ারে খোলে: PDF ব্রাউজারের নিজস্ব ভিউয়ারে,
+     TXT ও MD শুধু পড়ার জন্য সাধারণ লেখা হিসেবে (HTML চালানো হয় না)।
+   - ফাইলের ধরন আগে এক্সটেনশন দেখে চেনা হয়; এক্সটেনশন না থাকলে তবেই MIME টাইপ দেখা হয়।
+   - ফাইল হ্যান্ডেল (handle) ভবিষ্যতের Save-এর জন্য doqx.js-এ পাঠানো হয়; এখানে কিছু লেখা হয় না।
+   - একসাথে একাধিক ফাইল এলে শুধু প্রথমটি খোলে।
+   - ফাইল বন্ধ করলে blob লিংক মুছে যায়। */
+(function(){
+  var QX_DOC_LOADER = { src: "js/doqx.js", promise: null };
+  var QX_DOC_MAX_TEXT = 5 * 1024 * 1024;
+
+  function fileKind(file){
+    const name = String(file.name || "");
+    const type = String(file.type || "").toLowerCase();
+    if (/\.pdf$/i.test(name)) return "pdf";
+    if (/\.(mp3|m4a|aac|ogg|oga|wav|flac|weba)$/i.test(name)) return "audio";
+    if (/\.txt$/i.test(name)) return "txt";
+    if (/\.(md|markdown)$/i.test(name)) return "md";
+    // অন্য কোনো এক্সটেনশন থাকলে MIME টাইপ দেখে খোলা হয় না।
+    if (/\.[^.\/\\]+$/.test(name)) return "";
+    if (type === "application/pdf") return "pdf";
+    if (type.indexOf("audio/") === 0) return "audio";
+    if (type === "text/plain") return "txt";
+    if (type === "text/markdown") return "md";
+    return "";
+  }
+
+  function toastMsg(text){ if (typeof showToast === "function") showToast(text); }
+
+  function loadScriptOnce(src){
+    return new Promise(function(resolve, reject){
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = function(){ resolve(); };
+      script.onerror = function(){ script.remove(); reject(new Error("script load failed: " + src)); };
+      document.head.appendChild(script);
+    });
+  }
+
+  // doqx.js একবারই লোড হয়। ব্যর্থ হলে পরের বার আবার চেষ্টা করা যায়।
+  window.qxLoadDocs = function(){
+    if (window.QXDoc && typeof window.QXDoc.open === "function") return Promise.resolve(window.QXDoc);
+    if (!QX_DOC_LOADER.promise) {
+      QX_DOC_LOADER.promise = loadScriptOnce(QX_DOC_LOADER.src).then(function(){
+        if (!window.QXDoc || typeof window.QXDoc.open !== "function") throw new Error("QXDoc missing after load");
+        return window.QXDoc;
+      }).catch(function(err){
+        QX_DOC_LOADER.promise = null;
+        throw err;
+      });
+    }
+    return QX_DOC_LOADER.promise;
+  };
+
+  function openFileViewer(file, kind){
+    const isBlob = kind === "pdf" || kind === "audio";
+    const url = isBlob ? URL.createObjectURL(file) : "";
+    const overlay = mk("div", "modal-overlay");
+    const content = mk("div", "modal-content");
+    content.setAttribute("role", "dialog");
+    content.setAttribute("aria-modal", "true");
+    content.tabIndex = -1;
+    if (kind !== "audio") content.style.cssText = "width:min(960px,96vw);max-width:96vw";
+
+    const fallbackNames = { pdf: "PDF ফাইল", audio: "অডিও ফাইল", txt: "টেক্সট ফাইল", md: "Markdown ফাইল" };
+    const header = mk("div", "modal-header");
+    const title = mk("h3", "", file.name || fallbackNames[kind]);
+    header.appendChild(title);
+    const close = mk("button", "close-btn", "{{close}}");
+    close.type = "button";
+    close.setAttribute("aria-label", "বন্ধ করুন");
+    close.onclick = function(){ overlay.remove(); };
+    header.appendChild(close);
+    content.appendChild(header);
+
+    if (kind === "pdf") {
+      const frame = document.createElement("iframe");
+      frame.src = url;
+      frame.title = file.name || fallbackNames.pdf;
+      frame.style.cssText = "width:100%;height:72vh;border:0;border-radius:8px";
+      content.appendChild(frame);
+    } else if (kind === "audio") {
+      const audio = document.createElement("audio");
+      audio.src = url;
+      audio.controls = true;
+      audio.preload = "metadata";
+      audio.style.cssText = "width:100%;margin-top:8px";
+      content.appendChild(audio);
+    } else {
+      // TXT ও MD: শুধু পড়ার জন্য সাধারণ লেখা (textContent), HTML হিসেবে চালানো হয় না।
+      const pre = document.createElement("pre");
+      pre.style.cssText = "white-space:pre-wrap;word-break:break-word;max-height:72vh;overflow:auto;margin:8px 0 0;font:inherit";
+      if (file.size > QX_DOC_MAX_TEXT) {
+        pre.textContent = "ফাইলটি অনেক বড় (৫ MB-এর বেশি), তাই দেখানো যাচ্ছে না।";
+      } else {
+        pre.textContent = "লোড হচ্ছে…";
+        file.text().then(function(text){ pre.textContent = text; }).catch(function(){ pre.textContent = "ফাইলটি পড়া যায়নি।"; });
+      }
+      content.appendChild(pre);
+    }
+
+    overlay.appendChild(content);
+    overlay.onclick = function(e){ if (e.target === overlay) overlay.remove(); };
+    document.body.appendChild(overlay);
+
+    // ফাইল বন্ধ হলে (বোতাম, বাইরে চাপ বা Back) blob লিংক মুছে মেমরি খালি করা হয়।
+    const watcher = new MutationObserver(function(){
+      if (!overlay.isConnected) { if (url) URL.revokeObjectURL(url); watcher.disconnect(); }
+    });
+    watcher.observe(document.body, { childList: true });
+    content.focus();
+  }
+
+  // ফাইল চিনে সঠিক ভিউয়ারে পাঠায়। খোলা গেলে true, সমর্থিত না হলে false।
+  function openDocFile(file, handle){
+    const kind = fileKind(file);
+    if (!kind) {
+      toastMsg("এই ধরনের ফাইল খোলা যাবে না। সমর্থিত: PDF, TXT, MD ও অডিও।");
+      return Promise.resolve(false);
+    }
+    if (kind === "audio") { openFileViewer(file, kind); return Promise.resolve(true); }
+    return window.qxLoadDocs().then(function(doc){
+      return doc.open({ file: file, handle: handle || null, kind: kind });
+    }).then(function(){
+      return true;
+    }).catch(function(err){
+      console.warn("Quranix doqx.js unavailable, using basic viewer:", err);
+      openFileViewer(file, kind);
+      return true;
+    });
+  }
+  window.qxOpenDocFile = openDocFile;
+
+  function pickWithInput(){
+    return new Promise(function(resolve){
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".pdf,.txt,.md,.markdown,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac,.weba,audio/*";
+      input.style.display = "none";
+      function done(){ input.remove(); }
+      input.addEventListener("change", function(){
+        const file = input.files && input.files[0];
+        done();
+        if (!file) { resolve(false); return; }
+        openDocFile(file, null).then(resolve);
+      });
+      input.addEventListener("cancel", function(){ done(); resolve(false); });
+      document.body.appendChild(input);
+      input.click();
+    });
+  }
+
+  // ব্যবহারকারীর চাপে ফাইল বাছাই। হ্যান্ডেল পাওয়া গেলে (Chromium) পরে Save-এ কাজে লাগে।
+  window.qxPickDocFile = function(){
+    if (typeof window.showOpenFilePicker !== "function") return pickWithInput();
+    return window.showOpenFilePicker({
+      multiple: false,
+      types: [{
+        description: "ডকুমেন্ট ও অডিও",
+        accept: {
+          "application/pdf": [".pdf"],
+          "text/plain": [".txt"],
+          "text/markdown": [".md", ".markdown"],
+          "audio/*": [".mp3", ".m4a", ".aac", ".ogg", ".oga", ".wav", ".flac", ".weba"]
+        }
+      }]
+    }).then(function(handles){
+      const handle = handles[0];
+      return handle.getFile().then(function(file){ return openDocFile(file, handle); });
+    }).catch(function(err){
+      if (err && err.name === "AbortError") return false;
+      console.warn("Quranix file picker failed, using input fallback:", err);
+      return pickWithInput();
+    });
+  };
+
+  if ("launchQueue" in window && typeof window.launchQueue.setConsumer === "function") {
+    window.launchQueue.setConsumer(async function(launchParams){
+      if (!launchParams || !launchParams.files || !launchParams.files.length) return;
+      try {
+        const handle = launchParams.files[0];
+        const file = await handle.getFile();
+        const opened = await openDocFile(file, handle);
+        if (opened && launchParams.files.length > 1) toastMsg("একাধিক ফাইল থেকে শুধু প্রথমটি খোলা হয়েছে।");
+      } catch(e){
+        console.error("Quranix file handling failed:", e);
+        toastMsg("ফাইলটি খোলা যায়নি।");
+      }
+    });
+  }
+})();
+// [PWA-FILE-HANDLING: PDF, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker] end
 
 
 
