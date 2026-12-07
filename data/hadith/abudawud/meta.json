@@ -7,218 +7,218 @@
   "chapters": [
     {
       "id": 1,
-      "name_en": "Book 1",
-      "name_bn": "Book 1"
+      "name_en": "Purification (Kitab Al-Taharah)",
+      "name_bn": "পবিত্রতা"
     },
     {
       "id": 2,
-      "name_en": "Book 2",
-      "name_bn": "Book 2"
+      "name_en": "Prayer (Kitab Al-Salat)",
+      "name_bn": "সালাত"
     },
     {
       "id": 3,
-      "name_en": "Book 3",
-      "name_bn": "Book 3"
+      "name_en": "The Book of the Prayer for Rain (Kitab al-Istisqa')",
+      "name_bn": "বৃষ্টির জন্য সালাত"
     },
     {
       "id": 4,
-      "name_en": "Book 4",
-      "name_bn": "Book 4"
+      "name_en": "Prayer during Journey (Kitab Salat al-Safar)",
+      "name_bn": "সফরের সালাত"
     },
     {
       "id": 5,
-      "name_en": "Book 5",
-      "name_bn": "Book 5"
+      "name_en": "Voluntary Prayers (Kitab al-Tatawwu')",
+      "name_bn": "নফল সালাত"
     },
     {
       "id": 6,
-      "name_en": "Book 6",
-      "name_bn": "Book 6"
+      "name_en": "Prayer during Ramadan (Kitab Shahr Ramadan)",
+      "name_bn": "রমযানের সালাত"
     },
     {
       "id": 7,
-      "name_en": "Book 7",
-      "name_bn": "Book 7"
+      "name_en": "Prostration while reciting the Qur'an (Kitab Sujud al-Qur'an)",
+      "name_bn": "কুরআন তিলাওয়াতের সিজদা"
     },
     {
       "id": 8,
-      "name_en": "Book 8",
-      "name_bn": "Book 8"
+      "name_en": "Witr (Kitab al-Witr)",
+      "name_bn": "বিতর"
     },
     {
       "id": 9,
-      "name_en": "Book 9",
-      "name_bn": "Book 9"
+      "name_en": "Zakat (Kitab al-Zakat)",
+      "name_bn": "যাকাত"
     },
     {
       "id": 10,
-      "name_en": "Book 10",
-      "name_bn": "Book 10"
+      "name_en": "Lost and Found Items (Kitab al-Luqatah)",
+      "name_bn": "হারানো বস্তু"
     },
     {
       "id": 11,
-      "name_en": "Book 11",
-      "name_bn": "Book 11"
+      "name_en": "The Rites of Hajj (Kitab al-Manasik Wa'l-Hajj)",
+      "name_bn": "হজ্জ"
     },
     {
       "id": 12,
-      "name_en": "Book 12",
-      "name_bn": "Book 12"
+      "name_en": "Marriage (Kitab al-Nikah)",
+      "name_bn": "বিবাহ"
     },
     {
       "id": 13,
-      "name_en": "Book 13",
-      "name_bn": "Book 13"
+      "name_en": "Divorce (Kitab al-Talaq)",
+      "name_bn": "তালাক"
     },
     {
       "id": 14,
-      "name_en": "Book 14",
-      "name_bn": "Book 14"
+      "name_en": "Fasting (Kitab al-Siyam)",
+      "name_bn": "সাওম"
     },
     {
       "id": 15,
-      "name_en": "Book 15",
-      "name_bn": "Book 15"
+      "name_en": "Jihad (Kitab al-Jihad)",
+      "name_bn": "জিহাদ"
     },
     {
       "id": 16,
-      "name_en": "Book 16",
-      "name_bn": "Book 16"
+      "name_en": "Sacrifice (Kitab al-Dahaya)",
+      "name_bn": "কুরবানি"
     },
     {
       "id": 17,
-      "name_en": "Book 17",
-      "name_bn": "Book 17"
+      "name_en": "Game and Hunting (Kitab al-Said)",
+      "name_bn": "শিকার"
     },
     {
       "id": 18,
-      "name_en": "Book 18",
-      "name_bn": "Book 18"
+      "name_en": "Wills (Kitab al-Wasaya)",
+      "name_bn": "ওসিয়ত"
     },
     {
       "id": 19,
-      "name_en": "Book 19",
-      "name_bn": "Book 19"
+      "name_en": "Shares of Inheritance (Kitab al-Fara'id)",
+      "name_bn": "উত্তরাধিকার"
     },
     {
       "id": 20,
-      "name_en": "Book 20",
-      "name_bn": "Book 20"
+      "name_en": "Tribute, Spoils, and Rulership (Kitab al-Kharaj)",
+      "name_bn": "খারাজ, গনীমত ও শাসন"
     },
     {
       "id": 21,
-      "name_en": "Book 21",
-      "name_bn": "Book 21"
+      "name_en": "Funerals (Kitab al-Jana'iz)",
+      "name_bn": "জানাযা"
     },
     {
       "id": 22,
-      "name_en": "Book 22",
-      "name_bn": "Book 22"
+      "name_en": "Oaths and Vows (Kitab al-Aiman wa al-Nudhur)",
+      "name_bn": "কসম ও মানত"
     },
     {
       "id": 23,
-      "name_en": "Book 23",
-      "name_bn": "Book 23"
+      "name_en": "Commercial Transactions (Kitab al-Buyu)",
+      "name_bn": "ক্রয়-বিক্রয়"
     },
     {
       "id": 24,
-      "name_en": "Book 24",
-      "name_bn": "Book 24"
+      "name_en": "Wages (Kitab al-Ijarah)",
+      "name_bn": "মজুরি"
     },
     {
       "id": 25,
-      "name_en": "Book 25",
-      "name_bn": "Book 25"
+      "name_en": "The Office of the Judge (Kitab al-Aqdiyah)",
+      "name_bn": "বিচারকের দায়িত্ব"
     },
     {
       "id": 26,
-      "name_en": "Book 26",
-      "name_bn": "Book 26"
+      "name_en": "Knowledge (Kitab al-Ilm)",
+      "name_bn": "ইলম"
     },
     {
       "id": 27,
-      "name_en": "Book 27",
-      "name_bn": "Book 27"
+      "name_en": "Drinks (Kitab al-Ashribah)",
+      "name_bn": "পানীয়"
     },
     {
       "id": 28,
-      "name_en": "Book 28",
-      "name_bn": "Book 28"
+      "name_en": "Foods (Kitab al-At'imah)",
+      "name_bn": "খাদ্য"
     },
     {
       "id": 29,
-      "name_en": "Book 29",
-      "name_bn": "Book 29"
+      "name_en": "Medicine (Kitab al-Tibb)",
+      "name_bn": "চিকিৎসা"
     },
     {
       "id": 30,
-      "name_en": "Book 30",
-      "name_bn": "Book 30"
+      "name_en": "Divination and Omens (Kitab al-Kahanah wa al-Tatayyur)",
+      "name_bn": "গণনা ও কুসংস্কার"
     },
     {
       "id": 31,
-      "name_en": "Book 31",
-      "name_bn": "Book 31"
+      "name_en": "Manumission of Slaves (Kitab al-Itq)",
+      "name_bn": "দাসমুক্তি"
     },
     {
       "id": 32,
-      "name_en": "Book 32",
-      "name_bn": "Book 32"
+      "name_en": "Dialects and Readings of the Qur'an (Kitab al-Huruf wa al-Qira'at)",
+      "name_bn": "কুরআনের পাঠরীতি ও কিরাআত"
     },
     {
       "id": 33,
-      "name_en": "Book 33",
-      "name_bn": "Book 33"
+      "name_en": "Hot Baths (Kitab al-Hammam)",
+      "name_bn": "হাম্মাম"
     },
     {
       "id": 34,
-      "name_en": "Book 34",
-      "name_bn": "Book 34"
+      "name_en": "Clothing (Kitab al-Libas)",
+      "name_bn": "পোশাক"
     },
     {
       "id": 35,
-      "name_en": "Book 35",
-      "name_bn": "Book 35"
+      "name_en": "Combing the Hair (Kitab al-Tarajjul)",
+      "name_bn": "চুল আঁচড়ানো"
     },
     {
       "id": 36,
-      "name_en": "Book 36",
-      "name_bn": "Book 36"
+      "name_en": "Signet-Rings (Kitab al-Khatam)",
+      "name_bn": "আংটি"
     },
     {
       "id": 37,
-      "name_en": "Book 37",
-      "name_bn": "Book 37"
+      "name_en": "Trials and Fierce Battles (Kitab al-Fitan wa al-Malahim)",
+      "name_bn": "ফিতনা ও মহাযুদ্ধ"
     },
     {
       "id": 38,
-      "name_en": "Book 38",
-      "name_bn": "Book 38"
+      "name_en": "The Promised Deliverer (Kitab al-Mahdi)",
+      "name_bn": "মাহদী"
     },
     {
       "id": 39,
-      "name_en": "Book 39",
-      "name_bn": "Book 39"
+      "name_en": "Battles (Kitab al-Malahim)",
+      "name_bn": "যুদ্ধসমূহ"
     },
     {
       "id": 40,
-      "name_en": "Book 40",
-      "name_bn": "Book 40"
+      "name_en": "Prescribed Punishments (Kitab al-Hudud)",
+      "name_bn": "হুদূদ"
     },
     {
       "id": 41,
-      "name_en": "Book 41",
-      "name_bn": "Book 41"
+      "name_en": "Types of Blood-Wit (Kitab al-Diyat)",
+      "name_bn": "দিয়াত"
     },
     {
       "id": 42,
-      "name_en": "Book 42",
-      "name_bn": "Book 42"
+      "name_en": "Model Behavior of the Prophet (Kitab al-Sunnah)",
+      "name_bn": "সুন্নাহ"
     },
     {
       "id": 43,
-      "name_en": "Book 43",
-      "name_bn": "Book 43"
+      "name_en": "General Behavior (Kitab al-Adab)",
+      "name_bn": "শিষ্টাচার"
     }
   ],
   "generatedAt": "2026-12-01"
