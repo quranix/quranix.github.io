@@ -749,7 +749,7 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .qx-district-feature-art {
   position:absolute; inset:0;
-  background:linear-gradient(135deg,#d6ebe5 0%,#a8d4ca 35%,#82b7b1 65%,#477d88 100%);
+  background:linear-gradient(135deg,var(--qx-c-dist-f1) 0%,var(--qx-c-dist-f2) 35%,var(--qx-c-dist-f3) 65%,var(--qx-c-dist-f4) 100%);
   background-size:cover; background-position:center; background-repeat:no-repeat;
 }
 
@@ -783,7 +783,7 @@ html[data-reduced-motion] .qx-fd.flip b {
   height: 120px;
   object-fit: cover;
   position: relative;
-  background: var(--district-art-bg, linear-gradient(135deg, #e8f5f3 0%, #d1ece7 100%));
+  background: var(--district-art-bg, linear-gradient(135deg, var(--qx-c-dist-1-a) 0%, var(--qx-c-dist-1-b) 100%));
   background-size: cover; background-position: center; background-repeat: no-repeat;
   overflow: hidden;
 }
@@ -805,7 +805,7 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .district-art-card .district-division { display:block; padding:0 4px 7px; color:var(--qx-meta-color); font-size:10px; }
 
-.district-art-card .district-art.art-1 { --district-art-bg: linear-gradient(135deg, #e8f5f3 0%, #d1ece7 40%, #b8e0d8 100%); }
+.district-art-card .district-art.art-1 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-1-a) 0%, var(--qx-c-dist-1-b) 40%, var(--qx-c-dist-1-c) 100%); }
 
 .district-art-card .district-name {
   display: block;
@@ -1095,7 +1095,7 @@ html[data-reduced-motion] .qx-fd.flip b {
   font-weight: 700;
 }
 
-.district-art-card .district-art.art-2 { --district-art-bg: linear-gradient(135deg, #e6f0f5 0%, #cfe2ec 40%, #b5d3e0 100%); }
+.district-art-card .district-art.art-2 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-2-a) 0%, var(--qx-c-dist-2-b) 40%, var(--qx-c-dist-2-c) 100%); }
 
 .prayer-time-card.dhuhr {
   background-image: linear-gradient(rgba(0,0,0,0.12), rgba(0,0,0,0.34)), url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800');
@@ -1151,7 +1151,7 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 }
 
-.district-art-card .district-art.art-3 { --district-art-bg: linear-gradient(135deg, #f0f5e8 0%, #e2ecd1 40%, #d4e3b8 100%); }
+.district-art-card .district-art.art-3 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-3-a) 0%, var(--qx-c-dist-3-b) 40%, var(--qx-c-dist-3-c) 100%); }
 
 .prayer-time-card.asr {
   background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800');
@@ -1161,23 +1161,23 @@ html[data-reduced-motion] .qx-fd.flip b {
   padding-top: calc(18px * var(--qx-scale));
 }
 
-.district-art-card .district-art.art-4 { --district-art-bg: linear-gradient(135deg, #f5f0e8 0%, #ece2cf 40%, #e3d4b5 100%); }
+.district-art-card .district-art.art-4 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-4-a) 0%, var(--qx-c-dist-4-b) 40%, var(--qx-c-dist-4-c) 100%); }
 
 .prayer-time-card.maghrib {
   background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=400');
 }
 
-.district-art-card .district-art.art-5 { --district-art-bg: linear-gradient(135deg, #e8ecf5 0%, #d1d9ec 40%, #b8c6e0 100%); }
+.district-art-card .district-art.art-5 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-5-a) 0%, var(--qx-c-dist-5-b) 40%, var(--qx-c-dist-5-c) 100%); }
 
 .prayer-time-card.isha {
   background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1531306728370-e2ebd9d7bb99?w=400');
 }
 
-.district-art-card .district-art.art-6 { --district-art-bg: linear-gradient(135deg, #f0e8f0 0%, #e2d1e2 40%, #d4b8d4 100%); }
+.district-art-card .district-art.art-6 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-6-a) 0%, var(--qx-c-dist-6-b) 40%, var(--qx-c-dist-6-c) 100%); }
 
-.district-art-card .district-art.art-7 { --district-art-bg: linear-gradient(135deg, #e8f5f0 0%, #d1ecdf 40%, #b8e0cc 100%); }
+.district-art-card .district-art.art-7 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-7-a) 0%, var(--qx-c-dist-7-b) 40%, var(--qx-c-dist-7-c) 100%); }
 
-.district-art-card .district-art.art-8 { --district-art-bg: linear-gradient(135deg, #f5ebe8 0%, #ecd9d1 40%, #e0c6b8 100%); }
+.district-art-card .district-art.art-8 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-8-a) 0%, var(--qx-c-dist-8-b) 40%, var(--qx-c-dist-8-c) 100%); }
 
 /* ---------- Hijri calendar ---------- */
 
@@ -2315,6 +2315,119 @@ body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved
   background: var(--qx-main-soft);
   color: var(--qx-main-color);
   font-weight: 600;
+}
+
+/* কাস্টম কপি / অনুবাদ নির্বাচন শিট: পরিষ্কার সারি, টিক দিলে সারি সবুজ হয়, বোতাম স্পষ্ট */
+.qx-custom-copy-box {
+  gap: 8px;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.28);
+}
+
+.qx-custom-copy-box::before {
+  content: "";
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin: -6px 0 4px;
+  border-radius: 999px;
+  background: var(--qx-border);
+}
+
+.qx-custom-copy-row {
+  height: auto;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 1px solid var(--qx-border);
+  background: var(--qx-tile-bg);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.qx-custom-copy-row:has(input:checked) {
+  border-color: var(--qx-main-color);
+  background: var(--qx-main-soft);
+}
+
+.qx-custom-copy-row input[type="checkbox"] {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--qx-main-color);
+}
+
+.qx-custom-copy-row span {
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.qx-custom-copy-action {
+  min-height: 46px;
+  font-weight: 600;
+}
+
+/* হাদিস কার্ড: চারদিকে সমান প্যাডিং। হেডারের নম্বর (আগে ৪২px বক্সের বাইরে উপচে বাঁয়ে সরত), আরবি, বাংলা, ইংরেজি আর ফুটারের সূত্র — সবার বাম-ডান কিনারা এক রেখায় */
+.ayah.hadith-local {
+  padding: 16px;
+}
+
+.ayah.hadith-local .no > .ayah-number {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 42px;
+  padding: 0;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+
+.ayah.hadith-local .hadith-source,
+.ayah.hadith-local .hadith-topics {
+  margin-bottom: 0;
+}
+
+/* হাদিস পেজের ট্যাব: সেগমেন্টেড স্টাইল (দোয়া পেজের চিপ আগের মতোই থাকে) */
+.qx-hadith-headerbar {
+  gap: 0;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.qx-hadith-headerbar .qx-page-header-categories {
+  gap: 4px;
+  padding: 4px;
+  overflow: visible;
+  border-radius: 999px;
+  background: var(--qx-main-soft);
+}
+
+.qx-hadith-headerbar .qx-page-category {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--qx-meta-color);
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qx-hadith-headerbar .qx-page-category:hover:not(.on) {
+  color: var(--qx-main-color);
+}
+
+.qx-hadith-headerbar .qx-page-category.on {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
 }
 
 .qx-dua-category[hidden],
@@ -3630,7 +3743,7 @@ body .audio-bar.with-nav {
 
 .trk-bar span { font-size: 10px; color: var(--qx-meta-color); white-space: nowrap; }
 
-.trk-rep-bar i { display: block; height: 100%; background: var(--trk-c, #d4a017); border-radius: 999px; }
+.trk-rep-bar i { display: block; height: 100%; background: var(--trk-c, var(--qx-c-gold)); border-radius: 999px; }
 
 .trk-dot.done {
   background: var(--qx-main-soft);
@@ -4674,7 +4787,7 @@ nav button {
   color: var(--qx-main-color);
 }
 
-.trk-mdot.on { background: var(--trk-c, #d4a017); }
+.trk-mdot.on { background: var(--trk-c, var(--qx-c-gold)); }
 
 /* ---------- Asma-ul-Husna, Dua & Learn ---------- */
 
@@ -4802,7 +4915,7 @@ header .bar {
   font-size: 13px;
 }
 
-.qx-fa-progress input {position:relative;z-index:2;width:100%;height:4px;margin:0;appearance:none;-webkit-appearance:none;border-radius:99px;background:var(--qx-light-mint-2,#d1e9e1);outline:0;cursor:pointer;}
+.qx-fa-progress input {position:relative;z-index:2;width:100%;height:4px;margin:0;appearance:none;-webkit-appearance:none;border-radius:99px;background:var(--qx-light-mint-2, var(--qx-c-mint-soft));outline:0;cursor:pointer;}
 
 .qx-loc-search input {
   width: 100%;
@@ -6953,3 +7066,40 @@ body.inside-page .ayah .bn {
   background: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-card-bg));
 }
 /* [TAFSIR-REDESIGN] end */
+
+/* ===== Tafsir page (QX-TFP) — features.css-এর একদম শেষে যোগ করুন ===== */
+.qx-tfp { --qx-tfp-size: 17px; max-width: 760px; margin: 0 auto; padding: 0 calc(14px * var(--qx-scale)) calc(28px * var(--qx-scale)); color: var(--qx-text-color); }
+.qx-tfp-bar { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--qx-scale)); padding: calc(14px * var(--qx-scale)) 0 calc(10px * var(--qx-scale)); }
+.qx-tfp-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: var(--qx-fs-xs); color: var(--qx-meta-color); }
+.qx-tfp-field-wide { grid-column: 1 / -1; }
+.qx-tfp-field select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-size: var(--qx-fs-sm); }
+.qx-tfp-head { display: flex; justify-content: center; align-items: center; gap: 8px; padding: calc(16px * var(--qx-scale)) 0 calc(10px * var(--qx-scale)); color: var(--qx-meta-color); font-size: var(--qx-fs-sm); text-align: center; }
+.qx-tfp-orn { color: var(--qx-main-color); font-size: 1.35em; line-height: 1; }
+.qx-tfp-verses { display: flex; flex-direction: column; gap: calc(20px * var(--qx-scale)); padding: calc(6px * var(--qx-scale)) 0 calc(14px * var(--qx-scale)); }
+.qx-tfp-ayah { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.qx-tfp-no { display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 6px; border-radius: var(--qx-radius-pill); background: var(--qx-main-soft); color: var(--qx-main-color); font-size: var(--qx-fs-xs); font-weight: 700; }
+.qx-tfp-ar { font-family: "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", serif; font-size: calc(28px * var(--qx-scale)); line-height: 2; }
+.qx-tfp-bn { margin: 0; font-size: var(--qx-fs-md); line-height: 1.9; }
+.qx-tfp-more { align-self: center; border: 0; background: none; color: var(--qx-main-color); font: inherit; font-size: var(--qx-fs-sm); font-weight: 600; padding: 4px 8px; }
+.qx-tfp-tools { display: flex; align-items: center; gap: 8px; padding: calc(6px * var(--qx-scale)) 0 calc(12px * var(--qx-scale)); color: var(--qx-meta-color); font-size: var(--qx-fs-xs); }
+.qx-tfp-tools > span { margin-right: auto; }
+.qx-tfp-tools button { border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-size: var(--qx-fs-xs); padding: 5px 10px; }
+.qx-tfp-tools button[aria-pressed="true"] { background: var(--qx-main-soft); color: var(--qx-main-color); }
+.qx-tfp-panel { padding: calc(16px * var(--qx-scale)); border: 1px solid var(--qx-border); border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); }
+.qx-tfp-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: calc(12px * var(--qx-scale)); }
+.qx-tfp-panel-head h3 { margin: 0; font-size: var(--qx-fs-lg); color: var(--qx-main-color); }
+.qx-tfp-chip { max-width: 60%; padding: 3px 10px; border-radius: var(--qx-radius-pill); background: var(--qx-main-soft); color: var(--qx-main-color); font-size: var(--qx-fs-xs); text-align: right; }
+.qx-tfp-copy { font-size: calc(var(--qx-tfp-size) * var(--qx-scale)); line-height: 1.95; overflow-wrap: anywhere; }
+.qx-tfp.is-roomy .qx-tfp-copy { line-height: 2.3; }
+.qx-tfp-copy p { margin: 0 0 1em; }
+.qx-tfp-h { margin: 0 0 .8em; color: var(--qx-main-color); font-size: .95em; font-weight: 700; }
+.qx-tfp-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 .9em; }
+.qx-tfp-note-no { flex: none; display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; margin-top: .2em; border-radius: var(--qx-radius-pill); background: var(--qx-main-soft); color: var(--qx-main-color); font-size: .8em; font-weight: 700; }
+.qx-tfp-note-tx { min-width: 0; }
+.qx-tfp-mark { margin-left: 1px; color: var(--qx-main-color); font-size: .7em; font-weight: 700; }
+.qx-tfp-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: calc(6px * var(--qx-scale)); }
+.qx-tfp-nav { display: flex; gap: calc(12px * var(--qx-scale)); margin-top: calc(16px * var(--qx-scale)); }
+.qx-tfp-nav > button { flex: 1; }
+.qx-tfp-nav > button:disabled { opacity: .45; }
+.qx-tfp-credit { margin: calc(14px * var(--qx-scale)) 0 0; text-align: center; color: var(--qx-meta-color); font-size: var(--qx-fs-xs); }
+@media (min-width: 600px) { .qx-tfp { padding-left: 24px; padding-right: 24px; } .qx-tfp-ar { font-size: calc(34px * var(--qx-scale)); } }

@@ -228,7 +228,7 @@ function buildHadithAyahCard(h){
   addMenu(30,function(){return '{{content_copy}} কাস্টম কপি';},function(){
     window.qxCustomCopySheet({label:label,ar:ar,bn:bn,en:en,refText:[narrator,grade,chapterTitle].filter(Boolean).join(' • ')},'copy');
   });
-  addMenu(40,function(){return 'অনুবাদ কাস্টমাইজ';},function(){ window.qxOpenHadithDisplaySettings(); });
+  addMenu(40,function(){return 'অনুবাদ নির্বাচন';},function(){ window.qxOpenHadithDisplaySettings(); });
   var toggleRead=function(){
     var on=hadithReadToggle(key,{title:'হাদিস '+(hid?toBn(hid):''),book:colName,ar:ar,bn:bn,en:en,ref:[narrator,grade,chapterTitle].filter(Boolean).join(' • ')});
     paintRead();
@@ -598,23 +598,23 @@ function hadithCopySheet(d){
   var old = document.getElementById('hadithCopySheet'); if(old) old.remove();
   var opts = hadithCopyOpts();
   var ov = document.createElement('div'); ov.id='hadithCopySheet';
-  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center';
+  ov.className='qx-custom-copy-overlay';
   var box = document.createElement('div');
-  box.style.cssText='width:100%;max-width:480px;background:var(--qx-card-bg,#fff);color:inherit;border-radius:18px 18px 0 0;padding:16px;box-sizing:border-box';
+  box.className='qx-custom-copy-box';
   box.onclick = function(e){ e.stopPropagation(); };
-  var ttl = document.createElement('div'); ttl.style.cssText='font-weight:700;margin-bottom:10px'; ttl.textContent='\u0995\u09be\u09b8\u09cd\u099f\u09ae \u0995\u09aa\u09bf';
+  var ttl = document.createElement('div'); ttl.className='qx-custom-copy-title'; ttl.textContent='\u0995\u09be\u09b8\u09cd\u099f\u09ae \u0995\u09aa\u09bf';
   box.appendChild(ttl);
   var fields = [['title','\u09b6\u09bf\u09b0\u09cb\u09a8\u09be\u09ae (\u09a8\u09be\u09ae \u0993 \u09a8\u09ae\u09cd\u09ac\u09b0)'],['ar','\u0986\u09b0\u09ac\u09bf'],['bn','\u09ac\u09be\u0982\u09b2\u09be \u0985\u09a8\u09c1\u09ac\u09be\u09a6'],['en','\u0987\u0982\u09b0\u09c7\u099c\u09bf \u0985\u09a8\u09c1\u09ac\u09be\u09a6'],['ref','\u09b8\u09c2\u09a4\u09cd\u09b0']];
   fields.forEach(function(f){
     if(f[0]==='en' && !d.en) return;
-    var row = document.createElement('label'); row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer';
+    var row = document.createElement('label'); row.className='qx-custom-copy-row';
     var cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!opts[f[0]];
     cb.onchange = function(){ opts[f[0]] = cb.checked; try{ localStorage.setItem(HADITH_COPY_KEY, JSON.stringify(opts)); }catch(e){} };
     var sp = document.createElement('span'); sp.textContent = f[1];
     row.appendChild(cb); row.appendChild(sp); box.appendChild(row);
   });
-  var btns = document.createElement('div'); btns.style.cssText='display:flex;gap:8px;margin-top:12px';
-  var mk = function(txt, fn){ var b=document.createElement('button'); b.type='button'; b.className='dl-btn'; b.style.flex='1'; b.textContent=txt; b.onclick=fn; return b; };
+  var btns = document.createElement('div'); btns.className='qx-custom-copy-actions';
+  var mk = function(txt, fn, primary){ var b=document.createElement('button'); b.type='button'; b.className='qx-custom-copy-action'+(primary?' primary':''); b.textContent=txt; b.onclick=fn; return b; };
   var close = function(){ ov.remove(); };
   var hasAny = function(){ return opts.title||opts.ar||opts.bn||opts.en||opts.ref; };
   var warn = function(){ hadithShakeFx(box); };
@@ -625,7 +625,7 @@ function hadithCopySheet(d){
     if(typeof copyText==='function') copyText(text, false);
     else if(navigator.clipboard){ navigator.clipboard.writeText(text);  }
     hadithCopiedFx(btnEl, btnTxt, 700); setTimeout(close, 700);
-  }));
+  }, true));
   btns.appendChild(mk('\u09b6\u09c7\u09af\u09bc\u09be\u09b0', async function(){
     if(!hasAny()){ warn(); return; }
     var text = hadithCopyBuild(d, opts);
@@ -744,7 +744,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle, o){
     });
   }
   // অনুবাদ সেটিংস: quran.js-এর বিদ্যমান সেটিংস sheet (qx_hadith_display_opts), সব হাদিস কার্ডে এক
-  addMenu(8, function(){ return '{{translate}} অনুবাদ পরিবর্তন'; }, function(){
+  addMenu(8, function(){ return '{{translate}} অনুবাদ নির্বাচন'; }, function(){
     if(typeof window.qxOpenHadithDisplaySettings==='function') window.qxOpenHadithDisplaySettings();
   });
   addMenu(10, function(){return '{{content_copy}} কাস্টম কপি';}, function(){

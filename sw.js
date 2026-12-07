@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.220';
+const CACHE = 'quranix-v2.0.223';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './quran-data.js',
   './data/topics-dictionary.js',
   './data/district.js',
+  './data/tafsir-groups.js',
   './js/quran.js',
   './data/hadith.js',
   './js/core.js',
@@ -188,6 +189,31 @@ async function cacheFirst(request, cacheRequest) {
   }
 }
 
+/* নোটিফিকেশনে ক্লিক করলে data.url-এর পেজ খোলে (যেমন ./?action=prayer)।
+   অ্যাপের উইন্ডো খোলা থাকলে সেটিই ফোকাস করে ওই পেজে নেয়, না থাকলে নতুন উইন্ডো খোলে।
+   শুধু এই সাইটের স্কোপের ভেতরের URL গ্রহণ করে; অন্য কিছু হলে অ্যাপের হোমে নেয়। */
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  const scope = self.registration.scope;
+  let target = scope;
+  try {
+    const wanted = new URL(data.url || './', scope).href;
+    if (wanted.startsWith(scope)) target = wanted;
+  } catch (error) {}
+
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (!client.url.startsWith(scope)) continue;
+      let active = client;
+      try { active = (await client.navigate(target)) || client; } catch (error) {}
+      try { return await active.focus(); } catch (error) { return; }
+    }
+    return self.clients.openWindow(target);
+  })());
+});
+
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'QX_HARD_REFRESH') {
     const reply = event.ports && event.ports[0];
@@ -215,7 +241,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (/\.(mp3|m4a|ogg|wav|aac)$/i.test(url.pathname)) return;
-  const ignoreSearch = url.pathname.includes('/api/') || url.pathname.includes('quran-data');
+  // নেভিগেশনে ?action=... (শর্টকাট) ও ?share_*=... (শেয়ার) থাকলেও অফলাইনে ক্যাশ থেকে পেজ খুলতে query বাদ দিয়ে মেলানো হয়।
+  const ignoreSearch = request.mode === 'navigate' || url.pathname.includes('/api/') || url.pathname.includes('quran-data');
   const cacheRequest = ignoreSearch ? new Request(url.origin + url.pathname) : request;
   if (isCodeRequest(request, url)) {
     event.respondWith(cacheFirstWithBackgroundUpdate(request, cacheRequest, event));

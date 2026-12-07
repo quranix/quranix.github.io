@@ -29,7 +29,7 @@
  * SECTION INDEX (search: "[NAME] start"):
  *   [APP-PREFS] | [BACK-NAVIGATION] | [GESTURES] | [ANDROID-BACK]
  *   [UTILS] | [BACKUP-RESTORE] | [MODAL: Help] | [MODAL: Settings]
- *   [PRAYER-ALERT-CHECK] | [APP-INIT] | [MORE-MENU + POPUPS] | [BARS-AUTO-HIDE]
+ *   [PRAYER-ALERT-CHECK] | [APP-INIT] | [PWA-SHORTCUTS] | [MORE-MENU + POPUPS] | [BARS-AUTO-HIDE]
  *   [PAGE: Prayer] | [PAGE: Dua] | [PAGE: Tasbih] | [PAGE: Hadith] | [PAGE: Ramadan]
  *   [PAGE: Tracker] | [PAGE: Topics Detail] | [PAGE-HEADER-CONTROLS] | [APP-FEATURES]
  *
@@ -68,6 +68,7 @@
 //   [MODAL: Settings]
 //   [PRAYER-ALERT-CHECK (+ 5s timer)]
 //   [APP-INIT (restore view/nav)]
+//   [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)]
 //   [MORE-MENU + POPUPS: grid menu, search, filters, settings popups, home hero]
 //   [BARS-AUTO-HIDE on scroll]
 
@@ -1856,12 +1857,45 @@ setInterval(checkPrayerAlerts, 5000);
     surahs = await loadSurahList();
     initQuickJump();
     renderHome();
+    qxHandleLaunchAction();
     if (!appPrefs.onboarded) {
       setTimeout(() => openHelpModal(true), 400);
     }
   } catch(e) { msg("সূরার তালিকা লোড করা যায়নি। ইন্টারনেট চেক করুন।"); }
 })();
 // [APP-INIT (restore view/nav)] end
+
+// [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)] start
+/* manifest.json-এর shortcuts থেকে অ্যাপ খুললে URL-এ ?action=নাম থাকে (যেমন ./?action=qibla)।
+   শুধু নিচের তালিকার নাম কাজ করে, অন্য যেকোনো মান উপেক্ষা করা হয়।
+   এতে কোনো permission লাগে না এবং কোনো ডিভাইস ফিচার নিজে থেকে চালু হয় না:
+   ব্যবহারকারী অ্যাপের নিচের মেনু থেকে যে পেজ খুলতেন, এখানে সেই পেজই খোলে।
+   নতুন শর্টকাট যোগ করতে এই তালিকায় নাম যোগ করুন এবং manifest.json-এ একই নামের shortcut দিন। */
+var QX_LAUNCH_ACTIONS = {
+  quran:   function(){ tab = "qmenu"; renderTabs(); setMode("quran"); },
+  prayer:  function(){ prayerSubTab = "times"; setMode("prayer"); },
+  qibla:   function(){ prayerSubTab = "qibla"; setMode("prayer"); },
+  tasbih:  function(){ setMode("tasbih"); },
+  dua:     function(){ setMode("dua"); },
+  hadith:  function(){ setMode("hadith"); },
+  tracker: function(){ setMode("tracker"); },
+  hijri:   function(){ setMode("hijri"); }
+};
+function qxHandleLaunchAction(){
+  let action = "";
+  try { action = new URLSearchParams(location.search).get("action") || ""; } catch(e){ return false; }
+  if (!action) return false;
+  const run = Object.prototype.hasOwnProperty.call(QX_LAUNCH_ACTIONS, action) ? QX_LAUNCH_ACTIONS[action] : null;
+  // রিফ্রেশ দিলে একই অ্যাকশন আবার না চলতে URL থেকে ?action মুছে দেওয়া হয়।
+  try {
+    const url = new URL(location.href);
+    url.searchParams.delete("action");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  } catch(e){}
+  if (!run) return false;
+  try { run(); return true; } catch(e){ console.error("Quranix launch action failed:", e); return false; }
+}
+// [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)] end
 
 
 
@@ -5451,7 +5485,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       quran: isQuranHome || isQuranPage,
       more: true,
       dua: hasPageElement(".qx-dua-headerbar"),
-      hadith: hasPageElement(".qx-hadith-headerbar") || hasPageElement(".qx-hadith-list-headerbar"),
+      hadith: typeof window.qxOpenHadithSearch === "function",
       dict: hasPageElement(".qx-search input")
     };
     var searchAllowed = pageSearchReady[activeMode] === true;
@@ -5493,7 +5527,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       }
       if (activeMode === "hadith") {
         e.preventDefault(); e.stopPropagation();
-        focusPageSearch("#app .qx-hadith-headerbar .qx-page-header-search, #app .qx-hadith-list-headerbar .qx-page-header-search", "হাদিসের সার্চ বক্স পাওয়া যায়নি");
+        window.qxOpenHadithSearch();
         return;
       }
       if (activeMode === "dict") {
