@@ -8,288 +8,288 @@
     {
       "id": 0,
       "name_en": "Introduction",
-      "name_bn": "Introduction"
+      "name_bn": "ভূমিকা"
     },
     {
       "id": 1,
       "name_en": "The Book of Faith",
-      "name_bn": "The Book of Faith"
+      "name_bn": "ঈমান"
     },
     {
       "id": 2,
       "name_en": "The Book of Purification",
-      "name_bn": "The Book of Purification"
+      "name_bn": "পবিত্রতা"
     },
     {
       "id": 3,
       "name_en": "The Book of Menstruation",
-      "name_bn": "The Book of Menstruation"
+      "name_bn": "সালাত"
     },
     {
       "id": 4,
       "name_en": "The Book of Prayers",
-      "name_bn": "The Book of Prayers"
+      "name_bn": "মসজিদ ও সালাতের স্থান"
     },
     {
       "id": 5,
       "name_en": "The Book of Mosques and Places of Prayer",
-      "name_bn": "The Book of Mosques and Places of Prayer"
+      "name_bn": "মুসাফিরের সালাত"
     },
     {
       "id": 6,
       "name_en": "The Book of Prayer - Travellers",
-      "name_bn": "The Book of Prayer - Travellers"
+      "name_bn": "জুমুআ"
     },
     {
       "id": 7,
       "name_en": "The Book of Prayer - Friday",
-      "name_bn": "The Book of Prayer - Friday"
+      "name_bn": "গ্রহণ"
     },
     {
       "id": 8,
       "name_en": "The Book of Prayer - Two Eids",
-      "name_bn": "The Book of Prayer - Two Eids"
+      "name_bn": "বৃষ্টির সালাত"
     },
     {
       "id": 9,
       "name_en": "The Book of Prayer - Rain",
-      "name_bn": "The Book of Prayer - Rain"
+      "name_bn": "জানাযা"
     },
     {
       "id": 10,
       "name_en": "The Book of Prayer - Eclipses",
-      "name_bn": "The Book of Prayer - Eclipses"
+      "name_bn": "যাকাত"
     },
     {
       "id": 11,
       "name_en": "The Book of Prayer - Funerals",
-      "name_bn": "The Book of Prayer - Funerals"
+      "name_bn": "সাওম"
     },
     {
       "id": 12,
       "name_en": "The Book of Zakat",
-      "name_bn": "The Book of Zakat"
+      "name_bn": "ইতিকাফ"
     },
     {
       "id": 13,
       "name_en": "The Book of Fasting",
-      "name_bn": "The Book of Fasting"
+      "name_bn": "হজ্জ"
     },
     {
       "id": 14,
       "name_en": "The Book of I'tikaf",
-      "name_bn": "The Book of I'tikaf"
+      "name_bn": "বিবাহ"
     },
     {
       "id": 15,
       "name_en": "The Book of Pilgrimage",
-      "name_bn": "The Book of Pilgrimage"
+      "name_bn": "দুধপান"
     },
     {
       "id": 16,
       "name_en": "The Book of Marriage",
-      "name_bn": "The Book of Marriage"
+      "name_bn": "তালাক"
     },
     {
       "id": 17,
       "name_en": "The Book of Suckling",
-      "name_bn": "The Book of Suckling"
+      "name_bn": "লি'আন"
     },
     {
       "id": 18,
       "name_en": "The Book of Divorce",
-      "name_bn": "The Book of Divorce"
+      "name_bn": "দাসমুক্তি"
     },
     {
       "id": 19,
       "name_en": "The Book of Invoking Curses",
-      "name_bn": "The Book of Invoking Curses"
+      "name_bn": "বেচাকেনা"
     },
     {
       "id": 20,
       "name_en": "The Book of Emancipating Slaves",
-      "name_bn": "The Book of Emancipating Slaves"
+      "name_bn": "মুসাকাত"
     },
     {
       "id": 21,
       "name_en": "The Book of Transactions",
-      "name_bn": "The Book of Transactions"
+      "name_bn": "ফারায়েয"
     },
     {
       "id": 22,
       "name_en": "The Book of Musaqah",
-      "name_bn": "The Book of Musaqah"
+      "name_bn": "হিবা"
     },
     {
       "id": 23,
       "name_en": "The Book of the Rules of Inheritance",
-      "name_bn": "The Book of the Rules of Inheritance"
+      "name_bn": "ওসিয়ত"
     },
     {
       "id": 24,
       "name_en": "The Book of Gifts",
-      "name_bn": "The Book of Gifts"
+      "name_bn": "মান্নত"
     },
     {
       "id": 25,
       "name_en": "The Book of Wills",
-      "name_bn": "The Book of Wills"
+      "name_bn": "কসম"
     },
     {
       "id": 26,
       "name_en": "The Book of Vows",
-      "name_bn": "The Book of Vows"
+      "name_bn": "কাসামাহ ও কিসাস"
     },
     {
       "id": 27,
       "name_en": "The Book of Oaths",
-      "name_bn": "The Book of Oaths"
+      "name_bn": "হুদূদ"
     },
     {
       "id": 28,
       "name_en": "The Book of Oaths, Muharibin, Qasas and Diyat",
-      "name_bn": "The Book of Oaths, Muharibin, Qasas and Diyat"
+      "name_bn": "বিচার"
     },
     {
       "id": 29,
       "name_en": "The Book of Legal Punishments",
-      "name_bn": "The Book of Legal Punishments"
+      "name_bn": "পাওয়া বস্তু"
     },
     {
       "id": 30,
       "name_en": "The Book of Judicial Decisions",
-      "name_bn": "The Book of Judicial Decisions"
+      "name_bn": "জিহাদ"
     },
     {
       "id": 31,
       "name_en": "The Book of Lost Property",
-      "name_bn": "The Book of Lost Property"
+      "name_bn": "রাষ্ট্র পরিচালনা"
     },
     {
       "id": 32,
       "name_en": "The Book of Jihad and Expeditions",
-      "name_bn": "The Book of Jihad and Expeditions"
+      "name_bn": "শিকার ও যবেহ"
     },
     {
       "id": 33,
       "name_en": "The Book on Government",
-      "name_bn": "The Book on Government"
+      "name_bn": "কুরবানী"
     },
     {
       "id": 34,
       "name_en": "The Book of Hunting, Slaughter, and what may be Eaten",
-      "name_bn": "The Book of Hunting, Slaughter, and what may be Eaten"
+      "name_bn": "পানীয়"
     },
     {
       "id": 35,
       "name_en": "The Book of Sacrifices",
-      "name_bn": "The Book of Sacrifices"
+      "name_bn": "পোশাক ও সাজসজ্জা"
     },
     {
       "id": 36,
       "name_en": "The Book of Drinks",
-      "name_bn": "The Book of Drinks"
+      "name_bn": "শিষ্টাচার"
     },
     {
       "id": 37,
       "name_en": "The Book of Clothes and Adornment",
-      "name_bn": "The Book of Clothes and Adornment"
+      "name_bn": "সালাম"
     },
     {
       "id": 38,
       "name_en": "The Book of Manners and Etiquette",
-      "name_bn": "The Book of Manners and Etiquette"
+      "name_bn": "ঘোড়া ও আনসার বিষয়ক"
     },
     {
       "id": 39,
       "name_en": "The Book of Greetings",
-      "name_bn": "The Book of Greetings"
+      "name_bn": "ফযীলত"
     },
     {
       "id": 40,
       "name_en": "The Book Concerning the Use of Correct Words",
-      "name_bn": "The Book Concerning the Use of Correct Words"
+      "name_bn": "সাহাবীদের ফযীলত"
     },
     {
       "id": 41,
       "name_en": "The Book of Poetry",
-      "name_bn": "The Book of Poetry"
+      "name_bn": "সদাচার ও আত্মীয়তা"
     },
     {
       "id": 42,
       "name_en": "The Book of Dreams",
-      "name_bn": "The Book of Dreams"
+      "name_bn": "তাকদীর"
     },
     {
       "id": 43,
       "name_en": "The Book of Virtues",
-      "name_bn": "The Book of Virtues"
+      "name_bn": "ইলম"
     },
     {
       "id": 44,
       "name_en": "The Book of the Merits of the Companions",
-      "name_bn": "The Book of the Merits of the Companions"
+      "name_bn": "যিকর, দুআ, তওবা"
     },
     {
       "id": 45,
       "name_en": "The Book of Virtue, Enjoining Good Manners, and Joining of the Ties of Kinship",
-      "name_bn": "The Book of Virtue, Enjoining Good Manners, and Joining of the Ties of Kinship"
+      "name_bn": "মুনাফিক"
     },
     {
       "id": 46,
       "name_en": "The Book of Destiny",
-      "name_bn": "The Book of Destiny"
+      "name_bn": "কিয়ামত, জান্নাত ও জাহান্নামের বর্ণনা"
     },
     {
       "id": 47,
       "name_en": "The Book of Knowledge",
-      "name_bn": "The Book of Knowledge"
+      "name_bn": "ফিতনা ও কিয়ামতের আলামত"
     },
     {
       "id": 48,
       "name_en": "The Book Pertaining to the Remembrance of Allah, Supplication, Repentance and Seeking Forgiveness",
-      "name_bn": "The Book Pertaining to the Remembrance of Allah, Supplication, Repentance and Seeking Forgiveness"
+      "name_bn": "যুহদ"
     },
     {
       "id": 49,
       "name_en": "The Book of Heart-Melting Traditions",
-      "name_bn": "The Book of Heart-Melting Traditions"
+      "name_bn": "তাফসীর"
     },
     {
       "id": 50,
       "name_en": "The Book of Repentance",
-      "name_bn": "The Book of Repentance"
+      "name_bn": "তওবা"
     },
     {
       "id": 51,
       "name_en": "Characteristics of The Hypocrites And Rulings Concerning Them",
-      "name_bn": "Characteristics of The Hypocrites And Rulings Concerning Them"
+      "name_bn": "মুনাফিকদের বৈশিষ্ট্য ও তাদের বিধান"
     },
     {
       "id": 52,
       "name_en": "Characteristics of the Day of Judgment, Paradise, and Hell",
-      "name_bn": "Characteristics of the Day of Judgment, Paradise, and Hell"
+      "name_bn": "কিয়ামত, জান্নাত ও জাহান্নামের বিবরণ"
     },
     {
       "id": 53,
       "name_en": "The Book of Paradise, its Description, its Bounties and its Inhabitants",
-      "name_bn": "The Book of Paradise, its Description, its Bounties and its Inhabitants"
+      "name_bn": "জান্নাত, তার বিবরণ, নেয়ামত ও অধিবাসীগণ"
     },
     {
       "id": 54,
       "name_en": "The Book of Tribulations and Portents of the Last Hour",
-      "name_bn": "The Book of Tribulations and Portents of the Last Hour"
+      "name_bn": "ফিতনা ও কিয়ামতের আলামত"
     },
     {
       "id": 55,
       "name_en": "The Book of Zuhd and Softening of Hearts",
-      "name_bn": "The Book of Zuhd and Softening of Hearts"
+      "name_bn": "যুহদ ও হৃদয় কোমলকারী বর্ণনা"
     },
     {
       "id": 56,
       "name_en": "The Book of Commentary on the Qur'an",
-      "name_bn": "The Book of Commentary on the Qur'an"
+      "name_bn": "কুরআনের তাফসীর"
     }
   ],
-  "generatedAt": "2026-12-01"
+  "generatedAt": "2026-12-08"
 }
