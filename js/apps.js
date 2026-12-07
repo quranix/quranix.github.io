@@ -5931,6 +5931,11 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     else showToast("শব্দের ধরন বাছাই এখন পাওয়া যাচ্ছে না");
   });
 
+  // Tafsir page: পাঠের আকার ও আরামদায়ক লাইন (আগে পেজের ভেতরে ছিল)।
+  makeButton("qxHeaderTafsirSettingsBtn", "text_fields", "তাফসির পাঠের সেটিংস", "পাঠের আকার", function(){
+    if (typeof window.qxTfpOpenSettings !== "function" || !window.qxTfpOpenSettings()) showToast("পাঠের সেটিংস এখন খোলা যাচ্ছে না");
+  });
+
   function syncHeader(nextMode){
     // Source of truth is the app's global `mode` (it can change without qxNavHighlight, e.g. refresh restore).
     activeMode = nextMode || (typeof mode !== "undefined" && mode ? mode : activeMode);
@@ -5978,6 +5983,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {
       buttons.qxHeaderDictTypeBtn.hidden = false;
     }
+    if (activeMode === "quran" && hasPageElement(".qx-tfp")) buttons.qxHeaderTafsirSettingsBtn.hidden = false;
   }
 
   if (searchBtn) {

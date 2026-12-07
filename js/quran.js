@@ -187,7 +187,7 @@ window.qxCustomCopySheet = function(data, mode, onDone){
   var box = document.createElement("div"); box.className = "qx-custom-copy-box";
   box.onclick = function(e){ e.stopPropagation(); };
   var title = document.createElement("div"); title.className = "qx-custom-copy-title";
-  title.textContent = visibility ? "অনুবাদ কাস্টমাইজ" : "কাস্টম কপি";
+  title.textContent = visibility ? "অনুবাদ নির্বাচন" : "কাস্টম কপি";
   box.appendChild(title);
   var fields = visibility
     ? [["ar","আরবি"],["bn","বাংলা"],["en","ইংরেজি"]]
@@ -1479,7 +1479,6 @@ window.qxSourcesHtml = function(){
     ]],
     ['তাফসির', [
       'তাফসির ইবনে কাসীর (বাংলা): তাওহীদ পাবলিকেশন্স · Quran.com রিসোর্স ১৬৪ · ডিফল্ট তাফসির; ইন্টারনেট পেলে নিজে থেকে ডাউনলোড হয়ে অফলাইনে থাকে',
-      'তাফসির ফাতহুল মাজীদ: আব্দুর রহমান বিন হাসান আল-আলশেখ · Quran.com রিসোর্স ৩৮১ · ডাউনলোডযোগ্য',
       'ডেটা-উৎস: spa5k/tafsir_api (MIT লাইসেন্স) · ' + A('https://github.com/spa5k/tafsir_api')
     ]],
     ['হাদিস', [
@@ -1509,11 +1508,10 @@ window.qxSourcesHtml = function(){
   return SECTIONS.map(s => '<div class="src-sec"><b>' + s[0] + '</b>' + s[1].map(x => '<div class="src-item">• ' + x + '</div>').join('') + '</div>').join('') +
     '<div class="src-note">তৃতীয় পক্ষের ডেটাসেটে ভুল বা অসম্পূর্ণতা থাকতে পারে। ধর্মীয় সিদ্ধান্তের আগে মূল গ্রন্থ বা যোগ্য আলেমের কাছে যাচাই করুন।</div>';
 };
-// Slugs come from the spa5k/tafsir_api edition list (ids 381 and 164 are Quran.com resource ids).
+// Slugs come from the spa5k/tafsir_api edition list (ids are Quran.com resource ids).
 // First item is the default tafsir; its package is installed offline automatically.
 const TAFSIRS = [
   [164,"তাফসির ইবনে কাসীর","bn-tafseer-ibn-e-kaseer"],
-  [381,"তাফসির ফাতহুল মাজীদ","bn-tafisr-fathul-majid"],
   [32,"তাফসির আহসানুল বায়ান","bn-tafsir-ahsanul-bayaan"],
   [33,"তাফসির আবু বকর মুহাম্মাদ যাকারিয়া","bn-tafsir-abu-bakr-zakaria"]
 ];
@@ -1525,6 +1523,8 @@ const TAFSIR_CDN_MAIN = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@" + TAFSIR
 const TAFSIR_RAW_CDN = "https://raw.githubusercontent.com/spa5k/tafsir_api/v1.2.3/tafsir/";
 function getTafsirSlug(id){ const item=TAFSIRS.find(t=>Number(t[0])===Number(id)); return item?item[2]:""; }
 let tafsirId = lsGet("tafsirId", 164);
+/* সরানো তাফসিরের (যেমন ফাতহুল মাজীদ, ৩৮১) পুরনো সেভ করা আইডি থাকলে ডিফল্টে ফেরে */
+if (!TAFSIRS.some(t => Number(t[0]) === Number(tafsirId))) { tafsirId = 164; lsSet("tafsirId", 164); }
 async function shareTextOrCopy(text, title, copyMessage){
   if (typeof navigator.share === "function") {
     try {
@@ -1589,11 +1589,25 @@ async function copyText(text, okMsg){
   }
   return legacyCopy();
 }
+/* আয়াতের তাফসির-পপআপে লেখা ছোট ছোট ব্লকে বসায় (লেখা বদলায় না; text node দিয়ে, innerHTML নয়) */
+function qxRenderTafsirBlocks(el, raw){
+  const src = String(raw == null ? "" : raw).replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n");
+  const plain = new DOMParser().parseFromString(src, "text/html").body.textContent || "";
+  el.replaceChildren();
+  qxTfpBlocks(plain, 320, 220).forEach(b => {
+    if (b.type === "heading") { const h = document.createElement("h4"); h.className = "qx-tfp-h"; h.textContent = b.text; el.appendChild(h); }
+    else if (b.type === "note") {
+      const n = document.createElement("div"); n.className = "qx-tfp-note qx-tafsir-block";
+      const no = document.createElement("span"); no.className = "qx-tfp-note-no"; no.textContent = b.no;
+      const tx = document.createElement("span"); tx.className = "qx-tfp-note-tx"; qxTfpFill(tx, b.text);
+      n.appendChild(no); n.appendChild(tx); el.appendChild(n);
+    } else { const p = document.createElement("p"); p.className = "qx-tafsir-block"; qxTfpFill(p, b.text); el.appendChild(p); }
+  });
+}
 // [SHEET: Tafseer] start - Phase 3.3 Dedicated redesign
 async function openTafseer(surahNo, ayahNo, label){
   const tfEntry = TAFSIRS.find(t => t[0] === tafsirId) || TAFSIRS[0];
   const tfName = tfEntry ? tfEntry[1] : "তাফসির";
-  const tfSlug = tfEntry ? tfEntry[2] : "";
   const previousFocus = document.activeElement;
   const overlay = document.createElement("div"); overlay.className = "modal-overlay qx-tafsir-overlay";
   const content = document.createElement("div"); content.className = "modal-content qx-tafsir-modal"; content.setAttribute("role", "dialog"); content.setAttribute("aria-modal", "true"); content.setAttribute("aria-labelledby", "tafseerDialogTitle"); content.tabIndex = -1;
@@ -1611,7 +1625,7 @@ async function openTafseer(surahNo, ayahNo, label){
   } catch(e) {}
   const surahLabel = surahName ? surahName + " · " : "";
   h3.textContent = surahLabel + label;
-  const sub = document.createElement("small"); sub.className = "qx-tafsir-subtitle"; sub.textContent = tfName + (tfSlug ? " · " + tfSlug : "");
+  const sub = document.createElement("small"); sub.className = "qx-tafsir-subtitle"; sub.textContent = tfName;
   headerMeta.appendChild(h3); headerMeta.appendChild(sub);
   const close = document.createElement("button"); close.className = "close-btn"; close.textContent = "{{close}}";
   const dismissTafsir = () => { overlay.remove(); document.removeEventListener("keydown", onTafsirKeydown); if (previousFocus && previousFocus.isConnected) previousFocus.focus(); };
@@ -1646,14 +1660,12 @@ async function openTafseer(surahNo, ayahNo, label){
   prevBtn.onclick = () => { if(ayahNo > 1){ dismissTafsir(); openTafseer(surahNo, ayahNo-1, "আয়াত " + (ayahNo-1)); } };
   nextBtn.onclick = () => { dismissTafsir(); openTafseer(surahNo, ayahNo+1, "আয়াত " + (ayahNo+1)); };
   if(ayahNo <= 1) prevBtn.disabled = true;
-  const pageBtn = document.createElement("button"); pageBtn.className = "qx-btn ghost"; pageBtn.textContent = "তাফসির পেজে দেখুন";
-  pageBtn.style.flex = "1 1 100%"; pageBtn.style.order = "3";
+  const pageBtn = document.createElement("button"); pageBtn.className = "qx-btn qx-tafsir-pagebtn"; pageBtn.textContent = "তাফসির পেজে দেখুন";
   pageBtn.onclick = () => { dismissTafsir(); qxTfpOpenAt(surahNo, ayahNo); };
-  nav.style.flexWrap = "wrap";
   nav.appendChild(prevBtn); nav.appendChild(nextBtn); nav.appendChild(pageBtn);
-  body.appendChild(nav);
-  
+
   content.appendChild(body);
+  content.appendChild(nav);
   overlay.appendChild(content);
   overlay.onclick = (e) => { if (e.target === overlay) dismissTafsir(); };
   document.body.appendChild(overlay); document.addEventListener("keydown", onTafsirKeydown); close.focus();
@@ -1662,13 +1674,13 @@ async function openTafseer(surahNo, ayahNo, label){
     const cacheKey = `tafseer:${tafsirId}:${surahNo}:${ayahNo}`;
     const cached = cacheGet(cacheKey);
     if (cached) {
-      tafsirContent.innerHTML = safeHtml(cached);
+      qxRenderTafsirBlocks(tafsirContent, cached);
       return;
     }
     if (window.quranixPackageStore) {
       const offlineTafsir = await window.quranixPackageStore.getTafsir(tafsirId, surahNo, ayahNo);
       if (offlineTafsir) {
-        tafsirContent.innerHTML = safeHtml(offlineTafsir);
+        qxRenderTafsirBlocks(tafsirContent, offlineTafsir);
         return;
       }
     }
@@ -1686,7 +1698,7 @@ async function openTafseer(surahNo, ayahNo, label){
     const j = await r.json();
     if (j && j.text) {
       cacheSet(cacheKey, j.text);
-      tafsirContent.innerHTML = safeHtml(j.text);
+      qxRenderTafsirBlocks(tafsirContent, j.text);
     } else {
       tafsirContent.textContent = "এই আয়াতের তাফসির পাওয়া যায়নি।";
     }
@@ -2804,18 +2816,19 @@ async function qxTfpFetchText(id, surah, ayah){
 }
 
 /* লম্বা একটানা লেখা বাক্যের শেষে (।) ভেঙে পড়ার উপযোগী অনুচ্ছেদে ভাগ করে; লেখা বদলায় না। মিলে না গেলে ভাগ না করেই ফেরত। */
-function qxTfpSplitLong(p){
-  if (p.length < 700) return [p];
+function qxTfpSplitLong(p, limit, chunk){
+  limit = limit || 700; chunk = chunk || 380;
+  if (p.length < limit) return [p];
   const sentences = p.match(/[^।]+(?:।+["”’')\]]*|$)/g);
   if (!sentences) return [p];
   const out = []; let cur = "";
-  sentences.forEach(s => { cur += s; if (cur.length >= 380) { out.push(cur.trim()); cur = ""; } });
+  sentences.forEach(s => { cur += s; if (cur.length >= chunk) { out.push(cur.trim()); cur = ""; } });
   if (cur.trim()) out.push(cur.trim());
   return out.join("").replace(/\s+/g, "") === p.replace(/\s+/g, "") ? out : [p];
 }
 
 /* প্লেইন টেক্সট → শিরোনাম / অনুচ্ছেদ / টীকা ([১] দিয়ে শুরু)। */
-function qxTfpBlocks(text){
+function qxTfpBlocks(text, limit, chunk){
   const out = [];
   let t = String(text || "").replace(/\r/g, "");
   const hm = t.match(/^\s*([০-৯]+(?:\s*[-–]\s*[০-৯]+)?\s*নং আ(?:\u09DF|\u09AF\u09BC)াতের তাফসীর)/);   /* য় দুই রকম কোডে লেখা থাকতে পারে */
@@ -2823,7 +2836,7 @@ function qxTfpBlocks(text){
   t.split(/\n+/).map(s => s.trim()).filter(Boolean).forEach(part => {
     const fn = part.match(/^\[([০-৯0-9]+)\]\s*([\s\S]*)$/);
     if (fn) { out.push({ type: "note", no: fn[1], text: fn[2] }); return; }
-    qxTfpSplitLong(part).forEach(x => out.push({ type: "p", text: x }));
+    qxTfpSplitLong(part, limit, chunk).forEach(x => out.push({ type: "p", text: x }));
   });
   return out;
 }
@@ -2847,6 +2860,43 @@ function qxTfpOpenAt(s, a){
   setMode("quran");
 }
 
+/* পাঠের আকার ও লাইন-ব্যবধান: হেডার বারের সেটিংস বাটন থেকে শিটে খোলে (পেজে আর আলাদা সেকশন নেই)। */
+function qxTfpApplyFont(root, v){
+  qxTfpFont = Math.min(26, Math.max(14, v));
+  if (root) root.style.setProperty("--qx-tfp-size", qxTfpFont + "px");
+  lsSet("tfpFont", qxTfpFont);
+}
+function qxTfpApplyRoomy(root, on){
+  qxTfpRoomy = !!on;
+  if (root) root.classList.toggle("is-roomy", qxTfpRoomy);
+  lsSet("tfpRoomy", qxTfpRoomy);
+}
+window.qxTfpOpenSettings = function(){
+  const root = document.querySelector("#app .qx-tfp");
+  if (!root || typeof window.qxSheet !== "function") return false;
+  window.qxSheet("তাফসির পাঠের সেটিংস", function(box){
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:var(--qx-fs-md);";
+    const label = document.createElement("span"); label.textContent = "পাঠের আকার";
+    const ctl = document.createElement("div"); ctl.style.cssText = "display:flex;align-items:center;gap:8px;";
+    const down = document.createElement("button"); down.type = "button"; down.className = "qx-btn ghost"; down.textContent = "A−"; down.setAttribute("aria-label", "লেখা ছোট করুন");
+    const val = document.createElement("span"); val.style.cssText = "min-width:2.4em;text-align:center;"; val.textContent = toBn(qxTfpFont);
+    const up = document.createElement("button"); up.type = "button"; up.className = "qx-btn ghost"; up.textContent = "A+"; up.setAttribute("aria-label", "লেখা বড় করুন");
+    down.onclick = () => { qxTfpApplyFont(root, qxTfpFont - 1); val.textContent = toBn(qxTfpFont); };
+    up.onclick = () => { qxTfpApplyFont(root, qxTfpFont + 1); val.textContent = toBn(qxTfpFont); };
+    ctl.append(down, val, up); row.append(label, ctl); box.appendChild(row);
+
+    const rl = document.createElement("label");
+    rl.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:var(--qx-fs-md);";
+    const rt = document.createElement("span"); rt.textContent = "আরামদায়ক লাইন";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = qxTfpRoomy;
+    cb.style.cssText = "width:20px;height:20px;accent-color:var(--qx-main-color);";
+    cb.onchange = () => qxTfpApplyRoomy(root, cb.checked);
+    rl.append(rt, cb); box.appendChild(rl);
+  });
+  return true;
+};
+
 function renderTafsirPage(){
   const root = document.createElement("div");
   root.className = "qx-tfp" + (qxTfpRoomy ? " is-roomy" : "");
@@ -2859,7 +2909,6 @@ function renderTafsirPage(){
     '</div>' +
     '<div class="qx-tfp-head"><span class="qx-tfp-orn" aria-hidden="true">۞</span><span data-r="meta"></span></div>' +
     '<div class="qx-tfp-verses" data-r="verses"></div>' +
-    '<div class="qx-tfp-tools"><span>পাঠের আকার</span><button type="button" data-r="fdown" aria-label="লেখা ছোট করুন">A−</button><button type="button" data-r="fup" aria-label="লেখা বড় করুন">A+</button><button type="button" data-r="roomy" aria-pressed="false">আরামদায়ক লাইন</button></div>' +
     '<section class="qx-tfp-panel"><div class="qx-tfp-panel-head"><h3>ব্যাখ্যা</h3><span class="qx-tfp-chip" data-r="chip"></span></div><div class="qx-tfp-copy" data-r="copy" aria-live="polite"></div><div class="qx-tfp-foot"><button type="button" class="qx-btn ghost" data-r="copybtn">কপি</button><button type="button" class="qx-btn ghost" data-r="sharebtn">শেয়ার</button></div></section>' +
     '<div class="qx-tfp-nav"><button type="button" class="qx-btn ghost" data-r="prev">{{chevron_left}} আগের অংশ</button><button type="button" class="qx-btn ghost" data-r="next">পরের অংশ {{chevron_right}}</button></div>' +
     '<p class="qx-tfp-credit" data-r="credit"></p>';
@@ -2867,14 +2916,13 @@ function renderTafsirPage(){
 
   const $ = n => root.querySelector('[data-r="' + n + '"]');
   const bookSel = $("book"), surahSel = $("surah"), partSel = $("part"), metaEl = $("meta"), versesEl = $("verses"), copyEl = $("copy"), chipEl = $("chip");
-  const prevBtn = $("prev"), nextBtn = $("next"), roomyBtn = $("roomy");
+  const prevBtn = $("prev"), nextBtn = $("next");
   let groups = null, slug = "", avail = [], list = [], idx = 0, seq = 0, rawText = "";
 
   const bookName = () => { const t = TAFSIRS.find(x => Number(x[0]) === Number(tafsirId)); return t ? t[1] : "তাফসির"; };
   const surahName = n => (window.QX_BN_SURAH && window.QX_BN_SURAH[n - 1]) || ("সূরা " + n);   /* নামের তালিকা apps.js থেকে আসে */
   TAFSIRS.forEach(t => bookSel.add(new Option(t[1], t[0])));
   bookSel.value = String(tafsirId);
-  roomyBtn.setAttribute("aria-pressed", String(qxTfpRoomy));
   $("credit").textContent = "তাফসিরের লেখা: spa5k/tafsir_api (MIT)।";
 
   function say(msg){ versesEl.replaceChildren(); copyEl.textContent = msg; rawText = ""; }
@@ -2989,9 +3037,6 @@ function renderTafsirPage(){
     buildSurahOptions();
     goTo(keep.s, keep.a);
   };
-  $("fdown").onclick = () => { qxTfpFont = Math.max(14, qxTfpFont - 1); root.style.setProperty("--qx-tfp-size", qxTfpFont + "px"); lsSet("tfpFont", qxTfpFont); };
-  $("fup").onclick = () => { qxTfpFont = Math.min(26, qxTfpFont + 1); root.style.setProperty("--qx-tfp-size", qxTfpFont + "px"); lsSet("tfpFont", qxTfpFont); };
-  roomyBtn.onclick = () => { qxTfpRoomy = !qxTfpRoomy; root.classList.toggle("is-roomy", qxTfpRoomy); roomyBtn.setAttribute("aria-pressed", String(qxTfpRoomy)); lsSet("tfpRoomy", qxTfpRoomy); };
   const composed = () => metaEl.textContent + " — " + bookName() + "\n\n" + rawText;
   $("copybtn").onclick = () => { if (rawText && typeof copyText === "function") copyText(composed(), "তাফসির কপি করা হয়েছে"); };
   $("sharebtn").onclick = () => { if (rawText) shareTextOrCopy(composed(), "Quranix — তাফসির", "তাফসির কপি করা হয়েছে"); };

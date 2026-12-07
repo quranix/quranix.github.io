@@ -330,13 +330,20 @@
     }
   }
 
+  /* label-এর নিজের লেখা; ভেতরের select, option ও বানানো trigger বাদ (নইলে সব অপশনের নাম জোড়া লেগে যায়) */
+  function ownLabelText(label) {
+    const copy = label.cloneNode(true);
+    copy.querySelectorAll("select, option, [data-qx-picker-trigger]").forEach(function (node) { node.remove(); });
+    return copy.textContent.replace(/\s+/g, " ").trim();
+  }
+
   function labelForSelect(select) {
     if (select.getAttribute("aria-label")) return select.getAttribute("aria-label");
     const label = select.closest("label");
-    if (label) return label.textContent.trim();
+    if (label) { const own = ownLabelText(label); if (own) return own; }
     if (select.id) {
       const explicit = document.querySelector('label[for="' + CSS.escape(select.id) + '"]');
-      if (explicit) return explicit.textContent.trim();
+      if (explicit) { const own = ownLabelText(explicit); if (own) return own; }
     }
     return "নির্বাচন করুন";
   }
@@ -1488,19 +1495,53 @@ function playAdhanTone(type){
   } catch(e){}
 }
 
+/* ডিভাইস/ব্রাউজার কী কী সাপোর্ট করে তার একটাই তালিকা। শুধু যাচাই করে, কিছু চালু করে না।
+   অনুমতির অবস্থা আলাদা: window.qxPermissions.status(...) (js/apps.js)। */
+function qxCapabilities(){
+  return {
+    notifications: "Notification" in window,
+    serviceWorker: "serviceWorker" in navigator && window.isSecureContext === true,
+    geolocation: !!navigator.geolocation,
+    motion: typeof DeviceOrientationEvent !== "undefined",
+    vibrate: typeof navigator.vibrate === "function",
+    badge: typeof navigator.setAppBadge === "function",
+    wakeLock: "wakeLock" in navigator
+  };
+}
+window.qxCapabilities = qxCapabilities;
+
+/* নোটিফিকেশন দেখানোর একটাই জায়গা। অনুমতি না থাকলে কিছুই করে না (অনুমতি এখানে চাওয়া হয় না)।
+   প্রথমে service worker দিয়ে দেখায় (Android-এ শুধু এভাবেই কাজ করে); না পারলে সাধারণ Notification দিয়ে।
+   options.url দিলে সেটি নোটিফিকেশনের data-তে থাকে, যাতে sw.js ক্লিকে ওই পেজ খুলতে পারে।
+   সফল হলে true, না হলে false। */
+async function qxShowNotification(title, options){
+  if (!("Notification" in window) || Notification.permission !== "granted") return false;
+  const opts = options || {};
+  const base = { body: opts.body || "", tag: opts.tag || undefined, lang: "bn", icon: "icons/icon-192x192.png" };
+  try {
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && typeof reg.showNotification === "function") {
+        await reg.showNotification(title, Object.assign({}, base, { data: { url: opts.url || "./" } }));
+        return true;
+      }
+    }
+  } catch(e){}
+  try { new Notification(title, base); return true; } catch(e){ return false; }
+}
+window.qxShowNotification = qxShowNotification;
+
 function triggerPrayerAlert(prayerKey, prayerLabel, timeText){
   const trigId = todayStr() + ":" + prayerKey;
   if (lastTriggeredKey === trigId) return;
   lastTriggeredKey = trigId;
   playAdhanTone(alertCfg.sound);
   showToast(`এখন ${prayerLabel} নামাজের ওয়াক্ত (${timeText})`);
-  if ("Notification" in window && Notification.permission === "granted") {
-    try {
-      new Notification(`Quranix · ${prayerLabel} নামাজের সময়`, {
-        body: `${loc.n} — এখন ${prayerLabel} নামাজের ওয়াক্ত শুরু হয়েছে (${timeText})।`
-      });
-    } catch(e){}
-  }
+  qxShowNotification(`Quranix · ${prayerLabel} নামাজের সময়`, {
+    body: `${loc.n} — এখন ${prayerLabel} নামাজের ওয়াক্ত শুরু হয়েছে (${timeText})।`,
+    tag: "prayer-" + prayerKey,
+    url: "./?action=prayer"
+  });
 }
 
 function julian(y,m,d){ if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y/100), B = 2 - A + Math.floor(A/4); return Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + d + B - 1524.5; }
@@ -1861,6 +1902,17 @@ function renderAlertsView(){
   const testBtn = mk("button", "qx-azan-test-btn", "▶ টেস্ট অ্যালার্ট");
   testBtn.type = "button"; testBtn.onclick = () => { playAdhanTone(draft.sound === "silent" ? "adhan" : draft.sound); };
   settings.appendChild(testBtn);
+  // নোটিফিকেশন না থাকলে বা অনুমতি বন্ধ থাকলে কী হবে, তা আগেই জানানো (শব্দ ও বার্তা তখনও কাজ করে)।
+  const notifyIssue = !("Notification" in window)
+    ? "এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই। অ্যালার্টে শুধু শব্দ ও বার্তা আসবে।"
+    : (Notification.permission === "denied"
+      ? "নোটিফিকেশনের অনুমতি বন্ধ আছে। অ্যালার্টে শুধু শব্দ ও বার্তা আসবে। ব্রাউজারের সাইট সেটিংস থেকে অনুমতি চালু করুন।"
+      : "");
+  if (notifyIssue) {
+    const issueNote = mk("div", "note-box qx-azan-note");
+    issueNote.append(mk("span", "qx-azan-note-mark", "*"), mk("span", "qx-azan-note-text", notifyIssue));
+    settings.appendChild(issueNote);
+  }
   const alertNote = mk("div", "note-box qx-azan-note");
   const noteMark = mk("span", "qx-azan-note-mark", "*");
   const noteText = mk("span", "qx-azan-note-text", "অ্যাপ খোলা থাকা অবস্থায় এবং স্ক্রিন সক্রিয় থাকলে অ্যালার্ট কাজ করবে। তবে অ্যাপ ব্যাকগ্রাউন্ডে থাকলে বা ডিভাইসের স্ক্রিন বন্ধ থাকলে ব্রাউজারের সীমাবদ্ধতার কারণে অ্যালার্ট নাও পাওয়া যেতে পারে।");

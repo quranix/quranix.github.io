@@ -6943,8 +6943,10 @@ body.inside-page .ayah .bn {
  */
 
 
-/* [TAFSIR-REDESIGN] start - Phase 3.3 Dedicated Tafsir UI redesign */
+/* [TAFSIR-REDESIGN] start - ayah tafsir popup */
+/* সব জায়গায় একই ফাঁক: --qx-tafsir-pad (হেডার, বডি, ব্লক, ফুটার) */
 .qx-tafsir-overlay .qx-tafsir-modal {
+  --qx-tafsir-pad: calc(16px * var(--qx-scale));
   width: min(720px, calc(100vw - 24px));
   max-width: 720px;
   max-height: min(85vh, 800px);
@@ -6957,47 +6959,35 @@ body.inside-page .ayah .bn {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 20px;
+  padding: var(--qx-tafsir-pad);
   border-bottom: 1px solid var(--qx-border);
-  position: sticky;
-  top: 0;
   background: var(--qx-card-bg);
-  z-index: 1;
 }
 
-.qx-tafsir-header-meta {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.qx-tafsir-title {
-  font-size: var(--qx-fs-lg);
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--qx-text-color);
-  margin: 0;
-}
-
-.qx-tafsir-subtitle {
-  font-size: var(--qx-fs-sm);
-  color: var(--qx-meta-color);
-  line-height: 1.4;
-}
+.qx-tafsir-header-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.qx-tafsir-title { font-size: var(--qx-fs-lg); font-weight: 700; line-height: 1.4; color: var(--qx-text-color); margin: 0; }
+.qx-tafsir-subtitle { font-size: var(--qx-fs-sm); color: var(--qx-meta-color); line-height: 1.4; }
 
 .qx-tafsir-body {
-  padding: 0;
-  overflow-y: auto;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0;
-  max-width: 65ch;
-  margin: 0 auto;
+  gap: var(--qx-tafsir-pad);
+  padding: var(--qx-tafsir-pad);
   width: 100%;
   box-sizing: border-box;
+}
+
+.qx-tafsir-ar,
+.qx-tafsir-bn,
+.qx-tafsir-block {
+  padding: var(--qx-tafsir-pad);
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
 }
 
 .qx-tafsir-ar {
@@ -7006,60 +6996,48 @@ body.inside-page .ayah .bn {
   line-height: 2;
   text-align: right;
   direction: rtl;
-  padding: 20px 20px 16px;
-  border-bottom: 1px solid var(--qx-border);
   background: color-mix(in srgb, var(--qx-main-color) 4%, var(--qx-card-bg));
-  color: var(--qx-text-color);
 }
 
-.qx-tafsir-bn {
-  font-size: var(--qx-fs-md);
-  line-height: 1.9;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--qx-border);
-  color: var(--qx-text-color);
-  background: var(--qx-card-bg);
-}
+.qx-tafsir-bn { font-size: var(--qx-fs-md); line-height: 1.9; }
 
+/* তাফসিরের ছোট ছোট ব্লক */
 .qx-tafsir-content {
-  font-size: var(--qx-fs);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--qx-tafsir-pad) * 0.6);
+  font-size: var(--qx-fs-md);
   line-height: 2;
-  padding: 20px;
   color: var(--qx-text-color);
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.qx-tafsir-content .qx-tafsir-block { margin: 0; }
+.qx-tafsir-content .qx-tfp-h { margin: 0; }
 
-.qx-tafsir-content p {
-  margin: 0 0 16px;
-}
-
+/* ফুটার: পূর্ববর্তী | পরবর্তী, নিচে পুরো প্রস্থে পেজ-বাটন */
 .qx-tafsir-nav {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--qx-tafsir-pad) * 0.6);
+  padding: var(--qx-tafsir-pad);
+  padding-bottom: calc(var(--qx-tafsir-pad) + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--qx-border);
   background: var(--qx-card-bg);
-  position: sticky;
-  bottom: 0;
 }
+.qx-tafsir-nav > button { width: 100%; justify-content: center; }
+.qx-tafsir-nav > button:disabled { opacity: .45; }
+.qx-tafsir-nav > .qx-tafsir-pagebtn { grid-column: 1 / -1; }
 
 @media (max-width: 600px) {
   .qx-tafsir-overlay .qx-tafsir-modal {
+    --qx-tafsir-pad: calc(14px * var(--qx-scale));
     width: 100vw;
     max-width: 100vw;
     max-height: 100dvh;
     border-radius: 0;
     margin: 0;
   }
-  .qx-tafsir-ar {
-    font-size: calc(24px * var(--qx-scale));
-    padding: 16px;
-  }
-  .qx-tafsir-bn, .qx-tafsir-content {
-    padding: 16px;
-  }
+  .qx-tafsir-ar { font-size: calc(24px * var(--qx-scale)); }
 }
 
 [data-theme="dark"] .qx-tafsir-ar {
@@ -7067,24 +7045,23 @@ body.inside-page .ayah .bn {
 }
 /* [TAFSIR-REDESIGN] end */
 
-/* ===== Tafsir page (QX-TFP) — features.css-এর একদম শেষে যোগ করুন ===== */
-.qx-tfp { --qx-tfp-size: 17px; max-width: 760px; margin: 0 auto; padding: 0 calc(14px * var(--qx-scale)) calc(28px * var(--qx-scale)); color: var(--qx-text-color); }
-.qx-tfp-bar { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--qx-scale)); padding: calc(14px * var(--qx-scale)) 0 calc(10px * var(--qx-scale)); }
+/* ===== Tafsir page (QX-TFP) start ===== */
+/* সব সেকশনের মাঝে একই ফাঁক (--qx-tfp-gap), উপর থেকে নিচ পর্যন্ত; সেকশনের নিজস্ব আলাদা padding/margin নেই */
+.qx-tfp { --qx-tfp-size: 17px; --qx-tfp-gap: calc(16px * var(--qx-scale)); display: flex; flex-direction: column; gap: var(--qx-tfp-gap); max-width: 760px; margin: 0 auto; padding: var(--qx-tfp-gap) calc(14px * var(--qx-scale)); color: var(--qx-text-color); }
+.qx-tfp-bar { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--qx-scale)); }
 .qx-tfp-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: var(--qx-fs-xs); color: var(--qx-meta-color); }
 .qx-tfp-field-wide { grid-column: 1 / -1; }
 .qx-tfp-field select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-size: var(--qx-fs-sm); }
-.qx-tfp-head { display: flex; justify-content: center; align-items: center; gap: 8px; padding: calc(16px * var(--qx-scale)) 0 calc(10px * var(--qx-scale)); color: var(--qx-meta-color); font-size: var(--qx-fs-sm); text-align: center; }
+.qx-tfp-head { display: flex; justify-content: center; align-items: center; gap: 8px; color: var(--qx-meta-color); font-size: var(--qx-fs-sm); text-align: center; }
 .qx-tfp-orn { color: var(--qx-main-color); font-size: 1.35em; line-height: 1; }
-.qx-tfp-verses { display: flex; flex-direction: column; gap: calc(20px * var(--qx-scale)); padding: calc(6px * var(--qx-scale)) 0 calc(14px * var(--qx-scale)); }
-.qx-tfp-ayah { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.qx-tfp-no { display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 6px; border-radius: var(--qx-radius-pill); background: var(--qx-main-soft); color: var(--qx-main-color); font-size: var(--qx-fs-xs); font-weight: 700; }
-.qx-tfp-ar { font-family: "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", serif; font-size: calc(28px * var(--qx-scale)); line-height: 2; }
-.qx-tfp-bn { margin: 0; font-size: var(--qx-fs-md); line-height: 1.9; }
+/* আয়াত-কার্ড: বাইরে বর্ডার, ভেতরে আরবি, সরু ডিভাইডার, তারপর বাংলা অনুবাদ */
+.qx-tfp-verses { display: flex; flex-direction: column; gap: calc(var(--qx-tfp-gap) * 0.75); }
+.qx-tfp-verses:empty { display: none; }
+.qx-tfp-ayah { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: calc(16px * var(--qx-scale)); border: 1px solid var(--qx-border); border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); }
+.qx-tfp-no { align-self: flex-start; display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; margin-bottom: calc(8px * var(--qx-scale)); padding: 0 6px; border-radius: var(--qx-radius-pill); background: var(--qx-main-soft); color: var(--qx-main-color); font-size: var(--qx-fs-xs); font-weight: 700; }
+.qx-tfp-ar { font-family: "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", serif; font-size: calc(26px * var(--qx-scale)); line-height: 2.1; text-align: right; }
+.qx-tfp-bn { margin: calc(12px * var(--qx-scale)) 0 0; padding-top: calc(12px * var(--qx-scale)); border-top: 1px solid var(--qx-border); font-size: var(--qx-fs-md); line-height: 1.9; color: var(--qx-text-color); }
 .qx-tfp-more { align-self: center; border: 0; background: none; color: var(--qx-main-color); font: inherit; font-size: var(--qx-fs-sm); font-weight: 600; padding: 4px 8px; }
-.qx-tfp-tools { display: flex; align-items: center; gap: 8px; padding: calc(6px * var(--qx-scale)) 0 calc(12px * var(--qx-scale)); color: var(--qx-meta-color); font-size: var(--qx-fs-xs); }
-.qx-tfp-tools > span { margin-right: auto; }
-.qx-tfp-tools button { border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-size: var(--qx-fs-xs); padding: 5px 10px; }
-.qx-tfp-tools button[aria-pressed="true"] { background: var(--qx-main-soft); color: var(--qx-main-color); }
 .qx-tfp-panel { padding: calc(16px * var(--qx-scale)); border: 1px solid var(--qx-border); border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); }
 .qx-tfp-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: calc(12px * var(--qx-scale)); }
 .qx-tfp-panel-head h3 { margin: 0; font-size: var(--qx-fs-lg); color: var(--qx-main-color); }
@@ -7098,8 +7075,9 @@ body.inside-page .ayah .bn {
 .qx-tfp-note-tx { min-width: 0; }
 .qx-tfp-mark { margin-left: 1px; color: var(--qx-main-color); font-size: .7em; font-weight: 700; }
 .qx-tfp-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: calc(6px * var(--qx-scale)); }
-.qx-tfp-nav { display: flex; gap: calc(12px * var(--qx-scale)); margin-top: calc(16px * var(--qx-scale)); }
+.qx-tfp-nav { display: flex; gap: calc(12px * var(--qx-scale)); }
 .qx-tfp-nav > button { flex: 1; }
 .qx-tfp-nav > button:disabled { opacity: .45; }
-.qx-tfp-credit { margin: calc(14px * var(--qx-scale)) 0 0; text-align: center; color: var(--qx-meta-color); font-size: var(--qx-fs-xs); }
-@media (min-width: 600px) { .qx-tfp { padding-left: 24px; padding-right: 24px; } .qx-tfp-ar { font-size: calc(34px * var(--qx-scale)); } }
+.qx-tfp-credit { margin: 0; text-align: center; color: var(--qx-meta-color); font-size: var(--qx-fs-xs); }
+@media (min-width: 600px) { .qx-tfp { padding-left: 24px; padding-right: 24px; } .qx-tfp-ar { font-size: calc(30px * var(--qx-scale)); } }
+/* ===== Tafsir page (QX-TFP) end ===== */
