@@ -38,7 +38,7 @@
  *   [CARD: Ayah of the Day] | [SHEET: Tafseer] | [TABS: Quran tab bar]
  *   [ROUTER: renderHome] | [PAGE: Topics] | [PAGE: Dictionary] | [PAGE: Dictionary List/Detail]
  *   [PAGE: Topic Detail] | [PAGE: Quran Home] | [SHEET: Today]
- *   [PAGE: Reader shell] | [PAGE: Surah Reader] | [PAGE: Juz Reader]
+ *   [PAGE: Reader shell] | [WAKE-LOCK] | [PAGE: Surah Reader] | [PAGE: Juz Reader]
  *   [DOWNLOAD-MANAGER: IndexedDB, package store, audio/content downloads, popup]
  *
  * CONSEQUENCE:
@@ -3324,6 +3324,72 @@ function showReader(title){
   window.scrollTo(0,0);
 }
 // [PAGE: Reader shell] end
+
+// [WAKE-LOCK: optional keep-screen-awake while reading] start
+/* কুরআন পড়ার পেজে স্ক্রিন জাগিয়ে রাখার ঐচ্ছিক সুবিধা (Screen Wake Lock API)।
+   - ডিফল্টে বন্ধ; কুরআন সেটিংসের সুইচ চালু করলে তবেই কাজ করে ("quranix_wakelock" কী)। কোনো permission লাগে না।
+   - লক শুধু তখনই ধরা থাকে যখন: সুইচ চালু + অ্যাপ দেখা যাচ্ছে + কুরআন পড়ার পেজ (reader-active) খোলা।
+   - পেজ ছাড়লে, সুইচ বন্ধ করলে বা অ্যাপ লুকালে লক ছেড়ে দেওয়া হয়। ব্রাউজার লুকানো অবস্থায় নিজেও ছেড়ে দেয়,
+     তাই অ্যাপে ফিরলে (এবং এখনো পড়ার পেজে থাকলে) আবার নেওয়া হয়।
+   - ব্যাটারি সেভার ইত্যাদিতে ব্রাউজার লক দিতে অস্বীকার করলে চুপচাপ ব্যর্থ হয়; পরের পেজ/ভিউ বদলে আবার চেষ্টা হয়।
+   - ব্রাউজার সাপোর্ট না করলে (বা HTTPS না থাকলে) supported() false; সুইচ দেখানো উচিত নয়।
+   - হাদিস রিডারে পরে যোগ হবে: শুধু wanted()-এর শর্তে ওই পেজের পরিচয় যোগ করলেই চলবে। */
+window.qxWakeLock = (function(){
+  const KEY = "quranix_wakelock";
+  let sentinel = null, pending = false, dirty = false, cached = null;
+
+  function supported(){
+    return !!(navigator.wakeLock && typeof navigator.wakeLock.request === "function") && window.isSecureContext === true;
+  }
+  function enabled(){
+    if (cached === null) cached = lsGet(KEY, false) === true;
+    return cached;
+  }
+  function wanted(){
+    return supported() && enabled() && document.visibilityState === "visible" &&
+      document.body.classList.contains("reader-active") &&
+      (typeof mode === "undefined" || mode === "quran");
+  }
+  async function acquire(){
+    if (sentinel) return true;
+    if (pending) { dirty = true; return false; }
+    pending = true;
+    try {
+      const lock = await navigator.wakeLock.request("screen");
+      // অপেক্ষার মধ্যে অবস্থা বদলে গেলে (পেজ ছাড়া/সুইচ বন্ধ) সঙ্গে সঙ্গে ছেড়ে দেওয়া হয়।
+      if (!wanted()) { try { await lock.release(); } catch(e){} return false; }
+      sentinel = lock;
+      lock.addEventListener("release", function(){ if (sentinel === lock) sentinel = null; });
+      return true;
+    } catch(e){
+      return false;
+    } finally {
+      pending = false;
+      if (dirty) { dirty = false; sync(); }
+    }
+  }
+  async function release(){
+    const lock = sentinel;
+    sentinel = null;
+    if (lock) { try { await lock.release(); } catch(e){} }
+  }
+  function sync(){ return wanted() ? acquire() : release(); }
+
+  // সুইচ থেকে ডাকুন। ফেরত মান: লক এখন ধরা আছে কি না (পড়ার পেজের বাইরে থেকে ডাকলে false হওয়াই স্বাভাবিক)।
+  async function setEnabled(value){
+    cached = !!value;
+    lsSet(KEY, cached);
+    await sync();
+    return sentinel !== null;
+  }
+
+  document.addEventListener("visibilitychange", function(){ sync(); });
+  // পড়ার পেজ খোলা/বন্ধ হওয়া body-র reader-active ক্লাস দিয়ে ধরা হয়, তাই showReader বা অন্য ফাংশন বদলাতে হয়নি।
+  new MutationObserver(function(){ sync(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+  return { supported: supported, enabled: enabled, setEnabled: setEnabled, sync: sync };
+})();
+// [WAKE-LOCK: optional keep-screen-awake while reading] end
 
 // [PAGE: Surah Reader] start
 async function openSurah(n, y, targetAyah){

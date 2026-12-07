@@ -99,6 +99,23 @@ function hadithRingHtml(total, done){
   var arc = done>0 ? '<circle cx="48" cy="48" r="'+R+'" fill="none" stroke="var(--qx-main-color)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*frac).toFixed(2)+' '+C.toFixed(2)+'" transform="rotate(-90 48 48)"/>' : '';
   return '<div role="img" aria-label="মুখস্থ '+bn(done)+'/'+bn(total)+'" style="position:relative;width:96px;height:96px;flex:none"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="'+R+'" fill="none" stroke="var(--qx-main-color)" stroke-opacity=".22" stroke-width="8"/>'+arc+'</svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;text-align:center"><small style="font-size:11px;color:var(--qx-meta-color)">'+bn(total)+'টি হাদিস</small><b style="font-size:17px;color:var(--qx-main-color)">'+bn(done)+'/'+bn(total)+'</b><small style="font-size:11px;color:var(--qx-meta-color)">মুখস্থ</small></div></div>';
 }
+// ===== তাজবীদ রঙ: শুধু হাদিস কার্ডে, ⋯ মেনু থেকে চালু/বন্ধ =====
+// কুরআনের তাজবীদ বোতাম (apps.js) হাদিসে লাগে না; হাদিসের নিজস্ব সেটিং এখানে।
+var HADITH_TAJWEED_KEY = 'quranix_hadith_tajweed';
+function hadithTajweedOn(){ try{ return localStorage.getItem(HADITH_TAJWEED_KEY)==='1'; }catch(e){ return false; } }
+function hadithTajweedApply(root){
+  var on = hadithTajweedOn() && typeof window.renderTajweed==='function';
+  (root||document).querySelectorAll('.ayah.hadith-local .ar, .ayah.hadith-card .ar').forEach(function(el){
+    var raw = el.dataset.raw || el.textContent; el.dataset.raw = raw;
+    if(on) el.innerHTML = window.renderTajweed(raw); else el.textContent = raw;
+  });
+}
+function hadithTajweedToggle(){
+  try{ if(hadithTajweedOn()) localStorage.removeItem(HADITH_TAJWEED_KEY); else localStorage.setItem(HADITH_TAJWEED_KEY,'1'); }catch(e){}
+  hadithTajweedApply(document);
+}
+function hadithTajweedLabel(){ return hadithTajweedOn() ? '{{palette}} তাজবীদ রঙ বন্ধ করুন' : '{{palette}} তাজবীদ রঙ চালু করুন'; }
+
 // [CARD: Hadith of the Day] start
 function buildHadithCard(){
   var h=hadithToday();
@@ -229,6 +246,7 @@ function buildHadithAyahCard(h){
     window.qxCustomCopySheet({label:label,ar:ar,bn:bn,en:en,refText:[narrator,grade,chapterTitle].filter(Boolean).join(' • ')},'copy');
   });
   addMenu(40,function(){return 'অনুবাদ নির্বাচন';},function(){ window.qxOpenHadithDisplaySettings(); });
+  addMenu(45,hadithTajweedLabel,hadithTajweedToggle);
   var toggleRead=function(){
     var on=hadithReadToggle(key,{title:'হাদিস '+(hid?toBn(hid):''),book:colName,ar:ar,bn:bn,en:en,ref:[narrator,grade,chapterTitle].filter(Boolean).join(' • ')});
     paintRead();
@@ -301,6 +319,7 @@ function buildHadithAyahCard(h){
   if(en) d.appendChild(enEl);
   if(ref.textContent) d.appendChild(ref);
   window.qxApplyHadithDisplay(d, window.qxHadithDisplayOpts());
+  hadithTajweedApply(d);
   if(ex.topics && ex.topics.length){ var tp=document.createElement('div'); tp.className='ref hadith-topics'; tp.style.cssText=ref.style.cssText; tp.textContent='বিষয়: '+ex.topics.join(', '); d.appendChild(tp); }
 
   return d;
@@ -747,6 +766,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle, o){
   addMenu(8, function(){ return '{{translate}} অনুবাদ নির্বাচন'; }, function(){
     if(typeof window.qxOpenHadithDisplaySettings==='function') window.qxOpenHadithDisplaySettings();
   });
+  addMenu(9, hadithTajweedLabel, hadithTajweedToggle);
   addMenu(10, function(){return '{{content_copy}} কাস্টম কপি';}, function(){
     hadithCopySheet({label:label, ar:ar, bn:bn, en:(h.en||''), refText:refText});
   });
@@ -804,6 +824,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle, o){
   }
 
   if(typeof window.qxApplyHadithDisplay==='function' && typeof window.qxHadithDisplayOpts==='function') window.qxApplyHadithDisplay(d, window.qxHadithDisplayOpts());
+  hadithTajweedApply(d);
   return d;
 }
 

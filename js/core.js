@@ -487,6 +487,7 @@
 //   [PRAYER-CALC: methods, cities, times, adhan, alerts]
 //   [PAGE: Qibla]
 //   [PAGE: Prayer Alerts]
+//   [REMINDERS: suhoor, iftar, Quran, dua, dhikr reminders (fixed daily time)]
 //   [DATA: Namaz-e-Nabvi chapters]
 //   [PAGE: Prayer Learn (Namaz Shikkha)]
 //   [PRAYER-FLIP-CLOCK + tick sound]
@@ -945,11 +946,7 @@ function renderMore(){
         { id:"khatam", icon:"calendar_month", title:"খতম প্ল্যান", sub:"পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup==="function") window.renderKhatamPopup(); } },
         { id:"tracker", icon:"bar_chart", title:"ট্র্যাকার", sub:"প্রতিদিনের হিসাব", action:function(){ setMode("tracker"); } },
         { id:"downloads", icon:"download", title:"ডাউনলোড ম্যানেজার", sub:"অফলাইন কনটেন্ট", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("downloads"); } },
-        { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("backup"); } },
-        { id:"appearance", icon:"palette", title:"রং ও থিম", sub:"থিম ও ডিসপ্লে মোড", action:function(){ if(typeof window.qxOpenSettingsPopup==="function") window.qxOpenSettingsPopup("appearance"); } },
-        { id:"font", icon:"text_fields", title:"ফন্ট পরিবর্তন", sub:"আরবি ও বাংলা ফন্ট", action:function(){ if(typeof window.qxOpenSettingsPopup==="function") window.qxOpenSettingsPopup("font"); } },
-        { id:"translation", icon:"translate", title:"অনুবাদ পরিবর্তন", sub:"কুরআনের অনুবাদ নির্বাচন", action:function(){ if(typeof window.qxOpenSettingsPopup==="function") window.qxOpenSettingsPopup("translation"); } },
-        { id:"audio", icon:"headphones", title:"ক্বারী পরিবর্তন", sub:"তেলাওয়াতকারী নির্বাচন", action:function(){ if(typeof window.qxOpenSettingsPopup==="function") window.qxOpenSettingsPopup("audio"); } }
+        { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("backup"); } }
       ]
     }
   ];
@@ -1934,6 +1931,9 @@ function renderAlertsView(){
     showToast(permissionDenied ? "সেটিংস সংরক্ষিত; তবে নোটিফিকেশন অনুমতি বন্ধ" : "আজান অ্যালার্টের সেটিংস সংরক্ষণ হয়েছে");
   };
   settings.appendChild(saveBtn); app.appendChild(settings);
+  // রিমাইন্ডার (সেহরি, ইফতার, কুরআন, দোয়া, জিকির): নিচের [REMINDERS] ব্লকে; সুইচ বা সময় বদলালেই সেভ হয়।
+  const remindersCard = qxBuildRemindersCard();
+  if (remindersCard) app.appendChild(remindersCard);
 
   function refreshCountdowns(){
     if (!document.body.contains(listCard)) return;
@@ -1952,6 +1952,330 @@ function renderAlertsView(){
   const tick = setInterval(() => { if (!document.body.contains(listCard)) clearInterval(tick); else refreshCountdowns(); }, 1000);
 }
 // [PAGE: Prayer Alerts] end
+
+// [REMINDERS: suhoor, iftar, Quran, dua, dhikr + custom reminders (fixed daily time)] start
+/* প্রতিদিন নির্ধারিত সময়ে রিমাইন্ডার: সেহরি, ইফতার, কুরআন তিলাওয়াত, দোয়া, জিকির, এবং নিজের নামে সর্বোচ্চ ১০টি কাস্টম।
+   - তালিকা সংরক্ষণ হয় js/apps.js-এর window.qxReminders-এ ("quranix_reminders" কী); এখানে শুধু চালানো ও পেজের UI।
+   - সময়: ব্যবহারকারীর ঠিক করা নির্দিষ্ট ঘড়ির সময়। শুধু সেহরি/ইফতারে বিকল্প আছে নামাজের সাথে বাঁধার (সেহরি = ফজরের কিছু আগে, ইফতার = মাগরিব; রমজান পেজের সাথে মিল রেখে)।
+   - প্রতি ২০ সেকেন্ডে চেক হয়; সময় থেকে ৫ মিনিটের মধ্যে অ্যাপ চালু থাকলে (বা খুললে) দিনে একবার আসে।
+   - অ্যাপ পুরো বন্ধ থাকলে বা ফোন ব্রাউজারকে ঘুম পাড়ালে আসবে না (ফ্রি ও সার্ভারহীন ব্যবস্থার সীমা)।
+   - সুইচ চালু করলেই শুধু নোটিফিকেশন অনুমতি চাওয়া হয়; না দিলেও অ্যাপের ভেতরের বার্তা আসে।
+   - নোটিফিকেশনে চাপলে সংশ্লিষ্ট পেজ খোলে (sw.js-এর notificationclick + ?action=...)। */
+const QX_REMINDER_WINDOW_MIN = 5;
+const QX_REMINDER_FIRED_KEY = "quranix_reminder_fired";
+const QX_REMINDER_PRESETS = [
+  { id: "suhoor", type: "suhoor", label: "সেহরি",           time: "03:30", body: "সেহরির সময় হয়েছে।",                         url: "./?action=prayer",
+    rel: "fajr", relDefault: -30, relOptions: [[-15, "ফজরের ১৫ মিনিট আগে"], [-30, "ফজরের ৩০ মিনিট আগে"], [-45, "ফজরের ৪৫ মিনিট আগে"], [-60, "ফজরের ৬০ মিনিট আগে"]] },
+  { id: "iftar",  type: "iftar",  label: "ইফতার",           time: "17:45", body: "ইফতারের সময় হয়ে আসছে।",                    url: "./?action=prayer",
+    rel: "maghrib", relDefault: 0, relOptions: [[0, "মাগরিবের ঠিক সময়ে"], [-10, "মাগরিবের ১০ মিনিট আগে"], [-30, "মাগরিবের ৩০ মিনিট আগে"]] },
+  { id: "quran",  type: "quran",  label: "কুরআন তিলাওয়াত", time: "06:00", body: "আজকের কুরআন তিলাওয়াতের সময় হয়েছে।",       url: "./?action=resume" },
+  { id: "dua",    type: "dua",    label: "দোয়া",           time: "21:00", body: "দোয়া পড়ার সময় হয়েছে।",                     url: "./?action=dua" },
+  { id: "dhikr",  type: "dhikr",  label: "জিকির",           time: "20:00", body: "জিকির ও তাসবিহের সময় হয়েছে।",               url: "./?action=tasbih" }
+];
+const QX_REMINDER_ACTIONS = { suhoor: "./?action=prayer", iftar: "./?action=prayer", quran: "./?action=resume", dua: "./?action=dua", dhikr: "./?action=tasbih", custom: "./" };
+let qxReminderFired = lsGet(QX_REMINDER_FIRED_KEY, {});
+if (!qxReminderFired || typeof qxReminderFired !== "object" || Array.isArray(qxReminderFired)) qxReminderFired = {};
+
+// আজকের নামাজের সময় (Date); হিসাব না পেলে null। rel: "fajr" | "maghrib"
+function qxPrayerDateToday(rel, now){
+  try {
+    const t = calcDay(now, loc.lat, loc.lng, asrF)[rel];
+    return (t instanceof Date && !isNaN(t)) ? t : null;
+  } catch(e){ return null; }
+}
+// রিমাইন্ডারের আজকের সময়, দিনের মিনিটে। নামাজের সাথে বাঁধা হলে নামাজের সময় ± offset;
+// নামাজের সময় না পেলে বা ফল দিনের বাইরে গেলে ভরসা-সময় item.time।
+function qxReminderMinutes(item, now){
+  if (item.rel) {
+    const t = qxPrayerDateToday(item.rel, now);
+    if (t) {
+      const m = t.getHours() * 60 + t.getMinutes() + (item.offset || 0);
+      if (m >= 0 && m < 1440) return m;
+    }
+  }
+  const parts = item.time.split(":");
+  return Number(parts[0]) * 60 + Number(parts[1]);
+}
+
+function qxFireReminder(item){
+  const preset = QX_REMINDER_PRESETS.find(function(p){ return p.id === item.id; });
+  const label = item.label || (preset ? preset.label : "রিমাইন্ডার");
+  let body = preset ? preset.body : "আপনার রিমাইন্ডারের সময় হয়েছে।";
+  // নামাজের সময় না পেয়ে ভরসা-সময়ে এলে "আর N মিনিট বাকি" বলা ভুল হতো, তাই তখন সাধারণ বার্তা।
+  if (preset && item.rel && qxPrayerDateToday(item.rel, new Date())) {
+    if (item.offset < 0) body = (item.type === "suhoor" ? "সেহরি শেষ হতে আর " : "ইফতারের আর ") + toBn(-item.offset) + " মিনিট বাকি।";
+    else if (item.type === "iftar") body = "ইফতারের সময় হয়েছে।";
+  }
+  showToast(label + ": " + body);
+  qxShowNotification("Quranix · " + label, {
+    body: body,
+    tag: "reminder-" + item.id,
+    url: QX_REMINDER_ACTIONS[item.type] || "./"
+  });
+  if (document.hidden && window.qxAppBadge) window.qxAppBadge.show();
+}
+
+function qxCheckReminders(){
+  if (!window.qxReminders) return;
+  const config = window.qxReminders.get();
+  if (!config.items.length) return;
+  const now = new Date();
+  const today = todayStr();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  let changed = false;
+  config.items.forEach(function(item){
+    if (!item.on) return;
+    const diff = nowMin - qxReminderMinutes(item, now);
+    if (diff < 0 || diff >= QX_REMINDER_WINDOW_MIN) return;
+    if (qxReminderFired[item.id] === today) return;
+    qxReminderFired[item.id] = today;
+    changed = true;
+    try { qxFireReminder(item); } catch(e){ console.error("Quranix reminder failed:", e); }
+  });
+  if (changed) {
+    Object.keys(qxReminderFired).forEach(function(id){ if (qxReminderFired[id] !== today) delete qxReminderFired[id]; });
+    lsSet(QX_REMINDER_FIRED_KEY, qxReminderFired);
+  }
+}
+setInterval(qxCheckReminders, 20000);
+
+// ---- রিমাইন্ডার সেভ/মোছা/অনুমতি: প্রিসেট ও কাস্টম দুই ধরনের সারিই এগুলো ব্যবহার করে ----
+const QX_CUSTOM_REMINDER_MAX = 10;
+async function qxReminderAskNotify(){
+  if (!window.qxPermissions) return;
+  const state = await window.qxPermissions.request("notifications");
+  if (state === "denied" || state === "unsupported") showToast("নোটিফিকেশন বন্ধ আছে; শুধু অ্যাপের ভেতরে বার্তা আসবে");
+}
+// আইডি আগে থাকলে একই জায়গায় বদলায় (ক্রম ঠিক থাকে), না থাকলে শেষে যোগ হয়। সফল হলে true।
+function qxReminderUpsert(item){
+  const list = window.qxReminders.get().items.slice();
+  const at = list.findIndex(function(i){ return i.id === item.id; });
+  if (at === -1) list.push(item); else list[at] = item;
+  const ok = window.qxReminders.set({ version: 1, items: list });
+  if (!ok) showToast("রিমাইন্ডার সংরক্ষণ করা যায়নি");
+  return ok;
+}
+function qxReminderRemove(id){
+  const list = window.qxReminders.get().items.filter(function(i){ return i.id !== id; });
+  return window.qxReminders.set({ version: 1, items: list });
+}
+function qxNewReminderId(){
+  return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+}
+
+// আজান অ্যালার্ট পেজের নিচের "রিমাইন্ডার" কার্ড। রিমাইন্ডার স্টোর না থাকলে (apps.js লোড না হলে) null।
+function qxBuildRemindersCard(){
+  if (!window.qxReminders) return null;
+  const card = mk("section", "trk-cat qx-azan-list-card");
+  card.appendChild(mk("h3", null, "রিমাইন্ডার"));
+  card.appendChild(mk("div", "sub", "প্রতিদিন নির্ধারিত সময়ে বার্তা ও নোটিফিকেশন পাবেন"));
+  const stored = window.qxReminders.get().items;
+
+  QX_REMINDER_PRESETS.forEach(function(preset){
+    const saved = stored.find(function(i){ return i.id === preset.id; });
+    let on = !!(saved && saved.on);
+    let time = saved ? saved.time : preset.time;
+    // নামাজের সাথে বাঁধা মোড (শুধু সেহরি/ইফতার): offset = মিনিট; null = নির্দিষ্ট সময়।
+    // আগে rel ছাড়া সেভ করা আইটেম নির্দিষ্ট সময়েই থাকে; নতুন হলে ডিফল্ট বাঁধা মোড।
+    let offset = null;
+    if (preset.rel) offset = saved ? (saved.rel === preset.rel ? saved.offset : null) : preset.relDefault;
+
+    function save(){
+      const current = window.qxReminders.get().items.filter(function(i){ return i.id !== preset.id; });
+      const item = { id: preset.id, type: preset.type, time: time, on: on, label: preset.label };
+      if (preset.rel && offset !== null) { item.rel = preset.rel; item.offset = offset; }
+      current.push(item);
+      if (!window.qxReminders.set({ version: 1, items: current })) showToast("রিমাইন্ডার সংরক্ষণ করা যায়নি");
+    }
+
+    const row = mk("div", "qx-azan-prayer-row");
+    const info = mk("div", "qx-azan-prayer-info");
+    info.appendChild(mk("b", null, preset.label));
+    const timeInput = document.createElement("input");
+    timeInput.type = "time";
+    timeInput.value = time;
+    timeInput.className = "qx-azan-sound-select";
+    timeInput.setAttribute("aria-label", preset.label + " রিমাইন্ডারের সময়");
+    timeInput.onchange = function(){
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(timeInput.value)) { time = timeInput.value; save(); }
+      else timeInput.value = time;
+    };
+
+    let relText = null;
+    function refreshRel(){
+      const fixed = offset === null;
+      timeInput.style.display = fixed ? "" : "none";
+      if (!relText) return;
+      relText.style.display = fixed ? "none" : "";
+      if (fixed) return;
+      const t = qxPrayerDateToday(preset.rel, new Date());
+      relText.textContent = t
+        ? "আজ " + fmtTime(new Date(t.getTime() + offset * 60000))
+        : "নামাজের সময় পাওয়া যায়নি; " + toBn(time) + " ব্যবহার হবে";
+    }
+    if (preset.rel) {
+      const relSelect = document.createElement("select");
+      relSelect.className = "qx-azan-sound-select";
+      relSelect.setAttribute("aria-label", preset.label + " রিমাইন্ডার কখন আসবে");
+      preset.relOptions.forEach(function(o){ addOpt(relSelect, o[0], o[1]); });
+      // ব্যাকআপ থেকে আসা তালিকার বাইরের মান হলেও সিলেক্ট যেন ফাঁকা না দেখায়।
+      if (offset !== null && !preset.relOptions.some(function(o){ return o[0] === offset; })) {
+        const base = preset.rel === "fajr" ? "ফজরের " : "মাগরিবের ";
+        addOpt(relSelect, offset, offset === 0 ? base + "ঠিক সময়ে" : base + toBn(Math.abs(offset)) + " মিনিট " + (offset < 0 ? "আগে" : "পরে"));
+      }
+      addOpt(relSelect, "fixed", "নির্দিষ্ট সময়");
+      relSelect.value = offset === null ? "fixed" : String(offset);
+      relText = mk("small", "qx-azan-prayer-left", "");
+      relSelect.onchange = function(){
+        offset = relSelect.value === "fixed" ? null : Number(relSelect.value);
+        refreshRel();
+        save();
+      };
+      info.appendChild(relSelect);
+      info.appendChild(relText);
+    }
+    info.appendChild(timeInput);
+    refreshRel();
+
+    const toggle = mk("button", "qx-azan-toggle" + (on ? " on" : ""));
+    toggle.type = "button";
+    const icon = document.createElement("span");
+    icon.className = "ms";
+    icon.setAttribute("data-nosnippet", "");
+    icon.setAttribute("aria-hidden", "true");
+    const syncToggle = function(){
+      icon.textContent = on ? "notifications_active" : "notifications_off";
+      toggle.classList.toggle("on", on);
+      toggle.setAttribute("aria-pressed", String(on));
+      toggle.setAttribute("aria-label", preset.label + " রিমাইন্ডার " + (on ? "চালু" : "বন্ধ"));
+    };
+    syncToggle();
+    toggle.appendChild(icon);
+    toggle.onclick = async function(){
+      on = !on;
+      syncToggle();
+      save();
+      // শুধু চালু করার সময়, ব্যবহারকারীর নিজের চাপে, নোটিফিকেশন অনুমতি চাওয়া হয়।
+      if (on) await qxReminderAskNotify();
+    };
+    row.appendChild(info);
+    row.appendChild(toggle);
+    card.appendChild(row);
+  });
+
+  // ---- নিজের (কাস্টম) রিমাইন্ডার: নাম ও সময় দিয়ে যোগ, চালু/বন্ধ, মোছা ----
+  card.appendChild(mk("div", "sub", "নিজের রিমাইন্ডার (সর্বোচ্চ " + toBn(QX_CUSTOM_REMINDER_MAX) + "টি)"));
+  const customList = mk("div");
+  function buildCustomRow(item){
+    let on = !!item.on;
+    let time = item.time;
+    const row = mk("div", "qx-azan-prayer-row");
+    const info = mk("div", "qx-azan-prayer-info");
+    info.appendChild(mk("b", null, item.label || "রিমাইন্ডার"));
+    const timeInput = document.createElement("input");
+    timeInput.type = "time";
+    timeInput.value = time;
+    timeInput.className = "qx-azan-sound-select";
+    timeInput.setAttribute("aria-label", (item.label || "রিমাইন্ডার") + " রিমাইন্ডারের সময়");
+    timeInput.onchange = function(){
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(timeInput.value)) {
+        time = timeInput.value;
+        qxReminderUpsert({ id: item.id, type: "custom", time: time, on: on, label: item.label });
+      } else timeInput.value = time;
+    };
+    info.appendChild(timeInput);
+
+    const toggle = mk("button", "qx-azan-toggle" + (on ? " on" : ""));
+    toggle.type = "button";
+    const icon = document.createElement("span");
+    icon.className = "ms";
+    icon.setAttribute("data-nosnippet", "");
+    icon.setAttribute("aria-hidden", "true");
+    const syncToggle = function(){
+      icon.textContent = on ? "notifications_active" : "notifications_off";
+      toggle.classList.toggle("on", on);
+      toggle.setAttribute("aria-pressed", String(on));
+      toggle.setAttribute("aria-label", (item.label || "রিমাইন্ডার") + " রিমাইন্ডার " + (on ? "চালু" : "বন্ধ"));
+    };
+    syncToggle();
+    toggle.appendChild(icon);
+    toggle.onclick = async function(){
+      on = !on;
+      syncToggle();
+      qxReminderUpsert({ id: item.id, type: "custom", time: time, on: on, label: item.label });
+      if (on) await qxReminderAskNotify();
+    };
+
+    const del = mk("button", "qx-azan-toggle");
+    del.type = "button";
+    const delIcon = document.createElement("span");
+    delIcon.className = "ms";
+    delIcon.setAttribute("data-nosnippet", "");
+    delIcon.setAttribute("aria-hidden", "true");
+    delIcon.textContent = "delete";
+    del.appendChild(delIcon);
+    del.setAttribute("aria-label", (item.label || "রিমাইন্ডার") + " মুছুন");
+    del.onclick = function(){
+      qxReminderRemove(item.id);
+      renderCustomList();
+      showToast("রিমাইন্ডার মুছে ফেলা হয়েছে");
+    };
+
+    row.appendChild(info);
+    row.appendChild(toggle);
+    row.appendChild(del);
+    return row;
+  }
+  function renderCustomList(){
+    customList.textContent = "";
+    window.qxReminders.get().items.filter(function(i){ return i.type === "custom"; })
+      .forEach(function(item){ customList.appendChild(buildCustomRow(item)); });
+  }
+  renderCustomList();
+  card.appendChild(customList);
+
+  const addRow = mk("div", "qx-azan-prayer-row");
+  const addInfo = mk("div", "qx-azan-prayer-info");
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.maxLength = 40;
+  nameInput.placeholder = "নাম, যেমন: সূরা কাহফ পড়া";
+  nameInput.className = "qx-azan-sound-select";
+  nameInput.setAttribute("aria-label", "নতুন রিমাইন্ডারের নাম");
+  const addTime = document.createElement("input");
+  addTime.type = "time";
+  addTime.value = "09:00";
+  addTime.className = "qx-azan-sound-select";
+  addTime.setAttribute("aria-label", "নতুন রিমাইন্ডারের সময়");
+  addInfo.appendChild(nameInput);
+  addInfo.appendChild(addTime);
+  const addBtn = mk("button", "qx-azan-test-btn", "+ যোগ করুন");
+  addBtn.type = "button";
+  addBtn.onclick = async function(){
+    const label = nameInput.value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!label) { showToast("রিমাইন্ডারের একটা নাম লিখুন"); return; }
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(addTime.value)) { showToast("সময় ঠিকভাবে বাছুন"); return; }
+    const customCount = window.qxReminders.get().items.filter(function(i){ return i.type === "custom"; }).length;
+    if (customCount >= QX_CUSTOM_REMINDER_MAX) { showToast("সর্বোচ্চ " + toBn(QX_CUSTOM_REMINDER_MAX) + "টি নিজের রিমাইন্ডার রাখা যায়"); return; }
+    if (!qxReminderUpsert({ id: qxNewReminderId(), type: "custom", time: addTime.value, on: true, label: label })) return;
+    nameInput.value = "";
+    renderCustomList();
+    showToast("রিমাইন্ডার যোগ হয়েছে");
+    await qxReminderAskNotify();
+  };
+  addRow.appendChild(addInfo);
+  addRow.appendChild(addBtn);
+  card.appendChild(addRow);
+
+  const note = mk("div", "note-box qx-azan-note");
+  note.append(
+    mk("span", "qx-azan-note-mark", "*"),
+    mk("span", "qx-azan-note-text", "অ্যাপ চালু থাকলে নির্ধারিত সময়ে রিমাইন্ডার আসবে; সময়ের ৫ মিনিটের মধ্যে অ্যাপ খুললেও আসবে। অ্যাপ বন্ধ থাকলে বা ফোন ব্রাউজারকে ঘুম পাড়ালে আসবে না।")
+  );
+  card.appendChild(note);
+  return card;
+}
+// [REMINDERS: suhoor, iftar, Quran, dua, dhikr + custom reminders (fixed daily time)] end
 
 
 // [DATA: Namaz-e-Nabvi chapters] start

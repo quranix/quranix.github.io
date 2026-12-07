@@ -1260,6 +1260,7 @@ function qxBuildPermissionsSection(){
 // [REMINDER-STORE: reminder list saved in one localStorage key] start
 /* রিমাইন্ডারের তালিকা একটাই কী-তে থাকে: "quranix_reminders" → { version: 1, items: [...] }
    প্রতিটি আইটেম: { id, type, time: "HH:MM", on: true/false, label }
+   ঐচ্ছিক (শুধু নামাজের সাথে বাঁধা সেহরি/ইফতারের জন্য): rel: "fajr" | "maghrib", offset: মিনিট (-180..180)
    type: suhoor | iftar | quran | dua | dhikr | custom
    - নামাজের অ্যালার্ট আলাদা, "prayerAlerts" কী-তে (আগে থেকেই ব্যাকআপে আছে)।
    - কী "quranix_" দিয়ে শুরু, তাই Full Reset নিজে থেকেই এটি মুছে দেয়।
@@ -1267,6 +1268,7 @@ function qxBuildPermissionsSection(){
    - এখানে শুধু সেভ ও পড়া; কখন কীভাবে বাজবে তা পরের ধাপে core.js-এ। */
 const QX_REMINDER_KEY = "quranix_reminders";
 const QX_REMINDER_TYPES = ["suhoor", "iftar", "quran", "dua", "dhikr", "custom"];
+const QX_REMINDER_RELS = ["fajr", "maghrib"];
 function qxCleanReminders(x){
   if (!x || typeof x !== "object" || Array.isArray(x)) return undefined;
   const items = [], seen = new Set();
@@ -1278,7 +1280,15 @@ function qxCleanReminders(x){
     if (!type || !id || !time || seen.has(id)) return;
     seen.add(id);
     const label = typeof it.label === "string" ? it.label.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 60) : "";
-    items.push({ id: id, type: type, time: time, on: it.on === true, label: label });
+    const clean = { id: id, type: type, time: time, on: it.on === true, label: label };
+    // ঐচ্ছিক: নামাজের সময়ের সাথে বাঁধা (rel = fajr/maghrib, offset = মিনিট; ঋণাত্মক মানে আগে)।
+    // এ ক্ষেত্রে time শুধু নামাজের সময় না পেলে বা পুরোনো ভার্সনে ব্যবহারের ভরসা-সময় (fallback)।
+    if (QX_REMINDER_RELS.indexOf(it.rel) !== -1) {
+      const offset = Number(it.offset);
+      clean.rel = it.rel;
+      clean.offset = Number.isInteger(offset) && offset >= -180 && offset <= 180 ? offset : 0;
+    }
+    items.push(clean);
   });
   return { version: 1, items: items };
 }
@@ -1830,6 +1840,29 @@ function qxOpenSettingsPopup(kind) {
       qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", function(){ window.qxOpenSettingsPopup("tafsir"); })
     ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
     section.appendChild(readingLinks);
+    // পড়ার সময় স্ক্রিন জাগিয়ে রাখা (লজিক quran.js-এর [WAKE-LOCK]); ডিফল্টে বন্ধ, ব্রাউজার সাপোর্ট না করলে সারিটাই দেখায় না।
+    if (window.qxWakeLock && window.qxWakeLock.supported()) {
+      const wakeRow = mk("label", "set-row");
+      const wakeLab = mk("span", "set-label", "পড়ার সময় স্ক্রিন জাগিয়ে রাখুন");
+      wakeLab.appendChild(mk("small", "qx-g-hint", "শুধু কুরআন পড়ার পেজে কাজ করে; ব্যাটারি বেশি খরচ হয়"));
+      const wakeSwitch = document.createElement("input");
+      wakeSwitch.type = "checkbox";
+      wakeSwitch.className = "set-switch";
+      wakeSwitch.checked = window.qxWakeLock.enabled();
+      wakeSwitch.setAttribute("aria-label", "পড়ার সময় স্ক্রিন জাগিয়ে রাখুন");
+      wakeSwitch.onchange = async function(){
+        const held = await window.qxWakeLock.setEnabled(wakeSwitch.checked);
+        if (!wakeSwitch.checked) return;
+        const inReader = document.body.classList.contains("reader-active");
+        showToast(inReader && !held
+          ? "এখন স্ক্রিন জাগিয়ে রাখা যায়নি। ব্যাটারি সেভার বন্ধ করে আবার চেষ্টা করুন।"
+          : "কুরআন পড়ার সময় স্ক্রিন জাগানো থাকবে");
+      };
+      wakeRow.appendChild(qxSetIco("wb_sunny"));
+      wakeRow.appendChild(wakeLab);
+      wakeRow.appendChild(wakeSwitch);
+      section.appendChild(wakeRow);
+    }
   } else if (kind === "font") {
     section.appendChild(choiceField("অ্যাপের সাইজ", [
       ["lite", "Light (সবচেয়ে বড়)"], ["medium", "Medium"], ["small", "Small"]
@@ -2097,13 +2130,21 @@ setInterval(checkPrayerAlerts, 5000);
 // [APP-INIT (restore view/nav)] end
 
 // [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)] start
-/* manifest.json-এর shortcuts থেকে অ্যাপ খুললে URL-এ ?action=নাম থাকে (যেমন ./?action=qibla)।
+/* manifest.json-এর shortcuts ও নোটিফিকেশন থেকে অ্যাপ খুললে URL-এ ?action=নাম থাকে (যেমন ./?action=qibla)।
    শুধু নিচের তালিকার নাম কাজ করে, অন্য যেকোনো মান উপেক্ষা করা হয়।
    এতে কোনো permission লাগে না এবং কোনো ডিভাইস ফিচার নিজে থেকে চালু হয় না:
    ব্যবহারকারী অ্যাপের নিচের মেনু থেকে যে পেজ খুলতেন, এখানে সেই পেজই খোলে।
    নতুন শর্টকাট যোগ করতে এই তালিকায় নাম যোগ করুন এবং manifest.json-এ একই নামের shortcut দিন। */
 var QX_LAUNCH_ACTIONS = {
   quran:   function(){ tab = "qmenu"; renderTabs(); setMode("quran"); },
+  // কুরআন রিমাইন্ডারে চাপলে: শেষ পড়া সূরা/পারা থাকলে সরাসরি সেখানে, না থাকলে কুরআন মেনুতেই থাকে।
+  resume:  function(){
+    tab = "qmenu"; renderTabs(); setMode("quran");
+    if (typeof last === "undefined" || !last) return;
+    const n = Number(last.n);
+    if (last.t === "s" && n >= 1 && n <= 114) openSurah(n, last.y);
+    else if (last.t === "j" && n >= 1 && n <= 30) openJuz(n, last.y);
+  },
   prayer:  function(){ prayerSubTab = "times"; setMode("prayer"); },
   qibla:   function(){ prayerSubTab = "qibla"; setMode("prayer"); },
   tasbih:  function(){ setMode("tasbih"); },

@@ -5578,8 +5578,9 @@ html[data-qx-theme]:not([data-qx-flat]):not([data-theme="dark"]):not([data-hc]) 
   --qx-main-color: var(--qx-home-accent, var(--qx-c-teal));
   --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 10%, var(--qx-c-white));
   --qx-bg: color-mix(in srgb, var(--qx-main-color) 5%, var(--qx-c-white));
-  --qx-card-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-white));
-  --qx-tile-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-white));
+  --qx-card-bg: var(--qx-c-white);
+  --qx-tile-bg: var(--qx-c-white);
+  --qx-hover: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-white));
   --qx-border: color-mix(in srgb, var(--qx-main-color) 22%, var(--qx-c-gray));
   --qx-main-soft: color-mix(in srgb, var(--qx-main-color) 16%, transparent);
 }
@@ -7046,8 +7047,8 @@ body.inside-page .ayah .bn {
 /* [TAFSIR-REDESIGN] end */
 
 /* ===== Tafsir page (QX-TFP) start ===== */
-/* সব সেকশনের মাঝে একই ফাঁক (--qx-tfp-gap), উপর থেকে নিচ পর্যন্ত; সেকশনের নিজস্ব আলাদা padding/margin নেই */
-.qx-tfp { --qx-tfp-size: 17px; --qx-tfp-gap: calc(16px * var(--qx-scale)); display: flex; flex-direction: column; gap: var(--qx-tfp-gap); max-width: 760px; margin: 0 auto; padding: var(--qx-tfp-gap) calc(14px * var(--qx-scale)); color: var(--qx-text-color); }
+/* সব সেকশনের মাঝে একই ফাঁক (--qx-tfp-gap), উপর থেকে নিচ পর্যন্ত; ডানে-বামে কোনো নিজস্ব padding নেই (main-এর padding-ই যথেষ্ট) */
+.qx-tfp { --qx-tfp-size: 17px; --qx-tfp-gap: calc(16px * var(--qx-scale)); display: flex; flex-direction: column; gap: var(--qx-tfp-gap); max-width: 760px; margin: 0 auto; padding: var(--qx-tfp-gap) 0; color: var(--qx-text-color); }
 .qx-tfp-bar { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--qx-scale)); }
 .qx-tfp-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: var(--qx-fs-xs); color: var(--qx-meta-color); }
 .qx-tfp-field-wide { grid-column: 1 / -1; }
@@ -7079,5 +7080,5 @@ body.inside-page .ayah .bn {
 .qx-tfp-nav > button { flex: 1; }
 .qx-tfp-nav > button:disabled { opacity: .45; }
 .qx-tfp-credit { margin: 0; text-align: center; color: var(--qx-meta-color); font-size: var(--qx-fs-xs); }
-@media (min-width: 600px) { .qx-tfp { padding-left: 24px; padding-right: 24px; } .qx-tfp-ar { font-size: calc(30px * var(--qx-scale)); } }
+@media (min-width: 600px) { .qx-tfp-ar { font-size: calc(30px * var(--qx-scale)); } }
 /* ===== Tafsir page (QX-TFP) end ===== */
