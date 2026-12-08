@@ -4253,8 +4253,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     info.appendChild(status);
 
     var actions = document.createElement('div');
-    actions.style.display = 'flex';
-    actions.style.gap = '6px';
+    actions.className = 'qx-file-item-actions';
 
     if (record.status !== 'complete') {
       actions.appendChild(createButton('আবার ডাউনলোড', function () {
@@ -4277,238 +4276,286 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     if (!box || !overlay) { console.error('[QX Download Manager] grid popup elements not found'); return; }
     var thisRender = ++renderSequence;
     overlay.classList.add('open');
-    // Fix double scrollbar: make box itself not scroll, shell scrolls once
-    box.style.cssText = 'overflow:visible !important; max-height:none !important;';
+    box.style.cssText = 'overflow:visible;max-height:none;';
     overlay.style.cssText = 'overflow:hidden;';
 
     var shell = document.createElement('div');
     shell.id = 'qxDlMarker';
     shell.className = 'qx-fm-root';
-    // SINGLE scrollbar only here
-    shell.style.cssText = 'display:flex;flex-direction:column;gap:0;background:#fff;max-height:85vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;';
+    shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;max-height:85vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;background:var(--qx-card-bg);color:var(--qx-text-color);padding:12px;box-sizing:border-box;';
+
+    function closePopup() {
+      overlay.classList.remove('open');
+      box.style.cssText = '';
+      overlay.style.cssText = '';
+    }
 
     // HEADER
     var header = document.createElement('div');
-    header.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 12px 10px 8px;border-bottom:1px solid rgba(0,0,0,.08);position:sticky;top:0;background:#fff;z-index:3;';
+    header.className = 'qx-file-toolbar';
+    header.style.cssText = 'position:sticky;top:-12px;z-index:3;margin:-12px -12px 0;padding:10px 12px;background:var(--qx-card-bg);border-bottom:1px solid var(--qx-border);';
+    var titleWrap = document.createElement('div');
+    titleWrap.className = 'qx-file-path';
+    titleWrap.style.cssText = 'flex:1;min-width:0;';
     var backBtn = document.createElement('button');
-    backBtn.type='button';
-    backBtn.innerHTML='←';
-    backBtn.style.cssText='width:40px;height:40px;border:none;background:none;font-size:20px;cursor:pointer;color:#5f6368;border-radius:50%;display:flex;align-items:center;justify-content:center;';
-    backBtn.onclick = function(){ overlay.classList.remove('open'); box.style.cssText=''; overlay.style.cssText=''; };
+    backBtn.type = 'button';
+    backBtn.className = 'qx-file-back';
+    backBtn.setAttribute('aria-label', 'বন্ধ করুন');
+    backBtn.textContent = '←';
+    backBtn.onclick = closePopup;
     var heading = document.createElement('div');
-    heading.style.cssText='flex:1;font-size:20px;font-weight:400;color:#202124;';
-    heading.textContent='Files';
+    heading.style.cssText = 'min-width:0;display:flex;flex-direction:column;gap:2px;';
+    var headingTitle = document.createElement('b');
+    headingTitle.textContent = 'ডাউনলোড ম্যানেজার';
+    var headingSub = document.createElement('small');
+    headingSub.textContent = 'অফলাইন ফাইল ও প্যাকেজ';
+    heading.append(headingTitle, headingSub);
+    titleWrap.append(backBtn, heading);
     var searchBtn = document.createElement('button');
-    searchBtn.type='button';
-    searchBtn.textContent='🔍';
-    searchBtn.style.cssText='width:40px;height:40px;border:none;background:none;font-size:16px;cursor:pointer;color:#5f6368;border-radius:50%;';
-    var moreBtnH = document.createElement('button');
-    moreBtnH.type='button';
-    moreBtnH.textContent='⋮';
-    moreBtnH.style.cssText='width:40px;height:40px;border:none;background:none;font-size:20px;cursor:pointer;color:#5f6368;border-radius:50%;';
-    header.append(backBtn, heading, searchBtn, moreBtnH);
+    searchBtn.type = 'button';
+    searchBtn.className = 'qx-file-view';
+    searchBtn.textContent = '⌕';
+    searchBtn.setAttribute('aria-label', 'সার্চে যান');
+    header.append(titleWrap, searchBtn);
 
     // STORAGE
-    var storage = document.createElement('div');
-    storage.style.cssText='padding:12px 16px 10px;border-bottom:1px solid rgba(0,0,0,.06);flex-shrink:0;';
-    var storageLabel = document.createElement('div');
-    storageLabel.style.cssText='font-size:13px;color:#5f6368;display:flex;justify-content:space-between;align-items:center;';
-    var storageTextLeft = document.createElement('span');
-    storageTextLeft.id='qxStorageText';
-    storageTextLeft.textContent='Storage • হিসাব হচ্ছে…';
-    storageLabel.appendChild(storageTextLeft);
+    var storage = document.createElement('section');
+    storage.className = 'qx-file-storage';
+    var storageHead = document.createElement('div');
+    storageHead.className = 'qx-file-storage-head';
+    var storageTitle = document.createElement('b');
+    storageTitle.textContent = 'স্টোরেজ ব্যবহার';
+    var storageTextLeft = document.createElement('small');
+    storageTextLeft.id = 'qxStorageText';
+    storageTextLeft.textContent = 'হিসাব হচ্ছে…';
+    storageHead.append(storageTitle, storageTextLeft);
     var storageTrack = document.createElement('div');
-    storageTrack.style.cssText='height:4px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden;margin-top:10px;';
-    var storageFill = document.createElement('div');
-    storageFill.id='qxStorageFill';
-    storageFill.style.cssText='height:100%;width:0;background:#1a73e8;border-radius:99px;transition:width .3s;';
+    storageTrack.className = 'qx-file-storage-track';
+    var storageFill = document.createElement('span');
+    storageFill.id = 'qxStorageFill';
     storageTrack.appendChild(storageFill);
     var filePickerRow = document.createElement('div');
-    filePickerRow.style.cssText='display:flex;gap:8px;margin-top:12px;';
+    filePickerRow.style.cssText = 'display:flex;justify-content:flex-end;margin-top:10px;';
     var openFileBtn = document.createElement('button');
-    openFileBtn.type='button';
-    openFileBtn.innerHTML='📁 ফাইল খুলুন';
-    openFileBtn.style.cssText='padding:6px 14px;border-radius:20px;border:1px solid rgba(0,0,0,.16);background:#fff;color:#202124;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;';
-    openFileBtn.onclick = function(){
+    openFileBtn.type = 'button';
+    openFileBtn.className = 'qx-btn ghost';
+    openFileBtn.textContent = 'ফাইল খুলুন';
+    openFileBtn.onclick = function () {
       if (typeof window.qxPickDocFile === 'function') {
-        window.qxPickDocFile().then(function(opened){ if(opened){ overlay.classList.remove('open'); box.style.cssText=''; overlay.style.cssText=''; } });
+        window.qxPickDocFile().then(function (opened) { if (opened) closePopup(); });
       } else if (typeof window.qxOpenDocFile === 'function') {
-        var input = document.createElement('input'); input.type='file'; input.accept='.pdf,.txt,.md,.mp3,.m4a,.aac,.ogg,.wav';
-        input.onchange = function(){ var f=input.files[0]; if(f) window.qxOpenDocFile(f,null); }; input.click();
-      } else { if (typeof showToast === 'function') showToast('ফাইল পিকার পাওয়া যাচ্ছে না'); }
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.pdf,.txt,.md,.mp3,.m4a,.aac,.ogg,.wav';
+        input.onchange = function () {
+          var file = input.files[0];
+          if (file) window.qxOpenDocFile(file, null);
+        };
+        input.click();
+      } else if (typeof showToast === 'function') {
+        showToast('ফাইল পিকার পাওয়া যাচ্ছে না');
+      }
     };
     filePickerRow.appendChild(openFileBtn);
-    storage.append(storageLabel, storageTrack, filePickerRow);
+    storage.append(storageHead, storageTrack, filePickerRow);
 
     // SEARCH
     var search = document.createElement('input');
-    search.type='search';
-    search.placeholder='ফাইল বা প্যাকেজ খুঁজুন…';
-    search.style.cssText='margin:10px 16px 4px;padding:10px 14px;border-radius:8px;font-size:14px;outline:none;width:calc(100% - 32px);box-sizing:border-box;background:#f1f3f4;border:1px solid transparent;flex-shrink:0;';
-    searchBtn.onclick = function(){ search.focus(); };
+    search.type = 'search';
+    search.className = 'pp-input';
+    search.placeholder = 'ফাইল বা প্যাকেজ খুঁজুন…';
+    search.setAttribute('aria-label', 'ফাইল বা প্যাকেজ খুঁজুন');
+    search.style.cssText = 'width:100%;min-width:0;box-sizing:border-box;padding:10px 12px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);font:inherit;';
+    searchBtn.onclick = function () { search.focus(); };
 
-    // FOLDERS GRID
+    // FOLDERS
     var folders = document.createElement('div');
-    folders.style.cssText='padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;flex-shrink:0;';
+    folders.className = 'qx-file-folders';
     var folderNames = [
-      ['all', 'সব ফাইল'],
-      ['translation', 'অনুবাদ'],
-      ['tafsir', 'তাফসির'],
-      ['audio', 'অডিও']
+      ['all', 'সব ফাইল', 'folder_open'],
+      ['translation', 'অনুবাদ', 'translate'],
+      ['tafsir', 'তাফসির', 'menu_book'],
+      ['audio', 'অডিও', 'headphones']
     ];
     var activeFolder = 'all';
     var rows = [];
     var packages = readPackageMeta();
 
-    function folderCount(type){
-      if(type==='all') return Object.keys(packages).filter(function(k){ var r=packages[k]; return r && r.status; }).length;
-      return Object.keys(packages).filter(function(k){ var r=packages[k]; return r && r.type===type && r.status; }).length;
+    function folderCount(type) {
+      return Object.keys(packages).filter(function (key) {
+        var record = packages[key];
+        return record && record.status && (type === 'all' || record.type === type);
+      }).length;
     }
 
-    function renderFoldersUI(){
+    function renderFoldersUI() {
       folders.replaceChildren();
-      folderNames.forEach(function(entry){
-        var key=entry[0], label=entry[1];
-        var isActive = activeFolder===key;
+      folderNames.forEach(function (entry) {
+        var key = entry[0];
         var btn = document.createElement('button');
-        btn.type='button';
-        btn.style.cssText='text-align:left;padding:14px;border-radius:12px;border:1px solid '+(isActive?'#1a73e8':'rgba(0,0,0,.12)')+';background:'+(isActive?'#e8f0fe':'#fff')+';cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:84px;transition:border .15s;';
-        btn.dataset.qxFolder=key;
-        var icon = document.createElement('div');
-        icon.style.cssText='font-size:22px;line-height:1;';
-        icon.textContent='📁';
-        var nameEl = document.createElement('div');
-        nameEl.style.cssText='font-size:13px;font-weight:500;color:#202124;';
-        nameEl.textContent=label;
-        var metaEl = document.createElement('div');
-        metaEl.style.cssText='font-size:11px;color:#5f6368;';
-        metaEl.textContent = folderCount(key) + ' items';
-        btn.append(icon, nameEl, metaEl);
-        btn.onclick = function(){ activeFolder=key; renderFolderContent(); renderFoldersUI(); };
+        btn.type = 'button';
+        btn.className = 'qx-file-folder' + (activeFolder === key ? ' is-active' : '');
+        btn.dataset.qxFolder = key;
+        btn.setAttribute('aria-pressed', activeFolder === key ? 'true' : 'false');
+        var icon = document.createElement('span');
+        icon.className = 'ms';
+        icon.textContent = entry[2];
+        var name = document.createElement('b');
+        name.textContent = entry[1];
+        var count = document.createElement('small');
+        count.textContent = folderCount(key) + 'টি ফাইল';
+        btn.append(icon, name, count);
+        btn.onclick = function () {
+          activeFolder = key;
+          renderFoldersUI();
+          renderFolderContent();
+        };
         folders.appendChild(btn);
       });
     }
 
-    // CONTENT - file list
+    // FILE LIST
     var content = document.createElement('div');
-    content.style.cssText='display:flex;flex-direction:column;gap:0;background:#fff;flex:1;';
+    content.className = 'qx-file-list';
+    content.style.cssText = 'display:flex;flex-direction:column;min-width:0;';
 
-    function makeSectionHeader(title){
+    function makeSectionHeader(title, count) {
       var h = document.createElement('div');
-      h.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:16px 16px 6px;font-size:13px;font-weight:500;color:#202124;flex-shrink:0;';
-      var t = document.createElement('span'); t.textContent=title;
-      var seeAll = document.createElement('button');
-      seeAll.type='button'; seeAll.textContent='SEE ALL';
-      seeAll.style.cssText='border:none;background:none;color:#1a73e8;font-size:11px;font-weight:500;cursor:pointer;letter-spacing:.4px;';
-      seeAll.onclick = function(){ activeFolder='all'; renderFolderContent(); renderFoldersUI(); };
-      h.append(t, seeAll);
+      h.className = 'qx-file-section-title';
+      h.dataset.qxAllSection = 'true';
+      h.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 2px 2px;';
+      var label = document.createElement('span');
+      label.textContent = title;
+      h.appendChild(label);
+      if (typeof count === 'number') {
+        var total = document.createElement('small');
+        total.textContent = String(count);
+        h.appendChild(total);
+      }
       return h;
     }
 
-    function makeListContainer(){
-      var c = document.createElement('div');
-      c.style.cssText='background:#fff;display:flex;flex-direction:column;';
-      return c;
+    function makeListContainer() {
+      var list = document.createElement('div');
+      list.style.cssText = 'display:flex;flex-direction:column;min-width:0;';
+      return list;
     }
 
-    function addPackageRow(record, key, parent){
+    function addPackageRow(record, key, parent) {
       var row = createPackageRow(record, key);
+      row.dataset.qxCategory = record.type || key.split('|')[0];
       rows.push(row);
       parent.appendChild(row);
     }
 
-    function addDownloadChoice(parent, title, buttonLabel, type, id, category){
+    function addDownloadChoice(parent, title, buttonLabel, type, id, category) {
       var row = document.createElement('div');
-      row.className='qx-fm-file-row';
-      row.dataset.qxCategory=category;
-      row.style.cssText='display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid rgba(0,0,0,.06);background:#fff;';
-      var iconWrap = document.createElement('div');
-      iconWrap.style.cssText='width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(0,0,0,.08);background:#fff;font-size:18px;';
-      iconWrap.textContent = category==='translation' ? '📄' : category==='tafsir' ? '📖' : '🎧';
+      row.className = 'dl-item';
+      row.dataset.qxCategory = category;
       var info = document.createElement('div');
-      info.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;';
-      var b = document.createElement('b');
-      b.style.cssText='font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#202124;';
-      b.textContent=title;
-      var small = document.createElement('small');
-      small.style.cssText='font-size:11px;color:#5f6368;';
-      small.textContent='Available • Tap to download';
-      info.append(b, small);
+      info.style.cssText = 'display:flex;flex-direction:column;gap:3px;min-width:0;';
+      var name = document.createElement('b');
+      name.textContent = title;
+      var note = document.createElement('small');
+      note.textContent = 'ডাউনলোডের জন্য প্রস্তুত';
+      note.style.color = 'var(--qx-meta-color)';
+      info.append(name, note);
       var btn = document.createElement('button');
-      btn.type='button';
-      btn.textContent='DOWNLOAD';
-      btn.style.cssText='border:none;background:none;color:#1a73e8;font-weight:500;font-size:12px;cursor:pointer;padding:6px 8px;flex-shrink:0;';
-      btn.onclick = function(){ runPackage(type, id, title); };
-      row.append(iconWrap, info, btn);
+      btn.type = 'button';
+      btn.className = 'qx-btn ghost';
+      btn.textContent = buttonLabel;
+      btn.onclick = function () { runPackage(type, id, title); };
+      row.append(info, btn);
       rows.push(row);
       parent.appendChild(row);
     }
 
-    function filterRows(){
+    function filterRows() {
       var query = search.value.trim().toLocaleLowerCase();
       var visible = 0;
-      rows.forEach(function(row){
+      rows.forEach(function (row) {
         var category = row.dataset.qxCategory || '';
-        var matchesFolder = activeFolder==='all' || category===activeFolder;
-        var matchesQuery = !query || row.textContent.toLocaleLowerCase().indexOf(query) >=0;
+        var matchesFolder = activeFolder === 'all' || category === activeFolder;
+        var matchesQuery = !query || row.textContent.toLocaleLowerCase().indexOf(query) >= 0;
         var show = matchesFolder && matchesQuery;
         row.style.display = show ? '' : 'none';
-        if(show) visible++;
+        if (show) visible++;
       });
-      // show empty state if needed
       var empty = content.querySelector('#qxEmptyState');
-      if(empty) empty.style.display = visible ? 'none' : 'block';
+      if (empty) empty.style.display = visible ? 'none' : 'block';
     }
 
-    function renderFolderContent(){
+    function renderFolderContent() {
       rows = [];
       content.replaceChildren();
-      var list;
-      if(activeFolder==='all'){
-        var recentHeader = makeSectionHeader('Recent files');
-        list = makeListContainer();
-        var completeCount=0;
-        var keys = Object.keys(packages).sort(function(a,b){ var ra=packages[a], rb=packages[b]; return (rb.updated||'').localeCompare(ra.updated||''); });
-        keys.forEach(function(key){
-          var rec=packages[key];
-          if(rec && ['complete','incomplete','paused','downloading'].includes(rec.status)){
-            addPackageRow(rec, key, list);
-            completeCount++;
-          }
+      var list = makeListContainer();
+      var keys = Object.keys(packages).sort(function (a, b) {
+        var ra = packages[a], rb = packages[b];
+        return (rb.updated || '').localeCompare(ra.updated || '');
+      });
+
+      if (activeFolder === 'all') {
+        var completed = keys.filter(function (key) {
+          return packages[key] && packages[key].status === 'complete';
         });
-        var empty = document.createElement('div');
-        empty.id='qxEmptyState';
-        empty.style.cssText='padding:20px 16px;color:#5f6368;font-size:13px;display:'+(completeCount?'none':'block')+';';
-        empty.textContent= completeCount ? '' : 'এখনো কোনো ফাইল ডাউনলোড করা হয়নি। নিচে থেকে ডাউনলোড করুন।';
-        list.appendChild(empty);
-        var availHeader = makeSectionHeader('Available to download');
-        var availList = makeListContainer();
-        addDownloadChoice(availList, 'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া', 'ডাউনলোড', 'translation', 'bn.zakaria', 'translation');
-        addDownloadChoice(availList, 'English · Marmaduke Pickthall', 'ডাউনলোড', 'translation', 'en.pickthall', 'translation');
-        (typeof TAFSIRS !== 'undefined' ? TAFSIRS : []).forEach(function(item){ addDownloadChoice(availList, item[1], 'ডাউনলোড', 'tafsir', item[0], 'tafsir'); });
-        (typeof RECITERS !== 'undefined' ? RECITERS : []).forEach(function(item){ addDownloadChoice(availList, 'অডিও · ' + item[1], 'ডাউনলোড', 'audio', item[0], 'audio'); });
-        content.append(recentHeader, list, availHeader, availList);
-      } else {
-        var titleMap = {translation:'অনুবাদ', tafsir:'তাফসির', audio:'অডিও'};
-        var header = makeSectionHeader(titleMap[activeFolder] || activeFolder);
-        list = makeListContainer();
-        var count=0;
-        Object.keys(packages).forEach(function(key){
-          var rec=packages[key];
-          if(rec && rec.type===activeFolder && ['complete','incomplete','paused','downloading'].includes(rec.status)){
-            addPackageRow(rec, key, list); count++;
-          }
+        var pending = keys.filter(function (key) {
+          return packages[key] && ['incomplete', 'paused', 'downloading'].includes(packages[key].status);
         });
-        // show available for this type
-        if(activeFolder==='translation'){
-          addDownloadChoice(list, 'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া', 'ডাউনলোড', 'translation', 'bn.zakaria', 'translation');
-          addDownloadChoice(list, 'English · Marmaduke Pickthall', 'ডাউনলোড', 'translation', 'en.pickthall', 'translation');
-        } else if(activeFolder==='tafsir'){
-          (typeof TAFSIRS !== 'undefined' ? TAFSIRS : []).forEach(function(item){ addDownloadChoice(list, item[1], 'ডাউনলোড', 'tafsir', item[0], 'tafsir'); });
-        } else if(activeFolder==='audio'){
-          (typeof RECITERS !== 'undefined' ? RECITERS : []).forEach(function(item){ addDownloadChoice(list, 'অডিও · ' + item[1], 'ডাউনলোড', 'audio', item[0], 'audio'); });
+
+        content.appendChild(makeSectionHeader('ডাউনলোড সম্পন্ন', completed.length));
+        completed.forEach(function (key) { addPackageRow(packages[key], key, list); });
+        content.appendChild(list);
+
+        var pendingList = makeListContainer();
+        content.appendChild(makeSectionHeader('অসম্পূর্ণ / চলমান', pending.length));
+        pending.forEach(function (key) { addPackageRow(packages[key], key, pendingList); });
+        content.appendChild(pendingList);
+
+        if (!completed.length && !pending.length) {
+          var empty = document.createElement('div');
+          empty.id = 'qxEmptyState';
+          empty.style.cssText = 'padding:12px 2px;color:var(--qx-meta-color);font-size:var(--qx-fs-sm);';
+          empty.textContent = 'এখনো কোনো ফাইল ডাউনলোড করা হয়নি।';
+          content.appendChild(empty);
         }
-        content.append(header, list);
+
+        var available = makeListContainer();
+        content.appendChild(makeSectionHeader('ডাউনলোডের জন্য উপলভ্য'));
+        addDownloadChoice(available, 'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া', 'ডাউনলোড', 'translation', 'bn.zakaria', 'translation');
+        addDownloadChoice(available, 'English · Marmaduke Pickthall', 'ডাউনলোড', 'translation', 'en.pickthall', 'translation');
+        (typeof TAFSIRS !== 'undefined' ? TAFSIRS : []).forEach(function (item) {
+          addDownloadChoice(available, item[1], 'ডাউনলোড', 'tafsir', item[0], 'tafsir');
+        });
+        (typeof RECITERS !== 'undefined' ? RECITERS : []).forEach(function (item) {
+          addDownloadChoice(available, 'অডিও · ' + item[1], 'ডাউনলোড', 'audio', item[0], 'audio');
+        });
+        content.appendChild(available);
+      } else {
+        var titleMap = { translation: 'অনুবাদ', tafsir: 'তাফসির', audio: 'অডিও' };
+        var filtered = keys.filter(function (key) {
+          var record = packages[key];
+          return record && record.type === activeFolder &&
+            ['complete', 'incomplete', 'paused', 'downloading'].includes(record.status);
+        });
+        content.appendChild(makeSectionHeader('ডাউনলোড করা ফাইল', filtered.length));
+        filtered.forEach(function (key) { addPackageRow(packages[key], key, list); });
+        content.appendChild(list);
+
+        var availableList = makeListContainer();
+        content.appendChild(makeSectionHeader('আরও ' + (titleMap[activeFolder] || activeFolder) + ' ডাউনলোড'));
+        if (activeFolder === 'translation') {
+          addDownloadChoice(availableList, 'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া', 'ডাউনলোড', 'translation', 'bn.zakaria', 'translation');
+          addDownloadChoice(availableList, 'English · Marmaduke Pickthall', 'ডাউনলোড', 'translation', 'en.pickthall', 'translation');
+        } else if (activeFolder === 'tafsir') {
+          (typeof TAFSIRS !== 'undefined' ? TAFSIRS : []).forEach(function (item) {
+            addDownloadChoice(availableList, item[1], 'ডাউনলোড', 'tafsir', item[0], 'tafsir');
+          });
+        } else if (activeFolder === 'audio') {
+          (typeof RECITERS !== 'undefined' ? RECITERS : []).forEach(function (item) {
+            addDownloadChoice(availableList, 'অডিও · ' + item[1], 'ডাউনলোড', 'audio', item[0], 'audio');
+          });
+        }
+        content.appendChild(availableList);
       }
       filterRows();
     }
@@ -4516,31 +4563,37 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     search.addEventListener('input', filterRows);
 
     var progressBox = document.createElement('div');
-    progressBox.style.cssText='padding:10px 16px;border-top:1px solid rgba(0,0,0,.08);display:none;flex-shrink:0;position:sticky;bottom:0;background:#fff;';
-    if(activeJob && !activeJob.finished){
-      progressBox.style.display='block';
+    progressBox.style.cssText = 'padding:12px;border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);display:none;flex-shrink:0;background:var(--qx-card-bg);';
+    if (activeJob && !activeJob.finished) {
+      progressBox.style.display = 'block';
       var progressTitle = document.createElement('div');
-      progressTitle.id='qxPackageStatus';
-      progressTitle.style.cssText='font-size:12px;color:#202124;margin-bottom:6px;';
-      progressTitle.textContent='ডাউনলোড হচ্ছে';
+      progressTitle.id = 'qxPackageStatus';
+      progressTitle.style.cssText = 'font-size:var(--qx-fs-sm);color:var(--qx-text-color);font-weight:700;margin-bottom:8px;';
+      progressTitle.textContent = 'ডাউনলোড হচ্ছে';
       var progressBar = document.createElement('div');
-      progressBar.style.cssText='height:4px;background:rgba(0,0,0,.12);border-radius:99px;overflow:hidden;';
-      var progressFill = document.createElement('div');
-      progressFill.id='qxPackageProgressBar';
-      progressFill.style.cssText='height:100%;width:0;background:#1a73e8;transition:width .2s;';
+      progressBar.className = 'qx-file-storage-track';
+      var progressFill = document.createElement('span');
+      progressFill.id = 'qxPackageProgressBar';
       progressBar.appendChild(progressFill);
       var progressPct = document.createElement('div');
-      progressPct.id='qxPackagePct';
-      progressPct.style.cssText='font-size:11px;color:#5f6368;margin-top:6px;';
-      progressPct.textContent='0%';
+      progressPct.id = 'qxPackagePct';
+      progressPct.style.cssText = 'font-size:var(--qx-fs-xs);color:var(--qx-meta-color);margin-top:6px;';
+      progressPct.textContent = '0%';
       var actions = document.createElement('div');
-      actions.style.cssText='display:flex;gap:8px;margin-top:8px;';
-      var pauseBtn = document.createElement('button'); pauseBtn.type='button'; pauseBtn.textContent='Pause';
-      pauseBtn.style.cssText='padding:6px 12px;border-radius:16px;border:1px solid rgba(0,0,0,.16);background:#fff;font-size:12px;cursor:pointer;';
-      pauseBtn.onclick = function(){ activeJob.paused=!activeJob.paused; setProgress(activeJob, activeJob.paused?'Paused':'Downloading'); };
-      var cancelBtn = document.createElement('button'); cancelBtn.type='button'; cancelBtn.textContent='Cancel';
-      cancelBtn.style.cssText='padding:6px 12px;border-radius:16px;border:none;background:#f1f3f4;font-size:12px;cursor:pointer;';
-      cancelBtn.onclick = function(){ activeJob.cancelled=true; };
+      actions.style.cssText = 'display:flex;gap:8px;margin-top:10px;';
+      var pauseBtn = document.createElement('button');
+      pauseBtn.type = 'button';
+      pauseBtn.className = 'qx-btn ghost';
+      pauseBtn.textContent = 'Pause';
+      pauseBtn.onclick = function () {
+        activeJob.paused = !activeJob.paused;
+        setProgress(activeJob, activeJob.paused ? 'Paused' : 'Downloading');
+      };
+      var cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'qx-btn ghost';
+      cancelBtn.textContent = 'Cancel';
+      cancelBtn.onclick = function () { activeJob.cancelled = true; };
       actions.append(pauseBtn, cancelBtn);
       progressBox.append(progressTitle, progressBar, progressPct, actions);
     }
@@ -4550,25 +4603,28 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     renderFoldersUI();
     renderFolderContent();
 
-    if(navigator.storage && navigator.storage.estimate){
-      try{
+    if (navigator.storage && navigator.storage.estimate) {
+      try {
         var estimate = await navigator.storage.estimate();
-        if(thisRender!==renderSequence) return;
-        var used = Number(estimate.usage||0);
-        var quota = Number(estimate.quota||0);
-        var txtEl = document.getElementById('qxStorageText');
+        if (thisRender !== renderSequence) return;
+        var used = Number(estimate.usage || 0);
+        var quota = Number(estimate.quota || 0);
+        var textEl = document.getElementById('qxStorageText');
         var fillEl = document.getElementById('qxStorageFill');
-        if(txtEl) txtEl.textContent = 'Storage • ' + bytesLabel(used) + ' used of ' + (quota?bytesLabel(quota):'—');
-        if(fillEl && quota) fillEl.style.width = Math.min(100, used/quota*100) + '%';
-      }catch(e){
-        var te=document.getElementById('qxStorageText'); if(te) te.textContent='Storage • হিসাব পাওয়া যায়নি';
+        if (textEl) textEl.textContent = bytesLabel(used) + ' ব্যবহৃত / ' + (quota ? bytesLabel(quota) : '—');
+        if (fillEl && quota) fillEl.style.width = Math.min(100, used / quota * 100) + '%';
+      } catch (e) {
+        var textError = document.getElementById('qxStorageText');
+        if (textError) textError.textContent = 'স্টোরেজের হিসাব পাওয়া যায়নি';
       }
     }
 
-    var mini=document.getElementById('gDlMini');
-    if(mini){
-      var count = Object.keys(packages).filter(function(k){ return packages[k] && ['complete','incomplete','paused','downloading'].includes(packages[k].status); }).length;
-      mini.textContent = count + ' files';
+    var mini = document.getElementById('gDlMini');
+    if (mini) {
+      var count = Object.keys(packages).filter(function (key) {
+        return packages[key] && ['complete', 'incomplete', 'paused', 'downloading'].includes(packages[key].status);
+      }).length;
+      mini.textContent = count + 'টি ফাইল';
     }
   }
 
