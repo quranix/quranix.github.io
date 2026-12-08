@@ -163,11 +163,11 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 
 প্রতিটি ক্ষেত্রে Arabic/Bengali/English পাঠ, grading, sanad-সংক্রান্ত text ও অন্যান্য content অপরিবর্তিত রাখা হয়েছে। শুধু record-এর chapter path, `chapter` এবং `reference.chapter`/ `reference.hadith` ঠিক করা হয়েছে।
 
-| Hadith | ভুল ফাইল ও আগের local reference | সঠিক ফাইল ও in-book reference |
+| Hadith | প্রাথমিক অবস্থান | যাচাইকৃত চূড়ান্ত অবস্থান |
 |---|---|---|
 | 2298 | `chapter-32.js`, Book 32 / Hadith 14 | `chapter-35.js`, Book 35 / Hadith 4 |
 | 2795 | `chapter-39.js`, Book 39 / Hadith 19 | `chapter-43.js`, Book 43 / Hadith 68 |
-| 3723 | `chapter-47.js`, Book 47 / Hadith 325 | `chapter-49.js`, Book 49 / Hadith 120 |
+| 3723 | `chapter-47.js`, Book 47 / Hadith 325 | `chapter-47.js`, Book 47 / Hadith 325 — অপরিবর্তিত |
 
 - 2298-এর জন্য Sunnah.com page-এ Book 35 / Hadith 4; 2795-এর জন্য Book 43 / Hadith 68; 3723-এর জন্য Book 47 / Hadith 325 স্পষ্টভাবে দেখানো আছে।
 - **গুরুত্বপূর্ণ:** Hadith 3723-এর Sunnah.com in-book reference হলো Book 47 / Hadith 325; তাই এটি `chapter-49.js`-এ সরানোর সিদ্ধান্ত ভুল হতো। প্রাথমিক অডিটের সেই অনুমান বাতিল করা হলো। এই record-এর সঠিক ফাইল `chapter-47.js`-ই; এটি সরানো হয়নি।
@@ -208,7 +208,7 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 - ১২৯টি issue-flagged record-এর প্রতিটি flag যাচাই; false-positive হলে শুধু প্রমাণসহ flag সংশোধন।
 - ফাঁকা Arabic text, Bengali fallback/pending এবং auto-filled translation আলাদা করে record-level source verification।
 - 2298 ও 2795-এর chapter move-এর পরে source/destination file-এ local numbering sequence ও chapter totals পুনরায় যাচাই।
-- Hadith 3723 ভুলভাবে সরানো হয়নি; Sunnah.com অনুযায়ী এটি Book 47 / Hadith 325 এবং `chapter-47.js`-এ থাকবে।
+- Hadith 3723-এর final অবস্থান `chapter-47.js`, Book 47 / Hadith 325; সাময়িক ভুল স্থানান্তরটি সংশোধন করা হয়েছে।
 - কোনো Arabic, sanad, translation বা grading নির্ভরযোগ্য নির্দিষ্ট source ছাড়া পরিবর্তন করা হবে না।
 
 ### 3.6 প্রাথমিক অডিটে সংশোধনযোগ্য ভুল নোট
@@ -218,3 +218,16 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 - আগের প্রাথমিক বার্তায় ১০২টি schema issue বলা হয়েছিল; পূর্ণ chapter scan-এ ১২৯টি issue-flagged record পাওয়া গেছে। ১০২ সংখ্যাটি বাতিল।
 - এই section-এর record count ও file state 2026-12-08-এর main branch যাচাইয়ের ভিত্তিতে লেখা।
 
+
+
+### 3.7 T-01 follow-up — Hadith 3723-এর ভুল সাময়িক স্থানান্তর ফিরিয়ে দেওয়া
+
+- **কারণ:** Sunnah.com-এর নির্দিষ্ট Hadith 3723 page-এ In-book reference = Book 47 / Hadith 325। তাই `chapter-49.js` / Book 49 / Hadith 120-এ স্থানান্তরটি ভুল ছিল।
+- **করা correction:** রেকর্ডটি `chapter-49.js` থেকে `chapter-47.js`-এ ফিরিয়ে আনা হয়েছে; `chapter=47` এবং `reference={chapter:47, hadith:325}` পুনঃস্থাপন।
+- **চূড়ান্ত count:** Chapter 47 = 424; Chapter 49 = 351; collection total = 3,998।
+- **সংশোধনী commits:**
+  - `chapter-47.js`: https://github.com/quranix/quranix.github.io/commit/07446b28cce3764c27a99e50153c87fa4ec6c857
+  - `chapter-49.js`: https://github.com/quranix/quranix.github.io/commit/ae3a8cdcb57045e5701ab8b8eed68c1056434aa8
+  - `chapters.json`: https://github.com/quranix/quranix.github.io/commit/737f2a3dd5b3b102aada9d2390df3ee883a305fb
+  - `sw.js`: https://github.com/quranix/quranix.github.io/commit/9cc0e5842b97b2d92af558ea7f4be76437cab242
+- **Cache version:** `quranix-v2.0.228`।
