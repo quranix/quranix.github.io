@@ -286,13 +286,13 @@ window.qxOpenHadithDisplaySettings = function(){
   window.goHome=goHome;
   document.addEventListener('click',function(e){
     var t=e.target.closest&&e.target.closest('.app-logo,#title');
-    if(!t || document.body.classList.contains('inside-page') || document.body.classList.contains('qx-hdr-inner')) return;
+    if(!t) return;
     goHome();
   });
   document.addEventListener('keydown',function(e){
     if(e.key!=='Enter'&&e.key!==' ') return;
     var t=e.target.closest&&e.target.closest('.app-logo,#title');
-    if(!t || document.body.classList.contains('inside-page') || document.body.classList.contains('qx-hdr-inner')) return;
+    if(!t) return;
     e.preventDefault(); goHome();
   });
   // label row sticks right under the header: keep its offset equal to the real header height
@@ -3290,7 +3290,7 @@ window.qxInvalidateReaderRender = function(){
 // [HEADER-STATE] start
 /* হোম পেজে লোগো। অন্য সব মেনু ও পেজে লোগোর জায়গায় ব্যাক বাটন বসে এবং শিরোনামে শুধু মূল আইটেমের নাম থাকে।
    হোম = কুরআন মোডের 'home' ট্যাব, রিডার ও ভিতরের পেজ বাদে। বডিতে qx-hdr-inner ক্লাস থাকলে লোগো লুকায়। */
-/* হোম ও আরও পেজে হেডারের সার্চ বাটনে গ্লোব (public), বাকি পেজে আগের search আইকন। */
+/* হোম ও My Space পেজে হেডারের সার্চ বাটনে গ্লোব (public), বাকি পেজে আগের search আইকন। */
 function qxSetHeaderSearchIcon(btn, isGlobal){
   const ms = btn.querySelector(".ms");
   if (ms) ms.textContent = isGlobal ? "public" : "search";
