@@ -3443,7 +3443,7 @@ body.reader-active #app {
 }
 
 .ayah.read-done {
-  border-left: 3px solid var(--qx-main-color);
+  border-left: 3px solid var(--qx-border-accent);
 }
 
 /* ⋯ মেনু খোলা থাকলে ওই আয়াত-কার্ডটি পরের কার্ডগুলোর ওপরে থাকবে */
