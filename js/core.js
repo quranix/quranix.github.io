@@ -461,7 +461,7 @@
  * =========================================================================== */
 
 /* js/app-core.js
-   WHAT IT IS: first part of the old js/app-core.js. Tools and pages: custom dialog, nav, More page,
+   WHAT IT IS: first part of the old js/app-core.js. Tools and pages: custom dialog, nav, My Space page,
    section pages, saved page, prayer times, qibla, prayer alerts, namaz learn, tasbih, dua.
    LOADS: after js/quran.js, before js/app-settings.js and js/app-features.js.
    The rest of the old file (app prefs, themes, back navigation, gestures, backup, settings, init,
@@ -741,19 +741,19 @@ function qxRow(icon, title, sub, onclick){
 }
 // [DATA: Ramadan, Kalima, QX_SECTIONS + qxRow] end
 // [PAGE-TOOLS: grid/list + card show/hide sheet] start
-/* ===== পেজ টুলবার (হোম ও "আরও" পেজ): গ্রিড/লিস্ট + কার্ড দেখানো/লুকানো + কার্ড সাজানো =====
+/* ===== পেজ টুলবার (হোম ও My Space): গ্রিড/লিস্ট + কার্ড দেখানো/লুকানো + কার্ড সাজানো =====
    পছন্দ localStorage-এ সেভ থাকে, রিফ্রেশ দিলেও থাকে। প্রতিটা পেজের নিজস্ব সেভ:
-     ভিউ:   quranix_view_home / quranix_view_more   ("grid" = ডিফল্ট, "list")
-     কার্ড: quranix_cards_home / quranix_cards_more  ({ order: [id...], hidden: [id...] })
+     ভিউ:   quranix_view_home / quranix_view_myspace   ("grid" = ডিফল্ট, "list")
+     কার্ড: quranix_cards_home / quranix_cards_myspace  ({ order: [id...], hidden: [id...] })
    qxPageTools(page, groups, onChange) টুলবার বানায়; groups = [{ title, items: [{ id, title, icon }] }] (ডিফল্ট ক্রমে; icon ঐচ্ছিক) */
-const QX_VIEW_KEY = { home: "quranix_view_home", more: "quranix_view_more", myspace: "quranix_view_myspace" };
-const QX_CARDS_KEY = { home: "quranix_cards_home", more: "quranix_cards_more", myspace: "quranix_cards_myspace" };
+const QX_VIEW_KEY = { home: "quranix_view_home", myspace: "quranix_view_myspace" };
+const QX_CARDS_KEY = { home: "quranix_cards_home", myspace: "quranix_cards_myspace" };
 const QX_DASH_EDIT_PATH = "M11,11V4H22v7H11ZM2,20V13H12v7H2Zm0-9V4H9v7H2ZM13,9h7V6H13V9ZM4,18h6V15H4v3ZM4,9H7V6H4V9Zm9,0Zm-3,6ZM7,9Zm7,13V18.93l5.53-5.5q0.22-0.22 0.5-0.32T20.58,13q0.3,0 0.57,0.11q0.27,0.11 0.5,0.34l0.93,0.93q0.22,0.22 0.32,0.5T23,15.43t-0.1,0.56T22.58,16.5L17.08,22H14Zm7.5-6.58L20.58,14.5l0.92,0.92Zm-6,5.08h0.95l3.03-3.05l-0.45-0.47l-0.48-0.45L15.5,19.55V20.5Zm3.53-3.52l-0.48-0.45l0.93,0.93l-0.45-0.47Z";
 function qxPageView(page){
   try{ return localStorage.getItem(QX_VIEW_KEY[page]) === "list" ? "list" : "grid"; }catch(e){ return "grid"; }
 }
 /* যে কার্ড ডিফল্টে লুকানো থাকবে (ড্যাশবোর্ড সাজানের "যোগ করতে পারেন" তালিকায় থাকে, চাইলে যোগ করা যায়) */
-const QX_DEFAULT_HIDDEN = { more: ["font", "translation", "audio"] };
+const QX_DEFAULT_HIDDEN = {};
 function qxPageCfg(page){
   const dh = (QX_DEFAULT_HIDDEN[page] || []).slice();
   try{
@@ -925,7 +925,7 @@ function qxPageTools(page, groups, onChange){
 }
 // [PAGE-TOOLS: grid/list + card show/hide sheet] end
 // [PAGE: My Space] start
-function renderMore(){
+function renderMySpace(){
   showOther("My Space");
   const groups = [
     {
@@ -962,7 +962,7 @@ function renderMore(){
       items: [
         { id:"downloads", icon:"download", title:"ডাউনলোড ম্যানেজার", sub:"অফলাইন কনটেন্ট", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("downloads"); } },
         { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ব্যক্তিগত ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("backup"); } },
-        { id:"settings", icon:"settings", title:"Settings", sub:"অ্যাপের পছন্দ ও কাস্টমাইজেশন", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("settings"); } }
+        { id:"settings", icon:"settings", title:"সেটিংস", sub:"অ্যাপের পছন্দ ও কাস্টমাইজেশন", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("settings"); } }
       ]
     }
   ];
