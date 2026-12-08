@@ -137,3 +137,84 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 10. post-change verification ফলাফল।
 
 **নীতি:** কোনো নির্দিষ্ট পরিবর্তনের নির্ভরযোগ্য সোর্স শনাক্ত করা না গেলে “সোর্স অজানা/নথিভুক্ত নয়” লিখতে হবে। অনুমান করে source link, উদ্ধৃতি বা verification status তৈরি করা যাবে না।
+
+
+---
+
+## 3. Jami` at-Tirmidhi (জামে' আত-তিরমিযি)
+
+### 3.1 অডিটের পরিধি — 2026-12-08
+
+- অধ্যায় ফাইল: `data/hadith/tirmidhi/chapter-1.js` থেকে `chapter-49.js` — মোট ৪৯টি।
+- সব ৪৯টি ফাইল parse করে record count যোগফল: ৩,৯৯৮।
+- প্রথম কাঠামোগত scan-এ ৩১টি chapter-এ ১২৯টি record-এ non-empty `text_schema_issues` পাওয়া গেছে। এটি issue-flagged record-এর সংখ্যা; প্রতিটি flag-ই প্রকৃত পাঠ-সমস্যা—এমন সিদ্ধান্ত নয়। দ্বিতীয় ধাপে প্রতিটি record আলাদা করে যাচাই করতে হবে।
+- একই chapter file-এ duplicate `hadithnumber` এবং `chapter` বনাম `reference.chapter` mismatch-এর সাধারণ scan-এ সমস্যা পাওয়া যায়নি। তবে ভুল chapter-এ থাকা record শনাক্ত করতে কেবল এই internal field যথেষ্ট নয়; Sunnah.com-এর in-book reference-এর সঙ্গে মিলানো হয়েছে।
+- ৭৪টি আরবি-শূন্য record-এর প্রাথমিক হিসাব আগের scan থেকে এসেছে; দ্বিতীয় ধাপে আবার পূর্ণাঙ্গভাবে গণনা ও যাচাই করতে হবে।
+- এই পর্যায়ে Arabic, Bengali বা English মূল পাঠ/সনদ/গ্রেডিং সম্পাদনা করা হয়নি।
+
+**প্রত্যক্ষ chapter-title ও in-book reference source**
+- Sunnah.com, Jami` at-Tirmidhi collection index: https://sunnah.com/tirmidhi
+- Hadith 2298: https://sunnah.com/tirmidhi:2298 — Book 35, Hadith 4।
+- Hadith 2795: https://sunnah.com/tirmidhi:2795 — Book 43, Hadith 68।
+- Hadith 3723: https://sunnah.com/tirmidhi:3723 — Book 47, Hadith 325।
+- Sunnah.com-এর collection index-এ ৪৯টি book title এবং global hadith-number range তালিকাভুক্ত। নির্দিষ্ট record-এর chapter assignment যাচাইয়ে পৃথক hadith page-এর “In-book reference” ব্যবহার করা হয়েছে।
+
+### 3.2 T-01 — তিনটি ভুল chapter assignment সংশোধন
+
+প্রতিটি ক্ষেত্রে Arabic/Bengali/English পাঠ, grading, sanad-সংক্রান্ত text ও অন্যান্য content অপরিবর্তিত রাখা হয়েছে। শুধু record-এর chapter path, `chapter` এবং `reference.chapter`/ `reference.hadith` ঠিক করা হয়েছে।
+
+| Hadith | ভুল ফাইল ও আগের local reference | সঠিক ফাইল ও in-book reference |
+|---|---|---|
+| 2298 | `chapter-32.js`, Book 32 / Hadith 14 | `chapter-35.js`, Book 35 / Hadith 4 |
+| 2795 | `chapter-39.js`, Book 39 / Hadith 19 | `chapter-43.js`, Book 43 / Hadith 68 |
+| 3723 | `chapter-47.js`, Book 47 / Hadith 325 | `chapter-49.js`, Book 49 / Hadith 120 |
+
+- 2298-এর জন্য Sunnah.com page-এ Book 35 / Hadith 4; 2795-এর জন্য Book 43 / Hadith 68; 3723-এর জন্য Book 47 / Hadith 325 স্পষ্টভাবে দেখানো আছে।
+- **গুরুত্বপূর্ণ:** Hadith 3723-এর Sunnah.com in-book reference হলো Book 47 / Hadith 325; তাই এটি `chapter-49.js`-এ সরানোর সিদ্ধান্ত ভুল হতো। প্রাথমিক অডিটের সেই অনুমান বাতিল করা হলো। এই record-এর সঠিক ফাইল `chapter-47.js`-ই; এটি সরানো হয়নি।
+- Hadith 2298 ও 2795-এর স্থানান্তর Sunnah.com-এর নির্দিষ্ট record page দ্বারা সমর্থিত। 3723-এর জন্য কোনো স্থানান্তর হয়নি।
+- পরিবর্তনের পরে যাচাই: 2298 `chapter-35.js`-এ `reference.chapter=35, reference.hadith=4`; 2795 `chapter-43.js`-এ `reference.chapter=43, reference.hadith=68`; 3723 আগের মতো `chapter-47.js`-এ `reference.chapter=47, reference.hadith=325`।
+- Chapter record count: 32 = 25, 35 = 10, 39 = 33, 43 = 139, 47 = 424, 49 = 351। মোট collection count অপরিবর্তিত ৩,৯৯৮।
+
+**Commits**
+- `chapter-32.js`: https://github.com/quranix/quranix.github.io/commit/086d89939fd0601d48719da4d9f3acbd71b4598a
+- `chapter-35.js`: https://github.com/quranix/quranix.github.io/commit/ab32890e22b0dd6dba19116811574be066272d09
+- `chapter-39.js`: https://github.com/quranix/quranix.github.io/commit/c8f34c47a5a3072f520f403f773f617d0e6d4e05
+- `chapter-43.js`: https://github.com/quranix/quranix.github.io/commit/209f054f40df7843a97403bd8d686ff5f72856ce
+- `chapter-47.js`: https://github.com/quranix/quranix.github.io/commit/de841bb9f4dd343124e43c3d85b85391f632aac8
+- `chapter-49.js`: https://github.com/quranix/quranix.github.io/commit/4b39630e9e823b4959872defe98bb5b843ba09ae
+
+### 3.3 T-02 — chapters.json ও meta.json পুনর্গঠন
+
+- **সমস্যা:** `chapters.json`-এ ৪৯টি entry থাকলেও প্রতিটি `hadith_count` ছিল ০। ID 15–49-এর title mapping Sunnah.com-এর book sequence-এর সঙ্গে মিলছিল না। `meta.json`-এ ৪৯টি `name_en` ও `name_bn`-ই generic “Book N” placeholder ছিল।
+- **করা পরিবর্তন:**
+  - Sunnah.com collection index-এর book sequence অনুসারে ID 15–49-এর English ও Bengali chapter title সংশোধন।
+  - ৪৯টি chapter-এর count সংশ্লিষ্ট chapter file-এ থাকা record গুনে বসানো।
+  - `meta.json`-এর ৪৯টি নাম `chapters.json`-এর সঙ্গে সামঞ্জস্যপূর্ণ করা।
+  - `meta.json.totalHadith` = ৩,৯৯৮ এবং `generatedAt` = 2026-12-08।
+- **যাচাই:** ৪৯টি entry, কোনো zero count নেই, chapter count-এর যোগফল ৩,৯৯৮; `meta.json`-এ কোনো “Book N” placeholder নেই।
+- **সীমা:** Bengali chapter title-গুলো English title-এর অর্থানুগ নামকরণ; এগুলো কোনো প্রকাশিত বাংলা অনুবাদ থেকে উদ্ধৃত নয়।
+- `chapters.json`: https://github.com/quranix/quranix.github.io/commit/b163aed490e76853810da20792ea8c31df116b24
+- `meta.json`: https://github.com/quranix/quranix.github.io/commit/d696f24d9439d5ebf8baee81159ce1e5f7b50367
+
+### 3.4 T-03 — Service worker cache
+
+- **ফাইল:** `sw.js`
+- **পরিবর্তন:** cache version `quranix-v2.0.226` থেকে `quranix-v2.0.227`।
+- **কারণ:** Tirmidhi chapter data ও metadata update-এর পর পুরোনো cached content invalid করা।
+- **Commit:** https://github.com/quranix/quranix.github.io/commit/070e0201db21fe161d70b488408cd810a20f4857
+
+### 3.5 দ্বিতীয় ধাপের জন্য অমীমাংসিত বিষয়
+
+- ১২৯টি issue-flagged record-এর প্রতিটি flag যাচাই; false-positive হলে শুধু প্রমাণসহ flag সংশোধন।
+- ফাঁকা Arabic text, Bengali fallback/pending এবং auto-filled translation আলাদা করে record-level source verification।
+- 2298 ও 2795-এর chapter move-এর পরে source/destination file-এ local numbering sequence ও chapter totals পুনরায় যাচাই।
+- Hadith 3723 ভুলভাবে সরানো হয়নি; Sunnah.com অনুযায়ী এটি Book 47 / Hadith 325 এবং `chapter-47.js`-এ থাকবে।
+- কোনো Arabic, sanad, translation বা grading নির্ভরযোগ্য নির্দিষ্ট source ছাড়া পরিবর্তন করা হবে না।
+
+### 3.6 প্রাথমিক অডিটে সংশোধনযোগ্য ভুল নোট
+
+- আগের প্রাথমিক বার্তায় বলা হয়েছিল 2298 → Chapter 35, 2795 → Chapter 43, 3723 → Chapter 49। তৃতীয় সিদ্ধান্তটি ভুল; Sunnah.com-এর নির্দিষ্ট page-এ 3723 = Book 47 / Hadith 325। তাই 3723 স্থানান্তর করা হয়নি।
+- আগের প্রাথমিক বার্তায় chapter title mismatch-এর সীমা/ক্রম যথাযথভাবে নির্দিষ্ট করা হয়নি। সংশোধিত title mapping এখন collection index-এর সঙ্গে মিলিয়ে করা হয়েছে।
+- আগের প্রাথমিক বার্তায় ১০২টি schema issue বলা হয়েছিল; পূর্ণ chapter scan-এ ১২৯টি issue-flagged record পাওয়া গেছে। ১০২ সংখ্যাটি বাতিল।
+- এই section-এর record count ও file state 2026-12-08-এর main branch যাচাইয়ের ভিত্তিতে লেখা।
+
