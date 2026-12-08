@@ -3279,7 +3279,7 @@ html.in-app #pwaBanner {
 }
 
 .ayah.hifz-memorized {
-  border-left: 3px solid var(--qx-main-color);
+  border-left: 3px solid var(--qx-border-accent);
 }
 
 .ww-sheet .ww-detail {
@@ -3333,7 +3333,7 @@ html.in-app #pwaBanner {
 [data-theme="dark"] .qx-center-btn {
   background: var(--qx-main-color);
   color: var(--qx-on-main);
-  border: 1px solid color-mix(in srgb, var(--qx-border-accent) 65%, var(--qx-c-white));
+  border: 1px solid var(--qx-border-accent-strong);
   box-shadow: 0 2px 10px rgba(0,0,0,.35);
 }
 
@@ -3352,7 +3352,7 @@ html.in-app #pwaBanner {
 .audio-bar,
 [data-theme="dark"] .audio-bar {
   background: color-mix(in srgb, var(--qx-main-color) 12%, var(--qx-card-bg));
-  border-top: 1px solid color-mix(in srgb, var(--qx-main-color) 30%, var(--qx-border));
+  border-top: 1px solid var(--qx-border-accent-mid);
   box-shadow: 0 -6px 18px rgba(0,0,0,.18);
 }
 
@@ -3387,7 +3387,7 @@ html.in-app #pwaBanner {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border: 1px solid color-mix(in srgb,var(--qx-border-accent) 12%,var(--qx-border));
+  border: 1px solid var(--qx-border-accent-subtle);
   background: linear-gradient(180deg,color-mix(in srgb,var(--qx-main-color) 8%,var(--qx-card-bg)),var(--qx-card-bg));
   border-radius: 20px;
   padding: 16px 14px 14px;
@@ -4720,7 +4720,7 @@ nav button {
   border-radius: 99px;
   overflow: hidden;
   background: color-mix(in srgb, var(--qx-main-color) 16%, var(--qx-card-bg));
-  border: 1px solid color-mix(in srgb, var(--qx-border-accent) 22%, var(--qx-border));
+  border: 1px solid var(--qx-border-accent-low);
   flex: 0 0 auto;
   margin: 12px 2px 4px;
 }
@@ -5544,7 +5544,7 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 
 html[data-qx-theme] body {background-color:var(--qx-outer-bg);background-image:linear-gradient(var(--qx-theme-overlay),var(--qx-theme-overlay)),var(--qx-theme-image);background-size:cover;background-position:center;background-attachment:fixed}
 
-html[data-qx-theme="default"],.qx-settings-theme-card[data-theme-id="default"],.qx-pop-sw[data-theme-id="default"] {--qx-banner-bg:linear-gradient(118deg,#0b6b4b 0%,#07513f 52%,#063b35 100%);--qx-banner-mid:#07513f;--qx-gold:#f3d38a;--qx-banner-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='white' stroke-opacity='.14' stroke-width='1.2'%3E%3Crect x='16' y='16' width='40' height='40'/%3E%3Crect x='16' y='16' width='40' height='40' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3C/g%3E%3C/svg%3E");--qx-pat-size:72px;}
+html[data-qx-theme="default"],.qx-settings-theme-card[data-theme-id="default"],.qx-pop-sw[data-theme-id="default"] {--qx-banner-bg:linear-gradient(118deg,#647FAD 0%,#526B96 52%,#344B69 100%);--qx-banner-mid:#526B96;--qx-gold:#f3d38a;--qx-banner-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='white' stroke-opacity='.14' stroke-width='1.2'%3E%3Crect x='16' y='16' width='40' height='40'/%3E%3Crect x='16' y='16' width='40' height='40' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3C/g%3E%3C/svg%3E");--qx-pat-size:72px;}
 
 html[data-qx-theme="shanti"],.qx-settings-theme-card[data-theme-id="shanti"],.qx-pop-sw[data-theme-id="shanti"] {--qx-banner-bg:linear-gradient(118deg,#0f766e 0%,#0c5f59 52%,#0a4a49 100%);--qx-banner-mid:#0c5f59;--qx-gold:#bfe9df;--qx-banner-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='white' stroke-opacity='.14' stroke-width='1.2'%3E%3Ccircle cx='0' cy='120' r='30'/%3E%3Ccircle cx='0' cy='120' r='55'/%3E%3Ccircle cx='0' cy='120' r='80'/%3E%3Ccircle cx='120' cy='0' r='30'/%3E%3Ccircle cx='120' cy='0' r='55'/%3E%3Ccircle cx='120' cy='0' r='80'/%3E%3C/g%3E%3C/svg%3E");--qx-pat-size:120px;}
 
