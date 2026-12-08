@@ -522,7 +522,7 @@ const QX_GESTURES = [
   { id: "dbl",      icon: "touch_double",  label: "ডাবল ট্যাপ",        hint: "আয়াতে ডাবল ট্যাপ করে সংরক্ষণ করুন" },
   { id: "long",     icon: "touch_long", label: "লং প্রেস",           hint: "আয়াত চেপে ধরে অতিরিক্ত অপশন খুলুন" },
   { id: "ptr",      icon: "progress_activity",    label: "টেনে রিফ্রেশ",       hint: "পেজের একদম ওপরে থেকে নিচে টেনে রিফ্রেশ করুন" },
-  { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বা আরও পেজে চেপে ধরে সাজানোর অপশন খুলুন" }
+  { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বা My Space পেজে চেপে ধরে সাজানোর অপশন খুলুন" }
 ];
 function qxGestureCfg(){
   try{ return JSON.parse(localStorage.getItem("qxGestures") || "{}") || {}; }catch(e){ return {}; }
@@ -649,7 +649,7 @@ function qxReaderStep(dir){
       return true;
     }
 
-    // আরও মেনুর সাবপেজগুলো একই ক্রমে চলবে; প্রান্তে swipeBack হবে না।
+    // My Space-এর সাবপেজগুলো একই ক্রমে চলবে; প্রান্তে swipeBack হবে না।
     const moreModes = ["hajj", "zakat", "books", "saved", "tracker", "dict", "asma"];
     const moreIndex = moreModes.indexOf(mode);
     if (moreIndex >= 0) {
@@ -749,7 +749,7 @@ function qxReaderStep(dir){
   document.addEventListener("touchcancel", function(){ if (pulling) reset(); }, { passive: true });
 })();
 
-/* ডাবল ট্যাপ (আয়াত সংরক্ষণ), লং প্রেস (আয়াতের ⋯ মেনু) এবং হোম/আরও পেজে লং প্রেস (ড্যাশবোর্ড সাজান) */
+/* ডাবল ট্যাপ (আয়াত সংরক্ষণ), লং প্রেস (আয়াতের ⋯ মেনু) এবং হোম/My Space পেজে লং প্রেস (ড্যাশবোর্ড সাজান) */
 (function(){
   const LONG_MS = 550, EDIT_MS = 650, TOL = 10, DBL_MS = 320;
   let timer = null, px = 0, py = 0, fired = 0;
@@ -1668,7 +1668,7 @@ function openHelpModal(isFirstTime){
     ["{{i_quran}}", "কুরআন পাঠ", "সূরা বা পারা বেছে আরবি পাঠ ও বাংলা অনুবাদ পড়ুন। আয়াতের মেনু থেকে কপি, শেয়ার, বুকমার্ক, নোট ও তাফসির ব্যবহার করা যায়।"],
     ["{{menu_book}}", "শব্দার্থ, তাজভিদ ও হিফজ", "কুরআন পাঠের কন্ট্রোল থেকে শব্দে-শব্দে অর্থ, তাজভিদের রং ও হিফজ মোড চালু বা বন্ধ করা যায়।"],
     ["{{volume_up}}", "অডিও ও অফলাইন", "আয়াতের অডিও বোতামে চাপ দিলে তেলাওয়াত শুরু হয়; প্লেয়ার থেকে ক্বারী ও প্লেব্যাক পরিবর্তন করা যায়। ডাউনলোড পেজ থেকে অনুবাদ, তাফসির, অডিও ও হাদিসের প্যাকেজ নামিয়ে অফলাইনে ব্যবহার করুন।"],
-    ["{{i_hadith}}", "হাদিস", "আরও মেনু থেকে হাদিসের সংকলন পড়ুন। সমর্থিত হাদিসে বুকমার্ক ও মুখস্থের অগ্রগতি রাখা যায়। কিতাব অফলাইনে পড়তে ডাউনলোড ম্যানেজার ব্যবহার করুন।"],
+    ["{{i_hadith}}", "হাদিস", "হোম পেজ থেকে হাদিসের সংকলন পড়ুন। সমর্থিত হাদিসে বুকমার্ক ও মুখস্থের অগ্রগতি রাখা যায়। কিতাব অফলাইনে পড়তে ডাউনলোড ম্যানেজার ব্যবহার করুন।"],
     ["{{i_mosque}}", "নামাজ ও কিবলা", "নামাজ বিভাগে লোকেশন নির্ধারণ করলে ওয়াক্ত ও কিবলা দেখা যায়। ডিভাইস ও ব্রাউজারের অনুমতি থাকলে নামাজের অ্যালার্টও চালু করা যায়।"],
     ["{{tune}}", "সেটিংস", "সেটিংস থেকে থিম, রং, জেসচার ও অ্যানিমেশন পরিবর্তন করুন। ফন্ট, অনুবাদ, তাফসির ও অডিওর পছন্দ আলাদা পেজে ঠিক করে Done চাপুন; Cancel চাপলে পরিবর্তন বাতিল হবে।"],
     ["{{save}}", "ব্যাকআপ ও রিস্টোর", "নোট, বুকমার্ক ও পাঠের অগ্রগতি JSON ফাইলে ব্যাকআপ করা যায়। ডাউনলোড করা অডিও ও কনটেন্ট এই ব্যাকআপে থাকে না; সেগুলো আলাদা অফলাইন স্টোরেজে সংরক্ষিত থাকে।"],
@@ -3343,28 +3343,14 @@ function qxHandleShareTarget(){
     });
     if(tab!=='home'){ appEl.prepend(browse); return; }
 
-    var lastNm='আল-ফাতিহা'; var lastMeta='এখনই কুরআন পড়া শুরু করুন'; var lastAction=function(){ openSurah(1); };
-    try{
-      if(typeof last!=='undefined' && last){
-        var sn=(typeof surahs!=='undefined')?surahs.find(function(x){return x.number===last.n}):null;
-        if(last.t==='s'){
-          lastNm=sn?sn.englishName:'সূরা '+toBn(last.n);
-          lastMeta=(sn&&sn.name?sn.name+' · ':'')+(last.y>0?'আগের সংরক্ষিত অবস্থান থেকে চালিয়ে যান':'এই সূরার শুরু থেকে পড়ুন');
-          lastAction=function(){ openSurah(last.n, last.y); };
-        } else { lastNm='পারা '+toBn(last.n); lastMeta=last.y>0?'আগের সংরক্ষিত অবস্থান থেকে চালিয়ে যান':'এই পারার শুরু থেকে পড়ুন'; lastAction=function(){ openJuz(last.n, last.y); }; }
-      }
-    }catch(e){}
     var cnt=0, tgt=10; try{ if(typeof goalData!=='undefined'){ if(goalData.date===todayStr()) cnt=goalData.readKeys?goalData.readKeys.length:0; tgt=goalData.target||10; } }catch(e){}
 
     var qTitle=document.createElement('div'); qTitle.className='home-section-title'; qTitle.textContent='শর্টকাট';
     var quick=document.createElement('div'); quick.className='home-quick-actions';
     var defs=[
-      ['history','শেষ পড়া',lastNm,lastAction],
-      ['today','আজকের পড়া',toBn(cnt)+'/'+toBn(tgt)+' আয়াত',function(){ openTodaySheet(); }],
-      ['bookmark','সংরক্ষিত','বুকমার্ক ও ফেভারিট',function(){ setMode('saved'); }],
-      ['tracker','ট্র্যাকার','দৈনিক অগ্রগতি',function(){ setMode('tracker'); }]
+      ['today','আজকের পড়া',toBn(cnt)+'/'+toBn(tgt)+' আয়াত',function(){ openTodaySheet(); }]
     ];
-    var icons={history:'history',today:'event',bookmark:'bookmark',tracker:'bar_chart'};
+    var icons={today:'event'};
     var homeView=qxPageView('home');
     quick.className+=' qx-vw-'+homeView;
     var qVis=qxPageArrange('home',defs.map(function(d){return {id:d[0],d:d};})).visible;
@@ -3383,7 +3369,12 @@ function qxHandleShareTarget(){
       ['i_mosque','নামাজ','সময় ও শিক্ষা',navGo('prayer')],
       ['i_ramadan','রমজান','রোজা ও আমল',function(){ setMode('ramadan'); }],
       ['i_kalima','কালিমা','ঈমানের ঘোষণা',function(){ setMode('kalima'); }],
-      ['i_dua','দোয়া ও তাসবিহ','দোয়া ও যিকির',navGo('dua')]
+      ['i_dua','দোয়া ও তাসবিহ','দোয়া ও যিকির',navGo('dua')],
+      ['i_asma','৯৯ নাম','আসমাউল হুসনা',navGo('asma')],
+      ['dictionary','শব্দার্থ','কুরআনের জরুরি শব্দ',navGo('dict')],
+      ['i_zakat','যাকাত','যাকাতের পরিচিতি',navGo('zakat')],
+      ['i_hajj','হজ্জ','হজ্জের পরিচিতি',navGo('hajj')],
+      ['article','বই ও অনুচ্ছেদ','বই ও লেখা',navGo('books')]
     ];
     row.className+=' qx-vw-'+homeView;
     var cVis=qxPageArrange('home',cats.map(function(d){return {id:d[0],d:d};})).visible;
@@ -5245,7 +5236,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
 // [READ-WIDTH toggle (widthToggle)] end
 
 // [QUICK-ACTIONS-BN: Bengali names + DOMContentLoaded apply] start
-// Quick Actions বাংলা নাম (গ্রিড/লিস্ট, হোম কাস্টমাইজ ও ড্যাশবোর্ড এডিট এখন হোম ও "আরও" পেজের টুলবারে: qxPageTools)
+// Quick Actions বাংলা নাম (গ্রিড/লিস্ট, হোম কাস্টমাইজ ও ড্যাশবোর্ড এডিট এখন হোম ও My Space পেজের টুলবারে: qxPageTools)
 window.QX_QUICK_ACTIONS_BN = {
   "hijri": "হিজরি ক্যালেন্ডার",
   "downloads": "ডাউনলোড",
@@ -6305,7 +6296,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (searchBtn) searchBtn.hidden = !searchAllowed;
     if (quranSettingsBtn) quranSettingsBtn.hidden = !isQuranPage;
     var gridMenu = document.getElementById("gridMenu");
-    if (gridMenu) gridMenu.hidden = !(isQuranHome || activeMode === "more");
+    if (gridMenu) gridMenu.hidden = !isQuranHome;
 
     if (activeMode === "prayer" &&
         hasPageElement("select[aria-label='নামাজের সময়ের জন্য অবস্থান নির্বাচন']") &&
