@@ -385,6 +385,7 @@ html[data-theme="light"][data-qx-theme]:not([data-hc]) {
 }
 
 html[data-qx-theme="default"]:not([data-hc]) {
+  --qx-main-color: #647FAD;
   --qx-border: transparent;
   --qx-border-accent: transparent;
   --qx-border-accent-soft: transparent;
@@ -393,6 +394,12 @@ html[data-qx-theme="default"]:not([data-hc]) {
   --qx-border-accent-low: transparent;
   --qx-border-accent-subtle: transparent;
   --qx-border-muted: transparent;
+}
+
+html[data-theme="dark"][data-qx-theme="default"]:not([data-hc]) {
+  --qx-main-color: #8FA6CC;
+  --qx-main-soft: rgba(143,166,204,.16);
+  --qx-colon-b: #526B96;
 }
 
 /* [THEME-VARIABLES] end */
@@ -750,7 +757,7 @@ select {
   margin-top: 10px;
   padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
   background: color-mix(in srgb, var(--qx-main-color) 7%, var(--qx-card-bg));
-  border-left: 3px solid var(--qx-main-color);
+  border-left: 3px solid var(--qx-border-accent);
   border-radius: var(--qx-radius);
   font-size: var(--qx-fs-md);
   line-height: 1.6;
@@ -4011,7 +4018,7 @@ body.quran-mode #tajweedLegend.show {
 }
 
 body.ww-on .ayah .ar .ww-word {
-  border-bottom: 2px dotted var(--qx-main-color);
+  border-bottom: 2px dotted var(--qx-border-accent);
 }
 
 .ww-sheet {
@@ -4883,7 +4890,7 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid color-mix(in srgb,var(--qx-border-accent) 28%,transparent);
+  border: 1px solid var(--qx-border-accent-soft);
   background: var(--qx-main-soft);
   color: var(--qx-main-color);
   cursor: pointer;
