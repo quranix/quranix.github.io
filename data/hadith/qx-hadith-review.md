@@ -149,7 +149,7 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 - সব ৪৯টি ফাইল parse করে record count যোগফল: ৩,৯৯৮।
 - প্রথম কাঠামোগত scan-এ ৩১টি chapter-এ ১২৯টি record-এ non-empty `text_schema_issues` পাওয়া গেছে। এটি issue-flagged record-এর সংখ্যা; প্রতিটি flag-ই প্রকৃত পাঠ-সমস্যা—এমন সিদ্ধান্ত নয়। দ্বিতীয় ধাপে প্রতিটি record আলাদা করে যাচাই করতে হবে।
 - একই chapter file-এ duplicate `hadithnumber` এবং `chapter` বনাম `reference.chapter` mismatch-এর সাধারণ scan-এ সমস্যা পাওয়া যায়নি। তবে ভুল chapter-এ থাকা record শনাক্ত করতে কেবল এই internal field যথেষ্ট নয়; Sunnah.com-এর in-book reference-এর সঙ্গে মিলানো হয়েছে।
-- ৭৪টি আরবি-শূন্য record-এর প্রাথমিক হিসাব আগের scan থেকে এসেছে; দ্বিতীয় ধাপে আবার পূর্ণাঙ্গভাবে গণনা ও যাচাই করতে হবে।
+- ৭৬টি আরবি-শূন্য record-এর প্রাথমিক হিসাব; দ্বিতীয় ধাপে source-level যাচাই করতে হবে।
 - এই পর্যায়ে Arabic, Bengali বা English মূল পাঠ/সনদ/গ্রেডিং সম্পাদনা করা হয়নি।
 
 **প্রত্যক্ষ chapter-title ও in-book reference source**
@@ -159,9 +159,9 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 - Hadith 3723: https://sunnah.com/tirmidhi:3723 — Book 47, Hadith 325।
 - Sunnah.com-এর collection index-এ ৪৯টি book title এবং global hadith-number range তালিকাভুক্ত। নির্দিষ্ট record-এর chapter assignment যাচাইয়ে পৃথক hadith page-এর “In-book reference” ব্যবহার করা হয়েছে।
 
-### 3.2 T-01 — তিনটি ভুল chapter assignment সংশোধন
+### 3.2 T-01 — দুটি ভুল chapter assignment সংশোধন
 
-প্রতিটি ক্ষেত্রে Arabic/Bengali/English পাঠ, grading, sanad-সংক্রান্ত text ও অন্যান্য content অপরিবর্তিত রাখা হয়েছে। শুধু record-এর chapter path, `chapter` এবং `reference.chapter`/ `reference.hadith` ঠিক করা হয়েছে।
+দুটি স্থানান্তরিত record-এর Arabic/Bengali/English পাঠ, grading, sanad-সংক্রান্ত text ও অন্যান্য content অপরিবর্তিত রাখা হয়েছে। শুধু record-এর chapter path, `chapter` এবং `reference.chapter`/ `reference.hadith` ঠিক করা হয়েছে। Hadith 3723-এর অবস্থান অপরিবর্তিত।
 
 | Hadith | প্রাথমিক অবস্থান | যাচাইকৃত চূড়ান্ত অবস্থান |
 |---|---|---|
@@ -231,3 +231,54 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
   - `chapters.json`: https://github.com/quranix/quranix.github.io/commit/737f2a3dd5b3b102aada9d2390df3ee883a305fb
   - `sw.js`: https://github.com/quranix/quranix.github.io/commit/9cc0e5842b97b2d92af558ea7f4be76437cab242
 - **Cache version:** `quranix-v2.0.228`।
+
+
+### 3.8 দ্বিতীয় ধাপ — পাঠ-সমস্যার record-level তালিকা (প্রাথমিক scan)
+
+- **Scan date:** 2026-12-08
+- **Scope:** ৪৯টি chapter file; issue metadata, blank Arabic field এবং `bn_source`/`en_source` provenance marker।
+- **ফল:** ৩১টি chapter-এ ১২৯টি issue-flagged record; ৭৬টি record-এ Arabic field ফাঁকা; ৩৬টি record-এ Bengali source marker “Fallback from EN / BN translation pending”।
+- “Auto-filled” provenance marker-যুক্ত record-গুলোর ক্ষেত্রেও পাঠ সত্যিই একই হাদিসের কি না তা source-level যাচাই বাকি। শুধু marker দেখে text মুছে ফেলা বা duplicate ধরে বাদ দেওয়া হয়নি।
+- **গুরুত্বপূর্ণ:** issue-flag count, blank Arabic count এবং fallback translation count আলাদা পরিমাপ; এগুলো যোগ করে মোট সমস্যা গণনা করা যাবে না।
+
+| Chapter | Issue-flagged hadith numbers |
+|---:|---|
+| 2 | 182, 391, 391.2, 405 |
+| 3 | 455, 457, 458 |
+| 4 | 529 |
+| 9 | 815.2, 824, 893, 924, 945 |
+| 10 | 971 |
+| 11 | 1114.2 |
+| 13 | 1185, 1185.2 |
+| 14 | 1205, 1208, 1209, 1219, 1225, 1255, 1258, 1301, 1317 |
+| 15 | 1322, 1365 |
+| 16 | 1395, 1420 |
+| 17 | 1424, 1424.2, 1425.2, 1433.2, 1433.3, 1438, 1455 |
+| 18 | 1465, 1471, 1477, 1480, 1484, 1491, 1492 |
+| 19 | 1497, 1498, 1500, 1515, 1522 |
+| 20 | 1526, 1537 |
+| 21 | 1553, 1554, 1558, 1560, 1561, 1561.2, 1562, 1565, 1579, 1599, 1617, 1618 |
+| 22 | 1637 |
+| 23 | 1705, 1709, 1711 |
+| 24 | 1756, 1757, 1767, 1770, 1781 |
+| 25 | 1794, 1820, 1825, 1851, 1858 |
+| 26 | 1884, 1884.2 |
+| 27 | 1904, 1904.2, 1904.3 |
+| 28 | 2048, 2065, 2089 |
+| 31 | 2129 |
+| 35 | 2302.2 |
+| 36 | 2350, 2392 |
+| 37 | 2522 |
+| 43 | 2741.2, 2741.3, 2743, 2743.2, 2743.3, 2743.4, 2780.2, 2783.2, 2787.2, 2811, 2811.2, 2846.2, 2855.2, 2856.2 |
+| 44 | 2868.2 |
+| 47 | 2953, 2953.2, 3011.2, 3015.2, 3367, 3368 |
+| 48 | 3604, 3604.02, 3604.03, 3604.04, 3604.05, 3604.06, 3604.07, 3604.08, 3604.09, 3604.1 |
+| 49 | 3717, 3729, 3730, 3758, 3759, 3799, 3875, 3949 |
+
+**পরবর্তী যাচাইয়ের অগ্রাধিকার**
+1. ফাঁকা Arabic field-গুলোর নির্দিষ্ট হাদিস-উৎস থেকে মূল আরবি উদ্ধার।
+2. Bengali fallback record-এ বাংলা পাঠ আসলে ইংরেজির অনুবাদ/placeholder কি না যাচাই।
+3. Auto-filled Bengali/English record-এ sanad ও matn আলাদা কি না মিলিয়ে দেখা; একই matn হলেও sanad আলাদা হলে পূর্ণ record duplicate নয়।
+4. `text_schema_issues`-এর false positive হলে field পরীক্ষা করে শুধু flag ঠিক করা; প্রকৃত missing text হলে source না পাওয়া পর্যন্ত unresolved রাখা।
+
+**এই পর্যায়ে দ্বিতীয় ধাপের content correction commit করা হয়নি।** উপরের তালিকা audit inventory; কোনো অনুবাদ বা আরবি পাঠকে সংশোধিত বলে গণ্য করা যাবে না।
