@@ -658,7 +658,7 @@ function qxMainHeaderTitle(title){
   if (mode === "tracker") return "ট্র্যাকার";
   if (mode === "asma") return "৯৯ নাম";
   if (mode === "hijri") return "হিজরি ক্যালেন্ডার";
-  if (mode === "more") return clean || "আরও";
+  if (mode === "more") return clean || "My Space";
 
   // More-এর অধীন কোনো বিভাগের ভিতরের পেজে বিভাগের নামই Header-এ থাকবে।
   if (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[mode] && QX_SECTIONS[mode].title) {
@@ -746,8 +746,8 @@ function qxRow(icon, title, sub, onclick){
      ভিউ:   quranix_view_home / quranix_view_more   ("grid" = ডিফল্ট, "list")
      কার্ড: quranix_cards_home / quranix_cards_more  ({ order: [id...], hidden: [id...] })
    qxPageTools(page, groups, onChange) টুলবার বানায়; groups = [{ title, items: [{ id, title, icon }] }] (ডিফল্ট ক্রমে; icon ঐচ্ছিক) */
-const QX_VIEW_KEY = { home: "quranix_view_home", more: "quranix_view_more" };
-const QX_CARDS_KEY = { home: "quranix_cards_home", more: "quranix_cards_more" };
+const QX_VIEW_KEY = { home: "quranix_view_home", more: "quranix_view_more", myspace: "quranix_view_myspace" };
+const QX_CARDS_KEY = { home: "quranix_cards_home", more: "quranix_cards_more", myspace: "quranix_cards_myspace" };
 const QX_DASH_EDIT_PATH = "M11,11V4H22v7H11ZM2,20V13H12v7H2Zm0-9V4H9v7H2ZM13,9h7V6H13V9ZM4,18h6V15H4v3ZM4,9H7V6H4V9Zm9,0Zm-3,6ZM7,9Zm7,13V18.93l5.53-5.5q0.22-0.22 0.5-0.32T20.58,13q0.3,0 0.57,0.11q0.27,0.11 0.5,0.34l0.93,0.93q0.22,0.22 0.32,0.5T23,15.43t-0.1,0.56T22.58,16.5L17.08,22H14Zm7.5-6.58L20.58,14.5l0.92,0.92Zm-6,5.08h0.95l3.03-3.05l-0.45-0.47l-0.48-0.45L15.5,19.55V20.5Zm3.53-3.52l-0.48-0.45l0.93,0.93l-0.45-0.47Z";
 function qxPageView(page){
   try{ return localStorage.getItem(QX_VIEW_KEY[page]) === "list" ? "list" : "grid"; }catch(e){ return "grid"; }
@@ -924,29 +924,45 @@ function qxPageTools(page, groups, onChange){
   return bar;
 }
 // [PAGE-TOOLS: grid/list + card show/hide sheet] end
-// [PAGE: More] start
+// [PAGE: My Space] start
 function renderMore(){
-  showOther("{{more_horiz}} আরও");
+  showOther("My Space");
   const groups = [
     {
-      title: "ইসলামিক জ্ঞান",
+      title: "আমার পাঠ",
       items: [
-        { id:"asma", icon:"i_asma", title:"৯৯ নাম", sub:"আসমাউল হুসনা", action:function(){ setMode("asma"); } },
-        { id:"dict", icon:"dictionary", title:"শব্দার্থ", sub:"কুরআনের ১৫০টি জরুরি শব্দ", action:function(){ setMode("dict"); } },
-        { id:"zakat", icon:"i_zakat", title:"যাকাত", sub:"যাকাতের পরিচিতি", action:function(){ setMode("zakat"); } },
-        { id:"hajj", icon:"i_hajj", title:"হজ্জ", sub:"হজ্জের পরিচিতি", action:function(){ setMode("hajj"); } },
-        { id:"books", icon:"article", title:"বই ও অনুচ্ছেদ", sub:"বই ও লেখা", action:function(){ setMode("books"); } },
-        { id:"ramadan", icon:"i_ramadan", title:"রমজান", sub:"রমজান ক্যালেন্ডার ও আমল", action:function(){ setMode("ramadan"); } },
-        { id:"kalima", icon:"i_kalima", title:"কালিমা", sub:"ঈমানের ঘোষণা", action:function(){ setMode("kalima"); } }
+        {
+          id:"reading",
+          icon:"history",
+          title:"My Reading",
+          sub:"শেষ যেখানে পড়া থেমেছে, সেখান থেকে শুরু করুন",
+          action:function(){
+            if(typeof last !== "undefined" && last){
+              if(last.t === "s") openSurah(last.n, last.y);
+              else openJuz(last.n, last.y);
+              return;
+            }
+            tab = "qmenu";
+            if(typeof renderTabs === "function") renderTabs();
+            setMode("quran");
+          }
+        },
+        { id:"saved", icon:"bookmark", title:"বুকমার্ক ও সংরক্ষিত", sub:"বুকমার্ক, ফেভারিট ও সংরক্ষিত আইটেম", action:function(){ setMode("saved"); } }
       ]
     },
     {
-      title: "টুলস",
+      title: "আমার আমল",
       items: [
-        { id:"khatam", icon:"calendar_month", title:"খতম প্ল্যান", sub:"পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup==="function") window.renderKhatamPopup(); } },
-        { id:"tracker", icon:"bar_chart", title:"ট্র্যাকার", sub:"প্রতিদিনের হিসাব", action:function(){ setMode("tracker"); } },
-        { id:"downloads", icon:"download", title:"ডাউনলোড ম্যানেজার", sub:"অফলাইন কনটেন্ট", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("downloads"); } },
-        { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup==="function") window.openGridPopup("backup"); } }
+        { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"প্রতিদিনের অগ্রগতি ও হিসাব", action:function(){ setMode("tracker"); } },
+        { id:"khatam", icon:"calendar_month", title:"খতম প্ল্যান", sub:"কুরআন পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); } }
+      ]
+    },
+    {
+      title: "অ্যাপ ও ডেটা",
+      items: [
+        { id:"downloads", icon:"download", title:"ডাউনলোড ম্যানেজার", sub:"অফলাইন কনটেন্ট", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("downloads"); } },
+        { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ব্যক্তিগত ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("backup"); } },
+        { id:"settings", icon:"settings", title:"Settings", sub:"অ্যাপের পছন্দ ও কাস্টমাইজেশন", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("settings"); } }
       ]
     }
   ];
@@ -961,11 +977,11 @@ function renderMore(){
         })
       };
     });
-    app.appendChild(qxPageTools("more", editGroups, draw));
+    app.appendChild(qxPageTools("myspace", editGroups, draw));
 
-    const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("more");
+    const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("myspace");
     groups.forEach(function(group){
-      const arranged = qxPageArrange("more", group.items.map(function(item){
+      const arranged = qxPageArrange("myspace", group.items.map(function(item){
         return { id:item.id, item:item };
       })).visible;
       if(!arranged.length) return;
@@ -982,7 +998,7 @@ function renderMore(){
   };
   draw();
 }
-// [PAGE: More] end
+// [PAGE: My Space] end
 // [PAGE: Section (generic list pages)] start
 function qxSecSource(card, ref){
   if(!ref) return;
