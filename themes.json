@@ -7,13 +7,13 @@
       "id": "default",
       "name": "Quranix",
       "name_bn": "Quranix",
-      "tag": "কুরআনের নিজস্ব পান্না সবুজ",
+      "tag": "শান্ত নীল-স্লেট",
       "type": "builtin",
       "colors": {
-        "--qx-home-bg": "#E6F2EC",
-        "--qx-home-card-bg": "#FFFFFF",
-        "--qx-home-accent": "#0E7C58",
-        "--qx-home-text": "#064E3B"
+        "--qx-home-bg": "#EAF0F7",
+        "--qx-home-card-bg": "#DCE5F0",
+        "--qx-home-accent": "#647FAD",
+        "--qx-home-text": "#34445B"
       }
     },
     {
