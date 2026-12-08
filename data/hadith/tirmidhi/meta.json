@@ -7,249 +7,249 @@
   "chapters": [
     {
       "id": 1,
-      "name_en": "Book 1",
-      "name_bn": "Book 1"
+      "name_en": "Purification",
+      "name_bn": "পবিত্রতা"
     },
     {
       "id": 2,
-      "name_en": "Book 2",
-      "name_bn": "Book 2"
+      "name_en": "Salat (Prayer)",
+      "name_bn": "সালাত"
     },
     {
       "id": 3,
-      "name_en": "Book 3",
-      "name_bn": "Book 3"
+      "name_en": "Al-Witr",
+      "name_bn": "বিতর"
     },
     {
       "id": 4,
-      "name_en": "Book 4",
-      "name_bn": "Book 4"
+      "name_en": "The Day of Friday",
+      "name_bn": "জুমুআ"
     },
     {
       "id": 5,
-      "name_en": "Book 5",
-      "name_bn": "Book 5"
+      "name_en": "The Two Eids",
+      "name_bn": "দুই ঈদ"
     },
     {
       "id": 6,
-      "name_en": "Book 6",
-      "name_bn": "Book 6"
+      "name_en": "Travel",
+      "name_bn": "সফর"
     },
     {
       "id": 7,
-      "name_en": "Book 7",
-      "name_bn": "Book 7"
+      "name_en": "Zakat",
+      "name_bn": "যাকাত"
     },
     {
       "id": 8,
-      "name_en": "Book 8",
-      "name_bn": "Book 8"
+      "name_en": "Fasting",
+      "name_bn": "সাওম"
     },
     {
       "id": 9,
-      "name_en": "Book 9",
-      "name_bn": "Book 9"
+      "name_en": "Hajj",
+      "name_bn": "হজ্জ"
     },
     {
       "id": 10,
-      "name_en": "Book 10",
-      "name_bn": "Book 10"
+      "name_en": "Janaiz (Funerals)",
+      "name_bn": "জানাযা"
     },
     {
       "id": 11,
-      "name_en": "Book 11",
-      "name_bn": "Book 11"
+      "name_en": "Marriage",
+      "name_bn": "বিবাহ"
     },
     {
       "id": 12,
-      "name_en": "Book 12",
-      "name_bn": "Book 12"
+      "name_en": "Suckling",
+      "name_bn": "দুধপান"
     },
     {
       "id": 13,
-      "name_en": "Book 13",
-      "name_bn": "Book 13"
+      "name_en": "Divorce and Li'an",
+      "name_bn": "তালাক ও লি'আন"
     },
     {
       "id": 14,
-      "name_en": "Book 14",
-      "name_bn": "Book 14"
+      "name_en": "Business",
+      "name_bn": "ব্যবসা"
     },
     {
       "id": 15,
-      "name_en": "Book 15",
-      "name_bn": "Book 15"
+      "name_en": "Judgements",
+      "name_bn": "বিচার-ফয়সালা"
     },
     {
       "id": 16,
-      "name_en": "Book 16",
-      "name_bn": "Book 16"
+      "name_en": "Blood Money",
+      "name_bn": "দিয়াত (রক্তপণ)"
     },
     {
       "id": 17,
-      "name_en": "Book 17",
-      "name_bn": "Book 17"
+      "name_en": "Legal Punishments (Al-Hudud)",
+      "name_bn": "হুদূদ"
     },
     {
       "id": 18,
-      "name_en": "Book 18",
-      "name_bn": "Book 18"
+      "name_en": "Hunting",
+      "name_bn": "শিকার"
     },
     {
       "id": 19,
-      "name_en": "Book 19",
-      "name_bn": "Book 19"
+      "name_en": "Sacrifices",
+      "name_bn": "কুরবানি"
     },
     {
       "id": 20,
-      "name_en": "Book 20",
-      "name_bn": "Book 20"
+      "name_en": "Vows and Oaths",
+      "name_bn": "মানত ও শপথ"
     },
     {
       "id": 21,
-      "name_en": "Book 21",
-      "name_bn": "Book 21"
+      "name_en": "Military Expeditions",
+      "name_bn": "সামরিক অভিযান"
     },
     {
       "id": 22,
-      "name_en": "Book 22",
-      "name_bn": "Book 22"
+      "name_en": "Virtues of Jihad",
+      "name_bn": "জিহাদের ফযিলত"
     },
     {
       "id": 23,
-      "name_en": "Book 23",
-      "name_bn": "Book 23"
+      "name_en": "Jihad",
+      "name_bn": "জিহাদ"
     },
     {
       "id": 24,
-      "name_en": "Book 24",
-      "name_bn": "Book 24"
+      "name_en": "Clothing",
+      "name_bn": "পোশাক"
     },
     {
       "id": 25,
-      "name_en": "Book 25",
-      "name_bn": "Book 25"
+      "name_en": "Food",
+      "name_bn": "খাদ্য"
     },
     {
       "id": 26,
-      "name_en": "Book 26",
-      "name_bn": "Book 26"
+      "name_en": "Drinks",
+      "name_bn": "পানীয়"
     },
     {
       "id": 27,
-      "name_en": "Book 27",
-      "name_bn": "Book 27"
+      "name_en": "Righteousness and Maintaining Good Relations with Relatives",
+      "name_bn": "সদাচার ও আত্মীয়তার সম্পর্ক রক্ষা"
     },
     {
       "id": 28,
-      "name_en": "Book 28",
-      "name_bn": "Book 28"
+      "name_en": "Medicine",
+      "name_bn": "চিকিৎসা"
     },
     {
       "id": 29,
-      "name_en": "Book 29",
-      "name_bn": "Book 29"
+      "name_en": "Inheritance",
+      "name_bn": "উত্তরাধিকার"
     },
     {
       "id": 30,
-      "name_en": "Book 30",
-      "name_bn": "Book 30"
+      "name_en": "Wills",
+      "name_bn": "অসিয়ত"
     },
     {
       "id": 31,
-      "name_en": "Book 31",
-      "name_bn": "Book 31"
+      "name_en": "Wala and Gifts",
+      "name_bn": "ওয়ালা ও উপহার"
     },
     {
       "id": 32,
-      "name_en": "Book 32",
-      "name_bn": "Book 32"
+      "name_en": "Al-Qadar",
+      "name_bn": "তাকদীর"
     },
     {
       "id": 33,
-      "name_en": "Book 33",
-      "name_bn": "Book 33"
+      "name_en": "Al-Fitan",
+      "name_bn": "ফিতনা"
     },
     {
       "id": 34,
-      "name_en": "Book 34",
-      "name_bn": "Book 34"
+      "name_en": "Dreams",
+      "name_bn": "স্বপ্ন"
     },
     {
       "id": 35,
-      "name_en": "Book 35",
-      "name_bn": "Book 35"
+      "name_en": "Witnesses",
+      "name_bn": "সাক্ষ্য"
     },
     {
       "id": 36,
-      "name_en": "Book 36",
-      "name_bn": "Book 36"
+      "name_en": "Zuhd",
+      "name_bn": "যুহদ"
     },
     {
       "id": 37,
-      "name_en": "Book 37",
-      "name_bn": "Book 37"
+      "name_en": "Description of the Day of Judgement, Ar-Riqaq, and Al-Wara'",
+      "name_bn": "কিয়ামত, রিকাক ও ওয়ারার বর্ণনা"
     },
     {
       "id": 38,
-      "name_en": "Book 38",
-      "name_bn": "Book 38"
+      "name_en": "Description of Paradise",
+      "name_bn": "জান্নাতের বর্ণনা"
     },
     {
       "id": 39,
-      "name_en": "Book 39",
-      "name_bn": "Book 39"
+      "name_en": "Description of Hellfire",
+      "name_bn": "জাহান্নামের বর্ণনা"
     },
     {
       "id": 40,
-      "name_en": "Book 40",
-      "name_bn": "Book 40"
+      "name_en": "Faith",
+      "name_bn": "ঈমান"
     },
     {
       "id": 41,
-      "name_en": "Book 41",
-      "name_bn": "Book 41"
+      "name_en": "Knowledge",
+      "name_bn": "জ্ঞান"
     },
     {
       "id": 42,
-      "name_en": "Book 42",
-      "name_bn": "Book 42"
+      "name_en": "Seeking Permission",
+      "name_bn": "অনুমতি প্রার্থনা"
     },
     {
       "id": 43,
-      "name_en": "Book 43",
-      "name_bn": "Book 43"
+      "name_en": "Manners",
+      "name_bn": "শিষ্টাচার"
     },
     {
       "id": 44,
-      "name_en": "Book 44",
-      "name_bn": "Book 44"
+      "name_en": "Parables",
+      "name_bn": "উপমা"
     },
     {
       "id": 45,
-      "name_en": "Book 45",
-      "name_bn": "Book 45"
+      "name_en": "Virtues of the Qur'an",
+      "name_bn": "কুরআনের ফযিলত"
     },
     {
       "id": 46,
-      "name_en": "Book 46",
-      "name_bn": "Book 46"
+      "name_en": "Recitation",
+      "name_bn": "কিরাআত"
     },
     {
       "id": 47,
-      "name_en": "Book 47",
-      "name_bn": "Book 47"
+      "name_en": "Tafsir",
+      "name_bn": "তাফসির"
     },
     {
       "id": 48,
-      "name_en": "Book 48",
-      "name_bn": "Book 48"
+      "name_en": "Supplication",
+      "name_bn": "দুআ"
     },
     {
       "id": 49,
-      "name_en": "Book 49",
-      "name_bn": "Book 49"
+      "name_en": "Virtues",
+      "name_bn": "ফযিলত"
     }
   ],
-  "generatedAt": "2026-12-01"
+  "generatedAt": "2026-12-08"
 }
