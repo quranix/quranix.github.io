@@ -3,294 +3,294 @@
     "id": 1,
     "name_en": "Purification",
     "name_bn": "পবিত্রতা",
-    "hadith_count": 0
+    "hadith_count": 148
   },
   {
     "id": 2,
     "name_en": "Salat (Prayer)",
     "name_bn": "সালাত",
-    "hadith_count": 0
+    "hadith_count": 304
   },
   {
     "id": 3,
     "name_en": "Al-Witr",
     "name_bn": "বিতর",
-    "hadith_count": 0
+    "hadith_count": 36
   },
   {
     "id": 4,
     "name_en": "The Day of Friday",
     "name_bn": "জুমুআ",
-    "hadith_count": 0
+    "hadith_count": 42
   },
   {
     "id": 5,
     "name_en": "The Two Eids",
     "name_bn": "দুই ঈদ",
-    "hadith_count": 0
+    "hadith_count": 14
   },
   {
     "id": 6,
     "name_en": "Travel",
     "name_bn": "সফর",
-    "hadith_count": 0
+    "hadith_count": 73
   },
   {
     "id": 7,
     "name_en": "Zakat",
     "name_bn": "যাকাত",
-    "hadith_count": 0
+    "hadith_count": 65
   },
   {
     "id": 8,
     "name_en": "Fasting",
     "name_bn": "সাওম",
-    "hadith_count": 0
+    "hadith_count": 127
   },
   {
     "id": 9,
     "name_en": "Hajj",
     "name_bn": "হজ্জ",
-    "hadith_count": 0
+    "hadith_count": 157
   },
   {
     "id": 10,
     "name_en": "Janaiz (Funerals)",
     "name_bn": "জানাযা",
-    "hadith_count": 0
+    "hadith_count": 115
   },
   {
     "id": 11,
     "name_en": "Marriage",
     "name_bn": "বিবাহ",
-    "hadith_count": 0
+    "hadith_count": 67
   },
   {
     "id": 12,
     "name_en": "Suckling",
     "name_bn": "দুধপান",
-    "hadith_count": 0
+    "hadith_count": 29
   },
   {
     "id": 13,
     "name_en": "Divorce and Li'an",
     "name_bn": "তালাক ও লি'আন",
-    "hadith_count": 0
+    "hadith_count": 31
   },
   {
     "id": 14,
     "name_en": "Business",
     "name_bn": "ব্যবসা",
-    "hadith_count": 0
+    "hadith_count": 117
   },
   {
     "id": 15,
-    "name_en": "Blood Money",
-    "name_bn": "দিয়াত",
-    "hadith_count": 0
+    "name_en": "Judgements",
+    "name_bn": "বিচার-ফয়সালা",
+    "hadith_count": 64
   },
   {
     "id": 16,
-    "name_en": "Legal Punishments (Al-Hudud)",
-    "name_bn": "হুদূদ",
-    "hadith_count": 0
+    "name_en": "Blood Money",
+    "name_bn": "দিয়াত (রক্তপণ)",
+    "hadith_count": 37
   },
   {
     "id": 17,
-    "name_en": "Hunting",
-    "name_bn": "শিকার",
-    "hadith_count": 0
+    "name_en": "Legal Punishments (Al-Hudud)",
+    "name_bn": "হুদূদ",
+    "hadith_count": 45
   },
   {
     "id": 18,
-    "name_en": "Sacrifices",
-    "name_bn": "কুরবানী",
-    "hadith_count": 0
+    "name_en": "Hunting",
+    "name_bn": "শিকার",
+    "hadith_count": 29
   },
   {
     "id": 19,
-    "name_en": "Vows and Oaths",
-    "name_bn": "মান্নত ও কসম",
-    "hadith_count": 0
+    "name_en": "Sacrifices",
+    "name_bn": "কুরবানি",
+    "hadith_count": 31
   },
   {
     "id": 20,
-    "name_en": "Jihad",
-    "name_bn": "জিহাদ",
-    "hadith_count": 0
+    "name_en": "Vows and Oaths",
+    "name_bn": "মানত ও শপথ",
+    "hadith_count": 24
   },
   {
     "id": 21,
-    "name_en": "Clothing",
-    "name_bn": "পোশাক",
-    "hadith_count": 0
+    "name_en": "Military Expeditions",
+    "name_bn": "সামরিক অভিযান",
+    "hadith_count": 72
   },
   {
     "id": 22,
-    "name_en": "Food",
-    "name_bn": "খাদ্য",
-    "hadith_count": 0
+    "name_en": "Virtues of Jihad",
+    "name_bn": "জিহাদের ফযিলত",
+    "hadith_count": 51
   },
   {
     "id": 23,
-    "name_en": "Drinks",
-    "name_bn": "পানীয়",
-    "hadith_count": 0
+    "name_en": "Jihad",
+    "name_bn": "জিহাদ",
+    "hadith_count": 50
   },
   {
     "id": 24,
-    "name_en": "Medicine",
-    "name_bn": "চিকিৎসা",
-    "hadith_count": 0
+    "name_en": "Clothing",
+    "name_bn": "পোশাক",
+    "hadith_count": 68
   },
   {
     "id": 25,
-    "name_en": "Fara'id",
-    "name_bn": "ফারায়েয",
-    "hadith_count": 0
+    "name_en": "Food",
+    "name_bn": "খাদ্য",
+    "hadith_count": 73
   },
   {
     "id": 26,
-    "name_en": "Wills",
-    "name_bn": "ওসিয়ত",
-    "hadith_count": 0
+    "name_en": "Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 37
   },
   {
     "id": 27,
-    "name_en": "Wala and Gifts",
-    "name_bn": "ওয়ালা ও হিবা",
-    "hadith_count": 0
+    "name_en": "Righteousness and Maintaining Good Relations with Relatives",
+    "name_bn": "সদাচার ও আত্মীয়তার সম্পর্ক রক্ষা",
+    "hadith_count": 141
   },
   {
     "id": 28,
-    "name_en": "Al-Qadar",
-    "name_bn": "তাকদীর",
-    "hadith_count": 0
+    "name_en": "Medicine",
+    "name_bn": "চিকিৎসা",
+    "hadith_count": 54
   },
   {
     "id": 29,
-    "name_en": "Al-Fitan",
-    "name_bn": "ফিতনা",
-    "hadith_count": 0
+    "name_en": "Inheritance",
+    "name_bn": "উত্তরাধিকার",
+    "hadith_count": 26
   },
   {
     "id": 30,
-    "name_en": "Dreams",
-    "name_bn": "স্বপ্ন",
-    "hadith_count": 0
+    "name_en": "Wills",
+    "name_bn": "অসিয়ত",
+    "hadith_count": 9
   },
   {
     "id": 31,
-    "name_en": "Witnesses",
-    "name_bn": "সাক্ষ্য",
-    "hadith_count": 0
+    "name_en": "Wala and Gifts",
+    "name_bn": "ওয়ালা ও উপহার",
+    "hadith_count": 8
   },
   {
     "id": 32,
-    "name_en": "Zuhd",
-    "name_bn": "যুহদ",
-    "hadith_count": 0
+    "name_en": "Al-Qadar",
+    "name_bn": "তাকদীর",
+    "hadith_count": 25
   },
   {
     "id": 33,
-    "name_en": "The Description of Qiyamah",
-    "name_bn": "কিয়ামতের বর্ণনা",
-    "hadith_count": 0
+    "name_en": "Al-Fitan",
+    "name_bn": "ফিতনা",
+    "hadith_count": 112
   },
   {
     "id": 34,
-    "name_en": "Virtues of Quran",
-    "name_bn": "কুরআনের ফযীলত",
-    "hadith_count": 0
+    "name_en": "Dreams",
+    "name_bn": "স্বপ্ন",
+    "hadith_count": 25
   },
   {
     "id": 35,
-    "name_en": "Tafsir of Quran",
-    "name_bn": "কুরআনের তাফসীর",
-    "hadith_count": 0
+    "name_en": "Witnesses",
+    "name_bn": "সাক্ষ্য",
+    "hadith_count": 10
   },
   {
     "id": 36,
-    "name_en": "Supplications",
-    "name_bn": "দুআ",
-    "hadith_count": 0
+    "name_en": "Zuhd",
+    "name_bn": "যুহদ",
+    "hadith_count": 111
   },
   {
     "id": 37,
-    "name_en": "The Chapters On Virtues",
-    "name_bn": "ফযীলত অধ্যায়",
-    "hadith_count": 0
+    "name_en": "Description of the Day of Judgement, Ar-Riqaq, and Al-Wara'",
+    "name_bn": "কিয়ামত, রিকাক ও ওয়ারার বর্ণনা",
+    "hadith_count": 108
   },
   {
     "id": 38,
-    "name_en": "Virtues of Jihad",
-    "name_bn": "জিহাদের ফযীলত",
-    "hadith_count": 0
+    "name_en": "Description of Paradise",
+    "name_bn": "জান্নাতের বর্ণনা",
+    "hadith_count": 51
   },
   {
     "id": 39,
-    "name_en": "The Virtues of the Companions",
-    "name_bn": "সাহাবীদের ফযীলত",
-    "hadith_count": 0
+    "name_en": "Description of Hellfire",
+    "name_bn": "জাহান্নামের বর্ণনা",
+    "hadith_count": 33
   },
   {
     "id": 40,
-    "name_en": "The Virtues of the Prophet's Household",
-    "name_bn": "আহলে বাইতের ফযীলত",
-    "hadith_count": 0
+    "name_en": "Faith",
+    "name_bn": "ঈমান",
+    "hadith_count": 39
   },
   {
     "id": 41,
     "name_en": "Knowledge",
-    "name_bn": "ইলম",
-    "hadith_count": 0
+    "name_bn": "জ্ঞান",
+    "hadith_count": 43
   },
   {
     "id": 42,
-    "name_en": "Al-'Ilm",
-    "name_bn": "জ্ঞান",
-    "hadith_count": 0
+    "name_en": "Seeking Permission",
+    "name_bn": "অনুমতি প্রার্থনা",
+    "hadith_count": 47
   },
   {
     "id": 43,
-    "name_en": "Al-Adab",
+    "name_en": "Manners",
     "name_bn": "শিষ্টাচার",
-    "hadith_count": 0
+    "hadith_count": 139
   },
   {
     "id": 44,
-    "name_en": "Al-Amthal",
+    "name_en": "Parables",
     "name_bn": "উপমা",
-    "hadith_count": 0
+    "hadith_count": 17
   },
   {
     "id": 45,
-    "name_en": "The Virtues of the Qur'an",
-    "name_bn": "কুরআনের ফযীলত",
-    "hadith_count": 0
+    "name_en": "Virtues of the Qur'an",
+    "name_bn": "কুরআনের ফযিলত",
+    "hadith_count": 52
   },
   {
     "id": 46,
     "name_en": "Recitation",
-    "name_bn": "তিলাওয়াত",
-    "hadith_count": 0
+    "name_bn": "কিরাআত",
+    "hadith_count": 23
   },
   {
     "id": 47,
-    "name_en": "Righteousness",
-    "name_bn": "সদাচার",
-    "hadith_count": 0
+    "name_en": "Tafsir",
+    "name_bn": "তাফসির",
+    "hadith_count": 423
   },
   {
     "id": 48,
-    "name_en": "The Description of Paradise",
-    "name_bn": "জান্নাতের বর্ণনা",
-    "hadith_count": 0
+    "name_en": "Supplication",
+    "name_bn": "দুআ",
+    "hadith_count": 244
   },
   {
     "id": 49,
-    "name_en": "The Description of Hell",
-    "name_bn": "জাহান্নামের বর্ণনা",
-    "hadith_count": 0
+    "name_en": "Virtues",
+    "name_bn": "ফযিলত",
+    "hadith_count": 352
   }
 ]
