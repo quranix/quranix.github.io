@@ -1856,7 +1856,7 @@ html body .g-menu-item:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::b
   line-height: 1;
   background: var(--qx-card-bg);
   color: var(--qx-main-color);
-  border: 1px solid var(--qx-main-color);
+  border: 1px solid var(--qx-border-accent);
 }
 
 .trk-tick.az-tick.on {
@@ -3206,7 +3206,7 @@ html.in-app #pwaBanner {
 
 .set-choice-value .ms { flex: 0 0 auto; color: var(--qx-meta-color); }
 
-.qx-font-option.on { border: 1px solid var(--qx-main-color); }
+.qx-font-option.on { border: 1px solid var(--qx-border-accent); }
 
 .set-select:focus-visible {
   outline: none;
@@ -3333,7 +3333,7 @@ html.in-app #pwaBanner {
 [data-theme="dark"] .qx-center-btn {
   background: var(--qx-main-color);
   color: var(--qx-on-main);
-  border: 1px solid color-mix(in srgb, var(--qx-main-color) 65%, var(--qx-c-white));
+  border: 1px solid color-mix(in srgb, var(--qx-border-accent) 65%, var(--qx-c-white));
   box-shadow: 0 2px 10px rgba(0,0,0,.35);
 }
 
@@ -3387,7 +3387,7 @@ html.in-app #pwaBanner {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border: 1px solid color-mix(in srgb,var(--qx-main-color) 12%,var(--qx-border));
+  border: 1px solid color-mix(in srgb,var(--qx-border-accent) 12%,var(--qx-border));
   background: linear-gradient(180deg,color-mix(in srgb,var(--qx-main-color) 8%,var(--qx-card-bg)),var(--qx-card-bg));
   border-radius: 20px;
   padding: 16px 14px 14px;
@@ -3628,7 +3628,7 @@ body .audio-bar.with-nav {
 
 .trk-prayer span { flex: 0 0 96px; font-weight: 600; font-size: var(--qx-fs-sm); }
 
- .district-art-card.selected {border:2px solid var(--qx-main-color);}
+ .district-art-card.selected {border:2px solid var(--qx-border-accent);}
 
 .alert-row.active {
   border-color: var(--qx-main-color);
@@ -3653,12 +3653,12 @@ body .audio-bar.with-nav {
 }
 
 .district-item.selected {
-  border:2px solid var(--qx-main-color);
+  border:2px solid var(--qx-border-accent);
   background:var(--qx-main-soft);
   color:var(--qx-main-color);
 }
 
-.qx-azan-prayer-row.active { border:2px solid var(--qx-main-color); background:var(--qx-main-soft); padding:11px 12px; }
+.qx-azan-prayer-row.active { border:2px solid var(--qx-border-accent); background:var(--qx-main-soft); padding:11px 12px; }
 
 @media(max-width:380px){
 .qx-azan-prayer-row.active {padding:9px 9px}
@@ -4720,7 +4720,7 @@ nav button {
   border-radius: 99px;
   overflow: hidden;
   background: color-mix(in srgb, var(--qx-main-color) 16%, var(--qx-card-bg));
-  border: 1px solid color-mix(in srgb, var(--qx-main-color) 22%, var(--qx-border));
+  border: 1px solid color-mix(in srgb, var(--qx-border-accent) 22%, var(--qx-border));
   flex: 0 0 auto;
   margin: 12px 2px 4px;
 }
@@ -4768,7 +4768,7 @@ nav button {
   margin-left: auto;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid var(--qx-main-color);
+  border: 1px solid var(--qx-border-accent);
   background: var(--qx-main-color);
   color: var(--qx-on-main);
   font-size: 12px;
@@ -5161,7 +5161,7 @@ html[data-size="lite"] .g-quick-btn .ms {
   cursor: pointer;
   background:var(--qx-main-color);
   color:var(--qx-on-main,var(--qx-c-white));
-  border:1px solid var(--qx-main-color);
+  border:1px solid var(--qx-border-accent);
 }
 
 /* ---------- Themes & theme picker ---------- */
@@ -5581,7 +5581,7 @@ html[data-qx-theme]:not([data-qx-flat]):not([data-theme="dark"]):not([data-hc]) 
   --qx-card-bg: var(--qx-c-white);
   --qx-tile-bg: var(--qx-c-white);
   --qx-hover: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-white));
-  --qx-border: color-mix(in srgb, var(--qx-main-color) 22%, var(--qx-c-gray));
+  --qx-border: color-mix(in srgb, var(--qx-border-accent) 22%, var(--qx-c-gray));
   --qx-main-soft: color-mix(in srgb, var(--qx-main-color) 16%, transparent);
 }
 
@@ -5627,7 +5627,7 @@ html[data-qx-theme]:not([data-qx-flat])[data-theme="dark"]:not([data-hc]) {
   --qx-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-night));
   --qx-card-bg: color-mix(in srgb, var(--qx-main-color) 10%, var(--qx-c-night));
   --qx-tile-bg: color-mix(in srgb, var(--qx-main-color) 12%, var(--qx-c-night-chip));
-  --qx-border: color-mix(in srgb, var(--qx-main-color) 30%, var(--qx-c-night-border));
+  --qx-border: color-mix(in srgb, var(--qx-border-accent) 30%, var(--qx-c-night-border));
   --qx-main-soft: color-mix(in srgb, var(--qx-main-color) 22%, transparent);
 }
 
@@ -6866,7 +6866,7 @@ body.inside-page .ayah .bn {
   width: 100%;
   min-height: 46px;
   padding: 0 14px;
-  border: 1px solid var(--qx-main-color);
+  border: 1px solid var(--qx-border-accent);
   border-radius: var(--qx-radius-pill);
   background: transparent;
   color: var(--qx-main-color);
