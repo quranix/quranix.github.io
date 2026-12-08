@@ -2200,7 +2200,7 @@ function renderHome(){
   if (mode === "asma") return renderAsma();
   if (mode === "hijri") return renderHijri();
   if (mode === "hadith") return renderHadith();
-  if (mode === "more") return renderMore();
+  if (mode === "more") return renderMySpace();
   if (mode === "saved") return renderSaved();
   if (mode === "dict") return renderDictPage();
   if (QX_SECTIONS[mode]) return renderSection(mode);
@@ -2442,12 +2442,12 @@ function qxDict150CountText(d){
 }
 
 /* "আরও" পেজ থেকে খোলা অভিধান পেজ (mode = "dict") */
-// [PAGE: Dictionary (More page wrapper)] start
+// [PAGE: Dictionary (Home navigation wrapper)] start
 function renderDictPage(){
   showOther("{{dictionary}} শব্দার্থ");
   renderDict();
 }
-// [PAGE: Dictionary (More page wrapper)] end
+// [PAGE: Dictionary (Home navigation wrapper)] end
 
 // [PAGE: Dictionary (tab)] start
 function renderDict(){
