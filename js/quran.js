@@ -4067,8 +4067,15 @@ async function openJuz(n, y){
     return ratio;
   }
 
-  function fitMushafPage(root){
-    if(!root) return;
+  function fitMushafPage(root, viewport){
+    if(!root || !viewport) return;
+    const style = getComputedStyle(viewport);
+    const availableWidth = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const availableHeight = viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const pageWidth = Math.max(1,Math.min(520,availableWidth,availableHeight * 17 / 27));
+    root.style.width = pageWidth + "px";
+    root.style.height = (pageWidth * 27 / 17) + "px";
+    root.style.fontSize = Math.max(12,Math.min(30,pageWidth * .055)) + "px";
     const lines = Array.from(root.querySelectorAll(".qx-mushaf-content"));
     const range = document.createRange();
     lines.forEach(function(line){
@@ -4189,6 +4196,7 @@ async function openJuz(n, y){
     let loadSequence = 0;
     function closeMushaf(){
       loadSequence++;
+      if(mushafResizeObserver) mushafResizeObserver.disconnect();
       overlay.remove();
       document.removeEventListener("keydown",onMushafKeyDown);
       document.body.classList.remove("qx-mushaf-open");
@@ -4226,6 +4234,7 @@ async function openJuz(n, y){
     let pageNo = 1;
     let layout = "indopak15";
     let madinaFontFace = null;
+    let mushafResizeObserver = null;
 
     const previous = addButton(navigation,"আগের পৃষ্ঠা","← আগের",() => showPage(pageNo-1));
     const next = addButton(navigation,"পরের পৃষ্ঠা","পরের →",() => showPage(pageNo+1));
@@ -4238,7 +4247,7 @@ async function openJuz(n, y){
       previous.disabled = pageNo === 1;
       next.disabled = pageNo === pages.length;
       viewport.replaceChildren(makePage(pages,pageNo-1,layout));
-      requestAnimationFrame(() => fitMushafPage(viewport.firstElementChild));
+      requestAnimationFrame(() => fitMushafPage(viewport.firstElementChild,viewport));
       viewport.scrollTop = 0;
       try { localStorage.setItem("qx_mushaf_page",String(pageNo)); } catch(e) {}
       // history: mushaf page as t:"m"
@@ -4316,9 +4325,20 @@ async function openJuz(n, y){
 
     pageInput.addEventListener("change",() => showPage(pageInput.value));
     layoutSelect.addEventListener("change",() => loadLayout(layoutSelect.value));
+    viewport.addEventListener("click",event => {
+      if(!event.target.closest(".qx-mushaf-page")) return;
+      overlay.classList.toggle("qx-mushaf-controls-hidden");
+    });
     overlay.append(header,toolbar,status,viewport,navigation);
     document.body.appendChild(overlay);
     document.body.classList.add("qx-mushaf-open");
+    if(window.ResizeObserver){
+      mushafResizeObserver = new ResizeObserver(() => {
+        const page = viewport.firstElementChild;
+        if(page) fitMushafPage(page,viewport);
+      });
+      mushafResizeObserver.observe(viewport);
+    }
     qxStopAutoScrollFrame();
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown",onMushafKeyDown);
