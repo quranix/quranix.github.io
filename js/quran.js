@@ -1056,6 +1056,12 @@ window.qxShowSharedAudioFloat = function(player){
     return;
   }
   if(player) floatEl.dataset.player = player;
+  const miniControls = document.getElementById('audioMiniControls');
+  const floatButton = document.getElementById('audioFloatBtn');
+  if(player === 'full'){
+    if(miniControls) miniControls.hidden = true;
+    if(floatButton) floatButton.hidden = false;
+  }
   floatEl.style.display = 'block';
   updateAudioBarPos();
 };
