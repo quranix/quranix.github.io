@@ -3730,12 +3730,13 @@ async function openJuz(n, y){
 
       const adjustedText = adjustMushafText(text);
       const sajdaMatch = adjustedText.match(SAJDA_PATTERN);
-      if(sajdaMatch && sajdaMatch[0]){
-        const start = adjustedText.indexOf(sajdaMatch[0]);
+      const sajdaText = sajdaMatch ? sajdaMatch.slice(1).find(Boolean) : "";
+      if(sajdaText){
+        const start = adjustedText.indexOf(sajdaText);
         const sajda = document.createElement("span");
         sajda.className = "qx-mushaf-sajda";
-        sajda.textContent = sajdaMatch[0];
-        line.append(adjustedText.slice(0,start),sajda,adjustedText.slice(start+sajdaMatch[0].length));
+        sajda.textContent = sajdaText;
+        line.append(adjustedText.slice(0,start),sajda,adjustedText.slice(start+sajdaText.length));
       } else {
         line.textContent = adjustedText;
       }
