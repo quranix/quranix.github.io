@@ -419,7 +419,20 @@ let ayahNotes = lsGet("notes", {});
 var ayahHighlights = lsGet("highlights", {}) || {};
 function qxSaveHighlights(){ lsSet("highlights", ayahHighlights); }
 function qxIsHighlighted(k){ return !!ayahHighlights[k]; }
-function qxToggleHighlight(k){ if(ayahHighlights[k]) delete ayahHighlights[k]; else ayahHighlights[k]=1; qxSaveHighlights(); return !!ayahHighlights[k]; }
+function qxHighlightColor(k){
+  var value=ayahHighlights[k];
+  return value === "green" || value === "blue" || value === "pink" ? value : (value ? "yellow" : "");
+}
+function qxCycleHighlight(k){
+  var colors=["yellow","green","blue","pink"];
+  var current=qxHighlightColor(k);
+  if(!current) ayahHighlights[k]="yellow";
+  else if(current==="pink") delete ayahHighlights[k];
+  else ayahHighlights[k]=colors[colors.indexOf(current)+1];
+  qxSaveHighlights();
+  return qxHighlightColor(k);
+}
+function qxToggleHighlight(k){ if(ayahHighlights[k]) delete ayahHighlights[k]; else ayahHighlights[k]="yellow"; qxSaveHighlights(); return !!ayahHighlights[k]; }
 
 function saveAyahNote(k, text){
   const trimmed = text.trim();
@@ -3602,8 +3615,11 @@ function ayahCard(label, ar, bn, a, removable){
     addMenu(25, () => "{{menu_book}} তাফসির দেখুন", () => tafseerBtn.onclick());
 
     const k = bmKey(a);
-    const isHighlighted = qxIsHighlighted(k);
-    if (isHighlighted) d.classList.add("qx-highlight");
+    const highlightColor = qxHighlightColor(k);
+    if (highlightColor) {
+      d.classList.add("qx-highlight");
+      d.dataset.highlightColor = highlightColor;
+    }
     const isRead = goalData.readKeys.includes(k);
     if (isRead) d.classList.add("read-done");
 
@@ -3648,8 +3664,19 @@ function ayahCard(label, ar, bn, a, removable){
     };
     noteBtn.onclick = () => openNoteEditor(a.s.number, a.no, label, renderNoteEl);
     addMenu(60, () => (ayahNotes[k] ? "{{edit_note}} নোট সম্পাদনা" : "{{edit}} ব্যক্তিগত নোট লিখুন"), () => noteBtn.onclick());
-    const toggleHighlightUi = (on) => { d.classList.toggle("qx-highlight", on); };
-    addMenu(55, () => (qxIsHighlighted(k) ? "{{bookmark}} হাইলাইট সরাও" : "{{bookmark_added}} হাইলাইট করো"), () => { const on = qxToggleHighlight(k); toggleHighlightUi(on); });
+    const highlightNames = {yellow:"হলুদ",green:"সবুজ",blue:"নীল",pink:"গোলাপি"};
+    const updateHighlightUi = (color) => {
+      d.classList.toggle("qx-highlight", !!color);
+      if (color) d.dataset.highlightColor = color;
+      else delete d.dataset.highlightColor;
+    };
+    addMenu(55, () => {
+      const color = qxHighlightColor(k);
+      return color ? "{{palette}} হাইলাইট · "+highlightNames[color]+" (রং বদলান)" : "{{bookmark_added}} হাইলাইট করুন";
+    }, () => {
+      const color = qxCycleHighlight(k);
+      updateHighlightUi(color);
+    });
     if (ayahNotes[k]) setTimeout(() => renderNoteEl(ayahNotes[k]), 0);
     // Keep only audio and save visible; all other actions stay in the three-dot menu.
     actions.appendChild(playBtn); actions.appendChild(st);
