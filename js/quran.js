@@ -273,13 +273,13 @@ window.qxOpenHadithDisplaySettings = function(){
 
 
 /* [LOGO-TAP-HOME] start */
-// Logo + "Quranix" title tap -> Home (home = 4 tiles + label row). Not used inside reader/other pages (they have their own back button).
+// Logo + "Quranix" title tap -> the independent Home Dashboard.
 (function(){
   function goHome(){
     try{
-      tab='all'; if(mode!=='quran') mode='quran'; if(qEl) qEl.value='';
-      if(typeof renderTabs==='function') renderTabs();
-      if(typeof setMode==='function') setMode('quran'); else if(typeof renderHome==='function') renderHome();
+      if(qEl) qEl.value='';
+      if(typeof setMode==='function') setMode('home');
+      else if(typeof renderHome==='function'){ mode='home'; renderHome(); }
     }catch(e){}
     window.scrollTo(0,0);
   }
@@ -2339,7 +2339,7 @@ function renderTabs(){
 // [TABS: Quran tab bar] end
 
 /* রিফ্রেশে বর্তমান মোড ও ট্যাব ধরে রাখা ("qxNav" কী-তে সেভ) */
-var QX_NAV_MODES = ["quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict"];
+var QX_NAV_MODES = ["home","quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict"];
 function qxSaveNav(){ lsSet("qxNav", { mode: mode, tab: tab }); }
 function qxRestoreNav(){
   const sv = lsGet("qxNav", null);
@@ -2355,7 +2355,7 @@ function qxSaveView(){
 function qxRestoreView(){
   try {
     var v = lsGet("quranix_view", null); if (!v) return;
-    var okModes = ["quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict"];
+    var okModes = ["home","quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict"];
     var legacyHomeTab = v.tab === "home" || v.tab === "qmenu" || v.tab === "tafsir";
     var okTab = legacyHomeTab || TABS.some(function(t){ return t[0] === v.tab && t[0] !== "bm"; });
     var okMode = okModes.indexOf(v.mode) >= 0 || !!QX_SECTIONS[v.mode];
@@ -2383,6 +2383,7 @@ function renderHome(){
   stopTimer();
   qxSaveNav();
 
+  if (mode === "home") return renderHomeDashboard();
   if (mode === "prayer") return renderPrayer();
   if (mode === "tasbih") return renderTasbih();
   if (mode === "dua") return renderDua();
