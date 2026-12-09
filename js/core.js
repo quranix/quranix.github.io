@@ -620,11 +620,9 @@ function qxNavHighlight(m){
   const isMorePage = moreModes.indexOf(m) !== -1 ||
     (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
   document.querySelectorAll("#nav button[data-m]").forEach(function(button){
-    const active = !isHome && (
-      button.dataset.m === m ||
+    const active = button.dataset.m === m ||
       (m === "tasbih" && button.dataset.m === "dua") ||
-      (isMorePage && button.dataset.m === "more")
-    );
+      (isMorePage && button.dataset.m === "more");
     button.classList.toggle("on", active);
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
