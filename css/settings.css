@@ -3812,8 +3812,9 @@ body.reader-active #app {
   z-index: 49;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: calc(8px * var(--qx-scale)) var(--qx-gutter, 12px);
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 7px 8px;
   background: var(--qx-card-bg);
   border-top: 1px solid var(--qx-border);
   box-shadow: 0 -4px 14px rgba(0,0,0,.08);
@@ -3831,29 +3832,31 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 7px 13px;
+  flex: 0 0 36px;
+  width: 36px;
+  min-width: 36px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
   border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius-lg);
+  border-radius: 12px;
   background: var(--qx-tile-bg);
   color: var(--qx-text-color);
   font: inherit;
-  font-size: var(--qx-fs-sm);
-  font-weight: 600;
   cursor: pointer;
 }
 
 #quranFeatureControls #qxAutoScrollToggle {
-  min-width: 112px;
+  flex-basis: 42px;
+  width: 42px;
+  min-width: 42px;
   border-color: var(--qx-main-color);
   background: var(--qx-main-color);
   color: var(--qx-on-main);
 }
 
 #quranFeatureControls .ms {
-  font-size: 22px;
+  font-size: 21px;
   line-height: 1;
 }
 
@@ -3861,13 +3864,55 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   display: none;
 }
 
-#quranFeatureControls.is-expanded button {
-  flex: 1 1 0;
+#quranFeatureControls .on {
+  border-color: var(--qx-main-color);
+  background: var(--qx-main-soft);
+  color: var(--qx-main-color);
 }
 
-#quranFeatureControls:not(.is-expanded) #qxAutoScrollToggle {
+#quranFeatureControls .qx-auto-scroll-speed {
+  display: inline-flex;
+  align-items: center;
   flex: 0 0 auto;
-  min-width: 148px;
+  gap: 2px;
+  height: 40px;
+  padding: 0 3px;
+  border: 1px solid var(--qx-border);
+  border-radius: 12px;
+  background: var(--qx-tile-bg);
+}
+
+#quranFeatureControls .qx-auto-scroll-speed[hidden] {
+  display: none;
+}
+
+#quranFeatureControls .qx-auto-scroll-speed button {
+  flex-basis: 28px;
+  width: 28px;
+  min-width: 28px;
+  height: 34px;
+  min-height: 34px;
+  border: 0;
+  background: transparent;
+}
+
+#quranFeatureControls .qx-auto-scroll-speed output {
+  min-width: 34px;
+  color: var(--qx-text-color);
+  font-size: var(--qx-fs-sm);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#quranFeatureControls button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+body.qx-reader-focus header,
+body.qx-reader-focus #nav {
+  display: none;
 }
 
 body.quran-mode.reader-active #app {
