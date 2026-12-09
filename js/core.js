@@ -1038,8 +1038,7 @@ function renderMySpace(){
       title: "অ্যাপ ও ডেটা",
       items: [
         { id:"downloads", icon:"download", title:"ডাউনলোড ম্যানেজার", sub:"অফলাইন কনটেন্ট", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("downloads"); } },
-        { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ব্যক্তিগত ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("backup"); } },
-        { id:"settings", icon:"settings", title:"সেটিংস", sub:"অ্যাপের পছন্দ ও কাস্টমাইজেশন", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("settings"); } }
+        { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ব্যক্তিগত ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("backup"); } }
       ]
     }
   ];
