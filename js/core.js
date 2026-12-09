@@ -947,7 +947,7 @@ function renderHomeDashboard(){
         { id:"quran", icon:"menu_book", title:"আল-কুরআন", sub:"সূরা, পারা ও বিষয়ভিত্তিক পাঠ", action:function(){ tab="all"; renderTabs(); setMode("quran"); } },
         { id:"dua", icon:"volunteer_activism", title:"দোয়া ও তাসবিহ", sub:"দোয়া পড়ুন ও তাসবিহ গণনা করুন", action:function(){ setMode("dua"); } },
         { id:"hadith", icon:"auto_stories", title:"হাদিস", sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ", action:function(){ setMode("hadith"); } },
-        { id:"myspace", icon:"self_improvement", title:"My Space", sub:"আপনার পাঠ, আমল ও অ্যাপের ডেটা", action:function(){ setMode("more"); } }
+        { id:"myspace", icon:"grid_view", title:"My Space", sub:"আপনার পাঠ, আমল ও অ্যাপের ডেটা", action:function(){ setMode("more"); } }
       ]
     },
     {
@@ -1127,7 +1127,7 @@ function renderMySpace(){
   }
 
   function renderHighlights(){
-    renderListPage("{{palette}} হাইলাইট", function(app){
+    renderListPage("হাইলাইট", function(app){
       const data=_ls("highlights",{});
       const keys=Object.keys(data);
       if(!keys.length){
