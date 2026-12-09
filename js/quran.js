@@ -2008,7 +2008,7 @@ window.addEventListener("pagehide", saveScroll);
 
 // Reader keyboard navigation: Alt + Up/Down moves between the rendered ayahs.
 document.addEventListener("keydown", event => {
-  if (!reading || !event.altKey || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+  if (!reading || document.body.classList.contains("qx-mushaf-open") || !event.altKey || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
   const target = event.target;
   if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName))) return;
   const cards = Array.from(document.querySelectorAll("#app .ayah[data-key]"));
