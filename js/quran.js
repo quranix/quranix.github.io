@@ -2849,6 +2849,7 @@ function renderQuranHome(){
   controls.style.display = controls.classList.contains("open") ? "flex" : "none";
   qEl.style.display = (tab === "juz" || tab === "topic" || tab === "dict" || tab === "bm") ? "none" : "block";
   app.innerHTML = "";
+  qxPageTransition();
   if (tab === "bm") { tab = "all"; return setMode("saved"); }
   const qVal = qEl.value.trim();
   /* home top boxes are built by buildHero() (4 square tiles) */
@@ -3578,6 +3579,7 @@ async function openSurah(n, y, targetAyah){
     const ayahs = await loadSurahAyahs(n);
     if (renderToken !== readerRenderToken) return;
     app.innerHTML = "";
+    qxPageTransition();
 
     // পূর্ণ সূরার অডিও প্লেয়ার শুধু Grid Menu-এর Full Audio Quran আইটেম থেকে খোলা যাবে।
     const surahHeader = document.createElement("div");
@@ -3648,6 +3650,7 @@ async function openJuz(n, y){
     const ayahs = await loadJuzAyahs(n);
     if (renderToken !== readerRenderToken) return;
     app.innerHTML = "";
+    qxPageTransition();
     let cur = null;
     window._activeAyahList = ayahs;
     ayahs.forEach(a => {
