@@ -3401,7 +3401,7 @@ function qxSyncHeader(){
   /* সার্চ বাটনের আইকন: হোম ও আরও-তে গ্লোব, বাকি পেজে search।
      বাটনগুলো কখন দেখাবে/লুকাবে তা শুধু apps.js [PAGE-HEADER-CONTROLS] ঠিক করে। */
   const searchButton = document.getElementById("headerSearchBtn");
-  if (searchButton) qxSetHeaderSearchIcon(searchButton, isHome || mode === "more");
+  if (searchButton) qxSetHeaderSearchIcon(searchButton, mode === "more");
 }
 // [HEADER-STATE] end
 
