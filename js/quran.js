@@ -2148,7 +2148,7 @@ function savedFind(c, id){ return saved.items.find(x => x.c === c && x.id === id
 function savedHas(c, id){ return !!savedFind(c, id); }
 function savedToggle(c, id, snap){
   const i = saved.items.findIndex(x => x.c === c && x.id === id);
-  if (i >= 0) saved.items.splice(i, 1); else saved.items.push({ c: c, id: id, f: null, ts: Date.now(), snap: snap || null });
+  if (i >= 0) saved.items.splice(i, 1); else saved.items.push({ c: c, id: id, f: null, ts: Date.now(), snap: snap || null, label: null, color: null });
   qxSaveStore();
   return i < 0;
 }
@@ -2190,7 +2190,9 @@ function qxSavedFromBackup(d){
         c: item.c,
         id: item.id.trim(),
         f: typeof item.f === "string" && folderIds.has(item.f) ? item.f : null,
-        ts: Number.isFinite(item.ts) ? item.ts : Date.now()
+        ts: Number.isFinite(item.ts) ? item.ts : Date.now(),
+        label: typeof item.label === "string" ? item.label.trim().slice(0, 80) : null,
+        color: ["yellow", "green", "blue", "pink", "purple"].includes(item.color) ? item.color : null
       };
 
       if (item.snap && typeof item.snap === "object" && !Array.isArray(item.snap)) {
