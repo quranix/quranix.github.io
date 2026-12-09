@@ -21,7 +21,7 @@
 
 **অডিটের ভিত্তি/সোর্স**
 - Quranix-এর নিজস্ব chapter data: https://github.com/quranix/quranix.github.io/tree/main/data/hadith/muslim
-- Collection-level provenance report: [quranix-report-updated.txt](./quranix-report-updated.txt)। এতে Muslim-এর ৭,৩৬০ রেকর্ডের মধ্যে Bengali source breakdown হিসেবে original ৭,৩২৪, fallback from English ৩৫, auto-filled ১ উল্লেখ আছে।
+- Collection-level provenance report: [quranix-report-updated.txt](../source/quranix-report-updated.txt)। এতে Muslim-এর ৭,৩৬০ রেকর্ডের মধ্যে Bengali source breakdown হিসেবে original ৭,৩২৪, fallback from English ৩৫, auto-filled ১ উল্লেখ আছে।
 - এই breakdown collection-level; প্রতিটি রেকর্ডের স্বতন্ত্র বাহ্যিক উৎস নির্দিষ্ট করে না।
 
 ### 1.2 পরিবর্তন M-01 — অধ্যায় তালিকা ও hadith_count পুনর্গঠন
@@ -95,7 +95,7 @@
 
 **অডিট/সোর্স ফাইল**
 - [Abu Dawud data directory](https://github.com/quranix/quranix.github.io/tree/main/data/hadith/abudawud)
-- [Collection-level provenance report](./quranix-report-updated.txt)
+- [Collection-level provenance report](../source/quranix-report-updated.txt)
 
 ### 2.2 পরিবর্তন A-01 — Hadith 4552-এর false-positive text schema flag অপসারণ
 

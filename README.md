@@ -2,10 +2,6 @@
 
 বাংলা কুরআন পড়া, শোনা ও আমল ট্র্যাক করার একটি web app / PWA। প্রকল্পের লক্ষ্য offline-first ব্যবহার, বিনামূল্যে মূল ফিচার এবং বিনামূল্যের hosting বজায় রাখা.
 
-## Development plan
-
-* [Implementation Roadmap \& Structure Map](docs/IMPLEMENTATION-ROADMAP.md)
-
 ## প্রধান ফিচার
 
 * কুরআন পড়া, সূরা/পারা browsing ও reader
