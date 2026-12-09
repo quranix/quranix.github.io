@@ -245,30 +245,25 @@ ABOUT THIS FILE
 <!-- [AUDIO-FLOAT] end -->
 
 <!-- [QURAN-READER-CONTROLS] start -->
-<div id="quranFeatureControls" role="group" aria-label="কুরআন পাঠের অটো স্ক্রল নিয়ন্ত্রণ">
-  <button id="qxAutoScrollToggle" type="button" aria-label="অটো স্ক্রল চালু করুন" aria-pressed="false" title="প্লে">
-    <span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span>
+<div id="quranFeatureControls" role="group" aria-label="কুরআন পাঠের নিয়ন্ত্রণ">
+  <button id="qxAutoScrollToggle" type="button" aria-label="অটো স্ক্রল চালু করুন" aria-pressed="false" title="অটো স্ক্রল">
+    <span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span><span>অটো স্ক্রল</span>
   </button>
-  <button id="qxAutoScrollRepeat" type="button" aria-label="বর্তমান আয়াত রিপিট চালু করুন" aria-pressed="false" title="আয়াত রিপিট" hidden>
-    <span class="ms" aria-hidden="true" data-nosnippet>repeat_one</span>
+  <button id="qxReaderFocus" type="button" aria-label="ফোকাস মোড চালু করুন" aria-pressed="false" title="ফোকাস">
+    <span class="ms" aria-hidden="true" data-nosnippet>center_focus_strong</span><span>ফোকাস</span>
   </button>
-  <button id="qxReaderFocus" type="button" aria-label="ফোকাস মোড চালু করুন" aria-pressed="false" title="ফোকাস মোড" hidden>
-    <span class="ms" aria-hidden="true" data-nosnippet>center_focus_strong</span>
+  <button id="qxReaderHome" type="button" aria-label="হোম পেজে যান" title="হোম">
+    <span class="ms" aria-hidden="true" data-nosnippet>home</span><span>হোম</span>
   </button>
-  <button id="qxAutoScrollRestore" type="button" aria-label="আগের স্ক্রল অবস্থানে ফিরুন" title="আগের অবস্থানে ফিরুন" hidden>
-    <span class="ms" aria-hidden="true" data-nosnippet>restore</span>
-  </button>
-  <button id="qxAutoScrollPrev" type="button" aria-label="আগের আয়াতে যান" title="আগের আয়াত" hidden>
-    <span class="ms" aria-hidden="true" data-nosnippet>chevron_left</span>
-  </button>
-  <button id="qxAutoScrollNext" type="button" aria-label="পরের আয়াতে যান" title="পরের আয়াত" hidden>
-    <span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span>
-  </button>
-  <div class="qx-auto-scroll-speed" hidden aria-label="অটো স্ক্রলের গতি">
+</div>
+<div id="qxAutoScrollFloat" class="qx-auto-scroll-float" hidden role="group" aria-label="অটো স্ক্রল কন্ট্রোল">
+  <button id="qxAutoScrollFloatToggle" type="button" aria-label="অটো স্ক্রল পজ করুন" title="পজ"><span class="ms" aria-hidden="true" data-nosnippet>pause</span></button>
+  <div class="qx-auto-scroll-speed" aria-label="অটো স্ক্রলের গতি">
     <button id="qxAutoScrollSlower" type="button" aria-label="স্ক্রল ধীর করুন" title="ধীর করুন"><span class="ms" aria-hidden="true" data-nosnippet>remove</span></button>
     <output id="qxAutoScrollValue" aria-live="polite">১×</output>
     <button id="qxAutoScrollFaster" type="button" aria-label="স্ক্রল দ্রুত করুন" title="দ্রুত করুন"><span class="ms" aria-hidden="true" data-nosnippet>add</span></button>
   </div>
+  <button id="qxAutoScrollCollapse" type="button" aria-label="অটো স্ক্রল বার গুটিয়ে রাখুন" title="গুটিয়ে রাখুন"><span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_down</span></button>
 </div>
 <!-- [QURAN-READER-CONTROLS] end -->
 
