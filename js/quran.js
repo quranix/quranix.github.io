@@ -3701,7 +3701,7 @@ async function openJuz(n, y){
 
   function makePage(pages, pageIndex, layout){
     const page = document.createElement("article");
-    page.className = "qx-mushaf-page " + (layout === "indopak15" ? "qx-mushaf-indopak" : "qx-mushaf-madina");
+    page.className = "qx-mushaf-page " + (layout === "indopak15" ? "qx-mushaf-indopak" : "qx-mushaf-madina") + (pageIndex < 2 ? " qx-mushaf-initial" : "");
     page.setAttribute("lang","ar");
     page.setAttribute("dir","rtl");
     page.setAttribute("aria-label","পৃষ্ঠা " + (pageIndex+1));
@@ -3729,16 +3729,23 @@ async function openJuz(n, y){
       }
 
       const adjustedText = adjustMushafText(text);
-      const sajdaMatch = adjustedText.match(SAJDA_PATTERN);
-      const sajdaText = sajdaMatch ? sajdaMatch.slice(1).find(Boolean) : "";
-      if(sajdaText){
-        const start = adjustedText.indexOf(sajdaText);
-        const sajda = document.createElement("span");
-        sajda.className = "qx-mushaf-sajda";
-        sajda.textContent = sajdaText;
-        line.append(adjustedText.slice(0,start),sajda,adjustedText.slice(start+sajdaText.length));
+      if(line.classList.contains("qx-mushaf-sura")){
+        const title = document.createElement("span");
+        title.className = "qx-mushaf-sura-text";
+        title.textContent = adjustedText;
+        line.appendChild(title);
       } else {
-        line.textContent = adjustedText;
+        const sajdaMatch = adjustedText.match(SAJDA_PATTERN);
+        const sajdaText = sajdaMatch ? sajdaMatch.slice(1).find(Boolean) : "";
+        if(sajdaText){
+          const start = adjustedText.indexOf(sajdaText);
+          const sajda = document.createElement("span");
+          sajda.className = "qx-mushaf-sajda";
+          sajda.textContent = sajdaText;
+          line.append(adjustedText.slice(0,start),sajda,adjustedText.slice(start+sajdaText.length));
+        } else {
+          line.textContent = adjustedText;
+        }
       }
       page.appendChild(line);
     }
