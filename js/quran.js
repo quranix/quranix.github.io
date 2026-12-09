@@ -2890,16 +2890,17 @@ function renderQuranHome(){
     const juzPointLabel = point => {
       if (!point) return "";
       const surah = surahs[point.surah - 1];
-      const name = window.QX_BN_SURAH && window.QX_BN_SURAH[point.surah - 1]
+      const rawName = window.QX_BN_SURAH && window.QX_BN_SURAH[point.surah - 1]
         ? window.QX_BN_SURAH[point.surah - 1]
-        : (surah ? surah.englishName : "সূরা " + toBn(point.surah));
-      return "সূরা " + name + " · আয়াত " + toBn(point.ayah);
+        : (surah ? surah.englishName : toBn(point.surah));
+      const name = String(rawName).replace(/^আল[-–]\s*/, "");
+      return "[সূরা " + name + " • " + toBn(point.ayah) + "]";
     };
     for (let i = 1; i <= 30; i++) {
       const bounds = juzBounds[i];
       const range = bounds.start && bounds.end
-        ? "শুরু: " + juzPointLabel(bounds.start) + "  —  শেষ: " + juzPointLabel(bounds.end)
-        : "Juz " + i;
+        ? juzPointLabel(bounds.start) + " – " + juzPointLabel(bounds.end)
+        : "পারা " + toBn(i);
       const juzItem = item(i, "পারা " + toBn(i), range, "", () => openJuz(i));
       juzItem.classList.add("surah-item", "qx-juz-item");
       juzItem.setAttribute("aria-label", "পারা " + toBn(i) + "। " + range);
