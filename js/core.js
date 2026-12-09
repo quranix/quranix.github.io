@@ -665,6 +665,18 @@ function qxMainHeaderTitle(title){
   }
   return clean || "Quranix";
 }
+function qxPageTransition(){
+  if(!app) return;
+  app.classList.remove("qx-page-enter");
+  app.onanimationend = function(event){
+    if(event.target === app){
+      app.classList.remove("qx-page-enter");
+      app.onanimationend = null;
+    }
+  };
+  void app.offsetWidth;
+  app.classList.add("qx-page-enter");
+}
 function showOther(title){
   stopTimer();
   const leavingFullAudioPage = !!document.querySelector(".qx-full-audio-page") && title !== "বাংলা কুরআন";
@@ -682,6 +694,7 @@ function showOther(title){
   navEl.style.display = "flex";
   updateAudioBarPos();
   app.innerHTML = "";
+  qxPageTransition();
   if(leavingFullAudioPage && typeof window.qxShowSharedAudioFloat === "function"){
     const state = typeof window.qxGetFullSurahAudioState === "function" ? window.qxGetFullSurahAudioState() : null;
     if(state && state.number) window.qxShowSharedAudioFloat("full");
