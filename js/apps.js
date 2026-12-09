@@ -292,6 +292,7 @@ window.qxThemeSeasonPopup = function(){
 // Phase 4: Font Selection, Accessibility, Backup/Restore, Reset, Onboarding & Android Support
 const AR_FONTS = [
   ['"Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif', "শেহেরজাদে নিউ"],
+  ['"NooreHuda","Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif', "নূরানি · নূর-এ-হুদা"],
   ['"Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif', "আমিরি কুরআন"],
   ['"Noto Naskh Arabic","Traditional Arabic",serif', "নোটো নাসখ"],
   ['system-ui,serif', "ডিফল্ট আরবি"]
@@ -1911,6 +1912,10 @@ function qxOpenSettingsPopup(kind) {
     const readingLinks = mk("div", "qx-settings-links");
     [
       qxRow("text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); }),
+      qxRow("menu_book", "মুসহাফ পাঠ", "ইন্দোপাক ও মদিনা · ১৫ লাইন", function(){
+        close();
+        if(typeof window.qxOpenMushaf === "function") window.qxOpenMushaf();
+      }),
       qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", function(){ window.qxOpenSettingsPopup("audio"); }),
       qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", function(){ window.qxOpenSettingsPopup("tafsir"); })
     ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
