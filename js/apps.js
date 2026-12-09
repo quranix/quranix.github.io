@@ -2696,10 +2696,7 @@ function qxHandleShareTarget(){
   // ---- SEARCH : 2 modes ----
   var searchMode='word';
   function isGlobalSearchContext(){
-    var homeButton=document.getElementById('navHome');
-    var isHome=!!(mode==='quran' && homeButton && homeButton.classList.contains('on') &&
-      !document.body.classList.contains('reader-active') && !(typeof reading !== 'undefined' && reading));
-    return isHome || mode==='more';
+    return mode==='home' || mode==='more';
   }
   function renderSearchPopup(){
     var isGlobalSearch = isGlobalSearchContext();
@@ -6212,13 +6209,13 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     activeMode = nextMode || (typeof mode !== "undefined" && mode ? mode : activeMode);
     Object.keys(buttons).forEach(function(id){ buttons[id].hidden = true; });
 
-    var homeButton = document.getElementById("navHome");
-    var isQuranHome = activeMode === "quran" && homeButton && homeButton.classList.contains("on") &&
+    var isQuranHome = activeMode === "quran" &&
       !document.body.classList.contains("reader-active") && !(typeof reading !== "undefined" && reading);
-        // সার্চ বাটন শুধু সেই পেজে দেখাবে যেখানে সার্চ আছে: কুরআন ও আরও (গ্লোবাল সার্চ), অথবা পেজের নিজস্ব সার্চ বক্স।
-    // তালিকার বাইরের কোনো পেজে (নামাজ, তাসবিহ, রমজান, ট্র্যাকার ইত্যাদি) বাটন লুকানো থাকবে।
+    var isHomeDashboard = activeMode === "home";
+    // কুরআনে নিজস্ব সার্চ; Home ও My Space-এ গ্লোবাল সার্চ।
     var isQuranPage = activeMode === "quran" && !isQuranHome;
     var pageSearchReady = {
+      home: true,
       quran: isQuranHome || isQuranPage,
       more: true,
       dua: hasPageElement(".qx-dua-headerbar"),
@@ -6229,7 +6226,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (searchBtn) searchBtn.hidden = !searchAllowed;
     if (quranSettingsBtn) quranSettingsBtn.hidden = !isQuranHome;
     var gridMenu = document.getElementById("gridMenu");
-    if (gridMenu) gridMenu.hidden = !isQuranHome;
+    if (gridMenu) gridMenu.hidden = !(isHomeDashboard || activeMode === "more");
 
     if (activeMode === "prayer" &&
         hasPageElement("select[aria-label='নামাজের সময়ের জন্য অবস্থান নির্বাচন']") &&
