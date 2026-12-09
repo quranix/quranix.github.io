@@ -5572,8 +5572,8 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 .qx-mushaf-status .qx-btn{margin-inline-start:8px}
 .qx-mushaf-viewport{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;justify-content:center;align-items:flex-start;padding:12px;background:var(--qx-outer-bg)}
 .qx-mushaf-page{width:min(100%,500px);aspect-ratio:17/27;flex:none;box-sizing:border-box;display:grid;grid-template-rows:repeat(15,minmax(0,1fr));padding:0 2.35%;border:1px solid #d6d0c4;background:#fff;color:#171717;box-shadow:0 3px 16px rgba(0,0,0,.12);font-size:clamp(18px,5.5vw,30px);line-height:1.77em;white-space:nowrap;direction:rtl;text-align:right;overflow:hidden}
-.qx-mushaf-indopak{font-family:"DigitalKhatt IndoPak","Scheherazade New",serif}
-.qx-mushaf-madina{font-family:"DigitalKhatt New Madina","Scheherazade New",serif}
+.qx-mushaf-indopak{font-family:"DigitalKhatt IndoPak","Scheherazade New",serif;background-image:url(../images/indopak-border-color.png);background-position:center;background-repeat:no-repeat;background-size:100% 100%}
+.qx-mushaf-madina{font-family:"DigitalKhatt New Madina","Scheherazade New",serif;background-image:url(../images/madani-border-gold.png);background-position:center;background-repeat:no-repeat;background-size:100% 100%}
 .qx-mushaf-line{min-width:0;max-width:100%;margin-block:auto;line-height:1.08;white-space:nowrap;overflow:hidden;text-align:justify;text-align-last:justify;font-weight:400}
 .qx-mushaf-line:first-child{padding-top:.4em}
 .qx-mushaf-sura,.qx-mushaf-basmala{width:100%;text-align:center;text-align-last:center;position:relative}
