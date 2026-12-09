@@ -2797,10 +2797,15 @@ function renderPrayer(){
   window.qxCdResync = null;
   stopCompass();
   showOther("নামাজ ও কিবলা");
+  // আজান অ্যালার্ট এখন Header Bar থেকে খোলে; একই বোতাম চাপলে সময়সূচিতে ফেরে।
+  window.qxTogglePrayerAlerts = function(){
+    prayerSubTab = prayerSubTab === "alerts" ? "times" : "alerts";
+    renderPrayer();
+  };
 
-  // Sub-navigation tabs for Prayer Times, Qibla Compass, and Adhan Alerts
+  // Sub-navigation tabs for Prayer Times and Qibla Compass
   const subTabs = mk("div", "p3-tabs");
-  [["learn","{{school}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{explore}} কিবলা"],["alerts","{{alarm}} আজান"]].forEach(([k, label]) => {
+  [["learn","{{school}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{explore}} কিবলা"]].forEach(([k, label]) => {
     const b = mk("button", prayerSubTab === k ? "on" : "", label);
     b.onclick = () => { prayerSubTab = k; renderPrayer(); };
     subTabs.appendChild(b);
