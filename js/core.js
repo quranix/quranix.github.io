@@ -608,7 +608,7 @@
 /* ===== নামাজের সময়, তাসবিহ, দোয়া ===== */
 function qxNavHighlight(m){
   document.body.classList.toggle("quran-mode", m === "quran");
-  const isHome = m === "quran" && TABS.some(function(pair){ return pair[0] === tab; });
+  const isHome = m === "home";
   const homeButton = document.getElementById("navHome");
   if (homeButton) {
     homeButton.classList.toggle("on", isHome);
@@ -648,6 +648,7 @@ function qxMainHeaderTitle(title){
     .trim();
 
   // Reader ও কুরআনের সব ট্যাব/উপপেজ একই মূল পরিচয় দেখাবে।
+  if (mode === "home") return "হোম";
   if (mode === "quran") return "আল-কুরআন";
   if (mode === "prayer") return "নামাজ";
   if (mode === "dua" || mode === "tasbih") return "দোয়া ও তাসবিহ";
@@ -924,6 +925,71 @@ function qxPageTools(page, groups, onChange){
   return bar;
 }
 // [PAGE-TOOLS: grid/list + card show/hide sheet] end
+// [PAGE: Home Dashboard] start
+function renderHomeDashboard(){
+  showOther("হোম");
+  const groups = [
+    {
+      title: "দ্রুত প্রবেশ",
+      items: [
+        { id:"prayer", icon:"mosque", title:"নামাজ", sub:"নামাজের সময় ও কিবলা", action:function(){ setMode("prayer"); } },
+        { id:"quran", icon:"menu_book", title:"আল-কুরআন", sub:"সূরা, পারা ও বিষয়ভিত্তিক পাঠ", action:function(){ tab="all"; renderTabs(); setMode("quran"); } },
+        { id:"dua", icon:"volunteer_activism", title:"দোয়া ও তাসবিহ", sub:"দোয়া পড়ুন ও তাসবিহ গণনা করুন", action:function(){ setMode("dua"); } },
+        { id:"hadith", icon:"auto_stories", title:"হাদিস", sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ", action:function(){ setMode("hadith"); } },
+        { id:"myspace", icon:"person", title:"My Space", sub:"আপনার পাঠ, আমল ও অ্যাপের ডেটা", action:function(){ setMode("more"); } }
+      ]
+    },
+    {
+      title: "আরও ব্যবহার করুন",
+      items: [
+        { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"দৈনন্দিন আমলের অগ্রগতি", action:function(){ setMode("tracker"); } },
+        { id:"ramadan", icon:"event", title:"রমজান", sub:"রমজানের তথ্য ও আমল", action:function(){ setMode("ramadan"); } },
+        { id:"hijri", icon:"calendar_month", title:"হিজরি ক্যালেন্ডার", sub:"হিজরি তারিখ ও মাস", action:function(){ setMode("hijri"); } },
+        { id:"asma", icon:"auto_awesome", title:"আসমাউল হুসনা", sub:"আল্লাহর সুন্দর নামসমূহ", action:function(){ setMode("asma"); } }
+      ]
+    }
+  ];
+  const editGroups = groups.map(function(group){
+    return { title:group.title, items:group.items.map(function(item){ return { id:item.id, title:item.title, icon:item.icon }; }) };
+  });
+
+  const draw = function(){
+    app.innerHTML = "";
+    app.appendChild(qxPageTools("home", editGroups, draw));
+
+    if(typeof last !== "undefined" && last){
+      const section = mk("section", "qx-home-resume");
+      section.appendChild(mk("h2", "qx-more-tools-divider", "পড়া চালিয়ে যান"));
+      const list = mk("div", "qx-list qx-list-spaced qx-vw-list");
+      const resumeTitle = last.t === "s"
+        ? "সূরা " + toBn(last.n)
+        : "পারা " + toBn(last.n);
+      const resumeDetail = last.t === "s" && last.y ? "আয়াত " + toBn(last.y) + " থেকে শুরু করুন" : "শেষ যেখানে পড়া থেমেছে, সেখান থেকে শুরু করুন";
+      list.appendChild(qxRow("history", "শেষ পাঠে ফিরে যান", resumeTitle + " · " + resumeDetail, function(){
+        if(last.t === "s") openSurah(last.n, last.y);
+        else openJuz(last.n, last.y);
+      }));
+      section.appendChild(list);
+      app.appendChild(section);
+    }
+
+    groups.forEach(function(group){
+      const section = mk("section", "qx-home-group");
+      section.appendChild(mk("h2", "qx-more-tools-divider", group.title));
+      const list = mk("div", "qx-list qx-list-spaced qx-vw-" + qxPageView("home"));
+      const arranged = qxPageArrange("home", group.items.map(function(item){ return { id:item.id, item:item }; })).visible;
+      arranged.forEach(function(entry){
+        const item = entry.item;
+        list.appendChild(qxRow(item.icon, item.title, item.sub, item.action));
+      });
+      if(arranged.length) section.appendChild(list);
+      if(arranged.length) app.appendChild(section);
+    });
+  };
+  draw();
+}
+// [PAGE: Home Dashboard] end
+
 // [PAGE: My Space] start
 function renderMySpace(){
   showOther("My Space");
