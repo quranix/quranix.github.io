@@ -3296,6 +3296,7 @@ function ayahCard(label, ar, bn, a, removable){
     const text = `[${label}]\n${ar}\n\n${bn}\n— Quranix`;
     copyText(text, "আয়াত কপি হয়েছে!");
   };
+  addMenu(15, () => "{{content_copy}} কপি করুন", () => copyBtn.onclick());
   const shareBtn = document.createElement("button");
   shareBtn.type = "button";
   shareBtn.setAttribute("aria-label", "আয়াত শেয়ার করুন");
@@ -3344,6 +3345,7 @@ function ayahCard(label, ar, bn, a, removable){
     tafseerBtn.onclick = () => {
       openTafseer(a.s.number, a.no, label);
     };
+    addMenu(25, () => "{{menu_book}} তাফসির দেখুন", () => tafseerBtn.onclick());
 
     const k = bmKey(a);
     const isRead = goalData.readKeys.includes(k);
@@ -3361,7 +3363,8 @@ function ayahCard(label, ar, bn, a, removable){
       d.classList.toggle("read-done", nowRead);
       qxClickFx(readBtn);
     };
-        const noteBtn = document.createElement("button");
+    addMenu(50, () => (goalData.readKeys.includes(k) ? "{{check_circle:f}} পঠিত হিসেবে চিহ্নিত" : "{{radio_button_unchecked}} পঠিত হিসেবে চিহ্নিত করুন"), () => readBtn.onclick());
+    const noteBtn = document.createElement("button");
     noteBtn.className = "icon-btn";
     noteBtn.title = "ব্যক্তিগত নোট লিখুন";
     noteBtn.textContent = ayahNotes[k] ? "{{edit_note}}" : "{{edit}}";
@@ -3388,9 +3391,10 @@ function ayahCard(label, ar, bn, a, removable){
       }
     };
     noteBtn.onclick = () => openNoteEditor(a.s.number, a.no, label, renderNoteEl);
+    addMenu(60, () => (ayahNotes[k] ? "{{edit_note}} নোট সম্পাদনা" : "{{edit}} ব্যক্তিগত নোট লিখুন"), () => noteBtn.onclick());
     if (ayahNotes[k]) setTimeout(() => renderNoteEl(ayahNotes[k]), 0);
-    // Quick row order: audio, saved, copy, tafsir, then the ⋯ menu
-    actions.appendChild(playBtn); actions.appendChild(st); actions.appendChild(copyBtn); actions.appendChild(tafseerBtn);
+    // Keep only audio and save visible; all other actions stay in the three-dot menu.
+    actions.appendChild(playBtn); actions.appendChild(st);
   }
   if (a && window.qxHifzMenuItems) window.qxHifzMenuItems(d, menuItems);
   menuItems.sort((x, y) => (x.rank == null ? 50 : x.rank) - (y.rank == null ? 50 : y.rank));
