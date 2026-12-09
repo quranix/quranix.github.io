@@ -470,8 +470,8 @@ nav {
 }
 
 .ms.qi[data-i="quran"] {
-  --qi-o: "\e81b";
-  --qi-s: "\e8f0";
+  --qi-o: "\e851";
+  --qi-s: "\e83b";
 }
 
 .ms.qi[data-i="hadith"] {
@@ -485,8 +485,8 @@ nav {
 }
 
 .ms.qi[data-i="learn"] {
-  --qi-o: "\e818";
-  --qi-s: "\e836";
+  --qi-o: "\e81b";
+  --qi-s: "\e83b";
 }
 
 .ms.qi[data-i="dua"] {
