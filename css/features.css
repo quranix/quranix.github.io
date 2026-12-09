@@ -1635,7 +1635,7 @@ html body .g-menu-item:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::b
 
 .qibla-aligned {
   border-color: var(--qx-success);
-  box-shadow: 0 0 0 4px rgba(22,163,74,0.2);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--qx-success) 25%, transparent);
 }
 
 .qibla-box .note {
@@ -5545,6 +5545,16 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-rm-time{font-variant-numeric:tabular-nums}
 .qx-rm-note{display:block;margin-top:10px;line-height:1.6}
 @media(max-width:520px){.qx-rm-day{grid-template-columns:24px minmax(62px,.8fr) minmax(95px,1fr) minmax(78px,.9fr);gap:4px;font-size:11px;padding:8px 3px}}
+
+/* [READER-MODE] start - Normal / Focus / Study. Edits existing rules only, no !important. */
+body.qx-mode-focus #quranFeatureControls,
+body.qx-mode-focus .ayah-actions,
+body.qx-mode-focus .qx-surah-header .qx-sb-bottom{display:none}
+body.qx-mode-focus #app>.ayah{max-width:640px;margin-inline:auto}
+body.qx-mode-focus #app>.ayah .bn{line-height:1.9}
+body.qx-mode-study #app>.ayah{max-width:760px;margin-inline:auto}
+body.qx-mode-study #app>.ayah .ar{line-height:2.1}
+/* [READER-MODE] end */
 
 /* [MUSHAF-READER] start */
 /* Text-based 15-line Mushaf reader */

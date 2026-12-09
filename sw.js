@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.256';
+const CACHE = 'quranix-v2.0.266';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -21,6 +21,8 @@ const CORE_ASSETS = [
   './fonts/digitalkhatt-indopak-vf.woff2',
   './fonts/noorehuda.ttf',
   './images/mushaf-ayaframe.svg',
+  './images/madani-border-gold.png',
+  './images/indopak-border-color.png',
   './data/topics-dictionary.js',
   './data/district.js',
   './data/tafsir-groups.js',
@@ -53,7 +55,8 @@ const OPTIONAL_ASSETS = [
   './icons/apple-touch-icon.png',
   './icons/favicon.ico',
   './icons/icon-192x192.png',
-  './icons/icon-512x512.png'
+  './icons/icon-512x512.png',
+  './js/doqx.js'
 ];
 
 async function cleanOldCaches() {

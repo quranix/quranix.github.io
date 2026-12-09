@@ -294,6 +294,8 @@
   --qx-fs-bn-base: 18px;
   --qx-fs-ar: calc(var(--qx-fs-ar-base) * var(--qx-scale));
   --qx-fs-bn: calc(var(--qx-fs-bn-base) * var(--qx-scale));
+  --qx-ar-lh: 2.1;
+  --qx-bn-lh: 1.9;
   --qx-font-arabic: "Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif;
   --qx-font: "Hind Siliguri","Noto Serif Bengali","Kalpurush","Noto Sans Bengali",sans-serif;
   --qx-content-max: 720px;
@@ -992,10 +994,10 @@ body.inside-page h1 {
   width: min(80vw, 300px);
   height: min(80vw, 300px);
   border-radius: 50%;
-  border: 4px solid var(--qx-main-color);
+  border: 3px solid var(--qx-main-color);
   outline: 3px solid var(--qx-border-accent);
   outline-offset: 4px;
-  background: var(--qx-bg);
+  background: var(--qx-card-bg);
   box-shadow: var(--qx-shadow);
   margin: 14px auto;
   display: flex;
@@ -1003,7 +1005,6 @@ body.inside-page h1 {
   justify-content: center;
   max-width: 300px;
   max-height: 300px;
-  border-width: 3px;
 }
 
 .compass-ring {
@@ -1016,7 +1017,7 @@ body.inside-page h1 {
   position: absolute;
   font-size: var(--qx-fs-md);
   font-weight: 700;
-  color: var(--qx-meta-color);
+  color: var(--qx-text-color);
 }
 
 .compass-mark.n {
@@ -3314,6 +3315,7 @@ body.reader-active #app {
 
 .ayah .ar {
   font-size: clamp(20px,var(--qx-fs-ar),48px);
+  line-height: var(--qx-ar-lh);
   text-align: right;
   overflow-wrap: anywhere;
   padding: calc(5px * var(--qx-scale)) 1px calc(10px * var(--qx-scale));
@@ -3324,7 +3326,7 @@ body.reader-active #app {
   margin-top: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--qx-border);
-  line-height: 1.9;
+  line-height: var(--qx-bn-lh);
   color: var(--qx-text-color);
   text-align: justify;
   text-justify: inter-word;
@@ -3824,8 +3826,8 @@ body.reader-active #app {
   align-items: center;
   justify-content: center;
   flex-wrap: nowrap;
-  gap: 8px;
-  padding: 7px 8px;
+  gap: 6px;
+  padding: 7px 6px;
   background: var(--qx-card-bg);
   border-top: 1px solid var(--qx-border);
   box-shadow: 0 -4px 14px rgba(0,0,0,.08);
@@ -3844,11 +3846,11 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  flex: 0 1 auto;
-  min-width: 82px;
+  flex: 1 1 auto;
+  min-width: 0;
   height: 42px;
   min-height: 42px;
-  padding: 0 12px;
+  padding: 0 8px;
   border: 1px solid var(--qx-border);
   border-radius: 12px;
   background: var(--qx-tile-bg);
@@ -3858,6 +3860,13 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   cursor: pointer;
 }
 
+#quranFeatureControls > button > span:not(.ms) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 #quranFeatureControls #qxAutoScrollToggle {
   border-color: var(--qx-main-color);
   background: var(--qx-main-color);
@@ -3865,6 +3874,7 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
 }
 
 #quranFeatureControls .ms {
+  flex: 0 0 auto;
   font-size: 21px;
   line-height: 1;
 }
@@ -3875,89 +3885,99 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   color: var(--qx-main-color);
 }
 
-.qx-auto-scroll-float {
-  display: flex;
-  position: fixed;
-  left: 50%;
-  bottom: calc(62px + env(safe-area-inset-bottom));
-  z-index: 998;
-  transform: translateX(-50%);
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 6px 8px;
-  border: 1px solid var(--qx-border);
-  border-radius: 16px;
-  background: var(--qx-card-bg);
-  box-shadow: 0 4px 18px rgba(0,0,0,.18);
-  transition: bottom .25s ease;
+#quranFeatureControls .qx-fc-extra {
+  flex: 0 0 auto;
+  width: 42px;
+  min-width: 42px;
+  padding: 0;
 }
 
-.qx-auto-scroll-float[hidden] {
+/* অটো স্ক্রল চালু হলে কন্ট্রোল প্যানেল একই ফুটার সারিতে, অটো স্ক্রল বাটনের বাঁ পাশে বসে */
+#quranFeatureControls .qx-auto-scroll-float {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  height: 42px;
+  padding: 3px;
+  border: 1px solid var(--qx-border);
+  border-radius: 14px;
+  background: var(--qx-card-bg);
+}
+
+#quranFeatureControls .qx-auto-scroll-float[hidden] {
   display: none;
 }
 
-body.quran-mode.reader-active.qx-audio-open .qx-auto-scroll-float {
-  bottom: calc(var(--qx-audio-h, 190px) + 62px + env(safe-area-inset-bottom));
-}
-
-.qx-auto-scroll-float > button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  min-width: 38px;
-  height: 38px;
+#quranFeatureControls .qx-auto-scroll-float > button {
+  flex: 0 0 auto;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: var(--qx-tile-bg);
   color: var(--qx-text-color);
-  cursor: pointer;
 }
 
-.qx-auto-scroll-float #qxAutoScrollFloatToggle {
+#quranFeatureControls .qx-auto-scroll-float #qxAutoScrollFloatToggle {
   background: var(--qx-main-color);
   color: var(--qx-on-main);
 }
 
-.qx-auto-scroll-float .ms {
-  font-size: 21px;
-  line-height: 1;
-}
-
-.qx-auto-scroll-float .qx-auto-scroll-speed {
+#quranFeatureControls .qx-auto-scroll-float .qx-auto-scroll-speed {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  gap: 2px;
-  height: 38px;
-  padding: 0 3px;
+  gap: 0;
+  height: 34px;
+  padding: 0 2px;
   border: 1px solid var(--qx-border);
   border-radius: 12px;
   background: var(--qx-tile-bg);
 }
 
-.qx-auto-scroll-float .qx-auto-scroll-speed button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  min-width: 28px;
-  height: 32px;
+#quranFeatureControls .qx-auto-scroll-float .qx-auto-scroll-speed button {
+  flex: 0 0 auto;
+  width: 26px;
+  min-width: 26px;
+  height: 30px;
+  min-height: 30px;
   padding: 0;
   border: 0;
+  border-radius: 8px;
   background: transparent;
   color: var(--qx-text-color);
 }
 
-.qx-auto-scroll-float .qx-auto-scroll-speed output {
+#quranFeatureControls .qx-auto-scroll-float .qx-auto-scroll-speed output {
   min-width: 34px;
   color: var(--qx-text-color);
   font-size: var(--qx-fs-sm);
   font-weight: 700;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+/* প্যানেল খোলা থাকলে জায়গা বাঁচাতে বাকি বাটন শুধু আইকন, বাড়তি বাটন লুকানো */
+#quranFeatureControls.is-panel-open > button {
+  padding: 0 6px;
+}
+
+#quranFeatureControls.is-panel-open > button > span:not(.ms) {
+  display: none;
+}
+
+#quranFeatureControls.is-panel-open > .qx-fc-extra {
+  display: none;
+}
+
+@media (max-width: 340px) {
+  #quranFeatureControls > button > span:not(.ms) {
+    display: none;
+  }
 }
 
 #quranFeatureControls button:disabled {
@@ -5446,12 +5466,6 @@ main:has(.qx-full-audio-page) {
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 {gap:4px;padding-left:8px;padding-right:8px;}
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-side-btn {width:40px;height:40px;min-width:40px;flex-basis:40px;}
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-center-btn {width:54px;height:54px;min-width:54px;flex-basis:54px;}
-#quranFeatureControls {gap:3px;padding-left:5px;padding-right:5px;}
-#quranFeatureControls button {flex-basis:30px;width:30px;min-width:30px;}
-#quranFeatureControls #qxAutoScrollToggle {flex-basis:34px;width:34px;min-width:34px;}
-#quranFeatureControls .qx-auto-scroll-speed {gap:0;padding:0 2px;}
-#quranFeatureControls .qx-auto-scroll-speed button {flex-basis:23px;width:23px;min-width:23px;}
-#quranFeatureControls .qx-auto-scroll-speed output {min-width:28px;}
 }
 
 /* অডিও চালু থাকলে পেজ স্ক্রল করা যায় (html/body তে আর overflow:hidden বসানো হয় না) */

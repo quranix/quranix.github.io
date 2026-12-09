@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-QURANIX VERSION: v2.0.256
+QURANIX VERSION: v2.0.266
 QX FILE EDIT RULES
 1. NO OVERRIDE RULE - Do not add duplicate rules that override previous ones. Edit existing rule directly.
 2. NO !important - Never use !important in any CSS.
@@ -226,7 +226,7 @@ ABOUT THIS FILE
     <!-- [AUDIO-BAR > Time item: directly below the #D9E6E5 title banner] -->
     <div class="audio-bottom"><span id="audioCurrentTime">০:০০</span><div class="audio-progress-top"><input id="audioSeek" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="অডিও অগ্রগতি"><div class="audio-progress-fill" id="audioProgressFill"></div></div><span id="audioDuration">০:০০</span></div>
     <!-- [AUDIO-BAR > Controls item] -->
-    <div class="audio-ctrls qx-audio-ctrls-v3"><button id="audioRepeat" type="button" class="qx-side-btn" aria-label="আয়াত পুনরাবৃত্তি চালু করুন" aria-pressed="false"><span class="ms" aria-hidden="true" data-nosnippet>repeat_one</span></button><button id="audioPrev" type="button" class="qx-side-btn" aria-label="আগের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_previous</span></button><button id="audioPlayPause" type="button" class="qx-center-btn primary" aria-label="অডিও চালাও"><span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span></button><button id="audioNext" type="button" class="qx-side-btn" aria-label="পরের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_next</span></button><button id="audioSleepTimer" type="button" class="qx-side-btn" aria-label="স্লিপ টাইমার"><span class="ms" aria-hidden="true" data-nosnippet>bedtime</span></button></div>
+    <div class="audio-ctrls qx-audio-ctrls-v3"><button id="audioRepeat" type="button" class="qx-side-btn" aria-label="আয়াত পুনরাবৃত্তি চালু করুন" aria-pressed="false"><span class="ms" aria-hidden="true" data-nosnippet>repeat_one</span></button><button id="audioSpeed" type="button" class="qx-side-btn qx-audio-speed-btn" aria-label="গতি: ১×" title="গতি: ১×"><span class="ms" aria-hidden="true" data-nosnippet>speed</span><span class="qx-speed-label">১×</span></button><button id="audioPrev" type="button" class="qx-side-btn" aria-label="আগের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_previous</span></button><button id="audioPlayPause" type="button" class="qx-center-btn primary" aria-label="অডিও চালাও"><span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span></button><button id="audioNext" type="button" class="qx-side-btn" aria-label="পরের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_next</span></button><button id="audioSleepTimer" type="button" class="qx-side-btn" aria-label="স্লিপ টাইমার"><span class="ms" aria-hidden="true" data-nosnippet>bedtime</span></button></div>
     <!-- [AUDIO-BAR > Status item] -->
     <div class="audio-status" id="audioStatus" aria-live="polite"></div>
   </div>
@@ -246,6 +246,16 @@ ABOUT THIS FILE
 
 <!-- [QURAN-READER-CONTROLS] start -->
 <div id="quranFeatureControls" role="group" aria-label="কুরআন পাঠের নিয়ন্ত্রণ">
+  <!-- [QURAN-READER-CONTROLS > Auto scroll panel: same row, left of the auto scroll button] -->
+  <div id="qxAutoScrollFloat" class="qx-auto-scroll-float" hidden role="group" aria-label="অটো স্ক্রল কন্ট্রোল">
+    <button id="qxAutoScrollCollapse" type="button" aria-label="অটো স্ক্রল বার গুটিয়ে রাখুন" title="গুটিয়ে রাখুন"><span class="ms" aria-hidden="true" data-nosnippet>chevron_left</span></button>
+    <button id="qxAutoScrollFloatToggle" type="button" aria-label="অটো স্ক্রল পজ করুন" title="পজ"><span class="ms" aria-hidden="true" data-nosnippet>pause</span></button>
+    <div class="qx-auto-scroll-speed" aria-label="অটো স্ক্রলের গতি">
+      <button id="qxAutoScrollSlower" type="button" aria-label="স্ক্রল ধীর করুন" title="ধীর করুন"><span class="ms" aria-hidden="true" data-nosnippet>remove</span></button>
+      <output id="qxAutoScrollValue" aria-live="polite">১×</output>
+      <button id="qxAutoScrollFaster" type="button" aria-label="স্ক্রল দ্রুত করুন" title="দ্রুত করুন"><span class="ms" aria-hidden="true" data-nosnippet>add</span></button>
+    </div>
+  </div>
   <button id="qxAutoScrollToggle" type="button" aria-label="অটো স্ক্রল চালু করুন" aria-pressed="false" title="অটো স্ক্রল">
     <span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span><span>অটো স্ক্রল</span>
   </button>
@@ -255,15 +265,13 @@ ABOUT THIS FILE
   <button id="qxReaderHome" type="button" aria-label="হোম পেজে যান" title="হোম">
     <span class="ms" aria-hidden="true" data-nosnippet>home</span><span>হোম</span>
   </button>
-</div>
-<div id="qxAutoScrollFloat" class="qx-auto-scroll-float" hidden role="group" aria-label="অটো স্ক্রল কন্ট্রোল">
-  <button id="qxAutoScrollFloatToggle" type="button" aria-label="অটো স্ক্রল পজ করুন" title="পজ"><span class="ms" aria-hidden="true" data-nosnippet>pause</span></button>
-  <div class="qx-auto-scroll-speed" aria-label="অটো স্ক্রলের গতি">
-    <button id="qxAutoScrollSlower" type="button" aria-label="স্ক্রল ধীর করুন" title="ধীর করুন"><span class="ms" aria-hidden="true" data-nosnippet>remove</span></button>
-    <output id="qxAutoScrollValue" aria-live="polite">১×</output>
-    <button id="qxAutoScrollFaster" type="button" aria-label="স্ক্রল দ্রুত করুন" title="দ্রুত করুন"><span class="ms" aria-hidden="true" data-nosnippet>add</span></button>
-  </div>
-  <button id="qxAutoScrollCollapse" type="button" aria-label="অটো স্ক্রল বার গুটিয়ে রাখুন" title="গুটিয়ে রাখুন"><span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_down</span></button>
+  <!-- [QURAN-READER-CONTROLS > Reading extras] -->
+  <button id="qxReaderSettings" class="qx-fc-extra" type="button" aria-label="কুরআন পড়ার সেটিংস খুলুন" title="সেটিংস (ফন্ট, অনুবাদ)">
+    <span class="ms" aria-hidden="true" data-nosnippet>tune</span>
+  </button>
+  <button id="qxReaderTop" class="qx-fc-extra" type="button" aria-label="সূরার শুরুতে যান" title="উপরে">
+    <span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_up</span>
+  </button>
 </div>
 <!-- [QURAN-READER-CONTROLS] end -->
 
