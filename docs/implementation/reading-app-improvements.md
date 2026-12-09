@@ -8,7 +8,7 @@
 
 **উন্নয়ন/নতুন কাজ**
 - Reading Mode: Normal, Focus, Mushaf ও Study; মোড বদলালে পাঠের অবস্থান অক্ষুণ্ণ রাখা।
-- ~~Focus/Zen: পাঠের সময় অপ্রয়োজনীয় নিয়ন্ত্রণ লুকানো; সহজে ফিরিয়ে আনা।~~ (মুসহাফে ট্যাপ করে নিয়ন্ত্রণ লুকানো/দেখানো যুক্ত)
+- Focus/Zen: পাঠের সময় অপ্রয়োজনীয় নিয়ন্ত্রণ লুকানো; সহজে ফিরিয়ে আনা।
 - Reading typography: আরবি ও অনুবাদের আলাদা font size, line-height, spacing ও content width।
 - Highlight: আয়াত বা সমর্থিত টেক্সট অংশে রঙিন মার্ক; মার্কের সঙ্গে ঐচ্ছিক নোট।
 - Bookmark: একাধিক বুকমার্ক, নাম/রং, নির্দিষ্ট আয়াতে ফিরে যাওয়া।
@@ -27,7 +27,8 @@
 - Reading navigation history: একাধিক পূর্ববর্তী পাঠ-অবস্থানে ফিরে যাওয়া।
 - Shared reading-position ও progress service; পেজভেদে আলাদা UI নয়, একই সংরক্ষণ নিয়ম।
 - Keyboard/accessibility navigation এবং reduced-motion পছন্দের shared support।
-- Tap to Toggle Controls: মুসহাফে যুক্ত; অন্য পাঠ/কনটেন্ট পেজে একই shared আচরণ পরে যুক্ত করতে হবে।
+- ~~Tap to Toggle Controls (মুসহাফ): পৃষ্ঠায় ট্যাপ করে নিয়ন্ত্রণ লুকানো/দেখানো।~~
+- Tap to Toggle Controls (অন্যান্য পেজ): একই shared আচরণ পরে যুক্ত করতে হবে।
 
 ## 3. `js/apps.js` — My Space, Study, Progress ও Personal Data
 
