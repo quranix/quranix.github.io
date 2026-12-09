@@ -628,7 +628,7 @@ function qxReaderStep(dir){
 
     // নামাজের সাবট্যাব একই নামাজ মেনুর ভেতরে থাকবে।
     if (mode === "prayer") {
-      const prayerTabs = ["learn", "times", "qibla", "alerts"];
+      const prayerTabs = ["learn", "times", "qibla"];
       const curPrayerTab = prayerTabs.indexOf(prayerSubTab);
       if (curPrayerTab >= 0) {
         const nextPrayerTab = prayerTabs[curPrayerTab + dir];
