@@ -3860,7 +3860,8 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   line-height: 1;
 }
 
-#quranFeatureControls [hidden] {
+#quranFeatureControls [hidden],
+#quranFeatureControls button[hidden] {
   display: none;
 }
 
@@ -3910,8 +3911,8 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   cursor: not-allowed;
 }
 
-body.qx-reader-focus header,
-body.qx-reader-focus #nav {
+body.quran-mode.reader-active.qx-reader-focus header,
+body.quran-mode.reader-active.qx-reader-focus #nav {
   display: none;
 }
 
