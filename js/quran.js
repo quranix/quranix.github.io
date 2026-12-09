@@ -3640,6 +3640,22 @@ async function openJuz(n, y){
     return ratio;
   }
 
+  function fitMushafPage(root){
+    if(!root) return;
+    const lines = Array.from(root.querySelectorAll(".qx-mushaf-content"));
+    const range = document.createRange();
+    lines.forEach(function(line){
+      line.style.transform = "";
+      const box = line.getBoundingClientRect();
+      range.selectNodeContents(line);
+      const contentBox = range.getBoundingClientRect();
+      const measuredWidth = box.right - contentBox.left;
+      if(box.width > 0 && measuredWidth > box.width){
+        line.style.transform = "scaleX(" + (box.width / measuredWidth) + ")";
+      }
+    });
+  }
+
   function addButton(parent, label, text, handler){
     const button = document.createElement("button");
     button.type = "button";
@@ -3767,6 +3783,7 @@ async function openJuz(n, y){
       previous.disabled = pageNo === 1;
       next.disabled = pageNo === pages.length;
       viewport.replaceChildren(makePage(pages,pageNo-1,layout));
+      requestAnimationFrame(() => fitMushafPage(viewport.firstElementChild));
       viewport.scrollTop = 0;
       try { localStorage.setItem("qx_mushaf_page",String(pageNo)); } catch(e) {}
     }
