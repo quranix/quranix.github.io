@@ -20,6 +20,7 @@ const CORE_ASSETS = [
   './data/mushaf-indopak-15.json',
   './fonts/digitalkhatt-indopak-vf.woff2',
   './fonts/noorehuda.ttf',
+  './images/mushaf-ayaframe.svg',
   './data/topics-dictionary.js',
   './data/district.js',
   './data/tafsir-groups.js',
