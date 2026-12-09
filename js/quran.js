@@ -1055,15 +1055,22 @@ let qxReaderSessionAutoScroll = true;
 /* [READER-AUTO-SCROLL] start
  * Independent from audio-follow scrolling. Manual user input pauses it.
  */
+const QX_AUTO_SCROLL_SPEEDS = [18, 24, 30]; // ০.৭৫×, ১.০০×, ১.২৫× (২৪px/s ভিত্তি)
 let qxAutoScrollEnabled = false;
 let qxAutoScrollSpeed = 24;
 let qxAutoScrollFrame = 0;
 let qxAutoScrollLastTime = 0;
 
+function qxNormalizeAutoScrollSpeed(value) {
+  const n = Number(value) || 24;
+  return QX_AUTO_SCROLL_SPEEDS.reduce((best, speed) =>
+    Math.abs(speed - n) < Math.abs(best - n) ? speed : best, QX_AUTO_SCROLL_SPEEDS[0]);
+}
+
 try {
   const saved = JSON.parse(localStorage.getItem("qx_reader_auto_scroll") || "{}");
   qxAutoScrollEnabled = saved.enabled === true;
-  qxAutoScrollSpeed = Math.max(5, Math.min(80, Number(saved.speed) || 24));
+  qxAutoScrollSpeed = qxNormalizeAutoScrollSpeed(saved.speed);
 } catch (e) {}
 
 function qxSaveAutoScroll() {
@@ -1128,8 +1135,9 @@ window.qxAutoScroll = {
     document.dispatchEvent(new CustomEvent("qx-auto-scroll-change"));
   },
   setSpeed(value) {
-    qxAutoScrollSpeed = Math.max(5, Math.min(80, Number(value) || 24));
+    qxAutoScrollSpeed = qxNormalizeAutoScrollSpeed(value);
     qxSaveAutoScroll();
+    document.dispatchEvent(new CustomEvent("qx-auto-scroll-change"));
   }
 };
 
@@ -1141,6 +1149,49 @@ window.addEventListener("scroll", () => {
   if (qxAutoScrollEnabled && !qxAutoScrollFrame && reading) qxStartAutoScroll();
 }, { passive: true });
 /* [READER-AUTO-SCROLL] end */
+/* [READER-AUTO-SCROLL-CONTROLS] start
+ * Reader footer: the primary play/pause button is always visible; speed controls
+ * expand only while auto-scroll is active.
+ */
+(function(){
+  const bar = document.getElementById("quranFeatureControls");
+  if (!bar) return;
+  const toggle = document.getElementById("qxAutoScrollToggle");
+  const speed = document.getElementById("qxAutoScrollSpeed");
+  const reset = document.getElementById("qxAutoScrollDefault");
+  if (!toggle || !speed || !reset) return;
+
+  const bn = value => String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+  const factor = () => (window.qxAutoScroll.speed() / 24).toFixed(2).replace(".", ".");
+  function sync(){
+    const enabled = window.qxAutoScroll.enabled();
+    const icon = toggle.querySelector(".ms");
+    if (icon) icon.textContent = enabled ? "pause" : "play_arrow";
+    toggle.setAttribute("aria-label", enabled ? "অটো স্ক্রল পজ করুন" : "অটো স্ক্রল চালু করুন");
+    toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+    toggle.querySelector(".qx-auto-scroll-label").textContent = enabled ? "পজ" : "প্লে";
+    speed.hidden = !enabled;
+    reset.hidden = !enabled;
+    speed.querySelector(".qx-auto-scroll-value").textContent = bn(factor()) + "×";
+    bar.classList.toggle("is-expanded", enabled);
+  }
+
+  toggle.addEventListener("click", function(){
+    window.qxAutoScroll.setEnabled(!window.qxAutoScroll.enabled());
+  });
+  speed.addEventListener("click", function(){
+    const speeds = [18, 24, 30];
+    const current = window.qxAutoScroll.speed();
+    const index = speeds.indexOf(current);
+    window.qxAutoScroll.setSpeed(speeds[(index + 1) % speeds.length]);
+  });
+  reset.addEventListener("click", function(){
+    window.qxAutoScroll.setSpeed(24);
+  });
+  document.addEventListener("qx-auto-scroll-change", sync);
+  sync();
+})();
+/* [READER-AUTO-SCROLL-CONTROLS] end */
 function qxAyahIsInViewport(card, margin){
   if(!card) return false;
   const r = card.getBoundingClientRect();
