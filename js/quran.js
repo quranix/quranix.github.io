@@ -3747,7 +3747,8 @@ async function openJuz(n, y){
 
   window.qxOpenMushaf = function(){
     const existing = document.querySelector(".qx-mushaf-overlay");
-    if(existing) existing.remove();
+    if(existing && typeof window.qxCloseMushaf === "function") window.qxCloseMushaf();
+    else if(existing) existing.remove();
 
     const overlay = document.createElement("section");
     overlay.className = "qx-mushaf-overlay";
@@ -3766,10 +3767,16 @@ async function openJuz(n, y){
     const onMushafKeyDown = event => {
       if(event.key === "Escape") closeMushaf();
     };
+    const previousBodyOverflow = document.body.style.overflow;
+    let loadSequence = 0;
     function closeMushaf(){
+      loadSequence++;
       overlay.remove();
       document.removeEventListener("keydown",onMushafKeyDown);
+      if(document.body.style.overflow === "hidden") document.body.style.overflow = previousBodyOverflow;
+      if(window.qxCloseMushaf === closeMushaf) delete window.qxCloseMushaf;
     }
+    window.qxCloseMushaf = closeMushaf;
     closeBtn.onclick = closeMushaf;
     header.append(heading,closeBtn);
 
@@ -3817,6 +3824,7 @@ async function openJuz(n, y){
     }
 
     async function loadLayout(value){
+      const requestId = ++loadSequence;
       layout = value;
       try { localStorage.setItem("qx_mushaf_layout",layout); } catch(e) {}
       pages = [];
@@ -3826,12 +3834,17 @@ async function openJuz(n, y){
 
       try{
         if(layout === "indopak15"){
-          pages = await fetchIndoPak();
+          const loadedPages = await fetchIndoPak();
+          if(requestId !== loadSequence) return;
+          pages = loadedPages;
           await document.fonts.load('400 24px "DigitalKhatt IndoPak"');
+          if(requestId !== loadSequence) return;
         } else {
-          pages = await fetchMadinah();
-          const fontBlob = pages ? await window.quranixPackageStore.getMushafFont() : null;
-          if(!pages || !fontBlob){
+          const loadedPages = await fetchMadinah();
+          if(requestId !== loadSequence) return;
+          const fontBlob = loadedPages ? await window.quranixPackageStore.getMushafFont() : null;
+          if(requestId !== loadSequence) return;
+          if(!loadedPages || !fontBlob){
             status.textContent = "মদিনা মুসহাফ অফলাইনে ব্যবহারের আগে ডাউনলোড করতে হবে।";
             const downloadBtn = document.createElement("button");
             downloadBtn.type = "button";
@@ -3848,20 +3861,26 @@ async function openJuz(n, y){
             status.appendChild(downloadBtn);
             return;
           }
-          if(madinaFontFace) document.fonts.delete(madinaFontFace);
           const fontData = await fontBlob.arrayBuffer();
-          madinaFontFace = new FontFace("DigitalKhatt New Madina",fontData,{weight:"400 700"});
-          await madinaFontFace.load();
+          if(requestId !== loadSequence) return;
+          const loadedFontFace = new FontFace("DigitalKhatt New Madina",fontData,{weight:"400 700"});
+          await loadedFontFace.load();
+          if(requestId !== loadSequence) return;
+          if(madinaFontFace) document.fonts.delete(madinaFontFace);
+          madinaFontFace = loadedFontFace;
           document.fonts.add(madinaFontFace);
           await document.fonts.load('400 24px "DigitalKhatt New Madina"');
+          if(requestId !== loadSequence) return;
+          pages = loadedPages;
         }
+        if(requestId !== loadSequence) return;
         if(!Array.isArray(pages) || !pages.length) throw new Error("মুসহাফের ডেটা পাওয়া যায়নি");
         status.textContent = "";
         pageInput.max = String(pages.length);
         const savedPage = Number(localStorage.getItem("qx_mushaf_page")) || 1;
         showPage(savedPage);
       } catch(error){
-        status.textContent = error.message || "মুসহাফ লোড করা যায়নি।";
+        if(requestId === loadSequence) status.textContent = error.message || "মুসহাফ লোড করা যায়নি।";
       }
     }
 
@@ -3869,6 +3888,7 @@ async function openJuz(n, y){
     layoutSelect.addEventListener("change",() => loadLayout(layoutSelect.value));
     overlay.append(header,toolbar,status,viewport,navigation);
     document.body.appendChild(overlay);
+    document.body.style.overflow = "hidden";
     document.addEventListener("keydown",onMushafKeyDown);
     closeBtn.focus();
     try {
