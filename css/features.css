@@ -5512,6 +5512,10 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-mushaf-content{word-spacing:.1px;transform-origin:right center}
 .qx-mushaf-sura{font-size:.9em}
 .qx-mushaf-basmala{font-size:.95em}
+.qx-mushaf-bism-feature{font-feature-settings:"bism"}
+.qx-mushaf-basm-feature{font-feature-settings:"basm"}
+.qx-mushaf-sajda{position:relative}
+.qx-mushaf-sajda::before{content:"";position:absolute;right:0;top:14%;width:100%;border-bottom:.08em solid rgba(0,0,0,.8)}
 .qx-mushaf-navigation{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid var(--qx-border);background:var(--qx-card-bg)}
 .qx-mushaf-navigation .qx-btn{flex:1;max-width:220px;justify-content:center}
 .qx-mushaf-navigation .qx-btn:disabled{opacity:.4;cursor:not-allowed}
