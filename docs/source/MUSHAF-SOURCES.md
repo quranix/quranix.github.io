@@ -9,13 +9,13 @@ Source files:
 - https://github.com/DigitalKhatt/digitalkhatt-js/blob/main/apps/site-angular/src/app/services/quran_text_indopak_15.ts
 - https://github.com/DigitalKhatt/digitalkhatt-js/blob/main/apps/site-angular/src/app/services/quran_text_madina.ts
 
-The source repository is MIT-licensed; see `../../licence/third-party/fonts/DigitalKhatt-MIT-LICENSE.txt`.
+The source repository is MIT-licensed; see `../licence/DigitalKhatt-MIT-LICENSE.txt`.
 
 Mushaf fonts:
 - DigitalKhatt IndoPak Variable — SIL Open Font License 1.1.
 - DigitalKhatt New Madina Variable — SIL Open Font License 1.1.
 
-The corresponding copyright and OFL notices are included in `../../licence/third-party/fonts/`.
+The corresponding copyright and OFL notices are included in `../licence/`.
 
 Offline behavior:
 - Indo-Pak text and font are core app assets and are cached for offline use.
@@ -23,5 +23,5 @@ Offline behavior:
 
 Noorani reader font:
 - `fonts/noorehuda.ttf` is the NooreHuda font from Noor-e-Hidayat.
-- The source website states that the font is free to download and use, requests acknowledgement, and says there is no copyright notice. See `../../licence/attribution/NooreHuda-source-notice.txt`.
+- The source website states that the font is free to download and use, requests acknowledgement, and says there is no copyright notice. See `../licence/NooreHuda-source-notice.txt`.
 - This font is a separate Arabic reader-font option; Mushaf layouts continue using their own DigitalKhatt fonts.
