@@ -63,7 +63,7 @@
 * **Offline translation:** মুহিউদ্দীন খান; `quran-data.js`-এ bundled।
 * **Online translation:** ডঃ আবু বকর মুহাম্মাদ যাকারিয়া; QuranEnc থেকে আসে। QuranEnc-এর terms অনুযায়ী source attribution বজায় রাখতে হবে।
 * **Topics ও word roots:** Quranic Arabic Corpus (Morphology v0.4)।
-* **Fonts:** প্রতিটি font-এর license `fonts/licenses/`-এ রাখা আছে।
+* **Fonts:** প্রতিটি font-এর license `docs/licence/third-party/fonts/`-এ রাখা আছে।
 
 ## Development rules
 
