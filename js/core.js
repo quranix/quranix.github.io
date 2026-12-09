@@ -1840,6 +1840,50 @@ function renderSavedRead(){
   app.appendChild(mk("div", "qx-gh", "হাদিস · " + toBn(keys.length)));
   keys.forEach(function(key){ app.appendChild(qxReadHadithEntry(key, readMap[key], renderSaved)); });
 }
+function qxRenderSavedItems(items, after){
+  const tools = mk("div", "qx-saved-tools");
+  const search = mk("input", "qx-input");
+  search.type = "search"; search.placeholder = "নাম, বিষয় বা পরিচিতি দিয়ে খুঁজুন";
+  search.setAttribute("aria-label", "সংরক্ষিত আইটেম খুঁজুন");
+  const sort = mk("select", "qx-input");
+  sort.setAttribute("aria-label", "তালিকা সাজান");
+  [["new", "নতুন আগে"], ["old", "পুরোনো আগে"], ["name", "নাম অনুযায়ী"]].forEach(function(opt){
+    const o = document.createElement("option"); o.value = opt[0]; o.textContent = opt[1]; sort.appendChild(o);
+  });
+  let query = "";
+  function render(){
+    const q = query.toLocaleLowerCase();
+    const filtered = items.filter(function(it){
+      const sn = it.snap || {};
+      const text = [it.label, it.id, sn.title, sn.book, sn.ref, sn.src, sn.ar, sn.bn, sn.en]
+        .filter(Boolean).join(" ").toLocaleLowerCase();
+      return !q || text.includes(q);
+    });
+    filtered.sort(function(a, b){
+      if (sort.value === "name") {
+        const an = (a.label || (a.snap && a.snap.title) || a.id || "").toLocaleLowerCase();
+        const bn = (b.label || (b.snap && b.snap.title) || b.id || "").toLocaleLowerCase();
+        return an.localeCompare(bn, "bn");
+      }
+      return sort.value === "old" ? a.ts - b.ts : b.ts - a.ts;
+    });
+    list.innerHTML = "";
+    if (!filtered.length) {
+      const empty = mk("div", "qx-empty");
+      empty.innerHTML = "<b>কোনো মিল পাওয়া যায়নি</b><small>অন্য শব্দ দিয়ে খুঁজুন।</small>";
+      list.appendChild(empty);
+      return;
+    }
+    filtered.forEach(function(it){ list.appendChild(qxSavedEntry(it, after)); });
+  }
+  search.addEventListener("input", function(){ query = search.value.trim(); render(); });
+  sort.addEventListener("change", render);
+  tools.appendChild(search); tools.appendChild(sort);
+  app.appendChild(tools);
+  const list = mk("div", "qx-saved-results");
+  app.appendChild(list);
+  render();
+}
 function renderSavedByCategory(){
   let any = false;
   [["quran", "কুরআন"], ["hadith", "হাদিস"], ["dua", "দোয়া"]].forEach(function(g){
@@ -1847,7 +1891,7 @@ function renderSavedByCategory(){
     if (!its.length) return;
     any = true;
     app.appendChild(mk("div", "qx-gh", g[1] + " · " + toBn(its.length)));
-    its.slice().reverse().forEach(it => app.appendChild(qxSavedEntry(it, renderSaved)));
+    qxRenderSavedItems(its, renderSaved);
   });
   if (!any) qxSavedEmpty("কিছু সংরক্ষিত নেই");
 }
@@ -1865,7 +1909,7 @@ function renderSavedFolders(){
     app.appendChild(mk("div", "qx-gh", f.name));
     const its = saved.items.filter(x => x.f === f.id);
     if (!its.length) { qxSavedEmpty("এই ফোল্ডার খালি"); return; }
-    its.slice().reverse().forEach(it => app.appendChild(qxSavedEntry(it, renderSaved)));
+    qxRenderSavedItems(its, renderSaved);
     return;
   }
   if (saved.folders.length) {
