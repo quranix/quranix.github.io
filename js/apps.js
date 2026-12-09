@@ -6032,6 +6032,10 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   makeButton("qxHeaderPrayerAsrBtn", "schedule", "আসরের হিসাব পদ্ধতি", "আসরের পদ্ধতি", function(){
     openPageControl("#app select[aria-label='আসরের হিসাব পদ্ধতি নির্বাচন']", "আসরের হিসাব পদ্ধতি পাওয়া যায়নি");
   });
+  makeButton("qxHeaderPrayerAlertsBtn", "notifications_active", "আজান অ্যালার্ট", "আজান অ্যালার্ট", function(){
+    if (typeof window.qxTogglePrayerAlerts === "function") window.qxTogglePrayerAlerts();
+    else showToast("আজান অ্যালার্ট এখন খোলা যাচ্ছে না");
+  });
 
   // Hadith: মূল প্যাকেজ পেজের category bar; প্যাকেজের ভেতরে local search input।
   makeButton("qxHeaderHadithCategoryBtn", "category", "হাদিসের বিভাগ", "হাদিসের বিভাগ", function(){
@@ -6228,11 +6232,17 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     var gridMenu = document.getElementById("gridMenu");
     if (gridMenu) gridMenu.hidden = !(isHomeDashboard || activeMode === "more");
 
-    if (activeMode === "prayer" &&
-        hasPageElement("select[aria-label='নামাজের সময়ের জন্য অবস্থান নির্বাচন']") &&
-        hasPageElement("select[aria-label='আসরের হিসাব পদ্ধতি নির্বাচন']")) {
-      buttons.qxHeaderPrayerLocationBtn.hidden = false;
-      buttons.qxHeaderPrayerAsrBtn.hidden = false;
+    if (activeMode === "prayer" && hasPageElement(".p3-tabs")) {
+      buttons.qxHeaderPrayerAlertsBtn.hidden = false;
+      var prayerAlertsOpen = hasPageElement(".qx-azan-head");
+      buttons.qxHeaderPrayerAlertsBtn.setAttribute("aria-label", prayerAlertsOpen ? "নামাজের সময়সূচিতে ফিরুন" : "আজান অ্যালার্ট খুলুন");
+      buttons.qxHeaderPrayerAlertsBtn.title = prayerAlertsOpen ? "সময়সূচিতে ফিরুন" : "আজান অ্যালার্ট";
+      if (buttons.qxHeaderPrayerAlertsBtn.firstChild) buttons.qxHeaderPrayerAlertsBtn.firstChild.textContent = prayerAlertsOpen ? "schedule" : "notifications_active";
+      if (hasPageElement("select[aria-label='নামাজের সময়ের জন্য অবস্থান নির্বাচন']") &&
+          hasPageElement("select[aria-label='আসরের হিসাব পদ্ধতি নির্বাচন']")) {
+        buttons.qxHeaderPrayerLocationBtn.hidden = false;
+        buttons.qxHeaderPrayerAsrBtn.hidden = false;
+      }
     } else if (activeMode === "dua" && hasPageElement(".qx-dua-headerbar")) {
       buttons.qxHeaderDuaCategoryBtn.hidden = false;
     } else if (activeMode === "tasbih") {
