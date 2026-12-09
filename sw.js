@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.236';
+const CACHE = 'quranix-v2.0.266';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -21,6 +21,8 @@ const CORE_ASSETS = [
   './fonts/digitalkhatt-indopak-vf.woff2',
   './fonts/noorehuda.ttf',
   './images/mushaf-ayaframe.svg',
+  './images/madani-border-gold.png',
+  './images/indopak-border-color.png',
   './data/topics-dictionary.js',
   './data/district.js',
   './data/tafsir-groups.js',
@@ -53,7 +55,8 @@ const OPTIONAL_ASSETS = [
   './icons/apple-touch-icon.png',
   './icons/favicon.ico',
   './icons/icon-192x192.png',
-  './icons/icon-512x512.png'
+  './icons/icon-512x512.png',
+  './js/doqx.js'
 ];
 
 async function cleanOldCaches() {
@@ -256,3 +259,26 @@ self.addEventListener('fetch', event => {
     event.respondWith(cacheFirst(request, cacheRequest));
   }
 });
+
+/*
+ * MATERIAL SYMBOLS — ICON REFERENCE
+ *
+ * ব্যবহৃত (বর্তমান অ্যাপের HTML/JS-এ পাওয়া গেছে):
+ * add, article, bedtime, calendar_month, center_focus_strong,
+ * chevron_left, chevron_right, close, dashboard_2_edit, download,
+ * explore, folder_open, format_list_bulleted, fullscreen_exit,
+ * headphones, home, keyboard_arrow_down, menu_book, pause,
+ * play_arrow, refresh, remove, repeat, repeat_one, search,
+ * settings, share, skip_next, skip_previous, smartphone,
+ * text_fields, tune, volume_up, volunteer_activism
+ *
+ * অব্যবহৃত / ভবিষ্যৎ ব্যবহারের জন্য:
+ * dictionary, help_center, brightness_6, progress_activity,
+ * touch_app, pan_tool_alt
+ *
+ * নোট:
+ * - এটি শুধু রেফারেন্স; কোনো আইকন লোড বা সক্রিয় করে না।
+ * - Islamic Icons (islamic-icons.ttf) আলাদা আইকন ফন্ট;
+ *   তার data-i কোডগুলো Material Symbols নয়।
+ * - কোনো আইকন ব্যবহারে যুক্ত হলে এই তালিকা হালনাগাদ করতে হবে।
+ */

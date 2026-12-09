@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-QURANIX VERSION: v2.0.218
+QURANIX VERSION: v2.0.266
 QX FILE EDIT RULES
 1. NO OVERRIDE RULE - Do not add duplicate rules that override previous ones. Edit existing rule directly.
 2. NO !important - Never use !important in any CSS.
@@ -166,6 +166,7 @@ ABOUT THIS FILE
        
         <button class="g-menu-item qx-settings-card" data-popup="donate"><span><span class="ms qi" data-i="zakat" aria-hidden="true" data-nosnippet></span>সহযোগিতা করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
         <button class="g-menu-item qx-settings-card" data-popup="help"><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor" aria-hidden="true" data-nosnippet><path d="M12.89,17.64q0.36-0.36 0.36-0.89t-0.36-0.89T12,15.5t-0.89,0.36q-0.36,0.36-0.36,0.89t0.36,0.89T12,18q0.53 0 0.89-0.36ZM11.1,14.15h1.85q0-0.9 0.2-1.32T14,11.75q0.88-0.88 1.24-1.46T15.6,8.95q0-1.32-0.9-2.14T12.28,6Q10.9 6 9.94,6.68T8.6,8.55L10.25,9.2q0.18-0.68 0.7-1.09T12.18,7.7q0.68 0 1.13,0.36q0.45,0.36 0.45,0.96q0,0.43-0.27,0.9t-0.93,1.05q-0.82,0.72-1.14,1.39T11.1,14.15ZM5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3H19q0.83,0 1.41,0.59T21,5V19q0,0.82-0.59,1.41T19,21H5Zm0-2H19V5H5V19ZM5,5V19V5Z"/></svg>ব্যবহার নির্দেশিকা</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button class="g-menu-item qx-settings-card" data-popup="settings"><span><span class="ms" aria-hidden="true" data-nosnippet>settings</span>সেটিংস</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
       </div>
       <!-- [GRID-NAV-MENU] end -->
     </div>
@@ -173,6 +174,8 @@ ABOUT THIS FILE
 
   <!-- [HEADER > Reader progress bar item] -->
   <div class="reader-progress" id="readerProgress" role="progressbar" aria-label="পাঠের অগ্রগতি" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="reader-progress-track"><div class="reader-progress-fill" id="readerProgressFill"></div></div></div>
+  <!-- [QURAN-HOME > Browse tabs] -->
+  <div class="tabs" id="tabs" aria-label="কুরআন ব্রাউজিং"></div>
 </header>
 <!-- [HEADER] end -->
 
@@ -197,8 +200,6 @@ ABOUT THIS FILE
       <input id="jumpAyah" type="number" min="1" placeholder="আয়াত নং" aria-label="আয়াত নম্বর" style="flex:1">
       <button id="jumpGo">যান</button>
     </div>
-    <!-- [CONTROLS > Tabs item] -->
-    <div class="tabs" id="tabs"></div>
 </div>
 <!-- [CONTROLS] end -->
 
@@ -225,20 +226,59 @@ ABOUT THIS FILE
     <!-- [AUDIO-BAR > Time item: directly below the #D9E6E5 title banner] -->
     <div class="audio-bottom"><span id="audioCurrentTime">০:০০</span><div class="audio-progress-top"><input id="audioSeek" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="অডিও অগ্রগতি"><div class="audio-progress-fill" id="audioProgressFill"></div></div><span id="audioDuration">০:০০</span></div>
     <!-- [AUDIO-BAR > Controls item] -->
-    <div class="audio-ctrls qx-audio-ctrls-v3"><button id="audioRepeat" type="button" class="qx-side-btn" aria-label="আয়াত পুনরাবৃত্তি চালু করুন" aria-pressed="false"><span class="ms" aria-hidden="true" data-nosnippet>repeat_one</span></button><button id="audioPrev" type="button" class="qx-side-btn" aria-label="আগের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_previous</span></button><button id="audioPlayPause" type="button" class="qx-center-btn primary" aria-label="অডিও চালাও"><span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span></button><button id="audioNext" type="button" class="qx-side-btn" aria-label="পরের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_next</span></button><button id="audioSleepTimer" type="button" class="qx-side-btn" aria-label="স্লিপ টাইমার"><span class="ms" aria-hidden="true" data-nosnippet>bedtime</span></button></div>
+    <div class="audio-ctrls qx-audio-ctrls-v3"><button id="audioRepeat" type="button" class="qx-side-btn" aria-label="আয়াত পুনরাবৃত্তি চালু করুন" aria-pressed="false"><span class="ms" aria-hidden="true" data-nosnippet>repeat_one</span></button><button id="audioSpeed" type="button" class="qx-side-btn qx-audio-speed-btn" aria-label="গতি: ১×" title="গতি: ১×"><span class="ms" aria-hidden="true" data-nosnippet>speed</span><span class="qx-speed-label">১×</span></button><button id="audioPrev" type="button" class="qx-side-btn" aria-label="আগের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_previous</span></button><button id="audioPlayPause" type="button" class="qx-center-btn primary" aria-label="অডিও চালাও"><span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span></button><button id="audioNext" type="button" class="qx-side-btn" aria-label="পরের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_next</span></button><button id="audioSleepTimer" type="button" class="qx-side-btn" aria-label="স্লিপ টাইমার"><span class="ms" aria-hidden="true" data-nosnippet>bedtime</span></button></div>
     <!-- [AUDIO-BAR > Status item] -->
     <div class="audio-status" id="audioStatus" aria-live="polite"></div>
   </div>
 </div>
 <!-- [AUDIO-BAR] end -->
 <!-- [AUDIO-FLOAT] start -->
-<div id="audioFloat" class="audio-float" style="display:none"><button id="audioFloatBtn" type="button" aria-label="অডিও দেখাও"><span class="ms" aria-hidden="true" data-nosnippet>headphones</span></button></div>
+<div id="audioFloat" class="audio-float" style="display:none">
+  <div id="audioMiniControls" class="audio-mini-controls" hidden>
+    <button id="audioMiniPrev" type="button" aria-label="আগের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_previous</span></button>
+    <button id="audioMiniPlayPause" type="button" aria-label="অডিও বিরতি দাও"><span class="ms" aria-hidden="true" data-nosnippet>pause</span></button>
+    <button id="audioMiniNext" type="button" aria-label="পরের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_next</span></button>
+    <button id="audioMiniCollapse" type="button" aria-label="অডিও কন্ট্রোল গুটিয়ে রাখুন"><span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_down</span></button>
+  </div>
+  <button id="audioFloatBtn" type="button" aria-label="অডিও কন্ট্রোল দেখাও"><span class="ms" aria-hidden="true" data-nosnippet>headphones</span></button>
+</div>
 <!-- [AUDIO-FLOAT] end -->
+
+<!-- [QURAN-READER-CONTROLS] start -->
+<div id="quranFeatureControls" role="group" aria-label="কুরআন পাঠের নিয়ন্ত্রণ">
+  <!-- [QURAN-READER-CONTROLS > Auto scroll panel: same row, left of the auto scroll button] -->
+  <div id="qxAutoScrollFloat" class="qx-auto-scroll-float" hidden role="group" aria-label="অটো স্ক্রল কন্ট্রোল">
+    <button id="qxAutoScrollCollapse" type="button" aria-label="অটো স্ক্রল বার গুটিয়ে রাখুন" title="গুটিয়ে রাখুন"><span class="ms" aria-hidden="true" data-nosnippet>chevron_left</span></button>
+    <button id="qxAutoScrollFloatToggle" type="button" aria-label="অটো স্ক্রল পজ করুন" title="পজ"><span class="ms" aria-hidden="true" data-nosnippet>pause</span></button>
+    <div class="qx-auto-scroll-speed" aria-label="অটো স্ক্রলের গতি">
+      <button id="qxAutoScrollSlower" type="button" aria-label="স্ক্রল ধীর করুন" title="ধীর করুন"><span class="ms" aria-hidden="true" data-nosnippet>remove</span></button>
+      <output id="qxAutoScrollValue" aria-live="polite">১×</output>
+      <button id="qxAutoScrollFaster" type="button" aria-label="স্ক্রল দ্রুত করুন" title="দ্রুত করুন"><span class="ms" aria-hidden="true" data-nosnippet>add</span></button>
+    </div>
+  </div>
+  <button id="qxAutoScrollToggle" type="button" aria-label="অটো স্ক্রল চালু করুন" aria-pressed="false" title="অটো স্ক্রল">
+    <span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span><span>অটো স্ক্রল</span>
+  </button>
+  <button id="qxReaderFocus" type="button" aria-label="ফোকাস মোড চালু করুন" aria-pressed="false" title="ফোকাস">
+    <span class="ms" aria-hidden="true" data-nosnippet>center_focus_strong</span><span>ফোকাস</span>
+  </button>
+  <button id="qxReaderHome" type="button" aria-label="হোম পেজে যান" title="হোম">
+    <span class="ms" aria-hidden="true" data-nosnippet>home</span><span>হোম</span>
+  </button>
+  <!-- [QURAN-READER-CONTROLS > Reading extras] -->
+  <button id="qxReaderSettings" class="qx-fc-extra" type="button" aria-label="কুরআন পড়ার সেটিংস খুলুন" title="সেটিংস (ফন্ট, অনুবাদ)">
+    <span class="ms" aria-hidden="true" data-nosnippet>tune</span>
+  </button>
+  <button id="qxReaderTop" class="qx-fc-extra" type="button" aria-label="সূরার শুরুতে যান" title="উপরে">
+    <span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_up</span>
+  </button>
+</div>
+<!-- [QURAN-READER-CONTROLS] end -->
 
 <!-- [FOOTER-MENU] start -->
 <nav id="nav" aria-label="প্রধান নেভিগেশন">
   <!-- [FOOTER-MENU > Home item] -->
-  <button id="navHome" type="button"><b><span class="ms" aria-hidden="true" data-nosnippet>home</span></b><span>হোম</span></button>
+  <button id="navHome" data-m="home" type="button"><b><span class="ms" aria-hidden="true" data-nosnippet>home</span></b><span>হোম</span></button>
   <!-- [FOOTER-MENU > Prayer item] -->
   <button data-m="prayer"><b><span class="ms qi" data-i="mosque" aria-hidden="true"></span></b><span>নামাজ</span></button>
   <!-- [FOOTER-MENU > Quran item] -->
@@ -246,7 +286,7 @@ ABOUT THIS FILE
   <!-- [FOOTER-MENU > Dua and Tasbih item] -->
   <button data-m="dua"><b><span class="ms qi" data-i="dua" aria-hidden="true"></span></b><span>দোয়া ও তাসবিহ</span></button>
   <!-- [FOOTER-MENU > My Space item] -->
-  <button data-m="more"><b><span class="ms" aria-hidden="true" data-nosnippet>person</span></b><span>My Space</span></button>
+  <button data-m="more"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="9" r="3.1"/><path d="M6.8 18.2c.9-2.3 2.7-3.5 5.2-3.5s4.3 1.2 5.2 3.5"/></svg></b><span>My Space</span></button>
 </nav>
 <!-- [FOOTER-MENU] end -->
 

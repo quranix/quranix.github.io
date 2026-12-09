@@ -2,10 +2,6 @@
 
 বাংলা কুরআন পড়া, শোনা ও আমল ট্র্যাক করার একটি web app / PWA। প্রকল্পের লক্ষ্য offline-first ব্যবহার, বিনামূল্যে মূল ফিচার এবং বিনামূল্যের hosting বজায় রাখা.
 
-## Development plan
-
-* [Implementation Roadmap \& Structure Map](docs/IMPLEMENTATION-ROADMAP.md)
-
 ## প্রধান ফিচার
 
 * কুরআন পড়া, সূরা/পারা browsing ও reader
@@ -37,7 +33,6 @@
 |`manifest.json`|PWA name, display settings ও install metadata|
 |`sw.js`|Service Worker, core/optional asset cache, cache cleanup ও offline fetch behavior|
 |`fonts/`, `icons/`|Font, icon-font, favicon ও PWA icon assets|
-|`demos/qx-tafsir-ui/`|Tafsir UI demo; main app integration নয়|
 
 ### CSS loading order
 
@@ -63,7 +58,7 @@
 * **Offline translation:** মুহিউদ্দীন খান; `quran-data.js`-এ bundled।
 * **Online translation:** ডঃ আবু বকর মুহাম্মাদ যাকারিয়া; QuranEnc থেকে আসে। QuranEnc-এর terms অনুযায়ী source attribution বজায় রাখতে হবে।
 * **Topics ও word roots:** Quranic Arabic Corpus (Morphology v0.4)।
-* **Fonts:** প্রতিটি font-এর license `fonts/licenses/`-এ রাখা আছে।
+* **Fonts:** Font license ও attribution notice `docs/licence/`-এ রাখা আছে।
 
 ## Development rules
 

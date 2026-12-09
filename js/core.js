@@ -64,7 +64,7 @@
   }
 
   function normalizeText(value) {
-    return normalizeDigits(value).toLocaleLowerCase().normalize("NFKC").replace(/[\s\-_'’.,:;\/\\]+/g, "");
+    return normalizeDigits(value).toLocaleLowerCase().normalize("NFKC").replace(/[\s\-.,:;\/\\]+/g, "");
   }
 
   function optionRows(options) {
@@ -608,7 +608,7 @@
 /* ===== নামাজের সময়, তাসবিহ, দোয়া ===== */
 function qxNavHighlight(m){
   document.body.classList.toggle("quran-mode", m === "quran");
-  const isHome = m === "quran" && tab === "home";
+  const isHome = m === "home";
   const homeButton = document.getElementById("navHome");
   if (homeButton) {
     homeButton.classList.toggle("on", isHome);
@@ -620,11 +620,9 @@ function qxNavHighlight(m){
   const isMorePage = moreModes.indexOf(m) !== -1 ||
     (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
   document.querySelectorAll("#nav button[data-m]").forEach(function(button){
-    const active = !isHome && (
-      button.dataset.m === m ||
+    const active = button.dataset.m === m ||
       (m === "tasbih" && button.dataset.m === "dua") ||
-      (isMorePage && button.dataset.m === "more")
-    );
+      (isMorePage && button.dataset.m === "more");
     button.classList.toggle("on", active);
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -636,7 +634,7 @@ function setMode(m){
   renderHome();
 }
 document.querySelectorAll("#nav button[data-m]").forEach(b => b.onclick = () => {
-  if (b.dataset.m === "quran") { tab = "qmenu"; renderTabs(); }
+  if (b.dataset.m === "quran") { tab = "all"; renderTabs(); }
   setMode(b.dataset.m);
 });
 function mk(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -648,6 +646,7 @@ function qxMainHeaderTitle(title){
     .trim();
 
   // Reader ও কুরআনের সব ট্যাব/উপপেজ একই মূল পরিচয় দেখাবে।
+  if (mode === "home") return "হোম";
   if (mode === "quran") return "আল-কুরআন";
   if (mode === "prayer") return "নামাজ";
   if (mode === "dua" || mode === "tasbih") return "দোয়া ও তাসবিহ";
@@ -666,6 +665,18 @@ function qxMainHeaderTitle(title){
   }
   return clean || "Quranix";
 }
+function qxPageTransition(){
+  if(!app) return;
+  app.classList.remove("qx-page-enter");
+  app.onanimationend = function(event){
+    if(event.target === app){
+      app.classList.remove("qx-page-enter");
+      app.onanimationend = null;
+    }
+  };
+  void app.offsetWidth;
+  app.classList.add("qx-page-enter");
+}
 function showOther(title){
   stopTimer();
   const leavingFullAudioPage = !!document.querySelector(".qx-full-audio-page") && title !== "বাংলা কুরআন";
@@ -683,6 +694,7 @@ function showOther(title){
   navEl.style.display = "flex";
   updateAudioBarPos();
   app.innerHTML = "";
+  qxPageTransition();
   if(leavingFullAudioPage && typeof window.qxShowSharedAudioFloat === "function"){
     const state = typeof window.qxGetFullSurahAudioState === "function" ? window.qxGetFullSurahAudioState() : null;
     if(state && state.number) window.qxShowSharedAudioFloat("full");
@@ -924,9 +936,85 @@ function qxPageTools(page, groups, onChange){
   return bar;
 }
 // [PAGE-TOOLS: grid/list + card show/hide sheet] end
+// [PAGE: Home Dashboard] start
+function renderHomeDashboard(){
+  showOther("হোম");
+  const groups = [
+    {
+      title: "দ্রুত প্রবেশ",
+      items: [
+        { id:"prayer", icon:"mosque", title:"নামাজ", sub:"নামাজের সময় ও কিবলা", action:function(){ setMode("prayer"); } },
+        { id:"quran", icon:"menu_book", title:"আল-কুরআন", sub:"সূরা, পারা ও বিষয়ভিত্তিক পাঠ", action:function(){ tab="all"; renderTabs(); setMode("quran"); } },
+        { id:"dua", icon:"volunteer_activism", title:"দোয়া ও তাসবিহ", sub:"দোয়া পড়ুন ও তাসবিহ গণনা করুন", action:function(){ setMode("dua"); } },
+        { id:"hadith", icon:"auto_stories", title:"হাদিস", sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ", action:function(){ setMode("hadith"); } },
+        { id:"myspace", icon:"person", title:"My Space", sub:"আপনার পাঠ, আমল ও অ্যাপের ডেটা", action:function(){ setMode("more"); } }
+      ]
+    },
+    {
+      title: "আরও ব্যবহার করুন",
+      items: [
+        { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"দৈনন্দিন আমলের অগ্রগতি", action:function(){ setMode("tracker"); } },
+        { id:"ramadan", icon:"event", title:"রমজান", sub:"রমজানের তথ্য ও আমল", action:function(){ setMode("ramadan"); } },
+        { id:"hijri", icon:"calendar_month", title:"হিজরি ক্যালেন্ডার", sub:"হিজরি তারিখ ও মাস", action:function(){ setMode("hijri"); } },
+        { id:"asma", icon:"auto_awesome", title:"আসমাউল হুসনা", sub:"আল্লাহর সুন্দর নামসমূহ", action:function(){ setMode("asma"); } }
+      ]
+    }
+  ];
+  const editGroups = groups.map(function(group){
+    return { title:group.title, items:group.items.map(function(item){ return { id:item.id, title:item.title, icon:item.icon }; }) };
+  });
+
+  const draw = function(){
+    app.innerHTML = "";
+    app.appendChild(qxPageTools("home", editGroups, draw));
+
+    if(typeof last !== "undefined" && last){
+      const section = mk("section", "qx-home-resume");
+      section.appendChild(mk("h2", "qx-more-tools-divider", "পড়া চালিয়ে যান"));
+      const list = mk("div", "qx-list qx-list-spaced qx-vw-list");
+      const resumeTitle = last.t === "s"
+        ? "সূরা " + toBn(last.n)
+        : "পারা " + toBn(last.n);
+      const resumeDetail = last.t === "s" && last.y ? "আয়াত " + toBn(last.y) + " থেকে শুরু করুন" : "শেষ যেখানে পড়া থেমেছে, সেখান থেকে শুরু করুন";
+      list.appendChild(qxRow("history", "শেষ পাঠে ফিরে যান", resumeTitle + " · " + resumeDetail, function(){
+        if(last.t === "s") openSurah(last.n, last.y);
+        else openJuz(last.n, last.y);
+      }));
+      section.appendChild(list);
+      app.appendChild(section);
+    }
+
+    groups.forEach(function(group){
+      const section = mk("section", "qx-home-group");
+      section.appendChild(mk("h2", "qx-more-tools-divider", group.title));
+      const list = mk("div", "qx-list qx-list-spaced qx-vw-" + qxPageView("home"));
+      list.classList.add("qx-home-dashboard-grid");
+      const arranged = qxPageArrange("home", group.items.map(function(item){ return { id:item.id, item:item }; })).visible;
+      arranged.forEach(function(entry){
+        const item = entry.item;
+        const card = qxRow(item.icon, item.title, item.sub, item.action);
+        if(item.id === "myspace"){
+          const icon = card.querySelector(".qx-row-ic");
+          if(icon) icon.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="9" r="3.1"/><path d="M6.8 18.2c.9-2.3 2.7-3.5 5.2-3.5s4.3 1.2 5.2 3.5"/></svg>';
+        }
+        list.appendChild(card);
+      });
+      if(arranged.length) section.appendChild(list);
+      if(arranged.length) app.appendChild(section);
+    });
+  };
+  draw();
+}
+// [PAGE: Home Dashboard] end
+
 // [PAGE: My Space] start
 function renderMySpace(){
   showOther("My Space");
+  function _ls(k, def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v!=null?v:def; }catch(e){ return def; } }
+  const highlightsCount = (function(){ try{ const h=_ls("highlights",{}); return Object.keys(h).length; }catch(e){ return 0; } })();
+  const notesCount = (function(){ try{ const n=_ls("notes",{}); return Object.keys(n).length; }catch(e){ return 0; } })();
+  const historyCount = (function(){ try{ const rh=_ls("readingHistory",[]); return Array.isArray(rh)?rh.length:0; }catch(e){ return 0; } })();
+  const audioLast = (function(){ try{ return JSON.parse(localStorage.getItem("qx_last_audio")||"null"); }catch(e){ return null; } })();
   const groups = [
     {
       title: "আমার পাঠ",
@@ -938,16 +1026,30 @@ function renderMySpace(){
           sub:"শেষ যেখানে পড়া থেমেছে, সেখান থেকে শুরু করুন",
           action:function(){
             if(typeof last !== "undefined" && last){
-              if(last.t === "s") openSurah(last.n, last.y);
-              else openJuz(last.n, last.y);
+              if(last.t === "s") openSurah(last.n, last.y, last.ayah||null);
+              else if(last.t === "j") openJuz(last.n, last.y);
+              else if(last.t === "m" && typeof showPage==="function") showPage(last.n);
               return;
             }
-            tab = "qmenu";
+            if(window.qxReadingPosService && window.qxReadingPosService.resume()) return;
+            tab = "all";
             if(typeof renderTabs === "function") renderTabs();
             setMode("quran");
           }
         },
-        { id:"saved", icon:"bookmark", title:"বুকমার্ক ও সংরক্ষিত", sub:"বুকমার্ক, ফেভারিট ও সংরক্ষিত আইটেম", action:function(){ setMode("saved"); } }
+        { id:"saved", icon:"bookmark", title:"বুকমার্ক ও সংরক্ষিত", sub:"বুকমার্ক, ফেভারিট ও সংরক্ষিত আইটেম", action:function(){ setMode("saved"); } },
+        { id:"highlights", icon:"highlight", title:"হাইলাইট", sub: highlightsCount? (highlightsCount+" টি আয়াত হাইলাইট করা") : "রঙিন মার্ক করা আয়াত", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("highlights"); else setMode("saved"); } },
+        { id:"notes", icon:"edit_note", title:"নোট", sub: notesCount? (notesCount+" টি নোট") : "আয়াতে যোগ করা ব্যক্তিগত নোট", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("notes"); else setMode("saved"); } },
+        { id:"history", icon:"history_toggle_off", title:"পাঠের ইতিহাস", sub: historyCount? (historyCount+" টি সাম্প্রতিক পাঠ") : "সাম্প্রতিক পাঠের তালিকা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("history"); } },
+        { id:"progress", icon:"query_stats", title:"অগ্রগতি", sub:"পড়ার অগ্রগতি ও পরিসংখ্যান", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("progress"); } }
+      ]
+    },
+    {
+      title: "অডিও ও পড়া",
+      items: [
+        { id:"audio_resume", icon:"play_circle", title:"অডিও চালিয়ে যান", sub: audioLast? ("সূরা "+audioLast.s+" · আয়াত "+audioLast.a) : "শেষ অডিও থেকে শুরু করুন", action:function(){ if(window.qxResumeLastAudio) { if(!window.qxResumeLastAudio()) showToast("কোনো অডিও ইতিহাস নেই"); } } },
+        { id:"collections", icon:"collections_bookmark", title:"স্টাডি কালেকশন", sub:"বিষয়ভিত্তিক সংগ্রহ", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("collections"); } },
+        { id:"flashcards", icon:"style", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } }
       ]
     },
     {
@@ -962,7 +1064,7 @@ function renderMySpace(){
       items: [
         { id:"downloads", icon:"download", title:"ডাউনলোড ম্যানেজার", sub:"অফলাইন কনটেন্ট", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("downloads"); } },
         { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ব্যক্তিগত ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("backup"); } },
-        { id:"settings", icon:"settings", title:"সেটিংস", sub:"অ্যাপের পছন্দ ও কাস্টমাইজেশন", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("settings"); } }
+        { id:"search_hist", icon:"search", title:"সার্চ ইতিহাস", sub:"সাম্প্রতিক খোঁজ ও প্রিয় কোয়েরি", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("search"); } }
       ]
     }
   ];
@@ -998,7 +1100,303 @@ function renderMySpace(){
   };
   draw();
 }
-// [PAGE: My Space] end
+
+/* ===========================================================================
+ * [MY-SPACE-DETAIL] start - Highlights, Notes, History, Progress, Collections, Flashcards, Search History
+ * =========================================================================== */
+(function(){
+  function _ls(k, def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v!=null?v:def; }catch(e){ return def; } }
+  function _set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function _mk(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+  function renderListPage(title, renderBody){
+    if(typeof showOther==="function") showOther(title);
+    else { const app=document.getElementById("app"); if(app) app.innerHTML=""; }
+    const appEl=document.getElementById("app");
+    if(!appEl) return;
+    if(typeof renderBody==="function") renderBody(appEl);
+  }
+
+  function openAyah(key){
+    try{
+      const parts=String(key).split(":");
+      const s=Number(parts[0]), a=Number(parts[1]);
+      if(s>=1 && s<=114 && typeof openSurah==="function"){ openSurah(s, 0, a); return true; }
+    }catch(e){}
+    return false;
+  }
+
+  function renderHighlights(){
+    renderListPage("{{highlight}} হাইলাইট", function(app){
+      const data=_ls("highlights",{});
+      const keys=Object.keys(data);
+      if(!keys.length){
+        const empty=_mk("div","qx-empty"); empty.innerHTML="<b>কোনো হাইলাইট নেই</b><small>আয়াতে লং-প্রেস করে রঙ যোগ করুন</small>";
+        app.appendChild(empty); return;
+      }
+      const list=_mk("div","qx-list qx-list-spaced");
+      keys.sort().forEach(k=>{
+        const v=data[k];
+        const color = typeof v==="object" && v.color ? v.color : "#FFEB3B";
+        const row = typeof qxRow==="function" ? qxRow("highlight", k, "রঙ: "+color, function(){ openAyah(k); }) : _mk("div","qx-row", k);
+        row.style.borderLeft="4px solid "+color;
+        const delBtn=_mk("button","qx-btn ghost","মুছুন"); delBtn.type="button";
+        delBtn.onclick=function(e){ e.stopPropagation(); delete data[k]; _set("highlights", data); renderHighlights(); if(typeof showToast==="function") showToast("হাইলাইট মুছা হয়েছে"); };
+        row.appendChild(delBtn);
+        list.appendChild(row);
+      });
+      app.appendChild(list);
+    });
+  }
+
+  function renderNotes(){
+    renderListPage("{{edit_note}} নোট", function(app){
+      const data=_ls("notes",{});
+      const keys=Object.keys(data);
+      if(!keys.length){
+        const empty=_mk("div","qx-empty"); empty.innerHTML="<b>কোনো নোট নেই</b><small>আয়াতে নোট যোগ করুন</small>";
+        app.appendChild(empty); return;
+      }
+      const list=_mk("div","qx-list qx-list-spaced");
+      keys.sort().forEach(k=>{
+        const txt=data[k]||"";
+        const row = typeof qxRow==="function" ? qxRow("edit_note", k, txt.slice(0,80), function(){ openAyah(k); }) : _mk("div","qx-row", k+": "+txt.slice(0,40));
+        list.appendChild(row);
+      });
+      app.appendChild(list);
+    });
+  }
+
+  function renderHistory(){
+    renderListPage("{{history_toggle_off}} পাঠের ইতিহাস", function(app){
+      const hist=_ls("readingHistory",[]);
+      if(!Array.isArray(hist) || !hist.length){
+        const empty=_mk("div","qx-empty"); empty.innerHTML="<b>ইতিহাস খালি</b><small>পড়া শুরু করলে এখানে দেখাবে</small>";
+        app.appendChild(empty); return;
+      }
+      const list=_mk("div","qx-list qx-list-spaced");
+      hist.slice(0,50).forEach(item=>{
+        const label = item.t==="s" ? "সূরা "+item.n + (item.ayah? " : আয়াত "+item.ayah:"") : item.t==="j" ? "পারা "+item.n : "পৃষ্ঠা "+item.n;
+        const time = item.at? new Date(item.at).toLocaleDateString("bn-BD") : "";
+        const row = typeof qxRow==="function" ? qxRow("history", label, time, function(){
+          if(item.t==="s") openSurah(item.n, item.y||0, item.ayah||null);
+          else if(item.t==="j" && typeof openJuz==="function") openJuz(item.n, item.y||0);
+          else if(item.t==="m" && typeof showPage==="function") showPage(item.n);
+        }) : _mk("div","qx-row", label);
+        list.appendChild(row);
+      });
+      const clearBtn=_mk("button","qx-btn danger","ইতিহাস মুছুন"); clearBtn.type="button";
+      clearBtn.onclick=function(){ if(confirm("ইতিহাস মুছবেন?")){ _set("readingHistory", []); renderHistory(); } };
+      app.appendChild(list); app.appendChild(clearBtn);
+    });
+  }
+
+  function renderProgress(){
+    renderListPage("{{query_stats}} অগ্রগতি", function(app){
+      const svc = window.qxReadingPosService;
+      const prog = svc && typeof svc.getProgress==="function" ? svc.getProgress() : {totalSurahs:114, readSurahs:0, percent:0, last:null};
+      const card=_mk("div","ayah qx-sec-card");
+      card.appendChild(_mk("div","no", "পড়ার পরিসংখ্যান"));
+      const stats=_mk("div","qx-stats");
+      stats.innerHTML = "<div style='display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center'><div style='padding:12px;background:var(--qx-surface);border-radius:12px'><b style='font-size:24px'>"+prog.readSurahs+"</b><br><small>সূরা পড়া</small></div><div style='padding:12px;background:var(--qx-surface);border-radius:12px'><b style='font-size:24px'>"+prog.percent+"%</b><br><small>অগ্রগতি</small></div></div>";
+      card.appendChild(stats);
+      if(prog.last){
+        const lastInfo=_mk("div","qx-muted","শেষ: "+ (prog.last.t==="s"? "সূরা "+prog.last.n : "পারা "+prog.last.n));
+        card.appendChild(lastInfo);
+        const resumeBtn=_mk("button","qx-btn","চালিয়ে যান"); resumeBtn.type="button";
+        resumeBtn.onclick=function(){ if(svc && svc.resume && !svc.resume()) { if(typeof showToast==="function") showToast("শেষ অবস্থান পাওয়া যায়নি"); } };
+        card.appendChild(resumeBtn);
+      }
+      app.appendChild(card);
+    });
+  }
+
+  function renderCollections(){
+    renderListPage("{{collections_bookmark}} স্টাডি কালেকশন", function(app){
+      const cols=_ls("studyCollections",[]);
+      const addBtn=_mk("button","qx-btn","নতুন কালেকশন"); addBtn.type="button";
+      addBtn.onclick=function(){
+        const name=prompt("কালেকশনের নাম (বাংলা):");
+        if(!name || !name.trim()) return;
+        cols.push({id:"col_"+Date.now(), name:name.trim(), items:[], createdAt:Date.now()});
+        _set("studyCollections", cols); renderCollections();
+      };
+      app.appendChild(addBtn);
+      if(!cols.length){
+        const empty=_mk("div","qx-empty"); empty.innerHTML="<b>কোনো কালেকশন নেই</b><small>আয়াত সংগ্রহ করে বিষয়ভিত্তিক পড়ুন</small>";
+        app.appendChild(empty); return;
+      }
+      const list=_mk("div","qx-list qx-list-spaced");
+      cols.forEach(col=>{
+        const row = typeof qxRow==="function" ? qxRow("folder_open", col.name, (col.items.length)+" টি আয়াত", function(){ renderCollectionDetail(col.id); }) : _mk("div","qx-row", col.name);
+        const del=_mk("button","qx-btn ghost","মুছুন"); del.type="button";
+        del.onclick=function(e){ e.stopPropagation(); if(confirm("মুছবেন?")){ const idx=cols.findIndex(c=>c.id===col.id); if(idx>=0){ cols.splice(idx,1); _set("studyCollections", cols); renderCollections(); } } };
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+      app.appendChild(list);
+    });
+  }
+
+  function renderCollectionDetail(colId){
+    renderListPage("{{folder_open}} কালেকশন", function(app){
+      const cols=_ls("studyCollections",[]);
+      const col=cols.find(c=>c.id===colId);
+      if(!col){ app.appendChild(_mk("div","qx-muted","কালেকশন পাওয়া যায়নি")); return; }
+      const head=_mk("div","ayah qx-sec-card"); head.appendChild(_mk("b","",col.name)); head.appendChild(_mk("small","",col.items.length+" টি আয়াত"));
+      const input=_mk("input","qx-input"); input.type="text"; input.placeholder="সূরা:আয়াত যেমন 2:255";
+      const addBtn=_mk("button","qx-btn","যোগ করুন"); addBtn.type="button";
+      addBtn.onclick=function(){
+        const v=input.value.trim();
+        if(!/^\d{1,3}:\d{1,3}$/.test(v)){ alert("ফরম্যাট: সূরা:আয়াত"); return; }
+        if(!col.items.includes(v)){ col.items.push(v); _set("studyCollections", cols); renderCollectionDetail(colId); }
+        input.value="";
+      };
+      head.appendChild(input); head.appendChild(addBtn);
+      app.appendChild(head);
+      const list=_mk("div","qx-list qx-list-spaced");
+      col.items.forEach(key=>{
+        const row = typeof qxRow==="function" ? qxRow("bookmark", key, "", function(){ openAyah(key); }) : _mk("div","qx-row", key);
+        const rm=_mk("button","qx-btn ghost","বাদ"); rm.type="button";
+        rm.onclick=function(e){ e.stopPropagation(); col.items=col.items.filter(k=>k!==key); _set("studyCollections", cols); renderCollectionDetail(colId); };
+        row.appendChild(rm);
+        list.appendChild(row);
+      });
+      app.appendChild(list);
+      const back=_mk("button","qx-btn ghost","ফিরে যান"); back.type="button"; back.onclick=renderCollections;
+      app.appendChild(back);
+    });
+  }
+
+  function renderFlashcards(){
+    renderListPage("{{style}} ফ্ল্যাশকার্ড", function(app){
+      const cards=_ls("flashcards",[]);
+      const due = cards.filter(c=> !c.due || c.due <= Date.now());
+      const card=_mk("div","ayah qx-sec-card");
+      card.appendChild(_mk("b","", "মোট "+cards.length+" টি, আজ "+due.length+" টি রিভিশন"));
+      const explain=_mk("small","qx-muted","আয়াত মুখস্থ করতে ফ্ল্যাশকার্ড ব্যবহার করুন। box 0-5, due তারিখ অনুযায়ী পুনরালোচনা।");
+      card.appendChild(explain);
+      const startBtn=_mk("button","qx-btn","আজকের রিভিশন শুরু"); startBtn.type="button";
+      startBtn.onclick=function(){ if(!due.length){ alert("আজ কোনো কার্ড নেই"); return; } startFlashcardSession(due); };
+      card.appendChild(startBtn);
+      const addRow=_mk("div",""); const inp=_mk("input","qx-input"); inp.placeholder="সূরা:আয়াত যেমন 112:1";
+      const addB=_mk("button","qx-btn","যোগ"); addB.type="button";
+      addB.onclick=function(){
+        const k=inp.value.trim(); if(!/^\d{1,3}:\d{1,3}$/.test(k)){ alert("ফরম্যাট ভুল"); return; }
+        if(cards.some(c=>c.key===k)){ alert("আগে আছে"); return; }
+        cards.push({key:k, box:0, due:Date.now(), interval:0}); _set("flashcards", cards); renderFlashcards();
+      };
+      addRow.appendChild(inp); addRow.appendChild(addB); card.appendChild(addRow);
+      app.appendChild(card);
+      const list=_mk("div","qx-list qx-list-spaced");
+      cards.slice(0,100).forEach(c=>{
+        const row = typeof qxRow==="function" ? qxRow("style", c.key, "Box "+c.box+" · "+(c.due? new Date(c.due).toLocaleDateString("bn-BD"):""), function(){ openAyah(c.key); }) : _mk("div","qx-row", c.key);
+        const rm=_mk("button","qx-btn ghost","মুছুন"); rm.type="button"; rm.onclick=function(e){ e.stopPropagation(); const idx=cards.findIndex(x=>x.key===c.key); if(idx>=0){ cards.splice(idx,1); _set("flashcards", cards); renderFlashcards(); } };
+        row.appendChild(rm); list.appendChild(row);
+      });
+      app.appendChild(list);
+    });
+  }
+
+  function startFlashcardSession(sessionCards){
+    renderListPage("{{style}} রিভিশন", function(app){
+      let idx=0;
+      const showCard=function(){
+        if(idx>=sessionCards.length){ app.innerHTML=""; const done=_mk("div","qx-empty"); done.innerHTML="<b>শেষ!</b><small>আজকের সব কার্ড রিভিশন হয়েছে</small>"; app.appendChild(done); return; }
+        const c=sessionCards[idx];
+        app.innerHTML="";
+        const box=_mk("div","ayah qx-sec-card");
+        box.appendChild(_mk("b","",c.key));
+        box.appendChild(_mk("div","qx-muted","Box "+c.box+" · এই আয়াত মনে আছে?"));
+        const openBtn=_mk("button","qx-btn ghost","আয়াত খুলুন"); openBtn.type="button"; openBtn.onclick=function(){ openAyah(c.key); };
+        const btns=_mk("div","qx-flex");
+        const hard=_mk("button","qx-btn danger","ভুলে গেছি"); hard.type="button";
+        const ok=_mk("button","qx-btn","মনে আছে"); ok.type="button";
+        const apply=function(correct){
+          const all=_ls("flashcards",[]);
+          const found=all.find(x=>x.key===c.key);
+          if(found){
+            if(correct){ found.box=Math.min(5, (found.box||0)+1); found.interval = found.box===0?0: found.box===1?1: found.box===2?3: found.box===3?7: found.box===4?21:45; }
+            else { found.box=0; found.interval=0; }
+            found.due = Date.now() + found.interval*24*60*60*1000;
+            _set("flashcards", all);
+          }
+          idx++; showCard();
+        };
+        hard.onclick=function(){ apply(false); };
+        ok.onclick=function(){ apply(true); };
+        btns.appendChild(hard); btns.appendChild(ok);
+        box.appendChild(openBtn); box.appendChild(btns);
+        app.appendChild(box);
+      };
+      showCard();
+    });
+  }
+
+  function renderSearchHistory(){
+    renderListPage("{{search}} সার্চ ইতিহাস", function(app){
+      const hist = (window.qxSearchHistory && window.qxSearchHistory.getHistory) ? window.qxSearchHistory.getHistory() : _ls("qx_search_history",[]);
+      const fav = (window.qxSearchHistory && window.qxSearchHistory.getFav) ? window.qxSearchHistory.getFav() : _ls("qx_search_fav",[]);
+      const favCard=_mk("div","ayah qx-sec-card"); favCard.appendChild(_mk("b","", "প্রিয় কোয়েরি ("+fav.length+")"));
+      if(fav.length){
+        fav.forEach(q=>{
+          const row=_mk("div","qx-row"); row.textContent=q;
+          row.onclick=function(){ if(typeof doWordSearch==="function"){ doWordSearch(q); } };
+          favCard.appendChild(row);
+        });
+      } else favCard.appendChild(_mk("div","qx-muted","কোনো প্রিয় নেই"));
+      app.appendChild(favCard);
+      const histCard=_mk("div","ayah qx-sec-card"); histCard.appendChild(_mk("b","", "সাম্প্রতিক ("+hist.length+")"));
+      if(hist.length){
+        hist.slice(0,50).forEach(item=>{
+          const q = typeof item==="object"? item.q : item;
+          const row=_mk("div","qx-row"); row.textContent=q;
+          const favBtn=_mk("button","qx-btn ghost", (fav.includes(q)? "★":"☆")); favBtn.type="button";
+          favBtn.onclick=function(e){ e.stopPropagation(); if(window.qxSearchHistory) { window.qxSearchHistory.toggleFav(q); renderSearchHistory(); } };
+          const delBtn=_mk("button","qx-btn ghost","×"); delBtn.type="button";
+          delBtn.onclick=function(e){ e.stopPropagation(); if(window.qxSearchHistory) { window.qxSearchHistory.removeHistory(q); renderSearchHistory(); } };
+          row.appendChild(favBtn); row.appendChild(delBtn);
+          row.onclick=function(){ if(window.qxSearchHistory) window.qxSearchHistory.pushHistory(q); };
+          histCard.appendChild(row);
+        });
+        const clearBtn=_mk("button","qx-btn danger","সব মুছুন"); clearBtn.type="button";
+        clearBtn.onclick=function(){ if(confirm("মুছবেন?")){ if(window.qxSearchHistory) window.qxSearchHistory.clearHistory(); else _set("qx_search_history", []); renderSearchHistory(); } };
+        histCard.appendChild(clearBtn);
+      } else histCard.appendChild(_mk("div","qx-muted","ইতিহাস খালি"));
+      app.appendChild(histCard);
+    });
+  }
+
+  window.qxMySpaceOpen = function(type){
+    switch(type){
+      case "highlights": renderHighlights(); break;
+      case "notes": renderNotes(); break;
+      case "history": renderHistory(); break;
+      case "progress": renderProgress(); break;
+      case "collections": renderCollections(); break;
+      case "flashcards": renderFlashcards(); break;
+      case "search": renderSearchHistory(); break;
+      default: if(typeof renderMySpace==="function") renderMySpace(); break;
+    }
+  };
+
+  window.qxResumeLastAudio = function(){
+    try{
+      const last = _ls("qx_last_audio", null);
+      if(!last || !Number.isFinite(last.s) || !Number.isFinite(last.a)) return false;
+      const speed = _ls("qx_audio_speed", 1);
+      if(typeof window.qxSetAudioSpeed==="function") window.qxSetAudioSpeed(speed);
+      if(typeof window.qxPlayAyah==="function"){ window.qxPlayAyah(last.s, last.a); return true; }
+      if(typeof openSurah==="function"){ openSurah(last.s, 0, last.a); setTimeout(()=>{ if(typeof window.qxPlayAyah==="function") window.qxPlayAyah(last.s, last.a); }, 800); return true; }
+    }catch(e){}
+    return false;
+  };
+})();
+
+/* [MY-SPACE-DETAIL] end */
+
+// [PAGE: Section (generic list pages)] start
+
 // [PAGE: Section (generic list pages)] start
 function qxSecSource(card, ref){
   if(!ref) return;
@@ -1066,7 +1464,7 @@ function qxRenderRamadanCalendar(page){
 function renderSection(key){
   const sc = QX_SECTIONS[key];
   showOther("{{" + sc.icon + "}} " + sc.title);
-  const page = mk("div", "qx-nm qx-sec-page");
+  const page = mk("div", "qx-nm qx-sec-page" + (key === "kalima" ? " qx-kalima-page" : ""));
   if(key === "ramadan"){
     qxRenderRamadanCalendar(page);
     const intro = mk("div", "ayah qx-sec-card");
@@ -2721,10 +3119,15 @@ function renderPrayer(){
   window.qxCdResync = null;
   stopCompass();
   showOther("নামাজ ও কিবলা");
+  // আজান অ্যালার্ট এখন Header Bar থেকে খোলে; একই বোতাম চাপলে সময়সূচিতে ফেরে।
+  window.qxTogglePrayerAlerts = function(){
+    prayerSubTab = prayerSubTab === "alerts" ? "times" : "alerts";
+    renderPrayer();
+  };
 
-  // Sub-navigation tabs for Prayer Times, Qibla Compass, and Adhan Alerts
+  // Sub-navigation tabs for Prayer Times and Qibla Compass
   const subTabs = mk("div", "p3-tabs");
-  [["learn","{{school}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{explore}} কিবলা"],["alerts","{{alarm}} আজান"]].forEach(([k, label]) => {
+  [["learn","{{school}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{explore}} কিবলা"]].forEach(([k, label]) => {
     const b = mk("button", prayerSubTab === k ? "on" : "", label);
     b.onclick = () => { prayerSubTab = k; renderPrayer(); };
     subTabs.appendChild(b);
@@ -3266,6 +3669,8 @@ function renderDua(){
 
   showOther("দোয়া ও তাসবিহ");
 
+  app.appendChild(duaTabs("dua"));
+
   const headerBar = mk("div", "qx-page-headerbar qx-dua-headerbar");
   const search = mk("input", "qx-page-header-search");
   search.type = "search";
@@ -3276,8 +3681,6 @@ function renderDua(){
   categoryNav.setAttribute("aria-label", "দোয়ার বিভাগ");
   headerBar.appendChild(categoryNav);
   app.appendChild(headerBar);
-
-  app.appendChild(duaTabs("dua"));
   const page = mk("div", "qx-sec-page qx-dua-page");
   let activeCategory = "*";
   const categoryButtons = [];
@@ -3376,14 +3779,227 @@ function renderDua(){
 }
 // [PAGE: Dua (+ DUAS data)] end
 
-/* [APP-CORE] end */
 
+ /* [APP-CORE] end */
+
+/* ===========================================================================
+ * [SEARCH-HISTORY] start - Unified search history, recent/favorite queries
+ * =========================================================================== */
+(function(){
+  const KEY = "qx_search_history";
+  const FAV_KEY = "qx_search_fav";
+  const MAX = 30;
+  function _get(k, def){ try{ const v=JSON.parse(localStorage.getItem(k)); return Array.isArray(v)?v:def; }catch(e){ return def; } }
+  function _set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function getHistory(){ return _get(KEY, []); }
+  function getFav(){ return _get(FAV_KEY, []); }
+  function normalize(q){ return String(q||"").trim().slice(0,120); }
+  function pushHistory(raw){
+    const q = normalize(raw);
+    if(!q || q.length < 2) return;
+    let arr = getHistory();
+    arr = arr.filter(x=>x.q !== q);
+    arr.unshift({q, at: Date.now()});
+    if(arr.length > MAX) arr = arr.slice(0, MAX);
+    _set(KEY, arr);
+  }
+  function removeHistory(q){
+    let arr = getHistory().filter(x=>x.q !== q);
+    _set(KEY, arr);
+  }
+  function clearHistory(){ _set(KEY, []); }
+  function toggleFav(q){
+    q = normalize(q);
+    if(!q) return false;
+    let fav = getFav();
+    const exists = fav.includes(q);
+    if(exists) fav = fav.filter(x=>x!==q);
+    else { fav.unshift(q); if(fav.length>MAX) fav=fav.slice(0,MAX); }
+    _set(FAV_KEY, fav);
+    return !exists;
+  }
+  function isFav(q){ return getFav().includes(normalize(q)); }
+  window.qxSearchHistory = { getHistory, getFav, pushHistory, removeHistory, clearHistory, toggleFav, isFav };
+})();
+/* [SEARCH-HISTORY] end */
+
+/* ===========================================================================
+ * [NAV-HISTORY] start - Reading navigation history (back stack)
+ * =========================================================================== */
+(function(){
+  const KEY = "qx_nav_history";
+  const MAX = 30;
+  function _get(){ try{ const v=JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+  function _set(arr){ try{ localStorage.setItem(KEY, JSON.stringify(arr)); }catch(e){} }
+  function push(pos){
+    if(!pos || !pos.t) return;
+    try{
+      let arr = _get();
+      const last = arr[0];
+      if(last && last.t===pos.t && last.n===pos.n && last.ayah===pos.ayah) return;
+      arr.unshift({t:pos.t, n:pos.n, y:pos.y||0, ayah:pos.ayah||null, at:Date.now()});
+      if(arr.length>MAX) arr=arr.slice(0,MAX);
+      _set(arr);
+    }catch(e){}
+  }
+  function pop(){
+    try{
+      let arr=_get();
+      if(!arr.length) return null;
+      const top=arr.shift();
+      _set(arr);
+      return top;
+    }catch(e){ return null; }
+  }
+  function getAll(){ return _get(); }
+  function clear(){ _set([]); }
+  function goBack(){
+    const prev = pop();
+    if(!prev) return false;
+    try{
+      if(prev.t==="s" && typeof openSurah==="function"){ openSurah(prev.n, prev.y||0, prev.ayah||null); return true; }
+      if(prev.t==="j" && typeof openJuz==="function"){ openJuz(prev.n, prev.y||0); return true; }
+      if(prev.t==="m" && typeof showPage==="function"){ showPage(prev.n); if(prev.y) setTimeout(()=>window.scrollTo(0,prev.y),80); return true; }
+      if(prev.t==="page" && typeof setMode==="function"){ setMode(prev.n); return true; }
+    }catch(e){}
+    return false;
+  }
+  window.qxNavHistory = { push, pop, getAll, clear, goBack };
+})();
+/* [NAV-HISTORY] end */
+
+/* ===========================================================================
+ * [READING-POSITION-SERVICE] start - Shared reading-position & progress service
+ * =========================================================================== */
+(function(){
+  function getLast(){
+    try{ return JSON.parse(localStorage.getItem("reading")||"null"); }catch(e){ return null; }
+  }
+  function saveLast(obj){
+    try{ localStorage.setItem("reading", JSON.stringify(obj)); }catch(e){}
+  }
+  function getHistory(){
+    try{ const v=JSON.parse(localStorage.getItem("readingHistory")||"[]"); return Array.isArray(v)?v:[]; }catch(e){ return []; }
+  }
+  function getProgress(){
+    try{
+      const hist = getHistory();
+      const uniq = new Set(hist.filter(h=>h.t==="s").map(h=>h.n));
+      const last = getLast();
+      return { totalSurahs: 114, readSurahs: uniq.size, last: last, percent: Math.round(uniq.size/114*100) };
+    }catch(e){ return {totalSurahs:114, readSurahs:0, last:null, percent:0}; }
+  }
+  function clear(){
+    try{ localStorage.removeItem("reading"); localStorage.removeItem("readingHistory"); }catch(e){}
+  }
+  function resume(){
+    const last = getLast();
+    if(!last) return false;
+    try{
+      if(last.t==="s" && typeof openSurah==="function"){ openSurah(last.n, last.y||0, last.ayah||null); return true; }
+      if(last.t==="j" && typeof openJuz==="function"){ openJuz(last.n, last.y||0); return true; }
+      if(last.t==="m" && typeof showPage==="function"){ showPage(last.n); if(last.y) setTimeout(()=>window.scrollTo(0,last.y),80); return true; }
+    }catch(e){}
+    return false;
+  }
+  window.qxReadingPosService = { getLast, saveLast, getHistory, getProgress, clear, resume };
+})();
+/* [READING-POSITION-SERVICE] end */
+
+/* ===========================================================================
+ * [KEYBOARD-ACCESSIBILITY] start - Keyboard nav, reduced-motion, screen-reader
+ * =========================================================================== */
+(function(){
+  const reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function isReducedMotion(){ return !!(reducedMotionQuery && reducedMotionQuery.matches); }
+  function bind(){
+    document.addEventListener("keydown", function(e){
+      if(e.target && (e.target.tagName==="INPUT" || e.target.tagName==="TEXTAREA" || e.target.isContentEditable)) return;
+      const readerActive = document.body.classList.contains("reader-active");
+      if(readerActive){
+        if(e.key==="ArrowLeft" || e.key==="ArrowRight"){
+          const dir = e.key==="ArrowRight" ? 1 : -1;
+          try{
+            if(typeof currentPlaylist!=="undefined" && typeof currentPlayIdx!=="undefined" && currentPlaylist.length){
+              const nxt = currentPlayIdx + dir;
+              if(nxt>=0 && nxt < currentPlaylist.length && typeof playAyahAtIndex==="function"){
+                e.preventDefault();
+                playAyahAtIndex(nxt);
+              }
+            }
+          }catch(err){}
+        }
+        if(e.key==="Escape"){
+          try{ if(window.qxNavHistory && window.qxNavHistory.goBack) window.qxNavHistory.goBack(); }catch(err){}
+        }
+      }
+      if(e.altKey && e.key==="ArrowLeft"){
+        try{ if(window.qxNavHistory && window.qxNavHistory.goBack()){ e.preventDefault(); } }catch(err){}
+      }
+      if(e.key==="/" && !readerActive){
+        const searchBtn = document.getElementById("gridSearchBtn") || document.getElementById("searchBtn");
+        if(searchBtn && !searchBtn.hidden){
+          e.preventDefault();
+          searchBtn.click();
+        }
+      }
+    });
+    function applyReducedMotion(){
+      if(isReducedMotion()){
+        document.documentElement.classList.add("qx-reduced-motion");
+      } else {
+        document.documentElement.classList.remove("qx-reduced-motion");
+      }
+    }
+    applyReducedMotion();
+    if(reducedMotionQuery && reducedMotionQuery.addEventListener){
+      reducedMotionQuery.addEventListener("change", applyReducedMotion);
+    }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+  window.qxIsReducedMotion = isReducedMotion;
+})();
+/* [KEYBOARD-ACCESSIBILITY] end */
+
+/* ===========================================================================
+ * [UNIFIED-SEARCH-ENHANCE] start - Bangla/Arabic/English normalization + history UI hooks
+ * =========================================================================== */
+(function(){
+  function normalizeUnified(text){
+    if(!text) return "";
+    let s = String(text);
+    s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, "");
+    s = s.replace(/[\u06D6-\u06ED]/g, "");
+    s = s.replace(/[০-৯]/g, d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+    s = s.replace(/[٠-٩]/g, d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    s = s.toLocaleLowerCase().normalize("NFKC");
+    s = s.replace(/[\s\-.,:;]+/g, "");
+    return s;
+  }
+  window.qxNormalizeUnified = normalizeUnified;
+  function patchSearch(){
+    try{
+      if(typeof doWordSearch==="function" && !doWordSearch._qxHistoryPatched){
+        const orig = doWordSearch;
+        const wrapped = function(q){
+          const res = orig.apply(this, arguments);
+          try{
+            const qq = String(q||"").trim();
+            if(qq.length>=2 && window.qxSearchHistory) window.qxSearchHistory.pushHistory(qq);
+          }catch(e){}
+          return res;
+        };
+        wrapped._qxHistoryPatched=true;
+        window.doWordSearch=wrapped;
+      }
+    }catch(e){}
+  }
+  setTimeout(patchSearch, 800);
+  document.addEventListener("DOMContentLoaded", ()=>setTimeout(patchSearch, 1200));
+})();
+/* [UNIFIED-SEARCH-ENHANCE] end */
 
 /* ===========================================================================
  * END OF FILE - core.js
- * SOURCE: 2 files merged
- *   1) js/qx-picker.js
- *   2) js/app-core.js
- * Total: 2925 lines
- * ===========================================================================
- */
+ * =========================================================================== */

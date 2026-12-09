@@ -76,6 +76,46 @@
           "sizes": "192x192"
         }
       ]
+    },
+    {
+      "name": "লাইব্রেরি",
+      "url": "./?action=library",
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "শেষ পড়া",
+      "url": "./?action=resume",
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "দোয়া",
+      "url": "./?action=dua",
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "হাদিস",
+      "url": "./?action=hadith",
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
   "share_target": {
@@ -91,16 +131,41 @@
     {
       "action": "./",
       "accept": {
-        "application/pdf": [".pdf"],
-        "audio/mpeg": [".mp3"],
-        "audio/mp4": [".m4a"],
-        "audio/aac": [".aac"],
-        "audio/ogg": [".ogg", ".oga"],
-        "audio/wav": [".wav"],
-        "audio/flac": [".flac"],
-        "audio/webm": [".weba"],
-        "text/plain": [".txt"],
-        "text/markdown": [".md", ".markdown"]
+        "application/pdf": [
+          ".pdf"
+        ],
+        "audio/mpeg": [
+          ".mp3"
+        ],
+        "audio/mp4": [
+          ".m4a"
+        ],
+        "audio/aac": [
+          ".aac"
+        ],
+        "audio/ogg": [
+          ".ogg",
+          ".oga"
+        ],
+        "audio/wav": [
+          ".wav"
+        ],
+        "audio/flac": [
+          ".flac"
+        ],
+        "audio/webm": [
+          ".weba"
+        ],
+        "text/plain": [
+          ".txt"
+        ],
+        "text/markdown": [
+          ".md",
+          ".markdown"
+        ],
+        "application/epub+zip": [
+          ".epub"
+        ]
       }
     }
   ]
