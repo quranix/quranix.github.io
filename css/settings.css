@@ -116,6 +116,22 @@
 }
 
 @font-face {
+  font-family: "NooreHuda";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/noorehuda.ttf) format("truetype");
+}
+
+@font-face {
+  font-family: "DigitalKhatt IndoPak";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../fonts/digitalkhatt-indopak-vf.woff2) format("woff2");
+}
+
+@font-face {
   font-family: "Noto Naskh Arabic";
   font-style: normal;
   font-weight: 400 700;

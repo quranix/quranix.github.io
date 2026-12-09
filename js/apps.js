@@ -292,6 +292,7 @@ window.qxThemeSeasonPopup = function(){
 // Phase 4: Font Selection, Accessibility, Backup/Restore, Reset, Onboarding & Android Support
 const AR_FONTS = [
   ['"Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif', "শেহেরজাদে নিউ"],
+  ['"NooreHuda","Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif', "নূরানি · নূর-এ-হুদা"],
   ['"Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif', "আমিরি কুরআন"],
   ['"Noto Naskh Arabic","Traditional Arabic",serif', "নোটো নাসখ"],
   ['system-ui,serif', "ডিফল্ট আরবি"]
@@ -1911,6 +1912,10 @@ function qxOpenSettingsPopup(kind) {
     const readingLinks = mk("div", "qx-settings-links");
     [
       qxRow("text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); }),
+      qxRow("menu_book", "মুসহাফ পাঠ", "ইন্দোপাক ও মদিনা · ১৫ লাইন", function(){
+        close();
+        if(typeof window.qxOpenMushaf === "function") window.qxOpenMushaf();
+      }),
       qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", function(){ window.qxOpenSettingsPopup("audio"); }),
       qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", function(){ window.qxOpenSettingsPopup("tafsir"); })
     ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
@@ -1937,6 +1942,58 @@ function qxOpenSettingsPopup(kind) {
       wakeRow.appendChild(wakeLab);
       wakeRow.appendChild(wakeSwitch);
       section.appendChild(wakeRow);
+    }
+
+    // Independent automatic scrolling for the Quran reader.
+    if (window.qxAutoScroll) {
+      const autoRow = mk("label", "set-row");
+      const autoLabel = mk("span", "set-label", "স্বয়ংক্রিয় স্ক্রল");
+      autoLabel.appendChild(mk("small", "qx-g-hint",
+        "পড়ার সময় ধীরে ধীরে নিজে নিচে স্ক্রল হবে; হাতে স্ক্রল করলে বন্ধ হবে"));
+
+      const autoSwitch = document.createElement("input");
+      autoSwitch.type = "checkbox";
+      autoSwitch.className = "set-switch";
+      autoSwitch.checked = window.qxAutoScroll.enabled();
+      autoSwitch.setAttribute("aria-label", "স্বয়ংক্রিয় স্ক্রল চালু বা বন্ধ");
+      autoSwitch.onchange = () => window.qxAutoScroll.setEnabled(autoSwitch.checked);
+
+      autoRow.appendChild(qxSetIco("vertical_align_bottom"));
+      autoRow.appendChild(autoLabel);
+      autoRow.appendChild(autoSwitch);
+      section.appendChild(autoRow);
+
+      const speedRow = mk("div", "set-row qx-size-row");
+      speedRow.style.cssText =
+        "flex-direction:column;align-items:stretch;gap:10px;padding:12px 0;";
+
+      const speedTop = mk("div", "set-row-top");
+      speedTop.style.cssText =
+        "display:flex;justify-content:space-between;align-items:center;width:100%;";
+
+      const speedLabel = mk("span", "set-label", "স্ক্রল গতি");
+      const speedValue = mk("small", "qx-size-val",
+        toBn(window.qxAutoScroll.speed()));
+      speedTop.appendChild(speedLabel);
+      speedTop.appendChild(speedValue);
+
+      const speedSlider = document.createElement("input");
+      speedSlider.type = "range";
+      speedSlider.min = "5";
+      speedSlider.max = "80";
+      speedSlider.step = "1";
+      speedSlider.value = String(window.qxAutoScroll.speed());
+      speedSlider.setAttribute("aria-label", "স্বয়ংক্রিয় স্ক্রলের গতি");
+      speedSlider.style.cssText =
+        "width:100%;height:6px;accent-color:var(--qx-main-color);cursor:pointer;";
+      speedSlider.oninput = () => {
+        window.qxAutoScroll.setSpeed(speedSlider.value);
+        speedValue.textContent = toBn(speedSlider.value);
+      };
+
+      speedRow.appendChild(speedTop);
+      speedRow.appendChild(speedSlider);
+      section.appendChild(speedRow);
     }
   } else if (kind === "font") {
     section.appendChild(choiceField("অ্যাপের সাইজ", [
