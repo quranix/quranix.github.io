@@ -988,10 +988,16 @@ function renderHomeDashboard(){
       const section = mk("section", "qx-home-group");
       section.appendChild(mk("h2", "qx-more-tools-divider", group.title));
       const list = mk("div", "qx-list qx-list-spaced qx-vw-" + qxPageView("home"));
+      list.classList.add("qx-home-dashboard-grid");
       const arranged = qxPageArrange("home", group.items.map(function(item){ return { id:item.id, item:item }; })).visible;
       arranged.forEach(function(entry){
         const item = entry.item;
-        list.appendChild(qxRow(item.icon, item.title, item.sub, item.action));
+        const card = qxRow(item.icon, item.title, item.sub, item.action);
+        if(item.id === "myspace"){
+          const icon = card.querySelector(".qx-row-ic");
+          if(icon) icon.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="9" r="3.1"/><path d="M6.8 18.2c.9-2.3 2.7-3.5 5.2-3.5s4.3 1.2 5.2 3.5"/></svg>';
+        }
+        list.appendChild(card);
       });
       if(arranged.length) section.appendChild(list);
       if(arranged.length) app.appendChild(section);
