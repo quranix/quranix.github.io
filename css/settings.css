@@ -3874,6 +3874,10 @@ body.quran-mode.reader-active #app {
   padding-bottom: calc(76px + env(safe-area-inset-bottom));
 }
 
+body.quran-mode.reader-active.qx-audio-open #app {
+  padding-bottom: calc(var(--qx-audio-h, 190px) + 76px + env(safe-area-inset-bottom));
+}
+
 #hifzBar {
   display: none;
   gap: 6px;
