@@ -1134,6 +1134,8 @@ function qxStopAutoScrollByUser() {
   qxAutoScrollEnabled = false;
   qxStopAutoScrollFrame();
   qxSaveAutoScroll();
+  // ব্যবহারকারী নিজে স্ক্রল করলে ফোকাস মোডও বন্ধ হবে, যাতে Header ও Footer আবার দেখা যায়।
+  document.body.classList.remove("qx-reader-focus");
   document.dispatchEvent(new CustomEvent("qx-auto-scroll-change"));
 }
 
@@ -1174,11 +1176,13 @@ window.addEventListener("scroll", () => {
   const repeat = document.getElementById("qxAutoScrollRepeat");
   const focus = document.getElementById("qxReaderFocus");
   const restore = document.getElementById("qxAutoScrollRestore");
+  const previousAyah = document.getElementById("qxAutoScrollPrev");
+  const nextAyah = document.getElementById("qxAutoScrollNext");
   const speedGroup = bar.querySelector(".qx-auto-scroll-speed");
   const slower = document.getElementById("qxAutoScrollSlower");
   const faster = document.getElementById("qxAutoScrollFaster");
   const speedValue = document.getElementById("qxAutoScrollValue");
-  if (!toggle || !repeat || !focus || !restore || !speedGroup || !slower || !faster || !speedValue) return;
+  if (!toggle || !repeat || !focus || !restore || !previousAyah || !nextAyah || !speedGroup || !slower || !faster || !speedValue) return;
 
   const speeds = [18, 24, 30, 36, 48];
   const bn = value => String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
@@ -1192,7 +1196,7 @@ window.addEventListener("scroll", () => {
     toggle.setAttribute("aria-label", enabled ? "অটো স্ক্রল পজ করুন" : "অটো স্ক্রল চালু করুন");
     toggle.setAttribute("title", enabled ? "পজ" : "প্লে");
     toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
-    [repeat, focus, restore, speedGroup].forEach(control => { control.hidden = !enabled; });
+    [repeat, focus, restore, previousAyah, nextAyah, speedGroup].forEach(control => { control.hidden = !enabled; });
     repeat.setAttribute("aria-pressed", qxAutoScrollRepeatEnabled ? "true" : "false");
     repeat.setAttribute("aria-label", qxAutoScrollRepeatEnabled ? "বর্তমান আয়াত রিপিট বন্ধ করুন" : "বর্তমান আয়াত রিপিট চালু করুন");
     repeat.classList.toggle("on", qxAutoScrollRepeatEnabled);
@@ -1228,6 +1232,21 @@ window.addEventListener("scroll", () => {
     window.qxAutoScroll.setEnabled(false);
     window.scrollTo({ top: qxAutoScrollRestoreY, behavior: "smooth" });
   });
+  function moveAyah(direction){
+    const cards = Array.from(document.querySelectorAll(".ayah"));
+    if (!cards.length) return;
+    const anchor = Math.min(120, Math.round(window.innerHeight * 0.25));
+    let index = cards.findIndex(card => {
+      const rect = card.getBoundingClientRect();
+      return rect.bottom > anchor && rect.top <= anchor;
+    });
+    if (index < 0) index = cards.findIndex(card => card.getBoundingClientRect().top > anchor);
+    if (index < 0) index = direction < 0 ? cards.length : -1;
+    const target = cards[index + direction];
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  previousAyah.addEventListener("click", function(){ moveAyah(-1); });
+  nextAyah.addEventListener("click", function(){ moveAyah(1); });
   slower.addEventListener("click", function(){
     const index = speeds.indexOf(window.qxAutoScroll.speed());
     if (index > 0) window.qxAutoScroll.setSpeed(speeds[index - 1]);
@@ -2343,7 +2362,7 @@ function renderTabs(){
   mushafBtn.className = "qx-mushaf-tab-action";
   mushafBtn.setAttribute("aria-label", "মুসহাফ পাঠ খুলুন");
   mushafBtn.title = "মুসহাফ পাঠ";
-  mushafBtn.innerHTML = '<span class="ms" aria-hidden="true">auto_stories</span> মুসহাফ পাঠ';
+  mushafBtn.textContent = "মুসহাফ পাঠ";
   mushafBtn.onclick = () => { if (typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); };
   mushafWrap.appendChild(mushafBtn);
   tabsEl.appendChild(mushafWrap);
