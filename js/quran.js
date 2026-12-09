@@ -3471,13 +3471,15 @@ function qxSetHeaderSearchIcon(btn, isGlobal){
 }
 function qxSyncHeader(){
   const body = document.body;
-  const isHome = mode === "quran" && TABS.some(([key]) => key === tab) && !body.classList.contains("reader-active") && !body.classList.contains("inside-page");
-  body.classList.toggle("qx-hdr-inner", !isHome);
-  backBtn.style.display = isHome ? "none" : "inline-flex";
-  /* কুরআন ও অন্যান্য পেজে কুরআন সার্চ; শুধু My Space-এ গ্লোবাল সার্চ।
-     বাটনগুলো কখন দেখাবে/লুকাবে তা শুধু apps.js [PAGE-HEADER-CONTROLS] ঠিক করে। */
+  const isQuranLanding = mode === "quran" && TABS.some(([key]) => key === tab) && !body.classList.contains("reader-active") && !body.classList.contains("inside-page");
+  const isHomeDashboard = mode === "home";
+  const isMainLanding = isQuranLanding || isHomeDashboard;
+  body.classList.toggle("qx-hdr-inner", !isMainLanding);
+  backBtn.style.display = isMainLanding ? "none" : "inline-flex";
+  if (tabsEl) tabsEl.style.display = isQuranLanding ? "" : "none";
+  /* কুরআন পেজে কুরআন সার্চ; Home ও My Space-এ গ্লোবাল সার্চ। */
   const searchButton = document.getElementById("headerSearchBtn");
-  if (searchButton) qxSetHeaderSearchIcon(searchButton, mode === "more");
+  if (searchButton) qxSetHeaderSearchIcon(searchButton, mode === "home" || mode === "more");
 }
 // [HEADER-STATE] end
 
