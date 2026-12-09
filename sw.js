@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.235';
+const CACHE = 'quranix-v2.0.236';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -17,6 +17,8 @@ const CORE_ASSETS = [
   './fonts/TiroBangla-Regular-bn.woff2',
   './fonts/TiroBangla-Italic-bn.woff2',
   './quran-data.js',
+  './data/mushaf-indopak-15.json',
+  './fonts/digitalkhatt-indopak-vf.woff2',
   './data/topics-dictionary.js',
   './data/district.js',
   './data/tafsir-groups.js',
@@ -35,6 +37,7 @@ const OPTIONAL_ASSETS = [
   './fonts/hind-siliguri-500.woff',
   './fonts/hind-siliguri-600.woff',
   './fonts/hind-siliguri-700.woff',
+  './fonts/noorehuda.ttf',
   './fonts/noto-naskh-arabic.woff',
   './fonts/amiri-quran.woff2',
   './fonts/scheherazade-new.ttf',
@@ -241,6 +244,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (/\.(mp3|m4a|ogg|wav|aac)$/i.test(url.pathname)) return;
+  // Madinah Mushaf is stored only after the user's explicit Download Manager action.
+  if (/\/data\/mushaf-madina-15\.json$|\/fonts\/digitalkhatt-new-madina-vf\.woff2$/i.test(url.pathname)) return;
   // নেভিগেশনে ?action=... (শর্টকাট) ও ?share_*=... (শেয়ার) থাকলেও অফলাইনে ক্যাশ থেকে পেজ খুলতে query বাদ দিয়ে মেলানো হয়।
   const ignoreSearch = request.mode === 'navigate' || url.pathname.includes('/api/') || url.pathname.includes('quran-data');
   const cacheRequest = ignoreSearch ? new Request(url.origin + url.pathname) : request;
