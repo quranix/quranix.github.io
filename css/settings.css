@@ -4784,14 +4784,61 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
 
 .audio-float {
   position: fixed;
-  bottom: calc(20px + env(safe-area-inset-bottom));
-  right: 16px;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
   z-index: 998;
+  transform: translateX(-50%);
   transition: bottom .25s ease;
 }
 
 .audio-float.with-nav {
   bottom: calc(66px * var(--qx-scale) + 12px + env(safe-area-inset-bottom));
+}
+
+.audio-mini-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--qx-border);
+  border-radius: 18px;
+  background: var(--qx-card-bg);
+  box-shadow: 0 4px 18px rgba(0,0,0,.16);
+}
+
+.audio-mini-controls[hidden],
+.audio-float button[hidden] {
+  display: none;
+}
+
+.audio-mini-controls button,
+.audio-float > #audioFloatBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--qx-tile-bg);
+  color: var(--qx-text-color);
+  cursor: pointer;
+}
+
+.audio-mini-controls #audioMiniPlayPause {
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+}
+
+.audio-mini-controls .ms,
+.audio-float > #audioFloatBtn .ms {
+  font-size: 22px;
 }
 
 [data-theme="dark"] .audio-top-row .audio-info small { color: var(--qx-meta-color); }
