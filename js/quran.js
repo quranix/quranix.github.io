@@ -3818,7 +3818,7 @@ async function openJuz(n, y){
     layoutSelect.value = layout;
     loadLayout(layout);
   };
-};
+})();
 /* [PAGE: Mushaf Reader] end */
 
 // Phase 7 v2.0.31 — Download + Offline + Cache helpers
