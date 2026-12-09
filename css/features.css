@@ -5511,7 +5511,7 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-mushaf-sura,.qx-mushaf-basmala{width:100%;text-align:center;text-align-last:center;position:relative}
 .qx-mushaf-sura{background-image:url(../images/mushaf-ayaframe.svg);background-position:top;background-repeat:no-repeat;background-size:contain;background-origin:content-box;background-clip:content-box;box-sizing:content-box}
 .qx-mushaf-sura-text{position:relative;top:-.15em;font-size:.9em}
-.qx-mushaf-initial .qx-mushaf-sura{grid-row:span 3}
+.qx-mushaf-initial .qx-mushaf-sura{grid-row:span 3;margin-block:0}
 .qx-mushaf-basmala{top:-.2em;font-size:.95em}
 .qx-mushaf-content{word-spacing:.1px;transform-origin:right center}
 .qx-mushaf-sura{font-size:.9em}
