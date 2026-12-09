@@ -5356,6 +5356,12 @@ main:has(.qx-full-audio-page) {
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 {gap:4px;padding-left:8px;padding-right:8px;}
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-side-btn {width:40px;height:40px;min-width:40px;flex-basis:40px;}
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-center-btn {width:54px;height:54px;min-width:54px;flex-basis:54px;}
+#quranFeatureControls {gap:3px;padding-left:5px;padding-right:5px;}
+#quranFeatureControls button {flex-basis:30px;width:30px;min-width:30px;}
+#quranFeatureControls #qxAutoScrollToggle {flex-basis:34px;width:34px;min-width:34px;}
+#quranFeatureControls .qx-auto-scroll-speed {gap:0;padding:0 2px;}
+#quranFeatureControls .qx-auto-scroll-speed button {flex-basis:23px;width:23px;min-width:23px;}
+#quranFeatureControls .qx-auto-scroll-speed output {min-width:28px;}
 }
 
 /* অডিও চালু থাকলে পেজ স্ক্রল করা যায় (html/body তে আর overflow:hidden বসানো হয় না) */
