@@ -2051,6 +2051,20 @@ function qxOpenSettingsPopup(kind) {
     return;
   }
   if (kind === "quran") {
+    const readingMode = window.qxGetReadingMode ? window.qxGetReadingMode() : "normal";
+    section.appendChild(choiceField("পাঠের ধরন", [
+      ["normal", "সাধারণ পাঠ"],
+      ["focus", "ফোকাস পাঠ"],
+      ["mushaf", "মুসহাফ পাঠ"]
+    ], val => readingMode === val, val => {
+      if (typeof window.qxSetReadingMode !== "function") return;
+      window.qxSetReadingMode(val);
+      if (val !== "mushaf") {
+        showToast(val === "focus" ? "ফোকাস পাঠ চালু হয়েছে" : "সাধারণ পাঠ চালু হয়েছে");
+      }
+    }));
+    section.appendChild(mk("p", "qx-g-hint", "ফোকাস পাঠে Reader-এর Header ও Navigation লুকানো থাকে। মুসহাফ পাঠে পৃষ্ঠা-ভিত্তিক পাঠ খুলবে।"));
+
     const readingLinks = mk("div", "qx-settings-links");
     [
       qxRow("translate", "অনুবাদ নির্বাচন", "বাংলা ও ইংরেজি অনুবাদ", function(){ window.qxOpenSettingsPopup("translation"); }),
@@ -2894,7 +2908,7 @@ function qxHandleShareTarget(){
     var searchToggle=document.createElement("button"); searchToggle.className="qx-lib-tbtn"; searchToggle.innerHTML="{{search}}"; searchToggle.title="খুঁজুন";
     var prevBtn=document.createElement("button"); prevBtn.className="qx-lib-tbtn"; prevBtn.innerHTML="{{chevron_left}}";
     var nextBtn=document.createElement("button"); nextBtn.className="qx-lib-tbtn"; nextBtn.innerHTML="{{chevron_right}}";
-    var tocBtn=document.createElement("button"); tocBtn.className="qx-lib-tbtn"; tocBtn.innerHTML="{{list}}";
+    var tocBtn=document.createElement("button"); tocBtn.className="qx-lib-tbtn"; tocBtn.innerHTML="{{list_alt}}";
     var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}";
     actions.appendChild(searchToggle); actions.appendChild(prevBtn); actions.appendChild(nextBtn); actions.appendChild(tocBtn); actions.appendChild(noteBtn);
     toolbar.appendChild(title); toolbar.appendChild(actions);
