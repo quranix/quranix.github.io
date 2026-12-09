@@ -3347,6 +3347,8 @@ function renderDua(){
 
   showOther("দোয়া ও তাসবিহ");
 
+  app.appendChild(duaTabs("dua"));
+
   const headerBar = mk("div", "qx-page-headerbar qx-dua-headerbar");
   const search = mk("input", "qx-page-header-search");
   search.type = "search";
@@ -3357,8 +3359,6 @@ function renderDua(){
   categoryNav.setAttribute("aria-label", "দোয়ার বিভাগ");
   headerBar.appendChild(categoryNav);
   app.appendChild(headerBar);
-
-  app.appendChild(duaTabs("dua"));
   const page = mk("div", "qx-sec-page qx-dua-page");
   let activeCategory = "*";
   const categoryButtons = [];
