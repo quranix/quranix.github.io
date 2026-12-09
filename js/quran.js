@@ -369,10 +369,6 @@ function qxTopicSortOnly(){
 }
 function qxIco(name, filled){
   name = String(name);
-  var standardIcons = { i_hadith: 'menu_book', i_learn: 'school' };
-  if(standardIcons[name]) {
-    return '<span class="ms' + (filled ? ' f' : '') + '" aria-hidden="true" data-nosnippet>' + standardIcons[name] + '</span>';
-  }
   if(name.indexOf('i_') === 0) return '<span class="ms qi' + (filled ? ' f' : '') + '" data-i="' + name.slice(2) + '" aria-hidden="true" data-nosnippet></span>';
   return '<span class="ms' + (filled ? ' f' : '') + '" aria-hidden="true" data-nosnippet>' + name + '</span>';
 }
@@ -1319,7 +1315,7 @@ window.addEventListener("scroll", () => {
     focus.setAttribute("aria-label", focused ? "ফোকাস মোড বন্ধ করুন" : "ফোকাস মোড চালু করুন");
     focus.setAttribute("title", focused ? "ফোকাস বন্ধ" : "ফোকাস");
     const focusIcon = focus.querySelector(".ms");
-    if(focusIcon) focusIcon.textContent = focused ? "fullscreen_exit" : "center_focus_strong";
+    if(focusIcon) focusIcon.textContent = focused ? "fullscreen_exit" : "target";
     const focusText = focus.querySelector("span:not(.ms)");
     if(focusText) focusText.textContent = focused ? "ফোকাস বন্ধ" : "ফোকাস";
     speedValue.textContent = bn(factor()) + "×";
@@ -3653,7 +3649,7 @@ function ayahCard(label, ar, bn, a, removable){
     noteBtn.onclick = () => openNoteEditor(a.s.number, a.no, label, renderNoteEl);
     addMenu(60, () => (ayahNotes[k] ? "{{edit_note}} নোট সম্পাদনা" : "{{edit}} ব্যক্তিগত নোট লিখুন"), () => noteBtn.onclick());
     const toggleHighlightUi = (on) => { d.classList.toggle("qx-highlight", on); };
-    addMenu(55, () => (qxIsHighlighted(k) ? "{{bookmark_remove}} হাইলাইট সরাও" : "{{bookmark_added}} হাইলাইট করো"), () => { const on = qxToggleHighlight(k); toggleHighlightUi(on); });
+    addMenu(55, () => (qxIsHighlighted(k) ? "{{bookmark}} হাইলাইট সরাও" : "{{bookmark_added}} হাইলাইট করো"), () => { const on = qxToggleHighlight(k); toggleHighlightUi(on); });
     if (ayahNotes[k]) setTimeout(() => renderNoteEl(ayahNotes[k]), 0);
     // Keep only audio and save visible; all other actions stay in the three-dot menu.
     actions.appendChild(playBtn); actions.appendChild(st);

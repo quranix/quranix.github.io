@@ -947,7 +947,7 @@ function renderHomeDashboard(){
         { id:"quran", icon:"menu_book", title:"আল-কুরআন", sub:"সূরা, পারা ও বিষয়ভিত্তিক পাঠ", action:function(){ tab="all"; renderTabs(); setMode("quran"); } },
         { id:"dua", icon:"volunteer_activism", title:"দোয়া ও তাসবিহ", sub:"দোয়া পড়ুন ও তাসবিহ গণনা করুন", action:function(){ setMode("dua"); } },
         { id:"hadith", icon:"auto_stories", title:"হাদিস", sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ", action:function(){ setMode("hadith"); } },
-        { id:"myspace", icon:"person", title:"My Space", sub:"আপনার পাঠ, আমল ও অ্যাপের ডেটা", action:function(){ setMode("more"); } }
+        { id:"myspace", icon:"self_improvement", title:"My Space", sub:"আপনার পাঠ, আমল ও অ্যাপের ডেটা", action:function(){ setMode("more"); } }
       ]
     },
     {
@@ -1038,9 +1038,9 @@ function renderMySpace(){
           }
         },
         { id:"saved", icon:"bookmark", title:"বুকমার্ক ও সংরক্ষিত", sub:"বুকমার্ক, ফেভারিট ও সংরক্ষিত আইটেম", action:function(){ setMode("saved"); } },
-        { id:"highlights", icon:"highlight", title:"হাইলাইট", sub: highlightsCount? (highlightsCount+" টি আয়াত হাইলাইট করা") : "রঙিন মার্ক করা আয়াত", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("highlights"); else setMode("saved"); } },
+        { id:"highlights", icon:"palette", title:"হাইলাইট", sub: highlightsCount? (highlightsCount+" টি আয়াত হাইলাইট করা") : "রঙিন মার্ক করা আয়াত", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("highlights"); else setMode("saved"); } },
         { id:"notes", icon:"edit_note", title:"নোট", sub: notesCount? (notesCount+" টি নোট") : "আয়াতে যোগ করা ব্যক্তিগত নোট", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("notes"); else setMode("saved"); } },
-        { id:"history", icon:"history_toggle_off", title:"পাঠের ইতিহাস", sub: historyCount? (historyCount+" টি সাম্প্রতিক পাঠ") : "সাম্প্রতিক পাঠের তালিকা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("history"); } },
+        { id:"history", icon:"history", title:"পাঠের ইতিহাস", sub: historyCount? (historyCount+" টি সাম্প্রতিক পাঠ") : "সাম্প্রতিক পাঠের তালিকা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("history"); } },
         { id:"progress", icon:"query_stats", title:"অগ্রগতি", sub:"পড়ার অগ্রগতি ও পরিসংখ্যান", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("progress"); } }
       ]
     },
@@ -1049,7 +1049,7 @@ function renderMySpace(){
       items: [
         { id:"audio_resume", icon:"play_circle", title:"অডিও চালিয়ে যান", sub: audioLast? ("সূরা "+audioLast.s+" · আয়াত "+audioLast.a) : "শেষ অডিও থেকে শুরু করুন", action:function(){ if(window.qxResumeLastAudio) { if(!window.qxResumeLastAudio()) showToast("কোনো অডিও ইতিহাস নেই"); } } },
         { id:"collections", icon:"collections_bookmark", title:"স্টাডি কালেকশন", sub:"বিষয়ভিত্তিক সংগ্রহ", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("collections"); } },
-        { id:"flashcards", icon:"style", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } }
+        { id:"flashcards", icon:"auto_stories", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } }
       ]
     },
     {
@@ -1138,7 +1138,7 @@ function renderMySpace(){
       keys.sort().forEach(k=>{
         const v=data[k];
         const color = typeof v==="object" && v.color ? v.color : "#FFEB3B";
-        const row = typeof qxRow==="function" ? qxRow("highlight", k, "রঙ: "+color, function(){ openAyah(k); }) : _mk("div","qx-row", k);
+        const row = typeof qxRow==="function" ? qxRow("palette", k, "রঙ: "+color, function(){ openAyah(k); }) : _mk("div","qx-row", k);
         row.style.borderLeft="4px solid "+color;
         const delBtn=_mk("button","qx-btn ghost","মুছুন"); delBtn.type="button";
         delBtn.onclick=function(e){ e.stopPropagation(); delete data[k]; _set("highlights", data); renderHighlights(); if(typeof showToast==="function") showToast("হাইলাইট মুছা হয়েছে"); };
@@ -1290,7 +1290,7 @@ function renderMySpace(){
       app.appendChild(card);
       const list=_mk("div","qx-list qx-list-spaced");
       cards.slice(0,100).forEach(c=>{
-        const row = typeof qxRow==="function" ? qxRow("style", c.key, "Box "+c.box+" · "+(c.due? new Date(c.due).toLocaleDateString("bn-BD"):""), function(){ openAyah(c.key); }) : _mk("div","qx-row", c.key);
+        const row = typeof qxRow==="function" ? qxRow("auto_stories", c.key, "Box "+c.box+" · "+(c.due? new Date(c.due).toLocaleDateString("bn-BD"):""), function(){ openAyah(c.key); }) : _mk("div","qx-row", c.key);
         const rm=_mk("button","qx-btn ghost","মুছুন"); rm.type="button"; rm.onclick=function(e){ e.stopPropagation(); const idx=cards.findIndex(x=>x.key===c.key); if(idx>=0){ cards.splice(idx,1); _set("flashcards", cards); renderFlashcards(); } };
         row.appendChild(rm); list.appendChild(row);
       });

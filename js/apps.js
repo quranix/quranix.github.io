@@ -1246,7 +1246,7 @@ window.qxPermissions = (function(){
   const NAMES = ["notifications", "geolocation", "motion"];
   const LABELS = {
     notifications: { title: "নোটিফিকেশন", sub: "নামাজের অ্যালার্ট ও রিমাইন্ডারের জন্য", icon: "notifications_active" },
-    geolocation:   { title: "অবস্থান (GPS)", sub: "নামাজের সময় ও কিবলার জন্য", icon: "location_on" },
+    geolocation:   { title: "অবস্থান (GPS)", sub: "নামাজের সময় ও কিবলার জন্য", icon: "place" },
     motion:        { title: "কম্পাস সেন্সর", sub: "কিবলা কম্পাসের জন্য", icon: "explore" }
   };
   const STATE_TEXT = {
@@ -3028,7 +3028,7 @@ function qxHandleShareTarget(){
       card.innerHTML="<span class='ms'>"+icon+"</span><div><b>"+value+"</b><small>"+label+"</small>"+(sub?"<small class='qx-lib-stat-sub'>"+sub+"</small>":"")+"</div>";
       return card;
     };
-    statsGrid.appendChild(mkStat("local_library","মোট বই", s.total, fmtSize(s.totalSize)));
+    statsGrid.appendChild(mkStat("library_books","মোট বই", s.total, fmtSize(s.totalSize)));
     statsGrid.appendChild(mkStat("check_circle","শেষ", s.finished, s.total?" "+Math.round((s.finished/s.total)*100)+"%":""));
     statsGrid.appendChild(mkStat("auto_stories","পড়া চলছে", s.inProg, s.avgProg+"% গড়"));
     statsGrid.appendChild(mkStat("edit_note","নোট", s.totalNotes, s.totalBm+" বুকমার্ক"));
@@ -3170,7 +3170,7 @@ function qxHandleShareTarget(){
       });
       if(!filtered.length){
         var empty=document.createElement("div"); empty.className="qx-lib-empty";
-        empty.innerHTML="<div style='font-size:48px;opacity:.4'>{{local_library}}</div><p>"+(activeFilter.type!=="all"?"এই ফোল্ডারে কোনো ফাইল নেই":"এখনো কোনো ফাইল যোগ করা হয়নি")+"</p><small>PDF, TXT, MD, EPUB ও অডিও সমর্থিত। ফাইল শুধু আপনার ডিভাইসে থাকবে।</small>";
+        empty.innerHTML="<div style='font-size:48px;opacity:.4'>{{library_books}}</div><p>"+(activeFilter.type!=="all"?"এই ফোল্ডারে কোনো ফাইল নেই":"এখনো কোনো ফাইল যোগ করা হয়নি")+"</p><small>PDF, TXT, MD, EPUB ও অডিও সমর্থিত। ফাইল শুধু আপনার ডিভাইসে থাকবে।</small>";
         grid.appendChild(empty); return;
       }
       filtered.forEach(function(meta){
@@ -3378,7 +3378,7 @@ function qxHandleShareTarget(){
     var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
     var android=/Android/i.test(navigator.userAgent);
     var mobile=ios||android;
-    var title='{{smartphone}} Quranix অ্যাপ';
+    var title='{{mobile}} Quranix অ্যাপ';
     var mobileSteps=ios
       ? '<div class="pp-mini">Safari-তে Share <b>{{share}}</b> {{chevron_right}} Add to Home Screen {{chevron_right}} Add চাপুন। iPhone-এ ব্রাউজারের নিজস্ব নিয়মে ইনস্টল করতে হয়।</div>'
       : '<div class="pp-mini">Install বাটনে চাপুন। প্রম্পট না এলে Chrome-এর ⋮ মেনু {{chevron_right}} Add to Home screen নির্বাচন করুন।</div>';
@@ -3386,10 +3386,10 @@ function qxHandleShareTarget(){
     var content=installed
       ? '<div class="pp-mini" style="text-align:center;padding:12px 4px">Quranix ইতিমধ্যে এই ডিভাইসে ইনস্টল করা আছে। নিচের বাটনে চাপ দিয়ে অ্যাপ খুলুন।</div>'
       : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 12px">'
-        +'<div style="border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);padding:12px 9px;background:var(--qx-card-bg)"><div style="font-size:25px;text-align:center;color:var(--qx-main-color);margin-bottom:5px">{{smartphone}}</div><b style="display:block;text-align:center;font-size:var(--qx-fs-md);margin-bottom:6px">মোবাইল</b>'+mobileSteps+'</div>'
+        +'<div style="border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);padding:12px 9px;background:var(--qx-card-bg)"><div style="font-size:25px;text-align:center;color:var(--qx-main-color);margin-bottom:5px">{{mobile}}</div><b style="display:block;text-align:center;font-size:var(--qx-fs-md);margin-bottom:6px">মোবাইল</b>'+mobileSteps+'</div>'
         +'<div style="border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);padding:12px 9px;background:var(--qx-card-bg)"><div style="font-size:25px;text-align:center;color:var(--qx-main-color);margin-bottom:5px"><svg class="ms-svg" viewBox="0 0 24 24" style="font-size:1em" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><b style="display:block;text-align:center;font-size:var(--qx-fs-md);margin-bottom:6px">ল্যাপটপ</b>'+pcSteps+'</div>'
         +'</div><p class="pp-mini" style="margin:0 0 10px">*ইনস্টল বাটন কাজ করতে ব্রাউজারে PWA install সমর্থিত হতে হবে।</p>';
-    box.innerHTML=head(title)+'<div style="text-align:center;padding:8px 0 4px"><div style="width:54px;height:54px;margin:0 auto 9px;border-radius:var(--qx-radius-lg);background:var(--qx-main-color);color:var(--qx-on-main);display:grid;place-items:center;font-size:26px">{{download}}</div><b>অফলাইনে পড়ুন</b><p class="pp-mini">মোবাইল বা ডেস্কটপে Quranix ইনস্টল করে অ্যাপের মতো ব্যবহার করুন।</p></div>'+content+(!installed?'<button class="pp-btn" id="quranixPopupInstall">{{download}} ইনস্টল করুন</button>':'<button class="pp-btn" id="quranixPopupOpen">{{smartphone}} অ্যাপ খুলুন</button>')+'<div style="height:10px"></div><button class="pp-btn" id="quranixPopupAbout" type="button">{{info}} Quranix সম্পর্কে</button><div style="height:7px"></div><button class="pp-btn" id="quranixPopupSource" type="button">{{menu_book}} উৎস ও তথ্যসূত্র</button>';
+    box.innerHTML=head(title)+'<div style="text-align:center;padding:8px 0 4px"><div style="width:54px;height:54px;margin:0 auto 9px;border-radius:var(--qx-radius-lg);background:var(--qx-main-color);color:var(--qx-on-main);display:grid;place-items:center;font-size:26px">{{download}}</div><b>অফলাইনে পড়ুন</b><p class="pp-mini">মোবাইল বা ডেস্কটপে Quranix ইনস্টল করে অ্যাপের মতো ব্যবহার করুন।</p></div>'+content+(!installed?'<button class="pp-btn" id="quranixPopupInstall">{{download}} ইনস্টল করুন</button>':'<button class="pp-btn" id="quranixPopupOpen">{{mobile}} অ্যাপ খুলুন</button>')+'<div style="height:10px"></div><button class="pp-btn" id="quranixPopupAbout" type="button">{{info}} Quranix সম্পর্কে</button><div style="height:7px"></div><button class="pp-btn" id="quranixPopupSource" type="button">{{menu_book}} উৎস ও তথ্যসূত্র</button>';
     box.querySelector('#quranixPopupAbout').onclick=function(){ renderAboutPopup(); };
     box.querySelector('#quranixPopupSource').onclick=function(){ renderSourcePopup(); };
     var openButton=box.querySelector('#quranixPopupOpen');
@@ -4646,7 +4646,7 @@ window.openAyahCard = function(label, ar, bn){
   box.innerHTML='<div class="ac-head"><span>{{image}} আয়াতের ছবি</span><button id="acClose">{{close}}</button></div>'
     +'<canvas id="acCanvas" class="ac-canvas"></canvas>'
     +'<div class="ac-chips" id="acThemes"></div>'
-    +'<div class="ac-chips" id="acAspects"><button class="ac-chip" data-a="1:1"><span class="ac-plat">f</span> Facebook</button><button class="ac-chip on" data-a="4:5">{{call}} WhatsApp</button><button class="ac-chip" data-a="9:16">{{photo_camera}} Story</button></div>'
+    +'<div class="ac-chips" id="acAspects"><button class="ac-chip" data-a="1:1"><span class="ac-plat">f</span> Facebook</button><button class="ac-chip on" data-a="4:5">{{mobile}} WhatsApp</button><button class="ac-chip" data-a="9:16">{{image}} Story</button></div>'
     +'<div class="ac-chips" id="acToggles"><button class="ac-chip on" id="acBn">{{translate}} অনুবাদ</button><button class="ac-chip on" id="acRef">{{bookmark}} রেফারেন্স</button></div>'
     +'<div class="ac-row"><button class="ac-btn ghost" id="acDl">{{download}} ডাউনলোড</button><button class="ac-btn" id="acShare">{{share}} শেয়ার করো</button></div>'
     ;
@@ -5329,7 +5329,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     {m:1,d:1,ic:'i_hijri',name:'হিজরি নববর্ষ',desc:'নতুন হিজরি বছরের শুরু'},
     {m:1,d:10,ic:'wb_twilight',name:'আশুরা',desc:'মুহাররমের ১০ তারিখ — রোজা রাখা সুন্নত'},
     {m:3,d:12,ic:'auto_awesome',name:'মিলাদুন্নবী ﷺ',desc:'নবী ﷺ-এর জন্মস্মরণ — জন্মতারিখ নিয়ে ঐতিহাসিক মতভেদ আছে'},
-    {m:7,d:27,ic:'nights_stay',name:'লাইলাতুল মেরাজ',desc:'ইসরা ও মেরাজের স্মরণ — ২৭ রজব তারিখটি প্রমাণিত নয়'},
+    {m:7,d:27,ic:'bedtime',name:'লাইলাতুল মেরাজ',desc:'ইসরা ও মেরাজের স্মরণ — ২৭ রজব তারিখটি প্রমাণিত নয়'},
     {m:8,d:15,ic:'bedtime',name:'লাইলাতুল বরাত',desc:'১৫ শাবানের রাত — এর বিশেষ ফজিলত ও আমল নিয়ে আলেমদের মতভেদ আছে'},
     {m:9,d:1,ic:'i_ramadan',name:'রমজান শুরু',desc:'রহমত, মাগফিরাত, নাজাতের মাস'},
     {m:9,d:27,ic:'stars',name:'লাইলাতুল কদর',desc:'শেষ দশকের বেজোড় রাতগুলোতে খুঁজুন — ২৭ তারিখ নিশ্চিত নয়'},
@@ -5826,10 +5826,10 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       close:'\u2715',cancel:'\u2715',content_copy:'\u29C9',crop_portrait:'\u25AF',crop_square:'\u25A2',dark_mode:'\uD83C\uDF19',nightlight:'\uD83C\uDF19',nights_stay:'\uD83C\uDF19',
       delete:'\uD83D\uDDD1',download:'\u2B07',edit:'\u270E',edit_note:'\uD83D\uDCDD',explore:'\uD83E\uDDED',filter_list:'\u2261',folder_open:'\uD83D\uDCC2',
       front_hand:'\uD83E\uDD32',grid_view:'\u25A6',list_alt:'\u2630',headphones:'\uD83C\uDFA7',history:'\u27F2',history_edu:'\uD83D\uDCDC',home:'\uD83C\uDFE0',hourglass_top:'\u23F3',
-      image:'\uD83D\uDDBC',info:'\u2139',light_mode:'\u2600',wb_sunny:'\u2600',lightbulb:'\uD83D\uDCA1',location_on:'\uD83D\uDCCD',menu_book:'\uD83D\uDCD6',
+      image:'\uD83D\uDDBC',library_books:'\uD83D\uDCD6',info:'\u2139',light_mode:'\u2600',wb_sunny:'\u2600',lightbulb:'\uD83D\uDCA1',place:'\uD83D\uDCCD',menu_book:'\uD83D\uDCD6',
       more_horiz:'\u22EF',menu_open:'\u2630',mosque:'\uD83D\uDD4C',no_meals:'\u26D4',notifications:'\uD83D\uDD14',palette:'\uD83C\uDFA8',pause:'\u23F8',play_arrow:'\u25B6',
       public:'\uD83C\uDF10',psychology:'\uD83E\uDDE0',push_pin:'\uD83D\uDCCC',radio_button_unchecked:'\u25CB',refresh:'\u27F3',sync:'\u27F3',save:'\uD83D\uDCBE',search:'\uD83D\uDD0D',
-      share:'\u21EA',smartphone:'\uD83D\uDCF1',star:'\u2605',stars:'\u2605',target:'\u25CE',text_fields:'T',toll:'\u25C9',topic:'\uD83D\uDCD1',translate:'\u6587',
+      share:'\u21EA',mobile:'\uD83D\uDCF1',star:'\u2605',stars:'\u2605',target:'\u25CE',timer:'\u23F1',self_improvement:'\uD83E\uDDD8',text_fields:'T',toll:'\u25C9',topic:'\uD83D\uDCD1',translate:'\u6587',
       view_in_ar:'\u25C8',view_list:'\u2630',menu:'\u2630',visibility:'\uD83D\uDC41',volume_up:'\uD83D\uDD0A',warning:'\u26A0',wb_twilight:'\uD83C\uDF06',
       add:'+',remove:'\u2212',favorite:'\u2665',bookmark:'\uD83D\uDD16',
       bookmarks:'\uD83D\uDD16',settings:'\u2699',tune:'\u2699',schedule:'\uD83D\uDD52',help:'?',lock:'\uD83D\uDD12',skip_next:'\u23ED',skip_previous:'\u23EE',
@@ -6794,7 +6794,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   });
 
   // Prayer: বর্তমান নামাজের সময় পেজের বিদ্যমান লোকেশন ও আসর-পদ্ধতি নির্বাচন।
-  makeButton("qxHeaderPrayerLocationBtn", "location_on", "নামাজের অবস্থান", "অবস্থান নির্বাচন", function(){
+  makeButton("qxHeaderPrayerLocationBtn", "place", "নামাজের অবস্থান", "অবস্থান নির্বাচন", function(){
     openPageControl("#app select[aria-label='নামাজের সময়ের জন্য অবস্থান নির্বাচন']", "অবস্থান নির্বাচন পাওয়া যায়নি");
   });
   makeButton("qxHeaderPrayerAsrBtn", "schedule", "আসরের হিসাব পদ্ধতি", "আসরের পদ্ধতি", function(){
