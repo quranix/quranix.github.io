@@ -1083,7 +1083,7 @@ function qxStopAutoScrollFrame() {
 
 function qxAutoScrollTick(timestamp) {
   qxAutoScrollFrame = 0;
-  if (!qxAutoScrollEnabled || !reading || document.hidden) {
+  if (!qxAutoScrollEnabled || !reading || document.hidden || document.body.classList.contains("qx-mushaf-open")) {
     qxAutoScrollLastTime = 0;
     return;
   }
@@ -1102,7 +1102,7 @@ function qxAutoScrollTick(timestamp) {
 }
 
 function qxStartAutoScroll() {
-  if (!qxAutoScrollEnabled || !reading || document.hidden || qxAutoScrollFrame) return;
+  if (!qxAutoScrollEnabled || !reading || document.hidden || document.body.classList.contains("qx-mushaf-open") || qxAutoScrollFrame) return;
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   if (window.scrollY >= maxScroll - 1) return;
   qxAutoScrollLastTime = 0;
@@ -1960,10 +1960,10 @@ function restoreReaderScroll(y, renderToken){
   }
 }
 let scrollSaveTimer = 0;
-function qxMarkReaderUserScroll(){ if(reading){ qxReaderUserScrolled = true; qxStopAutoScrollByUser(); } }
+function qxMarkReaderUserScroll(){ if(reading && !document.body.classList.contains("qx-mushaf-open")){ qxReaderUserScrolled = true; qxStopAutoScrollByUser(); } }
 window.addEventListener("wheel", qxMarkReaderUserScroll, { passive:true });
 window.addEventListener("pointerdown", event => {
-  if(!reading || !qxAutoScrollEnabled) return;
+  if(!reading || !qxAutoScrollEnabled || document.body.classList.contains("qx-mushaf-open")) return;
   const onScrollbarEdge = event.clientX <= 16 || window.innerWidth - event.clientX <= 16;
   if(onScrollbarEdge && (event.target === document.documentElement || event.target === document.body)){
     qxMarkReaderUserScroll();
@@ -1973,7 +1973,7 @@ let qxTouchY0 = null;
 window.addEventListener("touchstart", e => { const t = e.touches && e.touches[0]; qxTouchY0 = t ? t.clientY : null; }, { passive:true });
 // শুধু আসল টানা (drag) ব্যবহারকারীর স্ক্রল ধরা হয়; বাটনে ট্যাপ বা প্লেয়ার বারে স্পর্শ নয়
 window.addEventListener("touchmove", e => {
-  if(!reading || qxTouchY0 === null) return;
+  if(!reading || qxTouchY0 === null || document.body.classList.contains("qx-mushaf-open")) return;
   const t = e.touches && e.touches[0];
   if(!t) return;
   if(e.target && e.target.closest && e.target.closest("#audioBar, #audioFloat, input[type='range']")) return;
@@ -1985,7 +1985,7 @@ document.addEventListener("click", e => {
   if(el){ qxReaderUserScrolled = false; qxReaderSessionAutoScroll = true; }
 }, true);
 window.addEventListener("keydown", event => {
-  if(reading && ["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(event.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target && event.target.tagName || "")) qxMarkReaderUserScroll();
+  if(reading && !document.body.classList.contains("qx-mushaf-open") && ["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(event.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target && event.target.tagName || "")) qxMarkReaderUserScroll();
 });
 function updateReaderProgress(){
   const bar = document.getElementById("readerProgress");
@@ -3773,7 +3773,9 @@ async function openJuz(n, y){
       loadSequence++;
       overlay.remove();
       document.removeEventListener("keydown",onMushafKeyDown);
+      document.body.classList.remove("qx-mushaf-open");
       if(document.body.style.overflow === "hidden") document.body.style.overflow = previousBodyOverflow;
+      qxStartAutoScroll();
       if(window.qxCloseMushaf === closeMushaf) delete window.qxCloseMushaf;
     }
     window.qxCloseMushaf = closeMushaf;
@@ -3888,6 +3890,8 @@ async function openJuz(n, y){
     layoutSelect.addEventListener("change",() => loadLayout(layoutSelect.value));
     overlay.append(header,toolbar,status,viewport,navigation);
     document.body.appendChild(overlay);
+    document.body.classList.add("qx-mushaf-open");
+    qxStopAutoScrollFrame();
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown",onMushafKeyDown);
     closeBtn.focus();
