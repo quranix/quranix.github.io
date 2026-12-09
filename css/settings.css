@@ -906,6 +906,15 @@ main {
   margin: 0 auto;
 }
 
+@keyframes qxPageFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#app.qx-page-enter {
+  animation: qxPageFadeIn .16s ease-out both;
+}
+
 html.qx-modal-open {
   overflow: hidden;
   overscroll-behavior: none;
