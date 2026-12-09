@@ -1828,17 +1828,11 @@ document.documentElement.style.setProperty("--qx-fs-ar", fs + "px");
 
 const TABS = [["all","সূরা"],["dict","শব্দার্থ"],["topic","বিষয়"],["juz","পারা"]];
 
-/* [QURAN-MENU-DATA] start
-   কুরআন মেনুর ক্যাটাগরি টাইল। ready() থাকলে সেটা সত্য হলেই টাইল দেখায়; সূত্রসহ কনটেন্ট তৈরি না হওয়া ক্যাটাগরি লুকানো থাকে।
-   QX_QURAN_LIST_TABS = "কুরআন" ক্যাটাগরির ফিল্টার (সব সূরা, পারা, মাক্কী, মাদানী); সংরক্ষিত আলাদা পেজ খোলে। */
-const QX_QURAN_MENU = [
-  { id: "quran", icon: "i_quran", title: "কুরআন", sub: "সূরা ও পারা", tab: "all" },
-  { id: "dict", icon: "dictionary", title: "শব্দার্থ", sub: "কুরআনের ১৫০টি জরুরি শব্দ", tab: "dict" },
-  { id: "topic", icon: "category", title: "বিষয়", sub: "বিষয়ভিত্তিক আয়াত", tab: "topic" },
-  { id: "tafsir", icon: "auto_stories", title: "তাফসির", sub: "চারটি বাংলা তাফসির", tab: "tafsir" }
-];
+/* [QURAN-LIST-TABS] start
+   কুরআন তালিকার অভ্যন্তরীণ নেভিগেশন: সূরা, পারা, মাক্কী ও মাদানী।
+   মূল কুরআন হোমে সরাসরি তালিকা দেখায়; আলাদা category-tile landing page নেই। */
 const QX_QURAN_LIST_TABS = ["all", "juz", "Meccan", "Medinan"];
-/* [QURAN-MENU-DATA] end */
+/* [QURAN-LIST-TABS] end */
 
 function toBn(n){ return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
 
@@ -2824,25 +2818,7 @@ function renderQuranHome(){
 }
 // [PAGE: Quran Home] end
 
-// [PAGE: Quran Menu] start
-/* কুরআন মেনু: ক্যাটাগরির টাইল। টাইলে ট্যাপ করলে ওই ক্যাটাগরির আলাদা পেজ খোলে (ব্যাক = মেনুতে ফেরা)। */
-function renderQuranMenu(){
-  const grid = document.createElement("div");
-  grid.className = "home-tiles qx-quran-menu";
-  grid.setAttribute("role", "group");
-  grid.setAttribute("aria-label", "কুরআনের বিভাগ");
-  QX_QURAN_MENU.filter(m => typeof m.ready !== "function" || m.ready()).forEach(m => {
-    const tile = document.createElement("button");
-    tile.type = "button";
-    tile.className = "home-tile";
-    tile.setAttribute("aria-label", m.title + ": " + m.sub);
-    tile.innerHTML = '<span class="t-ic">' + qxIco(m.icon) + '</span><span class="tile-copy"><strong>' + m.title + '</strong><small>' + m.sub + '</small></span><span class="ms home-quick-go" aria-hidden="true" data-nosnippet>chevron_right</span>';
-    tile.onclick = () => { tab = m.tab; qEl.value = ""; renderTabs(); renderHome(); window.scrollTo(0, 0); };
-    grid.appendChild(tile);
-  });
-  app.appendChild(grid);
-}
-// [PAGE: Quran Menu] end
+
 
 
 // [PAGE: Tafsir] start
