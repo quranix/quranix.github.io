@@ -1658,7 +1658,7 @@ function qxEditSavedItem(it, after){
 function qxSavedEntry(it, after){
   const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
   if (["yellow", "green", "blue", "pink", "purple"].includes(it.color)) wrap.dataset.savedColor = it.color;
-  if (it.label) body.appendChild(mk("div", "qx-saved-label", it.label));
+  if (it.label) wrap.appendChild(mk("div", "qx-saved-label", it.label));
   wrap.appendChild(body);
   const sn = it.snap || {};
   if (it.c === "quran") {
