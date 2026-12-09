@@ -1051,6 +1051,96 @@ function qxAudioBarShow(){
 
 let qxReaderUserScrolled = false;
 let qxReaderSessionAutoScroll = true;
+
+/* [READER-AUTO-SCROLL] start
+ * Independent from audio-follow scrolling. Manual user input pauses it.
+ */
+let qxAutoScrollEnabled = false;
+let qxAutoScrollSpeed = 24;
+let qxAutoScrollFrame = 0;
+let qxAutoScrollLastTime = 0;
+
+try {
+  const saved = JSON.parse(localStorage.getItem("qx_reader_auto_scroll") || "{}");
+  qxAutoScrollEnabled = saved.enabled === true;
+  qxAutoScrollSpeed = Math.max(5, Math.min(80, Number(saved.speed) || 24));
+} catch (e) {}
+
+function qxSaveAutoScroll() {
+  try {
+    localStorage.setItem("qx_reader_auto_scroll", JSON.stringify({
+      enabled: qxAutoScrollEnabled,
+      speed: qxAutoScrollSpeed
+    }));
+  } catch (e) {}
+}
+
+function qxStopAutoScrollFrame() {
+  if (qxAutoScrollFrame) cancelAnimationFrame(qxAutoScrollFrame);
+  qxAutoScrollFrame = 0;
+  qxAutoScrollLastTime = 0;
+}
+
+function qxAutoScrollTick(timestamp) {
+  qxAutoScrollFrame = 0;
+  if (!qxAutoScrollEnabled || !reading || document.hidden) {
+    qxAutoScrollLastTime = 0;
+    return;
+  }
+
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  if (window.scrollY >= maxScroll - 1) {
+    qxAutoScrollLastTime = 0;
+    return;
+  }
+
+  if (!qxAutoScrollLastTime) qxAutoScrollLastTime = timestamp;
+  const delta = Math.min(50, timestamp - qxAutoScrollLastTime);
+  qxAutoScrollLastTime = timestamp;
+  window.scrollBy(0, qxAutoScrollSpeed * delta / 1000);
+  qxAutoScrollFrame = requestAnimationFrame(qxAutoScrollTick);
+}
+
+function qxStartAutoScroll() {
+  if (!qxAutoScrollEnabled || !reading || document.hidden || qxAutoScrollFrame) return;
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  if (window.scrollY >= maxScroll - 1) return;
+  qxAutoScrollLastTime = 0;
+  qxAutoScrollFrame = requestAnimationFrame(qxAutoScrollTick);
+}
+
+function qxStopAutoScrollByUser() {
+  if (!qxAutoScrollEnabled) return;
+  qxAutoScrollEnabled = false;
+  qxStopAutoScrollFrame();
+  qxSaveAutoScroll();
+  document.dispatchEvent(new CustomEvent("qx-auto-scroll-change"));
+}
+
+window.qxAutoScroll = {
+  enabled: () => qxAutoScrollEnabled,
+  speed: () => qxAutoScrollSpeed,
+  setEnabled(value) {
+    qxAutoScrollEnabled = value === true;
+    qxStopAutoScrollFrame();
+    qxSaveAutoScroll();
+    qxStartAutoScroll();
+    document.dispatchEvent(new CustomEvent("qx-auto-scroll-change"));
+  },
+  setSpeed(value) {
+    qxAutoScrollSpeed = Math.max(5, Math.min(80, Number(value) || 24));
+    qxSaveAutoScroll();
+  }
+};
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) qxStopAutoScrollFrame();
+  else qxStartAutoScroll();
+});
+window.addEventListener("scroll", () => {
+  if (qxAutoScrollEnabled && !qxAutoScrollFrame && reading) qxStartAutoScroll();
+}, { passive: true });
+/* [READER-AUTO-SCROLL] end */
 function qxAyahIsInViewport(card, margin){
   if(!card) return false;
   const r = card.getBoundingClientRect();
@@ -1870,7 +1960,7 @@ function restoreReaderScroll(y, renderToken){
   }
 }
 let scrollSaveTimer = 0;
-function qxMarkReaderUserScroll(){ if(reading) qxReaderUserScrolled = true; }
+function qxMarkReaderUserScroll(){ if(reading){ qxReaderUserScrolled = true; qxStopAutoScrollByUser(); } }
 window.addEventListener("wheel", qxMarkReaderUserScroll, { passive:true });
 let qxTouchY0 = null;
 window.addEventListener("touchstart", e => { const t = e.touches && e.touches[0]; qxTouchY0 = t ? t.clientY : null; }, { passive:true });
@@ -1880,7 +1970,7 @@ window.addEventListener("touchmove", e => {
   const t = e.touches && e.touches[0];
   if(!t) return;
   if(e.target && e.target.closest && e.target.closest("#audioBar, #audioFloat, input[type='range']")) return;
-  if(Math.abs(t.clientY - qxTouchY0) > 10) qxReaderUserScrolled = true;
+  if(Math.abs(t.clientY - qxTouchY0) > 10){ qxReaderUserScrolled = true; qxStopAutoScrollByUser(); }
 }, { passive:true });
 // প্লে / আগের / পরের বা আয়াতের ▷ বাটনে চাপলে অটো স্ক্রল আবার চালু
 document.addEventListener("click", e => {
@@ -3280,6 +3370,7 @@ function ayahCard(label, ar, bn, a, removable){
 // Prevent slower previous reader requests from replacing the page the user opened most recently.
 let readerRenderToken = 0;
 window.qxInvalidateReaderRender = function(){
+  qxStopAutoScrollFrame();
   saveScroll();
   readerRenderToken++;
   reading = null;
@@ -3456,6 +3547,7 @@ async function openSurah(n, y, targetAyah){
       highlightPlayingCard(currentPlaylist[currentPlayIdx].s.number, currentPlaylist[currentPlayIdx].no);
     }
     requestAnimationFrame(updateReaderProgress);
+    requestAnimationFrame(() => requestAnimationFrame(qxStartAutoScroll));
   } catch(e) {
     if (renderToken === readerRenderToken) msg("লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।");
   }
@@ -3487,6 +3579,7 @@ async function openJuz(n, y){
     });
     if (y) restoreReaderScroll(y, renderToken);
     requestAnimationFrame(updateReaderProgress);
+    requestAnimationFrame(() => requestAnimationFrame(qxStartAutoScroll));
   } catch(e) {
     if (renderToken === readerRenderToken) msg("লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।");
   }
