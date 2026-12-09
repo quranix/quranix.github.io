@@ -5508,6 +5508,7 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-mushaf-madina{font-family:"DigitalKhatt New Madina","Scheherazade New",serif}
 .qx-mushaf-line{min-width:0;max-width:100%;margin-block:auto;line-height:1.08;white-space:nowrap;overflow:hidden;text-align:justify;text-align-last:justify;font-weight:400}
 .qx-mushaf-sura,.qx-mushaf-basmala{width:100%;text-align:center;text-align-last:center}
+.qx-mushaf-content{word-spacing:.1px;transform-origin:right center}
 .qx-mushaf-sura{font-size:.9em}
 .qx-mushaf-basmala{font-size:.95em}
 .qx-mushaf-navigation{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid var(--qx-border);background:var(--qx-card-bg)}
