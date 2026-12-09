@@ -4585,6 +4585,7 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   margin-top: 8px;
   padding-top: 0;
   border-top: none;
+  color: var(--qx-text-color);
 }
 
 .ayah.qx-sec-card .qx-sec-head {
@@ -4603,10 +4604,18 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   width: calc(32px * var(--qx-scale));
   height: calc(32px * var(--qx-scale));
   border-radius: 50%;
-  background: var(--qx-badge-bg);
   color: var(--qx-main-color);
   font-weight: 700;
   font-size: var(--qx-fs-md);
+}
+
+.ayah.qx-sec-card .qx-sec-head .qx-num-badge {
+  background: var(--qx-badge-bg);
+}
+
+.ayah.qx-sec-card .qx-sec-head .qx-tri-badge {
+  background: transparent;
+  border: 0;
 }
 
 .ayah.qx-sec-card .qx-sec-head .qx-sec-title {
@@ -4627,6 +4636,11 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   gap: 10px;
   flex: 1;
   min-width: 0;
+}
+
+.qx-kalima-page .qx-sec-body .ar,
+.qx-kalima-page .qx-sec-body .bn {
+  color: var(--qx-text-color);
 }
 
 .ayah.qx-sec-card .qx-sec-body {
