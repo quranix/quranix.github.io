@@ -237,19 +237,23 @@ ABOUT THIS FILE
 
 <!-- [QURAN-READER-CONTROLS] start -->
 <div id="quranFeatureControls" role="group" aria-label="কুরআন পাঠের অটো স্ক্রল নিয়ন্ত্রণ">
-  <button id="qxAutoScrollToggle" type="button" aria-label="অটো স্ক্রল চালু করুন" aria-pressed="false">
+  <button id="qxAutoScrollToggle" type="button" aria-label="অটো স্ক্রল চালু করুন" aria-pressed="false" title="প্লে">
     <span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span>
-    <span class="qx-auto-scroll-label">প্লে</span>
   </button>
-  <button id="qxAutoScrollSpeed" type="button" aria-label="অটো স্ক্রলের গতি পরিবর্তন করুন" hidden>
-    <span class="ms" aria-hidden="true" data-nosnippet>speed</span>
-    <span>স্পিড/স্লো</span>
-    <span class="qx-auto-scroll-value">১.০০×</span>
+  <button id="qxAutoScrollRepeat" type="button" aria-label="বর্তমান আয়াত রিপিট চালু করুন" aria-pressed="false" title="আয়াত রিপিট" hidden>
+    <span class="ms" aria-hidden="true" data-nosnippet>repeat_one</span>
   </button>
-  <button id="qxAutoScrollDefault" type="button" aria-label="অটো স্ক্রলের ডিফল্ট গতি" hidden>
-    <span class="ms" aria-hidden="true" data-nosnippet>restart_alt</span>
-    <span>ডিফল্ট</span>
+  <button id="qxReaderFocus" type="button" aria-label="ফোকাস মোড চালু করুন" aria-pressed="false" title="ফোকাস মোড" hidden>
+    <span class="ms" aria-hidden="true" data-nosnippet>center_focus_strong</span>
   </button>
+  <button id="qxAutoScrollRestore" type="button" aria-label="আগের স্ক্রল অবস্থানে ফিরুন" title="আগের অবস্থানে ফিরুন" hidden>
+    <span class="ms" aria-hidden="true" data-nosnippet>restore</span>
+  </button>
+  <div class="qx-auto-scroll-speed" hidden aria-label="অটো স্ক্রলের গতি">
+    <button id="qxAutoScrollSlower" type="button" aria-label="স্ক্রল ধীর করুন" title="ধীর করুন"><span class="ms" aria-hidden="true" data-nosnippet>remove</span></button>
+    <output id="qxAutoScrollValue" aria-live="polite">১×</output>
+    <button id="qxAutoScrollFaster" type="button" aria-label="স্ক্রল দ্রুত করুন" title="দ্রুত করুন"><span class="ms" aria-hidden="true" data-nosnippet>add</span></button>
+  </div>
 </div>
 <!-- [QURAN-READER-CONTROLS] end -->
 
