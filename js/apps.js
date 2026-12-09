@@ -2115,8 +2115,8 @@ function openSettingsModal() {
   const content = document.createElement("div"); content.className = "g-settings-panel"; content.setAttribute("role", "group"); content.setAttribute("aria-label", "Settings");
 
   const header = document.createElement("div"); header.className = "settings-modal-header";
-  const sTitle = mk("h3", "settings-modal-title", " Settings");
-  const gearSrc = dd.querySelector('[data-popup="settings"] svg');
+  const sTitle = mk("h3", "settings-modal-title", " সেটিংস");
+  const gearSrc = dd.querySelector('[data-popup="settings"] .ms');
   if (gearSrc) sTitle.insertBefore(gearSrc.cloneNode(true), sTitle.firstChild);
   header.appendChild(sTitle);
   const close = document.createElement("button"); close.type = "button"; close.className = "close-btn"; close.textContent = "{{close}}";
