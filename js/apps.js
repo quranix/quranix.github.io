@@ -1922,14 +1922,16 @@ function qxOpenSettingsPopup(kind) {
     section.appendChild(readingLinks);
 
     // Screen Wake Lock: preference can be enabled here and is held only inside a reader.
-    if (window.qxWakeLock && window.qxWakeLock.supported()) {
+    if (window.qxWakeLock) {
+      const wakeSupported = window.qxWakeLock.supported();
       const wakeRow = mk("label", "set-row");
       const wakeLab = mk("span", "set-label", "স্ক্রিন জাগ্রত রাখুন");
-      wakeLab.appendChild(mk("small", "qx-g-hint", "কুরআন পড়ার সময় স্ক্রিন বন্ধ হওয়া ঠেকায়; ব্যাটারি বেশি খরচ হতে পারে"));
+      wakeLab.appendChild(mk("small", "qx-g-hint", wakeSupported ? "কুরআন পড়ার সময় স্ক্রিন বন্ধ হওয়া ঠেকায়; ব্যাটারি বেশি খরচ হতে পারে" : "এই ব্রাউজারে স্ক্রিন জাগ্রত রাখার সুবিধা সমর্থিত নয়"));
       const wakeSwitch = document.createElement("input");
       wakeSwitch.type = "checkbox";
       wakeSwitch.className = "set-switch";
       wakeSwitch.checked = window.qxWakeLock.enabled();
+      wakeSwitch.disabled = !wakeSupported;
       wakeSwitch.setAttribute("aria-label", "স্ক্রিন জাগ্রত রাখুন");
       wakeSwitch.onchange = async function(){
         const held = await window.qxWakeLock.setEnabled(wakeSwitch.checked);
