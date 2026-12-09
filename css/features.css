@@ -5376,6 +5376,12 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-tsb-page { gap:6px; }
 .qx-dua-page > .qx-gh { margin-block:4px; }
 .qx-dua-page > .ayah.qx-sec-card { margin-block:0; }
+.qx-dua-page > .ayah.qx-sec-card .ar,
+.qx-dua-page > .ayah.qx-sec-card .bn,
+.qx-tsb-page .qx-tsb-phrase > .ar,
+.qx-tsb-page .qx-tsb-phrase > .bn {
+  color:var(--qx-text-color);
+}
 
 .qx-dua-short-surahs {
   display:flex;
