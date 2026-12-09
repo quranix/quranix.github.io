@@ -3622,9 +3622,9 @@ async function openJuz(n, y){
     if(pageIndex < 2){
       const pageNo = pageIndex + 1;
       if(layout === "madina15"){
-        const initial = [null, .5, .7, .9, 1, .9, .7, .4];
+        const initial = [.5, .7, .9, 1, .9, .7, .4];
         if(key >= pageNo*15+2 && key <= pageNo*15+8){
-          ratio = .95 * (key === pageNo*15+2 ? (pageIndex === 0 ? .5 : .45) : initial[key-pageNo*15]);
+          ratio = .95 * (key === pageNo*15+2 ? (pageIndex === 0 ? .5 : .45) : initial[key-(pageNo*15+2)]);
         }
       } else if(key >= pageNo*15+2 && key <= pageNo*15+8){
         ratio = .7 * (key === pageNo*15+2 ? .8 : 1);
@@ -3778,6 +3778,7 @@ async function openJuz(n, y){
             downloadBtn.textContent = "মদিনা মুসহাফ ডাউনলোড";
             downloadBtn.onclick = () => {
               if(typeof window.runPackage === "function"){
+                overlay.remove();
                 window.runPackage("mushaf","madina-15","মদিনা মুসহাফ · ১৫ লাইন");
               } else {
                 status.textContent = "ডাউনলোড ম্যানেজার পাওয়া যায়নি।";
@@ -4352,6 +4353,46 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     }
   }
 
+  async function downloadMushaf(id, job) {
+    if (String(id) !== 'madina-15') throw new Error('এই মুসহাফ package সমর্থিত নয়');
+    await waitIfPaused(job);
+
+    var dataResponse = await fetch('./data/mushaf-madina-15.json', { cache: 'no-store' });
+    if (!dataResponse.ok) throw new Error('মদিনা মুসহাফের টেক্সট পাওয়া যায়নি');
+    var pages = await dataResponse.json();
+    if (!Array.isArray(pages) || pages.length !== 604 ||
+        pages.some(function (page) {
+          return !Array.isArray(page) || page.length < 8 || page.length > 15 ||
+            page.some(function (line) { return typeof line !== 'string' || !line.trim(); });
+        })) {
+      throw new Error('মদিনা মুসহাফের পৃষ্ঠা-তথ্য যাচাই করা যায়নি');
+    }
+
+    job.done = 1;
+    job.bytes += new Blob([JSON.stringify(pages)]).size;
+    await contentPut('mushaf|madina-15|data', pages);
+    setProgress(job, 'মদিনা মুসহাফের টেক্সট সংরক্ষণ হচ্ছে');
+
+    await waitIfPaused(job);
+    var fontResponse = await fetch('./fonts/digitalkhatt-new-madina-vf.woff2', { cache: 'no-store' });
+    if (!fontResponse.ok) throw new Error('মদিনা মুসহাফের ফন্ট পাওয়া যায়নি');
+    var fontBlob = await fontResponse.blob();
+    if (!fontBlob || fontBlob.size < 1000) throw new Error('মদিনা মুসহাফের ফন্ট ফাইল অসম্পূর্ণ');
+    var signature = new Uint8Array(await fontBlob.slice(0, 4).arrayBuffer());
+    if (String.fromCharCode.apply(null, signature) !== 'wOF2') {
+      throw new Error('মদিনা মুসহাফের ফন্ট ফাইল সঠিক WOFF2 নয়');
+    }
+    await contentPut('mushaf|madina-15|font', fontBlob);
+    job.done = 2;
+    job.bytes += fontBlob.size;
+    setProgress(job, 'মদিনা মুসহাফ সংরক্ষণ হচ্ছে');
+    updatePackageRecord(job.key, {
+      done: job.done,
+      bytes: job.bytes,
+      updated: new Date().toISOString()
+    });
+  }
+
   async function downloadAudio(reciter, job) {
     var list = await getSurahList();
     job.total = list.reduce(function (sum, item) {
@@ -4406,7 +4447,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       return;
     }
 
-    if (type !== 'translation' && type !== 'tafsir' && type !== 'audio') {
+    if (type !== 'translation' && type !== 'tafsir' && type !== 'audio' && type !== 'mushaf') {
       toast('এই package type এই recovery version-এ সমর্থিত নয়');
       return;
     }
@@ -4434,7 +4475,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       label: String(label || id),
       key: packageKey(type, id),
       done: 0,
-      total: (type === 'audio' || type === 'tafsir') ? 6236 : 114,
+      total: type === 'mushaf' ? 2 : ((type === 'audio' || type === 'tafsir') ? 6236 : 114),
       bytes: 0,
       paused: false,
       cancelled: false,
@@ -4458,6 +4499,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       if (type === 'translation') await downloadTranslation(id, job);
       if (type === 'tafsir') await downloadTafsir(id, job);
       if (type === 'audio') await downloadAudio(id, job);
+      if (type === 'mushaf') await downloadMushaf(id, job);
 
       if (job.cancelled) throw new Error('cancelled');
 
@@ -4509,6 +4551,9 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       for (var n = 1; n <= 114; n++) {
         await contentDelete(type + '|' + id + '|' + n);
       }
+    } else if (type === 'mushaf') {
+      await contentDelete('mushaf|' + id + '|data');
+      await contentDelete('mushaf|' + id + '|font');
     } else if (type === 'audio') {
       var keys = await audioKeys();
       var prefix = String(id) + '/';
@@ -4701,7 +4746,8 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       ['all', 'সব ফাইল', 'folder_open'],
       ['translation', 'অনুবাদ', 'translate'],
       ['tafsir', 'তাফসির', 'menu_book'],
-      ['audio', 'অডিও', 'headphones']
+      ['audio', 'অডিও', 'headphones'],
+      ['mushaf', 'মুসহাফ', 'menu_book']
     ];
     var activeFolder = 'all';
     var rows = [];
@@ -4847,6 +4893,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
 
         var available = makeListContainer();
         content.appendChild(makeSectionHeader('ডাউনলোডের জন্য উপলভ্য'));
+        addDownloadChoice(available, 'মদিনা মুসহাফ · ১৫ লাইন (৬০৪ পৃষ্ঠা)', 'ডাউনলোড', 'mushaf', 'madina-15', 'mushaf');
         addDownloadChoice(available, 'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া', 'ডাউনলোড', 'translation', 'bn.zakaria', 'translation');
         addDownloadChoice(available, 'English · Marmaduke Pickthall', 'ডাউনলোড', 'translation', 'en.pickthall', 'translation');
         (typeof TAFSIRS !== 'undefined' ? TAFSIRS : []).forEach(function (item) {
@@ -4857,7 +4904,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         });
         content.appendChild(available);
       } else {
-        var titleMap = { translation: 'অনুবাদ', tafsir: 'তাফসির', audio: 'অডিও' };
+        var titleMap = { translation: 'অনুবাদ', tafsir: 'তাফসির', audio: 'অডিও', mushaf: 'মুসহাফ' };
         var filtered = keys.filter(function (key) {
           var record = packages[key];
           return record && record.type === activeFolder &&
@@ -4880,6 +4927,8 @@ try{ qxP7DownloadHelpers(); }catch(e){}
           (typeof RECITERS !== 'undefined' ? RECITERS : []).forEach(function (item) {
             addDownloadChoice(availableList, 'অডিও · ' + item[1], 'ডাউনলোড', 'audio', item[0], 'audio');
           });
+        } else if (activeFolder === 'mushaf') {
+          addDownloadChoice(availableList, 'মদিনা মুসহাফ · ১৫ লাইন (৬০৪ পৃষ্ঠা)', 'ডাউনলোড', 'mushaf', 'madina-15', 'mushaf');
         }
         content.appendChild(availableList);
       }
@@ -4996,6 +5045,20 @@ try{ qxP7DownloadHelpers(); }catch(e){}
 
     getLocalHadithChapters: function (book) {
       return contentGet('hadith-local-chapters|' + book);
+    },
+
+    getMushafData: function (layout) {
+      if (layout === 'indopak15') {
+        return fetch('./data/mushaf-indopak-15.json').then(function (response) {
+          if (!response.ok) throw new Error('ইন্দোপাক মুসহাফ পাওয়া যায়নি');
+          return response.json();
+        });
+      }
+      return contentGet('mushaf|madina-15|data');
+    },
+
+    getMushafFont: function () {
+      return contentGet('mushaf|madina-15|font');
     }
   };
 
