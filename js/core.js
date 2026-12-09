@@ -1127,7 +1127,7 @@ function renderMySpace(){
   }
 
   function renderHighlights(){
-    renderListPage("{{highlight}} হাইলাইট", function(app){
+    renderListPage("{{palette}} হাইলাইট", function(app){
       const data=_ls("highlights",{});
       const keys=Object.keys(data);
       if(!keys.length){
@@ -1168,7 +1168,7 @@ function renderMySpace(){
   }
 
   function renderHistory(){
-    renderListPage("{{history_toggle_off}} পাঠের ইতিহাস", function(app){
+    renderListPage("{{history}} পাঠের ইতিহাস", function(app){
       const hist=_ls("readingHistory",[]);
       if(!Array.isArray(hist) || !hist.length){
         const empty=_mk("div","qx-empty"); empty.innerHTML="<b>ইতিহাস খালি</b><small>পড়া শুরু করলে এখানে দেখাবে</small>";
@@ -1269,7 +1269,7 @@ function renderMySpace(){
   }
 
   function renderFlashcards(){
-    renderListPage("{{style}} ফ্ল্যাশকার্ড", function(app){
+    renderListPage("{{auto_stories}} ফ্ল্যাশকার্ড", function(app){
       const cards=_ls("flashcards",[]);
       const due = cards.filter(c=> !c.due || c.due <= Date.now());
       const card=_mk("div","ayah qx-sec-card");
@@ -1299,7 +1299,7 @@ function renderMySpace(){
   }
 
   function startFlashcardSession(sessionCards){
-    renderListPage("{{style}} রিভিশন", function(app){
+    renderListPage("{{auto_stories}} রিভিশন", function(app){
       let idx=0;
       const showCard=function(){
         if(idx>=sessionCards.length){ app.innerHTML=""; const done=_mk("div","qx-empty"); done.innerHTML="<b>শেষ!</b><small>আজকের সব কার্ড রিভিশন হয়েছে</small>"; app.appendChild(done); return; }
@@ -2118,7 +2118,7 @@ function renderQiblaView(){
   stopCompass();
   const qInfo = calcQiblaInfo(loc.lat, loc.lng);
   const card = mk("div", "p3-card qibla-box");
-  card.appendChild(mk("b", null, `{{location_on}} ${loc.n} (${toBn(loc.lat)}°, ${toBn(loc.lng)}°)`));
+  card.appendChild(mk("b", null, `{{place}} ${loc.n} (${toBn(loc.lat)}°, ${toBn(loc.lng)}°)`));
   card.appendChild(mk("div", "note", `কাবা শরীফের দিক: উত্তর দিক থেকে ${toBn(qInfo.deg)}° · দূরত্ব: প্রায় ${toBn(qInfo.dist)} কি.মি.`));
 
   const dial = mk("div", "compass-dial");
@@ -2149,7 +2149,7 @@ function renderQiblaView(){
   const btnRow = mk("div", "qibla-actions");
   btnRow.style.width = "100%";
   const sensorBtn = mk("button", null, "{{explore}} সেন্সর চালু করুন");
-  const gpsBtn = mk("button", null, "{{location_on}} GPS আপডেট");
+  const gpsBtn = mk("button", null, "{{place}} GPS আপডেট");
   gpsBtn.onclick = () => useGps(sensorStatus);
 
   let compassHasHeading = false;
@@ -3300,7 +3300,7 @@ function renderPrayer(){
   }
 
   // আলাদা GPS অপশন: ওপরের ড্রপডাউন থেকে স্বাধীন; চাপলে লোকেশন নিয়ে বিভাগ, জেলা ও থানা/উপজেলা নিজে ভরে দেয়
-  const gpsBtn = mk("button", "qx-gps-btn", "{{location_on}} GPS দিয়ে লোকেশন শনাক্ত করুন");
+  const gpsBtn = mk("button", "qx-gps-btn", "{{place}} GPS দিয়ে লোকেশন শনাক্ত করুন");
   gpsBtn.type = "button";
   const gpsNote = mk("div", "note");
   gpsBtn.onclick = () => { if (!gpsNote.parentNode) gpsBtn.insertAdjacentElement("afterend", gpsNote); useGps(gpsNote); };
