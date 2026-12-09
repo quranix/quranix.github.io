@@ -3390,9 +3390,9 @@ function ayahCard(label, ar, bn, a, removable){
 
     const readBtn = document.createElement("button");
     readBtn.type = "button";
-    readBtn.setAttribute("aria-label", "পঠিত হিসেবে চিহ্নিত করুন");
+    readBtn.setAttribute("aria-label", "পড়া হয়েছে");
     readBtn.className = "icon-btn";
-    readBtn.title = "পঠিত হিসেবে চিহ্নিত করুন";
+    readBtn.title = "পড়া হয়েছে";
     readBtn.textContent = isRead ? "{{check_circle:f}}" : "{{radio_button_unchecked}}";
     readBtn.onclick = () => {
       const nowRead = toggleReadAyah(k);
