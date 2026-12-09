@@ -2055,13 +2055,15 @@ function qxOpenSettingsPopup(kind) {
     section.appendChild(choiceField("পাঠের ধরন", [
       ["normal", "সাধারণ পাঠ"],
       ["focus", "ফোকাস পাঠ"],
-      ["study", "স্টাডি পাঠ"]
-    ], val => (readingMode === "mushaf" ? "normal" : readingMode) === val, val => {
+      ["mushaf", "মুসহাফ পাঠ"]
+    ], val => readingMode === val, val => {
       if (typeof window.qxSetReadingMode !== "function") return;
       window.qxSetReadingMode(val);
-      showToast(val === "focus" ? "ফোকাস পাঠ চালু হয়েছে" : val === "study" ? "স্টাডি পাঠ চালু হয়েছে" : "সাধারণ পাঠ চালু হয়েছে");
+      if (val !== "mushaf") {
+        showToast(val === "focus" ? "ফোকাস পাঠ চালু হয়েছে" : "সাধারণ পাঠ চালু হয়েছে");
+      }
     }));
-    section.appendChild(mk("p", "qx-g-hint", "ফোকাস পাঠে অপ্রয়োজনীয় নিয়ন্ত্রণ লুকানো হয়; স্টাডি পাঠে আয়াতের পাঠ-ব্যবধান বাড়ে।"));
+    section.appendChild(mk("p", "qx-g-hint", "ফোকাস পাঠে Reader-এর Header ও Navigation লুকানো থাকে। মুসহাফ পাঠে পৃষ্ঠা-ভিত্তিক পাঠ খুলবে।"));
 
     const readingLinks = mk("div", "qx-settings-links");
     [

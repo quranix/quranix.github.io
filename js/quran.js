@@ -3760,6 +3760,7 @@ function qxSyncHeader(){
   function applyMode(mode){
     document.body.classList.remove("qx-mode-normal","qx-mode-focus","qx-mode-study","qx-mode-mushaf");
     document.body.classList.add("qx-mode-" + mode);
+    document.body.classList.toggle("qx-reader-focus", mode === "focus");
     document.body.setAttribute("data-reading-mode", mode);
   }
   function setMode(mode){
