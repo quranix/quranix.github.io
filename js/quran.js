@@ -3662,7 +3662,7 @@ async function openJuz(n, y){
 
   function makePage(pages, pageIndex, layout){
     const page = document.createElement("article");
-    page.className = "qx-mushaf-page";
+    page.className = "qx-mushaf-page " + (layout === "indopak15" ? "qx-mushaf-indopak" : "qx-mushaf-madina");
     page.setAttribute("lang","ar");
     page.setAttribute("dir","rtl");
     page.setAttribute("aria-label","পৃষ্ঠা " + (pageIndex+1));
@@ -3686,6 +3686,7 @@ async function openJuz(n, y){
         line.classList.add("qx-mushaf-content");
         const ratio = lineWidth(layout, pageIndex, lineIndex);
         line.style.width = (ratio * 100) + "%";
+        line.style.marginInline = "auto";
       }
       line.textContent = text;
       page.appendChild(line);
