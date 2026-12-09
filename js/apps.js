@@ -2051,6 +2051,18 @@ function qxOpenSettingsPopup(kind) {
     return;
   }
   if (kind === "quran") {
+    const readingMode = window.qxGetReadingMode ? window.qxGetReadingMode() : "normal";
+    section.appendChild(choiceField("পাঠের ধরন", [
+      ["normal", "সাধারণ পাঠ"],
+      ["focus", "ফোকাস পাঠ"],
+      ["study", "স্টাডি পাঠ"]
+    ], val => (readingMode === "mushaf" ? "normal" : readingMode) === val, val => {
+      if (typeof window.qxSetReadingMode !== "function") return;
+      window.qxSetReadingMode(val);
+      showToast(val === "focus" ? "ফোকাস পাঠ চালু হয়েছে" : val === "study" ? "স্টাডি পাঠ চালু হয়েছে" : "সাধারণ পাঠ চালু হয়েছে");
+    }));
+    section.appendChild(mk("p", "qx-g-hint", "ফোকাস পাঠে অপ্রয়োজনীয় নিয়ন্ত্রণ লুকানো হয়; স্টাডি পাঠে আয়াতের পাঠ-ব্যবধান বাড়ে।"));
+
     const readingLinks = mk("div", "qx-settings-links");
     [
       qxRow("translate", "অনুবাদ নির্বাচন", "বাংলা ও ইংরেজি অনুবাদ", function(){ window.qxOpenSettingsPopup("translation"); }),
