@@ -1142,7 +1142,7 @@ function qxRenderRamadanCalendar(page){
 function renderSection(key){
   const sc = QX_SECTIONS[key];
   showOther("{{" + sc.icon + "}} " + sc.title);
-  const page = mk("div", "qx-nm qx-sec-page");
+  const page = mk("div", "qx-nm qx-sec-page" + (key === "kalima" ? " qx-kalima-page" : ""));
   if(key === "ramadan"){
     qxRenderRamadanCalendar(page);
     const intro = mk("div", "ayah qx-sec-card");
