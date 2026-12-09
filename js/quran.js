@@ -3802,7 +3802,8 @@ async function openJuz(n, y){
           await document.fonts.load('400 24px "DigitalKhatt IndoPak"');
         } else {
           pages = await fetchMadinah();
-          if(!pages){
+          const fontBlob = pages ? await window.quranixPackageStore.getMushafFont() : null;
+          if(!pages || !fontBlob){
             status.textContent = "মদিনা মুসহাফ অফলাইনে ব্যবহারের আগে ডাউনলোড করতে হবে।";
             const downloadBtn = document.createElement("button");
             downloadBtn.type = "button";
@@ -3819,8 +3820,6 @@ async function openJuz(n, y){
             status.appendChild(downloadBtn);
             return;
           }
-          const fontBlob = await window.quranixPackageStore.getMushafFont();
-          if(!fontBlob) throw new Error("মদিনা মুসহাফের ফন্ট পাওয়া যায়নি");
           if(madinaFontFace) document.fonts.delete(madinaFontFace);
           const fontData = await fontBlob.arrayBuffer();
           madinaFontFace = new FontFace("DigitalKhatt New Madina",fontData,{weight:"400 700"});
