@@ -3586,6 +3586,239 @@ async function openJuz(n, y){
 }
 // [PAGE: Juz Reader] end
 
+/* [PAGE: Mushaf Reader] start
+ * Text-based 15-line Mushaf. Indo-Pak ships with the app; Madinah is an
+ * explicit Download Manager package and is kept in IndexedDB after download.
+ */
+(function(){
+  "use strict";
+
+  const LINE_WIDTHS = {
+    indopak15: new Map([
+      [255*15+4,.9],[312*15+4,.6],[331*15+12,.7],[349*15+15,.9],
+      [396*15+8,.7],[417*15+15,.8],[440*15+7,.5],[452*15+11,.8],
+      [495*15+11,.8],[498*15+7,.7],[510*15+15,.6],[523*15+8,.8],
+      [528*15+11,.7],[531*15+7,.7],[548*15+15,.5],[554*15+9,.7],
+      [569*15+10,.8],[573*15+12,.3],[576*15+2,.5],[577*15+15,.5],
+      [580*15+5,.7],[581*15+15,.5],[584*15+2,.3],[590*15+10,.8],
+      [591*15+11,.5],[592*15+8,.7],[594*15+2,.8],[595*15+3,.6],
+      [596*15+4,.7],[596*15+15,.6],[598*15+9,.8],[599*15+15,.5],
+      [602*15+2,.5],[602*15+15,.5],[605*15+10,.5],[606*15+2,.5],
+      [606*15+9,.8],[606*15+15,.7],[609*15+11,.7],[609*15+15,.7],
+      [610*15+5,.5],[610*15+10,.7]
+    ]),
+    madina15: new Map([
+      [255*15+2,.74],[528*15+9,.6],[534*15+6,.7],[545*15+6,.75],
+      [586*15+1,.81],[593*15+2,.81],[594*15+5,.63],[600*15+10,.75],
+      [602*15+5,.63],[602*15+11,.9],[602*15+15,.53],[603*15+10,.66],
+      [603*15+15,.60],[604*15+4,.55],[604*15+9,.55],[604*15+14,.675],
+      [604*15+15,.5]
+    ])
+  };
+
+  function lineWidth(layout, pageIndex, lineIndex){
+    const key = (pageIndex + 1) * 15 + lineIndex + 1;
+    let ratio = LINE_WIDTHS[layout].get(key) || 1;
+    if(pageIndex < 2){
+      const pageNo = pageIndex + 1;
+      if(layout === "madina15"){
+        const initial = [null, .5, .7, .9, 1, .9, .7, .4];
+        if(key >= pageNo*15+2 && key <= pageNo*15+8){
+          ratio = .95 * (key === pageNo*15+2 ? (pageIndex === 0 ? .5 : .45) : initial[key-pageNo*15]);
+        }
+      } else if(key >= pageNo*15+2 && key <= pageNo*15+8){
+        ratio = .7 * (key === pageNo*15+2 ? .8 : 1);
+      }
+    }
+    return ratio;
+  }
+
+  function addButton(parent, label, text, handler){
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "qx-btn ghost";
+    button.textContent = text;
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", handler);
+    parent.appendChild(button);
+    return button;
+  }
+
+  async function fetchIndoPak(){
+    const response = await fetch("./data/mushaf-indopak-15.json");
+    if(!response.ok) throw new Error("ইন্দোপাক মুসহাফ ডেটা লোড করা যায়নি");
+    const pages = await response.json();
+    if(!Array.isArray(pages) || pages.length !== 610) throw new Error("ইন্দোপাক মুসহাফের পৃষ্ঠা-তথ্য সঠিক নয়");
+    return pages;
+  }
+
+  async function fetchMadinah(){
+    const store = window.quranixPackageStore;
+    if(!store || typeof store.getMushafData !== "function") return null;
+    const pages = await store.getMushafData("madina15");
+    if(!Array.isArray(pages) || pages.length !== 604) return null;
+    return pages;
+  }
+
+  function makePage(pages, pageIndex, layout){
+    const page = document.createElement("article");
+    page.className = "qx-mushaf-page";
+    page.setAttribute("lang","ar");
+    page.setAttribute("dir","rtl");
+    page.setAttribute("aria-label","পৃষ্ঠা " + (pageIndex+1));
+
+    const lines = pages[pageIndex] || [];
+    for(let lineIndex=0; lineIndex<15; lineIndex++){
+      const line = document.createElement("div");
+      line.className = "qx-mushaf-line";
+      const text = lines[lineIndex] || "";
+      if(!text){
+        line.setAttribute("aria-hidden","true");
+        page.appendChild(line);
+        continue;
+      }
+
+      if(/^سُورَةُ\s/.test(text)){
+        line.classList.add("qx-mushaf-sura");
+      } else if(text.startsWith("بِسْمِ") || text.startsWith("بِّسْمِ")){
+        line.classList.add("qx-mushaf-basmala");
+      } else {
+        line.classList.add("qx-mushaf-content");
+        const ratio = lineWidth(layout, pageIndex, lineIndex);
+        line.style.width = (ratio * 100) + "%";
+      }
+      line.textContent = text;
+      page.appendChild(line);
+    }
+    return page;
+  }
+
+  window.qxOpenMushaf = function(){
+    const existing = document.querySelector(".qx-mushaf-overlay");
+    if(existing) existing.remove();
+
+    const overlay = document.createElement("section");
+    overlay.className = "qx-mushaf-overlay";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.setAttribute("aria-label","মুসহাফ পাঠ");
+    const header = document.createElement("header");
+    header.className = "qx-mushaf-header";
+    const heading = document.createElement("strong");
+    heading.textContent = "মুসহাফ পাঠ";
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "qx-mushaf-close";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label","মুসহাফ বন্ধ করুন");
+    closeBtn.onclick = () => overlay.remove();
+    header.append(heading,closeBtn);
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "qx-mushaf-toolbar";
+    const layoutSelect = document.createElement("select");
+    layoutSelect.setAttribute("aria-label","মুসহাফের ধরন");
+    layoutSelect.add(new Option("ইন্দোপাক · ১৫ লাইন","indopak15"));
+    layoutSelect.add(new Option("মদিনা · ১৫ লাইন","madina15"));
+    const pageInput = document.createElement("input");
+    pageInput.type = "number";
+    pageInput.min = "1";
+    pageInput.inputMode = "numeric";
+    pageInput.setAttribute("aria-label","পৃষ্ঠা নম্বর");
+    const pageCount = document.createElement("span");
+    pageCount.className = "qx-mushaf-page-count";
+    toolbar.append(layoutSelect,pageInput,pageCount);
+
+    const status = document.createElement("p");
+    status.className = "qx-mushaf-status";
+    status.setAttribute("role","status");
+    const viewport = document.createElement("div");
+    viewport.className = "qx-mushaf-viewport";
+    const navigation = document.createElement("nav");
+    navigation.className = "qx-mushaf-navigation";
+    let pages = [];
+    let pageNo = 1;
+    let layout = "indopak15";
+    let madinaFontFace = null;
+
+    const previous = addButton(navigation,"আগের পৃষ্ঠা","← আগের",() => showPage(pageNo-1));
+    const next = addButton(navigation,"পরের পৃষ্ঠা","পরের →",() => showPage(pageNo+1));
+
+    function showPage(number){
+      if(!pages.length) return;
+      pageNo = Math.max(1,Math.min(pages.length,Number(number)||1));
+      pageInput.value = String(pageNo);
+      pageCount.textContent = "/ " + pages.length;
+      previous.disabled = pageNo === 1;
+      next.disabled = pageNo === pages.length;
+      viewport.replaceChildren(makePage(pages,pageNo-1,layout));
+      viewport.scrollTop = 0;
+      try { localStorage.setItem("qx_mushaf_page",String(pageNo)); } catch(e) {}
+    }
+
+    async function loadLayout(value){
+      layout = value;
+      try { localStorage.setItem("qx_mushaf_layout",layout); } catch(e) {}
+      pages = [];
+      viewport.replaceChildren();
+      status.replaceChildren();
+      status.textContent = "মুসহাফ লোড হচ্ছে…";
+
+      try{
+        if(layout === "indopak15"){
+          pages = await fetchIndoPak();
+          await document.fonts.load('400 24px "DigitalKhatt IndoPak"');
+        } else {
+          pages = await fetchMadinah();
+          if(!pages){
+            status.textContent = "মদিনা মুসহাফ অফলাইনে ব্যবহারের আগে ডাউনলোড করতে হবে।";
+            const downloadBtn = document.createElement("button");
+            downloadBtn.type = "button";
+            downloadBtn.className = "qx-btn";
+            downloadBtn.textContent = "মদিনা মুসহাফ ডাউনলোড";
+            downloadBtn.onclick = () => {
+              if(typeof window.runPackage === "function"){
+                window.runPackage("mushaf","madina-15","মদিনা মুসহাফ · ১৫ লাইন");
+              } else {
+                status.textContent = "ডাউনলোড ম্যানেজার পাওয়া যায়নি।";
+              }
+            };
+            status.appendChild(downloadBtn);
+            return;
+          }
+          const fontBlob = await window.quranixPackageStore.getMushafFont();
+          if(!fontBlob) throw new Error("মদিনা মুসহাফের ফন্ট পাওয়া যায়নি");
+          if(madinaFontFace) document.fonts.delete(madinaFontFace);
+          const fontData = await fontBlob.arrayBuffer();
+          madinaFontFace = new FontFace("DigitalKhatt New Madina",fontData,{weight:"400 700"});
+          await madinaFontFace.load();
+          document.fonts.add(madinaFontFace);
+          await document.fonts.load('400 24px "DigitalKhatt New Madina"');
+        }
+        if(!Array.isArray(pages) || !pages.length) throw new Error("মুসহাফের ডেটা পাওয়া যায়নি");
+        status.textContent = "";
+        pageInput.max = String(pages.length);
+        const savedPage = Number(localStorage.getItem("qx_mushaf_page")) || 1;
+        showPage(savedPage);
+      } catch(error){
+        status.textContent = error.message || "মুসহাফ লোড করা যায়নি।";
+      }
+    }
+
+    pageInput.addEventListener("change",() => showPage(pageInput.value));
+    layoutSelect.addEventListener("change",() => loadLayout(layoutSelect.value));
+    overlay.append(header,toolbar,status,viewport,navigation);
+    document.body.appendChild(overlay);
+    try {
+      layout = localStorage.getItem("qx_mushaf_layout") === "madina15" ? "madina15" : "indopak15";
+      pageNo = Number(localStorage.getItem("qx_mushaf_page")) || 1;
+    } catch(e) {}
+    layoutSelect.value = layout;
+    loadLayout(layout);
+  };
+};
+/* [PAGE: Mushaf Reader] end */
+
 // Phase 7 v2.0.31 — Download + Offline + Cache helpers
 function qxP7DownloadHelpers(){
   // Offline badge: online/offline status
