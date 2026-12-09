@@ -1055,11 +1055,14 @@ let qxReaderSessionAutoScroll = true;
 /* [READER-AUTO-SCROLL] start
  * Independent from audio-follow scrolling. Manual user input pauses it.
  */
-const QX_AUTO_SCROLL_SPEEDS = [18, 24, 30]; // ০.৭৫×, ১.০০×, ১.২৫× (২৪px/s ভিত্তি)
+const QX_AUTO_SCROLL_SPEEDS = [18, 24, 30, 36, 48]; // ০.৭৫×, ১×, ১.২৫×, ১.৫০×, ২×
 let qxAutoScrollEnabled = false;
 let qxAutoScrollSpeed = 24;
 let qxAutoScrollFrame = 0;
 let qxAutoScrollLastTime = 0;
+let qxAutoScrollRestoreY = null;
+let qxAutoScrollRepeatEnabled = false;
+let qxAutoScrollRepeatCard = null;
 
 function qxNormalizeAutoScrollSpeed(value) {
   const n = Number(value) || 24;
@@ -1104,6 +1107,16 @@ function qxAutoScrollTick(timestamp) {
   if (!qxAutoScrollLastTime) qxAutoScrollLastTime = timestamp;
   const delta = Math.min(50, timestamp - qxAutoScrollLastTime);
   qxAutoScrollLastTime = timestamp;
+  if (qxAutoScrollRepeatEnabled && qxAutoScrollRepeatCard) {
+    const repeatRect = qxAutoScrollRepeatCard.getBoundingClientRect();
+    if (repeatRect.bottom <= 1) {
+      window.scrollBy(0, repeatRect.top);
+      qxAutoScrollLastTime = timestamp;
+      qxAutoScrollFrame = requestAnimationFrame(qxAutoScrollTick);
+      return;
+    }
+  }
+
   window.scrollBy(0, qxAutoScrollSpeed * delta / 1000);
   qxAutoScrollFrame = requestAnimationFrame(qxAutoScrollTick);
 }
@@ -1128,7 +1141,9 @@ window.qxAutoScroll = {
   enabled: () => qxAutoScrollEnabled,
   speed: () => qxAutoScrollSpeed,
   setEnabled(value) {
-    qxAutoScrollEnabled = value === true;
+    const nextEnabled = value === true;
+    if (nextEnabled && !qxAutoScrollEnabled) qxAutoScrollRestoreY = window.scrollY;
+    qxAutoScrollEnabled = nextEnabled;
     qxStopAutoScrollFrame();
     qxSaveAutoScroll();
     qxStartAutoScroll();
@@ -1150,43 +1165,76 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 /* [READER-AUTO-SCROLL] end */
 /* [READER-AUTO-SCROLL-CONTROLS] start
- * Reader footer: the primary play/pause button is always visible; speed controls
- * expand only while auto-scroll is active.
+ * One-row reader controls: play is always visible; all other controls expand together.
  */
 (function(){
   const bar = document.getElementById("quranFeatureControls");
   if (!bar) return;
   const toggle = document.getElementById("qxAutoScrollToggle");
-  const speed = document.getElementById("qxAutoScrollSpeed");
-  const reset = document.getElementById("qxAutoScrollDefault");
-  if (!toggle || !speed || !reset) return;
+  const repeat = document.getElementById("qxAutoScrollRepeat");
+  const focus = document.getElementById("qxReaderFocus");
+  const restore = document.getElementById("qxAutoScrollRestore");
+  const speedGroup = bar.querySelector(".qx-auto-scroll-speed");
+  const slower = document.getElementById("qxAutoScrollSlower");
+  const faster = document.getElementById("qxAutoScrollFaster");
+  const speedValue = document.getElementById("qxAutoScrollValue");
+  if (!toggle || !repeat || !focus || !restore || !speedGroup || !slower || !faster || !speedValue) return;
 
+  const speeds = [18, 24, 30, 36, 48];
   const bn = value => String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
-  const factor = () => (window.qxAutoScroll.speed() / 24).toFixed(2).replace(".", ".");
+  const factor = () => (window.qxAutoScroll.speed() / 24).toFixed(2).replace(/\.00$/, "");
   function sync(){
     const enabled = window.qxAutoScroll.enabled();
+    const speed = window.qxAutoScroll.speed();
+    const index = speeds.indexOf(speed);
     const icon = toggle.querySelector(".ms");
     if (icon) icon.textContent = enabled ? "pause" : "play_arrow";
     toggle.setAttribute("aria-label", enabled ? "অটো স্ক্রল পজ করুন" : "অটো স্ক্রল চালু করুন");
+    toggle.setAttribute("title", enabled ? "পজ" : "প্লে");
     toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
-    toggle.querySelector(".qx-auto-scroll-label").textContent = enabled ? "পজ" : "প্লে";
-    speed.hidden = !enabled;
-    reset.hidden = !enabled;
-    speed.querySelector(".qx-auto-scroll-value").textContent = bn(factor()) + "×";
+    [repeat, focus, restore, speedGroup].forEach(control => { control.hidden = !enabled; });
+    repeat.setAttribute("aria-pressed", qxAutoScrollRepeatEnabled ? "true" : "false");
+    repeat.setAttribute("aria-label", qxAutoScrollRepeatEnabled ? "বর্তমান আয়াত রিপিট বন্ধ করুন" : "বর্তমান আয়াত রিপিট চালু করুন");
+    repeat.classList.toggle("on", qxAutoScrollRepeatEnabled);
+    focus.setAttribute("aria-pressed", document.body.classList.contains("qx-reader-focus") ? "true" : "false");
+    focus.setAttribute("aria-label", document.body.classList.contains("qx-reader-focus") ? "ফোকাস মোড বন্ধ করুন" : "ফোকাস মোড চালু করুন");
+    focus.classList.toggle("on", document.body.classList.contains("qx-reader-focus"));
+    speedValue.textContent = bn(factor()) + "×";
+    slower.disabled = index <= 0;
+    faster.disabled = index >= speeds.length - 1;
     bar.classList.toggle("is-expanded", enabled);
   }
 
   toggle.addEventListener("click", function(){
     window.qxAutoScroll.setEnabled(!window.qxAutoScroll.enabled());
   });
-  speed.addEventListener("click", function(){
-    const speeds = [18, 24, 30];
-    const current = window.qxAutoScroll.speed();
-    const index = speeds.indexOf(current);
-    window.qxAutoScroll.setSpeed(speeds[(index + 1) % speeds.length]);
+  repeat.addEventListener("click", function(){
+    qxAutoScrollRepeatEnabled = !qxAutoScrollRepeatEnabled;
+    if (qxAutoScrollRepeatEnabled) {
+      const cards = Array.from(document.querySelectorAll(".ayah"));
+      qxAutoScrollRepeatCard = cards.find(card => card.getBoundingClientRect().bottom > 0) || null;
+      if (!qxAutoScrollRepeatCard) qxAutoScrollRepeatEnabled = false;
+    } else {
+      qxAutoScrollRepeatCard = null;
+    }
+    sync();
   });
-  reset.addEventListener("click", function(){
-    window.qxAutoScroll.setSpeed(24);
+  focus.addEventListener("click", function(){
+    document.body.classList.toggle("qx-reader-focus");
+    sync();
+  });
+  restore.addEventListener("click", function(){
+    if (qxAutoScrollRestoreY === null) return;
+    window.qxAutoScroll.setEnabled(false);
+    window.scrollTo({ top: qxAutoScrollRestoreY, behavior: "smooth" });
+  });
+  slower.addEventListener("click", function(){
+    const index = speeds.indexOf(window.qxAutoScroll.speed());
+    if (index > 0) window.qxAutoScroll.setSpeed(speeds[index - 1]);
+  });
+  faster.addEventListener("click", function(){
+    const index = speeds.indexOf(window.qxAutoScroll.speed());
+    if (index < speeds.length - 1) window.qxAutoScroll.setSpeed(speeds[index + 1]);
   });
   document.addEventListener("qx-auto-scroll-change", sync);
   sync();
