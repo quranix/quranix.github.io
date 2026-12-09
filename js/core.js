@@ -608,7 +608,7 @@
 /* ===== নামাজের সময়, তাসবিহ, দোয়া ===== */
 function qxNavHighlight(m){
   document.body.classList.toggle("quran-mode", m === "quran");
-  const isHome = m === "quran" && tab === "home";
+  const isHome = m === "quran" && TABS.some(function(pair){ return pair[0] === tab; });
   const homeButton = document.getElementById("navHome");
   if (homeButton) {
     homeButton.classList.toggle("on", isHome);
@@ -636,7 +636,7 @@ function setMode(m){
   renderHome();
 }
 document.querySelectorAll("#nav button[data-m]").forEach(b => b.onclick = () => {
-  if (b.dataset.m === "quran") { tab = "qmenu"; renderTabs(); }
+  if (b.dataset.m === "quran") { tab = "all"; renderTabs(); }
   setMode(b.dataset.m);
 });
 function mk(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -942,7 +942,7 @@ function renderMySpace(){
               else openJuz(last.n, last.y);
               return;
             }
-            tab = "qmenu";
+            tab = "all";
             if(typeof renderTabs === "function") renderTabs();
             setMode("quran");
           }
