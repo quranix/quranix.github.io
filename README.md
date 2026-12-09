@@ -33,7 +33,6 @@
 |`manifest.json`|PWA name, display settings ও install metadata|
 |`sw.js`|Service Worker, core/optional asset cache, cache cleanup ও offline fetch behavior|
 |`fonts/`, `icons/`|Font, icon-font, favicon ও PWA icon assets|
-|`demos/qx-tafsir-ui/`|Tafsir UI demo; main app integration নয়|
 
 ### CSS loading order
 
