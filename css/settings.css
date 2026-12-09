@@ -705,8 +705,13 @@ body.bars-hidden > header {
 .tabs {
   display: flex;
   gap: 8px;
-  margin-top: 8px;
+  margin: 0;
+  padding: 0 12px 8px;
   overflow-x: auto;
+}
+
+.qx-hdr-inner .tabs, body:not(.quran-mode) .tabs {
+  display: none;
 }
 
 .tabs button {
