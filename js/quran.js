@@ -976,13 +976,28 @@ function qxInitAudioHide(){
   const hideBtn = document.getElementById('audioHide');
   const floatWrap = document.getElementById('audioFloat');
   const floatBtn = document.getElementById('audioFloatBtn');
+  const miniControls = document.getElementById('audioMiniControls');
+  const miniPrev = document.getElementById('audioMiniPrev');
+  const miniPlayPause = document.getElementById('audioMiniPlayPause');
+  const miniNext = document.getElementById('audioMiniNext');
+  const miniCollapse = document.getElementById('audioMiniCollapse');
+  const syncMiniPlay = () => {
+    if(!miniPlayPause) return;
+    const icon = miniPlayPause.querySelector('.ms');
+    const playing = audioObj && !audioObj.paused && !audioObj.ended;
+    if(icon) icon.textContent = playing ? 'pause' : 'play_arrow';
+    miniPlayPause.setAttribute('aria-label', playing ? 'অডিও বিরতি দাও' : 'অডিও চালাও');
+  };
   if(hideBtn && floatWrap){
     hideBtn.onclick = () => {
       audioBar.style.display = 'none';
-      // Hiding the ayah player releases the scroll lock; playback continues.
       document.documentElement.classList.remove('qx-audio-open');
       document.body.classList.remove('qx-audio-open');
+      floatWrap.dataset.player = 'ayah';
+      if(miniControls) miniControls.hidden = false;
+      if(floatBtn) floatBtn.hidden = true;
       window.qxShowSharedAudioFloat('ayah');
+      syncMiniPlay();
       updateAudioBarPos();
     };
   }
@@ -998,6 +1013,18 @@ function qxInitAudioHide(){
       }
       qxAudioBarShow();
     };
+  }
+  if(miniPrev) miniPrev.onclick = () => document.getElementById('audioPrev')?.click();
+  if(miniNext) miniNext.onclick = () => document.getElementById('audioNext')?.click();
+  if(miniPlayPause) miniPlayPause.onclick = () => document.getElementById('audioPlayPause')?.click();
+  if(miniCollapse) miniCollapse.onclick = () => {
+    if(miniControls) miniControls.hidden = true;
+    if(floatBtn) floatBtn.hidden = false;
+  };
+  if(audioObj){
+    audioObj.addEventListener('play', syncMiniPlay);
+    audioObj.addEventListener('pause', syncMiniPlay);
+    audioObj.addEventListener('ended', syncMiniPlay);
   }
 }
 
