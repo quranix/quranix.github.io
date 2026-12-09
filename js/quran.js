@@ -3398,7 +3398,7 @@ function qxSyncHeader(){
   const isHome = mode === "quran" && TABS.some(([key]) => key === tab) && !body.classList.contains("reader-active") && !body.classList.contains("inside-page");
   body.classList.toggle("qx-hdr-inner", !isHome);
   backBtn.style.display = isHome ? "none" : "inline-flex";
-  /* সার্চ বাটনের আইকন: হোম ও আরও-তে গ্লোব, বাকি পেজে search।
+  /* কুরআন ও অন্যান্য পেজে কুরআন সার্চ; শুধু My Space-এ গ্লোবাল সার্চ।
      বাটনগুলো কখন দেখাবে/লুকাবে তা শুধু apps.js [PAGE-HEADER-CONTROLS] ঠিক করে। */
   const searchButton = document.getElementById("headerSearchBtn");
   if (searchButton) qxSetHeaderSearchIcon(searchButton, mode === "more");
