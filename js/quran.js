@@ -3623,6 +3623,22 @@ async function openJuz(n, y){
     ])
   };
 
+  function adjustMushafText(text){
+    let value = String(text || "");
+    value = value.replaceAll("\u0627\u0653","\u0627\u034F\u0653");
+    value = value.replaceAll("\u0627\u0654","\u0627\u034F\u0654\u034F");
+    value = value.replaceAll("\u0648\u0654","\u0648\u034F\u0654\u034F");
+    value = value.replaceAll("\u064A\u0654","\u064A\u034F\u0654\u034F");
+    return value;
+  }
+
+  const SAJDA_PATTERN = new RegExp(adjustMushafText(
+    "(وَٱسْجُدْ) وَٱقْتَرِب|(خَرُّوا۟ سُجَّدࣰا)|(وَلِلَّهِ يَسْجُدُ)|(يَسْجُدُونَ)۩|" +
+    "(فَٱسْجُدُوا۟ لِلَّهِ)|(وَٱسْجُدُوا۟ لِلَّهِ)|(أَلَّا يَسْجُدُوا۟ لِلَّهِ)|" +
+    "(وَخَرَّ رَاكِعࣰا)|(يَسْجُدُ لَهُ)|(يَخِرُّونَ لِلْأَذْقَانِ سُجَّدࣰا)|" +
+    "(ٱسْجُدُوا۟) لِلرَّحْمَٰنِ|ٱرْكَعُوا۟ (وَٱسْجُدُوا۟)"
+  ),"u");
+
   function lineWidth(layout, pageIndex, lineIndex){
     const key = (pageIndex + 1) * 15 + lineIndex + 1;
     let ratio = LINE_WIDTHS[layout].get(key) || 1;
@@ -3704,14 +3720,25 @@ async function openJuz(n, y){
       if(/^سُورَةُ\s/.test(text)){
         line.classList.add("qx-mushaf-sura");
       } else if(text.startsWith("بِسْمِ") || text.startsWith("بِّسْمِ")){
-        line.classList.add("qx-mushaf-basmala");
+        line.classList.add("qx-mushaf-basmala", pageIndex < 2 ? "qx-mushaf-bism-feature" : "qx-mushaf-basm-feature");
       } else {
         line.classList.add("qx-mushaf-content");
         const ratio = lineWidth(layout, pageIndex, lineIndex);
         line.style.width = (ratio * 100) + "%";
         line.style.marginInline = "auto";
       }
-      line.textContent = text;
+
+      const adjustedText = adjustMushafText(text);
+      const sajdaMatch = adjustedText.match(SAJDA_PATTERN);
+      if(sajdaMatch && sajdaMatch[0]){
+        const start = adjustedText.indexOf(sajdaMatch[0]);
+        const sajda = document.createElement("span");
+        sajda.className = "qx-mushaf-sajda";
+        sajda.textContent = sajdaMatch[0];
+        line.append(adjustedText.slice(0,start),sajda,adjustedText.slice(start+sajdaMatch[0].length));
+      } else {
+        line.textContent = adjustedText;
+      }
       page.appendChild(line);
     }
     return page;
