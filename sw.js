@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.252';
+const CACHE = 'quranix-v2.0.253';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
