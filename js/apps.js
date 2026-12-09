@@ -83,7 +83,7 @@ backBtn.onclick = () => {
   if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) { qxNav.swipeBack(); return; }
   if (readerPushed) { history.back(); return; }
   // কুরআনের ভিতরের ট্যাব (সব সূরা, পারা ইত্যাদি) থেকে ব্যাক = হোমে ফেরা।
-  if (mode === "quran" && tab !== "home" && !document.body.classList.contains("reader-active")) { tab = tab === "qmenu" ? "home" : "qmenu"; renderTabs(); renderHome(); window.scrollTo(0,0); return; }
+  if (mode === "quran" && tab !== "all" && !document.body.classList.contains("reader-active")) { tab = "all"; renderTabs(); renderHome(); window.scrollTo(0,0); return; }
   saveScroll(); reading = null; renderHome();
 };
 qEl.oninput = renderHome;
@@ -663,7 +663,7 @@ function qxReaderStep(dir){
     const cur = btns.findIndex(b => b.classList.contains("on"));
     if (cur < 0) return true;
     const isRoot = btns[cur].id === "navHome"
-      ? (mode === "quran" && tab === "home")
+      ? (mode === "quran" && TABS.some(function(pair){ return pair[0] === tab; }))
       : btns[cur].dataset.m === mode;
     if (!isRoot) return true;                   // অচেনা/অন্য সাবপেজে footer বা history বদলাবে না
     const nb = btns[cur + dir];
@@ -1911,89 +1911,38 @@ function qxOpenSettingsPopup(kind) {
   if (kind === "quran") {
     const readingLinks = mk("div", "qx-settings-links");
     [
-      qxRow("text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); }),
+      qxRow("translate", "অনুবাদ নির্বাচন", "বাংলা ও ইংরেজি অনুবাদ", function(){ window.qxOpenSettingsPopup("translation"); }),
+      qxRow("auto_stories", "তাফসির নির্বাচন", "পছন্দের তাফসির বেছে নিন", function(){ window.qxOpenSettingsPopup("tafsir"); }),
+      qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); }),
       qxRow("menu_book", "মুসহাফ পাঠ", "ইন্দোপাক ও মদিনা · ১৫ লাইন", function(){
         close();
         if(typeof window.qxOpenMushaf === "function") window.qxOpenMushaf();
-      }),
-      qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", function(){ window.qxOpenSettingsPopup("audio"); }),
-      qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", function(){ window.qxOpenSettingsPopup("tafsir"); })
+      })
     ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
     section.appendChild(readingLinks);
-    // পড়ার সময় স্ক্রিন জাগিয়ে রাখা (লজিক quran.js-এর [WAKE-LOCK]); কুরআন ও হাদিস উভয়েই কাজ করে; ডিফল্টে বন্ধ
+
+    // Screen Wake Lock: preference can be enabled here and is held only inside a reader.
     if (window.qxWakeLock && window.qxWakeLock.supported()) {
       const wakeRow = mk("label", "set-row");
-      const wakeLab = mk("span", "set-label", "পড়ার সময় স্ক্রিন জাগিয়ে রাখুন");
-      wakeLab.appendChild(mk("small", "qx-g-hint", "কুরআন ও হাদিস পড়ার পেজে কাজ করে; ব্যাটারি বেশি খরচ হয়"));
+      const wakeLab = mk("span", "set-label", "স্ক্রিন জাগ্রত রাখুন");
+      wakeLab.appendChild(mk("small", "qx-g-hint", "কুরআন পড়ার সময় স্ক্রিন বন্ধ হওয়া ঠেকায়; ব্যাটারি বেশি খরচ হতে পারে"));
       const wakeSwitch = document.createElement("input");
       wakeSwitch.type = "checkbox";
       wakeSwitch.className = "set-switch";
       wakeSwitch.checked = window.qxWakeLock.enabled();
-      wakeSwitch.setAttribute("aria-label", "পড়ার সময় স্ক্রিন জাগিয়ে রাখুন");
+      wakeSwitch.setAttribute("aria-label", "স্ক্রিন জাগ্রত রাখুন");
       wakeSwitch.onchange = async function(){
         const held = await window.qxWakeLock.setEnabled(wakeSwitch.checked);
         if (!wakeSwitch.checked) return;
         const inReader = document.body.classList.contains("reader-active");
         showToast(inReader && !held
           ? "এখন স্ক্রিন জাগিয়ে রাখা যায়নি। ব্যাটারি সেভার বন্ধ করে আবার চেষ্টা করুন।"
-          : "কুরআন ও হাদিস পড়ার সময় স্ক্রিন জাগানো থাকবে");
+          : "কুরআন পড়ার সময় স্ক্রিন জাগ্রত রাখা হবে");
       };
       wakeRow.appendChild(qxSetIco("wb_sunny"));
       wakeRow.appendChild(wakeLab);
       wakeRow.appendChild(wakeSwitch);
       section.appendChild(wakeRow);
-    }
-
-    // Independent automatic scrolling for the Quran reader.
-    if (window.qxAutoScroll) {
-      const autoRow = mk("label", "set-row");
-      const autoLabel = mk("span", "set-label", "স্বয়ংক্রিয় স্ক্রল");
-      autoLabel.appendChild(mk("small", "qx-g-hint",
-        "পড়ার সময় ধীরে ধীরে নিজে নিচে স্ক্রল হবে; হাতে স্ক্রল করলে বন্ধ হবে"));
-
-      const autoSwitch = document.createElement("input");
-      autoSwitch.type = "checkbox";
-      autoSwitch.className = "set-switch";
-      autoSwitch.checked = window.qxAutoScroll.enabled();
-      autoSwitch.setAttribute("aria-label", "স্বয়ংক্রিয় স্ক্রল চালু বা বন্ধ");
-      autoSwitch.onchange = () => window.qxAutoScroll.setEnabled(autoSwitch.checked);
-
-      autoRow.appendChild(qxSetIco("vertical_align_bottom"));
-      autoRow.appendChild(autoLabel);
-      autoRow.appendChild(autoSwitch);
-      section.appendChild(autoRow);
-
-      const speedRow = mk("div", "set-row qx-size-row");
-      speedRow.style.cssText =
-        "flex-direction:column;align-items:stretch;gap:10px;padding:12px 0;";
-
-      const speedTop = mk("div", "set-row-top");
-      speedTop.style.cssText =
-        "display:flex;justify-content:space-between;align-items:center;width:100%;";
-
-      const speedLabel = mk("span", "set-label", "স্ক্রল গতি");
-      const speedValue = mk("small", "qx-size-val",
-        toBn(window.qxAutoScroll.speed()));
-      speedTop.appendChild(speedLabel);
-      speedTop.appendChild(speedValue);
-
-      const speedSlider = document.createElement("input");
-      speedSlider.type = "range";
-      speedSlider.min = "5";
-      speedSlider.max = "80";
-      speedSlider.step = "1";
-      speedSlider.value = String(window.qxAutoScroll.speed());
-      speedSlider.setAttribute("aria-label", "স্বয়ংক্রিয় স্ক্রলের গতি");
-      speedSlider.style.cssText =
-        "width:100%;height:6px;accent-color:var(--qx-main-color);cursor:pointer;";
-      speedSlider.oninput = () => {
-        window.qxAutoScroll.setSpeed(speedSlider.value);
-        speedValue.textContent = toBn(speedSlider.value);
-      };
-
-      speedRow.appendChild(speedTop);
-      speedRow.appendChild(speedSlider);
-      section.appendChild(speedRow);
     }
   } else if (kind === "font") {
     section.appendChild(choiceField("অ্যাপের সাইজ", [
@@ -2308,10 +2257,10 @@ setInterval(checkPrayerAlerts, 5000);
    ব্যবহারকারী অ্যাপের নিচের মেনু থেকে যে পেজ খুলতেন, এখানে সেই পেজই খোলে।
    নতুন শর্টকাট যোগ করতে এই তালিকায় নাম যোগ করুন এবং manifest.json-এ একই নামের shortcut দিন। */
 var QX_LAUNCH_ACTIONS = {
-  quran:   function(){ tab = "qmenu"; renderTabs(); setMode("quran"); },
+  quran:   function(){ tab = "all"; renderTabs(); setMode("quran"); },
   // কুরআন রিমাইন্ডারে চাপলে: শেষ পড়া সূরা/পারা থাকলে সরাসরি সেখানে, না থাকলে কুরআন মেনুতেই থাকে।
   resume:  function(){
-    tab = "qmenu"; renderTabs(); setMode("quran");
+    tab = "all"; renderTabs(); setMode("quran");
     if (typeof last === "undefined" || !last) return;
     const n = Number(last.n);
     if (last.t === "s" && n >= 1 && n <= 114) openSurah(n, last.y);
@@ -3377,80 +3326,7 @@ function qxHandleShareTarget(){
   }
 
   refreshMinis();
-  // ---- Home Hero ----
-  var origRenderQuranHome = window.renderQuranHome;
-  function buildHero(){
-    if(tab==='bm') return;
-    if(tab==='qmenu') return;
-    if(typeof mode!=='undefined' && mode!=='quran') return;
-    var qv=qEl?qEl.value.trim():''; if(qv) return;
-    const appEl = document.getElementById('app'); if(!appEl) return;
-    appEl.querySelectorAll('.home-tiles,.home-browse-nav,.home-browse-heading,.home-section-title,.home-quick-actions,.qx-page-tools').forEach(function(el){el.remove();});
-    if(tab!=='home' && QX_QURAN_LIST_TABS.indexOf(tab)<0) return;
-    var browse=document.createElement('section'); browse.className='home-browse-nav'+(tab==='home'?'':' is-sticky'); browse.setAttribute('role','group'); browse.setAttribute('aria-label','কুরআন ব্রাউজ করুন');
-    var browseItems=[['all','সব সূরা'],['juz','পারা'],['Meccan','মাক্কী'],['Medinan','মাদানী'],['bm','সংরক্ষিত']];
-    browseItems.forEach(function(pair){
-      var b=document.createElement('button'); b.type='button'; b.textContent=pair[1]; b.setAttribute('aria-pressed',tab===pair[0]?'true':'false');
-      if(tab===pair[0]){b.className='on';b.setAttribute('aria-current','page');}
-      b.onclick=function(){
-        if(pair[0]==='bm'){ setMode('saved'); window.scrollTo(0,0); return; }
-        tab=pair[0];if(qEl)qEl.value='';if(typeof renderTabs==='function')renderTabs();if(typeof renderHome==='function')renderHome();window.scrollTo(0,0);
-      };
-      browse.appendChild(b);
-    });
-    if(tab!=='home'){ appEl.prepend(browse); return; }
-
-    var cnt=0, tgt=10; try{ if(typeof goalData!=='undefined'){ if(goalData.date===todayStr()) cnt=goalData.readKeys?goalData.readKeys.length:0; tgt=goalData.target||10; } }catch(e){}
-
-    var qTitle=document.createElement('div'); qTitle.className='home-section-title'; qTitle.textContent='শর্টকাট';
-    var quick=document.createElement('div'); quick.className='home-quick-actions';
-    var defs=[
-      ['today','আজকের পড়া',toBn(cnt)+'/'+toBn(tgt)+' আয়াত',function(){ openTodaySheet(); }]
-    ];
-    var icons={today:'event'};
-    var homeView=qxPageView('home');
-    quick.className+=' qx-vw-'+homeView;
-    var qVis=qxPageArrange('home',defs.map(function(d){return {id:d[0],d:d};})).visible;
-    qVis.forEach(function(o){ var d=o.d;
-      var b=document.createElement('button'); b.type='button'; b.className='home-quick-btn';
-      b.innerHTML=''+qxIco(icons[d[0]])+'<span class="home-quick-copy"><b>'+d[1]+'</b><small>'+d[2]+'</small></span><span class="ms home-quick-go" aria-hidden="true" data-nosnippet>chevron_right</span>';
-      b.setAttribute('aria-label',d[1]+': '+d[2]); b.onclick=d[3]; quick.appendChild(b);
-    });
-
-    var cTitle=document.createElement('div'); cTitle.className='home-section-title'; cTitle.textContent='বিষয়ভিত্তিক বিভাগ';
-    var row=document.createElement('div'); row.className='home-tiles home-category-grid';
-    var navGo=function(m){ return function(){ if(m==='quran'){tab='qmenu';if(typeof renderTabs==='function')renderTabs();setMode('quran');}else setMode(m); }; };
-    var cats=[
-      ['i_quran','কুরআন','সূরা ও পারা',navGo('quran')],
-      ['i_hadith','হাদিস','হাদিস সংকলন',navGo('hadith')],
-      ['i_mosque','নামাজ','সময় ও শিক্ষা',navGo('prayer')],
-      ['i_ramadan','রমজান','রোজা ও আমল',function(){ setMode('ramadan'); }],
-      ['i_kalima','কালিমা','ঈমানের ঘোষণা',function(){ setMode('kalima'); }],
-      ['i_dua','দোয়া ও তাসবিহ','দোয়া ও যিকির',navGo('dua')],
-      ['i_asma','৯৯ নাম','আসমাউল হুসনা',navGo('asma')],
-      ['dictionary','শব্দার্থ','কুরআনের জরুরি শব্দ',navGo('dict')],
-      ['i_zakat','যাকাত','যাকাতের পরিচিতি',navGo('zakat')],
-      ['i_hajj','হজ্জ','হজ্জের পরিচিতি',navGo('hajj')],
-      ['article','বই ও অনুচ্ছেদ','বই ও লেখা',navGo('books')]
-    ];
-    row.className+=' qx-vw-'+homeView;
-    var cVis=qxPageArrange('home',cats.map(function(d){return {id:d[0],d:d};})).visible;
-    cVis.forEach(function(o){ var d=o.d;
-      var t=document.createElement('button'); t.type='button'; t.className='home-tile';
-      t.setAttribute('aria-label',d[1]+': '+d[2]);
-      t.innerHTML='<span class="t-ic">'+qxIco(d[0])+'</span><span class="tile-copy"><strong>'+d[1]+'</strong><small>'+d[2]+'</small></span><span class="ms home-quick-go" aria-hidden="true" data-nosnippet>chevron_right</span>';
-      t.onclick=d[3]; row.appendChild(t);
-    });
-    var tools=qxPageTools('home',[
-      {title:'শর্টকাট',items:defs.map(function(d){return {id:d[0],title:d[1],icon:icons[d[0]]};})},
-      {title:'বিষয়ভিত্তিক বিভাগ',items:cats.map(function(d){return {id:d[0],title:d[1],icon:d[0]};})}
-    ],function(){ buildHero(); });
-    var nodes=[tools];
-    if(qVis.length){ nodes.push(qTitle,quick); }
-    if(cVis.length){ nodes.push(cTitle,row); }
-    for(var ni=nodes.length-1;ni>=0;ni--) appEl.prepend(nodes[ni]);
-  }
-  if(origRenderQuranHome){ window.renderQuranHome=function(){ origRenderQuranHome(); buildHero(); }; setTimeout(function(){ if(typeof renderHome==='function') renderHome(); }, 100); }
+  // Quran root now opens directly on the Surah list; browse navigation lives in the header tabs.
 })();
 // [MORE-MENU + POPUPS: grid menu, search, filters, settings popups, home hero] end
 
@@ -6339,9 +6215,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       !document.body.classList.contains("reader-active") && !(typeof reading !== "undefined" && reading);
         // সার্চ বাটন শুধু সেই পেজে দেখাবে যেখানে সার্চ আছে: কুরআন ও আরও (গ্লোবাল সার্চ), অথবা পেজের নিজস্ব সার্চ বক্স।
     // তালিকার বাইরের কোনো পেজে (নামাজ, তাসবিহ, রমজান, ট্র্যাকার ইত্যাদি) বাটন লুকানো থাকবে।
-    var isQuranMenu = activeMode === "quran" && typeof tab !== "undefined" && tab === "qmenu" &&
-      !document.body.classList.contains("reader-active");
-    var isQuranPage = activeMode === "quran" && !isQuranHome && !isQuranMenu;
+    var isQuranPage = activeMode === "quran" && !isQuranHome;
     var pageSearchReady = {
       quran: isQuranHome || isQuranPage,
       more: true,
@@ -6351,7 +6225,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     };
     var searchAllowed = pageSearchReady[activeMode] === true;
     if (searchBtn) searchBtn.hidden = !searchAllowed;
-    if (quranSettingsBtn) quranSettingsBtn.hidden = !isQuranPage;
+    if (quranSettingsBtn) quranSettingsBtn.hidden = !isQuranHome;
     var gridMenu = document.getElementById("gridMenu");
     if (gridMenu) gridMenu.hidden = !isQuranHome;
 
