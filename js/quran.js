@@ -2335,6 +2335,18 @@ function renderTabs(){
     };
     tabsEl.appendChild(b);
   });
+  const mushafWrap = document.createElement("span");
+  mushafWrap.setAttribute("role", "presentation");
+  mushafWrap.style.display = "inline-flex";
+  const mushafBtn = document.createElement("button");
+  mushafBtn.type = "button";
+  mushafBtn.className = "qx-mushaf-tab-action";
+  mushafBtn.setAttribute("aria-label", "মুসহাফ পাঠ খুলুন");
+  mushafBtn.title = "মুসহাফ পাঠ";
+  mushafBtn.innerHTML = '<span class="ms" aria-hidden="true">auto_stories</span> মুসহাফ পাঠ';
+  mushafBtn.onclick = () => { if (typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); };
+  mushafWrap.appendChild(mushafBtn);
+  tabsEl.appendChild(mushafWrap);
 }
 // [TABS: Quran tab bar] end
 
@@ -2863,9 +2875,34 @@ function renderQuranHome(){
   if (tab === "juz") {
     app.appendChild(qxListHeading(toBn(30) + "টি পারা"));
     const juzGrid = qxListGrid();
+    const juzData = window.QURAN && Array.isArray(window.QURAN.juz) ? window.QURAN.juz : [];
+    const juzBounds = Array.from({length:31}, () => ({start:null,end:null}));
+    juzData.forEach((surahJuz, surahIndex) => {
+      if (!Array.isArray(surahJuz)) return;
+      surahJuz.forEach((juzNo, ayahIndex) => {
+        const no = Number(juzNo);
+        if (no < 1 || no > 30) return;
+        const point = {surah:surahIndex + 1, ayah:ayahIndex + 1};
+        if (!juzBounds[no].start) juzBounds[no].start = point;
+        juzBounds[no].end = point;
+      });
+    });
+    const juzPointLabel = point => {
+      if (!point) return "";
+      const surah = surahs[point.surah - 1];
+      const name = window.QX_BN_SURAH && window.QX_BN_SURAH[point.surah - 1]
+        ? window.QX_BN_SURAH[point.surah - 1]
+        : (surah ? surah.englishName : "সূরা " + toBn(point.surah));
+      return "সূরা " + name + " · আয়াত " + toBn(point.ayah);
+    };
     for (let i = 1; i <= 30; i++) {
-      const juzItem = item(i, "পারা " + toBn(i), "Juz " + i, "", () => openJuz(i));
-      juzItem.classList.add("surah-item");
+      const bounds = juzBounds[i];
+      const range = bounds.start && bounds.end
+        ? "শুরু: " + juzPointLabel(bounds.start) + "  —  শেষ: " + juzPointLabel(bounds.end)
+        : "Juz " + i;
+      const juzItem = item(i, "পারা " + toBn(i), range, "", () => openJuz(i));
+      juzItem.classList.add("surah-item", "qx-juz-item");
+      juzItem.setAttribute("aria-label", "পারা " + toBn(i) + "। " + range);
       juzGrid.appendChild(juzItem);
     }
     app.appendChild(juzGrid);
@@ -3363,7 +3400,7 @@ function ayahCard(label, ar, bn, a, removable){
       d.classList.toggle("read-done", nowRead);
       qxClickFx(readBtn);
     };
-    addMenu(50, () => (goalData.readKeys.includes(k) ? "{{check_circle:f}} পঠিত হিসেবে চিহ্নিত" : "{{radio_button_unchecked}} পঠিত হিসেবে চিহ্নিত করুন"), () => readBtn.onclick());
+    addMenu(50, () => (goalData.readKeys.includes(k) ? "{{check_circle:f}} পড়া হয়েছে" : "{{radio_button_unchecked}} পড়া হয়েছে"), () => readBtn.onclick());
     const noteBtn = document.createElement("button");
     noteBtn.className = "icon-btn";
     noteBtn.title = "ব্যক্তিগত নোট লিখুন";
