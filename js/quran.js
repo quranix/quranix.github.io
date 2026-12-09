@@ -1962,6 +1962,13 @@ function restoreReaderScroll(y, renderToken){
 let scrollSaveTimer = 0;
 function qxMarkReaderUserScroll(){ if(reading){ qxReaderUserScrolled = true; qxStopAutoScrollByUser(); } }
 window.addEventListener("wheel", qxMarkReaderUserScroll, { passive:true });
+window.addEventListener("pointerdown", event => {
+  if(!reading || !qxAutoScrollEnabled) return;
+  const onScrollbarEdge = event.clientX <= 16 || window.innerWidth - event.clientX <= 16;
+  if(onScrollbarEdge && (event.target === document.documentElement || event.target === document.body)){
+    qxMarkReaderUserScroll();
+  }
+}, true);
 let qxTouchY0 = null;
 window.addEventListener("touchstart", e => { const t = e.touches && e.touches[0]; qxTouchY0 = t ? t.clientY : null; }, { passive:true });
 // শুধু আসল টানা (drag) ব্যবহারকারীর স্ক্রল ধরা হয়; বাটনে ট্যাপ বা প্লেয়ার বারে স্পর্শ নয়
@@ -3712,7 +3719,14 @@ async function openJuz(n, y){
     closeBtn.className = "qx-mushaf-close";
     closeBtn.textContent = "×";
     closeBtn.setAttribute("aria-label","মুসহাফ বন্ধ করুন");
-    closeBtn.onclick = () => overlay.remove();
+    const onMushafKeyDown = event => {
+      if(event.key === "Escape") closeMushaf();
+    };
+    function closeMushaf(){
+      overlay.remove();
+      document.removeEventListener("keydown",onMushafKeyDown);
+    }
+    closeBtn.onclick = closeMushaf;
     header.append(heading,closeBtn);
 
     const toolbar = document.createElement("div");
@@ -3779,7 +3793,7 @@ async function openJuz(n, y){
             downloadBtn.textContent = "মদিনা মুসহাফ ডাউনলোড";
             downloadBtn.onclick = () => {
               if(typeof window.runPackage === "function"){
-                overlay.remove();
+                closeMushaf();
                 window.runPackage("mushaf","madina-15","মদিনা মুসহাফ · ১৫ লাইন");
               } else {
                 status.textContent = "ডাউনলোড ম্যানেজার পাওয়া যায়নি।";
@@ -3811,6 +3825,8 @@ async function openJuz(n, y){
     layoutSelect.addEventListener("change",() => loadLayout(layoutSelect.value));
     overlay.append(header,toolbar,status,viewport,navigation);
     document.body.appendChild(overlay);
+    document.addEventListener("keydown",onMushafKeyDown);
+    closeBtn.focus();
     try {
       layout = localStorage.getItem("qx_mushaf_layout") === "madina15" ? "madina15" : "indopak15";
       pageNo = Number(localStorage.getItem("qx_mushaf_page")) || 1;
