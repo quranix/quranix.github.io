@@ -277,7 +277,7 @@ window.qxOpenHadithDisplaySettings = function(){
 (function(){
   function goHome(){
     try{
-      tab='home'; if(mode!=='quran') mode='quran'; if(qEl) qEl.value='';
+      tab='all'; if(mode!=='quran') mode='quran'; if(qEl) qEl.value='';
       if(typeof renderTabs==='function') renderTabs();
       if(typeof setMode==='function') setMode('quran'); else if(typeof renderHome==='function') renderHome();
     }catch(e){}
@@ -1826,7 +1826,7 @@ let fs = 30;
 try { fs = parseInt(localStorage.getItem("fs")) || 30; } catch(e){}
 document.documentElement.style.setProperty("--qx-fs-ar", fs + "px");
 
-const TABS = [["all","সূরা"],["dict","শব্দার্থ"],["tafsir","তাফসীর"],["topic","বিষয়"],["nuzul","শানে নুযুল"]];
+const TABS = [["all","সূরা"],["dict","শব্দার্থ"],["topic","বিষয়"],["juz","পারা"]];
 
 /* [QURAN-MENU-DATA] start
    কুরআন মেনুর ক্যাটাগরি টাইল। ready() থাকলে সেটা সত্য হলেই টাইল দেখায়; সূত্রসহ কনটেন্ট তৈরি না হওয়া ক্যাটাগরি লুকানো থাকে।
@@ -2252,8 +2252,7 @@ function qxRestoreNav(){
   const sv = lsGet("qxNav", null);
   if (!sv || typeof sv !== "object") return;
   if (QX_NAV_MODES.indexOf(sv.mode) !== -1 || (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[sv.mode])) mode = sv.mode;
-  if (sv.tab === "home") tab = "home";
-  else if (sv.tab === "qmenu" || sv.tab === "tafsir") tab = sv.tab;
+  if (sv.tab === "home" || sv.tab === "qmenu" || sv.tab === "tafsir") tab = "all";
   else if (TABS.some(([k]) => k === sv.tab)) tab = sv.tab;
 }
 /* রিফ্রেশে বর্তমান মোড ও ট্যাব মনে রাখা (কী: quranix_view — রিসেটে নিজে মুছে যায়) */
@@ -2264,9 +2263,10 @@ function qxRestoreView(){
   try {
     var v = lsGet("quranix_view", null); if (!v) return;
     var okModes = ["quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict"];
-    var okTab = v.tab === "home" || v.tab === "qmenu" || v.tab === "tafsir" || TABS.some(function(t){ return t[0] === v.tab && t[0] !== "bm"; });
+    var legacyHomeTab = v.tab === "home" || v.tab === "qmenu" || v.tab === "tafsir";
+    var okTab = legacyHomeTab || TABS.some(function(t){ return t[0] === v.tab && t[0] !== "bm"; });
     var okMode = okModes.indexOf(v.mode) >= 0 || !!QX_SECTIONS[v.mode];
-    if (okTab) tab = v.tab === "home" ? "home" : v.tab;
+    if (okTab) tab = legacyHomeTab ? "all" : v.tab;
     if (okMode && v.mode !== "quran") {
       mode = v.mode;
       document.querySelectorAll("#nav button").forEach(function(b){
@@ -2744,7 +2744,7 @@ function renderQuranHome(){
   if(typeof window.qxInvalidateReaderRender === "function") window.qxInvalidateReaderRender();
   window.qxTopicOpen = null;
   document.body.classList.remove("inside-page");
-  titleEl.textContent = tab === "home" ? "Quranix" : "আল-কুরআন";
+  titleEl.textContent = tab === "all" ? "Quranix" : "আল-কুরআন";
   const featureControls = document.getElementById("quranFeatureControls");
   if (featureControls) featureControls.style.display = "none";
   navEl.style.display = "flex";
@@ -2753,12 +2753,9 @@ function renderQuranHome(){
   qxSyncHeader();
   /* Search controls must stay hidden on the page and appear only from the header search button. */
   controls.style.display = controls.classList.contains("open") ? "flex" : "none";
-  qEl.style.display = (tab === "juz" || tab === "topic" || tab === "dict" || tab === "bm" || tab === "qmenu" || tab === "tafsir") ? "none" : "block";
+  qEl.style.display = (tab === "juz" || tab === "topic" || tab === "dict" || tab === "bm") ? "none" : "block";
   app.innerHTML = "";
   if (tab === "bm") { tab = "all"; return setMode("saved"); }
-  if (tab === "home") return;   /* home = tiles + label row only (built by buildHero) */
-  if (tab === "qmenu") return renderQuranMenu();
-  if (tab === "tafsir") return renderTafsirPage();
   const qVal = qEl.value.trim();
   /* home top boxes are built by buildHero() (4 square tiles) */
   if (last && tab !== "juz" && tab !== "all") {
@@ -3398,7 +3395,7 @@ function qxSetHeaderSearchIcon(btn, isGlobal){
 }
 function qxSyncHeader(){
   const body = document.body;
-  const isHome = mode === "quran" && tab === "home" && !body.classList.contains("reader-active") && !body.classList.contains("inside-page");
+  const isHome = mode === "quran" && TABS.some(([key]) => key === tab) && !body.classList.contains("reader-active") && !body.classList.contains("inside-page");
   body.classList.toggle("qx-hdr-inner", !isHome);
   backBtn.style.display = isHome ? "none" : "inline-flex";
   /* সার্চ বাটনের আইকন: হোম ও আরও-তে গ্লোব, বাকি পেজে search।
