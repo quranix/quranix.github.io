@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.284';
+const CACHE = 'quranix-v2.0.285';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -31,6 +31,7 @@ const CORE_ASSETS = [
   './data/district.js',
   './data/tafsir-groups.js',
   './js/quran.js',
+  './js/download-manager.js',
   './data/hadith.js',
   './js/core.js',
   './js/apps.js',
