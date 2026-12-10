@@ -171,7 +171,7 @@
       setFrameText("qx-surah-name",String(firstPageSurah||"").replace(/^سُورَةُ\s*/,""));
       setFrameText("qx-juz","الجزء "+mxArabicDigits(indopakFrameData.juzByPage[pageIndex]||1));
       setFrameText("qx-page-no",mxArabicDigits(pageIndex+1));
-      frame.querySelectorAll('[id^="qx-marker-"]').forEach(marker=>marker.setAttribute("display","none"));
+      frame.querySelectorAll('g[id^="qx-marker-"]').forEach(marker=>marker.setAttribute("display","none"));
       page.appendChild(frame);
     }
 
@@ -369,6 +369,7 @@
       marker.setAttribute("transform","translate(1306 "+y.toFixed(2)+")");
       const label=event.type==="hizb"?"হিজব "+event.index:"সিজদা";
       marker.setAttribute("role","img");marker.setAttribute("aria-label",label);
+      const oldTitle=marker.querySelector("title");if(oldTitle)oldTitle.remove();
       const title=document.createElementNS("http://www.w3.org/2000/svg","title");
       title.textContent=label;marker.insertBefore(title,marker.firstChild);
       const symbol=marker.querySelector(".qx-marker-symbol");
@@ -788,8 +789,8 @@
       viewport.replaceChildren(makePage(pages,pageNo-1,layout,madinaFrameTemplate,madinaFrameData,pageSurah[pageNo-1],indopakFrameTemplates,indopakFrameData));
       requestAnimationFrame(() => {
         const page=viewport.firstElementChild;
-        if(layout==="indopak15") positionIndopakMarkers(page,pageNo-1,indopakFrameData);
         fitMushafPage(page,viewport);
+        if(layout==="indopak15") positionIndopakMarkers(page,pageNo-1,indopakFrameData);
       });
       viewport.scrollTop = 0;
       try { localStorage.setItem("qx_mushaf_page",String(pageNo)); } catch(e) {}
@@ -919,7 +920,10 @@
     if(window.ResizeObserver){
       mushafResizeObserver = new ResizeObserver(() => {
         const page = viewport.firstElementChild;
-        if(page) fitMushafPage(page,viewport);
+        if(page){
+          fitMushafPage(page,viewport);
+          if(layout==="indopak15") positionIndopakMarkers(page,pageNo-1,indopakFrameData);
+        }
       });
       mushafResizeObserver.observe(viewport);
     }
