@@ -304,9 +304,25 @@
   function buildIndopakFrameData(pages,meta){
     const suras=meta.suras,totalAyas=suras.reduce((sum,sura)=>sum+Number(sura.ayas||0),0);
     if(pages.length!==610||suras.length!==114||totalAyas!==6236) throw new Error("ইন্দোপাক মুসহাফের পৃষ্ঠা বা সূরা-তথ্যের সংখ্যা মেলেনি");
-    const markers=[],markerByKey=new Map(),firstMarkerByPage=new Array(pages.length).fill(null);
+    const markers=[],markerByKey=new Map(),firstMarkerByPage=new Array(pages.length).fill(null),surahHeadings=[];
     let suraIndex=0,ayahNo=0,ordinal=0;
     const digitValue=value=>Number(value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+    pages.forEach((page,pageIndex)=>page.forEach((line,lineIndex)=>{if(SURA_LINE.test(String(line||"")))surahHeadings.push({pageIndex,lineIndex});}));
+    if(surahHeadings.length!==114)throw new Error("ইন্দোপাক মুসহাফে ১১৪টি সূরার শিরোনাম শনাক্ত করা যায়নি");
+    function findSurahStart(sura){
+      const heading=surahHeadings[sura-1];if(!heading)return null;
+      for(let pi=heading.pageIndex;pi<pages.length;pi++){
+        const first=pi===heading.pageIndex?heading.lineIndex+1:0;
+        for(let li=first;li<pages[pi].length;li++){
+          const line=String(pages[pi][li]||"");
+          if(!line.trim())continue;
+          if(line.startsWith("بِسْمِ"))continue;
+          if(SURA_LINE.test(line))continue;
+          return {pageIndex:pi,lineIndex:li};
+        }
+      }
+      return null;
+    }
     pages.forEach((page,pageIndex)=>page.forEach((line,lineIndex)=>{
       const text=String(line||"");
       for(const match of text.matchAll(/[٠-٩]+/g)){
@@ -325,11 +341,7 @@
     const ordinalOf=(sura,aya)=>offsets[sura-1]+aya-1;
     function findStartPosition(sura,aya){
       const target=markerByKey.get(sura+":"+aya);if(!target)return null;
-      if(aya===1){
-        const lines=pages[target.pageIndex],heading=lines.findIndex(line=>SURA_LINE.test(String(line||"")));
-        if(heading>=0){let li=heading+1;if(String(lines[li]||"").startsWith("بِسْمِ"))li++;while(li<15&&!String(lines[li]||"").trim())li++;return li<15?{pageIndex:target.pageIndex,lineIndex:li}:null;}
-        if(sura===1){let li=lines.findIndex(line=>String(line||"").startsWith("بِسْمِ"));if(li>=0){li++;while(li<15&&!String(lines[li]||"").trim())li++;return li<15?{pageIndex:target.pageIndex,lineIndex:li}:null;}}
-      }
+      if(aya===1)return findSurahStart(sura);
       const previous=markers[target.ordinal-1];if(!previous)return null;
       const tail=previous.line.slice(previous.endIndex).replace(/[۩۞\s]/gu,"");
       if(tail)return {pageIndex:previous.pageIndex,lineIndex:previous.lineIndex};
@@ -391,7 +403,23 @@
     const markers = [];
     const markerByKey = new Map();
     const firstMarkerByPage = new Array(pages.length).fill(null);
+    const surahHeadings = [];
     let suraIndex = 0, ayahNo = 0, ordinal = 0;
+    pages.forEach((page,pageIndex) => page.forEach((line,lineIndex) => { if(SURA_LINE.test(String(line || ""))) surahHeadings.push({pageIndex,lineIndex}); }));
+    if(surahHeadings.length !== 114) throw new Error("মদিনা মুসহাফে ১১৪টি সূরার শিরোনাম শনাক্ত করা যায়নি");
+    function findSurahStart(sura){
+      const heading = surahHeadings[sura-1];
+      if(!heading) return null;
+      for(let pageIndex=heading.pageIndex;pageIndex<pages.length;pageIndex++){
+        const firstLine = pageIndex===heading.pageIndex ? heading.lineIndex+1 : 0;
+        for(let lineIndex=firstLine;lineIndex<pages[pageIndex].length;lineIndex++){
+          const line = String(pages[pageIndex][lineIndex] || "");
+          if(!line.trim() || line.startsWith("بِسْمِ") || SURA_LINE.test(line)) continue;
+          return {pageIndex,lineIndex};
+        }
+      }
+      return null;
+    }
     pages.forEach((page,pageIndex) => {
       page.forEach((line,lineIndex) => {
         const text = String(line || "");
@@ -415,17 +443,7 @@
         const lineIndex = pages[0].findIndex(line => String(line || "").startsWith("بِسْمِ"));
         return lineIndex >= 0 ? {pageIndex:0,lineIndex} : null;
       }
-      if(aya === 1){
-        const targetMarker = markerByKey.get(keyOf(sura,aya));
-        if(!targetMarker) return null;
-        const lines = pages[targetMarker.pageIndex];
-        const headingIndex = lines.findIndex(line => /^سُورَةُ\s/.test(String(line || "")));
-        if(headingIndex >= 0){
-          let lineIndex = headingIndex + 1;
-          if(String(lines[lineIndex] || "").startsWith("بِسْمِ")) lineIndex++;
-          return lineIndex < 15 ? {pageIndex:targetMarker.pageIndex,lineIndex} : null;
-        }
-      }
+      if(aya === 1) return findSurahStart(sura);
       const previous = markers[targetOrdinal-1];
       if(!previous) return null;
       const tail = previous.line.slice(previous.endIndex).replace(/[۩۞\s]/gu,"");
