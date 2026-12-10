@@ -180,7 +180,8 @@
     }
 
     if(layout === "madina15" && frameTemplate && frameData){
-      const frame = frameTemplate.cloneNode(true);
+      const selectedFrame = firstPageSurah ? frameTemplate.rosette : frameTemplate.plain;
+      const frame = selectedFrame.cloneNode(true);
       /* একদম ভেতরের পাতলা বর্ডার (rect x=86,y=86) বাদ */
       frame.querySelectorAll('rect[x="86"][y="86"]').forEach(node => node.remove());
       frame.classList.add("qx-mushaf-frame");
@@ -192,7 +193,7 @@
         const node = frame.querySelector("#" + id);
         if(node) node.textContent = value;
       };
-      setFrameText("qx-surah-name",String(surahLabel || "").replace(/^سُورَةُ\s*/,""));
+      setFrameText("qx-surah-name",String(firstPageSurah || "").replace(/^سُورَةُ\s*/,""));
       setFrameText("qx-juz","الجزء " + mxArabicDigits(frameData.juzByPage[pageIndex] || 1));
       setFrameText("qx-page-no",mxArabicDigits(pageIndex+1));
       const events = frameData.eventsByPage[pageIndex] || [];
@@ -286,12 +287,19 @@
     return meta;
   }
   async function fetchMadaniFrame(){
-    const response = await fetch("./images/mushaf-madina-plain.svg");
-    if(!response.ok) throw new Error("মদিনা মুসহাফের পৃষ্ঠা-ফ্রেম লোড করা যায়নি");
-    const source = await response.text();
-    const doc = new DOMParser().parseFromString(source,"image/svg+xml");
-    if(doc.querySelector("parsererror")) throw new Error("মদিনা মুসহাফের SVG ফ্রেমটি সঠিক নয়");
-    return document.importNode(doc.documentElement,true);
+    async function load(path){
+      const response = await fetch(path);
+      if(!response.ok) throw new Error("মদিনা মুসহাফের পৃষ্ঠা-ফ্রেম লোড করা যায়নি");
+      const source = await response.text();
+      const doc = new DOMParser().parseFromString(source,"image/svg+xml");
+      if(doc.querySelector("parsererror")) throw new Error("মদিনা মুসহাফের SVG ফ্রেমটি সঠিক নয়");
+      return document.importNode(doc.documentElement,true);
+    }
+    const [plain,rosette] = await Promise.all([
+      load("./images/mushaf-madina-plain.svg"),
+      load("./images/mushaf-madina-rosette.svg")
+    ]);
+    return {plain,rosette};
   }
   async function fetchIndopakFrames(){
     if(typeof DecompressionStream!=="function") throw new Error("এই ব্রাউজারে SVG ফ্রেম ডিকম্প্রেশন সমর্থিত নয়");
