@@ -2335,14 +2335,6 @@ body.bars-hidden .home-browse-nav.is-sticky {
   white-space: nowrap;
 }
 
-.qx-more-tools-divider::before,
-.qx-more-tools-divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--qx-border);
-}
-
 /* [CLASS qx-gh-*] end */
 /* [CLASS qx-sn-*] start */
 .qx-sn {
