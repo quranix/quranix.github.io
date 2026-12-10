@@ -410,7 +410,7 @@ function pushReaderState(){
 /* In-app history: one entry per open popup, one for any non-home page, one for the reader.
    Browser back, Android back and the swipe gesture all go through this. */
 var qxNav = {
-  overlaySelector: ".modal-overlay, .ac-ov, .sheet-ov, #gridPopupOverlay.open, .hijri-info-overlay.open",
+  overlaySelector: ".modal-overlay, .ac-ov, .sheet-ov, .qx-custom-copy-overlay, #gridPopupOverlay.open, .hijri-info-overlay.open",
   ovPushed: 0,
   stale: 0,
   ignore: 0,
@@ -523,7 +523,8 @@ const QX_GESTURES = [
   { id: "dbl",      icon: "touch_double",  label: "ডাবল ট্যাপ",        hint: "আয়াতে ডাবল ট্যাপ করে সংরক্ষণ করুন" },
   { id: "long",     icon: "touch_long", label: "লং প্রেস",           hint: "আয়াত চেপে ধরে অতিরিক্ত অপশন খুলুন" },
   { id: "ptr",      icon: "progress_activity",    label: "টেনে রিফ্রেশ",       hint: "পেজের একদম ওপরে থেকে নিচে টেনে রিফ্রেশ করুন" },
-  { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বা My Space পেজে চেপে ধরে সাজানোর অপশন খুলুন" }
+  { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বা My Space পেজে চেপে ধরে সাজানোর অপশন খুলুন" },
+  { id: "popup",    icon: "close",      label: "পপআপ সোয়াইপে বন্ধ",   hint: "পপআপ বা ডায়ালগ ওপর, নিচ, বাঁ বা ডানে সোয়াইপ করে বন্ধ করুন" }
 ];
 function qxGestureCfg(){
   try{ return JSON.parse(localStorage.getItem("qxGestures") || "{}") || {}; }catch(e){ return {}; }
@@ -671,7 +672,7 @@ function qxReaderStep(dir){
     return true;                                // root footer পেজে আগের navigation বজায় থাকবে
   }
   document.addEventListener("touchstart", function(e){
-    track = e.touches.length === 1 && window.innerWidth < 900 && !blocked(e.target);
+    track = e.touches.length === 1 && window.innerWidth < 900 && !blocked(e.target) && !(e.target.closest && e.target.closest(qxNav.overlaySelector));
     if (!track) return;
     sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
   }, { passive: true });
@@ -815,6 +816,129 @@ function qxReaderStep(dir){
     card.classList.remove("qx-dbl-pulse"); void card.offsetWidth; card.classList.add("qx-dbl-pulse");
   });
 })();
+// [POPUP-SWIPE-DISMISS] start
+/* পপআপ/ডায়ালগ/শিট যেকোনো চার দিকে (ওপর, নিচ, বাঁ, ডান) সোয়াইপ করে বন্ধ।
+   বন্ধ করার সময় পপআপের নিজের backdrop-click হ্যান্ডলারই চালানো হয়, তাই প্রতিটি পপআপের নিজস্ব cleanup
+   (promise resolve, keydown সরানো, history sync) আগের মতোই হয়। পপআপ বন্ধ না হলে নিজে থেকে ফিরে আসে।
+   স্ক্রল হওয়া তালিকা, ইনপুট, স্লাইডার ও data-no-swipe অংশে চলে না। চালু/বন্ধ: জেসচার সেটিংসের "popup"। */
+(function(){
+  const LOCK = 10, MIN_DIST = 80, FRAC = 0.28, FLING = 0.6;
+  let g = null;
+
+  function isOpen(ov){ return ov.isConnected && ov.matches(qxNav.overlaySelector); }
+  function panelOf(ov, t){
+    let n = t;
+    while (n && n.parentElement !== ov) n = n.parentElement;
+    return n || ov.firstElementChild;
+  }
+  function inspect(t, ov, panel){
+    const r = { up: false, down: false, noX: false, noAll: false };
+    for (let el = t; el && el.nodeType === 1; el = el.parentElement) {
+      const tag = el.tagName;
+      if (tag === "TEXTAREA" || tag === "SELECT" || tag === "AUDIO" || tag === "VIDEO" || el.isContentEditable) r.noAll = true;
+      if (tag === "INPUT" && ["checkbox", "radio", "button", "submit"].indexOf(el.type) < 0) r.noAll = true;
+      if (el.hasAttribute("data-no-swipe")) r.noAll = true;
+      const cs = getComputedStyle(el);
+      if (el !== panel && el !== ov && cs.touchAction === "none") r.noAll = true;
+      if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+        if (el.scrollTop > 0) r.up = true;
+        if (el.scrollTop + el.clientHeight < el.scrollHeight - 1) r.down = true;
+      }
+      if (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 4) r.noX = true;
+      if (el === ov) break;
+    }
+    return r;
+  }
+  function clean(s){
+    s.panel.style.removeProperty("translate");
+    s.panel.style.removeProperty("will-change");
+    s.panel.style.transition = s.o.pt;
+    s.ov.style.transition = s.o.ot;
+    s.ov.style.opacity = s.o.oo;
+  }
+  function move(s, off){
+    s.panel.style.translate = s.axis === "y" ? "0 " + off + "px" : off + "px 0";
+  }
+  function snap(s){
+    s.panel.style.transition = "translate .18s ease-out";
+    s.ov.style.transition = "opacity .18s ease-out";
+    move(s, 0);
+    s.ov.style.opacity = s.o.oo || "1";
+    setTimeout(function(){ clean(s); }, 200);
+  }
+  function dismiss(s){
+    s.panel.style.transition = "translate .2s ease-in";
+    s.ov.style.transition = "opacity .2s ease-in";
+    move(s, s.sign * (s.axis === "y" ? window.innerHeight : window.innerWidth));
+    s.ov.style.opacity = "0";
+    setTimeout(function(){
+      s.ov.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      setTimeout(function(){
+        if (isOpen(s.ov)) snap(s);   // পপআপ নিজে বন্ধ হতে চায়নি
+        else clean(s);
+      }, 250);
+    }, 200);
+  }
+  function finish(cancelled){
+    const s = g; g = null;
+    if (!s || !s.axis) return;
+    if (Date.now() - s.lastT > 120) s.vel = 0;
+    const size = s.axis === "y" ? s.panel.offsetHeight : s.panel.offsetWidth;
+    const far = s.dist > Math.max(MIN_DIST, size * FRAC);
+    const fast = s.vel > FLING && s.dist > 24;
+    if (!cancelled && (far || fast)) dismiss(s); else snap(s);
+  }
+
+  document.addEventListener("touchstart", function(e){
+    g = null;
+    if (e.touches.length !== 1 || !qxGestureOn("popup")) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const ov = t.closest(qxNav.overlaySelector);
+    if (!ov) return;
+    const all = document.querySelectorAll(qxNav.overlaySelector);
+    if (all[all.length - 1] !== ov) return;                 // শুধু সবার ওপরের পপআপ
+    if (window.getSelection && String(window.getSelection())) return;
+    const panel = panelOf(ov, t);
+    if (!panel) return;
+    const st = inspect(t, ov, panel);
+    if (st.noAll) return;
+    const p = e.touches[0];
+    g = { ov: ov, panel: panel, st: st, x: p.clientX, y: p.clientY, axis: null, sign: 1, dist: 0, lastD: 0, lastT: Date.now(), vel: 0, o: null };
+  }, { passive: true });
+
+  document.addEventListener("touchmove", function(e){
+    if (!g) return;
+    if (e.touches.length !== 1) { finish(true); return; }
+    const p = e.touches[0], dx = p.clientX - g.x, dy = p.clientY - g.y;
+    if (!g.axis) {
+      const ax = Math.abs(dx), ay = Math.abs(dy);
+      if (ax < LOCK && ay < LOCK) return;
+      if (ay >= ax) {
+        if (dy > 0 ? g.st.up : g.st.down) { g = null; return; }   // ভেতরের তালিকা স্ক্রল করার কথা
+        g.axis = "y"; g.sign = dy > 0 ? 1 : -1;
+      } else {
+        if (g.st.noX) { g = null; return; }
+        g.axis = "x"; g.sign = dx > 0 ? 1 : -1;
+      }
+      g.o = { pt: g.panel.style.transition, ot: g.ov.style.transition, oo: g.ov.style.opacity };
+      g.panel.style.transition = "none"; g.ov.style.transition = "none";
+      g.panel.style.willChange = "translate";
+    }
+    if (e.cancelable) e.preventDefault();
+    const d = (g.axis === "y" ? dy : dx) * g.sign;
+    g.dist = Math.max(0, d);
+    const now = Date.now(), dt = now - g.lastT;
+    if (dt >= 8) { g.vel = g.vel * 0.5 + ((g.dist - g.lastD) / dt) * 0.5; g.lastD = g.dist; g.lastT = now; }
+    move(g, g.dist * g.sign);
+    g.ov.style.opacity = String(Math.max(0.25, 1 - g.dist / (g.axis === "y" ? window.innerHeight : window.innerWidth)));
+  }, { passive: false });
+
+  document.addEventListener("touchend", function(){ finish(false); }, { passive: true });
+  document.addEventListener("touchcancel", function(){ finish(true); }, { passive: true });
+})();
+// [POPUP-SWIPE-DISMISS] end
+
 // [GESTURES: swipe, pull-to-refresh, long-press] end
 
 // [ANDROID-BACK (Capacitor)] start
@@ -2051,29 +2175,11 @@ function qxOpenSettingsPopup(kind) {
     return;
   }
   if (kind === "quran") {
-    const readingMode = window.qxGetReadingMode ? window.qxGetReadingMode() : "normal";
-    section.appendChild(choiceField("পাঠের ধরন", [
-      ["normal", "সাধারণ পাঠ"],
-      ["focus", "ফোকাস পাঠ"],
-      ["mushaf", "মুসহাফ পাঠ"]
-    ], val => readingMode === val, val => {
-      if (typeof window.qxSetReadingMode !== "function") return;
-      window.qxSetReadingMode(val);
-      if (val !== "mushaf") {
-        showToast(val === "focus" ? "ফোকাস পাঠ চালু হয়েছে" : "সাধারণ পাঠ চালু হয়েছে");
-      }
-    }));
-    section.appendChild(mk("p", "qx-g-hint", "ফোকাস পাঠে Reader-এর Header ও Navigation লুকানো থাকে। মুসহাফ পাঠে পৃষ্ঠা-ভিত্তিক পাঠ খুলবে।"));
-
     const readingLinks = mk("div", "qx-settings-links");
     [
       qxRow("translate", "অনুবাদ নির্বাচন", "বাংলা ও ইংরেজি অনুবাদ", function(){ window.qxOpenSettingsPopup("translation"); }),
       qxRow("auto_stories", "তাফসির নির্বাচন", "পছন্দের তাফসির বেছে নিন", function(){ window.qxOpenSettingsPopup("tafsir"); }),
-      qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); }),
-      qxRow("menu_book", "মুসহাফ পাঠ", "ইন্দোপাক ও মদিনা · ১৫ লাইন", function(){
-        close();
-        if(typeof window.qxOpenMushaf === "function") window.qxOpenMushaf();
-      })
+      qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); })
     ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
     section.appendChild(readingLinks);
 

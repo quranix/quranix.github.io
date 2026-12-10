@@ -1297,6 +1297,15 @@ window.addEventListener("scroll", () => {
   const toggle = document.getElementById("qxAutoScrollToggle");
   const focus = document.getElementById("qxReaderFocus");
   const home = document.getElementById("qxReaderHome");
+  /* মুসহাফ পাঠ: Quran সেটিংসের বদলে এখন ফুটার বারে (হোম বাটনের আগে)। */
+  if (home && home.parentNode && !document.getElementById("qxReaderMushaf")) {
+    const mushafBtn = document.createElement("button");
+    mushafBtn.type = "button"; mushafBtn.id = "qxReaderMushaf";
+    mushafBtn.setAttribute("aria-label", "মুসহাফ পাঠ খুলুন"); mushafBtn.title = "মুসহাফ পাঠ";
+    mushafBtn.innerHTML = '<span class="ms">menu_book</span><span>মুসহাফ</span>';
+    mushafBtn.addEventListener("click", function(){ if (typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); });
+    home.parentNode.insertBefore(mushafBtn, home);
+  }
   const floatBar = document.getElementById("qxAutoScrollFloat");
   const floatToggle = document.getElementById("qxAutoScrollFloatToggle");
   const collapse = document.getElementById("qxAutoScrollCollapse");
@@ -3805,6 +3814,8 @@ function qxSyncHeader(){
     requestAnimationFrame(function(){ window.scrollTo(0, y); });
     return mode;
   }
+  /* সেটিংসের "পাঠের ধরন" সরানো হয়েছে; আগে সেভ করা focus/mushaf মোডে আটকে না থাকতে সাধারণ পাঠে ফেরানো হলো। */
+  if (getMode() !== "normal") { try { localStorage.setItem(KEY, "normal"); } catch(e){} }
   applyMode(getMode());
   window.qxGetReadingMode = getMode;
   window.qxSetReadingMode = setMode;
