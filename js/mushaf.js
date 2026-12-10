@@ -315,6 +315,8 @@
     }
     return {pageIndex:target.pageIndex,lineIndex:target.lineIndex};
   }
+  /* ইন্দোপাক ফ্রেম SVG-তে মার্জিন-চিহ্নের গ্রুপ (qx-marker-১…৪) */
+  const MUSHAF_INDOPAK_MARKERS = 4;
   function buildIndopakFrameData(pages,meta){
     const suras=meta.suras,totalAyas=suras.reduce((sum,sura)=>sum+Number(sura.ayas||0),0);
     if(pages.length!==610||suras.length!==114||totalAyas!==6236) throw new Error("ইন্দোপাক মুসহাফের পৃষ্ঠা বা সূরা-তথ্যের সংখ্যা মেলেনি");
@@ -355,6 +357,7 @@
     const ordinalOf=(sura,aya)=>offsets[sura-1]+aya-1;
     function findStartPosition(sura,aya){
       const target=markerByKey.get(sura+":"+aya);if(!target)return null;
+      if(sura===1&&aya===1){const lineIndex=pages[0].findIndex(line=>String(line||"").startsWith("بِسْمِ"));return lineIndex>=0?{pageIndex:0,lineIndex}:null;}
       if(aya===1)return findSurahStart(sura);
       const previous=markers[target.ordinal-1];if(!previous)return null;
       const tail=previous.line.slice(previous.endIndex).replace(/[۩۞\s]/gu,"");
@@ -372,35 +375,56 @@
       if(!position||position.lineIndex<0||position.lineIndex>=15)throw new Error("ইন্দোপাক মুসহাফের ইভেন্ট-অবস্থান নির্ণয় করা যায়নি: "+event.type+" "+event.sura+":"+event.aya);
       const mapped={...event,...position,ordinal:ordinalOf(Number(event.sura),Number(event.aya))};
       if(event.type==="juz")juzEvents.push(mapped);
-      if(event.type==="hizb"||event.type==="sajda")eventsByPage[position.pageIndex].push(mapped);
+      if(event.type==="hizb"||event.type==="sajda"||event.type==="manzil")eventsByPage[position.pageIndex].push(mapped);
     }
-    eventsByPage.forEach(list=>list.sort((a,b)=>a.lineIndex-b.lineIndex));
-    if(eventsByPage.some(list=>list.length>2))throw new Error("ইন্দোপাক পৃষ্ঠায় প্রত্যাশার চেয়ে বেশি হিজব/সিজদা চিহ্ন পাওয়া গেছে");
+    /* রুকু: মেটার তালিকা নয়, ইন্দোপাক লেখার নিজের রুকু-চিহ্ন (ࣖ, আয়াত-নম্বরের পরে) যে লাইনে আছে সেখানেই */
+    let rukuIndex=0;
+    pages.forEach((page,pageIndex)=>page.forEach((line,lineIndex)=>{
+      for(const match of String(line||"").matchAll(/\u08D6/gu)){
+        rukuIndex++;
+        eventsByPage[pageIndex].push({type:"ruku",index:rukuIndex,pageIndex,lineIndex,offset:match.index});
+      }
+    }));
+    eventsByPage.forEach(list=>list.sort((a,b)=>a.lineIndex-b.lineIndex||(a.offset||0)-(b.offset||0)));
+    if(eventsByPage.some(list=>list.length>MUSHAF_INDOPAK_MARKERS))throw new Error("ইন্দোপাক পৃষ্ঠায় প্রত্যাশার চেয়ে বেশি মার্জিন-চিহ্ন পাওয়া গেছে");
     let currentJuz=1;
     const juzByPage=pages.map((page,pageIndex)=>{const first=firstMarkerByPage[pageIndex];if(first)for(const event of juzEvents){if(event.ordinal<=first.ordinal)currentJuz=Number(event.index);else break;}return currentJuz;});
     return {eventsByPage,juzByPage};
   }
+  /* ইন্দোপাক মার্জিন-চিহ্ন: হিজব ✳, সিজদা (রোজেট), রুকু ع, মঞ্জিল (منزل + নম্বর)।
+     একই লাইনে একাধিক চিহ্ন হলে লাইনের মাঝ বরাবর উপর-নিচে সাজাও, যাতে একটার উপর আরেকটা না পড়ে। */
+  const MUSHAF_INDOPAK_SYMBOL = { hizb:"#qx-sym-star", sajda:"#qx-sym-rosette", ruku:"#qx-sym-ruku", manzil:"#qx-sym-manzil" };
+  const MUSHAF_MARKER_STEP = 58; /* মেডেলের ব্যাস (৫৪) + ফাঁক, SVG একক */
   function positionIndopakMarkers(page,pageIndex,frameData){
     if(!page||!frameData)return;
     const frame=page.querySelector(".qx-mushaf-frame");
     if(!frame)return;
     const events=frameData.eventsByPage[pageIndex]||[];
     const pageRect=page.getBoundingClientRect();
+    const lines=page.querySelectorAll(".qx-mushaf-line");
+    const perLine=new Map();
+    events.forEach(event=>perLine.set(event.lineIndex,(perLine.get(event.lineIndex)||0)+1));
+    const seenOnLine=new Map();
     events.forEach((event,index)=>{
       const marker=frame.querySelector("#qx-marker-"+(index+1));
-      const line=page.querySelectorAll(".qx-mushaf-line")[event.lineIndex];
+      const line=lines[event.lineIndex];
       if(!marker||!line)return;
       const rect=line.getBoundingClientRect();
-      const y=((rect.top+rect.height/2-pageRect.top)/pageRect.height)*1840;
+      const count=perLine.get(event.lineIndex)||1;
+      const slot=seenOnLine.get(event.lineIndex)||0;
+      seenOnLine.set(event.lineIndex,slot+1);
+      const y=((rect.top+rect.height/2-pageRect.top)/pageRect.height)*1840+(slot-(count-1)/2)*MUSHAF_MARKER_STEP;
       marker.removeAttribute("display");
       marker.setAttribute("transform","translate(1306 "+y.toFixed(2)+")");
-      const label=event.type==="hizb"?"হিজব "+event.index:"সিজদা";
+      const label=event.type==="hizb"?"হিজব "+event.index:event.type==="ruku"?"রুকু":event.type==="manzil"?"মঞ্জিল "+event.index:"সিজদা";
       marker.setAttribute("role","img");marker.setAttribute("aria-label",label);
       const oldTitle=marker.querySelector("title");if(oldTitle)oldTitle.remove();
       const title=document.createElementNS("http://www.w3.org/2000/svg","title");
       title.textContent=label;marker.insertBefore(title,marker.firstChild);
       const symbol=marker.querySelector(".qx-marker-symbol");
-      if(symbol){const href=event.type==="sajda"?"#qx-sym-rosette":"#qx-sym-star";symbol.setAttribute("href",href);symbol.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",href);}
+      if(symbol){const href=MUSHAF_INDOPAK_SYMBOL[event.type]||MUSHAF_INDOPAK_SYMBOL.hizb;symbol.setAttribute("href",href);symbol.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",href);}
+      const text=marker.querySelector(".qx-marker-label");
+      if(text)text.textContent=event.type==="manzil"?mxArabicDigits(event.index):"";
     });
   }
 
