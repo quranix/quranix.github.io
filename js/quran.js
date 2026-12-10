@@ -4083,8 +4083,8 @@ async function openJuz(n, y){
     const availableWidth = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const availableHeight = viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     const fitWidth = viewport.dataset && viewport.dataset.fit === "width";
-    const pageWidth = Math.max(1,fitWidth ? Math.min(520,availableWidth) : Math.min(520,availableWidth,availableHeight * 17 / 27));
-    const pageHeight = pageWidth * 27 / 17;
+    const pageWidth = Math.max(1,fitWidth ? Math.min(640,availableWidth) : Math.min(640,availableWidth,availableHeight * 5 / 7));
+    const pageHeight = pageWidth * 7 / 5;
     root.style.width = pageWidth + "px";
     root.style.height = pageHeight + "px";
     /* বর্ডারের ভেতরের কিনারা থেকে টেক্সট শুরু হবে: প্যাডিং ও ফন্ট পেজের মাপের অনুপাতে (px) */
