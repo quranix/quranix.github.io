@@ -196,7 +196,8 @@
     }
 
     if(layout === "madina15" && frameTemplate && frameData){
-      const frame = frameTemplate.cloneNode(true);
+      const selectedFrame = (firstPageSurah ? frameTemplate.rosette : frameTemplate.plain);
+      const frame = selectedFrame.cloneNode(true);
       frame.classList.add("qx-mushaf-frame");
       frame.setAttribute("preserveAspectRatio","none");
       frame.setAttribute("role","img");
@@ -302,12 +303,19 @@
     return meta;
   }
   async function fetchMadaniFrame(){
-    const response = await fetch("./images/mushaf-madina-plain.svg");
-    if(!response.ok) throw new Error("মদিনা মুসহাফের পৃষ্ঠা-ফ্রেম লোড করা যায়নি");
-    const source = await response.text();
-    const doc = new DOMParser().parseFromString(source,"image/svg+xml");
-    if(doc.querySelector("parsererror")) throw new Error("মদিনা মুসহাফের SVG ফ্রেমটি সঠিক নয়");
-    return document.importNode(doc.documentElement,true);
+    async function load(path){
+      const response = await fetch(path);
+      if(!response.ok) throw new Error("মদিনা মুসহাফের পৃষ্ঠা-ফ্রেম লোড করা যায়নি");
+      const source = await response.text();
+      const doc = new DOMParser().parseFromString(source,"image/svg+xml");
+      if(doc.querySelector("parsererror")) throw new Error("মদিনা মুসহাফের SVG ফ্রেমটি সঠিক নয়");
+      return document.importNode(doc.documentElement,true);
+    }
+    const [plain,rosette] = await Promise.all([
+      load("./images/mushaf-madina-plain.svg"),
+      load("./images/mushaf-madina-rosette.svg")
+    ]);
+    return {plain,rosette};
   }
   async function fetchIndopakFrames(){
     if(typeof DecompressionStream!=="function") throw new Error("এই ব্রাউজারে SVG ফ্রেম ডিকম্প্রেশন সমর্থিত নয়");
@@ -851,7 +859,7 @@
     let pageNo = 1;
     let layout = "indopak15";
     let madinaFontFace = null;
-    let madinaFrameTemplate = null;
+    let madinaFrameTemplates = null;
     let madinaFrameData = null;
     let madinaMeta = null;
     let indopakFrameTemplates = null;
@@ -881,7 +889,7 @@
       updateInfo(pageNo);
       previous.disabled = pageNo === 1;
       next.disabled = pageNo === pages.length;
-      viewport.replaceChildren(makePage(pages,pageNo-1,layout,madinaFrameTemplate,madinaFrameData,pageSurah[pageNo-1],indopakFrameTemplates,indopakFrameData));
+      viewport.replaceChildren(makePage(pages,pageNo-1,layout,madinaFrameTemplates,madinaFrameData,pageSurah[pageNo-1],indopakFrameTemplates,indopakFrameData));
       requestAnimationFrame(() => {
         const page=viewport.firstElementChild;
         fitMushafPage(page,viewport);
@@ -908,7 +916,7 @@
       try { localStorage.setItem("qx_mushaf_layout",layout); } catch(e) {}
       pages = [];
       pageSurah = [];
-      madinaFrameTemplate = null;
+      madinaFrameTemplates = null;
       madinaFrameData = null;
       madinaMeta = null;
       indopakFrameTemplates = null;
@@ -968,7 +976,7 @@
           if(requestId !== loadSequence) return;
           pages = loadedPages;
           madinaMeta = loadedMeta;
-          madinaFrameTemplate = loadedFrame;
+          madinaFrameTemplates = loadedFrame;
         }
         if(requestId !== loadSequence) return;
         if(!Array.isArray(pages) || !pages.length) throw new Error("মুসহাফের ডেটা পাওয়া যায়নি");
