@@ -6,6 +6,7 @@
   const style = document.createElement("style");
   style.id = "qx-mushaf-styles";
   style.textContent = "/* Quranix Mushaf styles — injected by js/mushaf.js */\n.qx-mushaf-overlay{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;width:100%;height:100vh;height:100dvh;min-height:0;background:var(--qx-bg);color:var(--qx-text-color);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}\nbody.qx-mushaf-open>header,body.qx-mushaf-open>#nav{display:none}\n.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-header,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-toolbar,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-status,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-navigation{display:none}\n.qx-mushaf-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 16px;border-bottom:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-header strong{font-size:var(--qx-fs-lg)}\n.qx-mushaf-actions{display:flex;align-items:center;gap:8px}\n.qx-mushaf-iconbtn{width:38px;height:38px;padding:0;border:1px solid var(--qx-border);border-radius:50%;background:transparent;color:var(--qx-text-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}\n.qx-mushaf-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-toolbar select{flex:1;min-width:0;max-width:260px;min-height:36px;padding:5px 10px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);font:inherit}\n.qx-mushaf-pagebox{display:flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);flex:none}\n.qx-mushaf-pagebox input{width:46px;min-height:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:center;-moz-appearance:textfield;appearance:textfield}\n.qx-mushaf-pagebox input::-webkit-outer-spin-button,.qx-mushaf-pagebox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}\n.qx-mushaf-pagebox input:focus{outline:none}\n.qx-mushaf-pagebox:focus-within{border-color:var(--qx-main-color)}\n.qx-mushaf-page-count{font-size:var(--qx-fs-sm);color:var(--qx-meta-color);white-space:nowrap}\n.qx-mushaf-status{flex:none;margin:0;padding:8px 12px;text-align:center;color:var(--qx-meta-color);font-size:var(--qx-fs-sm)}\n.qx-mushaf-status:empty{display:none}\n.qx-mushaf-status .qx-btn{margin-inline-start:8px}\n.qx-mushaf-viewport{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;justify-content:center;align-items:center;padding:8px;background:var(--qx-outer-bg)}\n.qx-mushaf-viewport[data-fit=\"width\"]{align-items:flex-start}\n.qx-mushaf-page{position:relative;width:min(100%,500px);height:auto;aspect-ratio:17/27;flex:none;box-sizing:border-box;display:grid;grid-template-rows:repeat(15,minmax(0,1fr));padding:0 2.35%;border:1px solid #d6d0c4;background:#fff;color:#171717;box-shadow:0 3px 16px rgba(0,0,0,.12);line-height:1.25;white-space:nowrap;direction:rtl;text-align:right;overflow:hidden}\n.qx-mushaf-indopak{font-family:\"DigitalKhatt IndoPak\",\"Scheherazade New\",serif;background-image:none}.qx-mushaf-indopak.qx-mushaf-surah-start{background-image:none}\n.qx-mushaf-madina{font-family:\"DigitalKhatt New Madina\",\"Scheherazade New\",serif;background-image:none}.qx-mushaf-madina.qx-mushaf-surah-start{background-image:none}\n.qx-mushaf-frame{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none;overflow:visible}.qx-mushaf-line{position:relative;z-index:1;min-width:0;max-width:100%;margin-block:auto;line-height:1.25;white-space:nowrap;overflow:visible;text-align:justify;text-align-last:justify;font-weight:400}\n.qx-mushaf-line:first-child{padding-top:.4em}\n.qx-mushaf-sura,.qx-mushaf-basmala{width:100%;text-align:center;text-align-last:center;position:relative}\n.qx-mushaf-sura{width:90%;margin-inline:auto}\n.qx-mushaf-sura{background-position:top;background-repeat:no-repeat;background-size:contain;background-origin:content-box;background-clip:content-box;box-sizing:content-box}.qx-mushaf-madina .qx-mushaf-sura{background-image:url(../images/sura-heading-madani.svg)}\n.qx-mushaf-indopak .qx-mushaf-sura{background-image:url(../images/sura-heading-indopak.svg)}\n.qx-mushaf-sura-text{position:relative;top:-.15em;font-size:.9em}\n.qx-mushaf-initial .qx-mushaf-sura{grid-row:span 3;margin-block:0}\n.qx-mushaf-initial .qx-mushaf-sura-text{display:inline-block}\n.qx-mushaf-page:not(.qx-mushaf-initial) .qx-mushaf-sura{height:100%;margin-block:0;padding:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background-position:center}\n.qx-mushaf-basmala{top:-.2em;font-size:.95em}\n.qx-mushaf-content{word-spacing:.1px;transform-origin:right center}\n.qx-mushaf-sura{font-size:.9em}\n.qx-mushaf-basmala{font-size:.95em}\n.qx-mushaf-bism-feature{font-feature-settings:\"bism\"}\n.qx-mushaf-basm-feature{font-feature-settings:\"basm\"}\n.qx-mushaf-sajda{position:relative}\n.qx-mushaf-sajda::before{content:\"\";position:absolute;right:0;top:14%;width:100%;border-bottom:.08em solid rgba(0,0,0,.8)}\n.qx-mushaf-navigation{display:flex;flex-direction:column;gap:0;padding:2px 10px 4px;border-top:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;font-size:calc(var(--qx-fs-sm) * .88);color:var(--qx-meta-color)}\n.qx-mushaf-info-surah{font-family:\"DigitalKhatt IndoPak\",\"Scheherazade New\",serif;font-size:1.05em;color:var(--qx-text-color);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.qx-mushaf-overlay[data-layout=\"madina15\"] .qx-mushaf-info-surah{font-family:\"DigitalKhatt New Madina\",\"Scheherazade New\",serif}\n.qx-mushaf-navrow{display:flex;align-items:center;gap:6px;direction:ltr}\n.qx-mushaf-navbtn{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--qx-text-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}\n.qx-mushaf-navbtn:disabled{opacity:.35;cursor:not-allowed}\n.qx-mushaf-slider{flex:1;min-width:0;height:20px;margin:0;accent-color:var(--qx-main-color)}\n.qx-mushaf-page{filter:brightness(var(--qx-mushaf-bright,1))}\n.qx-mushaf-night .qx-mushaf-page{filter:invert(.92) hue-rotate(180deg) brightness(var(--qx-mushaf-bright,1))}\n.qx-mushaf-sheetwrap{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden;pointer-events:none;transition:visibility 0s .25s}\n.qx-mushaf-sheetwrap.open{visibility:visible;pointer-events:auto;transition:none}\n.qx-mushaf-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s ease}\n.qx-mushaf-sheetwrap.open .qx-mushaf-backdrop{opacity:1}\n.qx-mushaf-sheet{position:relative;width:100%;max-width:560px;max-height:80%;margin:0 auto;overflow:auto;box-sizing:border-box;padding:0 16px calc(14px + env(safe-area-inset-bottom));background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border);border-bottom:0;border-radius:18px 18px 0 0;transform:translateY(100%);transition:transform .25s ease}\n.qx-mushaf-sheetwrap.open .qx-mushaf-sheet{transform:translateY(0)}\n.qx-mushaf-sheet.dragging{transition:none}\n.qx-mushaf-sheet-head{position:sticky;top:0;z-index:1;padding:8px 0 8px;background:var(--qx-card-bg);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}\n.qx-mushaf-sheet-head strong{font-size:var(--qx-fs-lg)}\n.qx-mushaf-grabber{width:40px;height:4px;margin:0 auto 10px;border-radius:2px;background:color-mix(in srgb,var(--qx-meta-color) 55%,transparent)}\n.qx-mushaf-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--qx-border)}\n.qx-mushaf-row-label{min-width:0;flex:1 1 auto}\n.qx-mushaf-row-label small{display:block;margin-top:2px;color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.35}\n.qx-mushaf-seg{display:flex;flex:none;border:1px solid var(--qx-border);border-radius:var(--qx-radius);overflow:hidden}\n.qx-mushaf-seg button{padding:7px 10px;border:0;background:transparent;color:var(--qx-text-color);font:inherit;font-size:var(--qx-fs-sm);cursor:pointer}\n.qx-mushaf-seg button.on{background:var(--qx-main-color);color:var(--qx-on-main)}\n.qx-mushaf-switch{position:relative;flex:none;width:44px;height:26px;padding:0;border:0;border-radius:999px;background:var(--qx-border);cursor:pointer;transition:background-color .2s ease}\n.qx-mushaf-switch::after{content:\"\";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s ease}\n.qx-mushaf-switch.on{background:var(--qx-main-color)}\n.qx-mushaf-switch.on::after{transform:translateX(18px)}\n.qx-mushaf-range{flex:0 1 150px;min-width:0;accent-color:var(--qx-main-color)}\n.qx-mushaf-overlay input.qx-mushaf-slider,.qx-mushaf-overlay input.qx-mushaf-range{box-sizing:border-box;min-height:0;padding:0;margin-inline:0;border:0;border-radius:0;background:transparent;box-shadow:none}\n.qx-mushaf-tip{margin:4px 0 0;padding-top:10px;border-top:1px solid var(--qx-border);color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.45}\n@media(min-width:700px){.qx-mushaf-viewport{padding:14px}.qx-mushaf-page{width:min(100%,520px)}}\n@media(max-width:380px){.qx-mushaf-toolbar{gap:6px;padding-inline:8px}.qx-mushaf-toolbar select{padding-inline:6px;font-size:12px}.qx-mushaf-pagebox{padding:0 8px}.qx-mushaf-pagebox input{width:38px}.qx-mushaf-seg button{padding:7px 8px}}\n@media(prefers-reduced-motion:reduce){.qx-mushaf-overlay *{scroll-behavior:auto;transition:none}}\n";
+  style.textContent += "/* বড় বোতাম ও পড়ার মতো মাপ */\n.qx-mushaf-iconbtn{width:44px;height:44px}\n.qx-mushaf-navbtn{width:46px;height:46px}\n.qx-mushaf-navbtn svg{width:28px;height:28px}\n.qx-mushaf-toolbar select,.qx-mushaf-pagebox{min-height:44px}\n.qx-mushaf-overlay input.qx-mushaf-slider,.qx-mushaf-overlay input.qx-mushaf-range{height:36px}\n.qx-mushaf-info{font-size:max(14px,var(--qx-fs-sm))}\n.qx-mushaf-seg button{min-height:44px}\n.qx-mushaf-switch{width:54px;height:32px}\n.qx-mushaf-switch::after{width:26px;height:26px}\n.qx-mushaf-switch::before{content:\"\";position:absolute;inset:-7px -2px}\n.qx-mushaf-switch.on::after{transform:translateX(22px)}\n/* বড় লেখা: ফ্রেম ছাড়া, প্রস্থ ভরে */\n.qx-mushaf-big .qx-mushaf-viewport{padding:2px}\n.qx-mushaf-big .qx-mushaf-frame{display:none}\n.qx-mushaf-big .qx-mushaf-page{border:0;box-shadow:none}\n";
   document.head.appendChild(style);
 })();
 
@@ -78,12 +79,16 @@
     madina15:  { l: .0735, r: .0735, t: .124, b: .124, font: .0490 }
   };
 
+  /* বড় লেখা মোডে ফ্রেম থাকে না, তাই চারপাশের ফাঁকা কম আর ফন্ট বড় */
+  const MUSHAF_BIG_FIT = { l: .0235, r: .0235, t: .015, b: .015, scale: 1.11, maxFont: 36 };
+
   function fitMushafPage(root, viewport){
     if(!root || !viewport) return;
     const style = getComputedStyle(viewport);
     const availableWidth = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const availableHeight = viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-    const fitWidth = viewport.dataset && viewport.dataset.fit === "width";
+    const big = viewport.dataset && viewport.dataset.big === "1";
+    const fitWidth = big || (viewport.dataset && viewport.dataset.fit === "width");
     const pageWidth = Math.max(1,fitWidth ? Math.min(640,availableWidth) : Math.min(640,availableWidth,availableHeight * 5 / 7));
     const pageHeight = pageWidth * 7 / 5;
     root.style.width = pageWidth + "px";
@@ -91,8 +96,10 @@
     /* বর্ডারের ভেতরের কিনারা থেকে টেক্সট শুরু হবে: প্যাডিং ও ফন্ট পেজের মাপের অনুপাতে (px) */
     const fitCfg = root.classList.contains("qx-mushaf-indopak") ? MUSHAF_FIT.indopak15 : (root.classList.contains("qx-mushaf-madina") ? MUSHAF_FIT.madina15 : null);
     if(fitCfg){
-      root.style.padding = (pageHeight * fitCfg.t) + "px " + (pageWidth * fitCfg.r) + "px " + (pageHeight * fitCfg.b) + "px " + (pageWidth * fitCfg.l) + "px";
-      root.style.fontSize = Math.max(11,Math.min(28,pageWidth * fitCfg.font)) + "px";
+      const box = big ? MUSHAF_BIG_FIT : fitCfg;
+      root.style.padding = (pageHeight * box.t) + "px " + (pageWidth * box.r) + "px " + (pageHeight * box.b) + "px " + (pageWidth * box.l) + "px";
+      const fontSize = pageWidth * fitCfg.font * (big ? MUSHAF_BIG_FIT.scale : 1);
+      root.style.fontSize = Math.max(11,Math.min(big ? MUSHAF_BIG_FIT.maxFont : 28,fontSize)) + "px";
     } else {
       root.style.padding = "";
       root.style.fontSize = Math.max(12,Math.min(30,pageWidth * .055)) + "px";
@@ -728,12 +735,19 @@
     let bright = Math.max(50,Math.min(100,Number(MX_PREF.get("qx_mushaf_bright","100")) || 100));
     let swipeOn = MX_PREF.get("qx_mushaf_swipe","1") !== "0";
 
+    let big = MX_PREF.get("qx_mushaf_big","0") === "1";
+
     function applyView(){
+      overlay.classList.toggle("qx-mushaf-big",big);
+      viewport.dataset.big = big ? "1" : "0";
       overlay.classList.toggle("qx-mushaf-night",night);
       overlay.style.setProperty("--qx-mushaf-bright",String(bright / 100));
       viewport.dataset.fit = fit;
       const page = viewport.firstElementChild;
-      if(page) fitMushafPage(page,viewport);
+      if(page){
+        fitMushafPage(page,viewport);
+        if(layout === "indopak15") positionIndopakMarkers(page,pageNo-1,indopakFrameData);
+      }
     }
 
     const fitSeg = document.createElement("div");
@@ -768,6 +782,12 @@
     });
 
     sheet.append(
+      makeRow("বড় লেখা","নকশা সরিয়ে লেখা বড় করে; পৃষ্ঠা নিচে স্ক্রল করে পড়ুন",makeSwitch("বড় লেখা",big,value => {
+        big = value;
+        MX_PREF.set("qx_mushaf_big",value ? "1" : "0");
+        applyView();
+        viewport.scrollTop = 0;
+      })),
       makeRow("পৃষ্ঠা ফিট","পুরো পৃষ্ঠা এক স্ক্রিনে, অথবা প্রস্থ ভরে স্ক্রল",fitSeg),
       makeRow("উজ্জ্বলতা","",brightness),
       makeRow("রাত্রি মোড","পৃষ্ঠার রং উল্টে চোখের চাপ কমায়",makeSwitch("রাত্রি মোড",night,value => {
