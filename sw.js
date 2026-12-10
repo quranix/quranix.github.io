@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.283';
+const CACHE = 'quranix-v2.0.284';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -20,7 +20,6 @@ const CORE_ASSETS = [
   './data/mushaf-indopak-15.json',
   './data/mushaf-meta.json',
   './images/mushaf-madina-plain.svg',
-  './images/mushaf-madina-rosette.svg',
   './images/mushaf-indopak-plain.svg.gz',
   './images/mushaf-indopak-star.svg.gz',
   './fonts/digitalkhatt-indopak-vf.woff2',
