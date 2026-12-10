@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "description": "Shared ayah-based Mushaf metadata for Madani and Indo-Pak layouts.",
+  "source": null,
+  "verified": false,
+  "eventTypes": [
+    "juz",
+    "hizb",
+    "rub",
+    "manzil",
+    "ruku",
+    "sajda"
+  ],
+  "events": []
+}
