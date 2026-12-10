@@ -738,197 +738,6 @@
     await renderDownloadsPopup('open');
   }
 
-  var MP3QURAN_RECITER_NAMES = {
-    'Saood_ash-Shuraym_128kbps': 'Saud ash-Shuraim',
-    'Alafasy_128kbps': 'Mishary Rashid al-Afasy',
-    'Abdul_Basit_Murattal_192kbps': 'Abdul Basit Abdus Samad',
-    'Abdurrahmaan_As-Sudais_192kbps': 'Abdurrahman as-Sudais',
-    'MaherAlMuaiqly128kbps': 'Maher al-Muaiqly'
-  };
-
-  async function getFullQuranRecitation() {
-    var reciterId = getCurrentReciter();
-    var reciterName = MP3QURAN_RECITER_NAMES[reciterId];
-    if (!reciterName) throw new Error('বর্তমান কারির জন্য সম্পূর্ণ কুরআনের MP3 source নির্ধারিত নেই');
-
-    var reciterResponse = await fetch(
-      'https://api.mp3quran.net/v4/reciters?q=' + encodeURIComponent(reciterName) + '&locale=en'
-    );
-    if (!reciterResponse.ok) throw new Error('কারির তালিকা পাওয়া যায়নি (HTTP ' + reciterResponse.status + ')');
-    var reciterPayload = await reciterResponse.json();
-    var reciters = Array.isArray(reciterPayload.data) ? reciterPayload.data : [];
-    var reciter = reciters.find(function (item) {
-      return String(item.name_latin || '').toLowerCase().indexOf(reciterName.toLowerCase()) >= 0 ||
-        String(item.name_latin || '').toLowerCase() === reciterName.toLowerCase();
-    }) || reciters[0];
-    if (!reciter || !reciter.code) throw new Error('MP3 source-এ এই কারিকে পাওয়া যায়নি');
-
-    var listUrl = 'https://api.mp3quran.net/v4/recitations?reciter=' +
-      encodeURIComponent(reciter.code) + '&riwayah=hafs_an_asim&style=murattal&all=true';
-    var listResponse = await fetch(listUrl);
-    if (!listResponse.ok) throw new Error('কারির রেকর্ডিংয়ের তালিকা পাওয়া যায়নি (HTTP ' + listResponse.status + ')');
-    var listPayload = await listResponse.json();
-    var recitations = Array.isArray(listPayload.data) ? listPayload.data : [];
-    var recitation = recitations.find(function (item) {
-      return item.coverage && item.coverage.complete === true &&
-        Array.isArray(item.coverage.surahs) && item.coverage.surahs.length === 114;
-    });
-    if (!recitation) throw new Error('এই কারির সম্পূর্ণ ১১৪ সূরার Murattal রেকর্ডিং পাওয়া যায়নি');
-
-    var codePath = String(recitation.code).split('/').map(encodeURIComponent).join('/');
-    var detailResponse = await fetch('https://api.mp3quran.net/v4/recitations/' + codePath);
-    if (!detailResponse.ok) throw new Error('অডিওর ঠিকানা পাওয়া যায়নি (HTTP ' + detailResponse.status + ')');
-    var detailPayload = await detailResponse.json();
-    var detail = detailPayload.data;
-    if (!detail || !detail.audio || !detail.audio.base ||
-        !detail.audio.files || !detail.audio.files.original) {
-      throw new Error('অডিও source-এর তথ্য অসম্পূর্ণ');
-    }
-
-    return {
-      reciterName: reciter.name_latin || reciterName,
-      recitationCode: recitation.code,
-      surahs: detail.coverage && detail.coverage.surahs || recitation.coverage.surahs,
-      base: detail.audio.base,
-      pattern: detail.audio.files.original
-    };
-  }
-
-  function stripMp3Metadata(buffer) {
-    var bytes = new Uint8Array(buffer);
-    var start = 0;
-    var end = bytes.length;
-
-    if (bytes.length >= 10 &&
-        bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
-      var tagSize = ((bytes[6] & 0x7f) << 21) |
-        ((bytes[7] & 0x7f) << 14) |
-        ((bytes[8] & 0x7f) << 7) |
-        (bytes[9] & 0x7f);
-      start = 10 + tagSize + ((bytes[5] & 0x10) ? 10 : 0);
-    }
-
-    if (end - start >= 128 &&
-        bytes[end - 128] === 0x54 &&
-        bytes[end - 127] === 0x41 &&
-        bytes[end - 126] === 0x47) {
-      end -= 128;
-    }
-
-    if (start >= end) throw new Error('MP3 ফাইলের audio data পাওয়া যায়নি');
-    return bytes.subarray(start, end);
-  }
-
-  async function downloadFullQuranMp3(fileHandle) {
-    var job = {
-      type: 'audio-full',
-      id: String(getCurrentReciter()),
-      label: 'সম্পূর্ণ কুরআন · একটি MP3',
-      key: 'audio-full|' + String(getCurrentReciter()),
-      done: 0,
-      total: 114,
-      bytes: 0,
-      paused: false,
-      cancelled: false,
-      finished: false
-    };
-    var writer = null;
-    activeJob = job;
-    await renderDownloadsPopup('open');
-
-    try {
-      var source = await getFullQuranRecitation();
-      if (!Array.isArray(source.surahs) || source.surahs.length !== 114) {
-        throw new Error('এই রেকর্ডিংয়ে ১১৪টি সূরা সম্পূর্ণ নেই');
-      }
-      var pattern = String(source.pattern);
-      if (pattern.indexOf('{surah:03d}') < 0) {
-        throw new Error('MP3 source-এর ফাইল-প্যাটার্ন সমর্থিত নয়');
-      }
-
-      writer = await fileHandle.createWritable();
-      setProgress(job, 'কারির অডিও প্রস্তুত হচ্ছে');
-
-      for (var i = 0; i < 114; i++) {
-        await waitIfPaused(job);
-        var surahNo = i + 1;
-        if (Number(source.surahs[i]) !== surahNo) {
-          throw new Error('সূরার তালিকায় ক্রম বা তথ্যের সমস্যা হয়েছে');
-        }
-
-        var fileName = pattern.replace(/\{surah:03d\}/g, String(surahNo).padStart(3, '0'));
-        var audioUrl = source.base.replace(/\/?$/, '/') + fileName;
-        var response = await fetch(audioUrl);
-        if (!response.ok) {
-          throw new Error('সূরা ' + surahNo + '-এর অডিও পাওয়া যায়নি (HTTP ' + response.status + ')');
-        }
-
-        var audioBytes = stripMp3Metadata(await response.arrayBuffer());
-        await waitIfPaused(job);
-        await writer.write(audioBytes);
-        job.done++;
-        job.bytes += audioBytes.byteLength;
-        setProgress(job, 'সূরা ' + surahNo + '/114 যুক্ত হচ্ছে · ' + bytesLabel(job.bytes));
-      }
-
-      await writer.close();
-      writer = null;
-      job.finished = true;
-      toast('সম্পূর্ণ কুরআনের MP3 তৈরি ও ডাউনলোড সম্পন্ন হয়েছে');
-    } catch (error) {
-      if (writer) {
-        try { await writer.abort(); } catch (abortError) {}
-        writer = null;
-      }
-      job.finished = true;
-      if (error.name !== 'AbortError' && error.message !== 'cancelled') {
-        toast('একটি MP3 তৈরি করা যায়নি: ' + (error.message || 'অজানা সমস্যা'));
-      } else {
-        toast('MP3 তৈরি বাতিল করা হয়েছে');
-      }
-    }
-
-    activeJob = null;
-    await renderDownloadsPopup('open');
-  }
-
-  function startFullQuranMp3() {
-    if (activeJob && !activeJob.finished) {
-      toast('আগে চলমান ডাউনলোড শেষ বা বাতিল করুন');
-      return;
-    }
-    if (!navigator.onLine) {
-      toast('MP3 তৈরি করতে ইন্টারনেট সংযোগ প্রয়োজন');
-      return;
-    }
-    if (typeof window.showSaveFilePicker !== 'function') {
-      toast('একটি বড় MP3 সরাসরি সংরক্ষণে Chrome বা Edge ডেস্কটপ ব্যবহার করুন');
-      return;
-    }
-
-    var picker;
-    try {
-      picker = window.showSaveFilePicker({
-        suggestedName: 'Al-Quran-Full.mp3',
-        types: [{
-          description: 'MP3 audio',
-          accept: { 'audio/mpeg': ['.mp3'] }
-        }]
-      });
-    } catch (error) {
-      toast('ফাইল সংরক্ষণের ডায়ালগ খোলা যায়নি');
-      return;
-    }
-
-    picker.then(function (fileHandle) {
-      downloadFullQuranMp3(fileHandle);
-    }).catch(function (error) {
-      if (error.name !== 'AbortError') {
-        toast('ফাইল সংরক্ষণ করা যায়নি: ' + (error.message || 'অজানা সমস্যা'));
-      }
-    });
-  }
-
   function jobBusy() {
     if (activeJob && !activeJob.finished) {
       toast('আগে চলমান ডাউনলোড শেষ বা বাতিল করুন');
@@ -1523,27 +1332,6 @@
       parent.appendChild(row);
     }
 
-    function addFullQuranChoice(parent) {
-      var row = document.createElement('div');
-      row.className = 'dl-item';
-      row.dataset.qxCategory = 'audio';
-      var info = document.createElement('div');
-      info.style.cssText = 'display:flex;flex-direction:column;gap:3px;min-width:0;';
-      var name = document.createElement('b');
-      name.textContent = 'সম্পূর্ণ কুরআন · একটি MP3';
-      var note = document.createElement('small');
-      note.textContent = 'বর্তমানে নির্বাচিত কারির ১১৪টি সূরা একটি MP3 ফাইলে যুক্ত হবে';
-      info.append(name, note);
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'qx-btn ghost';
-      btn.textContent = 'MP3 তৈরি';
-      btn.onclick = startFullQuranMp3;
-      row.append(info, btn);
-      rows.push(row);
-      parent.appendChild(row);
-    }
-
     function addDownloadChoice(parent, title, buttonLabel, type, id, category) {
       var row = document.createElement('div');
       row.className = 'dl-item';
@@ -1625,7 +1413,6 @@
         (typeof TAFSIRS !== 'undefined' ? TAFSIRS : []).forEach(function (item) {
           addDownloadChoice(available, item[1], 'ডাউনলোড', 'tafsir', item[0], 'tafsir');
         });
-        addFullQuranChoice(available);
         (typeof RECITERS !== 'undefined' ? RECITERS : []).forEach(function (item) {
           addDownloadChoice(available, 'অডিও · ' + item[1], 'ডাউনলোড', 'audio', item[0], 'audio');
         });
@@ -1656,7 +1443,6 @@
             addDownloadChoice(availableList, item[1], 'ডাউনলোড', 'tafsir', item[0], 'tafsir');
           });
         } else if (activeFolder === 'audio') {
-          addFullQuranChoice(availableList);
           (typeof RECITERS !== 'undefined' ? RECITERS : []).forEach(function (item) {
             addDownloadChoice(availableList, 'অডিও · ' + item[1], 'ডাউনলোড', 'audio', item[0], 'audio');
           });
