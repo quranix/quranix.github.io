@@ -57,12 +57,22 @@
       </g>
       <use xlink:href="#qx-sym-finial" href="#qx-sym-finial" transform="scale(1 -1)"/>
     </g>
+    <g id="qx-corner-angle" fill="none" stroke-linecap="round">
+      <path d="M100 205 V100 H205" stroke-width="8" style="stroke:var(--qx-frame-gold,#b89542)"/>
+      <path d="M122 183 V122 H183" stroke-width="4.5" style="stroke:var(--qx-frame-teal,#315c70)"/>
+    </g>
   </defs>
   <rect x="24" y="24" width="1312" height="1792" fill="none" stroke-width="8" style="stroke:var(--qx-frame-gold,#b89542)"/>
   <rect x="38" y="38" width="1284" height="1764" fill="none" stroke-width="2.5" style="stroke:var(--qx-frame-teal,#315c70)"/>
   <rect x="58" y="58" width="1244" height="1724" fill="none" stroke-width="2.5" style="stroke:var(--qx-frame-teal,#315c70)"/>
   <rect x="48" y="48" width="1264" height="1744" fill="none" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round" style="stroke:var(--qx-frame-teal,#315c70)"/>
   <rect x="72" y="72" width="1216" height="1696" fill="none" stroke-width="5" style="stroke:var(--qx-frame-gold,#b89542)"/>
+  <path d="M24 24 H1336 M24 1816 H1336" fill="none" stroke-width="12" style="stroke:var(--qx-frame-gold,#b89542)"/>
+  <path d="M72 72 H1288 M72 1768 H1288" fill="none" stroke-width="8" style="stroke:var(--qx-frame-gold,#b89542)"/>
+  <use xlink:href="#qx-corner-angle" href="#qx-corner-angle"/>
+  <use xlink:href="#qx-corner-angle" href="#qx-corner-angle" transform="translate(1360 0) scale(-1 1)"/>
+  <use xlink:href="#qx-corner-angle" href="#qx-corner-angle" transform="translate(0 1840) scale(1 -1)"/>
+  <use xlink:href="#qx-corner-angle" href="#qx-corner-angle" transform="translate(1360 1840) scale(-1 -1)"/>
   <g id="qx-pill-surah" transform="translate(340 48)">
     <use xlink:href="#qx-pill-head" href="#qx-pill-head"/>
     <text id="qx-surah-name" class="qxf-text" x="0" y="10" font-size="30" direction="rtl" xml:lang="ar"></text>
