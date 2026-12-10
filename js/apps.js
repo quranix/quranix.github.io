@@ -695,7 +695,7 @@ function qxReaderStep(dir){
   function indicator(){
     if (ind) return ind;
     ind = document.createElement("div"); ind.className = "qx-ptr"; ind.setAttribute("aria-hidden", "true");
-    ind.innerHTML = '<span class="ms" data-nosnippet>refresh</span>';
+    ind.innerHTML = '<span class="ms" data-nosnippet>progress_activity</span>';
     document.body.appendChild(ind);
     return ind;
   }

@@ -1614,8 +1614,51 @@ function qxSavedHadithQuickMenu(key, h, after, memorizedView){
   actions.appendChild(menu);
   return actions;
 }
+function qxEditSavedItem(it, after){
+  const colors = [
+    ["", "ডিফল্ট"], ["yellow", "হলুদ"], ["green", "সবুজ"],
+    ["blue", "নীল"], ["pink", "গোলাপি"], ["purple", "বেগুনি"]
+  ];
+  qxSheet("বুকমার্ক সাজান", function(box, close){
+    const input = mk("input", "qx-input");
+    input.type = "text"; input.maxLength = 80;
+    input.placeholder = "নিজের নাম (ঐচ্ছিক)";
+    input.value = it.label || "";
+    box.appendChild(input);
+    const choices = mk("div", "qx-saved-color-choices");
+    let selected = it.color || "";
+    colors.forEach(function(entry){
+      const b = mk("button", "qx-saved-color");
+      b.type = "button"; b.dataset.color = entry[0]; b.title = entry[1];
+      b.setAttribute("aria-label", entry[1]);
+      b.setAttribute("aria-pressed", selected === entry[0] ? "true" : "false");
+      if (selected === entry[0]) b.classList.add("on");
+      b.onclick = function(){
+        selected = entry[0];
+        choices.querySelectorAll("button").forEach(function(button){
+          const on = button.dataset.color === selected;
+          button.classList.toggle("on", on);
+          button.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      };
+      choices.appendChild(b);
+    });
+    box.appendChild(mk("div", "qx-muted", "রং"));
+    box.appendChild(choices);
+    const save = mk("button", "qx-btn", "সংরক্ষণ করুন"); save.type = "button";
+    save.onclick = function(){
+      it.label = input.value.trim().slice(0, 80) || null;
+      it.color = selected || null;
+      qxSaveStore(); close(); after();
+    };
+    box.appendChild(save);
+    setTimeout(function(){ input.focus(); }, 60);
+  });
+}
 function qxSavedEntry(it, after){
   const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
+  if (["yellow", "green", "blue", "pink", "purple"].includes(it.color)) wrap.dataset.savedColor = it.color;
+  if (it.label) wrap.appendChild(mk("div", "qx-saved-label", it.label));
   wrap.appendChild(body);
   const sn = it.snap || {};
   if (it.c === "quran") {
@@ -1653,10 +1696,11 @@ function qxSavedEntry(it, after){
     body.appendChild(c);
   }
   const act = mk("div", "qx-saved-act");
+  const edit = mk("button", "qx-link"); edit.type = "button"; edit.innerHTML = "{{edit}} নাম ও রং"; edit.onclick = function(){ qxEditSavedItem(it, after); };
   const mv = mk("button", "qx-link"); mv.type = "button"; mv.innerHTML = "{{folder_open}} ফোল্ডারে সরান"; mv.onclick = function(){ qxMoveItem(it, after); };
   const rm = mk("button", "qx-link danger"); rm.type = "button"; rm.innerHTML = "{{delete}} সরান";
   rm.onclick = function(){ savedToggle(it.c, it.id); showToast("সংরক্ষণ সরানো হয়েছে"); after(); };
-  act.appendChild(mv); act.appendChild(rm); wrap.appendChild(act);
+  act.appendChild(edit); act.appendChild(mv); act.appendChild(rm); wrap.appendChild(act);
   return wrap;
 }
 function qxSavedEmpty(text){
@@ -1796,6 +1840,50 @@ function renderSavedRead(){
   app.appendChild(mk("div", "qx-gh", "হাদিস · " + toBn(keys.length)));
   keys.forEach(function(key){ app.appendChild(qxReadHadithEntry(key, readMap[key], renderSaved)); });
 }
+function qxRenderSavedItems(items, after){
+  const tools = mk("div", "qx-saved-tools");
+  const search = mk("input", "qx-input");
+  search.type = "search"; search.placeholder = "নাম, বিষয় বা পরিচিতি দিয়ে খুঁজুন";
+  search.setAttribute("aria-label", "সংরক্ষিত আইটেম খুঁজুন");
+  const sort = mk("select", "qx-input");
+  sort.setAttribute("aria-label", "তালিকা সাজান");
+  [["new", "নতুন আগে"], ["old", "পুরোনো আগে"], ["name", "নাম অনুযায়ী"]].forEach(function(opt){
+    const o = document.createElement("option"); o.value = opt[0]; o.textContent = opt[1]; sort.appendChild(o);
+  });
+  let query = "";
+  function render(){
+    const q = query.toLocaleLowerCase();
+    const filtered = items.filter(function(it){
+      const sn = it.snap || {};
+      const text = [it.label, it.id, sn.title, sn.book, sn.ref, sn.src, sn.ar, sn.bn, sn.en]
+        .filter(Boolean).join(" ").toLocaleLowerCase();
+      return !q || text.includes(q);
+    });
+    filtered.sort(function(a, b){
+      if (sort.value === "name") {
+        const an = (a.label || (a.snap && a.snap.title) || a.id || "").toLocaleLowerCase();
+        const bn = (b.label || (b.snap && b.snap.title) || b.id || "").toLocaleLowerCase();
+        return an.localeCompare(bn, "bn");
+      }
+      return sort.value === "old" ? a.ts - b.ts : b.ts - a.ts;
+    });
+    list.innerHTML = "";
+    if (!filtered.length) {
+      const empty = mk("div", "qx-empty");
+      empty.innerHTML = "<b>কোনো মিল পাওয়া যায়নি</b><small>অন্য শব্দ দিয়ে খুঁজুন।</small>";
+      list.appendChild(empty);
+      return;
+    }
+    filtered.forEach(function(it){ list.appendChild(qxSavedEntry(it, after)); });
+  }
+  search.addEventListener("input", function(){ query = search.value.trim(); render(); });
+  sort.addEventListener("change", render);
+  tools.appendChild(search); tools.appendChild(sort);
+  app.appendChild(tools);
+  const list = mk("div", "qx-saved-results");
+  app.appendChild(list);
+  render();
+}
 function renderSavedByCategory(){
   let any = false;
   [["quran", "কুরআন"], ["hadith", "হাদিস"], ["dua", "দোয়া"]].forEach(function(g){
@@ -1803,7 +1891,7 @@ function renderSavedByCategory(){
     if (!its.length) return;
     any = true;
     app.appendChild(mk("div", "qx-gh", g[1] + " · " + toBn(its.length)));
-    its.slice().reverse().forEach(it => app.appendChild(qxSavedEntry(it, renderSaved)));
+    qxRenderSavedItems(its, renderSaved);
   });
   if (!any) qxSavedEmpty("কিছু সংরক্ষিত নেই");
 }
@@ -1821,7 +1909,7 @@ function renderSavedFolders(){
     app.appendChild(mk("div", "qx-gh", f.name));
     const its = saved.items.filter(x => x.f === f.id);
     if (!its.length) { qxSavedEmpty("এই ফোল্ডার খালি"); return; }
-    its.slice().reverse().forEach(it => app.appendChild(qxSavedEntry(it, renderSaved)));
+    qxRenderSavedItems(its, renderSaved);
     return;
   }
   if (saved.folders.length) {
