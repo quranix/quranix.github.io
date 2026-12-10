@@ -5238,18 +5238,41 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       return contentGet('hadith-local-chapters|' + book);
     },
 
-    getMushafData: function (layout) {
+    getMushafData: async function (layout) {
       if (layout === 'indopak15') {
         return fetch('./data/mushaf-indopak-15.json').then(function (response) {
           if (!response.ok) throw new Error('ইন্দোপাক মুসহাফ পাওয়া যায়নি');
           return response.json();
         });
       }
-      return contentGet('mushaf|madina-15|data');
+
+      // Download করা থাকলে আগে লোকাল কপি; না থাকলে শুধু অনলাইনে সার্ভার থেকে পড়বে।
+      var savedPages = await contentGet('mushaf|madina-15|data');
+      if (Array.isArray(savedPages) && savedPages.length === 604) return savedPages;
+      try {
+        var response = await fetch('./data/mushaf-madina-15.json', { cache: 'no-store' });
+        if (!response.ok) return null;
+        var pages = await response.json();
+        return Array.isArray(pages) && pages.length === 604 ? pages : null;
+      } catch (error) {
+        return null;
+      }
     },
 
-    getMushafFont: function () {
-      return contentGet('mushaf|madina-15|font');
+    getMushafFont: async function () {
+      var savedFont = await contentGet('mushaf|madina-15|font');
+      if (savedFont instanceof Blob && savedFont.size > 1000) return savedFont;
+      // অনলাইন পাঠের জন্য ফন্ট সাময়িকভাবে আনবে; IndexedDB-তে সংরক্ষণ করবে না।
+      try {
+        var response = await fetch('./fonts/digitalkhatt-new-madina-vf.woff2', { cache: 'no-store' });
+        if (!response.ok) return null;
+        var fontBlob = await response.blob();
+        if (!fontBlob || fontBlob.size < 1000) return null;
+        var signature = new Uint8Array(await fontBlob.slice(0, 4).arrayBuffer());
+        return String.fromCharCode.apply(null, signature) === 'wOF2' ? fontBlob : null;
+      } catch (error) {
+        return null;
+      }
     }
   };
 
