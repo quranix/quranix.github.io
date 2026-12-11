@@ -548,7 +548,9 @@
       }
       return currentJuz;
     });
-    return {eventsByPage,juzByPage};
+    const ayahPageMap = new Array(6236);
+    markers.forEach(marker => { ayahPageMap[marker.ordinal] = marker.pageIndex; });
+    return {eventsByPage,juzByPage,ayahPageMap};
   }
 
   function mxIcon(d){
