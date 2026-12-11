@@ -8,11 +8,15 @@
   var style = document.createElement('style');
   style.id = 'qx-download-manager-styles';
   style.textContent = `
-#gridPopupBox:has(.qx-file-toolbar) { padding: 16px; background:var(--qx-card-bg); }
-.qx-file-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px; }
+.qx-dm-page { position:fixed; inset:0; z-index:99000; display:none; justify-content:center; background:var(--qx-bg); color:var(--qx-text-color); }
+.qx-dm-page.is-open { display:flex; }
+.qx-dm-shell { display:flex; flex-direction:column; width:100%; max-width:720px; height:100%; min-height:0; background:var(--qx-bg); color:var(--qx-text-color); }
+.qx-dm-body { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:12px; padding:12px 12px calc(12px + env(safe-area-inset-bottom)); box-sizing:border-box; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; scrollbar-width:thin; }
+.qx-dm-toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:99500; max-width:calc(100% - 32px); box-sizing:border-box; padding:10px 16px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-card-bg); color:var(--qx-text-color); font-size:var(--qx-fs-sm); line-height:1.5; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+.qx-file-toolbar { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px; }
 .qx-file-path { display:flex; align-items:center; gap:9px; min-width:0; color:var(--qx-text-color); }
-.qx-file-back { width:32px; height:32px; display:grid; place-items:center; border:1px solid var(--qx-border); border-radius:9px; background:var(--qx-card-bg); color:var(--qx-text-color); cursor:pointer; flex:none; }
-.qx-file-view { width:36px; height:36px; border:1px solid var(--qx-border); border-radius:10px; background:var(--qx-card-bg); color:var(--qx-text-color); display:grid; place-items:center; cursor:pointer; }
+.qx-file-back { width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--qx-border); border-radius:10px; background:var(--qx-card-bg); color:var(--qx-text-color); cursor:pointer; flex:none; }
+.qx-file-view { flex:none; width:36px; height:36px; padding:0; border:1px solid var(--qx-border); border-radius:10px; background:var(--qx-card-bg); color:var(--qx-text-color); display:grid; place-items:center; cursor:pointer; }
 .qx-file-chevron { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--qx-meta-color); font-size:20px; }
 .qx-file-folders [data-qx-folder] { position:relative; }
 .qx-file-folder.is-active { border-color:var(--qx-main-color); background:var(--qx-main-soft); }
@@ -37,14 +41,26 @@
 .qx-file-list [data-qx-all-section] { margin:16px 0 8px; }
 .qx-file-list .dl-item > * { text-align:left; }
 .qx-file-list .dl-item .ms { flex:0 0 auto; }
+.qx-dl-card { display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; padding:12px; margin:0 0 8px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; }
+.qx-dl-ico { flex:0 0 42px; width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:var(--qx-main-soft); color:var(--qx-main-color); }
+.qx-dl-ico .ms { font-size:24px; }
+.qx-dl-body { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.qx-dl-title { font-size:var(--qx-fs-sm); font-weight:700; line-height:1.45; color:var(--qx-text-color); overflow-wrap:anywhere; }
+.qx-dl-sub { font-size:var(--qx-fs-xs); line-height:1.45; color:var(--qx-meta-color); overflow-wrap:anywhere; }
+.qx-dl-state { display:inline-flex; align-items:center; gap:6px; font-size:var(--qx-fs-xs); line-height:1.4; color:var(--qx-meta-color); }
+.qx-dl-state::before { content:''; width:7px; height:7px; border-radius:50%; background:currentColor; flex:none; }
+.qx-dl-state.is-done { color:var(--qx-main-color); }
+.qx-dl-act { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+.qx-dl-act button { width:auto; min-width:0; margin:0; padding:8px 14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:transparent; color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); font-weight:700; line-height:1.3; white-space:nowrap; cursor:pointer; }
+.qx-dl-act button.is-primary { border-color:var(--qx-main-color); background:var(--qx-main-soft); color:var(--qx-main-color); }
+.qx-dl-act button.is-quiet { color:var(--qx-meta-color); }
 .qx-file-path b { font-size:var(--qx-fs-lg); }
 .qx-file-path small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
 .qx-file-view.is-active { color:var(--qx-main-color); border-color:var(--qx-main-color); background:var(--qx-main-soft); }
 .qx-file-path > .ms { color:var(--qx-main-color); font-size:22px; }
 @media(max-width:480px) {
-  #gridPopupBox:has(.qx-file-toolbar) { padding:12px; background:var(--qx-card-bg); }
   .qx-file-folder { padding:11px 34px 11px 11px; }
-  .qx-file-toolbar { align-items:stretch; }
+  .qx-file-toolbar { align-items:center; }
   .qx-file-list.is-grid { grid-template-columns:1fr; }
 }
   `;
@@ -75,6 +91,9 @@
   var renderSequence = 0;
   var currentFolder = null;
   var settingsOpen = false;
+  var pageEl = null;
+  var pageNavUp = null;
+  var prevBodyOverflow = '';
 
   function safeJsonParse(value, fallback) {
     try {
@@ -112,7 +131,7 @@
   var SETTINGS_KEY = 'quranix_dm_settings';
 
   function readSettings() {
-    var defaults = { confirmAudio: true };
+    var defaults = { confirmAudio: true, mobileData: false };
     try {
       return Object.assign(defaults, safeJsonParse(localStorage.getItem(SETTINGS_KEY) || '{}', {}));
     } catch (error) {
@@ -327,7 +346,61 @@
     reciterNow: getCurrentReciter
   };
 
+  function pageIsOpen() {
+    return !!(pageEl && pageEl.classList.contains('is-open'));
+  }
+
+  function showPage() {
+    if (!pageEl) {
+      pageEl = document.createElement('div');
+      pageEl.id = 'qxDmPage';
+      pageEl.className = 'qx-dm-page';
+      document.body.appendChild(pageEl);
+    }
+    if (!pageEl.classList.contains('is-open')) {
+      var legacy = document.getElementById('gridPopupOverlay');
+      if (legacy) legacy.classList.remove('open');
+      pageEl.classList.add('is-open');
+      prevBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      try { history.pushState({ qxDm: true }, ''); } catch (error) {}
+    }
+    return pageEl;
+  }
+
+  function hidePage() {
+    if (!pageEl) return;
+    pageEl.classList.remove('is-open');
+    pageEl.replaceChildren();
+    document.body.style.overflow = prevBodyOverflow;
+    currentFolder = null;
+    settingsOpen = false;
+    pageNavUp = null;
+  }
+
+  window.addEventListener('popstate', function () {
+    if (!pageIsOpen()) return;
+    if (typeof pageNavUp === 'function' && pageNavUp()) {
+      try { history.pushState({ qxDm: true }, ''); } catch (error) {}
+    } else {
+      hidePage();
+    }
+  });
+
+  function pageToast(message) {
+    Array.from(document.querySelectorAll('.qx-dm-toast')).forEach(function (el) { el.remove(); });
+    var el = document.createElement('div');
+    el.className = 'qx-dm-toast';
+    el.textContent = message;
+    document.body.appendChild(el);
+    window.setTimeout(function () { el.remove(); }, 3200);
+  }
+
   function toast(message) {
+    if (pageIsOpen()) {
+      pageToast(message);
+      return;
+    }
     if (typeof window.showToast === 'function') {
       window.showToast(message);
     } else {
@@ -341,6 +414,83 @@
     }
     return Promise.resolve(window.confirm(message));
   }
+
+  // ---- নেটওয়ার্ক: ডিফল্টে শুধু Wi-Fi ----
+  function connectionKind() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var t = c && c.type;
+    if (t === 'wifi' || t === 'ethernet') return 'wifi';
+    if (t === 'cellular') return 'cellular';
+    return 'unknown';
+  }
+
+  function askWifi() {
+    return new Promise(function (resolve) {
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(0,0,0,.55);';
+      var card = document.createElement('div');
+      card.style.cssText = 'width:100%;max-width:340px;box-sizing:border-box;padding:18px;border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);background:var(--qx-card-bg);color:var(--qx-text-color);display:flex;flex-direction:column;gap:10px;';
+      var title = document.createElement('b');
+      title.style.cssText = 'font-size:var(--qx-fs-md);';
+      title.textContent = 'আপনি কি এখন Wi-Fi-তে আছেন?';
+      var note = document.createElement('div');
+      note.style.cssText = 'font-size:var(--qx-fs-sm);line-height:1.6;color:var(--qx-meta-color);';
+      note.textContent = 'এই ব্রাউজার সংযোগের ধরন জানায় না। মোবাইল ডেটায় ডাউনলোড করলে ডেটা দ্রুত শেষ হতে পারে।';
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;margin-top:6px;';
+      function done(value) {
+        wrap.remove();
+        resolve(value);
+      }
+      function btn(text, primary, value) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = text;
+        b.style.cssText = 'flex:1 1 0;min-width:0;padding:10px 8px;border-radius:var(--qx-radius-pill);font:inherit;font-size:var(--qx-fs-sm);font-weight:700;cursor:pointer;border:1px solid ' +
+          (primary ? 'var(--qx-main-color);background:var(--qx-main-soft);color:var(--qx-main-color);' : 'var(--qx-border);background:transparent;color:var(--qx-text-color);');
+        b.onclick = function () { done(value); };
+        return b;
+      }
+      row.append(btn('না, মোবাইল ডেটা', false, false), btn('হ্যাঁ, Wi-Fi-তে', true, true));
+      card.append(title, note, row);
+      wrap.appendChild(card);
+      wrap.addEventListener('click', function (event) { if (event.target === wrap) done(false); });
+      document.body.appendChild(wrap);
+    });
+  }
+
+  async function networkAllowed() {
+    if (readSettings().mobileData) return true;
+    var kind = connectionKind();
+    if (kind === 'wifi') return true;
+    if (kind === 'cellular') {
+      toast('ডাউনলোডের জন্য Wi-Fi লাগবে। মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে চালু করুন');
+      return false;
+    }
+    var yes = await askWifi();
+    if (!yes) toast('মোবাইল ডেটায় ডাউনলোড করতে ডাউনলোড সেটিংসে “মোবাইল ডেটায় ডাউনলোড” চালু করুন');
+    return yes;
+  }
+
+  function syncPauseButton() {
+    var btn = document.getElementById('qxPauseBtn');
+    if (btn && activeJob) btn.textContent = activeJob.paused ? 'চালিয়ে যান' : 'বিরতি';
+  }
+
+  (function watchConnection() {
+    var c = navigator.connection;
+    if (!c || !c.addEventListener) return;
+    c.addEventListener('change', function () {
+      var job = activeJob;
+      if (!job || job.finished || job.paused) return;
+      if (readSettings().mobileData || connectionKind() !== 'cellular') return;
+      job.paused = true;
+      job.pausedByNet = true;
+      setProgress(job, 'বিরতিতে আছে · মোবাইল ডেটায় চলে গেছে');
+      syncPauseButton();
+      toast('মোবাইল ডেটায় যাওয়ায় ডাউনলোড বিরতিতে রাখা হয়েছে');
+    });
+  })();
 
   function getSurahList() {
     if (typeof surahs !== 'undefined' && Array.isArray(surahs) && surahs.length === 114) {
@@ -654,6 +804,8 @@
       return;
     }
 
+    if (!(await networkAllowed())) return;
+
     if (type === 'audio' && readSettings().confirmAudio) {
       var approved = await confirmAction(
         'সম্পূর্ণ কুরআনের অডিও ডাউনলোড হবে। এতে অনেক ডেটা ও স্টোরেজ লাগতে পারে। চালিয়ে যাবেন?'
@@ -695,7 +847,7 @@
       updated: new Date().toISOString()
     });
 
-    await renderDownloadsPopup('open');
+    await renderDownloadsPopup('refresh');
 
     try {
       if (type === 'translation') await downloadTranslation(id, job);
@@ -735,7 +887,7 @@
     }
 
     activeJob = null;
-    await renderDownloadsPopup('open');
+    await renderDownloadsPopup('refresh');
   }
 
   function jobBusy() {
@@ -785,7 +937,7 @@
     delete all[key];
     writePackageMeta(all);
     toast('ডাউনলোড মুছে ফেলা হয়েছে');
-    await renderDownloadsPopup('open');
+    await renderDownloadsPopup('refresh');
   }
 
   async function deletePackagesWhere(predicate, message) {
@@ -926,70 +1078,105 @@
     return button;
   }
 
-  function createPackageRow(record, key) {
-    var row = document.createElement('div');
-    row.className = 'dl-item';
-    row.dataset.qxCategory = record.type || key.split('|')[0];
+  var TYPE_ICON = { translation: 'translate', tafsir: 'menu_book', audio: 'headphones', mushaf: 'auto_stories' };
+  var TYPE_SUB = { tafsir: 'সব সূরার তাফসির', audio: 'সম্পূর্ণ কুরআনের অডিও' };
 
-    var info = document.createElement('div');
-    var title = document.createElement('b');
-    title.textContent = record.label || key;
-    var status = document.createElement('small');
-    status.textContent = record.status === 'complete'
-      ? 'ডাউনলোড সম্পন্ন · অফলাইনে ব্যবহারযোগ্য'
-      : record.status === 'paused'
-        ? 'ডাউনলোড বিরতিতে আছে'
-        : 'ডাউনলোড অসম্পূর্ণ · আবার শুরু করা যাবে';
+  function splitLabel(label, type) {
+    var text = String(label || '');
+    var parts = text.split(' · ');
+    if (type === 'audio' && parts.length > 1 && parts[0] === 'অডিও') {
+      return { title: parts.slice(1).join(' · '), sub: TYPE_SUB.audio };
+    }
+    if (parts.length > 1) {
+      return { title: parts[0], sub: parts.slice(1).join(' · ') };
+    }
+    return { title: text, sub: TYPE_SUB[type] || '' };
+  }
 
-    info.appendChild(title);
-    info.appendChild(document.createElement('br'));
-    info.appendChild(status);
+  function makeCard(type, label, stateText, stateDone, actionEls) {
+    var parts = splitLabel(label, type);
+    var card = document.createElement('div');
+    card.className = 'qx-dl-card';
 
-    var actions = document.createElement('div');
-    actions.className = 'qx-file-item-actions';
+    var ico = document.createElement('div');
+    ico.className = 'qx-dl-ico';
+    var glyph = document.createElement('span');
+    glyph.className = 'ms';
+    glyph.textContent = TYPE_ICON[type] || 'description';
+    ico.appendChild(glyph);
 
-    if (record.status !== 'complete') {
-      actions.appendChild(createButton('আবার ডাউনলোড', function () {
-        runPackage(record.type, record.id, record.label);
-      }));
+    var body = document.createElement('div');
+    body.className = 'qx-dl-body';
+    var title = document.createElement('div');
+    title.className = 'qx-dl-title';
+    title.textContent = parts.title;
+    body.appendChild(title);
+    if (parts.sub) {
+      var sub = document.createElement('div');
+      sub.className = 'qx-dl-sub';
+      sub.textContent = parts.sub;
+      body.appendChild(sub);
+    }
+    if (stateText) {
+      var state = document.createElement('div');
+      state.className = 'qx-dl-state' + (stateDone ? ' is-done' : '');
+      state.textContent = stateText;
+      body.appendChild(state);
     }
 
-    actions.appendChild(createButton('মুছুন', function () {
-      deletePackage(record.type, record.id);
-    }, 'dl-btn ghost'));
+    var actions = document.createElement('div');
+    actions.className = 'qx-dl-act';
+    actionEls.forEach(function (el) { actions.appendChild(el); });
 
-    row.appendChild(info);
-    row.appendChild(actions);
+    card.append(ico, body, actions);
+    return card;
+  }
+
+  function createPackageRow(record, key) {
+    var type = record.type || key.split('|')[0];
+    var percent = record.total ? Math.min(100, Math.round(Number(record.done || 0) / record.total * 100)) : 0;
+    var stateText = record.status === 'complete'
+      ? 'অফলাইনে ব্যবহারযোগ্য'
+      : (record.status === 'paused' ? 'বিরতিতে আছে' : 'অসম্পূর্ণ') + (percent ? ' · ' + percent + '%' : '');
+
+    var actions = [];
+    if (record.status !== 'complete') {
+      actions.push(createButton('চালিয়ে যান', function () {
+        runPackage(record.type, record.id, record.label);
+      }, 'is-primary'));
+    }
+    actions.push(createButton('মুছুন', function () {
+      deletePackage(record.type, record.id);
+    }, 'is-quiet'));
+
+    var row = makeCard(type, record.label || key, stateText, record.status === 'complete', actions);
+    row.dataset.qxCategory = type;
     return row;
   }
 
   async function renderDownloadsPopup(opener) {
-    var box = document.getElementById('gridPopupBox');
-    var overlay = document.getElementById('gridPopupOverlay');
-    if (!box || !overlay) { console.error('[QX Download Manager] grid popup elements not found'); return; }
+    if (opener === 'refresh' && !pageIsOpen()) return;
     var thisRender = ++renderSequence;
-    if (!overlay.classList.contains('open')) { currentFolder = null; settingsOpen = false; }
-    overlay.classList.add('open');
-    box.style.cssText = 'overflow:visible;max-height:none;';
-    overlay.style.cssText = 'overflow:hidden;';
+    var wasOpen = pageIsOpen();
+    if (!wasOpen) { currentFolder = null; settingsOpen = false; }
+    var page = showPage();
+    var oldBody = page.querySelector('.qx-dm-body');
+    var prevScroll = (wasOpen && oldBody) ? oldBody.scrollTop : 0;
+    var pageBody = null;
 
     var shell = document.createElement('div');
     shell.id = 'qxDlMarker';
-    shell.className = 'qx-fm-root';
-    shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;max-height:85vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;background:var(--qx-card-bg);color:var(--qx-text-color);padding:12px;box-sizing:border-box;';
+    shell.className = 'qx-fm-root qx-dm-shell';
 
     function closePopup() {
-      currentFolder = null;
-      settingsOpen = false;
-      overlay.classList.remove('open');
-      box.style.cssText = '';
-      overlay.style.cssText = '';
+      if (history.state && history.state.qxDm) history.back();
+      else hidePage();
     }
 
     // HEADER
     var header = document.createElement('div');
     header.className = 'qx-file-toolbar';
-    header.style.cssText = 'position:sticky;top:-12px;z-index:3;margin:-12px -12px 0;padding:10px 12px;background:var(--qx-card-bg);border-bottom:1px solid var(--qx-border);';
+    header.style.cssText = 'flex:none;margin:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--qx-card-bg);border-bottom:1px solid var(--qx-border);';
     var titleWrap = document.createElement('div');
     titleWrap.className = 'qx-file-path';
     titleWrap.style.cssText = 'flex:1;min-width:0;';
@@ -999,14 +1186,7 @@
     backBtn.setAttribute('aria-label', 'বন্ধ করুন');
     backBtn.textContent = '←';
     backBtn.onclick = function () {
-      if (settingsOpen) {
-        settingsOpen = false;
-        renderView();
-      } else if (activeFolder) {
-        goFolder(null);
-      } else {
-        closePopup();
-      }
+      if (!navUp()) closePopup();
     };
     var heading = document.createElement('div');
     heading.style.cssText = 'min-width:0;display:flex;flex-direction:column;gap:2px;';
@@ -1046,30 +1226,7 @@
     var storageFill = document.createElement('span');
     storageFill.id = 'qxStorageFill';
     storageTrack.appendChild(storageFill);
-    var filePickerRow = document.createElement('div');
-    filePickerRow.style.cssText = 'display:flex;justify-content:flex-end;margin-top:10px;';
-    var openFileBtn = document.createElement('button');
-    openFileBtn.type = 'button';
-    openFileBtn.className = 'qx-btn ghost';
-    openFileBtn.textContent = 'ফাইল খুলুন';
-    openFileBtn.onclick = function () {
-      if (typeof window.qxPickDocFile === 'function') {
-        window.qxPickDocFile().then(function (opened) { if (opened) closePopup(); });
-      } else if (typeof window.qxOpenDocFile === 'function') {
-        var input = document.createElement('input');
-        input.type = 'file';
-        input.accept = '.pdf,.txt,.md,.mp3,.m4a,.aac,.ogg,.wav';
-        input.onchange = function () {
-          var file = input.files[0];
-          if (file) window.qxOpenDocFile(file, null);
-        };
-        input.click();
-      } else if (typeof showToast === 'function') {
-        showToast('ফাইল পিকার পাওয়া যাচ্ছে না');
-      }
-    };
-    filePickerRow.appendChild(openFileBtn);
-    storage.append(storageHead, storageTrack, filePickerRow);
+    storage.append(storageHead, storageTrack);
 
     // SEARCH
     var search = document.createElement('input');
@@ -1077,7 +1234,7 @@
     search.className = 'pp-input';
     search.placeholder = 'ফাইল বা প্যাকেজ খুঁজুন…';
     search.setAttribute('aria-label', 'ফাইল বা প্যাকেজ খুঁজুন');
-    search.style.cssText = 'width:100%;min-width:0;box-sizing:border-box;padding:10px 12px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);font:inherit;';
+    search.style.cssText = 'width:100%;min-width:0;box-sizing:border-box;padding:10px 12px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-card-bg);color:var(--qx-text-color);font:inherit;';
 
     // FOLDERS
     var folders = document.createElement('div');
@@ -1141,9 +1298,11 @@
     }
 
     function renderView() {
+      if (pageBody) pageBody.scrollTop = 0;
       updateHeader();
-      var searching = !settingsOpen && !!search.value.trim();
-      search.style.display = settingsOpen ? 'none' : '';
+      var searching = !settingsOpen && !activeFolder && !!search.value.trim();
+      var rootView = !settingsOpen && !activeFolder;
+      search.style.display = rootView ? '' : 'none';
       folders.style.display = (settingsOpen || activeFolder || searching) ? 'none' : '';
       if (!settingsOpen && !activeFolder && !searching) renderFoldersUI();
       renderFolderContent();
@@ -1199,7 +1358,7 @@
     }
 
     function refreshAfter() {
-      return renderDownloadsPopup('open');
+      return renderDownloadsPopup('refresh');
     }
 
     function renderSettingsPanel() {
@@ -1208,6 +1367,33 @@
       // ডাউনলোড
       content.appendChild(makeSectionHeader('ডাউনলোড'));
       var downloadList = makeListContainer();
+      var mobileToggle = createButton('', function () {
+        if (readSettings().mobileData) {
+          writeSettings({ mobileData: false });
+          refreshMobile();
+          return;
+        }
+        confirmAction('মোবাইল ডেটায় ডাউনলোড চালু করলে ডেটা দ্রুত শেষ হয়ে যেতে পারে। চালু করবেন?').then(function (ok) {
+          if (!ok) return;
+          writeSettings({ mobileData: true });
+          refreshMobile();
+        });
+      }, 'qx-btn ghost');
+      var mobileRow = makeSettingRow('মোবাইল ডেটায় ডাউনলোড', '', mobileToggle);
+      var mobileDesc = mobileRow.querySelector('small');
+      function refreshMobile() {
+        var on = !!readSettings().mobileData;
+        var kind = connectionKind();
+        mobileToggle.textContent = on ? 'চালু' : 'বন্ধ';
+        var head = on ? 'চালু · যেকোনো নেটে ডাউনলোড হবে' : 'বন্ধ · শুধু Wi-Fi-তে ডাউনলোড হবে';
+        var now = kind === 'wifi' ? 'এখন Wi-Fi-তে আছেন'
+          : kind === 'cellular' ? 'এখন মোবাইল ডেটায় আছেন'
+          : 'এই ব্রাউজার সংযোগের ধরন জানায় না' + (on ? '' : ', তাই ডাউনলোডের আগে জিজ্ঞাসা করা হবে');
+        mobileDesc.textContent = head + ' · ' + now;
+      }
+      refreshMobile();
+      downloadList.appendChild(mobileRow);
+
       var audioToggle = createButton('', function () {
         writeSettings({ confirmAudio: !readSettings().confirmAudio });
         audioToggle.textContent = readSettings().confirmAudio ? 'চালু' : 'বন্ধ';
@@ -1333,23 +1519,9 @@
     }
 
     function addDownloadChoice(parent, title, buttonLabel, type, id, category) {
-      var row = document.createElement('div');
-      row.className = 'dl-item';
+      var btn = createButton(buttonLabel, function () { runPackage(type, id, title); }, 'is-primary');
+      var row = makeCard(type, title, '', false, [btn]);
       row.dataset.qxCategory = category;
-      var info = document.createElement('div');
-      info.style.cssText = 'display:flex;flex-direction:column;gap:3px;min-width:0;';
-      var name = document.createElement('b');
-      name.textContent = title;
-      var note = document.createElement('small');
-      note.textContent = 'ডাউনলোডের জন্য প্রস্তুত';
-      note.style.color = 'var(--qx-meta-color)';
-      info.append(name, note);
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'qx-btn ghost';
-      btn.textContent = buttonLabel;
-      btn.onclick = function () { runPackage(type, id, title); };
-      row.append(info, btn);
       rows.push(row);
       parent.appendChild(row);
     }
@@ -1457,13 +1629,13 @@
     search.addEventListener('input', renderView);
 
     var progressBox = document.createElement('div');
-    progressBox.style.cssText = 'padding:12px;border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);display:none;flex-shrink:0;background:var(--qx-card-bg);';
+    progressBox.style.cssText = 'padding:12px;margin:0 12px calc(12px + env(safe-area-inset-bottom));border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);display:none;flex-shrink:0;background:var(--qx-card-bg);';
     if (activeJob && !activeJob.finished) {
       progressBox.style.display = 'block';
       var progressTitle = document.createElement('div');
       progressTitle.id = 'qxPackageStatus';
       progressTitle.style.cssText = 'font-size:var(--qx-fs-sm);color:var(--qx-text-color);font-weight:700;margin-bottom:8px;';
-      progressTitle.textContent = 'ডাউনলোড হচ্ছে';
+      progressTitle.textContent = activeJob.paused ? 'বিরতিতে আছে' : 'ডাউনলোড হচ্ছে';
       var progressBar = document.createElement('div');
       progressBar.className = 'qx-file-storage-track';
       var progressFill = document.createElement('span');
@@ -1478,23 +1650,52 @@
       var pauseBtn = document.createElement('button');
       pauseBtn.type = 'button';
       pauseBtn.className = 'qx-btn ghost';
-      pauseBtn.textContent = 'Pause';
+      pauseBtn.id = 'qxPauseBtn';
+      pauseBtn.textContent = activeJob.paused ? 'চালিয়ে যান' : 'বিরতি';
       pauseBtn.onclick = function () {
-        activeJob.paused = !activeJob.paused;
-        setProgress(activeJob, activeJob.paused ? 'Paused' : 'Downloading');
+        if (activeJob.paused) {
+          if (!readSettings().mobileData && connectionKind() === 'cellular') {
+            toast('Wi-Fi ছাড়া চালিয়ে যাওয়া যাবে না। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন');
+            return;
+          }
+          activeJob.paused = false;
+          activeJob.pausedByNet = false;
+        } else {
+          activeJob.paused = true;
+        }
+        setProgress(activeJob, activeJob.paused ? 'বিরতিতে আছে' : 'ডাউনলোড হচ্ছে');
+        syncPauseButton();
       };
       var cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
       cancelBtn.className = 'qx-btn ghost';
-      cancelBtn.textContent = 'Cancel';
+      cancelBtn.textContent = 'বাতিল';
       cancelBtn.onclick = function () { activeJob.cancelled = true; };
       actions.append(pauseBtn, cancelBtn);
       progressBox.append(progressTitle, progressBar, progressPct, actions);
     }
 
-    shell.append(header, storage, search, folders, content, progressBox);
-    box.replaceChildren(shell);
+    function navUp() {
+      if (settingsOpen) {
+        settingsOpen = false;
+        renderView();
+        return true;
+      }
+      if (activeFolder) {
+        goFolder(null);
+        return true;
+      }
+      return false;
+    }
+    pageNavUp = navUp;
+
+    pageBody = document.createElement('div');
+    pageBody.className = 'qx-dm-body';
+    pageBody.append(storage, search, folders, content);
+    shell.append(header, pageBody, progressBox);
+    page.replaceChildren(shell);
     renderView();
+    pageBody.scrollTop = prevScroll;
 
     if (navigator.storage && navigator.storage.estimate) {
       try {
