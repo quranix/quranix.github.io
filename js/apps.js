@@ -1572,13 +1572,13 @@ window.qxReminders = {
 /* ইনস্টল করা অ্যাপের আইকনে সংখ্যাহীন ডট (navigator.setAppBadge() আর্গুমেন্ট ছাড়া)।
    - শুধু যেখানে ব্রাউজার সাপোর্ট করে (Windows/macOS-এ Chrome ও Edge-এর ইনস্টল করা অ্যাপ); সাপোর্ট না থাকলে কিছুই দেখায় না।
    - Android-এ এই API নেই; সেখানে আইকনের ডট অ্যান্ড্রয়েড নিজে দেখায় কেবল নোটিফিকেশন থাকলে।
-   - ডিফল্টে বন্ধ। Settings-এর "অ্যাপ আইকনে ডট" সুইচ চালু করলে তবেই কাজ করে।
+   - কোনো আলাদা সেটিংস নেই; API সমর্থিত হলে স্বয়ংক্রিয়ভাবে কাজ করে।
    - অ্যাপ লুকানো/ব্যাকগ্রাউন্ডে থাকা অবস্থায় আজান অ্যালার্ট বাজলে ডট দেখায়; অ্যাপে ফিরলেই মুছে যায়।
    - কোনো permission লাগে না, কিছু সংরক্ষণ বা কোথাও পাঠানো হয় না। */
 window.qxAppBadge = (function(){
   const KEY = "quranix_badge_on";
   function supported(){ return typeof navigator.setAppBadge === "function"; }
-  function enabled(){ return lsGet(KEY, false) === true; }
+  function enabled(){ return supported(); }
   function clear(){
     if (!supported() || typeof navigator.clearAppBadge !== "function") return;
     try { navigator.clearAppBadge().catch(function(){}); } catch(e){}
@@ -1607,25 +1607,6 @@ window.qxAppBadge = (function(){
   };
 })();
 
-// Settings-এর "অ্যাপ আইকনে ডট" অংশ; ডিভাইস/ব্রাউজার সাপোর্ট না করলে null (কিছুই দেখায় না)।
-function qxBuildBadgeSection(){
-  if (!window.qxAppBadge.supported()) return null;
-  const sec = qxAccSection("অ্যাপ আইকনে ডট", "notifications_active", "অ্যাপ লুকানো থাকলে আজান অ্যালার্টে আইকনে ডট দেখাবে");
-  const row = mk("label", "set-row");
-  const lab = mk("span", "set-label", "ডট দেখান");
-  lab.appendChild(mk("small", "qx-g-hint", "অ্যাপে ফিরলে ডট চলে যায়"));
-  const sw = document.createElement("input");
-  sw.type = "checkbox";
-  sw.className = "set-switch";
-  sw.checked = window.qxAppBadge.enabled();
-  sw.setAttribute("aria-label", "অ্যাপ আইকনে ডট দেখান");
-  sw.onchange = function(){ window.qxAppBadge.setEnabled(sw.checked); };
-  row.appendChild(qxSetIco("notifications_active"));
-  row.appendChild(lab);
-  row.appendChild(sw);
-  sec.appendChild(row);
-  return sec;
-}
 // [APP-BADGE: plain dot on the installed app icon (no number)] end
 
 // [BACKUP-RESTORE: export, import, reset] start
@@ -2471,10 +2452,6 @@ function openSettingsModal() {
   motionRow.appendChild(motionToggle);
   gesSec.appendChild(motionRow);
   body.appendChild(gesSec);
-
-  // অ্যাপ আইকনে ডট (শুধু সাপোর্ট থাকলে দেখায়; ডিফল্টে বন্ধ)
-  const badgeSec = qxBuildBadgeSection();
-  if (badgeSec) body.appendChild(badgeSec);
 
   content.appendChild(body);
   dd.classList.add("g-settings-view");
