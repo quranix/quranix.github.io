@@ -682,7 +682,7 @@
     ayahSelect.setAttribute("aria-label","আয়াত নির্বাচন");
     const directAyah = document.createElement("input");
     directAyah.type = "number"; directAyah.min = "1"; directAyah.max = "6236"; directAyah.inputMode = "numeric";
-    directAyah.placeholder = "১–৬২৩৬"; directAyah.setAttribute("aria-label","সরাসরি আয়াত নম্বর");
+    directAyah.placeholder = (document.documentElement.lang || "bn").toLowerCase().startsWith("en") ? "1–6236" : "১–৬২৩৬"; directAyah.setAttribute("aria-label","সরাসরি আয়াত নম্বর");
     const directGo = document.createElement("button"); directGo.type = "button"; directGo.textContent = "যান";
     ayahPicker.append(surahSelect,ayahSelect,directAyah,directGo);
     navigation.appendChild(ayahPicker);
@@ -884,7 +884,7 @@
         ayahSelect.replaceChildren();
         for(let aya=1;aya<=Number(sura.ayas);aya++) ayahSelect.add(new Option(format(aya),String(aya)));
       }
-      surahSelect.addEventListener("change",fillAyas);
+      surahSelect.onchange = fillAyas;
       fillAyas();
     }
     function jumpToAyah(sura,aya){
