@@ -1519,54 +1519,6 @@ window.qxPermissions = (function(){
   return { names: NAMES, labels: LABELS, stateText: STATE_TEXT, status: status, request: request };
 })();
 
-// Settings-এর "অনুমতি" অংশ: প্রতিটি অনুমতির অবস্থা দেখায়; "অনুমতি দিন" বোতাম শুধু তখনই আসে যখন অনুমতি এখনো চাওয়া হয়নি।
-function qxBuildPermissionsSection(){
-  const P = window.qxPermissions;
-  const sec = qxAccSection("অনুমতি", "notifications_active", "ডিভাইসের কোন অনুমতি দেওয়া আছে দেখুন", true);
-  sec.open = true; // খুঁজে পাওয়া সহজ করতে Settings খুললেই খোলা থাকে
-  P.names.forEach(function(name){
-    const meta = P.labels[name];
-    const row = mk("div", "set-row");
-    const lab = mk("span", "set-label", meta.title);
-    const hint = mk("small", "qx-g-hint", "যাচাই হচ্ছে…");
-    lab.appendChild(hint);
-    const btn = mk("button", "qx-btn", "অনুমতি দিন");
-    btn.type = "button";
-    btn.hidden = true;
-    row.appendChild(qxSetIco(meta.icon));
-    row.appendChild(lab);
-    row.appendChild(btn);
-    sec.appendChild(row);
-    async function refresh(){
-      const state = await P.status(name);
-      // Never show granted incorrectly - probe already ensures real sensor data
-      let extra = "";
-      if (state === "denied") extra = "। ব্রাউজারের সাইট সেটিংস থেকে চালু করুন";
-      else if (state === "unknown") extra = "। কিবলা পেজে গিয়ে ফোন নাড়িয়ে সেন্সর যাচাই করুন";
-      else if (state === "unsupported") extra = "। এই ব্রাউজারে সমর্থিত নয়";
-      hint.textContent = meta.sub + " · " + P.stateText[state] + extra;
-      // Show button for prompt and unknown (allow retry), hide for granted/denied/unsupported
-      if (name === "motion") {
-        btn.hidden = !(state === "prompt" || state === "unknown");
-        btn.textContent = state === "unknown" ? "পুনরায় যাচাই করুন" : "অনুমতি দিন";
-      } else {
-        btn.hidden = state !== "prompt";
-        btn.textContent = "অনুমতি দিন";
-      }
-      // Visual indicator
-      row.setAttribute("data-perm-state", state);
-    }
-    btn.onclick = async function(){
-      btn.disabled = true;
-      await P.request(name);
-      btn.disabled = false;
-      refresh();
-    };
-    refresh();
-  });
-  return sec;
-}
-// [PERMISSIONS: central device permission status + user-triggered requests] end
 
 // [REMINDER-STORE: reminder list saved in one localStorage key] start
 /* রিমাইন্ডারের তালিকা একটাই কী-তে থাকে: "quranix_reminders" → { version: 1, items: [...] }
@@ -2520,10 +2472,7 @@ function openSettingsModal() {
   gesSec.appendChild(motionRow);
   body.appendChild(gesSec);
 
-  // 4. ডিভাইসের অনুমতি (নোটিফিকেশন, অবস্থান, কম্পাস): শুধু অবস্থা দেখায়; বোতাম চাপলে তবেই অনুমতি চায়
-  body.appendChild(qxBuildPermissionsSection());
-
-  // 5. অ্যাপ আইকনে ডট (শুধু সাপোর্ট থাকলে দেখায়; ডিফল্টে বন্ধ)
+  // অ্যাপ আইকনে ডট (শুধু সাপোর্ট থাকলে দেখায়; ডিফল্টে বন্ধ)
   const badgeSec = qxBuildBadgeSection();
   if (badgeSec) body.appendChild(badgeSec);
 
