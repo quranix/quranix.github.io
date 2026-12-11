@@ -234,9 +234,9 @@
   --qx-c-night-raise: #334155;
   --qx-c-night-border: #4a5a6a;
   --qx-c-night-muted: #a7b0be;
-  --qx-bg: var(--qx-c-white);
-  --qx-outer-bg: var(--qx-c-offwhite);
-  --qx-card-bg: var(--qx-c-offwhite);
+  --qx-bg: #ffffff;
+  --qx-outer-bg: #e9eef2;
+  --qx-card-bg: #f7f9fb;
   --qx-text-color: var(--qx-c-ink);
   --qx-meta-color: var(--qx-c-meta);
   --qx-nav-color: var(--qx-c-ink);
@@ -251,8 +251,8 @@
   --qx-on-teal: #fff;
   --qx-knob: #fff;
   --qx-badge-bg: #e6e8ea;
-  --qx-border: var(--qx-c-gray);
-  --qx-tile-bg: var(--qx-c-offwhite);
+  --qx-border: #d7e0e8;
+  --qx-tile-bg: #f0f4f7;
   --qx-hover: color-mix(in srgb, var(--qx-main-color) 8%, transparent);
   --qx-shadow: 0 2px 10px rgba(0,0,0,0.05);
   --qx-highlight: #dfe3e8;
@@ -317,9 +317,9 @@ html.qx-booting {
 }
 
 [data-theme="dark"] {
-  --qx-bg: var(--qx-c-night);
-  --qx-outer-bg: var(--qx-c-night-outer);
-  --qx-card-bg: var(--qx-c-night);
+  --qx-bg: #101c2b;
+  --qx-outer-bg: #09131f;
+  --qx-card-bg: #17283a;
   --qx-text-color: var(--qx-c-offwhite);
   --qx-meta-color: var(--qx-c-night-muted);
   --qx-nav-color: var(--qx-meta-color);
@@ -349,9 +349,9 @@ html.qx-booting {
 }
 
 [data-theme="light"] {
-  --qx-bg: #F5F5F5;
-  --qx-outer-bg: #E5E7EB;
-  --qx-card-bg: #E5E7EB;
+  --qx-bg: #ffffff;
+  --qx-outer-bg: #e9eef2;
+  --qx-card-bg: #f7f9fb;
   --qx-border: var(--qx-c-line);
   --qx-hover: var(--qx-c-hover);
 }
@@ -389,22 +389,22 @@ html.qx-booting {
 /* Light theme surfaces: keep neutral grey reserved for interaction states. */
 html[data-theme="light"]:not([data-hc]) {
   --qx-bg: #fff;
-  --qx-card-bg: #fff;
-  --qx-outer-bg: #fff;
-  --qx-tile-bg: transparent;
+  --qx-card-bg: #f7f9fb;
+  --qx-outer-bg: #e9eef2;
+  --qx-tile-bg: #f0f4f7;
   --qx-hover: var(--qx-c-hover);
 }
 html[data-theme="light"][data-qx-theme]:not([data-hc]) {
   --qx-bg: #fff;
-  --qx-card-bg: #fff;
-  --qx-outer-bg: #fff;
-  --qx-tile-bg: transparent;
+  --qx-card-bg: #f7f9fb;
+  --qx-outer-bg: #e9eef2;
+  --qx-tile-bg: #f0f4f7;
   --qx-hover: var(--qx-c-hover);
 }
 
 html[data-qx-theme="default"]:not([data-hc]) {
   --qx-main-color: #647FAD;
-  --qx-border: transparent;
+  --qx-border: color-mix(in srgb, var(--qx-text-color) 16%, transparent);
   --qx-border-accent: transparent;
   --qx-border-accent-soft: transparent;
   --qx-border-accent-strong: transparent;
@@ -1304,11 +1304,12 @@ html,body,button,input,select,textarea {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  background: var(--qx-tile-bg);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
   border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius-lg);
-  padding: calc(18px * var(--qx-scale));
-  box-shadow: 0 20px 40px rgba(0,0,0,.3);
+  border-radius: 18px;
+  padding: calc(20px * var(--qx-scale));
+  box-shadow: 0 18px 48px rgba(8,19,32,.24);
 }
 
 .pp-close,
@@ -1744,7 +1745,7 @@ html,body,button,input,select,textarea {
 .sheet-ov {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.45);
+  background: rgba(9,19,31,.48);
   z-index: 90;
   display: flex;
   align-items: flex-end;
@@ -1756,16 +1757,22 @@ html,body,button,input,select,textarea {
   max-width: 720px;
   max-height: 85vh;
   overflow: auto;
-  background: var(--qx-bg);
-  border-radius: var(--qx-radius-lg) var(--qx-radius-lg) 0 0;
-  padding: calc(14px * var(--qx-scale)) calc(14px * var(--qx-scale)) calc(18px + env(safe-area-inset-bottom));
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  border: 1px solid var(--qx-border);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -12px 36px rgba(12,24,38,.18);
+  padding: calc(16px * var(--qx-scale)) calc(16px * var(--qx-scale)) calc(20px + env(safe-area-inset-bottom));
 }
 
 .sheet-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--qx-border);
   font-weight: 700;
   color: var(--qx-main-color);
 }
@@ -1826,7 +1833,7 @@ html,body,button,input,select,textarea {
 .ac-ov {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.6);
+  background: rgba(9,19,31,.48);
   z-index: 120;
   display: flex;
   align-items: flex-end;
@@ -1840,9 +1847,13 @@ html,body,button,input,select,textarea {
   overflow: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  background: var(--qx-bg);
-  border-radius: var(--qx-radius-lg) var(--qx-radius-lg) 0 0;
-  padding: calc(14px * var(--qx-scale)) calc(14px * var(--qx-scale)) calc(18px + env(safe-area-inset-bottom));
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  border: 1px solid var(--qx-border);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -12px 36px rgba(12,24,38,.18);
+  padding: calc(16px * var(--qx-scale)) calc(16px * var(--qx-scale)) calc(20px + env(safe-area-inset-bottom));
 }
 
 .ac-head {
@@ -1851,7 +1862,9 @@ html,body,button,input,select,textarea {
   align-items: center;
   font-weight: 700;
   color: var(--qx-main-color);
-  margin-bottom: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--qx-border);
 }
 
 .ac-canvas {
