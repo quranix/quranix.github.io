@@ -943,7 +943,7 @@ function qxReaderStep(dir){
     if (!handle) return;
     const ov = handle.closest(selector);
     if (!ov || !isOpen(ov)) return;
-    const all = overlays();
+    const all = Array.from(overlays()).filter(isOpen);
     if (all[all.length - 1] !== ov) return;
     const panel = panelOf(ov);
     if (!panel) return;
