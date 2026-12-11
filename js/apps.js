@@ -817,37 +817,87 @@ function qxReaderStep(dir){
   });
 })();
 // [POPUP-SWIPE-DISMISS] start
-/* পপআপ/ডায়ালগ/শিট যেকোনো চার দিকে (ওপর, নিচ, বাঁ, ডান) সোয়াইপ করে বন্ধ।
-   বন্ধ করার সময় পপআপের নিজের backdrop-click হ্যান্ডলারই চালানো হয়, তাই প্রতিটি পপআপের নিজস্ব cleanup
-   (promise resolve, keydown সরানো, history sync) আগের মতোই হয়। পপআপ বন্ধ না হলে নিজে থেকে ফিরে আসে।
-   স্ক্রল হওয়া তালিকা, ইনপুট, স্লাইডার ও data-no-swipe অংশে চলে না। চালু/বন্ধ: জেসচার সেটিংসের "popup"। */
+/* প্রতিটি পপআপে নির্দিষ্ট এক পাশের Handler থেকেই swipe-to-dismiss হবে।
+   প্যানেল যে প্রান্ত ঘেঁষে খোলে, সেটিই প্রবেশদিক; Handler থাকবে তার বিপরীত প্রান্তে।
+   পুরো প্যানেল, ইনপুট, বাটন বা স্ক্রল-এলাকা থেকে আর drag শুরু হবে না। */
 (function(){
   const LOCK = 10, MIN_DIST = 80, FRAC = 0.28, FLING = 0.6;
+  const selector = qxNav.overlaySelector + ", .qx-picker-overlay";
   let g = null;
 
-  function isOpen(ov){ return ov.isConnected && ov.matches(qxNav.overlaySelector); }
-  function panelOf(ov, t){
-    let n = t;
-    while (n && n.parentElement !== ov) n = n.parentElement;
-    return n || ov.firstElementChild;
+  function overlays(){ return document.querySelectorAll(selector); }
+  function isOpen(ov){
+    return ov.isConnected && ov.matches(selector) && getComputedStyle(ov).display !== "none";
   }
-  function inspect(t, ov, panel){
-    const r = { up: false, down: false, noX: false, noAll: false };
-    for (let el = t; el && el.nodeType === 1; el = el.parentElement) {
-      const tag = el.tagName;
-      if (tag === "TEXTAREA" || tag === "SELECT" || tag === "AUDIO" || tag === "VIDEO" || el.isContentEditable) r.noAll = true;
-      if (tag === "INPUT" && ["checkbox", "radio", "button", "submit"].indexOf(el.type) < 0) r.noAll = true;
-      if (el.hasAttribute("data-no-swipe")) r.noAll = true;
-      const cs = getComputedStyle(el);
-      if (el !== panel && el !== ov && cs.touchAction === "none") r.noAll = true;
-      if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) {
-        if (el.scrollTop > 0) r.up = true;
-        if (el.scrollTop + el.clientHeight < el.scrollHeight - 1) r.down = true;
-      }
-      if (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 4) r.noX = true;
-      if (el === ov) break;
+  function panelOf(ov){
+    if (ov.id === "gridPopupOverlay") return document.getElementById("gridPopupBox");
+    return ov.firstElementChild;
+  }
+  function edgeOf(ov, panel){
+    const r = panel.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const cs = getComputedStyle(ov);
+    const near = 34;
+    if (r.bottom >= vh - near || cs.alignItems === "flex-end") return "bottom";
+    if (r.top <= near || cs.alignItems === "flex-start") return "top";
+    if (r.right >= vw - near || cs.justifyContent === "flex-end") return "right";
+    if (r.left <= near || cs.justifyContent === "flex-start") return "left";
+    return "bottom";
+  }
+  function addHandle(ov){
+    if (!isOpen(ov)) return;
+    const panel = panelOf(ov);
+    if (!panel) return;
+    let handle = panel.querySelector(":scope > [data-qx-popup-swipe-handle]");
+    if (!handle && ov.classList.contains("qx-picker-overlay")) {
+      handle = panel.querySelector(".qx-picker-handle");
+      if (handle) handle.setAttribute("data-qx-popup-swipe-handle", "");
     }
-    return r;
+    const edge = edgeOf(ov, panel);
+    if (!handle) {
+      handle = document.createElement("span");
+      handle.setAttribute("data-qx-popup-swipe-handle", "");
+      handle.setAttribute("aria-hidden", "true");
+      panel.insertBefore(handle, panel.firstChild);
+    }
+    handle.dataset.qxSwipeEdge = edge;
+    handle.style.position = "absolute";
+    handle.style.zIndex = "20";
+    handle.style.display = "block";
+    handle.style.padding = "0";
+    handle.style.margin = "0";
+    handle.style.border = "0";
+    handle.style.borderRadius = "999px";
+    handle.style.background = "var(--qx-meta-color, currentColor)";
+    handle.style.opacity = ".48";
+    handle.style.cursor = "grab";
+    handle.style.touchAction = "none";
+    if (getComputedStyle(panel).position === "static") panel.style.position = "relative";
+    if (edge === "bottom" || edge === "top") {
+      handle.style.width = "42px";
+      handle.style.height = "5px";
+      handle.style.left = "50%";
+      handle.style.transform = "translateX(-50%)";
+      handle.style.right = "auto";
+      handle.style.top = edge === "bottom" ? "9px" : "auto";
+      handle.style.bottom = edge === "top" ? "9px" : "auto";
+    } else {
+      handle.style.width = "5px";
+      handle.style.height = "42px";
+      handle.style.top = "50%";
+      handle.style.transform = "translateY(-50%)";
+      handle.style.bottom = "auto";
+      handle.style.left = edge === "right" ? "9px" : "auto";
+      handle.style.right = edge === "left" ? "9px" : "auto";
+    }
+  }
+  function syncHandles(){
+    overlays().forEach(function(ov){
+      if (isOpen(ov)) addHandle(ov);
+    });
+  }
+  function move(s, off){
+    s.panel.style.translate = s.axis === "y" ? "0 " + off + "px" : off + "px 0";
   }
   function clean(s){
     s.panel.style.removeProperty("translate");
@@ -855,9 +905,7 @@ function qxReaderStep(dir){
     s.panel.style.transition = s.o.pt;
     s.ov.style.transition = s.o.ot;
     s.ov.style.opacity = s.o.oo;
-  }
-  function move(s, off){
-    s.panel.style.translate = s.axis === "y" ? "0 " + off + "px" : off + "px 0";
+    if (s.handle && s.handle.isConnected) s.handle.style.cursor = "grab";
   }
   function snap(s){
     s.panel.style.transition = "translate .18s ease-out";
@@ -874,68 +922,73 @@ function qxReaderStep(dir){
     setTimeout(function(){
       s.ov.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
       setTimeout(function(){
-        if (isOpen(s.ov)) snap(s);   // পপআপ নিজে বন্ধ হতে চায়নি
+        if (isOpen(s.ov)) snap(s);
         else clean(s);
       }, 250);
     }, 200);
   }
   function finish(cancelled){
     const s = g; g = null;
-    if (!s || !s.axis) return;
+    if (!s) return;
     if (Date.now() - s.lastT > 120) s.vel = 0;
     const size = s.axis === "y" ? s.panel.offsetHeight : s.panel.offsetWidth;
     const far = s.dist > Math.max(MIN_DIST, size * FRAC);
     const fast = s.vel > FLING && s.dist > 24;
     if (!cancelled && (far || fast)) dismiss(s); else snap(s);
   }
-
-  document.addEventListener("touchstart", function(e){
+  function start(e){
     g = null;
-    if (e.touches.length !== 1 || !qxGestureOn("popup")) return;
-    const t = e.target;
-    if (!t || !t.closest) return;
-    const ov = t.closest(qxNav.overlaySelector);
-    if (!ov) return;
-    const all = document.querySelectorAll(qxNav.overlaySelector);
-    if (all[all.length - 1] !== ov) return;                 // শুধু সবার ওপরের পপআপ
-    if (window.getSelection && String(window.getSelection())) return;
-    const panel = panelOf(ov, t);
+    if (!qxGestureOn("popup") || e.button !== 0) return;
+    const handle = e.target && e.target.closest ? e.target.closest("[data-qx-popup-swipe-handle]") : null;
+    if (!handle) return;
+    const ov = handle.closest(selector);
+    if (!ov || !isOpen(ov)) return;
+    const all = overlays();
+    if (all[all.length - 1] !== ov) return;
+    const panel = panelOf(ov);
     if (!panel) return;
-    const st = inspect(t, ov, panel);
-    if (st.noAll) return;
-    const p = e.touches[0];
-    g = { ov: ov, panel: panel, st: st, x: p.clientX, y: p.clientY, axis: null, sign: 1, dist: 0, lastD: 0, lastT: Date.now(), vel: 0, o: null };
-  }, { passive: true });
-
-  document.addEventListener("touchmove", function(e){
-    if (!g) return;
-    if (e.touches.length !== 1) { finish(true); return; }
-    const p = e.touches[0], dx = p.clientX - g.x, dy = p.clientY - g.y;
-    if (!g.axis) {
-      const ax = Math.abs(dx), ay = Math.abs(dy);
-      if (ax < LOCK && ay < LOCK) return;
-      if (ay >= ax) {
-        if (dy > 0 ? g.st.up : g.st.down) { g = null; return; }   // ভেতরের তালিকা স্ক্রল করার কথা
-        g.axis = "y"; g.sign = dy > 0 ? 1 : -1;
-      } else {
-        if (g.st.noX) { g = null; return; }
-        g.axis = "x"; g.sign = dx > 0 ? 1 : -1;
-      }
-      g.o = { pt: g.panel.style.transition, ot: g.ov.style.transition, oo: g.ov.style.opacity };
-      g.panel.style.transition = "none"; g.ov.style.transition = "none";
-      g.panel.style.willChange = "translate";
+    const edge = handle.dataset.qxSwipeEdge || edgeOf(ov, panel);
+    const axis = edge === "left" || edge === "right" ? "x" : "y";
+    const sign = edge === "bottom" || edge === "right" ? 1 : -1;
+    g = {
+      ov: ov, panel: panel, handle: handle, axis: axis, sign: sign,
+      x: e.clientX, y: e.clientY, dist: 0, lastD: 0,
+      lastT: Date.now(), vel: 0,
+      o: { pt: panel.style.transition, ot: ov.style.transition, oo: ov.style.opacity }
+    };
+    handle.style.cursor = "grabbing";
+    panel.style.transition = "none";
+    ov.style.transition = "none";
+    panel.style.willChange = "translate";
+    if (handle.setPointerCapture) {
+      try { handle.setPointerCapture(e.pointerId); } catch(err){}
     }
     if (e.cancelable) e.preventDefault();
-    const d = (g.axis === "y" ? dy : dx) * g.sign;
-    g.dist = Math.max(0, d);
+  }
+  document.addEventListener("pointerdown", start, { passive: false });
+  document.addEventListener("pointermove", function(e){
+    if (!g || e.pointerId !== undefined && g.handle.hasPointerCapture && !g.handle.hasPointerCapture(e.pointerId)) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    const raw = (g.axis === "y" ? dy : dx) * g.sign;
+    g.dist = Math.max(0, raw);
     const now = Date.now(), dt = now - g.lastT;
-    if (dt >= 8) { g.vel = g.vel * 0.5 + ((g.dist - g.lastD) / dt) * 0.5; g.lastD = g.dist; g.lastT = now; }
+    if (dt >= 8) {
+      g.vel = g.vel * 0.5 + ((g.dist - g.lastD) / dt) * 0.5;
+      g.lastD = g.dist;
+      g.lastT = now;
+    }
     move(g, g.dist * g.sign);
     g.ov.style.opacity = String(Math.max(0.25, 1 - g.dist / (g.axis === "y" ? window.innerHeight : window.innerWidth)));
+    if (e.cancelable) e.preventDefault();
   }, { passive: false });
+  document.addEventListener("pointerup", function(e){
+    if (g && (e.pointerId === undefined || !g.handle.hasPointerCapture || g.handle.hasPointerCapture(e.pointerId))) finish(false);
+  }, { passive: true });
+  document.addEventListener("pointercancel", function(){ finish(true); }, { passive: true });
 
-  document.addEventListener("touchend", function(){ finish(false); }, { passive: true });
-  document.addEventListener("touchcancel", function(){ finish(true); }, { passive: true });
+  const observer = new MutationObserver(syncHandles);
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "open"] });
+  syncHandles();
 })();
 // [POPUP-SWIPE-DISMISS] end
 
