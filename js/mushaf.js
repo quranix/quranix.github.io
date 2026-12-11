@@ -5,7 +5,13 @@
 (function(){
   const style = document.createElement("style");
   style.id = "qx-mushaf-styles";
-  style.textContent = "/* Quranix Mushaf styles — injected by js/mushaf.js */\n.qx-mushaf-overlay{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;width:100%;height:100vh;height:100dvh;min-height:0;background:var(--qx-bg);color:var(--qx-text-color);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}\nbody.qx-mushaf-open>header,body.qx-mushaf-open>#nav{display:none}\n.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-header,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-toolbar,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-status,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-navigation{display:none}\n.qx-mushaf-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 16px;border-bottom:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-header strong{font-size:var(--qx-fs-lg)}\n.qx-mushaf-actions{display:flex;align-items:center;gap:8px}\n.qx-mushaf-iconbtn{width:38px;height:38px;padding:0;border:1px solid var(--qx-border);border-radius:50%;background:transparent;color:var(--qx-text-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}\n.qx-mushaf-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-toolbar select{flex:1;min-width:0;max-width:260px;min-height:36px;padding:5px 10px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);font:inherit}\n.qx-mushaf-pagebox{display:flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);flex:none}\n.qx-mushaf-pagebox input{width:46px;min-height:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:center;-moz-appearance:textfield;appearance:textfield}\n.qx-mushaf-pagebox input::-webkit-outer-spin-button,.qx-mushaf-pagebox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}\n.qx-mushaf-pagebox input:focus{outline:none}\n.qx-mushaf-pagebox:focus-within{border-color:var(--qx-main-color)}\n.qx-mushaf-page-count{font-size:var(--qx-fs-sm);color:var(--qx-meta-color);white-space:nowrap}\n.qx-mushaf-status{flex:none;margin:0;padding:8px 12px;text-align:center;color:var(--qx-meta-color);font-size:var(--qx-fs-sm)}\n.qx-mushaf-status:empty{display:none}\n.qx-mushaf-status .qx-btn{margin-inline-start:8px}\n.qx-mushaf-viewport{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;justify-content:center;align-items:flex-start;padding:8px;background:var(--qx-outer-bg)}\n.qx-mushaf-viewport>.qx-mushaf-page{margin:auto}\n.qx-mushaf-viewport[data-fit=\"width\"]>.qx-mushaf-page,.qx-mushaf-big .qx-mushaf-viewport>.qx-mushaf-page{margin:0 auto}\n.qx-mushaf-page{position:relative;width:min(100%,500px);height:auto;aspect-ratio:5/7;flex:none;box-sizing:border-box;display:grid;grid-template-rows:repeat(15,minmax(0,1fr));padding:0 2.35%;border:1px solid #d6d0c4;background:#fff;color:#171717;box-shadow:0 3px 16px rgba(0,0,0,.12);line-height:1.25;white-space:nowrap;direction:rtl;text-align:right;overflow:hidden}\n.qx-mushaf-indopak{font-family:\"DigitalKhatt IndoPak\",\"Scheherazade New\",serif;background-image:none}.qx-mushaf-indopak.qx-mushaf-surah-start{background-image:none}\n.qx-mushaf-madina{font-family:\"DigitalKhatt New Madina\",\"Scheherazade New\",serif;background-image:none}.qx-mushaf-madina.qx-mushaf-surah-start{background-image:none}\n.qx-mushaf-frame{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none;overflow:visible}.qx-mushaf-line{position:relative;z-index:1;min-width:0;max-width:100%;margin-block:auto;padding-block:.045em;box-sizing:border-box;line-height:1.25;white-space:nowrap;overflow:visible;text-align:justify;text-align-last:justify;font-weight:400}\n.qx-mushaf-line:first-child{padding-top:.4em}\n.qx-mushaf-sura,.qx-mushaf-basmala{width:100%;text-align:center;text-align-last:center;position:relative}\n.qx-mushaf-sura{width:90%;margin-inline:auto}\n.qx-mushaf-sura{background-position:top;background-repeat:no-repeat;background-size:contain;background-origin:content-box;background-clip:content-box;box-sizing:content-box;padding-block:.20em}.qx-mushaf-madina .qx-mushaf-sura{background-image:url(../images/sura-heading-madani.svg)}\n.qx-mushaf-indopak .qx-mushaf-sura{background-image:url(../images/sura-heading-indopak.svg)}\n.qx-mushaf-sura-text{position:relative;top:-.15em;font-size:.88em}\n.qx-mushaf-initial .qx-mushaf-sura{grid-row:3;margin-block:0}\n.qx-mushaf-initial .qx-mushaf-sura-text{display:inline-block}\n.qx-mushaf-page:not(.qx-mushaf-initial) .qx-mushaf-sura{height:100%;margin-block:0;padding:.20em 0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background-position:center}\n.qx-mushaf-basmala{top:-.2em;font-size:.95em}\n.qx-mushaf-content{word-spacing:.1px;transform-origin:right center}\n.qx-mushaf-sura{font-size:.88em}\n.qx-mushaf-basmala{font-size:.95em}\n.qx-mushaf-bism-feature{font-feature-settings:\"bism\"}\n.qx-mushaf-basm-feature{font-feature-settings:\"basm\"}\n.qx-mushaf-sajda{position:relative}\n.qx-mushaf-sajda::before{content:\"\";position:absolute;right:0;top:14%;width:100%;border-bottom:.08em solid rgba(0,0,0,.8)}\n.qx-mushaf-navigation{display:flex;flex-direction:column;gap:0;padding:2px 10px 4px;border-top:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;font-size:calc(var(--qx-fs-sm) * .88);color:var(--qx-meta-color)}\n.qx-mushaf-info-surah{font-family:\"DigitalKhatt IndoPak\",\"Scheherazade New\",serif;font-size:1.05em;color:var(--qx-text-color);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.qx-mushaf-overlay[data-layout=\"madina15\"] .qx-mushaf-info-surah{font-family:\"DigitalKhatt New Madina\",\"Scheherazade New\",serif}\n.qx-mushaf-navrow{display:flex;align-items:center;gap:6px;direction:ltr}\n.qx-mushaf-navbtn{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--qx-text-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}\n.qx-mushaf-navbtn:disabled{opacity:.35;cursor:not-allowed}\n.qx-mushaf-slider{flex:1;min-width:0;height:20px;margin:0;accent-color:var(--qx-main-color)}\n.qx-mushaf-page{filter:brightness(var(--qx-mushaf-bright,1))}\n.qx-mushaf-night .qx-mushaf-page{filter:invert(.92) hue-rotate(180deg) brightness(var(--qx-mushaf-bright,1))}\n.qx-mushaf-sheetwrap{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden;pointer-events:none;transition:visibility 0s .25s}\n.qx-mushaf-sheetwrap.open{visibility:visible;pointer-events:auto;transition:none}\n.qx-mushaf-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s ease}\n.qx-mushaf-sheetwrap.open .qx-mushaf-backdrop{opacity:1}\n.qx-mushaf-sheet{position:relative;width:100%;max-width:560px;max-height:80%;margin:0 auto;overflow:auto;box-sizing:border-box;padding:0 16px calc(14px + env(safe-area-inset-bottom));background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border);border-bottom:0;border-radius:18px 18px 0 0;transform:translateY(100%);transition:transform .25s ease}\n.qx-mushaf-sheetwrap.open .qx-mushaf-sheet{transform:translateY(0)}\n.qx-mushaf-sheet.dragging{transition:none}\n.qx-mushaf-sheet-head{position:sticky;top:0;z-index:1;padding:8px 0 8px;background:var(--qx-card-bg);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}\n.qx-mushaf-sheet-head strong{font-size:var(--qx-fs-lg)}\n.qx-mushaf-grabber{width:40px;height:4px;margin:0 auto 10px;border-radius:2px;background:color-mix(in srgb,var(--qx-meta-color) 55%,transparent)}\n.qx-mushaf-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--qx-border)}\n.qx-mushaf-row-label{min-width:0;flex:1 1 auto}\n.qx-mushaf-row-label small{display:block;margin-top:2px;color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.35}\n.qx-mushaf-seg{display:flex;flex:none;border:1px solid var(--qx-border);border-radius:var(--qx-radius);overflow:hidden}\n.qx-mushaf-seg button{padding:7px 10px;border:0;background:transparent;color:var(--qx-text-color);font:inherit;font-size:var(--qx-fs-sm);cursor:pointer}\n.qx-mushaf-seg button.on{background:var(--qx-main-color);color:var(--qx-on-main)}\n.qx-mushaf-switch{position:relative;flex:none;width:44px;height:26px;padding:0;border:0;border-radius:999px;background:var(--qx-border);cursor:pointer;transition:background-color .2s ease}\n.qx-mushaf-switch::after{content:\"\";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s ease}\n.qx-mushaf-switch.on{background:var(--qx-main-color)}\n.qx-mushaf-switch.on::after{transform:translateX(18px)}\n.qx-mushaf-range{flex:0 1 150px;min-width:0;accent-color:var(--qx-main-color)}\n.qx-mushaf-overlay input.qx-mushaf-slider,.qx-mushaf-overlay input.qx-mushaf-range{box-sizing:border-box;min-height:0;padding:0;margin-inline:0;border:0;border-radius:0;background:transparent;box-shadow:none}\n.qx-mushaf-tip{margin:4px 0 0;padding-top:10px;border-top:1px solid var(--qx-border);color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.45}\n@media(min-width:700px){.qx-mushaf-viewport{padding:14px}.qx-mushaf-page{width:min(100%,520px)}}\n@media(max-width:380px){.qx-mushaf-toolbar{gap:6px;padding-inline:8px}.qx-mushaf-toolbar select{padding-inline:6px;font-size:12px}.qx-mushaf-pagebox{padding:0 8px}.qx-mushaf-pagebox input{width:38px}.qx-mushaf-seg button{padding:7px 8px}}\n@media(prefers-reduced-motion:reduce){.qx-mushaf-overlay *{scroll-behavior:auto;transition:none}}\n";
+  style.textContent = "/* Quranix Mushaf styles — injected by js/mushaf.js */\n.qx-mushaf-overlay{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;width:100%;height:100vh;height:100dvh;min-height:0;background:var(--qx-bg);color:var(--qx-text-color);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}\nbody.qx-mushaf-open>header,body.qx-mushaf-open>#nav{display:none}\n.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-header,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-toolbar,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-status,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-navigation{display:none}\n.qx-mushaf-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 16px;border-bottom:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-header strong{font-size:var(--qx-fs-lg)}\n.qx-mushaf-actions{display:flex;align-items:center;gap:8px}\n.qx-mushaf-iconbtn{width:38px;height:38px;padding:0;border:1px solid var(--qx-border);border-radius:50%;background:transparent;color:var(--qx-text-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}\n.qx-mushaf-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-toolbar select{flex:1;min-width:0;max-width:260px;min-height:36px;padding:5px 10px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);font:inherit}\n.qx-mushaf-pagebox{display:flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);flex:none}\n.qx-mushaf-pagebox input{width:46px;min-height:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:center;-moz-appearance:textfield;appearance:textfield}\n.qx-mushaf-pagebox input::-webkit-outer-spin-button,.qx-mushaf-pagebox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}\n.qx-mushaf-pagebox input:focus{outline:none}\n.qx-mushaf-pagebox:focus-within{border-color:var(--qx-main-color)}\n.qx-mushaf-page-count{font-size:var(--qx-fs-sm);color:var(--qx-meta-color);white-space:nowrap}\n.qx-mushaf-status{flex:none;margin:0;padding:8px 12px;text-align:center;color:var(--qx-meta-color);font-size:var(--qx-fs-sm)}\n.qx-mushaf-status:empty{display:none}\n.qx-mushaf-status .qx-btn{margin-inline-start:8px}\n.qx-mushaf-viewport{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;justify-content:center;align-items:flex-start;padding:8px;background:var(--qx-outer-bg)}\n.qx-mushaf-viewport>.qx-mushaf-page{margin:auto}\n.qx-mushaf-viewport[data-fit=\"width\"]>.qx-mushaf-page,.qx-mushaf-big .qx-mushaf-viewport>.qx-mushaf-page{margin:0 auto}\n.qx-mushaf-page{position:relative;width:min(100%,500px);height:auto;aspect-ratio:5/7;flex:none;box-sizing:border-box;display:grid;grid-template-rows:repeat(15,minmax(0,1fr));padding:0 2.35%;border:1px solid #d6d0c4;background:#fff;color:#171717;box-shadow:0 3px 16px rgba(0,0,0,.12);line-height:1.25;white-space:nowrap;direction:rtl;text-align:right;overflow:hidden}\n.qx-mushaf-indopak{font-family:\"DigitalKhatt IndoPak\",\"Scheherazade New\",serif;background-image:none}.qx-mushaf-indopak.qx-mushaf-surah-start{background-image:none}\n.qx-mushaf-madina{font-family:\"DigitalKhatt New Madina\",\"Scheherazade New\",serif;background-image:none}.qx-mushaf-madina.qx-mushaf-surah-start{background-image:none}\n.qx-mushaf-frame{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none;overflow:visible}.qx-mushaf-line{position:relative;z-index:1;min-width:0;max-width:100%;margin-block:auto;padding-block:.045em;box-sizing:border-box;line-height:1.25;white-space:nowrap;overflow:visible;text-align:justify;text-align-last:justify;font-weight:400}\n.qx-mushaf-line:first-child{padding-top:.4em}\n.qx-mushaf-sura,.qx-mushaf-basmala{width:100%;text-align:center;text-align-last:center;position:relative}\n.qx-mushaf-sura{width:90%;margin-inline:auto}\n.qx-mushaf-sura{background-position:top;background-repeat:no-repeat;background-size:contain;background-origin:content-box;background-clip:content-box;box-sizing:content-box;padding-block:.20em}.qx-mushaf-madina .qx-mushaf-sura{background-image:url(../images/sura-heading-madani.svg)}\n.qx-mushaf-indopak .qx-mushaf-sura{background-image:url(../images/sura-heading-indopak.svg)}\n.qx-mushaf-sura-text{position:relative;top:-.15em;font-size:.88em}\n.qx-mushaf-initial .qx-mushaf-sura{grid-row:auto;margin-block:0}\n.qx-mushaf-initial .qx-mushaf-sura-text{display:inline-block}\n.qx-mushaf-page:not(.qx-mushaf-initial) .qx-mushaf-sura{height:100%;margin-block:0;padding:.20em 0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background-position:center}\n.qx-mushaf-basmala{top:-.2em;font-size:.95em}\n.qx-mushaf-content{word-spacing:.1px;transform-origin:right center}\n.qx-mushaf-sura{font-size:.88em}\n.qx-mushaf-basmala{font-size:.95em}\n.qx-mushaf-bism-feature{font-feature-settings:\"bism\"}\n.qx-mushaf-basm-feature{font-feature-settings:\"basm\"}\n.qx-mushaf-sajda{position:relative}\n.qx-mushaf-sajda::before{content:\"\";position:absolute;right:0;top:14%;width:100%;border-bottom:.08em solid rgba(0,0,0,.8)}\n.qx-mushaf-navigation{display:flex;flex-direction:column;gap:0;padding:2px 10px 4px;border-top:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;font-size:calc(var(--qx-fs-sm) * .88);color:var(--qx-meta-color)}\n .qx-mushaf-ayah-picker-trigger{border:0;background:transparent;color:inherit;font:inherit;padding:6px 8px;border-radius:8px;cursor:pointer}
+.qx-mushaf-ayah-picker{display:flex;flex-wrap:wrap;gap:8px;padding:8px 4px;border-top:1px solid var(--qx-border)}
+.qx-mushaf-ayah-picker[hidden]{display:none}
+.qx-mushaf-ayah-picker select,.qx-mushaf-ayah-picker input{min-width:0;flex:1;min-height:36px;padding:6px 8px;border:1px solid var(--qx-border);border-radius:8px;background:var(--qx-bg);color:var(--qx-text-color);font:inherit}
+.qx-mushaf-ayah-picker button{padding:6px 14px;border:1px solid var(--qx-border);border-radius:8px;background:var(--qx-card-bg);color:var(--qx-text-color)}
+.qx-mushaf-footer-settings{width:32px;height:32px;flex:none}
+.qx-mushaf-info-surah{font-family:\"DigitalKhatt IndoPak\",\"Scheherazade New\",serif;font-size:1.05em;color:var(--qx-text-color);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.qx-mushaf-overlay[data-layout=\"madina15\"] .qx-mushaf-info-surah{font-family:\"DigitalKhatt New Madina\",\"Scheherazade New\",serif}\n.qx-mushaf-navrow{display:flex;align-items:center;gap:6px;direction:ltr}\n.qx-mushaf-navbtn{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--qx-text-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}\n.qx-mushaf-navbtn:disabled{opacity:.35;cursor:not-allowed}\n.qx-mushaf-slider{flex:1;min-width:0;height:20px;margin:0;accent-color:var(--qx-main-color)}\n.qx-mushaf-page{filter:brightness(var(--qx-mushaf-bright,1))}\n.qx-mushaf-night .qx-mushaf-page{filter:invert(.92) hue-rotate(180deg) brightness(var(--qx-mushaf-bright,1))}\n.qx-mushaf-sheetwrap{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden;pointer-events:none;transition:visibility 0s .25s}\n.qx-mushaf-sheetwrap.open{visibility:visible;pointer-events:auto;transition:none}\n.qx-mushaf-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s ease}\n.qx-mushaf-sheetwrap.open .qx-mushaf-backdrop{opacity:1}\n.qx-mushaf-sheet{position:relative;width:100%;max-width:560px;max-height:80%;margin:0 auto;overflow:auto;box-sizing:border-box;padding:0 16px calc(14px + env(safe-area-inset-bottom));background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border);border-bottom:0;border-radius:18px 18px 0 0;transform:translateY(100%);transition:transform .25s ease}\n.qx-mushaf-sheetwrap.open .qx-mushaf-sheet{transform:translateY(0)}\n.qx-mushaf-sheet.dragging{transition:none}\n.qx-mushaf-sheet-head{position:sticky;top:0;z-index:1;padding:8px 0 8px;background:var(--qx-card-bg);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}\n.qx-mushaf-sheet-head strong{font-size:var(--qx-fs-lg)}\n.qx-mushaf-grabber{width:40px;height:4px;margin:0 auto 10px;border-radius:2px;background:color-mix(in srgb,var(--qx-meta-color) 55%,transparent)}\n.qx-mushaf-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--qx-border)}\n.qx-mushaf-row-label{min-width:0;flex:1 1 auto}\n.qx-mushaf-row-label small{display:block;margin-top:2px;color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.35}\n.qx-mushaf-seg{display:flex;flex:none;border:1px solid var(--qx-border);border-radius:var(--qx-radius);overflow:hidden}\n.qx-mushaf-seg button{padding:7px 10px;border:0;background:transparent;color:var(--qx-text-color);font:inherit;font-size:var(--qx-fs-sm);cursor:pointer}\n.qx-mushaf-seg button.on{background:var(--qx-main-color);color:var(--qx-on-main)}\n.qx-mushaf-switch{position:relative;flex:none;width:44px;height:26px;padding:0;border:0;border-radius:999px;background:var(--qx-border);cursor:pointer;transition:background-color .2s ease}\n.qx-mushaf-switch::after{content:\"\";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s ease}\n.qx-mushaf-switch.on{background:var(--qx-main-color)}\n.qx-mushaf-switch.on::after{transform:translateX(18px)}\n.qx-mushaf-range{flex:0 1 150px;min-width:0;accent-color:var(--qx-main-color)}\n.qx-mushaf-overlay input.qx-mushaf-slider,.qx-mushaf-overlay input.qx-mushaf-range{box-sizing:border-box;min-height:0;padding:0;margin-inline:0;border:0;border-radius:0;background:transparent;box-shadow:none}\n.qx-mushaf-tip{margin:4px 0 0;padding-top:10px;border-top:1px solid var(--qx-border);color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.45}\n@media(min-width:700px){.qx-mushaf-viewport{padding:14px}.qx-mushaf-page{width:min(100%,520px)}}\n@media(max-width:380px){.qx-mushaf-toolbar{gap:6px;padding-inline:8px}.qx-mushaf-toolbar select{padding-inline:6px;font-size:12px}.qx-mushaf-pagebox{padding:0 8px}.qx-mushaf-pagebox input{width:38px}.qx-mushaf-seg button{padding:7px 8px}}\n@media(prefers-reduced-motion:reduce){.qx-mushaf-overlay *{scroll-behavior:auto;transition:none}}\n";
   style.textContent += "/* বড় বোতাম ও পড়ার মতো মাপ */\n.qx-mushaf-iconbtn{width:44px;height:44px}\n.qx-mushaf-navbtn{width:46px;height:46px}\n.qx-mushaf-navbtn svg{width:28px;height:28px}\n.qx-mushaf-toolbar select,.qx-mushaf-pagebox{min-height:44px}\n.qx-mushaf-overlay input.qx-mushaf-slider,.qx-mushaf-overlay input.qx-mushaf-range{height:36px}\n.qx-mushaf-info{font-size:max(14px,var(--qx-fs-sm))}\n.qx-mushaf-seg button{min-height:44px}\n.qx-mushaf-switch{width:54px;height:32px}\n.qx-mushaf-switch::after{width:26px;height:26px}\n.qx-mushaf-switch::before{content:\"\";position:absolute;inset:-7px -2px}\n.qx-mushaf-switch.on::after{transform:translateX(22px)}\n/* বড় লেখা: ফ্রেম ছাড়া, প্রস্থ ভরে */\n.qx-mushaf-big .qx-mushaf-viewport{padding:2px}\n.qx-mushaf-big .qx-mushaf-frame{display:none}\n.qx-mushaf-big .qx-mushaf-page{border:0;box-shadow:none}\n";
   style.textContent += "\n/* হেডার ও ফুটারের নতুন ডিজাইন: এক সারির হেডার, হালকা ফুটার */\n.qx-mushaf-header{gap:8px;padding:6px 8px;border-bottom:0;box-shadow:0 1px 0 var(--qx-border)}\n.qx-mushaf-header .qx-mushaf-toolbar{flex:1;min-width:0;padding:0;border:0;background:transparent;gap:8px}\n.qx-mushaf-header .qx-mushaf-toolbar select{flex:1;max-width:220px;min-height:40px;border:0;border-radius:999px;background:var(--qx-bg);padding:0 14px;font-size:var(--qx-fs-sm)}\n.qx-mushaf-header .qx-mushaf-pagebox{min-height:40px;border:0;border-radius:999px;background:var(--qx-bg);padding:0 12px}\n.qx-mushaf-iconbtn{width:40px;height:40px;border:0;background:transparent}\n.qx-mushaf-iconbtn:hover,.qx-mushaf-iconbtn:active{background:var(--qx-bg)}\n.qx-mushaf-navigation{gap:2px;padding:6px 12px calc(6px + 2px);border-top:0;box-shadow:0 -1px 0 var(--qx-border)}\n.qx-mushaf-navbtn{width:40px;height:40px;background:var(--qx-bg)}\n.qx-mushaf-navbtn svg{width:22px;height:22px}\n.qx-mushaf-navrow{gap:10px}\n.qx-mushaf-info{padding:0 6px}\n@media(max-width:380px){.qx-mushaf-header .qx-mushaf-toolbar select{padding:0 10px;font-size:12px}}\n";
   document.head.appendChild(style);
@@ -169,11 +175,7 @@
     for(let i=1;i<lines.length;i++) if(String(lines[i] || "").trim()) last = i;
     return last ? {count:last, pitch:12/last} : null;
   }
-  function mushafRowCenter(pageIndex, lines, lineIndex){
-    const rows = pageIndex < 2 ? mushafInitialRows(lines) : null;
-    if(!rows) return lineIndex + 0.5;
-    return lineIndex < 1 ? 2.5 : 3 + (lineIndex - 1 + 0.5) * rows.pitch;
-  }
+  function mushafRowCenter(pageIndex, lines, lineIndex){ return lineIndex + 0.5; }
 
   function makePage(pages, pageIndex, layout, frameTemplate, frameData, surahLabel, indopakFrameTemplates, indopakFrameData){
     const page = document.createElement("article");
@@ -185,7 +187,7 @@
     page.setAttribute("aria-label","পৃষ্ঠা " + (pageIndex+1));
 
     if(layout==="indopak15"&&indopakFrameTemplates&&indopakFrameData){
-      const frame=(pageIndex<2?indopakFrameTemplates.star:indopakFrameTemplates.plain).cloneNode(true);
+      const frame=indopakFrameTemplates.plain.cloneNode(true);
       frame.classList.add("qx-mushaf-frame");frame.setAttribute("preserveAspectRatio","none");
       frame.setAttribute("role","img");frame.setAttribute("aria-label","ইন্দোপাক মুসহাফের পৃষ্ঠা "+(pageIndex+1));
       const setFrameText=(id,value)=>{const node=frame.querySelector("#"+id);if(node)node.textContent=value;};
@@ -197,7 +199,7 @@
     }
 
     if(layout === "madina15" && frameTemplate && frameData){
-      const frame = (pageIndex < 2 ? frameTemplate.rosette : frameTemplate.plain).cloneNode(true);
+      const frame = frameTemplate.plain.cloneNode(true);
       frame.classList.add("qx-mushaf-frame");
       frame.setAttribute("preserveAspectRatio","none");
       frame.setAttribute("role","img");
@@ -236,8 +238,6 @@
     }
 
     const lines = pages[pageIndex] || [];
-    const initialRows = pageIndex < 2 ? mushafInitialRows(lines) : null;
-    if(initialRows) page.style.gridTemplateRows = "repeat(2,minmax(0,1fr)) minmax(0,1fr) repeat(" + initialRows.count + ",minmax(0," + initialRows.pitch.toFixed(4) + "fr))";
     for(let lineIndex=0; lineIndex<15; lineIndex++){
       const line = document.createElement("div");
       line.className = "qx-mushaf-line";
@@ -419,7 +419,9 @@
     if(eventsByPage.some(list=>list.length>MUSHAF_INDOPAK_MARKERS))throw new Error("ইন্দোপাক পৃষ্ঠায় প্রত্যাশার চেয়ে বেশি মার্জিন-চিহ্ন পাওয়া গেছে");
     let currentJuz=1;
     const juzByPage=pages.map((page,pageIndex)=>{const first=firstMarkerByPage[pageIndex];if(first)for(const event of juzEvents){if(event.ordinal<=first.ordinal)currentJuz=Number(event.index);else break;}return currentJuz;});
-    return {eventsByPage,juzByPage};
+    const ayahPageMap = new Array(6236);
+    markers.forEach(marker => { ayahPageMap[marker.ordinal] = marker.pageIndex; });
+    return {eventsByPage,juzByPage,ayahPageMap};
   }
   /* ইন্দোপাক মার্জিন-চিহ্ন: হিজব ✳, সিজদা (রোজেট), রুকু ع, মঞ্জিল (منزل + নম্বর)।
      একই লাইনে একাধিক চিহ্ন হলে লাইনের মাঝ বরাবর উপর-নিচে সাজাও, যাতে একটার উপর আরেকটা না পড়ে। */
@@ -627,34 +629,15 @@
     /* ---- হেডার: শুধু নাম + সেটিং + বন্ধ ---- */
     const header = document.createElement("header");
     header.className = "qx-mushaf-header";
-    const heading = document.createElement("strong");
-    heading.textContent = "মুসহাফ পাঠ";
-    const actions = document.createElement("div");
-    actions.className = "qx-mushaf-actions";
-    const settingsBtn = mxIconButton("qx-mushaf-iconbtn","মুসহাফ সেটিং",MX_ICON.sliders,() => openSheet());
     const closeBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-close","মুসহাফ বন্ধ করুন",MX_ICON.close,closeMushaf);
-    actions.append(settingsBtn,closeBtn);
     header.append(closeBtn);
-
-    /* ---- ২য় বার: এক সারিতে ধরন + পৃষ্ঠা নম্বর ---- */
     const toolbar = document.createElement("div");
     toolbar.className = "qx-mushaf-toolbar";
     const layoutSelect = document.createElement("select");
     layoutSelect.setAttribute("aria-label","মুসহাফের ধরন");
     layoutSelect.add(new Option("ইন্দোপাক · ১৫ লাইন","indopak15"));
     layoutSelect.add(new Option("মদিনা · ১৫ লাইন","madina15"));
-    const pageBox = document.createElement("label");
-    pageBox.className = "qx-mushaf-pagebox";
-    const pageInput = document.createElement("input");
-    pageInput.type = "number";
-    pageInput.min = "1";
-    pageInput.inputMode = "numeric";
-    pageInput.setAttribute("aria-label","পৃষ্ঠা নম্বর");
-    const pageCount = document.createElement("span");
-    pageCount.className = "qx-mushaf-page-count";
-    pageBox.append(pageInput,pageCount);
-    toolbar.append(layoutSelect,pageBox);
-    header.append(toolbar,settingsBtn);
+    toolbar.append(layoutSelect);
 
     const status = document.createElement("p");
     status.className = "qx-mushaf-status";
@@ -667,7 +650,10 @@
     navigation.className = "qx-mushaf-navigation";
     const infoRow = document.createElement("div");
     infoRow.className = "qx-mushaf-info";
-    const infoPage = document.createElement("span");
+    const infoPage = document.createElement("button");
+    infoPage.type = "button";
+    infoPage.className = "qx-mushaf-ayah-picker-trigger";
+    infoPage.setAttribute("aria-label","আয়াত নির্বাচন করুন");
     const infoSurah = document.createElement("span");
     infoSurah.className = "qx-mushaf-info-surah";
     infoSurah.setAttribute("lang","ar");
@@ -688,6 +674,21 @@
     const previous = mxIconButton("qx-mushaf-navbtn","আগের পৃষ্ঠা",MX_ICON.right,() => showPage(pageNo-1));
     navRow.append(next,slider,previous);
     navigation.append(infoRow,navRow);
+    const settingsBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-footer-settings","মুসহাফ সেটিং",MX_ICON.sliders,() => openSheet());
+    infoRow.appendChild(settingsBtn);
+    const ayahPicker = document.createElement("div");
+    ayahPicker.className = "qx-mushaf-ayah-picker";
+    ayahPicker.hidden = true;
+    const surahSelect = document.createElement("select");
+    surahSelect.setAttribute("aria-label","সূরা নির্বাচন");
+    const ayahSelect = document.createElement("select");
+    ayahSelect.setAttribute("aria-label","আয়াত নির্বাচন");
+    const directAyah = document.createElement("input");
+    directAyah.type = "number"; directAyah.min = "1"; directAyah.max = "6236"; directAyah.inputMode = "numeric";
+    directAyah.placeholder = "১–৬২৩৬"; directAyah.setAttribute("aria-label","সরাসরি আয়াত নম্বর");
+    const directGo = document.createElement("button"); directGo.type = "button"; directGo.textContent = "যান";
+    ayahPicker.append(surahSelect,ayahSelect,directAyah,directGo);
+    navigation.appendChild(ayahPicker);
 
     /* ---- সেটিং বটম শিট ---- */
     const sheetWrap = document.createElement("div");
@@ -863,6 +864,7 @@
     let madinaFrameTemplates = null;
     let madinaFrameData = null;
     let madinaMeta = null;
+    let mushafMeta = null;
     let indopakFrameTemplates = null;
     let indopakFrameData = null;
 
@@ -875,17 +877,38 @@
         return current;
       });
     }
+    function buildAyahPicker(){
+      if(!mushafMeta || !mushafMeta.suras) return;
+      const format = value => (document.documentElement.lang || "bn").toLowerCase().startsWith("en") ? String(value) : mxBn(value);
+      surahSelect.replaceChildren();
+      mushafMeta.suras.forEach((sura,index) => surahSelect.add(new Option(format(index+1)+". "+(sura.bname || sura.tname || sura.name),String(index+1))));
+      function fillAyas(){
+        const sura = mushafMeta.suras[Number(surahSelect.value)-1];
+        ayahSelect.replaceChildren();
+        for(let aya=1;aya<=Number(sura.ayas);aya++) ayahSelect.add(new Option(format(aya),String(aya)));
+      }
+      surahSelect.addEventListener("change",fillAyas);
+      fillAyas();
+    }
+    function jumpToAyah(sura,aya){
+      const data = layout === "indopak15" ? indopakFrameData : madinaFrameData;
+      if(!data || !data.ayahPageMap || !mushafMeta) return;
+      const ordinal = mushafMeta.suras.slice(0,sura-1).reduce((sum,item)=>sum+Number(item.ayas),0)+aya-1;
+      const pageIndex = data.ayahPageMap[ordinal];
+      if(Number.isInteger(pageIndex)) showPage(pageIndex+1);
+      ayahPicker.hidden = true;
+    }
     function updateInfo(number){
-      infoPage.textContent = "পৃষ্ঠা " + mxBn(number) + " / " + mxBn(pages.length);
+      const englishDigits = (document.documentElement.lang || "bn").toLowerCase().startsWith("en");
+      const formatNumber = value => englishDigits ? String(value) : mxBn(value);
+      infoPage.textContent = formatNumber(number) + " / " + formatNumber(pages.length);
       infoSurah.textContent = pageSurah[number-1] || "";
     }
 
     function showPage(number){
       if(!pages.length) return;
       pageNo = Math.max(1,Math.min(pages.length,Number(number)||1));
-      pageInput.value = String(pageNo);
-      pageCount.textContent = "/ " + mxBn(pages.length);
-      slider.max = String(pages.length);
+slider.max = String(pages.length);
       slider.value = String(pageNo);
       updateInfo(pageNo);
       previous.disabled = pageNo === 1;
@@ -936,6 +959,7 @@
           if(requestId !== loadSequence) return;
           const loadedMeta = await fetchMushafMeta();
           if(requestId !== loadSequence) return;
+          mushafMeta = loadedMeta;
           const loadedFrames = await fetchIndopakFrames();
           if(requestId !== loadSequence) return;
           indopakFrameData = buildIndopakFrameData(pages,loadedMeta);
@@ -974,6 +998,7 @@
           if(requestId !== loadSequence) return;
           const loadedMeta = await fetchMushafMeta();
           if(requestId !== loadSequence) return;
+          mushafMeta = loadedMeta;
           const loadedFrame = await fetchMadaniFrame();
           if(requestId !== loadSequence) return;
           pages = loadedPages;
@@ -983,8 +1008,8 @@
         if(requestId !== loadSequence) return;
         if(!Array.isArray(pages) || !pages.length) throw new Error("মুসহাফের ডেটা পাওয়া যায়নি");
         status.textContent = "";
-        pageInput.max = String(pages.length);
-        buildSurahLabels();
+    buildSurahLabels();
+        buildAyahPicker();
         if(layout === "madina15") madinaFrameData = buildMadinaFrameData(pages,madinaMeta);
         const savedPage = Number(localStorage.getItem("qx_mushaf_page")) || 1;
         showPage(savedPage);
@@ -993,10 +1018,18 @@
       }
     }
 
-    pageInput.addEventListener("change",() => showPage(pageInput.value));
-    slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); });
+slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); });
     slider.addEventListener("change",() => showPage(slider.value));
     layoutSelect.addEventListener("change",() => loadLayout(layoutSelect.value));
+    infoPage.addEventListener("click",() => { ayahPicker.hidden = !ayahPicker.hidden; if(!ayahPicker.hidden) surahSelect.focus(); });
+    ayahSelect.addEventListener("change",() => jumpToAyah(Number(surahSelect.value),Number(ayahSelect.value)));
+    directGo.addEventListener("click",() => {
+      const value = Number(directAyah.value);
+      if(!Number.isInteger(value) || value<1 || value>6236 || !mushafMeta) return;
+      let remaining=value,sura=1;
+      for(const item of mushafMeta.suras){ if(remaining<=Number(item.ayas)) break; remaining-=Number(item.ayas); sura++; }
+      jumpToAyah(sura,remaining);
+    });
     viewport.addEventListener("click",event => {
       if(!event.target.closest(".qx-mushaf-page")) return;
       overlay.classList.toggle("qx-mushaf-controls-hidden");
