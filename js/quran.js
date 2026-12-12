@@ -995,6 +995,7 @@ function qxInitAudioHide(){
   if(hideBtn && floatWrap){
     hideBtn.onclick = () => {
       audioBar.style.display = 'none';
+      if(typeof window.qxCloseAudioTimerPopup === 'function') window.qxCloseAudioTimerPopup();
       document.documentElement.classList.remove('qx-audio-open');
       document.body.classList.remove('qx-audio-open');
       floatWrap.dataset.player = 'ayah';
@@ -1488,6 +1489,7 @@ function stopAudio(){
   try{ _nextAudioObj.src = ""; }catch(e){}
   _nextPreloadedIdx = -1;
   audioBar.style.display = "none";
+  if(typeof window.qxCloseAudioTimerPopup === "function") window.qxCloseAudioTimerPopup();
   if(typeof window.qxCancelAudioSleepTimer === 'function') window.qxCancelAudioSleepTimer(false);
   document.documentElement.classList.remove('qx-audio-open');
   document.body.classList.remove('qx-audio-open');
@@ -1588,6 +1590,7 @@ if(audioSpeedBtn){
     if(qxPopupHideTimer){ clearTimeout(qxPopupHideTimer); qxPopupHideTimer = null; }
     if(qxTimerPopup){ qxTimerPopup.remove(); qxTimerPopup = null; }
   }
+  window.qxCloseAudioTimerPopup = qxCloseTimerPopup;
   function qxScheduleTimerPopupHide(){
     if(qxPopupHideTimer) clearTimeout(qxPopupHideTimer);
     qxPopupHideTimer = setTimeout(qxCloseTimerPopup, 140);
@@ -1646,7 +1649,6 @@ if(audioSpeedBtn){
     qxSetAudioSpeed(next);
     qxUpdateTimerControl();
     qxClickFx(audioSpeedBtn);
-    if(window.showToast) window.showToast("গতি: "+qxBnDigits(next)+"×");
   };
 
   const qxHasHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
