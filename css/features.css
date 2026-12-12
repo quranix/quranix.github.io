@@ -7108,3 +7108,80 @@ body.inside-page .ayah .bn {
 .qx-tfp-credit { margin: 0; text-align: center; color: var(--qx-meta-color); font-size: var(--qx-fs-xs); }
 @media (min-width: 600px) { .qx-tfp-ar { font-size: calc(30px * var(--qx-scale)); } }
 /* ===== Tafsir page (QX-TFP) end ===== */
+
+/* [APP-UPDATE-UI] start */
+#gridMenu {
+  position: relative;
+}
+
+#gridMenu.qx-has-update::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--qx-bg);
+  border-radius: 50%;
+  background: var(--qx-danger);
+}
+
+.qx-app-update {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--qx-text-color);
+}
+
+.qx-app-update-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+}
+
+.qx-app-update-summary b {
+  font-size: var(--qx-fs-md);
+}
+
+.qx-app-update-summary span,
+.qx-app-update-status {
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-sm);
+}
+
+.qx-app-update-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0 0 0 22px;
+  font-size: var(--qx-fs-md);
+  line-height: 1.65;
+}
+
+.qx-app-update-status {
+  min-height: 1.4em;
+  margin: 0;
+}
+
+.qx-app-update-button {
+  width: 100%;
+  min-height: var(--qx-btn-min-h);
+  border: 0;
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qx-app-update-button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+/* [APP-UPDATE-UI] end */
