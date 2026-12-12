@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.295';
+const CACHE = 'quranix-v2.0.296';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -154,40 +154,6 @@ function isCodeRequest(request, url) {
     /\.(html|js|css|json)$/.test(url.pathname);
 }
 
-function cacheFirstWithBackgroundUpdate(request, cacheRequest, event) {
-  const refresh = (async () => {
-    try {
-      const response = await fetch(request);
-      if (response && response.ok) {
-        const cache = await caches.open(CACHE);
-        await cache.put(cacheRequest, response.clone());
-      }
-      return response;
-    } catch (error) {
-      return null;
-    }
-  })();
-
-  // waitUntil must be called while the fetch event is still active,
-  // before any asynchronous work yields control.
-  event.waitUntil(refresh);
-
-  return (async () => {
-    const cache = await caches.open(CACHE);
-    const cached = await cache.match(cacheRequest);
-    if (cached) return cached;
-
-    const networkResponse = await refresh;
-    if (networkResponse) return networkResponse;
-
-    return new Response('Offline', {
-      status: 503,
-      statusText: 'Service Unavailable',
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-    });
-  })();
-}
-
 async function cacheFirst(request, cacheRequest) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(cacheRequest);
@@ -242,11 +208,6 @@ self.addEventListener('message', event => {
     })());
     return;
   }
-  if (event.data && event.data.type === 'QX_SYNC_ASSETS') {
-    event.waitUntil(syncAssets().catch(error => {
-      console.warn('[Quranix SW] Asset sync incomplete', error);
-    }));
-  }
 });
 
 self.addEventListener('fetch', event => {
@@ -261,7 +222,7 @@ self.addEventListener('fetch', event => {
   const ignoreSearch = request.mode === 'navigate' || url.pathname.includes('/api/') || url.pathname.includes('quran-data');
   const cacheRequest = ignoreSearch ? new Request(url.origin + url.pathname) : request;
   if (isCodeRequest(request, url)) {
-    event.respondWith(cacheFirstWithBackgroundUpdate(request, cacheRequest, event));
+    event.respondWith(cacheFirst(request, cacheRequest));
   } else {
     event.respondWith(cacheFirst(request, cacheRequest));
   }
