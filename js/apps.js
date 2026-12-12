@@ -6827,18 +6827,12 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 
 
 /* [ONLINE-UPDATE-CHECK] start */
-// নেটওয়ার্ক ফিরে এলে শুধু Service Worker আপডেট পরীক্ষা; সব অ্যাসেট পুনরায় ডাউনলোড নয়।
+// নেটওয়ার্ক ফিরে এলে শুধু ছোট update.json পরীক্ষা; অ্যাপ ফাইল বা SW স্ক্রিপ্ট ডাউনলোড নয়।
 (function () {
-  if (!('serviceWorker' in navigator)) return;
-
   window.addEventListener('online', function () {
-    navigator.serviceWorker.ready
-      .then(function (registration) {
-        if (typeof registration.update === 'function') {
-          registration.update().catch(function () {});
-        }
-      })
-      .catch(function () {});
+    if (typeof window.qxCheckAppUpdate === 'function') {
+      window.qxCheckAppUpdate();
+    }
   });
 })();
 /* [ONLINE-UPDATE-CHECK] end */
