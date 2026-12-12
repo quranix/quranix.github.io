@@ -33,7 +33,7 @@
  *   [PAGE: Prayer] | [PAGE: Dua] | [PAGE: Tasbih] | [PAGE: Hadith] | [PAGE: Ramadan]
  *   [PAGE: Tracker] | [PAGE: Topics Detail] | [PAGE-HEADER-CONTROLS] | [APP-FEATURES]
  *
- * @version      v2.0.219
+ * @version      v2.0.307
  * ===========================================================================
  */
 
@@ -844,9 +844,9 @@ function qxReaderStep(dir){
   });
 })();
 // [POPUP-SWIPE-DISMISS] start
-/* প্রতিটি পপআপে নির্দিষ্ট এক পাশের Handler থেকেই swipe-to-dismiss হবে।
-   প্যানেল যে প্রান্ত ঘেঁষে খোলে, সেটিই প্রবেশদিক; Handler থাকবে তার বিপরীত প্রান্তে।
-   পুরো প্যানেল, ইনপুট, বাটন বা স্ক্রল-এলাকা থেকে আর drag শুরু হবে না। */
+/* সব পপআপে শুধু ওপর/নিচের মাঝখানে swipe handle থাকবে।
+   নিচে বন্ধ, বাতিল বা সম্পন্ন করার নিয়ন্ত্রণ থাকলে নিচের handle বাদ দিয়ে ওপরেরটি দেখানো হবে।
+   ডান-বাম handle থাকবে না; পুরো প্যানেল, ইনপুট, বাটন বা স্ক্রল-এলাকা থেকে drag শুরু হবে না। */
 (function(){
   const LOCK = 10, MIN_DIST = 80, FRAC = 0.28, FLING = 0.6;
   const selector = qxNav.overlaySelector + ", .qx-picker-overlay";
@@ -5819,7 +5819,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     manifest: null,
     available: false,
     registration: null,
-    currentVersion: 'v2.0.306',
+    currentVersion: 'v2.0.307',
     error: ''
   };
 
