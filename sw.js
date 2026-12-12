@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.298';
+const CACHE = 'quranix-v2.0.299';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -17,13 +17,6 @@ const CORE_ASSETS = [
   './fonts/TiroBangla-Regular-bn.woff2',
   './fonts/TiroBangla-Italic-bn.woff2',
   './quran-data.js',
-  './data/mushaf-indopak-15.json',
-  './data/mushaf-meta.json',
-  './images/mushaf-madina-plain.svg',
-  './images/mushaf-madina-rosette.svg',
-  './images/mushaf-indopak-plain.svg.gz',
-  './images/mushaf-indopak-star.svg.gz',
-  './fonts/digitalkhatt-indopak-vf.woff2',
   './fonts/noorehuda.ttf',
   './images/mushaf-ayaframe.svg',
   './images/madani-border-gold.png',
@@ -40,31 +33,7 @@ const CORE_ASSETS = [
   './audio/surah-audio-manifest.json'
 ];
 
-const OPTIONAL_ASSETS = [
-  './fonts/material-symbols-rounded.woff2',
-  './fonts/islamic-icons.ttf',
-  './fonts/hind-siliguri-300.woff',
-  './fonts/hind-siliguri-400.woff',
-  './fonts/hind-siliguri-500.woff',
-  './fonts/hind-siliguri-600.woff',
-  './fonts/hind-siliguri-700.woff',
-  './fonts/noto-naskh-arabic.woff',
-  './fonts/amiri-quran.woff2',
-  './fonts/scheherazade-new.ttf',
-  './fonts/noto-serif-bengali-400.woff2',
-  './fonts/noto-serif-bengali-700.woff2',
-  './fonts/kalpurush.woff2',
-  './icons/icon-32x32.png',
-  './icons/icon-48x48.png',
-  './icons/icon-180x180.png',
-  './icons/icon-maskable-192x192.png',
-  './icons/icon-maskable-512x512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon.ico',
-  './icons/icon-192x192.png',
-  './icons/icon-512x512.png',
-  './js/doqx.js'
-];
+
 
 async function cleanOldCaches() {
   const keys = await caches.keys();
@@ -153,11 +122,6 @@ self.addEventListener('install', event => {
       for (let i = 0; i < CORE_ASSETS.length; i += 4) {
         await Promise.all(
           CORE_ASSETS.slice(i, i + 4).map(url => installAsset(cache, url, true, previousCache))
-        );
-      }
-      for (let i = 0; i < OPTIONAL_ASSETS.length; i += 4) {
-        await Promise.all(
-          OPTIONAL_ASSETS.slice(i, i + 4).map(url => installAsset(cache, url, false, previousCache))
         );
       }
       await self.skipWaiting();
