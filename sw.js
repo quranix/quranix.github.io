@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.296';
+const CACHE = 'quranix-v2.0.297';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -82,7 +82,7 @@ async function cleanOldCaches() {
 async function cacheAsset(url) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(new Request(url, { cache: 'no-store' }));
+    const response = await fetch(new Request(url, { cache: 'no-cache' }));
     if (response && response.ok) {
       await cache.put(url, response.clone());
       return true;
