@@ -14,5 +14,27 @@
       "bytes": 494913
     }
   ],
-  "size_bytes": 535634
+  "size_bytes": 535634,
+  "manifest_version": 2,
+  "platforms": {
+    "browser": {
+      "update_mode": "automatic",
+      "description": "সাধারণ ব্রাউজারে নতুন ওয়েব সংস্করণ স্বয়ংক্রিয়ভাবে গ্রহণ করবে; শুধু পরিবর্তিত ফাইল ডাউনলোড হবে।"
+    },
+    "pwa": {
+      "update_mode": "manual",
+      "description": "ইনস্টল করা PWA-তে আপডেটের ব্যাজ, পরিবর্তনের তালিকা ও ব্যবহারকারীর নিশ্চিতকরণের পর আপডেট হবে।"
+    },
+    "android": {
+      "update_mode": "apk",
+      "delivery": "separate_apk",
+      "description": "Android APK-এর আপডেট আলাদা APK ডাউনলোড ও ইনস্টলেশনের মাধ্যমে হবে।",
+      "package_name": null,
+      "version": null,
+      "version_code": null,
+      "download_url": null,
+      "size_bytes": null,
+      "sha256": null
+    }
+  }
 }
