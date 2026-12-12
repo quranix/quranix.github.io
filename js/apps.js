@@ -844,9 +844,9 @@ function qxReaderStep(dir){
   });
 })();
 // [POPUP-SWIPE-DISMISS] start
-/* সব পপআপে শুধু ওপর/নিচের মাঝখানে swipe handle থাকবে।
-   নিচে বন্ধ, বাতিল বা সম্পন্ন করার নিয়ন্ত্রণ থাকলে নিচের handle বাদ দিয়ে ওপরেরটি দেখানো হবে।
-   ডান-বাম handle থাকবে না; পুরো প্যানেল, ইনপুট, বাটন বা স্ক্রল-এলাকা থেকে drag শুরু হবে না। */
+/* সব পপআপে ওপর/নিচের মাঝখানের handle-এর ৬৪×৪৮px hit-area থাকবে।
+   হেডারের ফাঁকা অংশও ওপর-নিচে drag করা যাবে; বাটন/ইনপুট/লিংক থেকে drag শুরু হবে না।
+   ডান-বাম drag নিষ্ক্রিয় থাকবে। */
 (function(){
   const LOCK = 10, MIN_DIST = 80, FRAC = 0.28, FLING = 0.6;
   const selector = qxNav.overlaySelector + ", .qx-picker-overlay, .qx-district-sheet-ov";
@@ -910,21 +910,41 @@ function qxReaderStep(dir){
     handle.style.position = "absolute";
     handle.style.zIndex = "20";
     handle.style.display = "block";
-    handle.style.width = "36px";
-    handle.style.height = "4px";
+    handle.style.boxSizing = "border-box";
+    handle.style.width = "64px";
+    handle.style.height = "48px";
     handle.style.left = "50%";
     handle.style.right = "auto";
-    handle.style.top = placeAtBottom ? "auto" : "8px";
-    handle.style.bottom = placeAtBottom ? "8px" : "auto";
+    handle.style.top = placeAtBottom ? "auto" : "0";
+    handle.style.bottom = placeAtBottom ? "0" : "auto";
     handle.style.transform = "translateX(-50%)";
     handle.style.padding = "0";
     handle.style.margin = "0";
     handle.style.border = "0";
-    handle.style.borderRadius = "999px";
-    handle.style.background = "var(--qx-border, var(--qx-meta-color, currentColor))";
-    handle.style.opacity = ".85";
+    handle.style.borderRadius = "0";
+    handle.style.background = "transparent";
+    handle.style.opacity = "1";
     handle.style.cursor = "grab";
     handle.style.touchAction = "none";
+    let mark = handle.querySelector(":scope > .qx-popup-swipe-mark");
+    if (!mark) {
+      mark = document.createElement("span");
+      mark.className = "qx-popup-swipe-mark";
+      handle.appendChild(mark);
+    }
+    Object.assign(mark.style, {
+      position: "absolute", display: "block", width: "36px", height: "4px",
+      left: "50%", top: "50%", transform: "translate(-50%, -50%)",
+      borderRadius: "999px",
+      background: "var(--qx-border, var(--qx-meta-color, currentColor))",
+      opacity: ".85", pointerEvents: "none"
+    });
+    const header = panel.querySelector(":scope > .sheet-head, :scope > .qx-picker-heading, :scope > .qx-mushaf-sheet-head, :scope > .qx-district-sheet-head, :scope > .modal-header, :scope > .qx-modal-head, :scope > [data-qx-popup-header]");
+    if (header) {
+      header.setAttribute("data-qx-popup-swipe-header", "");
+      if (getComputedStyle(header).position === "static") header.style.position = "relative";
+      header.style.touchAction = "none";
+    }
     if (getComputedStyle(panel).position === "static") panel.style.position = "relative";
   }
   function syncHandles(){
@@ -975,15 +995,17 @@ function qxReaderStep(dir){
   function start(e){
     g = null;
     if (!qxGestureOn("popup") || e.button !== 0) return;
-    const handle = e.target && e.target.closest ? e.target.closest("[data-qx-popup-swipe-handle]") : null;
-    if (!handle) return;
-    const ov = handle.closest(selector);
+    const target = e.target && e.target.closest ? e.target.closest("[data-qx-popup-swipe-header], [data-qx-popup-swipe-handle]") : null;
+    if (!target) return;
+    if (e.target.closest("button,a,input,select,textarea,[role='button'],[contenteditable='true'],[data-no-swipe]")) return;
+    const ov = target.closest(selector);
     if (!ov || !isOpen(ov)) return;
     const all = Array.from(overlays()).filter(isOpen);
     if (all[all.length - 1] !== ov) return;
     const panel = panelOf(ov);
     if (!panel) return;
-    const edge = handle.dataset.qxSwipeEdge || (edgeOf(ov, panel) === "top" ? "top" : "bottom");
+    const handle = target;
+    const edge = target.dataset.qxSwipeEdge || (edgeOf(ov, panel) === "top" ? "top" : "bottom");
     const axis = "y";
     const sign = edge === "bottom" ? 1 : -1;
     g = {
