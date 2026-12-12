@@ -991,31 +991,18 @@ function qxInitAudioHide(){
   const hideBtn = document.getElementById('audioHide');
   const floatWrap = document.getElementById('audioFloat');
   const floatBtn = document.getElementById('audioFloatBtn');
-  const miniControls = document.getElementById('audioMiniControls');
-  const miniPrev = document.getElementById('audioMiniPrev');
-  const miniPlayPause = document.getElementById('audioMiniPlayPause');
-  const miniNext = document.getElementById('audioMiniNext');
-  const miniCollapse = document.getElementById('audioMiniCollapse');
-  const syncMiniPlay = () => {
-    if(!miniPlayPause) return;
-    const icon = miniPlayPause.querySelector('.ms');
-    const playing = audioObj && !audioObj.paused && !audioObj.ended;
-    if(icon) icon.textContent = playing ? 'pause' : 'play_arrow';
-    miniPlayPause.setAttribute('aria-label', playing ? 'অডিও বিরতি দাও' : 'অডিও চালাও');
-  };
+
   if(hideBtn && floatWrap){
     hideBtn.onclick = () => {
       audioBar.style.display = 'none';
       document.documentElement.classList.remove('qx-audio-open');
       document.body.classList.remove('qx-audio-open');
       floatWrap.dataset.player = 'ayah';
-      if(miniControls) miniControls.hidden = false;
-      if(floatBtn) floatBtn.hidden = true;
       window.qxShowSharedAudioFloat('ayah');
-      syncMiniPlay();
       updateAudioBarPos();
     };
   }
+
   if(floatBtn && floatWrap){
     floatBtn.onclick = () => {
       const player = floatWrap.dataset.player || 'ayah';
@@ -1028,18 +1015,6 @@ function qxInitAudioHide(){
       }
       qxAudioBarShow();
     };
-  }
-  if(miniPrev) miniPrev.onclick = () => document.getElementById('audioPrev')?.click();
-  if(miniNext) miniNext.onclick = () => document.getElementById('audioNext')?.click();
-  if(miniPlayPause) miniPlayPause.onclick = () => document.getElementById('audioPlayPause')?.click();
-  if(miniCollapse) miniCollapse.onclick = () => {
-    if(miniControls) miniControls.hidden = true;
-    if(floatBtn) floatBtn.hidden = false;
-  };
-  if(audioObj){
-    audioObj.addEventListener('play', syncMiniPlay);
-    audioObj.addEventListener('pause', syncMiniPlay);
-    audioObj.addEventListener('ended', syncMiniPlay);
   }
 }
 
@@ -1146,12 +1121,6 @@ window.qxShowSharedAudioFloat = function(player){
     return;
   }
   if(player) floatEl.dataset.player = player;
-  const miniControls = document.getElementById('audioMiniControls');
-  const floatButton = document.getElementById('audioFloatBtn');
-  if(player === 'full'){
-    if(miniControls) miniControls.hidden = true;
-    if(floatButton) floatButton.hidden = false;
-  }
   floatEl.style.display = 'block';
   updateAudioBarPos();
 };
