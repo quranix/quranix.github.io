@@ -1758,7 +1758,6 @@ html,body,button,input,select,textarea {
 }
 
 .sheet-box {
-  position: relative;
   width: 100%;
   max-width: 720px;
   max-height: 85vh;
@@ -1769,22 +1768,7 @@ html,body,button,input,select,textarea {
   border-bottom: 0;
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -12px 36px rgba(12,24,38,.18);
-  padding: calc(24px * var(--qx-scale)) calc(16px * var(--qx-scale)) calc(20px + env(safe-area-inset-bottom));
-}
-
-.ac-box::before,
-.sheet-box::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  width: 36px;
-  height: 4px;
-  border-radius: 999px;
-  transform: translateX(-50%);
-  background: var(--qx-border);
-  opacity: .85;
-  pointer-events: none;
+  padding: calc(16px * var(--qx-scale)) calc(16px * var(--qx-scale)) calc(20px + env(safe-area-inset-bottom));
 }
 
 .sheet-head {
@@ -1862,7 +1846,6 @@ html,body,button,input,select,textarea {
 }
 
 .ac-box {
-  position: relative;
   width: 100%;
   max-width: 560px;
   max-height: 92vh;
@@ -1875,7 +1858,7 @@ html,body,button,input,select,textarea {
   border-bottom: 0;
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -12px 36px rgba(12,24,38,.18);
-  padding: calc(24px * var(--qx-scale)) calc(16px * var(--qx-scale)) calc(20px + env(safe-area-inset-bottom));
+  padding: calc(16px * var(--qx-scale)) calc(16px * var(--qx-scale)) calc(20px + env(safe-area-inset-bottom));
 }
 
 .ac-head {
