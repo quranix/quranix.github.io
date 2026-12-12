@@ -849,7 +849,7 @@ function qxReaderStep(dir){
    ডান-বাম handle থাকবে না; পুরো প্যানেল, ইনপুট, বাটন বা স্ক্রল-এলাকা থেকে drag শুরু হবে না। */
 (function(){
   const LOCK = 10, MIN_DIST = 80, FRAC = 0.28, FLING = 0.6;
-  const selector = qxNav.overlaySelector + ", .qx-picker-overlay";
+  const selector = qxNav.overlaySelector + ", .qx-picker-overlay, .qx-district-sheet-ov";
   let g = null;
 
   function overlays(){ return document.querySelectorAll(selector); }
