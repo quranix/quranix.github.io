@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.297';
+const CACHE = 'quranix-v2.0.298';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -81,14 +81,42 @@ async function cleanOldCaches() {
 
 async function cacheAsset(url) {
   const cache = await caches.open(CACHE);
+  return refreshCachedAsset(cache, url, false, cache);
+}
+
+/* পুরোনো Cache API কপির validator দিয়ে সার্ভার যাচাই করে।
+   304 হলে আগের কপি অক্ষত থাকে; 200 হলে নতুন কপি সংরক্ষণ হয়। */
+async function refreshCachedAsset(cache, url, required, previousCache) {
+  let previous = null;
   try {
-    const response = await fetch(new Request(url, { cache: 'no-cache' }));
+    if (previousCache) previous = await previousCache.match(url);
+    if (!previous) previous = await cache.match(url);
+    if (previous && previousCache && previousCache !== cache) {
+      await cache.put(url, previous.clone());
+    }
+  } catch (error) {}
+
+  const headers = new Headers();
+  if (previous) {
+    const etag = previous.headers.get('ETag');
+    const modified = previous.headers.get('Last-Modified');
+    if (etag) headers.set('If-None-Match', etag);
+    if (modified) headers.set('If-Modified-Since', modified);
+  }
+
+  try {
+    const response = await fetch(new Request(url, {
+      cache: 'no-store',
+      headers: headers
+    }));
+    if (response && response.status === 304) return !!previous;
     if (response && response.ok) {
       await cache.put(url, response.clone());
       return true;
     }
   } catch (error) {}
-  return false;
+
+  return !!previous || !required;
 }
 
 async function syncAssets() {
@@ -106,32 +134,30 @@ async function syncAssets() {
   }
 }
 
-async function installAsset(cache, url, required) {
-  try {
-    const response = await fetch(new Request(url, { cache: 'reload' }));
-    if (!response || !response.ok) {
-      throw new Error('HTTP ' + (response ? response.status : 'no response') + ' for ' + url);
-    }
-    await cache.put(url, response);
-    return true;
-  } catch (error) {
-    if (required) throw error;
-    return false;
-  }
+async function installAsset(cache, url, required, previousCache) {
+  const ok = await refreshCachedAsset(cache, url, required, previousCache);
+  if (!ok && required) throw new Error('Core asset sync failed: ' + url);
+  return ok;
 }
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
+    const oldCacheName = (await caches.keys()).find(name =>
+      name.startsWith(CACHE_PREFIX) &&
+      name !== CACHE &&
+      name !== FULL_SURAH_AUDIO_CACHE
+    );
+    const previousCache = oldCacheName ? await caches.open(oldCacheName) : null;
     try {
       for (let i = 0; i < CORE_ASSETS.length; i += 4) {
         await Promise.all(
-          CORE_ASSETS.slice(i, i + 4).map(url => installAsset(cache, url, true))
+          CORE_ASSETS.slice(i, i + 4).map(url => installAsset(cache, url, true, previousCache))
         );
       }
       for (let i = 0; i < OPTIONAL_ASSETS.length; i += 4) {
         await Promise.all(
-          OPTIONAL_ASSETS.slice(i, i + 4).map(url => installAsset(cache, url, false))
+          OPTIONAL_ASSETS.slice(i, i + 4).map(url => installAsset(cache, url, false, previousCache))
         );
       }
       await self.skipWaiting();
