@@ -277,68 +277,44 @@
   },
   {
     "id": 46,
-    "name_en": "Description of Qiyamah, Paradise and Hell",
-    "name_bn": "কিয়ামত, জান্নাত ও জাহান্নামের বর্ণনা",
-    "hadith_count": 52
-  },
-  {
-    "id": 47,
-    "name_en": "Fitan and Signs of Qiyamah",
-    "name_bn": "ফিতনা ও কিয়ামতের আলামত",
-    "hadith_count": 29
-  },
-  {
-    "id": 48,
-    "name_en": "Asceticism (Zuhd)",
-    "name_bn": "যুহদ",
-    "hadith_count": 124
-  },
-  {
-    "id": 49,
-    "name_en": "Tafsir",
-    "name_bn": "তাফসীর",
-    "hadith_count": 15
-  },
-  {
-    "id": 50,
     "name_en": "The Book of Repentance",
     "name_bn": "তওবা",
     "hadith_count": 63
   },
   {
-    "id": 51,
+    "id": 47,
     "name_en": "Characteristics of The Hypocrites And Rulings Concerning Them",
     "name_bn": "মুনাফিকদের বৈশিষ্ট্য ও তাদের বিধান",
     "hadith_count": 21
   },
   {
-    "id": 52,
+    "id": 48,
     "name_en": "Characteristics of the Day of Judgment, Paradise, and Hell",
     "name_bn": "কিয়ামত, জান্নাত ও জাহান্নামের বিবরণ",
-    "hadith_count": 79
+    "hadith_count": 131
   },
   {
-    "id": 53,
+    "id": 49,
     "name_en": "The Book of Paradise, its Description, its Bounties and its Inhabitants",
     "name_bn": "জান্নাত, তার বিবরণ, নেয়ামত ও অধিবাসীগণ",
     "hadith_count": 102
   },
   {
-    "id": 54,
+    "id": 50,
     "name_en": "The Book of Tribulations and Portents of the Last Hour",
     "name_bn": "ফিতনা ও কিয়ামতের আলামত",
-    "hadith_count": 157
+    "hadith_count": 186
   },
   {
-    "id": 55,
+    "id": 51,
     "name_en": "The Book of Zuhd and Softening of Hearts",
     "name_bn": "যুহদ ও হৃদয় কোমলকারী বর্ণনা",
-    "hadith_count": 78
+    "hadith_count": 202
   },
   {
-    "id": 56,
+    "id": 52,
     "name_en": "The Book of Commentary on the Qur'an",
     "name_bn": "কুরআনের তাফসীর",
-    "hadith_count": 39
+    "hadith_count": 54
   }
 ]
