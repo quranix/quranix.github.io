@@ -5787,11 +5787,6 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
           });
         }
 
-        // Warm the app shell and optional local assets whenever the app is opened online.
-        if (navigator.onLine && registration.active) {
-          registration.active.postMessage({ type: 'QX_SYNC_ASSETS' });
-        }
-
         if (registration && registration.waiting && !updateNoticeShown) {
           updateNoticeShown = true;
           if (typeof showToast === 'function') showToast('Quranix-এর নতুন আপডেট প্রস্তুত। রিফ্রেশ করলে চালু হবে।');
@@ -6643,30 +6638,22 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 // [FULL-SURAH-AUDIO-PLAYER] end
 
 
-/* [ONLINE-BACKGROUND-SYNC] start */
-// [QURANIX: ONLINE BACKGROUND SYNC]
+/* [ONLINE-UPDATE-CHECK] start */
+// নেটওয়ার্ক ফিরে এলে শুধু Service Worker আপডেট পরীক্ষা; সব অ্যাসেট পুনরায় ডাউনলোড নয়।
 (function () {
   if (!('serviceWorker' in navigator)) return;
 
   window.addEventListener('online', function () {
     navigator.serviceWorker.ready
       .then(function (registration) {
-
-        if (registration.active) {
-          registration.active.postMessage({
-            type: 'QX_SYNC_ASSETS'
-          });
-        }
-
         if (typeof registration.update === 'function') {
           registration.update().catch(function () {});
         }
-
       })
       .catch(function () {});
   });
 })();
-/* [ONLINE-BACKGROUND-SYNC] end */
+/* [ONLINE-UPDATE-CHECK] end */
 
 // [SURAH-NAMES-BN] start
 // কুরআনের সূরা তালিকায় ইংরেজি নামের জায়গায় বাংলা নাম দেখায় (তালিকা রেন্ডার হলেই প্রয়োগ হয়)
