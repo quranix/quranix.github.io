@@ -454,9 +454,10 @@ var qxNav = {
 /* হোমে ব্যাক: প্রথমবার সতর্কতা, ২ সেকেন্ডের মধ্যে দ্বিতীয়বার অ্যাপ থেকে বের হওয়া। */
 let qxExitBackAt = 0;
 const QX_EXIT_CONFIRM_MS = 2000;
-function qxHandleBackAction(){
+function qxHandleBackAction(fromPopstate){
   if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) {
-    qxNav.swipeBack();
+    if (fromPopstate) handleBackNavigation();
+    else qxNav.swipeBack();
     return true;
   }
   if (readerPushed) {
@@ -508,7 +509,7 @@ window.addEventListener("popstate", (e) => {
   if (qxNav.ovPushed > 0) { qxNav.ovPushed--; qxNav.closeTopOverlay(); return; }
   if (readerPushed) readerPushed = false;
   else if (!qxNav.moreChildPushed && qxNav.modePushed) qxNav.modePushed = false;
-  if (!qxHandleBackAction()) qxConfirmAppExit();
+  if (!qxHandleBackAction(true)) qxConfirmAppExit();
   else qxResetExitPrompt();
   if (qxNav.stale > 0 && e.state && e.state.qx === "ov") { qxNav.stale--; qxNav.popTo(1); }
 });
