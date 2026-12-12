@@ -5768,13 +5768,15 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 
 .qx-picker-handle {
   position: absolute;
-  top: -5px;
+  top: -4px;
   left: 50%;
-  width: 34px;
+  width: 36px;
   height: 4px;
-  border-radius: 9px;
+  border-radius: 999px;
   transform: translateX(-50%);
   background: var(--qx-border, var(--qx-c-line));
+  opacity: .85;
+  pointer-events: none;
 }
 
 .is-sheet .qx-picker-heading strong {

@@ -33,7 +33,7 @@
  *   [PAGE: Prayer] | [PAGE: Dua] | [PAGE: Tasbih] | [PAGE: Hadith] | [PAGE: Ramadan]
  *   [PAGE: Tracker] | [PAGE: Topics Detail] | [PAGE-HEADER-CONTROLS] | [APP-FEATURES]
  *
- * @version      v2.0.219
+ * @version      v2.0.307
  * ===========================================================================
  */
 
@@ -79,13 +79,7 @@
 
 
 // [APP-PREFS: header wiring, font size, display mode, applyAppPrefs, online/offline toasts] start
-backBtn.onclick = () => {
-  if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) { qxNav.swipeBack(); return; }
-  if (readerPushed) { history.back(); return; }
-  // কুরআনের ভিতরের ট্যাব (সব সূরা, পারা ইত্যাদি) থেকে ব্যাক = হোমে ফেরা।
-  if (mode === "quran" && tab !== "all" && !document.body.classList.contains("reader-active")) { tab = "all"; renderTabs(); renderHome(); window.scrollTo(0,0); return; }
-  saveScroll(); reading = null; renderHome();
-};
+backBtn.onclick = () => { qxHandleBackAction(); };
 qEl.oninput = renderHome;
 function setFs(d){
   fs = Math.min(52, Math.max(20, fs + d));
@@ -457,6 +451,56 @@ var qxNav = {
     handleBackNavigation();
   }
 };
+/* হোমে ব্যাক: প্রথমবার সতর্কতা, ২ সেকেন্ডের মধ্যে দ্বিতীয়বার অ্যাপ থেকে বের হওয়া। */
+let qxExitBackAt = 0;
+const QX_EXIT_CONFIRM_MS = 2000;
+function qxHandleBackAction(fromPopstate){
+  if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) {
+    if (fromPopstate) handleBackNavigation();
+    else qxNav.swipeBack();
+    return true;
+  }
+  if (readerPushed) {
+    history.back();
+    return true;
+  }
+  // কুরআনের তালিকা/পারা ট্যাব থেকে আগে মূল কুরআন হোমে ফিরবে।
+  if (mode === "quran" && tab !== "all" && !document.body.classList.contains("reader-active")) {
+    tab = "all";
+    renderTabs();
+    renderHome();
+    window.scrollTo(0, 0);
+    return true;
+  }
+  return handleBackNavigation();
+}
+function qxResetExitPrompt(){
+  qxExitBackAt = 0;
+}
+function qxConfirmAppExit(CapApp){
+  const now = Date.now();
+  if (qxExitBackAt && now - qxExitBackAt <= QX_EXIT_CONFIRM_MS) {
+    qxExitBackAt = 0;
+    const app = CapApp || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App);
+    if (app && typeof app.exitApp === "function") {
+      app.exitApp();
+      return;
+    }
+    const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    if (standalone) {
+      // ইনস্টল করা PWA-তে এক ধাপ আগের history entry-তে ফিরে OS-কে অ্যাপ বন্ধ করতে দিই।
+      history.back();
+      return;
+    }
+    if (typeof showToast === "function") showToast("ব্রাউজার ট্যাবটি নিজে বন্ধ করতে হবে");
+    return;
+  }
+  qxExitBackAt = now;
+  if (typeof showToast === "function") showToast("আবার ব্যাক চাপলে অ্যাপ বন্ধ হবে");
+  // Home guard: প্রথম back-এ অ্যাপের document থেকে বেরিয়ে যেতে দেবে না।
+  try { history.pushState({ qx: "home-guard" }, ""); } catch(e){}
+}
+
 new MutationObserver(function(){ qxNav.syncOverlays(); })
   .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
@@ -465,7 +509,8 @@ window.addEventListener("popstate", (e) => {
   if (qxNav.ovPushed > 0) { qxNav.ovPushed--; qxNav.closeTopOverlay(); return; }
   if (readerPushed) readerPushed = false;
   else if (!qxNav.moreChildPushed && qxNav.modePushed) qxNav.modePushed = false;
-  handleBackNavigation();
+  if (!qxHandleBackAction(true)) qxConfirmAppExit();
+  else qxResetExitPrompt();
   if (qxNav.stale > 0 && e.state && e.state.qx === "ov") { qxNav.stale--; qxNav.popTo(1); }
 });
 
@@ -501,6 +546,8 @@ const _origOpenSurah = openSurah;
 openSurah = async function(n, y, targetAyah){ pushReaderState(); return _origOpenSurah(n, y, targetAyah); };
 const _origOpenJuz = openJuz;
 openJuz = async function(n, y){ pushReaderState(); return _origOpenJuz(n, y); };
+// Home history guard: Android/PWA browser-back-কে প্রথমে অ্যাপের ভেতরে ধরে রাখে।
+try { history.pushState({ qx: "home-guard" }, ""); } catch(e){}
 // [BACK-NAVIGATION: back button, popstate, qxNav, openSurah/openJuz wrappers] end
 
 // [GESTURES: swipe, pull-to-refresh, long-press] start
@@ -797,12 +844,12 @@ function qxReaderStep(dir){
   });
 })();
 // [POPUP-SWIPE-DISMISS] start
-/* প্রতিটি পপআপে নির্দিষ্ট এক পাশের Handler থেকেই swipe-to-dismiss হবে।
-   প্যানেল যে প্রান্ত ঘেঁষে খোলে, সেটিই প্রবেশদিক; Handler থাকবে তার বিপরীত প্রান্তে।
-   পুরো প্যানেল, ইনপুট, বাটন বা স্ক্রল-এলাকা থেকে আর drag শুরু হবে না। */
+/* সব পপআপে ওপর/নিচের মাঝখানের handle-এর ৬৪×৪৮px hit-area থাকবে।
+   হেডারের ফাঁকা অংশও ওপর-নিচে drag করা যাবে; বাটন/ইনপুট/লিংক থেকে drag শুরু হবে না।
+   ডান-বাম drag নিষ্ক্রিয় থাকবে। */
 (function(){
   const LOCK = 10, MIN_DIST = 80, FRAC = 0.28, FLING = 0.6;
-  const selector = qxNav.overlaySelector + ", .qx-picker-overlay";
+  const selector = qxNav.overlaySelector + ", .qx-picker-overlay, .qx-district-sheet-ov";
   let g = null;
 
   function overlays(){ return document.querySelectorAll(selector); }
@@ -824,6 +871,23 @@ function qxReaderStep(dir){
     if (r.left <= near || cs.justifyContent === "flex-start") return "left";
     return "bottom";
   }
+  function hasBottomDismissAction(panel){
+    const panelRect = panel.getBoundingClientRect();
+    const controls = panel.querySelectorAll('button,[role="button"],input[type="button"],input[type="submit"]');
+    const dismissLabel = /(বন্ধ|বাতিল|cancel|close|dismiss|সম্পন্ন|done)/i;
+    for (const control of controls) {
+      const label = [
+        control.getAttribute("aria-label") || "",
+        control.getAttribute("title") || "",
+        control.innerText || control.textContent || "",
+        control.value || ""
+      ].join(" ").trim();
+      if (!dismissLabel.test(label)) continue;
+      const rect = control.getBoundingClientRect();
+      if (rect.width && rect.height && rect.bottom >= panelRect.bottom - Math.max(64, rect.height + 12)) return true;
+    }
+    return false;
+  }
   function addHandle(ov){
     if (!isOpen(ov)) return;
     const panel = panelOf(ov);
@@ -833,43 +897,55 @@ function qxReaderStep(dir){
       handle = panel.querySelector(".qx-picker-handle");
       if (handle) handle.setAttribute("data-qx-popup-swipe-handle", "");
     }
-    const edge = edgeOf(ov, panel);
+    const anchorEdge = edgeOf(ov, panel);
+    const swipeEdge = anchorEdge === "top" ? "top" : "bottom";
+    const placeAtBottom = anchorEdge === "top" && !hasBottomDismissAction(panel);
     if (!handle) {
       handle = document.createElement("span");
       handle.setAttribute("data-qx-popup-swipe-handle", "");
       handle.setAttribute("aria-hidden", "true");
       panel.insertBefore(handle, panel.firstChild);
     }
-    handle.dataset.qxSwipeEdge = edge;
+    handle.dataset.qxSwipeEdge = swipeEdge;
     handle.style.position = "absolute";
     handle.style.zIndex = "20";
     handle.style.display = "block";
+    handle.style.boxSizing = "border-box";
+    handle.style.width = "64px";
+    handle.style.height = "48px";
+    handle.style.left = "50%";
+    handle.style.right = "auto";
+    handle.style.top = placeAtBottom ? "auto" : "0";
+    handle.style.bottom = placeAtBottom ? "0" : "auto";
+    handle.style.transform = "translateX(-50%)";
     handle.style.padding = "0";
     handle.style.margin = "0";
     handle.style.border = "0";
-    handle.style.borderRadius = "999px";
-    handle.style.background = "var(--qx-meta-color, currentColor)";
-    handle.style.opacity = ".48";
+    handle.style.borderRadius = "0";
+    handle.style.background = "transparent";
+    handle.style.opacity = "1";
     handle.style.cursor = "grab";
     handle.style.touchAction = "none";
-    if (getComputedStyle(panel).position === "static") panel.style.position = "relative";
-    if (edge === "bottom" || edge === "top") {
-      handle.style.width = "42px";
-      handle.style.height = "5px";
-      handle.style.left = "50%";
-      handle.style.transform = "translateX(-50%)";
-      handle.style.right = "auto";
-      handle.style.top = edge === "bottom" ? "9px" : "auto";
-      handle.style.bottom = edge === "top" ? "9px" : "auto";
-    } else {
-      handle.style.width = "5px";
-      handle.style.height = "42px";
-      handle.style.top = "50%";
-      handle.style.transform = "translateY(-50%)";
-      handle.style.bottom = "auto";
-      handle.style.left = edge === "right" ? "9px" : "auto";
-      handle.style.right = edge === "left" ? "9px" : "auto";
+    let mark = handle.querySelector(":scope > .qx-popup-swipe-mark");
+    if (!mark) {
+      mark = document.createElement("span");
+      mark.className = "qx-popup-swipe-mark";
+      handle.appendChild(mark);
     }
+    Object.assign(mark.style, {
+      position: "absolute", display: "block", width: "36px", height: "4px",
+      left: "50%", top: "50%", transform: "translate(-50%, -50%)",
+      borderRadius: "999px",
+      background: "var(--qx-border, var(--qx-meta-color, currentColor))",
+      opacity: ".85", pointerEvents: "none"
+    });
+    const header = panel.querySelector(":scope > .sheet-head, :scope > .qx-picker-heading, :scope > .qx-mushaf-sheet-head, :scope > .qx-district-sheet-head, :scope > .modal-header, :scope > .qx-modal-head, :scope > [data-qx-popup-header]");
+    if (header) {
+      header.setAttribute("data-qx-popup-swipe-header", "");
+      if (getComputedStyle(header).position === "static") header.style.position = "relative";
+      header.style.touchAction = "none";
+    }
+    if (getComputedStyle(panel).position === "static") panel.style.position = "relative";
   }
   function syncHandles(){
     overlays().forEach(function(ov){
@@ -919,17 +995,19 @@ function qxReaderStep(dir){
   function start(e){
     g = null;
     if (!qxGestureOn("popup") || e.button !== 0) return;
-    const handle = e.target && e.target.closest ? e.target.closest("[data-qx-popup-swipe-handle]") : null;
-    if (!handle) return;
-    const ov = handle.closest(selector);
+    const target = e.target && e.target.closest ? e.target.closest("[data-qx-popup-swipe-header], [data-qx-popup-swipe-handle]") : null;
+    if (!target) return;
+    if (e.target.closest("button,a,input,select,textarea,[role='button'],[contenteditable='true'],[data-no-swipe]")) return;
+    const ov = target.closest(selector);
     if (!ov || !isOpen(ov)) return;
     const all = Array.from(overlays()).filter(isOpen);
     if (all[all.length - 1] !== ov) return;
     const panel = panelOf(ov);
     if (!panel) return;
-    const edge = handle.dataset.qxSwipeEdge || edgeOf(ov, panel);
-    const axis = edge === "left" || edge === "right" ? "x" : "y";
-    const sign = edge === "bottom" || edge === "right" ? 1 : -1;
+    const handle = target;
+    const edge = target.dataset.qxSwipeEdge || (edgeOf(ov, panel) === "top" ? "top" : "bottom");
+    const axis = "y";
+    const sign = edge === "bottom" ? 1 : -1;
     g = {
       ov: ov, panel: panel, handle: handle, axis: axis, sign: sign,
       x: e.clientX, y: e.clientY, dist: 0, lastD: 0,
@@ -975,11 +1053,14 @@ function qxReaderStep(dir){
 // [GESTURES: swipe, pull-to-refresh, long-press] end
 
 // [ANDROID-BACK (Capacitor)] start
-// Capacitor (Android) হার্ডওয়্যার back বাটন
+// Android hardware back: আগে ভেতরের পেজ, তারপর হোমে double-back exit।
 try {
   const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (CapApp && CapApp.addListener) {
-    CapApp.addListener("backButton", () => { if (!handleBackNavigation() && CapApp.exitApp) CapApp.exitApp(); });
+    CapApp.addListener("backButton", () => {
+      if (!qxHandleBackAction()) qxConfirmAppExit(CapApp);
+      else qxResetExitPrompt();
+    });
   }
 } catch(e){}
 // [ANDROID-BACK (Capacitor)] end
@@ -5760,7 +5841,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     manifest: null,
     available: false,
     registration: null,
-    currentVersion: 'v2.0.300',
+    currentVersion: 'v2.0.307',
     error: ''
   };
 
@@ -5809,8 +5890,19 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       ? appUpdateState.manifest.version
       : appUpdateState.currentVersion;
     var bytes = appUpdateState.available ? updateBytes(appUpdateState.manifest) : 0;
-    if (meta) meta.textContent = version + ' · ' + updateSizeLabel(bytes);
+    if (meta) meta.textContent = version;
     if (grid) grid.classList.toggle('qx-has-update', !!appUpdateState.available);
+    var updateMenuItem = document.querySelector('[data-popup="app-update"]');
+    var standalonePwa = false;
+    try {
+      standalonePwa = !!((window.matchMedia && (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches ||
+        window.matchMedia('(display-mode: window-controls-overlay)').matches
+      )) || window.navigator.standalone === true);
+    } catch(error) {}
+    if (updateMenuItem) updateMenuItem.hidden = !standalonePwa;
   }
 
   async function checkAppUpdate(registration){
@@ -5969,6 +6061,43 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     }
   }
 
+
+  /* সাধারণ ব্রাউজারে স্বয়ংক্রিয় আপডেট; standalone PWA ও Android WebView বাদ। */
+  async function autoInstallBrowserUpdate(registration, manifest){
+    if (!registration || !manifest || !appUpdateState.available || window.isInApp()) return;
+    try {
+      var worker = await waitForWaitingWorker(registration);
+      if (!worker) return;
+      var files = updateFiles(manifest).map(function(file){
+        return typeof file === 'string' ? file : file && file.url;
+      }).filter(function(path){ return typeof path === 'string' && path.length > 0; });
+      if (!files.length) return;
+      var controllerChanged = new Promise(function(resolve){
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+      });
+      var channel = new MessageChannel();
+      var result = await new Promise(function(resolve, reject){
+        var timer = setTimeout(function(){ reject(new Error('Automatic update timed out')); }, 120000);
+        channel.port1.onmessage = function(event){
+          clearTimeout(timer);
+          channel.port1.close();
+          resolve(event.data || {});
+        };
+        try {
+          worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files }, [channel.port2]);
+        } catch(error) {
+          clearTimeout(timer);
+          reject(error);
+        }
+      });
+      if (!result.ok) throw new Error(result.error || 'Automatic update failed');
+      await Promise.race([controllerChanged, new Promise(function(resolve){ setTimeout(resolve, 10000); })]);
+      window.location.reload();
+    } catch(error) {
+      console.warn('Quranix browser auto-update failed; current version remains available.', error);
+    }
+  }
+
   window.qxCheckAppUpdate = checkAppUpdate;
   window.qxOpenAppUpdate = openAppUpdatePopup;
 
@@ -5979,7 +6108,10 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
         return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
       }).then(function(registration){
         appUpdateState.registration = registration;
-        checkAppUpdate(registration);
+        checkAppUpdate(registration).then(function(manifest){
+          if (!window.isInApp() && appUpdateState.available) autoInstallBrowserUpdate(registration, manifest);
+        });
+        if (!window.isInApp()) registration.update().catch(function(){});
         registration.addEventListener('updatefound', function(){
           var installing = registration.installing;
           if (!installing) return;
