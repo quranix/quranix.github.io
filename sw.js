@@ -3,7 +3,8 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.299';
+const CACHE = 'quranix-v2.0.300';
+const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
@@ -82,11 +83,6 @@ async function cleanOldCaches() {
   );
 }
 
-async function cacheAsset(url) {
-  const cache = await caches.open(CACHE);
-  return refreshCachedAsset(cache, url, true, cache);
-}
-
 /* পুরোনো Cache API কপির validator দিয়ে সার্ভার যাচাই করে।
    304 হলে আগের কপি অক্ষত থাকে; 200 হলে নতুন কপি সংরক্ষণ হয়। */
 async function refreshCachedAsset(cache, url, required, previousCache) {
@@ -134,33 +130,39 @@ async function syncCachedLazyAssets(cache, previousCache) {
   }
 }
 
-async function syncAssets() {
-  for (let i = 0; i < CORE_ASSETS.length; i += 4) {
-    const batch = CORE_ASSETS.slice(i, i + 4);
-    const results = await Promise.all(batch.map(cacheAsset));
-    const failed = batch.filter((url, index) => !results[index]);
-    if (failed.length) {
-      throw new Error('Core asset sync failed: ' + failed.join(', '));
-    }
-  }
-
-}
-
 async function installAsset(cache, url, required, previousCache) {
   const ok = await refreshCachedAsset(cache, url, required, previousCache);
   if (!ok && required) throw new Error('Core asset sync failed: ' + url);
   return ok;
 }
 
+async function previousAppCache() {
+  const names = await caches.keys();
+  const name = names.find(key =>
+    key.startsWith(CACHE_PREFIX) &&
+    key !== CACHE &&
+    key !== FULL_SURAH_AUDIO_CACHE
+  );
+  return name ? caches.open(name) : null;
+}
+
+async function copyCacheEntries(source, target) {
+  const requests = await source.keys();
+  for (const request of requests) {
+    const response = await source.match(request);
+    if (response) await target.put(request, response);
+  }
+}
+
+/* প্রথমবার নতুন updater বসানোর সময় পুরোনো আচরণে core cache তৈরি হয়।
+   marker বসে গেলে পরের সব সংস্করণ ব্যবহারকারীর Update বাটন না চাপা পর্যন্ত অপেক্ষা করে। */
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    const previousCache = await previousAppCache();
+    const hasManualUpdater = previousCache && await previousCache.match(UPDATE_SYSTEM_MARKER);
+    if (hasManualUpdater) return;
+
     const cache = await caches.open(CACHE);
-    const oldCacheName = (await caches.keys()).find(name =>
-      name.startsWith(CACHE_PREFIX) &&
-      name !== CACHE &&
-      name !== FULL_SURAH_AUDIO_CACHE
-    );
-    const previousCache = oldCacheName ? await caches.open(oldCacheName) : null;
     try {
       for (let i = 0; i < CORE_ASSETS.length; i += 4) {
         await Promise.all(
@@ -168,6 +170,7 @@ self.addEventListener('install', event => {
         );
       }
       await syncCachedLazyAssets(cache, previousCache);
+      await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
       await self.skipWaiting();
     } catch (error) {
       await caches.delete(CACHE);
@@ -229,19 +232,48 @@ self.addEventListener('notificationclick', event => {
 });
 
 self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'QX_HARD_REFRESH') {
-    const reply = event.ports && event.ports[0];
-    event.waitUntil((async () => {
-      try {
-        await syncAssets();
-        if (reply) reply.postMessage({ ok:true });
-      } catch (error) {
-        console.warn('[Quranix SW] Hard refresh sync incomplete', error);
-        if (reply) reply.postMessage({ ok:false });
+  if (!event.data || event.data.type !== 'QX_INSTALL_UPDATE') return;
+  const reply = event.ports && event.ports[0];
+  event.waitUntil((async () => {
+    try {
+      const files = Array.isArray(event.data.files) ? event.data.files : [];
+      if (!files.length) throw new Error('Update file list is empty');
+
+      const previousCache = await previousAppCache();
+      if (!previousCache || !(await previousCache.match(UPDATE_SYSTEM_MARKER))) {
+        throw new Error('Previous app cache is unavailable');
       }
-    })());
-    return;
-  }
+
+      const cache = await caches.open(CACHE);
+      await copyCacheEntries(previousCache, cache);
+
+      const updated = new Set();
+      for (const path of files) {
+        if (typeof path !== 'string' || !path.trim()) throw new Error('Invalid update path');
+        const url = new URL(path, self.registration.scope);
+        if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope) || url.search || url.hash) {
+          throw new Error('Update path is outside the app scope');
+        }
+        if (updated.has(url.href)) continue;
+        updated.add(url.href);
+
+        const response = await fetch(new Request(url.href, { cache: 'no-store' }));
+        if (!response || !response.ok) throw new Error('Could not download ' + path);
+        await cache.put(url.href, response.clone());
+        if (url.pathname.endsWith('/index.html')) {
+          await cache.put(new URL('./', self.registration.scope).href, response.clone());
+        }
+      }
+
+      await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
+      await self.skipWaiting();
+      if (reply) reply.postMessage({ ok: true, count: updated.size });
+    } catch (error) {
+      await caches.delete(CACHE);
+      console.warn('[Quranix SW] App update failed', error);
+      if (reply) reply.postMessage({ ok: false, error: error && error.message ? error.message : 'Update failed' });
+    }
+  })());
 });
 
 self.addEventListener('fetch', event => {
@@ -249,6 +281,10 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/update.json')) {
+    event.respondWith(fetch(new Request(request, { cache: 'no-store' })));
+    return;
+  }
   if (/\.(mp3|m4a|ogg|wav|aac)$/i.test(url.pathname)) return;
   // Madinah Mushaf is stored only after the user's explicit Download Manager action.
   if (/\/data\/mushaf-madina-15\.json$|\/fonts\/digitalkhatt-new-madina-vf\.woff2$/i.test(url.pathname)) return;
