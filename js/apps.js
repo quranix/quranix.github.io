@@ -871,6 +871,23 @@ function qxReaderStep(dir){
     if (r.left <= near || cs.justifyContent === "flex-start") return "left";
     return "bottom";
   }
+  function hasBottomDismissAction(panel){
+    const panelRect = panel.getBoundingClientRect();
+    const controls = panel.querySelectorAll('button,[role="button"],input[type="button"],input[type="submit"]');
+    const dismissLabel = /(বন্ধ|বাতিল|cancel|close|dismiss|সম্পন্ন|done)/i;
+    for (const control of controls) {
+      const label = [
+        control.getAttribute("aria-label") || "",
+        control.getAttribute("title") || "",
+        control.innerText || control.textContent || "",
+        control.value || ""
+      ].join(" ").trim();
+      if (!dismissLabel.test(label)) continue;
+      const rect = control.getBoundingClientRect();
+      if (rect.width && rect.height && rect.bottom >= panelRect.bottom - Math.max(64, rect.height + 12)) return true;
+    }
+    return false;
+  }
   function addHandle(ov){
     if (!isOpen(ov)) return;
     const panel = panelOf(ov);
@@ -880,43 +897,35 @@ function qxReaderStep(dir){
       handle = panel.querySelector(".qx-picker-handle");
       if (handle) handle.setAttribute("data-qx-popup-swipe-handle", "");
     }
-    const edge = edgeOf(ov, panel);
+    const anchorEdge = edgeOf(ov, panel);
+    const swipeEdge = anchorEdge === "top" ? "top" : "bottom";
+    const placeAtBottom = anchorEdge === "top" && !hasBottomDismissAction(panel);
     if (!handle) {
       handle = document.createElement("span");
       handle.setAttribute("data-qx-popup-swipe-handle", "");
       handle.setAttribute("aria-hidden", "true");
       panel.insertBefore(handle, panel.firstChild);
     }
-    handle.dataset.qxSwipeEdge = edge;
+    handle.dataset.qxSwipeEdge = swipeEdge;
     handle.style.position = "absolute";
     handle.style.zIndex = "20";
     handle.style.display = "block";
+    handle.style.width = "36px";
+    handle.style.height = "4px";
+    handle.style.left = "50%";
+    handle.style.right = "auto";
+    handle.style.top = placeAtBottom ? "auto" : "8px";
+    handle.style.bottom = placeAtBottom ? "8px" : "auto";
+    handle.style.transform = "translateX(-50%)";
     handle.style.padding = "0";
     handle.style.margin = "0";
     handle.style.border = "0";
     handle.style.borderRadius = "999px";
-    handle.style.background = "var(--qx-meta-color, currentColor)";
-    handle.style.opacity = ".48";
+    handle.style.background = "var(--qx-border, var(--qx-meta-color, currentColor))";
+    handle.style.opacity = ".85";
     handle.style.cursor = "grab";
     handle.style.touchAction = "none";
     if (getComputedStyle(panel).position === "static") panel.style.position = "relative";
-    if (edge === "bottom" || edge === "top") {
-      handle.style.width = "42px";
-      handle.style.height = "5px";
-      handle.style.left = "50%";
-      handle.style.transform = "translateX(-50%)";
-      handle.style.right = "auto";
-      handle.style.top = edge === "bottom" ? "9px" : "auto";
-      handle.style.bottom = edge === "top" ? "9px" : "auto";
-    } else {
-      handle.style.width = "5px";
-      handle.style.height = "42px";
-      handle.style.top = "50%";
-      handle.style.transform = "translateY(-50%)";
-      handle.style.bottom = "auto";
-      handle.style.left = edge === "right" ? "9px" : "auto";
-      handle.style.right = edge === "left" ? "9px" : "auto";
-    }
   }
   function syncHandles(){
     overlays().forEach(function(ov){
@@ -974,9 +983,9 @@ function qxReaderStep(dir){
     if (all[all.length - 1] !== ov) return;
     const panel = panelOf(ov);
     if (!panel) return;
-    const edge = handle.dataset.qxSwipeEdge || edgeOf(ov, panel);
-    const axis = edge === "left" || edge === "right" ? "x" : "y";
-    const sign = edge === "bottom" || edge === "right" ? 1 : -1;
+    const edge = handle.dataset.qxSwipeEdge || (edgeOf(ov, panel) === "top" ? "top" : "bottom");
+    const axis = "y";
+    const sign = edge === "bottom" ? 1 : -1;
     g = {
       ov: ov, panel: panel, handle: handle, axis: axis, sign: sign,
       x: e.clientX, y: e.clientY, dist: 0, lastD: 0,
