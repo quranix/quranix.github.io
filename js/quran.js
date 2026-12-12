@@ -1488,7 +1488,7 @@ function stopAudio(){
   try{ _nextAudioObj.src = ""; }catch(e){}
   _nextPreloadedIdx = -1;
   audioBar.style.display = "none";
-  if(typeof qxCancelSleepTimer === 'function') qxCancelSleepTimer(false);
+  if(typeof window.qxCancelAudioSleepTimer === 'function') window.qxCancelAudioSleepTimer(false);
   document.documentElement.classList.remove('qx-audio-open');
   document.body.classList.remove('qx-audio-open');
   window.qxHideSharedAudioFloat('ayah');
@@ -1566,6 +1566,7 @@ if(audioSpeedBtn){
     qxUpdateTimerControl();
     if(showMessage && window.showToast) window.showToast("স্লিপ টাইমার বন্ধ");
   }
+  window.qxCancelAudioSleepTimer = qxCancelSleepTimer;
   function qxStartSleepTimer(minutes){
     qxCancelSleepTimer(false);
     if(!minutes){ return; }
@@ -1652,18 +1653,16 @@ if(audioSpeedBtn){
   if(qxHasHover){
     audioSpeedBtn.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")qxOpenTimerPopup();});
     audioSpeedBtn.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")qxScheduleTimerPopupHide();});
-    audioSpeedBtn.addEventListener("contextmenu",e=>e.preventDefault());
-  }else{
-    audioSpeedBtn.addEventListener("pointerdown",e=>{
-      if(e.pointerType!=="touch" && e.pointerType!=="pen") return;
-      qxLongPressOpened=false;
-      qxLongPressTimer=setTimeout(()=>{qxLongPressOpened=true;qxSuppressTimerClick=true;qxOpenTimerPopup();},550);
-    });
-    ["pointerup","pointercancel","pointerleave"].forEach(type=>audioSpeedBtn.addEventListener(type,()=>{
-      if(qxLongPressTimer){clearTimeout(qxLongPressTimer);qxLongPressTimer=null;}
-    }));
-    audioSpeedBtn.addEventListener("contextmenu",e=>e.preventDefault());
   }
+  audioSpeedBtn.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="touch" && e.pointerType!=="pen") return;
+    qxLongPressOpened=false;
+    qxLongPressTimer=setTimeout(()=>{qxLongPressOpened=true;qxSuppressTimerClick=true;qxOpenTimerPopup();},550);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(type=>audioSpeedBtn.addEventListener(type,()=>{
+    if(qxLongPressTimer){clearTimeout(qxLongPressTimer);qxLongPressTimer=null;}
+  }));
+  audioSpeedBtn.addEventListener("contextmenu",e=>e.preventDefault());
   qxUpdateTimerControl();
 }
 document.getElementById("audioClose").onclick = stopAudio;
