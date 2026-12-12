@@ -5972,16 +5972,13 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   window.qxCheckAppUpdate = checkAppUpdate;
   window.qxOpenAppUpdate = openAppUpdatePopup;
 
-  // Service-worker script check is lightweight; application files stay untouched until explicit consent.
+  // Existing registrations are only read here; the worker script is checked after the user taps Update.
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(registration){
+      navigator.serviceWorker.getRegistration().then(function(existing){
+        return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      }).then(function(registration){
         appUpdateState.registration = registration;
-        if (typeof registration.update === 'function') {
-          registration.update().catch(function(error){
-            console.warn('Quranix service worker update check failed', error);
-          });
-        }
         checkAppUpdate(registration);
         registration.addEventListener('updatefound', function(){
           var installing = registration.installing;
