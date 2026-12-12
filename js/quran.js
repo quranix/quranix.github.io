@@ -1023,8 +1023,8 @@ const audioTitle = document.getElementById("audioTitle");
 const audioReciterLabel = document.getElementById("audioReciterLabel");
 const audioPlayPause = document.getElementById("audioPlayPause");
 const audioRepeatBtn = document.getElementById('audioRepeat');
-const audioSleepTimerBtn = document.getElementById('audioSleepTimer');
-const audioSpeedBtn = document.getElementById('audioSpeed');
+const audioSleepTimerBtn = document.getElementById('audioTimerControl');
+const audioSpeedBtn = audioSleepTimerBtn;
 let qxAudioRepeatMode = 0; // 0=off, 1=playlist repeat, 2=current ayah repeat
 let qxAudioSleepTimerId = null;
 /* [AUDIO: playback speed + range + queue/resume] */
@@ -1488,8 +1488,7 @@ function stopAudio(){
   try{ _nextAudioObj.src = ""; }catch(e){}
   _nextPreloadedIdx = -1;
   audioBar.style.display = "none";
-  if(qxAudioSleepTimerId){ clearTimeout(qxAudioSleepTimerId); qxAudioSleepTimerId=null; }
-  if(audioSleepTimerBtn){ audioSleepTimerBtn.classList.remove('on'); audioSleepTimerBtn.setAttribute('aria-label','স্লিপ টাইমার'); }
+  if(typeof qxCancelSleepTimer === 'function') qxCancelSleepTimer(false);
   document.documentElement.classList.remove('qx-audio-open');
   document.body.classList.remove('qx-audio-open');
   window.qxHideSharedAudioFloat('ayah');
@@ -1541,55 +1540,131 @@ if(audioRepeatBtn){
   };
 }
 if(audioSpeedBtn){
-  audioSpeedBtn.onclick = () => {
-    const idx = QX_AUDIO_SPEEDS.indexOf(qxAudioSpeed);
-    const nxt = QX_AUDIO_SPEEDS[(idx+1)%QX_AUDIO_SPEEDS.length];
-    qxSetAudioSpeed(nxt);
-    qxClickFx(audioSpeedBtn);
-    if(window.showToast){ window.showToast("গতি: "+(nxt===1?"১":nxt)+"×"); }
-  };
-  let _spLongPress = 0;
-  audioSpeedBtn.addEventListener('contextmenu', e=> e.preventDefault());
-  audioSpeedBtn.addEventListener('touchstart', ()=>{ _spLongPress = Date.now(); }, {passive:true});
-  audioSpeedBtn.addEventListener('touchend', async ()=>{
-    if(Date.now()-_spLongPress < 500) return;
-    if(typeof window.qxPromptAsync !== 'function') return;
-    const v = await window.qxPromptAsync('গতি বেছে নিন: 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2', String(qxAudioSpeed), {title:'অডিও গতি', suggestions: QX_AUDIO_SPEEDS.map(x=>({v:String(x), t:x+"×"}))});
-    if(v===null) return;
-    const num = Number(String(v).trim());
-    if(QX_AUDIO_SPEEDS.includes(num)) qxSetAudioSpeed(num);
-  });
-}
-if(audioSleepTimerBtn){
-  audioSleepTimerBtn.onclick = async () => {
-    if(typeof window.qxPromptAsync !== 'function') return;
-    const value = await window.qxPromptAsync('অডিও বন্ধ হওয়ার সময় বেছে নিন বা লিখুন (১–১৮০ মিনিট)। টাইমার বাতিল করতে ০ দিন।', '15', { title: 'স্লিপ টাইমার', suggestions: [{ v: '15', t: '১৫ মিনিট' }, { v: '30', t: '৩০ মিনিট' }, { v: '45', t: '৪৫ মিনিট' }, { v: '60', t: '৬০ মিনিট' }] });
-    if(value === null) return;
-    const minutes = Number.parseInt(String(value).trim(), 10);
-    if(!Number.isInteger(minutes) || minutes < 0 || minutes > 180){
-      showToast('১ থেকে ১৮০ মিনিটের মধ্যে সময় দিন, অথবা ০ লিখুন');
-      return;
-    }
+  let qxSleepTimerEndsAt = 0;
+  let qxSleepTimerTick = null;
+  let qxTimerPopup = null;
+  let qxPopupHideTimer = null;
+  let qxLongPressTimer = null;
+  let qxLongPressOpened = false;
+  let qxSuppressTimerClick = false;
+  let qxTimerPromptOpen = false;
+
+  const qxBnDigits = value => String(value).replace(/\\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+  function qxUpdateTimerControl(){
+    if(!audioSpeedBtn) return;
+    const label = audioSpeedBtn.querySelector(".qx-speed-label");
+    const active = !!qxAudioSleepTimerId;
+    audioSpeedBtn.classList.toggle("on", active);
+    audioSpeedBtn.setAttribute("aria-label", active ? "স্লিপ টাইমার চালু, " + qxBnDigits(Math.max(1, Math.ceil((qxSleepTimerEndsAt-Date.now())/60000))) + " মিনিট বাকি" : "অডিও গতি: " + qxBnDigits(qxAudioSpeed) + " গুণ; স্লিপ টাইমারের জন্য " + (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches ? "হোভার" : "লং প্রেস") + " করুন");
+    audioSpeedBtn.title = active ? "স্লিপ টাইমার চালু" : "গতি: " + qxAudioSpeed + "×";
+    if(label) label.textContent = active ? qxBnDigits(Math.max(1, Math.ceil((qxSleepTimerEndsAt-Date.now())/60000))) + " মি." : qxBnDigits(qxAudioSpeed) + "×";
+  }
+  function qxCancelSleepTimer(showMessage){
     if(qxAudioSleepTimerId){ clearTimeout(qxAudioSleepTimerId); qxAudioSleepTimerId = null; }
-    if(minutes === 0){
-      audioSleepTimerBtn.classList.remove('on');
-      audioSleepTimerBtn.setAttribute('aria-label', 'স্লিপ টাইমার');
-      return;
-    }
-    audioSleepTimerBtn.classList.add('on');
-    audioSleepTimerBtn.setAttribute('aria-label', minutes + ' মিনিট পরে অডিও বন্ধ হবে');
+    if(qxSleepTimerTick){ clearInterval(qxSleepTimerTick); qxSleepTimerTick = null; }
+    qxSleepTimerEndsAt = 0;
+    qxUpdateTimerControl();
+    if(showMessage && window.showToast) window.showToast("স্লিপ টাইমার বন্ধ");
+  }
+  function qxStartSleepTimer(minutes){
+    qxCancelSleepTimer(false);
+    if(!minutes){ return; }
+    qxSleepTimerEndsAt = Date.now() + minutes * 60 * 1000;
     qxAudioSleepTimerId = window.setTimeout(() => {
       try{ audioObj.pause(); }catch(e){}
-      audioPlayPause.textContent = '{{play_arrow}}';
-      audioPlayPause.setAttribute('aria-label', 'আবার চালাও');
-      const statusEl = document.getElementById('audioStatus');
-      if(statusEl) statusEl.textContent = '';
-      audioSleepTimerBtn.classList.remove('on');
-      audioSleepTimerBtn.setAttribute('aria-label', 'স্লিপ টাইমার');
-      qxAudioSleepTimerId = null;
+      audioPlayPause.textContent = "{{play_arrow}}";
+      audioPlayPause.setAttribute("aria-label", "আবার চালাও");
+      const statusEl = document.getElementById("audioStatus");
+      if(statusEl) statusEl.textContent = "";
+      qxCancelSleepTimer(false);
+      if(window.showToast) window.showToast("স্লিপ টাইমার অনুযায়ী অডিও বন্ধ হয়েছে");
     }, minutes * 60 * 1000);
-    qxClickFx(audioSleepTimerBtn);
+    qxSleepTimerTick = window.setInterval(qxUpdateTimerControl, 1000);
+    qxUpdateTimerControl();
+    qxClickFx(audioSpeedBtn);
+  }
+  function qxCloseTimerPopup(){
+    if(qxPopupHideTimer){ clearTimeout(qxPopupHideTimer); qxPopupHideTimer = null; }
+    if(qxTimerPopup){ qxTimerPopup.remove(); qxTimerPopup = null; }
+  }
+  function qxScheduleTimerPopupHide(){
+    if(qxPopupHideTimer) clearTimeout(qxPopupHideTimer);
+    qxPopupHideTimer = setTimeout(qxCloseTimerPopup, 140);
+  }
+  function qxOpenTimerPopup(){
+    if(qxTimerPopup || qxTimerPromptOpen || !audioSpeedBtn) return;
+    qxTimerPopup = document.createElement("div");
+    qxTimerPopup.className = "qx-audio-timer-pop";
+    qxTimerPopup.style.cssText = "position:fixed;z-index:1200;width:min(270px,calc(100vw - 24px));padding:14px;border:1px solid var(--qx-border);border-radius:16px;background:var(--qx-card-bg);color:var(--qx-text-color);box-shadow:0 8px 28px rgba(0,0,0,.24);box-sizing:border-box;font:inherit";
+    const title = document.createElement("strong");
+    title.textContent = "স্লিপ টাইমার";
+    title.style.cssText = "display:block;margin-bottom:10px;font-size:14px";
+    qxTimerPopup.appendChild(title);
+    const choices = document.createElement("div");
+    choices.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:6px";
+    [15,30,45,60].forEach(minutes=>{
+      const chip=document.createElement("button");
+      chip.type="button"; chip.textContent=qxBnDigits(minutes);
+      chip.style.cssText="min-height:38px;border:1px solid var(--qx-border);border-radius:10px;background:var(--qx-tile-bg);color:var(--qx-text-color);font:inherit";
+      chip.onclick=()=>{ qxStartSleepTimer(minutes); qxCloseTimerPopup(); };
+      choices.appendChild(chip);
+    });
+    qxTimerPopup.appendChild(choices);
+    const custom=document.createElement("div");
+    custom.style.cssText="display:flex;gap:7px;margin-top:10px;align-items:center";
+    const input=document.createElement("input");
+    input.type="number"; input.min="1"; input.max="180"; input.placeholder="মিনিট";
+    input.setAttribute("aria-label","কাস্টম সময় মিনিটে");
+    input.style.cssText="width:0;min-width:0;flex:1;height:38px;padding:0 10px;border:1px solid var(--qx-border);border-radius:10px;background:var(--qx-card-bg);color:var(--qx-text-color);font:inherit";
+    const set=document.createElement("button");
+    set.type="button"; set.textContent="চালু";
+    set.style.cssText="height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--qx-main-color);color:var(--qx-on-main);font:inherit";
+    set.onclick=()=>{ const n=Number(input.value); if(Number.isInteger(n)&&n>=1&&n<=180){qxStartSleepTimer(n);qxCloseTimerPopup();}else if(window.showToast){window.showToast("১–১৮০ মিনিটের সময় দিন");} };
+    custom.append(input,set); qxTimerPopup.appendChild(custom);
+    if(qxAudioSleepTimerId){
+      const cancel=document.createElement("button");
+      cancel.type="button"; cancel.textContent="টাইমার বন্ধ";
+      cancel.style.cssText="width:100%;height:36px;margin-top:9px;border:1px solid var(--qx-border);border-radius:10px;background:transparent;color:var(--qx-danger,var(--qx-text-color));font:inherit";
+      cancel.onclick=()=>{qxCancelSleepTimer(true);qxCloseTimerPopup();};
+      qxTimerPopup.appendChild(cancel);
+    }
+    qxTimerPopup.addEventListener("pointerenter",()=>{if(qxPopupHideTimer){clearTimeout(qxPopupHideTimer);qxPopupHideTimer=null;}});
+    qxTimerPopup.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")qxScheduleTimerPopupHide();});
+    document.body.appendChild(qxTimerPopup);
+    const r=audioSpeedBtn.getBoundingClientRect();
+    const p=qxTimerPopup.getBoundingClientRect();
+    qxTimerPopup.style.left=Math.max(12,Math.min(window.innerWidth-p.width-12,r.left+r.width/2-p.width/2))+"px";
+    qxTimerPopup.style.top=Math.max(12,r.top-p.height-8)+"px";
+  }
+
+  audioSpeedBtn.onclick = () => {
+    if(qxSuppressTimerClick){ qxSuppressTimerClick=false; return; }
+    if(qxAudioSleepTimerId){ qxCancelSleepTimer(true); return; }
+    const idx=QX_AUDIO_SPEEDS.indexOf(qxAudioSpeed);
+    const next=QX_AUDIO_SPEEDS[(idx+1)%QX_AUDIO_SPEEDS.length];
+    qxSetAudioSpeed(next);
+    qxUpdateTimerControl();
+    qxClickFx(audioSpeedBtn);
+    if(window.showToast) window.showToast("গতি: "+qxBnDigits(next)+"×");
   };
+
+  const qxHasHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if(qxHasHover){
+    audioSpeedBtn.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")qxOpenTimerPopup();});
+    audioSpeedBtn.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")qxScheduleTimerPopupHide();});
+    audioSpeedBtn.addEventListener("contextmenu",e=>e.preventDefault());
+  }else{
+    audioSpeedBtn.addEventListener("pointerdown",e=>{
+      if(e.pointerType!=="touch" && e.pointerType!=="pen") return;
+      qxLongPressOpened=false;
+      qxLongPressTimer=setTimeout(()=>{qxLongPressOpened=true;qxSuppressTimerClick=true;qxOpenTimerPopup();},550);
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(type=>audioSpeedBtn.addEventListener(type,()=>{
+      if(qxLongPressTimer){clearTimeout(qxLongPressTimer);qxLongPressTimer=null;}
+    }));
+    audioSpeedBtn.addEventListener("contextmenu",e=>e.preventDefault());
+  }
+  qxUpdateTimerControl();
 }
 document.getElementById("audioClose").onclick = stopAudio;
 try{ qxInitAudioHide(); }catch(e){}
