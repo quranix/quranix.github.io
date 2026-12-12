@@ -7,6 +7,40 @@ const CACHE = 'quranix-v2.0.299';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
+// এগুলো প্রথমবার প্রয়োজন হলে cache হবে; পরের SW আপডেটে আগে থেকে cache থাকলেই যাচাই হবে।
+const LAZY_ASSETS = [
+  './data/mushaf-indopak-15.json',
+  './data/mushaf-meta.json',
+  './images/mushaf-madina-plain.svg',
+  './images/mushaf-madina-rosette.svg',
+  './images/mushaf-indopak-plain.svg.gz',
+  './images/mushaf-indopak-star.svg.gz',
+  './fonts/digitalkhatt-indopak-vf.woff2',
+  './fonts/material-symbols-rounded.woff2',
+  './fonts/islamic-icons.ttf',
+  './fonts/hind-siliguri-300.woff',
+  './fonts/hind-siliguri-400.woff',
+  './fonts/hind-siliguri-500.woff',
+  './fonts/hind-siliguri-600.woff',
+  './fonts/hind-siliguri-700.woff',
+  './fonts/noto-naskh-arabic.woff',
+  './fonts/amiri-quran.woff2',
+  './fonts/scheherazade-new.ttf',
+  './fonts/noto-serif-bengali-400.woff2',
+  './fonts/noto-serif-bengali-700.woff2',
+  './fonts/kalpurush.woff2',
+  './icons/icon-32x32.png',
+  './icons/icon-48x48.png',
+  './icons/icon-180x180.png',
+  './icons/icon-maskable-192x192.png',
+  './icons/icon-maskable-512x512.png',
+  './icons/apple-touch-icon.png',
+  './icons/favicon.ico',
+  './icons/icon-192x192.png',
+  './icons/icon-512x512.png',
+  './js/doqx.js'
+];
+
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -88,6 +122,18 @@ async function refreshCachedAsset(cache, url, required, previousCache) {
   return !!previous || !required;
 }
 
+async function syncCachedLazyAssets(cache, previousCache) {
+  if (!previousCache) return;
+  for (let i = 0; i < LAZY_ASSETS.length; i += 4) {
+    const batch = LAZY_ASSETS.slice(i, i + 4);
+    const existing = await Promise.all(batch.map(url => previousCache.match(url)));
+    const cachedUrls = batch.filter((url, index) => !!existing[index]);
+    if (cachedUrls.length) {
+      await Promise.all(cachedUrls.map(url => installAsset(cache, url, false, previousCache)));
+    }
+  }
+}
+
 async function syncAssets() {
   for (let i = 0; i < CORE_ASSETS.length; i += 4) {
     const batch = CORE_ASSETS.slice(i, i + 4);
@@ -124,6 +170,7 @@ self.addEventListener('install', event => {
           CORE_ASSETS.slice(i, i + 4).map(url => installAsset(cache, url, true, previousCache))
         );
       }
+      await syncCachedLazyAssets(cache, previousCache);
       await self.skipWaiting();
     } catch (error) {
       await caches.delete(CACHE);
