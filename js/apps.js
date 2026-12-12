@@ -5811,6 +5811,8 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     var bytes = appUpdateState.available ? updateBytes(appUpdateState.manifest) : 0;
     if (meta) meta.textContent = version + ' · ' + updateSizeLabel(bytes);
     if (grid) grid.classList.toggle('qx-has-update', !!appUpdateState.available);
+    var updateMenuItem = document.querySelector('[data-popup="app-update"]');
+    if (updateMenuItem) updateMenuItem.hidden = !window.isInApp();
   }
 
   async function checkAppUpdate(registration){
@@ -5969,6 +5971,43 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     }
   }
 
+
+  /* সাধারণ ব্রাউজারে স্বয়ংক্রিয় আপডেট; standalone PWA ও Android WebView বাদ। */
+  async function autoInstallBrowserUpdate(registration, manifest){
+    if (!registration || !manifest || !appUpdateState.available || window.isInApp()) return;
+    try {
+      var worker = await waitForWaitingWorker(registration);
+      if (!worker) return;
+      var files = updateFiles(manifest).map(function(file){
+        return typeof file === 'string' ? file : file && file.url;
+      }).filter(function(path){ return typeof path === 'string' && path.length > 0; });
+      if (!files.length) return;
+      var controllerChanged = new Promise(function(resolve){
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+      });
+      var channel = new MessageChannel();
+      var result = await new Promise(function(resolve, reject){
+        var timer = setTimeout(function(){ reject(new Error('Automatic update timed out')); }, 120000);
+        channel.port1.onmessage = function(event){
+          clearTimeout(timer);
+          channel.port1.close();
+          resolve(event.data || {});
+        };
+        try {
+          worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files }, [channel.port2]);
+        } catch(error) {
+          clearTimeout(timer);
+          reject(error);
+        }
+      });
+      if (!result.ok) throw new Error(result.error || 'Automatic update failed');
+      await Promise.race([controllerChanged, new Promise(function(resolve){ setTimeout(resolve, 10000); })]);
+      window.location.reload();
+    } catch(error) {
+      console.warn('Quranix browser auto-update failed; current version remains available.', error);
+    }
+  }
+
   window.qxCheckAppUpdate = checkAppUpdate;
   window.qxOpenAppUpdate = openAppUpdatePopup;
 
@@ -5979,7 +6018,10 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
         return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
       }).then(function(registration){
         appUpdateState.registration = registration;
-        checkAppUpdate(registration);
+        checkAppUpdate(registration).then(function(manifest){
+          if (!window.isInApp() && appUpdateState.available) autoInstallBrowserUpdate(registration, manifest);
+        });
+        if (!window.isInApp()) registration.update().catch(function(){});
         registration.addEventListener('updatefound', function(){
           var installing = registration.installing;
           if (!installing) return;
