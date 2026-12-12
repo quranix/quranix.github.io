@@ -12,7 +12,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 500120
+      "bytes": 500143
     },
     {
       "url": "./css/settings.css",
@@ -23,7 +23,7 @@
       "bytes": 182089
     }
   ],
-  "size_bytes": 856716,
+  "size_bytes": 856739,
   "manifest_version": 2,
   "platforms": {
     "browser": {
