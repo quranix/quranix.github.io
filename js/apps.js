@@ -5760,7 +5760,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     manifest: null,
     available: false,
     registration: null,
-    currentVersion: 'v2.0.300',
+    currentVersion: 'v2.0.305',
     error: ''
   };
 
@@ -5809,7 +5809,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       ? appUpdateState.manifest.version
       : appUpdateState.currentVersion;
     var bytes = appUpdateState.available ? updateBytes(appUpdateState.manifest) : 0;
-    if (meta) meta.textContent = version + ' · ' + updateSizeLabel(bytes);
+    if (meta) meta.textContent = version;
     if (grid) grid.classList.toggle('qx-has-update', !!appUpdateState.available);
     var updateMenuItem = document.querySelector('[data-popup="app-update"]');
     var standalonePwa = false;
