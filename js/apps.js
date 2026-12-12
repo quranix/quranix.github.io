@@ -5810,7 +5810,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     manifest: null,
     available: false,
     registration: null,
-    currentVersion: 'v2.0.305',
+    currentVersion: 'v2.0.306',
     error: ''
   };
 
