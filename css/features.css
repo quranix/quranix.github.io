@@ -764,13 +764,9 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .qx-district-sheet-ov { display:none; position:fixed; inset:0; z-index:1400; background:rgba(0,0,0,.45); align-items:flex-end; justify-content:center; }
 
-.qx-district-sheet { position:relative; width:min(100%,560px); max-height:min(82vh,720px); overflow:auto; padding:24px 16px 16px; box-sizing:border-box; background:var(--qx-card-bg); color:var(--qx-text-color); border-radius:20px 20px 0 0; box-shadow:0 -8px 32px rgba(0,0,0,.2); }
+.qx-district-sheet { width:min(100%,560px); max-height:min(82vh,720px); overflow:auto; padding:16px; box-sizing:border-box; background:var(--qx-card-bg); color:var(--qx-text-color); border-radius:20px 20px 0 0; box-shadow:0 -8px 32px rgba(0,0,0,.2); }
 
-.qx-district-sheet::before {
-  content:""; position:absolute; top:8px; left:50%; width:36px; height:4px;
-  border-radius:999px; transform:translateX(-50%); background:var(--qx-border);
-  opacity:.85; pointer-events:none;
-}
+
 
 .qx-district-sheet .qx-district-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 
@@ -1140,7 +1136,7 @@ html[data-reduced-motion] .qx-fd.flip b {
 }
 
 @media (max-width:380px){
-.qx-district-sheet { padding:20px 12px 12px; }
+.qx-district-sheet { padding:16px 12px 12px; }
 
 .qx-district-sheet .qx-district-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 
