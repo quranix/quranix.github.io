@@ -5812,7 +5812,16 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if (meta) meta.textContent = version + ' · ' + updateSizeLabel(bytes);
     if (grid) grid.classList.toggle('qx-has-update', !!appUpdateState.available);
     var updateMenuItem = document.querySelector('[data-popup="app-update"]');
-    if (updateMenuItem) updateMenuItem.hidden = !window.isInApp();
+    var standalonePwa = false;
+    try {
+      standalonePwa = !!((window.matchMedia && (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches ||
+        window.matchMedia('(display-mode: window-controls-overlay)').matches
+      )) || window.navigator.standalone === true);
+    } catch(error) {}
+    if (updateMenuItem) updateMenuItem.hidden = !standalonePwa;
   }
 
   async function checkAppUpdate(registration){
