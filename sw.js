@@ -81,7 +81,7 @@ async function cleanOldCaches() {
 
 async function cacheAsset(url) {
   const cache = await caches.open(CACHE);
-  return refreshCachedAsset(cache, url, false, cache);
+  return refreshCachedAsset(cache, url, true, cache);
 }
 
 /* পুরোনো Cache API কপির validator দিয়ে সার্ভার যাচাই করে।
