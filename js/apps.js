@@ -79,13 +79,7 @@
 
 
 // [APP-PREFS: header wiring, font size, display mode, applyAppPrefs, online/offline toasts] start
-backBtn.onclick = () => {
-  if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) { qxNav.swipeBack(); return; }
-  if (readerPushed) { history.back(); return; }
-  // কুরআনের ভিতরের ট্যাব (সব সূরা, পারা ইত্যাদি) থেকে ব্যাক = হোমে ফেরা।
-  if (mode === "quran" && tab !== "all" && !document.body.classList.contains("reader-active")) { tab = "all"; renderTabs(); renderHome(); window.scrollTo(0,0); return; }
-  saveScroll(); reading = null; renderHome();
-};
+backBtn.onclick = () => { qxHandleBackAction(); };
 qEl.oninput = renderHome;
 function setFs(d){
   fs = Math.min(52, Math.max(20, fs + d));
@@ -457,6 +451,55 @@ var qxNav = {
     handleBackNavigation();
   }
 };
+/* হোমে ব্যাক: প্রথমবার সতর্কতা, ২ সেকেন্ডের মধ্যে দ্বিতীয়বার অ্যাপ থেকে বের হওয়া। */
+let qxExitBackAt = 0;
+const QX_EXIT_CONFIRM_MS = 2000;
+function qxHandleBackAction(){
+  if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) {
+    qxNav.swipeBack();
+    return true;
+  }
+  if (readerPushed) {
+    history.back();
+    return true;
+  }
+  // কুরআনের তালিকা/পারা ট্যাব থেকে আগে মূল কুরআন হোমে ফিরবে।
+  if (mode === "quran" && tab !== "all" && !document.body.classList.contains("reader-active")) {
+    tab = "all";
+    renderTabs();
+    renderHome();
+    window.scrollTo(0, 0);
+    return true;
+  }
+  return handleBackNavigation();
+}
+function qxResetExitPrompt(){
+  qxExitBackAt = 0;
+}
+function qxConfirmAppExit(CapApp){
+  const now = Date.now();
+  if (qxExitBackAt && now - qxExitBackAt <= QX_EXIT_CONFIRM_MS) {
+    qxExitBackAt = 0;
+    const app = CapApp || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App);
+    if (app && typeof app.exitApp === "function") {
+      app.exitApp();
+      return;
+    }
+    const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    if (standalone) {
+      // ইনস্টল করা PWA-তে এক ধাপ আগের history entry-তে ফিরে OS-কে অ্যাপ বন্ধ করতে দিই।
+      history.back();
+      return;
+    }
+    if (typeof showToast === "function") showToast("ব্রাউজার ট্যাবটি নিজে বন্ধ করতে হবে");
+    return;
+  }
+  qxExitBackAt = now;
+  if (typeof showToast === "function") showToast("আবার ব্যাক চাপলে অ্যাপ বন্ধ হবে");
+  // Home guard: প্রথম back-এ অ্যাপের document থেকে বেরিয়ে যেতে দেবে না।
+  try { history.pushState({ qx: "home-guard" }, ""); } catch(e){}
+}
+
 new MutationObserver(function(){ qxNav.syncOverlays(); })
   .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
@@ -465,7 +508,8 @@ window.addEventListener("popstate", (e) => {
   if (qxNav.ovPushed > 0) { qxNav.ovPushed--; qxNav.closeTopOverlay(); return; }
   if (readerPushed) readerPushed = false;
   else if (!qxNav.moreChildPushed && qxNav.modePushed) qxNav.modePushed = false;
-  handleBackNavigation();
+  if (!qxHandleBackAction()) qxConfirmAppExit();
+  else qxResetExitPrompt();
   if (qxNav.stale > 0 && e.state && e.state.qx === "ov") { qxNav.stale--; qxNav.popTo(1); }
 });
 
@@ -501,6 +545,8 @@ const _origOpenSurah = openSurah;
 openSurah = async function(n, y, targetAyah){ pushReaderState(); return _origOpenSurah(n, y, targetAyah); };
 const _origOpenJuz = openJuz;
 openJuz = async function(n, y){ pushReaderState(); return _origOpenJuz(n, y); };
+// Home history guard: Android/PWA browser-back-কে প্রথমে অ্যাপের ভেতরে ধরে রাখে।
+try { history.pushState({ qx: "home-guard" }, ""); } catch(e){}
 // [BACK-NAVIGATION: back button, popstate, qxNav, openSurah/openJuz wrappers] end
 
 // [GESTURES: swipe, pull-to-refresh, long-press] start
@@ -975,11 +1021,14 @@ function qxReaderStep(dir){
 // [GESTURES: swipe, pull-to-refresh, long-press] end
 
 // [ANDROID-BACK (Capacitor)] start
-// Capacitor (Android) হার্ডওয়্যার back বাটন
+// Android hardware back: আগে ভেতরের পেজ, তারপর হোমে double-back exit।
 try {
   const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (CapApp && CapApp.addListener) {
-    CapApp.addListener("backButton", () => { if (!handleBackNavigation() && CapApp.exitApp) CapApp.exitApp(); });
+    CapApp.addListener("backButton", () => {
+      if (!qxHandleBackAction()) qxConfirmAppExit(CapApp);
+      else qxResetExitPrompt();
+    });
   }
 } catch(e){}
 // [ANDROID-BACK (Capacitor)] end
