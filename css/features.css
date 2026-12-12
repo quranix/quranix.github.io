@@ -1140,7 +1140,7 @@ html[data-reduced-motion] .qx-fd.flip b {
 }
 
 @media (max-width:380px){
-.qx-district-sheet { padding:12px; }
+.qx-district-sheet { padding:20px 12px 12px; }
 
 .qx-district-sheet .qx-district-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 
