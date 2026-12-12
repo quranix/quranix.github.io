@@ -3723,8 +3723,14 @@ body.reader-active #app {
 .audio-ctrls.qx-audio-ctrls-v3 {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 4px;
   width: 100%;
   padding: 12px 12px 6px;
+}
+
+.audio-ctrls.qx-audio-ctrls-v3 > .qx-audio-speed-btn {
+  margin-left: auto;
 }
 
 .qx-side-btn {
