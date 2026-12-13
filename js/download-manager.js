@@ -1707,7 +1707,7 @@
             } catch (error) {}
           }
           fullAudioStatusesCache = await window.qxSurahAudioDownloads.getAll();
-          if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
+          if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges(fullAudioStatusesCache);
           toast(removed + 'টি অডিও ফাইল মুছে ফেলা হয়েছে');
           await refreshAfter();
         }, 'dl-btn ghost');
@@ -1748,7 +1748,7 @@
           } catch (error) {}
         }
         fullAudioStatusesCache = await window.qxSurahAudioDownloads.getAll();
-        if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
+        if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges(fullAudioStatusesCache);
         toast(removed + 'টি ফাইল মুছে ফেলা হয়েছে');
         await refreshAfter();
       }, 'dl-btn ghost');
@@ -1906,7 +1906,7 @@
         });
         updateHeader();
         renderFoldersUI();
-        if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
+        if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges(statuses);
       }
 
       try {
