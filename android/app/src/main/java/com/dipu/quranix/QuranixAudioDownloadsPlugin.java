@@ -3,6 +3,10 @@ package com.dipu.quranix;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.os.Build;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Environment;
@@ -18,8 +22,98 @@ import java.util.Locale;
 
 @CapacitorPlugin(name = "QuranixAudioDownloads")
 public class QuranixAudioDownloadsPlugin extends Plugin {
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback networkCallback;
+
     private static final String PREFS = "quranix_surah_audio_downloads";
     private static final String DIRECTORY = "Quranix";
+
+
+    private JSObject networkStatus() {
+        JSObject result = new JSObject();
+        ConnectivityManager cm = connectivityManager;
+        if (cm == null) {
+            cm = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+        }
+
+        try {
+            Network active = cm == null ? null : cm.getActiveNetwork();
+            NetworkCapabilities caps = active == null ? null : cm.getNetworkCapabilities(active);
+            boolean connected = caps != null &&
+                    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            String type = "none";
+            if (connected) {
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) type = "wifi";
+                else if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) type = "cellular";
+                else if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) type = "ethernet";
+                else type = "other";
+            }
+            result.put("type", type);
+            result.put("connected", connected);
+            result.put("metered", cm != null && cm.isActiveNetworkMetered());
+        } catch (Exception error) {
+            result.put("type", "unknown");
+            result.put("connected", false);
+            result.put("metered", true);
+            result.put("error", error.getMessage());
+        }
+        return result;
+    }
+
+    private void publishNetworkStatus() {
+        final JSObject status = networkStatus();
+        getActivity().runOnUiThread(() -> notifyListeners("networkStatusChange", status));
+    }
+
+    @Override
+    public void load() {
+        super.load();
+        connectivityManager = (ConnectivityManager)
+                getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (connectivityManager == null || networkCallback != null) return;
+
+        networkCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                publishNetworkStatus();
+            }
+
+            @Override
+            public void onLost(Network network) {
+                publishNetworkStatus();
+            }
+
+            @Override
+            public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
+                publishNetworkStatus();
+            }
+        };
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                connectivityManager.registerDefaultNetworkCallback(networkCallback);
+            }
+        } catch (Exception ignored) {
+            networkCallback = null;
+        }
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (connectivityManager != null && networkCallback != null &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                connectivityManager.unregisterNetworkCallback(networkCallback);
+            } catch (Exception ignored) {}
+        }
+        networkCallback = null;
+        super.handleOnDestroy();
+    }
+
+    @PluginMethod
+    public void getNetworkStatus(PluginCall call) {
+        call.resolve(networkStatus());
+    }
 
     private DownloadManager manager() {
         return (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
