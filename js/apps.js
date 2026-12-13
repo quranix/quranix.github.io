@@ -5987,8 +5987,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
           var progressStatus = document.getElementById('qxAppUpdateStatus');
           if (progressStatus) {
             var fileLabel = data.fileIndex && data.fileCount ? ' · ফাইল ' + data.fileIndex + '/' + data.fileCount : '';
-            progressStatus.textContent = 'আপডেট ডাউনলোড হচ্ছে · ' +
-              Math.round(Math.max(0, Math.min(1, Number(data.loaded) / Math.max(1, Number(data.totalBytes)))) * 100) + '%' + fileLabel;
+            progressStatus.textContent = fileLabel ? 'ডাউনলোড হচ্ছে' + fileLabel : 'ফাইল ডাউনলোড হচ্ছে…';
           }
           return;
         }
