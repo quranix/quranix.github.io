@@ -1,38 +1,40 @@
 {
-  "version": "v2.0.311",
+  "version": "v2.0.313",
   "changes": [
-    "আইকনগুলো আগের চেয়ে একটু মোটা ও স্পষ্ট করা হয়েছে।",
-    "মুসহাফ পেজের উন্নয়ন করা হয়েছে।",
-    "হাদিস সংকলন হালনাগাদ করা হয়েছে।"
+    "কীবোর্ডে / চাপলে সার্চ খোলার শর্টকাট আবার কাজ করবে।",
+    "ঈদুল আজহা থিম এখন লাল, আর ডিফল্ট থিমের রং একটু গাঢ় করে লেখা আরও স্পষ্ট করা হয়েছে।",
+    "পুরোনো ব্রাউজারেও ইন্দোপাক মুসহাফ খুলবে।",
+    "লোডিং স্ক্রিন কখনো ৬ সেকেন্ডের বেশি আটকে থাকবে না, আর EPUB খোলা না গেলে স্পষ্ট বার্তা দেখাবে।",
+    "অফলাইনে প্রথমবারেই আইকন ও ফন্ট ঠিকমতো দেখানোর জন্য প্রয়োজনীয় ফাইল আগে থেকে সংরক্ষণ হবে।"
   ],
   "files": [
     {
       "url": "./index.html",
-      "bytes": 39462
+      "bytes": 37724
     },
     {
       "url": "./css/settings.css",
-      "bytes": 134408
+      "bytes": 128099
     },
     {
       "url": "./css/features.css",
-      "bytes": 182511
+      "bytes": 171203
     },
     {
       "url": "./js/core.js",
-      "bytes": 244904
+      "bytes": 233969
     },
     {
       "url": "./js/apps.js",
-      "bytes": 499927
+      "bytes": 485771
     },
     {
       "url": "./js/mushaf.js",
-      "bytes": 82459
+      "bytes": 79695
     },
     {
       "url": "./data/hadith.js",
-      "bytes": 142330
+      "bytes": 136219
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
@@ -40,14 +42,30 @@
     },
     {
       "url": "./js/quran.js",
-      "bytes": 237722
+      "bytes": 225293
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 75729
+      "bytes": 75435
+    },
+    {
+      "url": "./data/topics-dictionary.js",
+      "bytes": 125488
+    },
+    {
+      "url": "./data/district.js",
+      "bytes": 33748
+    },
+    {
+      "url": "./themes.json",
+      "bytes": 3383
+    },
+    {
+      "url": "./manifest.json",
+      "bytes": 3353
     }
   ],
-  "size_bytes": 1664976,
+  "size_bytes": 1764904,
   "manifest_version": 2,
   "platforms": {
     "browser": {

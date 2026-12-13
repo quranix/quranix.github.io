@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.312';
+const CACHE = 'quranix-v2.0.313';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
@@ -11,12 +11,11 @@ const LAZY_ASSETS = [
   './images/mushaf-madina-rosette.svg',
   './images/mushaf-indopak-plain.svg.gz',
   './images/mushaf-indopak-star.svg.gz',
+  './images/mushaf-indopak-plain.svg',
+  './images/mushaf-indopak-star.svg',
   './fonts/digitalkhatt-indopak-vf.woff2',
   './fonts/noorehuda.ttf',
-  './fonts/material-symbols-rounded-w300.woff2',
-  './fonts/islamic-icons.ttf',
   './fonts/hind-siliguri-300.woff',
-  './fonts/hind-siliguri-400.woff',
   './fonts/hind-siliguri-500.woff',
   './fonts/hind-siliguri-600.woff',
   './fonts/hind-siliguri-700.woff',
@@ -31,9 +30,6 @@ const LAZY_ASSETS = [
   './icons/icon-180x180.png',
   './icons/icon-maskable-192x192.png',
   './icons/icon-maskable-512x512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon.ico',
-  './icons/icon-192x192.png',
   './icons/icon-512x512.png',
   './js/doqx.js'
 ];
@@ -46,6 +42,12 @@ const CORE_ASSETS = [
   './themes.json',
   './css/settings.css',
   './css/features.css',
+  './fonts/material-symbols-rounded-w300.woff2',
+  './fonts/islamic-icons.ttf',
+  './fonts/hind-siliguri-400.woff',
+  './icons/icon-192x192.png',
+  './icons/favicon.ico',
+  './icons/apple-touch-icon.png',
   './fonts/TiroBangla-Regular-bn.woff2',
   './fonts/TiroBangla-Italic-bn.woff2',
   './quran-data.js',
@@ -178,12 +180,6 @@ self.addEventListener('activate', event => {
   );
 });
 
-function isCodeRequest(request, url) {
-  return request.mode === 'navigate' ||
-    url.pathname.endsWith('/') ||
-    /\.(html|js|css|json)$/.test(url.pathname);
-}
-
 async function cacheFirst(request, cacheRequest) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(cacheRequest);
@@ -284,9 +280,5 @@ self.addEventListener('fetch', event => {
   // Ignore the query string on navigations (?action=... shortcuts, ?share_*=... share target) so the cached page still opens offline.
   const ignoreSearch = request.mode === 'navigate' || url.pathname.includes('/api/') || url.pathname.includes('quran-data');
   const cacheRequest = ignoreSearch ? new Request(url.origin + url.pathname) : request;
-  if (isCodeRequest(request, url)) {
-    event.respondWith(cacheFirst(request, cacheRequest));
-  } else {
-    event.respondWith(cacheFirst(request, cacheRequest));
-  }
+  event.respondWith(cacheFirst(request, cacheRequest));
 });

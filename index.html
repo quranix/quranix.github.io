@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://quranix.github.io/">
 <!-- [SEO-META] end -->
 <meta name="theme-color" content="#0F766E">
-<meta name="qx-app-version" content="v2.0.311">
+<meta name="qx-app-version" content="v2.0.313">
 <meta name="google" content="notranslate">
 <meta name="googlebot" content="notranslate">
 <meta http-equiv="Content-Language" content="bn">
@@ -56,7 +56,7 @@
         if(colors[key]) root.style.setProperty(key, colors[key]);
         else root.style.removeProperty(key);
       });
-      var imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\//, "")) : "";
+      var imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : new URL(saved.illust.replace(/^\//, ""), document.baseURI).href) : "";
       if(imagePath) root.style.setProperty("--qx-outer-bg", colors["--qx-home-bg"] || "#E5E7EB");
       else root.style.removeProperty("--qx-outer-bg");
       root.style.setProperty("--qx-theme-image", imagePath ? "url('" + imagePath + "')" : "none");
@@ -115,7 +115,7 @@
 <header>
   <div class="bar">
     <!-- [HEADER > Width toggle item] -->
-    <button id="widthToggle" class="header-btn" aria-label="পড়ার প্রস্থ পরিবর্তন করুন" title="পড়ার প্রস্থ: সংকীর্ণ / পূর্ণ" aria-pressed="false"><svg class="ms-svg-fill wt-wide" viewBox="0 0 24 24" aria-hidden="true"><path d="M4,20q-0.82,0-1.41-0.59T2,18V6Q2,5.18 2.59,4.59T4,4H20q0.83,0 1.41,0.59Q22,5.18 22,6V18q0,0.82-0.59,1.41T20,20H4ZM20,6H4V18H20V6ZM4,6V18V6Zm5,9V9L6,12l3,3Zm9-3L15,9v6l3-3Z"/></svg><span class="ms wt-narrow" aria-hidden="true" data-nosnippet>fullscreen_exit</span></button>
+    <button type="button" id="widthToggle" class="header-btn" aria-label="পড়ার প্রস্থ পরিবর্তন করুন" title="পড়ার প্রস্থ: সংকীর্ণ / পূর্ণ" aria-pressed="false"><svg class="ms-svg-fill wt-wide" viewBox="0 0 24 24" aria-hidden="true"><path d="M4,20q-0.82,0-1.41-0.59T2,18V6Q2,5.18 2.59,4.59T4,4H20q0.83,0 1.41,0.59Q22,5.18 22,6V18q0,0.82-0.59,1.41T20,20H4ZM20,6H4V18H20V6ZM4,6V18V6Zm5,9V9L6,12l3,3Zm9-3L15,9v6l3-3Z"/></svg><span class="ms wt-narrow" aria-hidden="true" data-nosnippet>fullscreen_exit</span></button>
     <!-- [HEADER > Back button item] -->
     <button id="back" class="back-btn-hidden" type="button" aria-label="পেছনে যান"><span class="ms" aria-hidden="true" data-nosnippet>chevron_left</span></button>
     <!-- [HEADER > Logo item] -->
@@ -135,27 +135,14 @@
       <!-- [GRID-NAV-MENU] start -->
       <div id="gridDropdown">
         <div class="g-quick" id="gQuick"></div>
-
-        
-
-        <button class="g-menu-item qx-settings-card" data-popup="fullaudio"><span><span class="ms" aria-hidden="true" data-nosnippet>headphones</span><span class="g-menu-text">বাংলা কুরআন<span class="g-menu-sub">অর্থসহ সম্পূর্ণ কুরআন</span></span></span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-        
-        <button class="g-menu-item qx-settings-card" data-popup="hijri"><span><span class="ms qi" data-i="hijri" aria-hidden="true"></span>হিজরি ক্যালেন্ডার</span><small id="gHijriMini"><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-       
-        
-
-        
-     
-        
-  
-        <button class="g-menu-item install-menu-item" data-popup="pwa"><span><span class="ms" aria-hidden="true" data-nosnippet>mobile</span>Quranix অ্যাপ</span><small id="gPwaMini">ইনস্টল করুন <span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-      
-        <button class="g-menu-item qx-settings-card" data-popup="share"><span><span class="ms" aria-hidden="true" data-nosnippet>share</span>অ্যাপ শেয়ার করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-       
-        <button class="g-menu-item qx-settings-card" data-popup="donate"><span><span class="ms qi" data-i="zakat" aria-hidden="true" data-nosnippet></span>সহযোগিতা করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-        <button class="g-menu-item qx-settings-card" data-popup="help"><span><span class="ms" aria-hidden="true" data-nosnippet>help</span>ব্যবহার নির্দেশিকা</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-        <button class="g-menu-item qx-settings-card" data-popup="settings"><span><span class="ms" aria-hidden="true" data-nosnippet>settings</span>সেটিংস</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
-<button class="g-menu-item qx-settings-card" data-popup="app-update"><span><span class="ms" aria-hidden="true" data-nosnippet>update</span><span class="g-menu-text">এপ আপডেট<span class="g-menu-sub" id="qxAppUpdateMeta" aria-live="polite"></span></span></span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button type="button" class="g-menu-item qx-settings-card" data-popup="fullaudio"><span><span class="ms" aria-hidden="true" data-nosnippet>headphones</span><span class="g-menu-text">বাংলা কুরআন<span class="g-menu-sub">অর্থসহ সম্পূর্ণ কুরআন</span></span></span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button type="button" class="g-menu-item qx-settings-card" data-popup="hijri"><span><span class="ms qi" data-i="hijri" aria-hidden="true"></span>হিজরি ক্যালেন্ডার</span><small id="gHijriMini"><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button type="button" class="g-menu-item install-menu-item" data-popup="pwa"><span><span class="ms" aria-hidden="true" data-nosnippet>mobile</span>Quranix অ্যাপ</span><small id="gPwaMini">ইনস্টল করুন <span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button type="button" class="g-menu-item qx-settings-card" data-popup="share"><span><span class="ms" aria-hidden="true" data-nosnippet>share</span>অ্যাপ শেয়ার করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button type="button" class="g-menu-item qx-settings-card" data-popup="donate"><span><span class="ms qi" data-i="zakat" aria-hidden="true" data-nosnippet></span>সহযোগিতা করুন</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button type="button" class="g-menu-item qx-settings-card" data-popup="help"><span><span class="ms" aria-hidden="true" data-nosnippet>help</span>ব্যবহার নির্দেশিকা</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+        <button type="button" class="g-menu-item qx-settings-card" data-popup="settings"><span><span class="ms" aria-hidden="true" data-nosnippet>settings</span>সেটিংস</span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
+<button type="button" class="g-menu-item qx-settings-card" data-popup="app-update"><span><span class="ms" aria-hidden="true" data-nosnippet>update</span><span class="g-menu-text">এপ আপডেট<span class="g-menu-sub" id="qxAppUpdateMeta" aria-live="polite"></span></span></span><small><span class="ms" aria-hidden="true" data-nosnippet>chevron_right</span></small></button>
       </div>
       <!-- [GRID-NAV-MENU] end -->
     </div>
@@ -171,7 +158,7 @@
 <!-- [CONTROLS] start -->
 <div id="controls">
     <!-- [CONTROLS > Surah search item] -->
-    <input id="q" placeholder="সূরা খুঁজুন...">
+    <input id="q" placeholder="সূরা খুঁজুন..." aria-label="সূরা খুঁজুন">
     <!-- [CONTROLS > Translation select item] -->
     <div class="controls-trans-wrap">
       <select id="transSel" aria-label="অনুবাদ নির্বাচন করুন">
@@ -187,7 +174,7 @@
     <div class="quick-jump" id="quickJumpBox">
       <select id="jumpSurah" aria-label="সূরা নির্বাচন করুন" style="flex:2"></select>
       <input id="jumpAyah" type="number" min="1" placeholder="আয়াত নং" aria-label="আয়াত নম্বর" style="flex:1">
-      <button id="jumpGo">যান</button>
+      <button type="button" id="jumpGo">যান</button>
     </div>
 </div>
 <!-- [CONTROLS] end -->
@@ -203,7 +190,7 @@
 <main id="app" tabindex="-1"></main>
 <!-- [APP-MOUNT] end -->
 <!-- [DOWNLOAD-BAR] start -->
-<div id="dlBar"><div class="dl-txt"><b id="dlTitle"><span class="ms" aria-hidden="true" data-nosnippet>download</span> এই সূরার তেলাওয়াত</b><small id="dlSub">অফলাইনে শোনার জন্য</small></div><button class="dl-btn" id="dlBtn"><span class="ms" aria-hidden="true" data-nosnippet>download</span> ডাউনলোড</button><button class="dl-btn ghost" id="dlManageBtn"><span class="ms" aria-hidden="true" data-nosnippet>folder_open</span> ম্যানেজ</button></div>
+<div id="dlBar"><div class="dl-txt"><b id="dlTitle"><span class="ms" aria-hidden="true" data-nosnippet>download</span> এই সূরার তেলাওয়াত</b><small id="dlSub">অফলাইনে শোনার জন্য</small></div><button type="button" class="dl-btn" id="dlBtn"><span class="ms" aria-hidden="true" data-nosnippet>download</span> ডাউনলোড</button><button type="button" class="dl-btn ghost" id="dlManageBtn"><span class="ms" aria-hidden="true" data-nosnippet>folder_open</span> ম্যানেজ</button></div>
 <!-- [DOWNLOAD-BAR] end -->
 <!-- [AUDIO-BAR] start -->
 <div id="audioBar" class="audio-bar" role="region" aria-label="অডিও প্লেয়ার">
@@ -261,13 +248,13 @@
   <!-- [FOOTER-MENU > Home item] -->
   <button id="navHome" data-m="home" type="button"><b><span class="ms" aria-hidden="true" data-nosnippet>home</span></b><span>হোম</span></button>
   <!-- [FOOTER-MENU > Prayer item] -->
-  <button data-m="prayer"><b><span class="ms qi" data-i="mosque" aria-hidden="true"></span></b><span>নামাজ</span></button>
+  <button type="button" data-m="prayer"><b><span class="ms qi" data-i="mosque" aria-hidden="true"></span></b><span>নামাজ</span></button>
   <!-- [FOOTER-MENU > Quran item] -->
-  <button data-m="quran" class="on"><b><span class="ms qi" data-i="quran" aria-hidden="true" data-nosnippet></span></b><span>কুরআন</span></button>
+  <button type="button" data-m="quran" class="on"><b><span class="ms qi" data-i="quran" aria-hidden="true" data-nosnippet></span></b><span>কুরআন</span></button>
   <!-- [FOOTER-MENU > Dua and Tasbih item] -->
-  <button data-m="dua"><b><span class="ms qi" data-i="dua" aria-hidden="true"></span></b><span>দোয়া ও তাসবিহ</span></button>
+  <button type="button" data-m="dua"><b><span class="ms qi" data-i="dua" aria-hidden="true"></span></b><span>দোয়া ও তাসবিহ</span></button>
   <!-- [FOOTER-MENU > My Space item] -->
-  <button data-m="more"><b><span class="ms" aria-hidden="true" data-nosnippet>grid_view</span></b><span>My Space</span></button>
+  <button type="button" data-m="more"><b><span class="ms" aria-hidden="true" data-nosnippet>grid_view</span></b><span>My Space</span></button>
 </nav>
 <!-- [FOOTER-MENU] end -->
 
@@ -388,7 +375,7 @@
     var chips = '';
     for (var i = 0; i < group.wallets.length; i++) {
       var w = group.wallets[i];
-      chips += '<button type="button" class="qx-send-chip" data-qx-act="wallet" data-qx-number="' + w.number + '" data-qx-pkg="' + w.pkg + '" data-qx-name="' + w.name + '" style="--chip-color:' + w.color + '"' + (ready ? '' : ' disabled') + '>' + w.name + '</button>';
+      chips += '<button type="button" class="qx-send-chip" data-qx-act="wallet" data-qx-number="' + w.number + '" data-qx-name="' + w.name + '" style="--chip-color:' + w.color + '"' + (ready ? '' : ' disabled') + '>' + w.name + '</button>';
     }
     return '<div class="qx-send-card">' +
       '<div class="qx-send-label">Send Money করুন</div>' +
@@ -522,6 +509,7 @@
 
     /* Open the new tab during the click itself so the browser's popup blocker allows it. */
     var opened = null;
+    var siteNote = '';
     if (!isAndroid) {
       opened = window.open('about:blank', '_blank');
       if (opened) opened.opener = null;
@@ -537,10 +525,10 @@
       opened.location.href = site;
     } else {
       if (opened) opened.close();
-      if (hint) hint.textContent = 'এই ওয়ালেটের সাইট লিংক পাওয়া যায়নি';
+      siteNote = site ? ' (নতুন ট্যাব খোলা যায়নি; ব্রাউজারে পপআপের অনুমতি দিন)' : ' (এই ওয়ালেটের সাইট লিংক নেই)';
     }
     copyResult.then(function(){
-      if (hint) hint.textContent = name + '-এর জন্য নম্বর কপি হয়েছে';
+      if (hint) hint.textContent = name + '-এর জন্য নম্বর কপি হয়েছে' + siteNote;
     }, function(){
       if (hint) hint.textContent = 'কপি করা যায়নি, নম্বরটি হাতে লিখে নিন';
     });
@@ -588,12 +576,18 @@
 
 <script>
 /* [SPLASH-HIDE] start */
-window.addEventListener('load', function(){
-  setTimeout(function(){
+(function(){
+  var hidden = false;
+  function hideSplash(){
+    if(hidden) return;
+    hidden = true;
     var s = document.getElementById('qxSplash');
     if(s){ s.style.opacity='0'; setTimeout(function(){ s.remove(); }, 400); }
-  }, 800);
-});
+  }
+  window.addEventListener('load', function(){ setTimeout(hideSplash, 800); });
+  /* Even if the load event stalls, the splash never stays longer than 6 seconds. */
+  setTimeout(hideSplash, 6000);
+})();
 /* [SPLASH-HIDE] end */
 </script>
 <script>
