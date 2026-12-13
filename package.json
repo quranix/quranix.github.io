@@ -1,8 +1,7 @@
 {
   "name": "quranix",
   "version": "1.0.0",
-  "description": "বাংলা কুরআন পড়া, শোনা ও আমল ট্র্যাক করার একটি web app / PWA। প্রকল্পের লক্ষ্য offline-first ব্যবহার, বিনামূল্যে মূল ফিচার এবং বিনামূল্যের hosting বজায় রাখা.",
-  "main": "hadith.js",
+  "description": "বাংলা কুরআন পড়া, শোনা ও আমল ট্র্যাক করার একটি web app / PWA। প্রকল্পের লক্ষ্য offline-first ব্যবহার, বিনামূল্যে মূল ফিচার এবং বিনামূল্যের hosting বজায় রাখা।",
   "directories": {
     "doc": "docs"
   },
@@ -16,7 +15,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "GPL-3.0-only",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/quranix/quranix.github.io/issues"

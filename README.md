@@ -26,6 +26,15 @@ Live: <https://quranix.github.io/>
 | `themes.json` | Built-in ও seasonal theme catalog |
 | `update.json` | Manual update-এর তথ্য: ভার্সন, পরিবর্তনের তালিকা ও ফাইলের আকার |
 | `quran-data.js` | আরবি কুরআন ও বাংলা অনুবাদের মূল ডেটা (একটাই লাইনে, হাতে এডিট করা হয় না) |
+| `package.json`, `package-lock.json` | Capacitor (Android) বিল্ডের dependency; `npm run prepare:android` চালালে `www/` বান্ডিল তৈরি হয় |
+| `capacitor.config.json` | Capacitor-এর app id (`com.dipu.quranix`) ও web ফোল্ডার (`www`) |
+
+### `scripts/` ও `android/`
+
+| Path | ভূমিকা |
+|---|---|
+| `scripts/prepare-android-web.mjs` | Android-এর জন্য `www/` বান্ডিল বানায়: `index.html`, `quran-data.js`, `manifest.json`, `sw.js`, `themes.json` এবং `css`, `js`, `data`, `fonts`, `icons`, `images`, `libs` কপি করে। `data/hadith/` ও `data/districts/` বাদ দেয়; `audio/` থেকে শুধু `surah-audio-manifest.json` কপি হয়, অডিও ফাইল নয়। আরও,  IndoPak `.svg.gz` ফ্রেম `.svg` করে খুলে দেয় |
+| `android/` | Capacitor-এর Android প্রজেক্ট (Gradle) |
 
 ### `css/`
 

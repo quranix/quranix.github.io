@@ -38,6 +38,13 @@ for (const folder of folders) {
   });
 }
 
+// Bundle only the small audio manifest; the audio files themselves are not included.
+await mkdir(join(output, 'audio'), { recursive: true });
+await copyFile(
+  join(root, 'audio', 'surah-audio-manifest.json'),
+  join(output, 'audio', 'surah-audio-manifest.json')
+);
+
 // Remove Hadith and district data from Android bundle
 await rm(join(output, 'data', 'hadith'), {
   recursive: true,
