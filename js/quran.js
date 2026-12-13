@@ -1,3 +1,127 @@
+/* --- Bengali surah names used in Quran lists and navigation --- */
+window.QX_BN_SURAH = (Array.isArray(window.QX_BN_SURAH) && window.QX_BN_SURAH.length === 114)
+  ? window.QX_BN_SURAH
+  : [
+  "ফাতিহা",
+  "আল বাকারা",
+  "আল ইমরান",
+  "আন নিসা",
+  "আল মায়িদাহ",
+  "আল আনাম",
+  "আল আরাফ",
+  "আল আনফাল",
+  "আত তাওবাহ্",
+  "ইউনুস",
+  "হুদ",
+  "ইউসুফ",
+  "আর রা’দ",
+  "ইব্রাহিম",
+  "আল হিজর",
+  "আন নাহল",
+  "বনী-ইসরাঈল",
+  "আল কাহফ",
+  "মারইয়াম",
+  "ত্বোয়া-হা",
+  "আল আম্বিয়া",
+  "আল হাজ্জ",
+  "আল মূমিনূন",
+  "আন নূর",
+  "আল ফুরকান",
+  "আশ শুআরা",
+  "আন নামল",
+  "আল কাসাস",
+  "আল আনকাবূত",
+  "আর রুম",
+  "লোকমান",
+  "আস সেজদাহ্",
+  "আল আহযাব",
+  "সাবা",
+  "ফাতির",
+  "ইয়াসিন",
+  "আস ছাফ্ফাত",
+  "ছোয়াদ",
+  "আয্-যুমার",
+  "আল মুমিন",
+  "ফুসিলাত",
+  "আশ্-শূরা",
+  "আয্-যুখরুফ",
+  "আদ-দোখান",
+  "আল জাসিয়াহ",
+  "আল আহক্বাফ",
+  "মুহাম্মদ",
+  "আল ফাত্তাহ",
+  "আল হুজুরাত",
+  "ক্বাফ",
+  "আয-যারিয়াত",
+  "আত তুর",
+  "আন-নাজম",
+  "আল ক্বামার",
+  "আর রহমান",
+  "আল ওয়াক্বিয়াহ",
+  "আল হাদীদ",
+  "আল মুজাদালাহ",
+  "আল হাশর",
+  "আল মুম্তাহিনাহ্",
+  "আস সাফ",
+  "আল জুমুয়াহ",
+  "আল মুনাফিকুন",
+  "আত তাগাবুন",
+  "আত ত্বালাক",
+  "আত তাহরীম",
+  "আল মুলক",
+  "আল ক্বলম",
+  "আল হাক্কাহ",
+  "আল মাআরিজ",
+  "নূহ",
+  "আল জ্বিন",
+  "আল মুয্যাম্মিল",
+  "আল মুদ্দাসসির",
+  "আল ক্বিয়ামাহ",
+  "আদ দাহর",
+  "আল মুরসালাত",
+  "আন্ নাবা",
+  "আন নাযিয়াত",
+  "আবাসা",
+  "আল তাকভীর",
+  "আল ইনফিতার",
+  "আত মুত্বাফ্ফিফীন",
+  "আল ইনশিকাক",
+  "আল বুরুজ",
+  "আত তারিক্ব",
+  "আল আলা",
+  "আল গাসিয়াহ",
+  "আল ফাজর",
+  "আল বালাদ",
+  "আল শামস",
+  "আল লাইল",
+  "আদ দোহা",
+  "আল ইনশিরাহ",
+  "আত ত্বীন",
+  "আল আলাক",
+  "আল ক্বাদর",
+  "আল বাইয়্যিনাহ",
+  "আল যিলযাল",
+  "আল আদিয়াত",
+  "আল ক্বারিয়াহ",
+  "আত তাকাসুর",
+  "আল আছর",
+  "আল হুমাযাহ",
+  "আল ফিল",
+  "কুরাইশ",
+  "আল মাউন",
+  "আল কাউছার",
+  "আল কাফিরুন",
+  "আন নাসর",
+  "আল লাহাব",
+  "আল ইখলাস",
+  "আল ফালাক",
+  "আন নাস"
+];
+function qxSurahBanglaName(surah) {
+  const number = typeof surah === "number" ? surah : Number(surah && surah.number);
+  return (window.QX_BN_SURAH && window.QX_BN_SURAH[number - 1]) || ("সূরা " + toBn(number));
+}
+
 /* ===========================================================================
  * [QURAN-CARDS] start
  * =========================================================================== */
@@ -564,7 +688,7 @@ function initQuickJump(){
   surahs.forEach(s => {
     const opt = document.createElement("option");
     opt.value = s.number;
-    opt.textContent = `${toBn(s.number)}. ${s.englishName} (${toBn(s.numberOfAyahs)})`;
+    opt.textContent = `${toBn(s.number)}. ${qxSurahBanglaName(s)} (${toBn(s.numberOfAyahs)})`;
     sSel.appendChild(opt);
   });
   sSel.onchange = () => {
@@ -3044,7 +3168,7 @@ function renderQuranHome(){
   if (last && tab !== "juz" && tab !== "all") {
     const sn = last.t === "s" ? surahs.find(x => x.number === last.n) : null;
     let nm = "";
-    if(last.t === "s") nm = sn ? sn.englishName : "সূরা " + last.n;
+    if(last.t === "s") nm = qxSurahBanglaName(last.n);
     else if(last.t === "j") nm = "পারা " + toBn(last.n);
     else if(last.t === "m") nm = "মুসহাফ পৃষ্ঠা " + toBn(last.n);
     else nm = "পারা " + toBn(last.n);
@@ -3101,7 +3225,7 @@ function renderQuranHome(){
   if (tab === "dict") return renderDict();
   const q = qEl.value.trim().toLowerCase();
   let list = surahs.filter(s => tab === "all" || s.revelationType === tab);
-  if (q) list = list.filter(s => String(s.number) === q || s.englishName.toLowerCase().includes(q) || s.englishNameTranslation.toLowerCase().includes(q) || s.name.includes(q));
+  if (q) list = list.filter(s => String(s.number) === q || s.englishName.toLowerCase().includes(q) || qxSurahBanglaName(s).toLowerCase().includes(q) || s.englishNameTranslation.toLowerCase().includes(q) || s.name.includes(q));
   if (!list.length) return msg("কিছু পাওয়া যায়নি");
 
   app.appendChild(qxListHeading(toBn(list.length) + "টি সূরা"));
@@ -3109,12 +3233,12 @@ function renderQuranHome(){
   const surahGrid = qxListGrid();
   list.forEach(s => {
     const type = s.revelationType === "Meccan" ? "মাক্কী" : "মাদানী";
-    const surahItem = item(s.number, s.englishName, s.englishNameTranslation, s.name, () => openSurah(s.number));
+    const surahItem = item(s.number, qxSurahBanglaName(s), s.englishNameTranslation, s.name, () => openSurah(s.number));
     surahItem.classList.add("surah-item");
     // The Surah-specific grid label is removed; the revelation and ayah metadata are kept.
     surahItem.setAttribute("role", "button");
     surahItem.setAttribute("tabindex", "0");
-    surahItem.setAttribute("aria-label", "সূরা " + toBn(s.number) + ": " + s.englishName + ", " + s.englishNameTranslation + ", " + type + ", আয়াত " + toBn(s.numberOfAyahs));
+    surahItem.setAttribute("aria-label", "সূরা " + toBn(s.number) + ": " + qxSurahBanglaName(s) + ", " + s.englishNameTranslation + ", " + type + ", আয়াত " + toBn(s.numberOfAyahs));
     const number = surahItem.querySelector(".num");
     if (number) number.textContent = toBn(s.number);
     const meta = document.createElement("div");
@@ -3142,6 +3266,29 @@ function renderQuranHome(){
     surahGrid.appendChild(surahItem);
   });
   app.appendChild(surahGrid);
+
+  // Mark only audio files confirmed as fully downloaded on this device.
+  if (window.qxSurahAudioDownloads && typeof window.qxSurahAudioDownloads.getAll === "function") {
+    const listRoot = surahGrid;
+    window.qxSurahAudioDownloads.getAll().then(statuses => {
+      if (!listRoot.isConnected || !Array.isArray(statuses)) return;
+      const completed = new Set(statuses
+        .filter(entry => entry && entry.status === "complete")
+        .map(entry => Number(entry.number)));
+      listRoot.querySelectorAll(".surah-item").forEach(card => {
+        const number = Number(card.querySelector(".num") && card.querySelector(".num").textContent.replace(/[^0-9]/g, ""));
+        if (!completed.has(number) || card.querySelector(".qx-audio-downloaded")) return;
+        const meta = card.querySelector(".surah-meta");
+        if (!meta) return;
+        const mark = document.createElement("span");
+        mark.className = "surah-revelation qx-audio-downloaded";
+        mark.textContent = "✓ অডিও";
+        mark.setAttribute("aria-label", "এই সূরার অডিও ডাউনলোড করা আছে");
+        mark.title = "অডিও ডাউনলোড করা আছে";
+        meta.appendChild(mark);
+      });
+    }).catch(error => console.warn("[Quranix] Surah audio status unavailable", error));
+  }
 }
 // [PAGE: Quran Home] end
 
