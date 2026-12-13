@@ -448,7 +448,8 @@
       return native.enqueue({
         number: Number(number),
         url: fullAudioUrl(file),
-        fileName: file
+        fileName: file,
+        allowMetered: !!readSettings().mobileData
       });
     }
 
@@ -1828,6 +1829,7 @@
         });
         updateHeader();
         renderFoldersUI();
+        if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
       }
 
       try {
