@@ -33,7 +33,6 @@
  *   [PAGE: Prayer] | [PAGE: Dua] | [PAGE: Tasbih] | [PAGE: Hadith] | [PAGE: Ramadan]
  *   [PAGE: Tracker] | [PAGE: Topics Detail] | [PAGE-HEADER-CONTROLS] | [APP-FEATURES]
  *
- * @version      v2.0.307
  * ===========================================================================
  */
 
@@ -554,7 +553,7 @@ try { history.pushState({ qx: "home-guard" }, ""); } catch(e){}
 /* ===== জেসচার সিস্টেম =====
    নতুন জেসচার যোগ করতে: ১) QX_GESTURES তালিকায় একটা এন্ট্রি দিন, ২) নিচে তার হ্যান্ডলার লিখুন, শুরুতে qxGestureOn("id") দিয়ে চেক করুন।
    কাস্টমাইজেশন মেনুর "জেসচার" অংশে অন/অফ সুইচ নিজে থেকেই চলে আসবে। */
-/* জেসচার অংশের Material Symbols আইকন local material-symbols-rounded.woff2 ফন্ট থেকে আসে;
+/* জেসচার অংশের Material Symbols আইকন local material-symbols-rounded-w300.woff2 ফন্ট থেকে আসে;
    animation = তিনটি overlapping বৃত্তের নিজস্ব SVG চিহ্ন। */
 const QX_ICON_PATHS = {
   animation: '<circle cx="6" cy="12" r="6" fill-opacity=".3"/><circle cx="12" cy="12" r="6" fill-opacity=".6"/><circle cx="18" cy="12" r="6"/>'
@@ -4104,10 +4103,6 @@ function qxHandleShareTarget(){
       document.documentElement.style.setProperty("--qx-content-max", c.contentMax+"px");
       document.documentElement.style.setProperty("--qx-para-gap", c.paraGap+"px");
       document.documentElement.style.setProperty("--qx-ar-ls", c.letterSp+"px");
-      var styleId="qx-typo-style";
-      var st=document.getElementById(styleId);
-      if(!st){ st=document.createElement("style"); st.id=styleId; document.head.appendChild(st); }
-      st.textContent="#app > .ayah, .ayah, body.inside-page #app > .ayah, body.inside-page .ayah { max-width: "+c.contentMax+"px !important; } .ayah { margin-bottom: "+c.paraGap+"px !important; } .ayah .ar { letter-spacing: "+c.letterSp+"px; }";
     }catch(e){}
   }
   function qxSetTypography(patch){
@@ -5841,7 +5836,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     manifest: null,
     available: false,
     registration: null,
-    currentVersion: 'v2.0.307',
+    currentVersion: (document.querySelector('meta[name="qx-app-version"]') || {}).content || '',
     error: ''
   };
 
@@ -6011,6 +6006,40 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     });
   }
 
+  /* অপেক্ষমাণ worker-কে ফাইল তালিকা পাঠায়, নতুন সংস্করণ চালু হলে রিলোড করে; ব্যর্থ হলে error ছোড়ে */
+  async function applyAppUpdate(registration, manifest){
+    var worker = await waitForWaitingWorker(registration);
+    if (!worker) throw new Error('আপডেট প্রস্তুত হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
+    var files = updateFiles(manifest).map(function(file){
+      return typeof file === 'string' ? file : file && file.url;
+    }).filter(function(path){ return typeof path === 'string' && path.length > 0; });
+    if (!files.length) throw new Error('আপডেটের ফাইল তালিকা খালি।');
+
+    var controllerChanged = new Promise(function(resolve){
+      navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+    });
+    var channel = new MessageChannel();
+    var result = await new Promise(function(resolve, reject){
+      var timer = setTimeout(function(){ reject(new Error('আপডেটের উত্তর পাওয়া যায়নি।')); }, 120000);
+      channel.port1.onmessage = function(event){
+        clearTimeout(timer);
+        channel.port1.close();
+        resolve(event.data || {});
+      };
+      try {
+        worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files }, [channel.port2]);
+      } catch(error) {
+        clearTimeout(timer);
+        reject(error);
+      }
+    });
+    if (!result.ok) throw new Error(result.error || 'আপডেট সম্পন্ন হয়নি। পুরোনো সংস্করণ অক্ষত আছে।');
+    var status = document.getElementById('qxAppUpdateStatus');
+    if (status) status.textContent = 'আপডেট সম্পন্ন। অ্যাপ চালু হচ্ছে...';
+    await Promise.race([controllerChanged, new Promise(function(resolve){ setTimeout(resolve, 10000); })]);
+    window.location.reload();
+  }
+
   async function installAppUpdate(){
     var button = document.getElementById('qxAppUpdateNow');
     var status = document.getElementById('qxAppUpdateStatus');
@@ -6025,35 +6054,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
         registration = await navigator.serviceWorker.getRegistration();
       }
       if (!registration) throw new Error('এই ব্রাউজারে অ্যাপ আপডেট সমর্থিত নয়।');
-      var worker = await waitForWaitingWorker(registration);
-      if (!worker) throw new Error('আপডেট প্রস্তুত হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
-      var files = updateFiles(manifest).map(function(file){
-        return typeof file === 'string' ? file : file && file.url;
-      }).filter(function(path){ return typeof path === 'string' && path.length > 0; });
-      if (!files.length) throw new Error('আপডেটের ফাইল তালিকা খালি।');
-
-      var controllerChanged = new Promise(function(resolve){
-        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
-      });
-      var channel = new MessageChannel();
-      var result = await new Promise(function(resolve, reject){
-        var timer = setTimeout(function(){ reject(new Error('আপডেটের উত্তর পাওয়া যায়নি।')); }, 120000);
-        channel.port1.onmessage = function(event){
-          clearTimeout(timer);
-          channel.port1.close();
-          resolve(event.data || {});
-        };
-        try {
-          worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files }, [channel.port2]);
-        } catch(error) {
-          clearTimeout(timer);
-          reject(error);
-        }
-      });
-      if (!result.ok) throw new Error(result.error || 'আপডেট সম্পন্ন হয়নি। পুরোনো সংস্করণ অক্ষত আছে।');
-      if (status) status.textContent = 'আপডেট সম্পন্ন। অ্যাপ চালু হচ্ছে...';
-      await Promise.race([controllerChanged, new Promise(function(resolve){ setTimeout(resolve, 10000); })]);
-      window.location.reload();
+      await applyAppUpdate(registration, manifest);
     } catch(error) {
       if (status) status.textContent = error && error.message ? error.message : 'আপডেট করা যায়নি।';
       button.disabled = false;
@@ -6066,33 +6067,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   async function autoInstallBrowserUpdate(registration, manifest){
     if (!registration || !manifest || !appUpdateState.available || window.isInApp()) return;
     try {
-      var worker = await waitForWaitingWorker(registration);
-      if (!worker) return;
-      var files = updateFiles(manifest).map(function(file){
-        return typeof file === 'string' ? file : file && file.url;
-      }).filter(function(path){ return typeof path === 'string' && path.length > 0; });
-      if (!files.length) return;
-      var controllerChanged = new Promise(function(resolve){
-        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
-      });
-      var channel = new MessageChannel();
-      var result = await new Promise(function(resolve, reject){
-        var timer = setTimeout(function(){ reject(new Error('Automatic update timed out')); }, 120000);
-        channel.port1.onmessage = function(event){
-          clearTimeout(timer);
-          channel.port1.close();
-          resolve(event.data || {});
-        };
-        try {
-          worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files }, [channel.port2]);
-        } catch(error) {
-          clearTimeout(timer);
-          reject(error);
-        }
-      });
-      if (!result.ok) throw new Error(result.error || 'Automatic update failed');
-      await Promise.race([controllerChanged, new Promise(function(resolve){ setTimeout(resolve, 10000); })]);
-      window.location.reload();
+      await applyAppUpdate(registration, manifest);
     } catch(error) {
       console.warn('Quranix browser auto-update failed; current version remains available.', error);
     }
@@ -6129,6 +6104,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   }
 
   updateMini();
+  setAppUpdateMenu();
 })();
 // [PWA: install + service worker] end
 

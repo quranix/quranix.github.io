@@ -533,12 +533,10 @@
     var status = document.getElementById('qxPackageStatus');
     var pct = document.getElementById('qxPackagePct');
     var bar = document.getElementById('qxPackageProgressBar');
-    var progress = document.getElementById('qxPackageProgress');
 
     if (status && message) status.textContent = message;
-    if (pct) pct.textContent = percent + '%';
+    if (pct) pct.textContent = bnDigits(percent) + '%';
     if (bar) bar.style.width = percent + '%';
-    if (progress) progress.value = percent;
   }
 
   function waitIfPaused(job) {
@@ -1044,6 +1042,10 @@
     return result;
   }
 
+  function bnDigits(value) {
+    return String(value).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; });
+  }
+
   function bytesLabel(value) {
     var bytes = Number(value || 0);
     if (!bytes) return '—';
@@ -1137,7 +1139,7 @@
     var percent = record.total ? Math.min(100, Math.round(Number(record.done || 0) / record.total * 100)) : 0;
     var stateText = record.status === 'complete'
       ? 'অফলাইনে ব্যবহারযোগ্য'
-      : (record.status === 'paused' ? 'বিরতিতে আছে' : 'অসম্পূর্ণ') + (percent ? ' · ' + percent + '%' : '');
+      : (record.status === 'paused' ? 'বিরতিতে আছে' : 'অসম্পূর্ণ') + (percent ? ' · ' + bnDigits(percent) + '%' : '');
 
     var actions = [];
     if (record.status !== 'complete') {
@@ -1644,7 +1646,7 @@
       var progressPct = document.createElement('div');
       progressPct.id = 'qxPackagePct';
       progressPct.style.cssText = 'font-size:var(--qx-fs-xs);color:var(--qx-meta-color);margin-top:6px;';
-      progressPct.textContent = '0%';
+      progressPct.textContent = '০%';
       var actions = document.createElement('div');
       actions.style.cssText = 'display:flex;gap:8px;margin-top:10px;';
       var pauseBtn = document.createElement('button');
@@ -1711,14 +1713,6 @@
         var textError = document.getElementById('qxStorageText');
         if (textError) textError.textContent = 'স্টোরেজের হিসাব পাওয়া যায়নি';
       }
-    }
-
-    var mini = document.getElementById('gDlMini');
-    if (mini) {
-      var count = Object.keys(packages).filter(function (key) {
-        return packages[key] && ['complete', 'incomplete', 'paused', 'downloading'].includes(packages[key].status);
-      }).length;
-      mini.textContent = count + 'টি ফাইল';
     }
   }
 
