@@ -7689,6 +7689,33 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   }
   syncHeader("quran");
 })();
+/* [READER-PLAYER-MINIMIZE-ON-EXIT] start
+ * When leaving the Surah/Juz reader, keep the active ayah audio running
+ * and move its visible player bar into the shared floating audio button.
+ */
+(function(){
+  "use strict";
+  var wasReaderActive = document.body.classList.contains("reader-active");
+  if (typeof MutationObserver === "undefined") return;
+  var observer = new MutationObserver(function(){
+    var isReaderActive = document.body.classList.contains("reader-active");
+    if (wasReaderActive && !isReaderActive) {
+      var bar = document.getElementById("audioBar");
+      var floatEl = document.getElementById("audioFloat");
+      var fullPageOpen = !!window.qxFullAudioPageOpen || !!document.querySelector(".qx-full-audio-page");
+      if (!fullPageOpen && bar && bar.style.display === "block" && floatEl) {
+        bar.style.display = "none";
+        document.documentElement.classList.remove("qx-audio-open");
+        document.body.classList.remove("qx-audio-open");
+        floatEl.dataset.player = "ayah";
+        if (typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("ayah");
+      }
+    }
+    wasReaderActive = isReaderActive;
+  });
+  observer.observe(document.body, { attributes:true, attributeFilter:["class"] });
+})();
+ /* [READER-PLAYER-MINIMIZE-ON-EXIT] end */
 /* [PAGE-HEADER-CONTROLS] end */
 
 /* [APP-FEATURES] end */
