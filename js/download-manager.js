@@ -2076,7 +2076,7 @@
       pauseBtn.className = 'qx-btn ghost';
       pauseBtn.id = 'qxPauseBtn';
       pauseBtn.textContent = activeJob.paused ? 'চালিয়ে যান' : 'বিরতি';
-      pauseBtn.onclick = function () {
+      pauseBtn.onclick = async function () {
         if (activeJob.paused) {
           if (!readSettings().mobileData && await getConnectionKind() === 'cellular') {
             toast('Wi-Fi ছাড়া চালিয়ে যাওয়া যাবে না। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন');
