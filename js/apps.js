@@ -6397,6 +6397,70 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       <div class="qx-fa-list" id="qxFaList"></div>`;
     const list = page.querySelector("#qxFaList");
     const search = page.querySelector("#qxFaSearch");
+    let audioStatusRefreshBusy = false;
+    const progressRing = (progress, indeterminate) => {
+      const circumference = 56.55;
+      const dash = indeterminate ? "14 42.55" : String(circumference);
+      const offset = indeterminate ? "0" : String(circumference * (1 - Math.max(0, Math.min(1, progress))));
+      return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" style="display:block;transform:rotate(-90deg)">' +
+        '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2.4"></circle>' +
+        '<circle cx="12" cy="12" r="9" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="' + dash + '" stroke-dashoffset="' + offset + '"></circle></svg>';
+    };
+    const refreshSurahDownloadProgress = async () => {
+      if (audioStatusRefreshBusy || !window.qxSurahAudioDownloads || typeof window.qxSurahAudioDownloads.getAll !== "function") return;
+      audioStatusRefreshBusy = true;
+      try {
+        const statuses = await window.qxSurahAudioDownloads.getAll();
+        const byNumber = new Map((Array.isArray(statuses) ? statuses : []).map(item => [Number(item.number), item]));
+        list.querySelectorAll(".qx-fa-row[data-surah]").forEach(row => {
+          const number = Number(row.dataset.surah);
+          const action = row.querySelector(".qx-fa-row-download");
+          const indicator = row.querySelector(".qx-fa-num-indicator");
+          if (!action || !indicator) return;
+          const status = byNumber.get(number);
+          const state = status && status.status;
+          if (state === "complete") {
+            action.dataset.ready = "true";
+            action.dataset.queued = "false";
+            action.disabled = false;
+            action.innerHTML = '<span class="ms" data-nosnippet>menu_book</span>';
+            action.title = "ডাউনলোড করা অডিও পড়ুন";
+            action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " পড়ুন");
+            indicator.style.background = "#16a34a";
+            return;
+          }
+          indicator.style.background = "transparent";
+          if (state === "running" || state === "pending" || state === "paused") {
+            action.dataset.ready = "false";
+            action.disabled = true;
+            const downloaded = Math.max(0, Number(status.bytesDownloaded) || 0);
+            const total = Math.max(0, Number(status.totalBytes) || 0);
+            const hasRealProgress = total > 0;
+            const ratio = hasRealProgress ? downloaded / total : 0;
+            action.innerHTML = progressRing(ratio, !hasRealProgress);
+            action.title = hasRealProgress
+              ? "ডাউনলোড হচ্ছে · " + Math.round(Math.max(0, Math.min(1, ratio)) * 100) + "%"
+              : "ডাউনলোড শুরু হয়েছে";
+            action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড হচ্ছে");
+            return;
+          }
+          if (action.dataset.queued === "true") {
+            action.disabled = true;
+            action.innerHTML = progressRing(0, true);
+            return;
+          }
+          action.dataset.ready = "false";
+          action.disabled = false;
+          action.innerHTML = '<span class="ms" data-nosnippet>download</span>';
+          action.title = "এই সূরার অডিও ডাউনলোড করুন";
+          action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড করুন");
+        });
+      } catch (error) {
+        console.warn("[Quranix] Surah audio progress refresh failed", error);
+      } finally {
+        audioStatusRefreshBusy = false;
+      }
+    };
     const renderList = () => {
       const query = search.value.trim().toLowerCase();
       list.innerHTML = "";
@@ -6446,7 +6510,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
           }
           if (!window.qxSurahAudioDownloads || action.disabled) return;
           action.disabled = true;
-          action.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>progress_activity</span>';
+          action.dataset.queued = "true";
+          action.innerHTML = progressRing(0, true);
           try {
             if (!navigator.onLine) throw new Error("ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন");
             let downloadSettings = {};
@@ -6478,6 +6543,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
             await window.qxSurahAudioDownloads.download(s.number, audioFile.file);
             if (window.qxRefreshSurahAudioBadges) await window.qxRefreshSurahAudioBadges();
           } catch (error) {
+            action.dataset.queued = "false";
             action.disabled = false;
             action.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>download</span>';
             if (typeof window.showToast === "function") window.showToast(error.message || "ডাউনলোড শুরু করা যায়নি");
@@ -6510,6 +6576,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         row.append(info, actions); list.appendChild(row);
       });
       if (!rows.length) { const empty = document.createElement("p"); empty.className = "qx-fa-empty"; empty.textContent = "কোনো সূরা পাওয়া যায়নি।"; list.appendChild(empty); }
+      refreshSurahDownloadProgress();
       if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
       if (window.qxSyncFullSurahAudioButtons) window.qxSyncFullSurahAudioButtons();
     };
@@ -6525,8 +6592,9 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         downloadStatusTimer = null;
         return;
       }
+      refreshSurahDownloadProgress();
       if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
-    }, 1800);
+    }, 800);
   }
   const HERO_ICONS = ["quran", "learn", "hadith", "asma", "kalima", "dua"];
   function updatePlayer(){
