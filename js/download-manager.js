@@ -1925,6 +1925,11 @@
     function renderFolderContent() {
       rows = [];
       content.replaceChildren();
+      if ((settingsOpen || activeFolder !== 'audio') && fullAudioPollTimer) {
+        window.clearInterval(fullAudioPollTimer);
+        fullAudioPollTimer = null;
+        fullAudioRenderToken++;
+      }
       if (settingsOpen) {
         content.style.display = 'flex';
         renderSettingsPanel();
