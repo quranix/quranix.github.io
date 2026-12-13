@@ -3863,16 +3863,19 @@ body.reader-active #app {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: env(safe-area-inset-bottom);
+  bottom: calc(8px + env(safe-area-inset-bottom));
   z-index: 49;
   align-items: center;
   justify-content: center;
   flex-wrap: nowrap;
   gap: 6px;
-  padding: 7px 6px;
+  padding: 5px;
   background: var(--qx-card-bg);
-  border-top: 1px solid var(--qx-border);
-  box-shadow: 0 -4px 14px rgba(0,0,0,.08);
+  box-shadow: 0 4px 16px rgba(0,0,0,.18);
+  margin: 0 auto;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  border-radius: 999px;
 }
 
 body.quran-mode.reader-active #quranFeatureControls {
@@ -3880,7 +3883,7 @@ body.quran-mode.reader-active #quranFeatureControls {
 }
 
 body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
-  bottom: calc(var(--qx-audio-h, 0px) + env(safe-area-inset-bottom));
+  display: none;
 }
 
 #quranFeatureControls button {
@@ -3888,25 +3891,23 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
   height: 42px;
   min-height: 42px;
-  padding: 0 8px;
-  border: 1px solid var(--qx-border);
-  border-radius: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   background: var(--qx-tile-bg);
   color: var(--qx-text-color);
   font: inherit;
   font-size: var(--qx-fs-sm);
   cursor: pointer;
+  width: 42px;
 }
 
 #quranFeatureControls > button > span:not(.ms) {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: none;
 }
 
 #quranFeatureControls #qxAutoScrollToggle {
@@ -4016,15 +4017,13 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   display: none;
 }
 
-@media (max-width: 340px) {
-  #quranFeatureControls > button > span:not(.ms) {
-    display: none;
-  }
-}
-
 #quranFeatureControls button:disabled {
   opacity: .35;
   cursor: not-allowed;
+}
+
+body.reader-active .audio-float {
+  bottom: calc(70px + env(safe-area-inset-bottom));
 }
 
 body.quran-mode.reader-active.qx-reader-focus header,
@@ -4037,7 +4036,7 @@ body.quran-mode.reader-active #app {
 }
 
 body.quran-mode.reader-active.qx-audio-open #app {
-  padding-bottom: calc(var(--qx-audio-h, 190px) + 76px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--qx-audio-h, 190px) + 24px + env(safe-area-inset-bottom));
 }
 
 #hifzBar {
@@ -5017,7 +5016,7 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
   box-sizing: border-box;
   color: var(--qx-text-color);
   max-width: 560px;
-  padding: 0 12px calc(30px + env(safe-area-inset-bottom));
+  padding: 0 12px calc(16px + env(safe-area-inset-bottom));
 }
 
 .qx-fa-heading {
@@ -5447,7 +5446,7 @@ main:has(.qx-full-audio-page) {
   gap: 10px;
   overflow: hidden;
   min-height: 280px;
-  height: calc(100svh - var(--qx-hdr-h, 62px) - 12px - var(--qx-nav-h, calc(66px + env(safe-area-inset-bottom))) - 32px);
+  height: calc(100svh - var(--qx-hdr-h, 62px) - 12px - var(--qx-nav-h, calc(66px + env(safe-area-inset-bottom))) - 6px);
 }
 
 .qx-full-audio-page .qx-fa-progress,

@@ -5420,14 +5420,13 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 @media(max-width:520px){.qx-rm-day{grid-template-columns:24px minmax(62px,.8fr) minmax(95px,1fr) minmax(78px,.9fr);gap:4px;font-size:11px;padding:8px 3px}}
 
 /* [READER-MODE] start - Normal / Focus / Study. Edits existing rules only. */
-body.qx-mode-focus #quranFeatureControls,
-body.qx-mode-focus .ayah-actions,
-body.qx-mode-focus .qx-surah-header .qx-sb-bottom{display:none}
+body.qx-reader-focus .ayah-actions,
+body.qx-reader-focus .qx-surah-header .qx-sb-bottom{display:none}
 /* Reading typography (values set by qxApplyTypography in apps.js); the focus/study modes below build on it */
 #app > .ayah, .ayah, body.inside-page #app > .ayah, body.inside-page .ayah { max-width: var(--qx-content-max); margin-bottom: var(--qx-para-gap, 12px); }
 .ayah .ar { letter-spacing: var(--qx-ar-ls, 0px); }
-body.qx-mode-focus #app>.ayah{max-width:640px;margin-inline:auto}
-body.qx-mode-focus #app>.ayah .bn{line-height:1.9}
+body.qx-reader-focus #app>.ayah{max-width:640px;margin-inline:auto}
+body.qx-reader-focus #app>.ayah .bn{line-height:1.9}
 body.qx-mode-study #app>.ayah{max-width:760px;margin-inline:auto}
 body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 /* [READER-MODE] end */
