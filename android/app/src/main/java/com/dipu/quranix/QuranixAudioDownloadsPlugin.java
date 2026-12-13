@@ -141,6 +141,9 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
             request.setTitle("সূরা " + number);
             request.setDescription("Quranix · পূর্ণ সূরা অডিও");
             request.setMimeType("audio/mpeg");
+            Boolean allowMetered = call.getBoolean("allowMetered");
+            request.setAllowedOverMetered(Boolean.TRUE.equals(allowMetered));
+            request.setAllowedOverRoaming(false);
             request.setNotificationVisibility(
                     DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
             );
