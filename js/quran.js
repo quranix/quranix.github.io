@@ -1091,7 +1091,7 @@ const audioSpeedBtn = audioSleepTimerBtn;
 let qxAudioRepeatMode = 0; // 0=off, 1=playlist repeat, 2=current ayah repeat
 let qxAudioSleepTimerId = null;
 /* [AUDIO: playback speed + range + queue/resume] */
-const QX_AUDIO_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+const QX_AUDIO_SPEEDS = [0.75, 1, 1.25, 1.5, 1.75];
 let qxAudioSpeed = (()=>{ try{ const v=Number(JSON.parse(localStorage.getItem("qx_audio_speed"))); return QX_AUDIO_SPEEDS.includes(v)?v:1; }catch(e){ return 1; } })();
 function qxSaveAudioSpeed(){ try{ localStorage.setItem("qx_audio_speed", JSON.stringify(qxAudioSpeed)); }catch(e){} }
 function qxApplyAudioSpeed(){ try{ if(typeof audioObj!=="undefined" && audioObj) audioObj.playbackRate = qxAudioSpeed; if(typeof _nextAudioObj!=="undefined" && _nextAudioObj) _nextAudioObj.playbackRate = qxAudioSpeed; }catch(e){} }
@@ -1304,15 +1304,6 @@ window.addEventListener("scroll", () => {
   const toggle = document.getElementById("qxAutoScrollToggle");
   const focus = document.getElementById("qxReaderFocus");
   const home = document.getElementById("qxReaderHome");
-  /* Mushaf reading: now in the footer bar (before the Home button) instead of the Quran settings. */
-  if (home && home.parentNode && !document.getElementById("qxReaderMushaf")) {
-    const mushafBtn = document.createElement("button");
-    mushafBtn.type = "button"; mushafBtn.id = "qxReaderMushaf";
-    mushafBtn.setAttribute("aria-label", "মুসহাফ পাঠ খুলুন"); mushafBtn.title = "মুসহাফ পাঠ";
-    mushafBtn.innerHTML = '<span class="ms">menu_book</span><span>মুসহাফ</span>';
-    mushafBtn.addEventListener("click", function(){ if (typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); });
-    home.parentNode.insertBefore(mushafBtn, home);
-  }
   const floatBar = document.getElementById("qxAutoScrollFloat");
   const floatToggle = document.getElementById("qxAutoScrollFloatToggle");
   const collapse = document.getElementById("qxAutoScrollCollapse");
@@ -1415,7 +1406,7 @@ function highlightPlayingCard(surahNo, ayahNo, forceScroll){
     // Follow playback only when the user has not taken control of scrolling.
     if(forceScroll){
       card.scrollIntoView({ behavior: "auto", block: "center" });
-    } else if(qxReaderSessionAutoScroll && !qxReaderUserScrolled){
+    } else if(qxReaderSessionAutoScroll && !qxReaderUserScrolled && !qxAutoScrollEnabled){
       const hdr = document.querySelector("header");
       const barShown = audioBar && audioBar.style.display !== "none";
       const top = (hdr ? hdr.offsetHeight : 62) + 8;
@@ -1500,6 +1491,7 @@ function playAyahAtIndex(idx){
 }
 
 function playAyahFromList(list, targetSurah, targetAyah){
+  if (window.qxAutoScroll && window.qxAutoScroll.enabled()) window.qxAutoScroll.setEnabled(false);
   currentPlaylist = list;
   const idx = list.findIndex(x => x.s.number === targetSurah && x.no === targetAyah);
   if (idx >= 0) playAyahAtIndex(idx);
@@ -1546,7 +1538,15 @@ document.getElementById("audioPrev").onclick = () => {
   if (currentPlayIdx > 0) playAyahAtIndex(currentPlayIdx - 1);
 };
 document.getElementById("audioNext").onclick = () => {
-  if (currentPlayIdx + 1 < currentPlaylist.length) playAyahAtIndex(currentPlayIdx + 1);
+  if (currentPlayIdx + 1 < currentPlaylist.length) { playAyahAtIndex(currentPlayIdx + 1); return; }
+  // Last ayah of a surah: go on to the next surah (not for juz or single-ayah lists).
+  const first = currentPlaylist[0], last = currentPlaylist[currentPlaylist.length - 1];
+  if (currentPlaylist.length < 2 || !first || first.s.number !== last.s.number || last.s.number >= 114) return;
+  const next = last.s.number + 1;
+  Promise.resolve(openSurah(next)).then(() => {
+    const list = window._activeAyahList || [];
+    if (list.length && list[0].s.number === next) playAyahFromList(list, next, list[0].no);
+  });
 };
 if(audioRepeatBtn){
   const repeatLabels = ['পুনরাবৃত্তি বন্ধ', 'সব আয়াত পুনরাবৃত্তি', 'বর্তমান আয়াত পুনরাবৃত্তি'];
@@ -2382,7 +2382,11 @@ window.addEventListener("touchmove", e => {
 // Pressing play / previous / next or an ayah's ▷ button turns auto scroll back on.
 document.addEventListener("click", e => {
   const el = e.target && e.target.closest ? e.target.closest("#audioPlayPause, #audioPrev, #audioNext, .ayah-play-btn") : null;
-  if(el){ qxReaderUserScrolled = false; qxReaderSessionAutoScroll = true; }
+  if(!el) return;
+  qxReaderUserScrolled = false; qxReaderSessionAutoScroll = true;
+  // Starting audio turns the manual auto scroll off (pausing does not).
+  const starts = el.id === "audioPlayPause" ? audioObj.paused : el.dataset.state !== "pause";
+  if (starts && window.qxAutoScroll.enabled()) window.qxAutoScroll.setEnabled(false);
 }, true);
 window.addEventListener("keydown", event => {
   if(reading && !document.body.classList.contains("qx-mushaf-open") && ["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(event.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target && event.target.tagName || "")) qxMarkReaderUserScroll();
@@ -3921,9 +3925,9 @@ function qxSyncHeader(){
 
 // [PAGE: Reader shell] start
 function showReader(title){
-  document.body.classList.add("reader-active");
+  document.body.classList.add("reader-active", "quran-mode");
   const featureControls = document.getElementById("quranFeatureControls");
-  if (featureControls) featureControls.style.display = "flex";
+  if (featureControls) featureControls.style.display = "";
   titleEl.textContent = "আল-কুরআন";
   navEl.style.display = "none";
   updateAudioBarPos();

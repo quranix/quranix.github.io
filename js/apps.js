@@ -6405,7 +6405,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     app.appendChild(page);
     if(typeof window.qxHideSharedAudioFloat === "function") window.qxHideSharedAudioFloat();
     page.querySelector("#qxFaOpenList").addEventListener("click", renderListPage);
-    page.querySelector("#qxFaPrev").addEventListener("click", () => { const n = selectedSurah || (window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState().number : 0); if (n > 1) { selectedSurah = n - 1; window.qxToggleFullSurahAudio(selectedSurah); } });
+    page.querySelector("#qxFaPrev").addEventListener("click", () => { const st = window.qxGetFullSurahAudioState(); const n = st.number || selectedSurah; if (!st.number) { if (n > 1) { selectedSurah = n - 1; window.qxToggleFullSurahAudio(selectedSurah); } return; } window.qxFullSurahBackward(); selectedSurah = window.qxGetFullSurahAudioState().number; });
     page.querySelector("#qxFaNext").addEventListener("click", () => { const n = selectedSurah || (window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState().number : 0); if (n > 0 && n < 114) { selectedSurah = n + 1; window.qxToggleFullSurahAudio(selectedSurah); } });
     page.querySelector("#qxFaPlay").addEventListener("click", () => { const state = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : null; const n = selectedSurah || (state && state.number) || 1; selectedSurah = n; window.qxToggleFullSurahAudio(n); });
     page.querySelector("#qxFaCurrentPlay").addEventListener("click", () => { const state = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : null; const n = selectedSurah || (state && state.number) || 1; selectedSurah = n; window.qxToggleFullSurahAudio(n); });
@@ -6629,7 +6629,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
           renderPage(s.number);
           const st = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : null;
           const alreadyPlaying = !!(st && st.number === s.number && st.playing);
-          if (!alreadyPlaying && window.qxToggleFullSurahAudio) window.qxToggleFullSurahAudio(s.number);
+          if (!alreadyPlaying && window.qxToggleFullSurahAudio) window.qxToggleFullSurahAudio(s.number, true);
         };
         row.addEventListener("click", event => {
           if (event.target && event.target.closest && event.target.closest("button")) return;
@@ -6738,6 +6738,40 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   let cacheFallbackTried = false;
   let loading = false; // The time after Play is pressed and before audio really starts
 
+  // Per-surah resume position (seconds) and the surah that was playing before a refresh.
+  const POS_KEY = "qx_fa_pos", LAST_KEY = "qx_fa_last";
+  let loadedSurah = 0, pendingSeek = 0, holdUntil = 0, lastSavedAt = 0, unloading = false;
+  function readJson(key){ try { return JSON.parse(localStorage.getItem(key) || "null"); } catch(e) { return null; } }
+  function writeJson(key, value){ try { localStorage.setItem(key, JSON.stringify(value)); } catch(e) {} }
+  function savedPos(number){ return Number((readJson(POS_KEY) || {})[number]) || 0; }
+  function setPos(number, seconds){
+    const all = readJson(POS_KEY) || {};
+    if (seconds > 0) all[number] = Math.floor(seconds); else delete all[number];
+    writeJson(POS_KEY, all);
+  }
+  function savePosition(){
+    if (!loadedSurah || pendingSeek || audio.ended) return;
+    const t = audio.currentTime || 0;
+    // Started from the beginning: keep the older position until playback passes it.
+    if (t < 1 || t < holdUntil) return;
+    holdUntil = 0;
+    setPos(loadedSurah, t);
+  }
+  function restart(){ holdUntil = 0; pendingSeek = 0; try { audio.currentTime = 0; } catch(e) {} }
+  // First press goes to the start of this surah, pressing again goes to the previous one.
+  function backward(){
+    if (!currentSurah) return;
+    if ((audio.currentTime || 0) > 3 || currentSurah === 1) restart();
+    else startSurah(currentSurah - 1);
+  }
+  window.qxFullSurahBackward = backward;
+  window.addEventListener("pagehide", function(){
+    unloading = true;
+    savePosition();
+    writeJson(LAST_KEY, currentSurah ? { n: currentSurah, playing: !audio.paused } : null);
+  });
+  window.addEventListener("pageshow", function(){ unloading = false; });
+
   function surahName(number){
     const meta = Array.isArray(window.SURAH_META) ? window.SURAH_META.find(item => Number(item.n) === Number(number)) : null;
     return meta ? (meta.bn || meta.name || ("সূরা " + number)) : ("সূরা " + number);
@@ -6760,10 +6794,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     updateFullSurahMediaMetadata();
     action('play', function(){ audio.play().catch(function(){}); });
     action('pause', function(){ audio.pause(); });
-    action('previoustrack', function(){
-      if(currentSurah > 1) startSurah(currentSurah - 1);
-      else { try{ audio.currentTime = 0; }catch(e){} }
-    });
+    action('previoustrack', backward);
     action('nexttrack', function(){ if(currentSurah >= 1 && currentSurah < 114) startSurah(currentSurah + 1); });
     action('seekto', function(details){
       try{
@@ -6922,7 +6953,9 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     return false;
   }
 
-  async function startSurah(number){
+  async function startSurah(number, resume){
+    savePosition();
+    loadedSurah = 0;
     const token = ++requestToken;
     currentSurah = number;
     cacheFallbackTried = false;
@@ -6945,6 +6978,9 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       if (token !== requestToken) return;
       if (localSource && localSource.indexOf("blob:") === 0) objectUrl = localSource;
       audio.src = localSource || url;   // Downloaded local copy first; otherwise stream online.
+      loadedSurah = number;
+      pendingSeek = resume ? savedPos(number) : 0;
+      holdUntil = resume ? 0 : savedPos(number);
 
       const playRequest = audio.play();
       if (playRequest && typeof playRequest.catch === "function") {
@@ -6982,7 +7018,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     }
   }
 
-  window.qxToggleFullSurahAudio = async function(number){
+  window.qxToggleFullSurahAudio = async function(number, resume){
     number = Number(number);
     if (!Number.isInteger(number) || number < 1 || number > 114) return;
 
@@ -7003,10 +7039,13 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 
     // Ayah audio and full-surah audio must not play at the same time.
     if (typeof window.stopAudio === "function") window.stopAudio();
-    await startSurah(number);
+    await startSurah(number, resume);
   };
 
   window.qxStopFullSurahAudio = function(){
+    savePosition();
+    loadedSurah = 0;
+    writeJson(LAST_KEY, null);
     ++requestToken;
     currentSurah = 0;
     loading = false;
@@ -7064,14 +7103,16 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   audio.addEventListener("timeupdate", function(){
     if (sleepEndsAt && Date.now() >= sleepEndsAt) { fireSleep(); return; }
     updateFullSurahPosition();
+    if (Date.now() - lastSavedAt > 2000) { lastSavedAt = Date.now(); savePosition(); }
     syncButtons();
   });
-  audio.addEventListener("loadedmetadata", function(){ updateFullSurahMediaMetadata(); updateFullSurahPosition(); });
+  audio.addEventListener("loadedmetadata", function(){ if (pendingSeek && pendingSeek < audio.duration - 2) audio.currentTime = pendingSeek; pendingSeek = 0; updateFullSurahMediaMetadata(); updateFullSurahPosition(); });
   audio.addEventListener("durationchange", function(){ updateFullSurahPosition(); syncButtons(); });
   audio.addEventListener("play", function(){ activateFullSurahMediaSession(); syncButtons(); });
   audio.addEventListener("playing", function(){ loading = false; try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(e){} updateFullSurahMediaMetadata(); syncButtons(); });
-  audio.addEventListener("pause", function(){ try{ if('mediaSession' in navigator && currentSurah) navigator.mediaSession.playbackState='paused'; }catch(e){} syncButtons(); });
+  audio.addEventListener("pause", function(){ if (!unloading) savePosition(); try{ if('mediaSession' in navigator && currentSurah) navigator.mediaSession.playbackState='paused'; }catch(e){} syncButtons(); });
   audio.addEventListener("ended", function(){
+    if (loadedSurah) { setPos(loadedSurah, 0); holdUntil = 0; }
     if (sleepAtEnd) {
       clearSleep();
       notify("স্লিপ টাইমার: সূরা শেষ, অডিও বন্ধ হয়েছে");
@@ -7095,6 +7136,14 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (cacheFallbackTried) { loading = false; syncButtons(); return; }
     try { console.warn("[Quranix full-audio] load error", { surah: currentSurah, src: audio.currentSrc || audio.src, code: audio.error && audio.error.code, message: audio.error && audio.error.message }); } catch(e) {}
     fallbackToCachedAudio(currentSurah, requestToken);
+  });
+
+  window.addEventListener("load", function(){
+    const last = readJson(LAST_KEY);
+    if (!last || !last.playing || !(last.n >= 1 && last.n <= 114)) return;
+    startSurah(last.n, true).then(function(){
+      if (typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("full");
+    });
   });
 
   // Prepare the manifest before the page opens so play starts quickly when the button is pressed.
