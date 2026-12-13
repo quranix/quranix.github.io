@@ -183,7 +183,10 @@ const BD_DEFAULT_DISTRICT_IMAGE = "data/districts/default_mustard_field.webp";
 /* [getDistrictImage] start — returns one image path for a district name (first image; use idx to pick another) */
 function getDistrictImage(name, idx) {
   const list = BD_DISTRICT_IMAGES[name];
-  if (!list || !list.length) return BD_DEFAULT_DISTRICT_IMAGE;
-  return list[(idx || 0) % list.length];
+  const path = (!list || !list.length)
+    ? BD_DEFAULT_DISTRICT_IMAGE
+    : list[(idx || 0) % list.length];
+
+  return 'https://quranix.github.io/' + path;
 }
 /* [getDistrictImage] end */
