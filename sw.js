@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.319';
+const CACHE = 'quranix-v2.0.320';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
