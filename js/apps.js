@@ -6633,7 +6633,10 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   }
 
   function audioUrl(file){
-    return new URL("audio/" + encodeURIComponent(file), document.baseURI).href;
+    const base = window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()
+      ? "https://quranix.github.io/"
+      : document.baseURI;
+    return new URL("audio/" + encodeURIComponent(file), base).href;
   }
 
   function releaseObjectUrl(){
