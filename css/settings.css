@@ -5017,6 +5017,7 @@ html[data-theme="dark"] .ayah .ar.hifz-hide::after {
   color: var(--qx-text-color);
   max-width: 560px;
   padding: 0 12px calc(16px + env(safe-area-inset-bottom));
+  box-shadow: 0 10px 14px -8px rgba(0,0,0,.24);
 }
 
 .qx-fa-heading {
