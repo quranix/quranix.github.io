@@ -346,6 +346,162 @@
     reciterNow: getCurrentReciter
   };
 
+  // Full-surah audio is stored in Android's public Download/Quranix folder.
+  // Browsers keep their offline copy in Cache Storage because they cannot
+  // silently write into the device's public Downloads directory.
+  var FULL_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
+  var FULL_AUDIO_MANIFEST = 'audio/surah-audio-manifest.json';
+  var fullAudioManifestPromise = null;
+
+  function fullAudioNativePlugin() {
+    var cap = window.Capacitor;
+    if (!cap || typeof cap.isPluginAvailable !== 'function' ||
+        !cap.isPluginAvailable('QuranixAudioDownloads')) return null;
+    return cap.Plugins && cap.Plugins.QuranixAudioDownloads
+      ? cap.Plugins.QuranixAudioDownloads
+      : null;
+  }
+
+  function fullAudioUrl(fileName) {
+    return new URL('audio/' + encodeURIComponent(fileName), document.baseURI).href;
+  }
+
+  function loadFullAudioManifest() {
+    if (fullAudioManifestPromise) return fullAudioManifestPromise;
+    fullAudioManifestPromise = fetch(FULL_AUDIO_MANIFEST, { cache: 'no-store' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('সূরা অডিওর তালিকা পাওয়া যায়নি');
+        return response.json();
+      })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || rows.length !== 114) {
+          throw new Error('সূরা অডিওর তালিকায় ১১৪টি ফাইল নেই');
+        }
+        return rows.map(function (item) {
+          return { number: Number(item.number), file: String(item.file || '') };
+        }).filter(function (item) {
+          return item.number >= 1 && item.number <= 114 && item.file;
+        }).sort(function (a, b) { return a.number - b.number; });
+      })
+      .catch(function (error) {
+        fullAudioManifestPromise = null;
+        throw error;
+      });
+    return fullAudioManifestPromise;
+  }
+
+  async function getFullAudioStatus(number, fileName) {
+    var native = fullAudioNativePlugin();
+    if (native) return native.getUri({ number: Number(number) });
+
+    var rows = await loadFullAudioManifest();
+    var item = rows.find(function (row) { return row.number === Number(number); });
+    var file = fileName || (item && item.file);
+    if (!file || !window.caches) {
+      return { number: Number(number), fileName: file || '', status: 'not_downloaded' };
+    }
+    var cache = await caches.open(FULL_AUDIO_CACHE);
+    var response = await cache.match(fullAudioUrl(file));
+    return {
+      number: Number(number),
+      fileName: file,
+      status: response ? 'complete' : 'not_downloaded',
+      bytesDownloaded: 0,
+      totalBytes: 0
+    };
+  }
+
+  async function getAllFullAudioStatuses() {
+    var native = fullAudioNativePlugin();
+    if (native) {
+      var result = await native.getAll();
+      return result && Array.isArray(result.items) ? result.items : [];
+    }
+
+    var rows = await loadFullAudioManifest();
+    var cache = window.caches ? await caches.open(FULL_AUDIO_CACHE) : null;
+    var statuses = [];
+    for (var i = 0; i < rows.length; i++) {
+      var response = cache ? await cache.match(fullAudioUrl(rows[i].file)) : null;
+      statuses.push({
+        number: rows[i].number,
+        fileName: rows[i].file,
+        status: response ? 'complete' : 'not_downloaded',
+        bytesDownloaded: 0,
+        totalBytes: 0
+      });
+    }
+    return statuses;
+  }
+
+  async function downloadFullSurahAudio(number, fileName) {
+    var rows = await loadFullAudioManifest();
+    var item = rows.find(function (row) { return row.number === Number(number); });
+    var file = fileName || (item && item.file);
+    if (!item || !file) throw new Error('সূরার অডিও ফাইল পাওয়া যায়নি');
+
+    var native = fullAudioNativePlugin();
+    if (native) {
+      return native.enqueue({
+        number: Number(number),
+        url: fullAudioUrl(file),
+        fileName: file
+      });
+    }
+
+    if (!window.caches) throw new Error('এই browser-এ offline storage সমর্থিত নয়');
+    var response = await fetch(fullAudioUrl(file), { cache: 'no-store' });
+    if (!response.ok) throw new Error('সূরা ' + number + ' অডিও পাওয়া যায়নি (HTTP ' + response.status + ')');
+    await caches.open(FULL_AUDIO_CACHE).then(function (cache) {
+      return cache.put(fullAudioUrl(file), response);
+    });
+    return { number: Number(number), fileName: file, status: 'complete' };
+  }
+
+  async function removeFullSurahAudio(number, fileName) {
+    var native = fullAudioNativePlugin();
+    if (native) return native.remove({ number: Number(number) });
+
+    var rows = await loadFullAudioManifest();
+    var item = rows.find(function (row) { return row.number === Number(number); });
+    var file = fileName || (item && item.file);
+    if (!file || !window.caches) return { removed: false };
+    var cache = await caches.open(FULL_AUDIO_CACHE);
+    return { removed: await cache.delete(fullAudioUrl(file)) };
+  }
+
+  async function getFullSurahAudioSource(number, fileName) {
+    var status = await getFullAudioStatus(number, fileName);
+    if (status.status !== 'complete') return null;
+
+    if (status.uri) {
+      var cap = window.Capacitor;
+      return cap && typeof cap.convertFileSrc === 'function'
+        ? cap.convertFileSrc(status.uri)
+        : status.uri;
+    }
+
+    var rows = await loadFullAudioManifest();
+    var item = rows.find(function (row) { return row.number === Number(number); });
+    var file = fileName || (item && item.file);
+    if (!file || !window.caches) return null;
+    var cache = await caches.open(FULL_AUDIO_CACHE);
+    var response = await cache.match(fullAudioUrl(file));
+    if (!response) return null;
+    return URL.createObjectURL(await response.blob());
+  }
+
+  window.qxSurahAudioDownloads = {
+    isNative: function () { return !!fullAudioNativePlugin(); },
+    manifest: loadFullAudioManifest,
+    urlFor: fullAudioUrl,
+    getStatus: getFullAudioStatus,
+    getAll: getAllFullAudioStatuses,
+    download: downloadFullSurahAudio,
+    remove: removeFullSurahAudio,
+    getSource: getFullSurahAudioSource
+  };
+
   function pageIsOpen() {
     return !!(pageEl && pageEl.classList.contains('is-open'));
   }
