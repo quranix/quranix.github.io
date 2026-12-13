@@ -198,9 +198,9 @@
 @font-face {
   font-family: 'MSLocal';
   font-style: normal;
-  font-weight: 200;
+  font-weight: 300;
   font-display: block;
-  src: url(../fonts/material-symbols-rounded.woff2) format('woff2');
+  src: url(../fonts/material-symbols-rounded-w300.woff2) format('woff2');
 }
 
 @font-face {
@@ -5685,7 +5685,7 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
   top: 50%;
   transform: translateY(-50%);
   font-family: 'MSLocal','Material Symbols Rounded';
-  font-weight: 200;
+  font-weight: 300;
   font-style: normal;
   font-size: 20px;
   line-height: 1;

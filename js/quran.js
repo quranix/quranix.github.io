@@ -21,7 +21,7 @@
  *   MUST: cards -> pages. pages uses functions from cards.
  *   Full app order: quran-data.js, data/topics-dictionary.js, data/district.js,
  *                   js/quran.js, js/download-manager.js, data/hadith.js,
- *                   js/core.js, js/apps.js
+ *                   js/core.js, js/apps.js, js/mushaf.js
  *   LOADS AFTER: quran-data.js, data/topics-dictionary.js, data/district.js
  *   LOADS BEFORE: hadith.js, core.js, apps.js (apps.js uses many names from this file)
  *
@@ -30,7 +30,7 @@
  *   2. Change a function where it is. Do not keep old and add new with same name.
  *   3. Before you rename a function or window.* name, search js/apps.js too.
  *   4. Put big new data lists in data/ folder, not here.
- *   5. After any change, raise CACHE number in sw.js (v2.0.210 -> v2.0.211).
+ *   5. After any change, raise CACHE number in sw.js (v2.0.311 -> v2.0.312).
  *
  * SECTION INDEX (search: "[NAME] start"):
  *   [CARD: Asma of the Day] | [PAGE: Asma ul Husna] | [PAGE: Asma Detail]
@@ -1071,37 +1071,11 @@ function qxResumeLastAudio(){
   }catch(e){}
   return false;
 }
-/* Mushaf page map cache for audio->page sync */
-let qxMushafPageMap = null;
-async function qxLoadMushafPageMap(){
-  if(qxMushafPageMap) return qxMushafPageMap;
-  try{
-    const res = await fetch("./data/mushaf-indopak-15.json");
-    if(!res.ok) return null;
-    const pages = await res.json();
-    const map = {}; // "s:a" -> pageNo
-    pages.forEach(p=>{
-      if(!p || !Array.isArray(p.ayahs)) return;
-      p.ayahs.forEach(a=>{
-        if(a && a.surah && a.ayah) map[`${a.surah}:${a.ayah}`] = p.page;
-      });
-    });
-    qxMushafPageMap = map;
-    return map;
-  }catch(e){ return null; }
-}
-function qxMushafPageForAyah(surahNo, ayahNo){
-  if(qxMushafPageMap && qxMushafPageMap[`${surahNo}:${ayahNo}`]) return qxMushafPageMap[`${surahNo}:${ayahNo}`];
-  return null;
-}
 window.qxSetAudioRange = qxSetAudioRange;
 window.qxClearAudioRange = qxClearAudioRange;
 window.qxSetAudioSpeed = qxSetAudioSpeed;
 window.qxGetLastAudio = qxGetLastAudio;
 window.qxResumeLastAudio = qxResumeLastAudio;
-window.qxLoadMushafPageMap = qxLoadMushafPageMap;
-window.qxMushafPageForAyah = qxMushafPageForAyah;
-try{ qxLoadMushafPageMap(); }catch(e){}
 
 function pad3(n){ return String(n).padStart(3, "0"); }
 function getReciterName(id){ const f = RECITERS.find(r => r[0] === id); return f ? f[1] : RECITERS[0][1]; }
@@ -1395,17 +1369,7 @@ function highlightPlayingCard(surahNo, ayahNo, forceScroll){
       }
     }
   }
-  // Mushaf pagination connection: if mushaf overlay open, show page containing this ayah
   try{
-    const mushafOpen = document.body.classList.contains("qx-mushaf-open") || document.querySelector(".qx-mushaf-page");
-    if(mushafOpen){
-      const pNo = qxMushafPageForAyah(surahNo, ayahNo);
-      if(pNo && typeof window.qxMushafCurrentPage!=="undefined" && window.qxMushafCurrentPage !== pNo){
-        // do not auto-jump if user is manually scrolling mushaf; just update indicator
-        const ind = document.getElementById("qxMushafAudioIndicator");
-        if(ind){ ind.textContent = `পৃষ্ঠা ${pNo} · ${surahNo}:${ayahNo} বাজছে`; ind.dataset.page = pNo; }
-      }
-    }
     // always dispatch event for any listener (reader + mushaf)
     document.dispatchEvent(new CustomEvent("qx-audio-ayah", {detail:{s:surahNo, a:ayahNo}}));
   }catch(e){}
@@ -1551,13 +1515,13 @@ if(audioSpeedBtn){
   let qxSuppressTimerClick = false;
   let qxTimerPromptOpen = false;
 
-  const qxBnDigits = value => String(value).replace(/\\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+  const qxBnDigits = value => String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
   function qxUpdateTimerControl(){
     if(!audioSpeedBtn) return;
     const label = audioSpeedBtn.querySelector(".qx-speed-label");
     const active = !!qxAudioSleepTimerId;
     audioSpeedBtn.classList.toggle("on", active);
-    audioSpeedBtn.setAttribute("aria-label", active ? "স্লিপ টাইমার চালু, " + qxBnDigits(Math.max(1, Math.ceil((qxSleepTimerEndsAt-Date.now())/60000))) + " মিনিট বাকি" : "অডিও গতি: " + qxBnDigits(qxAudioSpeed) + " গুণ; স্লিপ টাইমারের জন্য " + (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches ? "হোভার" : "লং প্রেস") + " করুন");
+    audioSpeedBtn.setAttribute("aria-label", active ? "স্লিপ টাইমার চালু, " + qxBnDigits(Math.max(1, Math.ceil((qxSleepTimerEndsAt-Date.now())/60000))) + " মিনিট বাকি" : "অডিও গতি: " + qxBnDigits(qxAudioSpeed) + " গুণ; স্লিপ টাইমারের জন্য " + (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches ? "হোভার করুন বা ওপরের তীর কী চাপুন" : "লং প্রেস করুন"));
     audioSpeedBtn.title = active ? "স্লিপ টাইমার চালু" : "গতি: " + qxAudioSpeed + "×";
     if(label) label.textContent = active ? qxBnDigits(Math.max(1, Math.ceil((qxSleepTimerEndsAt-Date.now())/60000))) + " মি." : qxBnDigits(qxAudioSpeed) + "×";
   }
@@ -1665,6 +1629,14 @@ if(audioSpeedBtn){
     if(qxLongPressTimer){clearTimeout(qxLongPressTimer);qxLongPressTimer=null;}
   }));
   audioSpeedBtn.addEventListener("contextmenu",e=>e.preventDefault());
+  /* কিবোর্ড: ওপরের তীর দিয়ে টাইমার খোলে, Escape দিয়ে বন্ধ হয় */
+  audioSpeedBtn.addEventListener("keydown",e=>{
+    if(e.key!=="ArrowUp") return;
+    e.preventDefault(); qxOpenTimerPopup();
+    if(!qxTimerPopup) return;
+    qxTimerPopup.addEventListener("keydown",ev=>{ if(ev.key==="Escape"){ ev.stopPropagation(); qxCloseTimerPopup(); audioSpeedBtn.focus(); } });
+    const first=qxTimerPopup.querySelector("button"); if(first) first.focus();
+  });
   qxUpdateTimerControl();
 }
 document.getElementById("audioClose").onclick = stopAudio;

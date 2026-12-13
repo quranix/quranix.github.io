@@ -933,7 +933,7 @@ function qxPageTools(page, groups, onChange){
     onChange();
   }));
   window.qxPageEditCtx = { page: page, groups: groups, onChange: onChange };   // লং প্রেসে ড্যাশবোর্ড সাজান খুলতে
-  bar.appendChild(mkBtn('<span class="ms" style="font-weight:200">dashboard_2_edit</span>', "ড্যাশবোর্ড সাজান — কার্ড সাজান, যোগ ও সরান", () => qxOpenCardSheet(page, groups, onChange)));
+  bar.appendChild(mkBtn('<span class="ms" style="font-weight:300">dashboard_2_edit</span>', "ড্যাশবোর্ড সাজান — কার্ড সাজান, যোগ ও সরান", () => qxOpenCardSheet(page, groups, onChange)));
   return bar;
 }
 // [PAGE-TOOLS: grid/list + card show/hide sheet] end

@@ -1,25 +1,53 @@
 {
-  "version": "v2.0.309",
+  "version": "v2.0.311",
   "changes": [
-    "আজকের হাদিস এখন সব সংকলন থেকে পালা করে আসবে।",
-    "নববী সংকলনের পুনরাবৃত্ত হাদিস সরানো হয়েছে।",
-    "কুদসি, মাসনুন ও শামায়েল সংকলন হালনাগাদ করা হয়েছে।"
+    "আইকনগুলো আগের চেয়ে একটু মোটা ও স্পষ্ট করা হয়েছে।",
+    "মুসহাফ পেজের উন্নয়ন করা হয়েছে।",
+    "হাদিস সংকলন হালনাগাদ করা হয়েছে।"
   ],
   "files": [
     {
       "url": "./index.html",
-      "bytes": 40104
+      "bytes": 39462
+    },
+    {
+      "url": "./css/settings.css",
+      "bytes": 134408
+    },
+    {
+      "url": "./css/features.css",
+      "bytes": 182511
+    },
+    {
+      "url": "./js/core.js",
+      "bytes": 244904
     },
     {
       "url": "./js/apps.js",
-      "bytes": 501171
+      "bytes": 499927
+    },
+    {
+      "url": "./js/mushaf.js",
+      "bytes": 82459
     },
     {
       "url": "./data/hadith.js",
       "bytes": 142330
+    },
+    {
+      "url": "./fonts/material-symbols-rounded-w300.woff2",
+      "bytes": 25524
+    },
+    {
+      "url": "./js/quran.js",
+      "bytes": 237722
+    },
+    {
+      "url": "./js/download-manager.js",
+      "bytes": 75729
     }
   ],
-  "size_bytes": 683605,
+  "size_bytes": 1664976,
   "manifest_version": 2,
   "platforms": {
     "browser": {

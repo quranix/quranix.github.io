@@ -106,7 +106,7 @@
 
 .ms {
   font-family: 'MSLocal','Material Symbols Rounded';
-  font-weight: 200;
+  font-weight: 300;
   font-style: normal;
   font-size: 1.25em;
   line-height: 1;
@@ -3796,7 +3796,7 @@ body .audio-bar.with-nav {
 
 .trk-bar span { font-size: 10px; color: var(--qx-meta-color); white-space: nowrap; }
 
-.trk-rep-bar i { display: block; height: 100%; background: var(--trk-c, var(--qx-c-gold)); border-radius: 999px; }
+.trk-rep-bar i { display: block; height: 100%; background: var(--trk-c, var(--qx-main-color)); border-radius: 999px; }
 
 .trk-dot.done {
   background: var(--qx-main-soft);
@@ -4840,7 +4840,7 @@ nav button {
   color: var(--qx-main-color);
 }
 
-.trk-mdot.on { background: var(--trk-c, var(--qx-c-gold)); }
+.trk-mdot.on { background: var(--trk-c, var(--qx-main-color)); }
 
 /* ---------- Asma-ul-Husna, Dua & Learn ---------- */
 
@@ -4968,7 +4968,7 @@ header .bar {
   font-size: 13px;
 }
 
-.qx-fa-progress input {position:relative;z-index:2;width:100%;height:4px;margin:0;appearance:none;-webkit-appearance:none;border-radius:99px;background:var(--qx-light-mint-2, var(--qx-c-mint-soft));outline:0;cursor:pointer;}
+.qx-fa-progress input {position:relative;z-index:2;width:100%;height:4px;margin:0;appearance:none;-webkit-appearance:none;border-radius:99px;background:color-mix(in srgb, var(--qx-main-color) 18%, transparent);outline:0;cursor:pointer;}
 
 .qx-loc-search input {
   width: 100%;
@@ -5552,6 +5552,9 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 body.qx-mode-focus #quranFeatureControls,
 body.qx-mode-focus .ayah-actions,
 body.qx-mode-focus .qx-surah-header .qx-sb-bottom{display:none}
+/* রিডিং টাইপোগ্রাফি (মান বসায় apps.js-এর qxApplyTypography); নিচের focus/study মোড এর ওপরে কাজ করে */
+#app > .ayah, .ayah, body.inside-page #app > .ayah, body.inside-page .ayah { max-width: var(--qx-content-max); margin-bottom: var(--qx-para-gap, 12px); }
+.ayah .ar { letter-spacing: var(--qx-ar-ls, 0px); }
 body.qx-mode-focus #app>.ayah{max-width:640px;margin-inline:auto}
 body.qx-mode-focus #app>.ayah .bn{line-height:1.9}
 body.qx-mode-study #app>.ayah{max-width:760px;margin-inline:auto}

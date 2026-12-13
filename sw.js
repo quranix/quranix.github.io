@@ -3,7 +3,7 @@
    LOADED BY: js/apps.js (navigator.serviceWorker.register)
 */
 
-const CACHE = 'quranix-v2.0.310';
+const CACHE = 'quranix-v2.0.311';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
@@ -21,7 +21,7 @@ const LAZY_ASSETS = [
   './images/mushaf-ayaframe.svg',
   './images/madani-border-gold.png',
   './images/indopak-border-color.png',
-  './fonts/material-symbols-rounded.woff2',
+  './fonts/material-symbols-rounded-w300.woff2',
   './fonts/islamic-icons.ttf',
   './fonts/hind-siliguri-300.woff',
   './fonts/hind-siliguri-400.woff',
