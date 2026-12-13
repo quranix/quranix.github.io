@@ -1324,7 +1324,7 @@ window.addEventListener("scroll", () => {
     const focused = document.body.classList.contains("qx-reader-focus");
     const mainIcon = toggle.querySelector(".ms");
     const floatIcon = floatToggle.querySelector(".ms");
-    if (mainIcon) mainIcon.textContent = enabled ? "autorenew" : "play_arrow";
+    if (mainIcon) mainIcon.textContent = enabled ? "" : "play_arrow";
     if (floatIcon) floatIcon.textContent = enabled ? "pause" : "play_arrow";
     toggle.setAttribute("aria-label", enabled ? "অটো স্ক্রল কন্ট্রোল দেখান" : "অটো স্ক্রল চালু করুন");
     toggle.setAttribute("title", enabled ? "কন্ট্রোল দেখান" : "অটো স্ক্রল");
@@ -1380,11 +1380,7 @@ window.addEventListener("scroll", () => {
     const index = speeds.indexOf(window.qxAutoScroll.speed());
     if(index < speeds.length - 1) window.qxAutoScroll.setSpeed(speeds[index + 1]);
   });
-  const readerSettings = document.getElementById("qxReaderSettings");
   const readerTop = document.getElementById("qxReaderTop");
-  if(readerSettings) readerSettings.addEventListener("click", function(){
-    if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("quran");
-  });
   if(readerTop) readerTop.addEventListener("click", function(){
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
