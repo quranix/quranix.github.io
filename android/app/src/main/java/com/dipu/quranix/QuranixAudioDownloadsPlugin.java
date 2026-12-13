@@ -116,7 +116,7 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
         String path = sourceUri == null ? null : sourceUri.getPath();
         if (number < 1 || number > 114 || fileName == null ||
                 !fileName.toLowerCase(Locale.ROOT).endsWith(".mp3") ||
-                fileName.contains("/") || fileName.contains("\\\\") ||
+                fileName.contains("/") || fileName.contains("\\") ||
                 !"https".equalsIgnoreCase(scheme) ||
                 !"quranix.github.io".equalsIgnoreCase(host) ||
                 path == null || !path.startsWith("/audio/")) {
