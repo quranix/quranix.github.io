@@ -94,6 +94,9 @@
   var pageEl = null;
   var pageNavUp = null;
   var prevBodyOverflow = '';
+  var fullAudioPollTimer = null;
+  var fullAudioRenderToken = 0;
+  var fullAudioStatusesCache = [];
 
   function safeJsonParse(value, fallback) {
     try {
@@ -526,6 +529,8 @@
 
   function hidePage() {
     if (!pageEl) return;
+    if (fullAudioPollTimer) { window.clearInterval(fullAudioPollTimer); fullAudioPollTimer = null; }
+    fullAudioRenderToken++;
     pageEl.classList.remove('is-open');
     pageEl.replaceChildren();
     document.body.style.overflow = prevBodyOverflow;
@@ -1409,6 +1414,11 @@
     var packages = readPackageMeta();
 
     function folderCount(type) {
+      if (type === 'audio') {
+        return fullAudioStatusesCache.filter(function (item) {
+          return item && item.status === 'complete';
+        }).length;
+      }
       return Object.keys(packages).filter(function (key) {
         var record = packages[key];
         return record && record.status && record.type === type;
@@ -1699,6 +1709,140 @@
       if (empty) empty.style.display = visible ? 'none' : 'block';
     }
 
+    async function renderSurahAudioFolder() {
+      var token = ++fullAudioRenderToken;
+      if (fullAudioPollTimer) { window.clearInterval(fullAudioPollTimer); fullAudioPollTimer = null; }
+      content.replaceChildren();
+      content.style.display = 'flex';
+
+      var heading = makeSectionHeader('১১৪টি পূর্ণ সূরার অডিও');
+      content.appendChild(heading);
+      var toolbar = makeListContainer();
+      var downloadAllBtn = createButton('সব ১১৪টি ডাউনলোড', async function () {
+        if (!navigator.onLine) { toast('ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন'); return; }
+        if (!(await networkAllowed())) return;
+        if (readSettings().confirmAudio) {
+          var approved = await confirmAction('১১৪টি পূর্ণ সূরার অডিও ডাউনলোড হবে। মোট প্রায় ৬৫০ MB বা তার বেশি জায়গা লাগতে পারে। চালিয়ে যাবেন?');
+          if (!approved) return;
+        }
+        downloadAllBtn.disabled = true;
+        downloadAllBtn.textContent = 'ডাউনলোড যোগ হচ্ছে…';
+        try {
+          var manifest = await window.qxSurahAudioDownloads.manifest();
+          var existing = await window.qxSurahAudioDownloads.getAll();
+          var stateByNumber = new Map(existing.map(function (item) { return [Number(item.number), item.status]; }));
+          var queued = 0;
+          for (var i = 0; i < manifest.length; i++) {
+            var item = manifest[i];
+            var state = stateByNumber.get(Number(item.number));
+            if (state === 'complete' || state === 'pending' || state === 'running' || state === 'paused') continue;
+            await window.qxSurahAudioDownloads.download(item.number, item.file);
+            queued++;
+            if (!window.qxSurahAudioDownloads.isNative()) {
+              downloadAllBtn.textContent = 'ডাউনলোড হচ্ছে · ' + bnDigits(i + 1) + '/১১৪';
+              await refreshSurahAudioRows();
+            }
+          }
+          toast(queued ? (queued + 'টি সূরার ডাউনলোড শুরু হয়েছে') : 'সব সূরার অডিও আগে থেকেই ডাউনলোড করা আছে বা ডাউনলোড হচ্ছে');
+          await refreshSurahAudioRows();
+        } catch (error) {
+          toast('অডিও ডাউনলোড শুরু করা যায়নি: ' + (error.message || 'অজানা সমস্যা'));
+        } finally {
+          downloadAllBtn.disabled = false;
+          downloadAllBtn.textContent = 'সব ১১৪টি ডাউনলোড';
+        }
+      }, 'is-primary');
+      toolbar.appendChild(downloadAllBtn);
+      content.appendChild(toolbar);
+
+      var list = makeListContainer();
+      content.appendChild(makeSectionHeader('সূরাভিত্তিক ডাউনলোড', 114));
+      content.appendChild(list);
+
+      async function refreshSurahAudioRows() {
+        if (token !== fullAudioRenderToken || activeFolder !== 'audio' || !pageIsOpen()) return;
+        var manifest = await window.qxSurahAudioDownloads.manifest();
+        var statuses = await window.qxSurahAudioDownloads.getAll();
+        if (token !== fullAudioRenderToken) return;
+        fullAudioStatusesCache = statuses;
+        var stateByNumber = new Map(statuses.map(function (item) {
+          return [Number(item.number), item];
+        }));
+        rows = [];
+        list.replaceChildren();
+
+        manifest.forEach(function (item) {
+          var status = stateByNumber.get(Number(item.number)) || { status: 'not_downloaded' };
+          var complete = status.status === 'complete';
+          var percent = status.totalBytes > 0
+            ? Math.min(100, Math.round(status.bytesDownloaded / status.totalBytes * 100))
+            : 0;
+          var stateText = complete ? 'ডাউনলোড সম্পন্ন · Download/Quranix'
+            : status.status === 'running' ? 'ডাউনলোড হচ্ছে · ' + bnDigits(percent) + '%'
+            : status.status === 'pending' ? 'ডাউনলোডের অপেক্ষায়'
+            : status.status === 'paused' ? 'ডাউনলোড বিরতিতে আছে'
+            : status.status === 'failed' ? 'ডাউনলোড ব্যর্থ · আবার চেষ্টা করুন'
+            : status.status === 'missing' ? 'ফাইল পাওয়া যায়নি · আবার ডাউনলোড করুন'
+            : 'এখনো ডাউনলোড করা হয়নি';
+
+          var meta = Array.isArray(window.SURAH_META)
+            ? window.SURAH_META.find(function (entry) { return Number(entry.n) === Number(item.number); })
+            : null;
+          var title = bnDigits(item.number) + '. ' +
+            (meta && meta.bn ? meta.bn : ('সূরা ' + bnDigits(item.number)));
+          var actions = [];
+          if (complete || status.status === 'running' || status.status === 'pending' || status.status === 'paused') {
+            actions.push(createButton(complete ? 'মুছুন' : 'বাতিল', async function () {
+              var approved = await confirmAction(complete
+                ? '“' + title + '” Download folder থেকে মুছে ফেলবেন?'
+                : '“' + title + '” এর চলমান ডাউনলোড বাতিল করবেন?');
+              if (!approved) return;
+              try {
+                await window.qxSurahAudioDownloads.remove(item.number, item.file);
+                await refreshSurahAudioRows();
+                if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
+              } catch (error) {
+                toast('ফাইল মুছে ফেলা যায়নি');
+              }
+            }, 'is-quiet'));
+          } else {
+            actions.push(createButton('ডাউনলোড', async function () {
+              if (!navigator.onLine) { toast('ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন'); return; }
+              if (!(await networkAllowed())) return;
+              try {
+                await window.qxSurahAudioDownloads.download(item.number, item.file);
+                await refreshSurahAudioRows();
+                if (!window.qxSurahAudioDownloads.isNative() && window.qxRefreshSurahAudioBadges) {
+                  window.qxRefreshSurahAudioBadges();
+                }
+              } catch (error) {
+                toast('ডাউনলোড শুরু করা যায়নি: ' + (error.message || 'অজানা সমস্যা'));
+              }
+            }, 'is-primary'));
+          }
+
+          var row = makeCard('audio', title, stateText, complete, actions);
+          row.dataset.qxCategory = 'audio';
+          rows.push(row);
+          list.appendChild(row);
+        });
+        updateHeader();
+        renderFoldersUI();
+      }
+
+      try {
+        await refreshSurahAudioRows();
+        if (token === fullAudioRenderToken && pageIsOpen()) {
+          fullAudioPollTimer = window.setInterval(function () {
+            refreshSurahAudioRows().catch(function () {});
+          }, 1800);
+        }
+      } catch (error) {
+        content.appendChild(makeSectionHeader('অডিও তালিকা লোড করা যায়নি'));
+        toast(error.message || 'অডিও তালিকা পাওয়া যায়নি');
+      }
+    }
+
     function renderFolderContent() {
       rows = [];
       content.replaceChildren();
@@ -1712,6 +1856,10 @@
         return;
       }
       content.style.display = 'flex';
+      if (activeFolder === 'audio') {
+        renderSurahAudioFolder();
+        return;
+      }
       var list = makeListContainer();
       var keys = Object.keys(packages).sort(function (a, b) {
         var ra = packages[a], rb = packages[b];
@@ -1743,9 +1891,6 @@
         (typeof TAFSIRS !== 'undefined' ? TAFSIRS : []).forEach(function (item) {
           addDownloadChoice(available, item[1], 'ডাউনলোড', 'tafsir', item[0], 'tafsir');
         });
-        (typeof RECITERS !== 'undefined' ? RECITERS : []).forEach(function (item) {
-          addDownloadChoice(available, 'অডিও · ' + item[1], 'ডাউনলোড', 'audio', item[0], 'audio');
-        });
         content.appendChild(available);
 
         var empty = document.createElement('div');
@@ -1773,9 +1918,7 @@
             addDownloadChoice(availableList, item[1], 'ডাউনলোড', 'tafsir', item[0], 'tafsir');
           });
         } else if (activeFolder === 'audio') {
-          (typeof RECITERS !== 'undefined' ? RECITERS : []).forEach(function (item) {
-            addDownloadChoice(availableList, 'অডিও · ' + item[1], 'ডাউনলোড', 'audio', item[0], 'audio');
-          });
+          // Full-surah downloads are rendered separately above.
         } else if (activeFolder === 'mushaf') {
           addDownloadChoice(availableList, 'মদিনা মুসহাফ · ১৫ লাইন (৬০৪ পৃষ্ঠা)', 'ডাউনলোড', 'mushaf', 'madina-15', 'mushaf');
         }
@@ -1854,6 +1997,13 @@
     page.replaceChildren(shell);
     renderView();
     pageBody.scrollTop = prevScroll;
+    if (!activeFolder && window.qxSurahAudioDownloads) {
+      window.qxSurahAudioDownloads.getAll().then(function (items) {
+        if (thisRender !== renderSequence) return;
+        fullAudioStatusesCache = items;
+        if (!activeFolder && pageIsOpen()) renderFoldersUI();
+      }).catch(function () {});
+    }
 
     if (navigator.storage && navigator.storage.estimate) {
       try {
