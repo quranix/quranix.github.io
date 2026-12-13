@@ -3276,7 +3276,8 @@ function renderQuranHome(){
         .filter(entry => entry && entry.status === "complete")
         .map(entry => Number(entry.number)));
       listRoot.querySelectorAll(".surah-item").forEach(card => {
-        const number = Number(card.querySelector(".num") && card.querySelector(".num").textContent.replace(/[^0-9]/g, ""));
+        const numberText = card.querySelector(".num") ? card.querySelector(".num").textContent : "";
+        const number = Number(numberText.replace(/[০-৯]/g, digit => String("০১২৩৪৫৬৭৮৯".indexOf(digit))).replace(/[^0-9]/g, ""));
         if (!completed.has(number) || card.querySelector(".qx-audio-downloaded")) return;
         const meta = card.querySelector(".surah-meta");
         if (!meta) return;
