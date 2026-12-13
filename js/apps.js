@@ -6420,8 +6420,18 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         const names = document.createElement("span"); names.className = "qx-fa-names";
         const surahMeta = window.SURAH_META && window.SURAH_META.find(item => Number(item.n) === Number(s.number));
         const primary = document.createElement("strong"); primary.textContent = surahMeta ? surahMeta.bn : (s.englishNameTranslation || ("সূরা " + bnNumber(s.number)));
+        const downloaded = document.createElement("span");
+        downloaded.className = "qx-fa-downloaded";
+        downloaded.hidden = true;
+        downloaded.title = "ডাউনলোড করা আছে · অফলাইনে চালানো যাবে";
+        downloaded.setAttribute("aria-label", "ডাউনলোড করা আছে");
+        downloaded.style.cssText = "display:none;align-items:center;flex:none;color:var(--qx-main-color);font-size:16px;line-height:1;";
+        downloaded.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>download_done</span>';
+        const titleLine = document.createElement("span");
+        titleLine.style.cssText = "display:flex;align-items:center;gap:6px;min-width:0;";
+        titleLine.append(primary, downloaded);
         const secondary = document.createElement("small"); secondary.textContent = (s.englishName || "") + " · " + bnNumber(s.numberOfAyahs || (surahMeta && surahMeta.ayahs) || 0) + " আয়াত";
-        names.append(primary, secondary); info.append(num, names);
+        names.append(titleLine, secondary); info.append(num, names);
         const actions = document.createElement("div"); actions.className = "qx-fa-row-actions";
         const read = document.createElement("button"); read.type = "button"; read.className = "qx-fa-row-read"; read.innerHTML = '<span class="ms" data-nosnippet>menu_book</span>'; read.title = "সূরা পড়ুন"; read.setAttribute("aria-label", "সূরা " + bnNumber(s.number) + " পড়ুন");
         read.addEventListener("click", () => {
@@ -6456,6 +6466,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         row.append(info, actions); list.appendChild(row);
       });
       if (!rows.length) { const empty = document.createElement("p"); empty.className = "qx-fa-empty"; empty.textContent = "কোনো সূরা পাওয়া যায়নি।"; list.appendChild(empty); }
+      if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
       if (window.qxSyncFullSurahAudioButtons) window.qxSyncFullSurahAudioButtons();
     };
     search.addEventListener("input", renderList);
@@ -6506,6 +6517,20 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     page.querySelectorAll(".qx-fa-row").forEach(row => row.classList.toggle("current", Number(row.dataset.surah) === state.number));
   }
   window.qxUpdateFullSurahAudioPage = updatePlayer;
+  window.qxRefreshSurahAudioBadges = async function(){
+    if (!window.qxSurahAudioDownloads) return;
+    try {
+      const statuses = await window.qxSurahAudioDownloads.getAll();
+      const downloaded = new Set(statuses.filter(item => item.status === "complete").map(item => Number(item.number)));
+      document.querySelectorAll(".qx-fa-row").forEach(row => {
+        const badge = row.querySelector(".qx-fa-downloaded");
+        if (!badge) return;
+        const ready = downloaded.has(Number(row.dataset.surah));
+        badge.hidden = !ready;
+        badge.style.display = ready ? "inline-flex" : "none";
+      });
+    } catch(e) {}
+  };
   window.qxOpenFullSurahAudioPage = renderPage;
 })();
 // [FULL-SURAH-AUDIO-PAGE] end
@@ -6724,7 +6749,12 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       audio.pause();
       releaseObjectUrl();
       const url = audioUrl(item.file);
-      audio.src = url;   // Setting src starts loading; no separate load() call is needed
+      const localSource = window.qxSurahAudioDownloads
+        ? await window.qxSurahAudioDownloads.getSource(number, item.file).catch(() => null)
+        : null;
+      if (token !== requestToken) return;
+      if (localSource && localSource.indexOf("blob:") === 0) objectUrl = localSource;
+      audio.src = localSource || url;   // Downloaded local copy first; otherwise stream online.
 
       const playRequest = audio.play();
       if (playRequest && typeof playRequest.catch === "function") {
@@ -6734,6 +6764,15 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
             loading = false;
             if (typeof showToast === "function") showToast("অডিও চালাতে আবার সূরার Play বাটনে চাপুন।");
             syncButtons();
+            return;
+          }
+          if (localSource) {
+            releaseObjectUrl();
+            audio.src = url;
+            const onlinePlay = audio.play();
+            if (onlinePlay && typeof onlinePlay.catch === "function") {
+              onlinePlay.catch(() => fallbackToCachedAudio(number, token));
+            }
             return;
           }
           fallbackToCachedAudio(number, token);
