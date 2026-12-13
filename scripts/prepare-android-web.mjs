@@ -23,7 +23,6 @@ const folders = [
   'icons',
   'images',
   'libs',
-  'audio',
 ];
 
 await rm(output, { recursive: true, force: true });
