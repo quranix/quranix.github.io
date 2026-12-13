@@ -26,6 +26,15 @@ Live: <https://quranix.github.io/>
 | `themes.json` | Built-in ও seasonal theme catalog |
 | `update.json` | Manual update-এর তথ্য: ভার্সন, পরিবর্তনের তালিকা ও ফাইলের আকার |
 | `quran-data.js` | আরবি কুরআন ও বাংলা অনুবাদের মূল ডেটা (একটাই লাইনে, হাতে এডিট করা হয় না) |
+| `package.json`, `package-lock.json` | Capacitor (Android) বিল্ডের dependency; `npm run prepare:android` চালালে `www/` বান্ডিল তৈরি হয় |
+| `capacitor.config.json` | Capacitor-এর app id (`com.dipu.quranix`) ও web ফোল্ডার (`www`) |
+
+### `scripts/` ও `android/`
+
+| Path | ভূমিকা |
+|---|---|
+| `scripts/prepare-android-web.mjs` | Android-এর জন্য `www/` বান্ডিল বানায়: `index.html`, `quran-data.js`, `manifest.json`, `sw.js`, `themes.json` এবং `css`, `js`, `data`, `fonts`, `icons`, `images`, `libs` কপি করে। `data/hadith/` ও `data/districts/` বাদ দেয়; `audio/` থেকে শুধু `surah-audio-manifest.json` কপি হয়, অডিও ফাইল নয়। আরও,  IndoPak `.svg.gz` ফ্রেম `.svg` করে খুলে দেয় |
+| `android/` | Capacitor-এর Android প্রজেক্ট (Gradle) |
 
 ### `css/`
 
@@ -43,6 +52,7 @@ Live: <https://quranix.github.io/>
 | `js/core.js` | Core UI: picker, navigation, dialog, grid/More menu, search ও app mode |
 | `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান, tracker ও অন্যান্য feature page |
 | `js/mushaf.js` | Mushaf reader: আলাদা renderer ও নিজস্ব style |
+| `js/doqx.js` | Document viewer (PDF, TXT, Markdown) ও TXT/Markdown editor; `index.html`-এ নেই, `js/apps.js` দরকারমতো লোড করে |
 
 ### `data/`
 
@@ -62,6 +72,7 @@ Live: <https://quranix.github.io/>
 |---|---|
 | `audio/` | সূরা অডিও ও `surah-audio-manifest.json` (`sw.js`-এর core asset) |
 | `images/` | মুসহাফের পেজ-ফ্রেম ও অলংকরণ (SVG) |
+| `libs/` | PDF.js (offline); `js/doqx.js` প্রথমবার PDF খোলার সময় `import()` করে। প্রতিটি অংশের license ফাইল সাথেই আছে |
 | `fonts/` | Font ও icon-font ফাইল |
 | `icons/` | Favicon ও PWA icon |
 | `docs/` | প্রকল্পের নথি, মুসহাফের উৎস ও font license (`docs/licence/`) |
@@ -84,6 +95,8 @@ Live: <https://quranix.github.io/>
 7. `js/core.js`
 8. `js/apps.js`
 9. `js/mushaf.js`
+
+`js/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `js/apps.js` (`qxLoadDocs`) এটি লোড করে।
 
 ## Data & Content Sources
 
@@ -124,6 +137,7 @@ Live: <https://quranix.github.io/>
 * **`css/features.css`:** `[TOOLS]` তারপর `[SETTINGS]`, এই ক্রম বদলাবেন না। `css/settings.css`-এও আছে এমন ৮টা selector এখানে পরে লোড হয় বলে এই ফাইলের rule জেতে: `.audio-bar .audio-bottom`, `.audio-top-actions button`, `.hadith-item .ar`, `.qx-fa-controls .qx-fa-main-play`, `.qx-fa-row.current`, `.qx-full-audio-page .qx-fa-controls`, `.qx-loc-search input`, `.qx-sec-page .surah-list-heading`। `.hero` দুইবার আছে; মাঝে landscape `@media` থাকায় একসাথে করলে cascade বদলে যায়। সমান specificity-র rule-এর ক্রম বদলাবেন না। `sw.js`-এর `CORE_ASSETS`-এ দুই CSS ফাইলই থাকতে হবে।
 * **`js/apps.js`:** `DOMContentLoaded` হ্যান্ডলার এখানে; `js/core.js`-এর পরে লোড হয়, আর এর পরে শুধু `js/mushaf.js` লোড হয়। কিছু block ফাইল লোড হওয়ামাত্র চলে; তাদের ক্রম বদলাবেন না।
 * **`js/download-manager.js` ও `js/mushaf.js`:** দুটো ফাইলই নিজের CSS JS থেকে `<style>` হিসেবে বসায়, `css/` ফোল্ডারে নয়। `js/mushaf.js`-এর CSS-এ একই selector একাধিকবার আছে (পরের ব্লক আগেরটাকে override করে); এই ফাইলে নতুন rule যোগ না করে আগের rule edit করুন।
+* **`js/doqx.js`:** শুধু `window.QXDoc` প্রকাশ করে: `open({ file, handle, kind, library })`, `kinds`, `hasUnsaved()`, `version`; বাকি সব একটা IIFE-র ভেতরে। CSS শুধু `[DOQX-STYLES]`-এ থাকে, `<head>`-এ একবার বসে, `!important` নয়। Markdown শুধু DOM node ও `textContent` দিয়ে বানানো হয়; এই ফাইলে `innerHTML` ব্যবহার করবেন না। অফলাইনে প্রথমবার PDF খুলতে হলে `libs/`-এর ফাইলগুলো `sw.js`-এর asset তালিকায় থাকতে হবে।
 * **`data/hadith.js`:** ছোট সংকলনের package key: `nawawi`, `qudsi`, `short`, `masnun`, `shamail`। এর অনুবাদ-সেটিং function (`qxOpenHadithDisplaySettings`, `qxApplyHadithDisplay`) থাকে `js/quran.js`-এর `[CUSTOM-COPY + HADITH-TRANSLATION]` block-এ।
 * **`data/topics-dictionary.js`:** `QX_TOPICS`-এর ক্রমই serial; `QX_DICT150`-এর প্রতি সারিতে ৮টা আইটেম।
 * **`data/tafsir-groups.js`:** `"a-b"` = a থেকে b একটাই গুচ্ছ, `"a~b"` = প্রতিটা আয়াত আলাদা অংশ, `"a"` = একটা আয়াত। উৎস: spa5k/tafsir_api v1.2.3।
