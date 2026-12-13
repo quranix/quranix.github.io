@@ -22,7 +22,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 496026
+      "bytes": 495982
     },
     {
       "url": "./js/mushaf.js",
@@ -38,11 +38,11 @@
     },
     {
       "url": "./js/quran.js",
-      "bytes": 225293
+      "bytes": 230600
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 75435
+      "bytes": 97152
     },
     {
       "url": "./data/topics-dictionary.js",
@@ -93,7 +93,7 @@
       "bytes": 6884
     }
   ],
-  "size_bytes": 4049751,
+  "size_bytes": 4076731,
   "manifest_version": 2,
   "platforms": {
     "browser": {
