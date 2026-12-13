@@ -1,8 +1,7 @@
 {
   "version": "v2.0.316",
   "changes": [
-    "Android APK-তে ১১৪টি পূর্ণ সূরার অডিও Download/Quranix ফোল্ডারে ডাউনলোড করা যাবে; Download Manager-এ প্রতিটি সূরার অগ্রগতি, বাতিল ও মুছে ফেলার ব্যবস্থা যোগ হয়েছে।",
-    "PWA-তে অডিও Cache Storage-এ অফলাইনের জন্য সংরক্ষিত হবে; ডাউনলোড করা সূরা সূরার তালিকা থেকেই চালানো যাবে এবং পাশে Downloaded আইকন দেখা যাবে।"
+    "সহিহ মুসলিমের অধ্যায় তালিকা ও নাম ঠিক করা হয়েছে; যেসব হাদিস অধ্যায় খুলছিল না সেগুলো ঠিক করা হয়েছে।"
   ],
   "files": [
     {
@@ -23,7 +22,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 485305
+      "bytes": 482927
     },
     {
       "url": "./js/mushaf.js",
@@ -31,7 +30,7 @@
     },
     {
       "url": "./data/hadith.js",
-      "bytes": 136219
+      "bytes": 136205
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
@@ -43,7 +42,7 @@
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 93531
+      "bytes": 75435
     },
     {
       "url": "./data/topics-dictionary.js",
@@ -84,9 +83,17 @@
     {
       "url": "./libs/wasm/qcms_bg.wasm",
       "bytes": 96589
+    },
+    {
+      "url": "./data/hadith/muslim/chapters.json",
+      "bytes": 7450
+    },
+    {
+      "url": "./data/hadith/muslim/meta.json",
+      "bytes": 6884
     }
   ],
-  "size_bytes": 4042322,
+  "size_bytes": 4036168,
   "manifest_version": 2,
   "platforms": {
     "browser": {

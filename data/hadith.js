@@ -915,7 +915,7 @@ function normalizeLocalHadithRows(raw){
     if(!row || typeof row!=='object' || Array.isArray(row)) return null;
     var ar=row.ar!==undefined?row.ar:row.arabic;
     var bn=row.bn!==undefined?row.bn:(row.text!==undefined?row.text:row.translation);
-    if(typeof ar!=='string' || !ar.trim() || ar.length>30000 ||
+    if(typeof ar!=='string' || ar.length>30000 ||
        typeof bn!=='string' || !bn.trim() || bn.length>50000) return null;
     if(row.en!==undefined && typeof row.en!=='string') return null;
     if(row.en && row.en.length>30000) return null;
