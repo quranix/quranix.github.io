@@ -1,20 +1,18 @@
-/* Quranix Mushaf reader — isolated renderer and styles.
- * Page frame is enabled only when a Surah heading starts at line 1.
- * Surah title ornament remains a separate element.
- */
+/* Mushaf reader: page renderer, footer, ayah picker and settings sheet.
+ * Edit rules: see README.md. */
 (function(){
   const style = document.createElement("style");
   style.id = "qx-mushaf-styles";
   style.textContent = "/* Quranix Mushaf styles — injected by js/mushaf.js */\n.qx-mushaf-overlay{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;width:100%;height:100vh;height:100dvh;min-height:0;background:var(--qx-bg);color:var(--qx-text-color);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}\nbody.qx-mushaf-open>header,body.qx-mushaf-open>#nav{display:none}\n.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-header,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-toolbar,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-status,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-navigation{display:none}\n.qx-mushaf-header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 16px;border-bottom:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-header strong{font-size:var(--qx-fs-lg)}\n.qx-mushaf-actions{display:flex;align-items:center;gap:8px}\n.qx-mushaf-iconbtn{width:38px;height:38px;padding:0;border:1px solid var(--qx-border);border-radius:50%;background:transparent;color:var(--qx-text-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}\n.qx-mushaf-toolbar{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;background:transparent}\n.qx-mushaf-toolbar select{flex:1;min-width:0;max-width:260px;min-height:36px;padding:5px 10px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);font:inherit}\n.qx-mushaf-pagebox{display:flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);flex:none}\n.qx-mushaf-pagebox input{width:46px;min-height:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:center;-moz-appearance:textfield;appearance:textfield}\n.qx-mushaf-pagebox input::-webkit-outer-spin-button,.qx-mushaf-pagebox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}\n.qx-mushaf-pagebox input:focus{outline:none}\n.qx-mushaf-pagebox:focus-within{border-color:var(--qx-main-color)}\n.qx-mushaf-page-count{font-size:var(--qx-fs-sm);color:var(--qx-meta-color);white-space:nowrap}\n.qx-mushaf-status{flex:none;margin:0;padding:8px 12px;text-align:center;color:var(--qx-meta-color);font-size:var(--qx-fs-sm)}\n.qx-mushaf-status:empty{display:none}\n.qx-mushaf-status .qx-btn{margin-inline-start:8px}\n.qx-mushaf-viewport{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;justify-content:center;align-items:flex-start;padding:8px 8px 16px;background:var(--qx-outer-bg)}\n.qx-mushaf-viewport>.qx-mushaf-page{margin:auto}\n.qx-mushaf-viewport[data-fit=\"width\"]>.qx-mushaf-page,.qx-mushaf-big .qx-mushaf-viewport>.qx-mushaf-page{margin:0 auto}\n.qx-mushaf-page{position:relative;width:min(100%,500px);height:auto;aspect-ratio:5/7;flex:none;box-sizing:border-box;display:grid;grid-template-rows:repeat(15,minmax(0,1fr));padding:0 2.35%;border:1px solid #d6d0c4;background:#fff;color:#171717;box-shadow:0 3px 16px rgba(0,0,0,.12);line-height:1.25;white-space:nowrap;direction:rtl;text-align:right;overflow:hidden}\n.qx-mushaf-indopak{font-family:\"DigitalKhatt IndoPak\",\"Scheherazade New\",serif;background-image:none}.qx-mushaf-indopak.qx-mushaf-surah-start{background-image:none}\n.qx-mushaf-madina{font-family:\"DigitalKhatt New Madina\",\"Scheherazade New\",serif;background-image:none}.qx-mushaf-madina.qx-mushaf-surah-start{background-image:none}\n.qx-mushaf-frame{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none;overflow:visible}.qx-mushaf-line{position:relative;z-index:1;min-width:0;max-width:100%;margin-block:auto;padding-block:.045em;box-sizing:border-box;line-height:1.25;white-space:nowrap;overflow:visible;text-align:justify;text-align-last:justify;font-weight:400}\n.qx-mushaf-line:first-child{padding-top:.4em}\n.qx-mushaf-sura,.qx-mushaf-basmala{width:100%;text-align:center;text-align-last:center;position:relative}\n.qx-mushaf-sura{width:90%;margin-inline:auto}\n.qx-mushaf-sura{background-position:top;background-repeat:no-repeat;background-size:contain;background-origin:content-box;background-clip:content-box;box-sizing:content-box;padding-block:.20em}.qx-mushaf-madina .qx-mushaf-sura{background-image:url(../images/sura-heading-madani.svg)}\n.qx-mushaf-indopak .qx-mushaf-sura{background-image:url(../images/sura-heading-indopak.svg)}\n.qx-mushaf-sura-text{position:relative;top:-.15em;font-size:.88em}\n.qx-mushaf-initial .qx-mushaf-sura{grid-row:auto;margin-block:0}\n.qx-mushaf-initial .qx-mushaf-sura-text{display:inline-block}\n.qx-mushaf-page:not(.qx-mushaf-initial) .qx-mushaf-sura{height:100%;margin-block:0;padding:.20em 0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background-position:center}\n.qx-mushaf-basmala{top:-.2em;font-size:.95em}\n.qx-mushaf-content{word-spacing:.1px;transform-origin:right center}\n.qx-mushaf-sura{font-size:.88em}\n.qx-mushaf-basmala{font-size:.95em}\n.qx-mushaf-bism-feature{font-feature-settings:\"bism\"}\n.qx-mushaf-basm-feature{font-feature-settings:\"basm\"}\n.qx-mushaf-sajda{position:relative}\n.qx-mushaf-sajda::before{content:\"\";position:absolute;right:0;top:14%;width:100%;border-bottom:.08em solid rgba(0,0,0,.8)}\n.qx-mushaf-navigation{display:flex;flex-direction:column;gap:0;padding:2px 10px 4px;border-top:1px solid var(--qx-border);background:var(--qx-card-bg)}\n.qx-mushaf-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;font-size:calc(var(--qx-fs-sm) * .88);color:var(--qx-meta-color)}\n .qx-mushaf-ayah-picker-trigger{border:0;background:transparent;color:inherit;font:inherit;padding:6px 8px;border-radius:8px;cursor:pointer}\n.qx-mushaf-ayah-picker{display:flex;flex-wrap:wrap;gap:8px;padding:8px 4px;border-top:1px solid var(--qx-border)}\n.qx-mushaf-ayah-picker[hidden]{display:none}\n.qx-mushaf-ayah-picker select,.qx-mushaf-ayah-picker input{min-width:0;flex:1;min-height:36px;padding:6px 8px;border:1px solid var(--qx-border);border-radius:8px;background:var(--qx-bg);color:var(--qx-text-color);font:inherit}\n.qx-mushaf-ayah-picker button{padding:6px 14px;border:1px solid var(--qx-border);border-radius:8px;background:var(--qx-card-bg);color:var(--qx-text-color)}\n.qx-mushaf-footer-settings{width:32px;height:32px;flex:none}\n.qx-mushaf-info-surah{font-family:\"DigitalKhatt IndoPak\",\"Scheherazade New\",serif;font-size:1.05em;color:var(--qx-text-color);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.qx-mushaf-overlay[data-layout=\"madina15\"] .qx-mushaf-info-surah{font-family:\"DigitalKhatt New Madina\",\"Scheherazade New\",serif}\n.qx-mushaf-navrow{display:flex;align-items:center;gap:6px;direction:ltr}\n.qx-mushaf-navbtn{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--qx-text-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}\n.qx-mushaf-navbtn:disabled{opacity:.35;cursor:not-allowed}\n.qx-mushaf-slider{flex:1;min-width:0;height:20px;margin:0;accent-color:var(--qx-main-color)}\n.qx-mushaf-page{filter:brightness(var(--qx-mushaf-bright,1))}\n.qx-mushaf-night .qx-mushaf-page{filter:invert(.92) hue-rotate(180deg) brightness(var(--qx-mushaf-bright,1))}\n.qx-mushaf-sheetwrap{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden;pointer-events:none;transition:visibility 0s .25s}\n.qx-mushaf-sheetwrap.open{visibility:visible;pointer-events:auto;transition:none}\n.qx-mushaf-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s ease}\n.qx-mushaf-sheetwrap.open .qx-mushaf-backdrop{opacity:1}\n.qx-mushaf-sheet{position:relative;width:100%;max-width:560px;max-height:80%;margin:0 auto;overflow:auto;box-sizing:border-box;padding:0 16px calc(14px + env(safe-area-inset-bottom));background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border);border-bottom:0;border-radius:18px 18px 0 0;transform:translateY(100%);transition:transform .25s ease}\n.qx-mushaf-sheetwrap.open .qx-mushaf-sheet{transform:translateY(0)}\n.qx-mushaf-sheet.dragging{transition:none}\n.qx-mushaf-sheet-head{position:sticky;top:0;z-index:1;padding:8px 0 8px;background:var(--qx-card-bg);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}\n.qx-mushaf-sheet-head strong{font-size:var(--qx-fs-lg)}\n.qx-mushaf-grabber{width:40px;height:4px;margin:0 auto 10px;border-radius:2px;background:color-mix(in srgb,var(--qx-meta-color) 55%,transparent)}\n.qx-mushaf-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--qx-border)}\n.qx-mushaf-row-label{min-width:0;flex:1 1 auto}\n.qx-mushaf-row-label small{display:block;margin-top:2px;color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.35}\n.qx-mushaf-seg{display:flex;flex:none;border:1px solid var(--qx-border);border-radius:var(--qx-radius);overflow:hidden}\n.qx-mushaf-seg button{padding:7px 10px;border:0;background:transparent;color:var(--qx-text-color);font:inherit;font-size:var(--qx-fs-sm);cursor:pointer}\n.qx-mushaf-seg button.on{background:var(--qx-main-color);color:var(--qx-on-main)}\n.qx-mushaf-switch{position:relative;flex:none;width:44px;height:26px;padding:0;border:0;border-radius:999px;background:var(--qx-border);cursor:pointer;transition:background-color .2s ease}\n.qx-mushaf-switch::after{content:\"\";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s ease}\n.qx-mushaf-switch.on{background:var(--qx-main-color)}\n.qx-mushaf-switch.on::after{transform:translateX(18px)}\n.qx-mushaf-range{flex:0 1 150px;min-width:0;accent-color:var(--qx-main-color)}\n.qx-mushaf-overlay input.qx-mushaf-slider,.qx-mushaf-overlay input.qx-mushaf-range{box-sizing:border-box;min-height:0;padding:0;margin-inline:0;border:0;border-radius:0;background:transparent;box-shadow:none}\n.qx-mushaf-tip{margin:4px 0 0;padding-top:10px;border-top:1px solid var(--qx-border);color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.45}\n@media(min-width:700px){.qx-mushaf-viewport{padding:14px}.qx-mushaf-page{width:min(100%,520px)}}\n@media(max-width:380px){.qx-mushaf-toolbar{gap:6px;padding-inline:8px}.qx-mushaf-toolbar select{padding-inline:6px;font-size:12px}.qx-mushaf-pagebox{padding:0 8px}.qx-mushaf-pagebox input{width:38px}.qx-mushaf-seg button{padding:7px 8px}}\n@media(prefers-reduced-motion:reduce){.qx-mushaf-overlay *{scroll-behavior:auto;transition:none}}\n";
-  style.textContent += "/* বড় বোতাম ও পড়ার মতো মাপ */\n.qx-mushaf-iconbtn{width:44px;height:44px}\n.qx-mushaf-navbtn{width:46px;height:46px}\n.qx-mushaf-navbtn svg{width:28px;height:28px}\n.qx-mushaf-toolbar select,.qx-mushaf-pagebox{min-height:44px}\n.qx-mushaf-overlay input.qx-mushaf-slider,.qx-mushaf-overlay input.qx-mushaf-range{height:36px}\n.qx-mushaf-info{font-size:max(14px,var(--qx-fs-sm))}\n.qx-mushaf-seg button{min-height:44px}\n.qx-mushaf-switch{width:54px;height:32px}\n.qx-mushaf-switch::after{width:26px;height:26px}\n.qx-mushaf-switch::before{content:\"\";position:absolute;inset:-7px -2px}\n.qx-mushaf-switch.on::after{transform:translateX(22px)}\n/* বড় লেখা: ফ্রেম ছাড়া, প্রস্থ ভরে */\n.qx-mushaf-big .qx-mushaf-viewport{padding:2px}\n.qx-mushaf-big .qx-mushaf-frame{display:none}\n.qx-mushaf-big .qx-mushaf-page{border:0;box-shadow:none}\n";
-  style.textContent += "\n/* হেডার ও ফুটারের নতুন ডিজাইন: এক সারির হেডার, হালকা ফুটার */\n.qx-mushaf-header{gap:8px;padding:6px 8px;border-bottom:0;box-shadow:0 1px 0 var(--qx-border)}\n.qx-mushaf-header .qx-mushaf-toolbar{flex:1;min-width:0;padding:0;border:0;background:transparent;gap:8px}\n.qx-mushaf-header .qx-mushaf-toolbar select{flex:1;max-width:220px;min-height:40px;border:0;border-radius:999px;background:var(--qx-bg);padding:0 14px;font-size:var(--qx-fs-sm)}\n.qx-mushaf-header .qx-mushaf-pagebox{min-height:40px;border:0;border-radius:999px;background:var(--qx-bg);padding:0 12px}\n.qx-mushaf-iconbtn{width:40px;height:40px;border:0;background:transparent}\n.qx-mushaf-iconbtn:hover,.qx-mushaf-iconbtn:active{background:var(--qx-bg)}\n.qx-mushaf-navigation{gap:2px;margin-top:8px;padding:6px 12px calc(6px + 2px);border-top:1px solid var(--qx-border);box-shadow:none}\n.qx-mushaf-navbtn{width:40px;height:40px;background:var(--qx-bg)}\n.qx-mushaf-navbtn svg{width:22px;height:22px}\n.qx-mushaf-navrow{gap:10px}\n.qx-mushaf-info{padding:0 6px}\n@media(max-width:380px){.qx-mushaf-header .qx-mushaf-toolbar select{padding:0 10px;font-size:12px}}\n";
-  style.textContent += "\n/* আয়াতে যান: নিচ থেকে ওঠা শিট */\n.qx-mushaf-ayah-wrap{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}\n.qx-mushaf-ayah-wrap[hidden]{display:none}\n.qx-mushaf-ayah-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45)}\n.qx-mushaf-ayah-picker,.qx-mushaf-ayah-picker[hidden]{position:relative;display:flex;flex-direction:column;flex-wrap:nowrap;gap:12px;width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:var(--qx-card-bg);border:0;border-radius:18px 18px 0 0}\n.qx-mushaf-ayah-head{display:flex;align-items:center;justify-content:space-between}\n.qx-mushaf-ayah-head strong{font-size:var(--qx-fs-lg)}\n.qx-mushaf-ayah-fields{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}\n.qx-mushaf-ayah-field{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:var(--qx-fs-sm);color:var(--qx-meta-color)}\n.qx-mushaf-ayah-picker select,.qx-mushaf-ayah-picker input{box-sizing:border-box;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--qx-border);border-radius:12px;background:var(--qx-bg);color:var(--qx-text-color);font:inherit;font-size:16px}\n.qx-mushaf-ayah-picker button.qx-mushaf-go{min-height:52px;border:0;border-radius:14px;background:var(--qx-main-color);color:var(--qx-on-main);font:inherit;font-size:16px;font-weight:600}\n.qx-mushaf-ayah-or{display:flex;align-items:center;gap:10px;color:var(--qx-meta-color);font-size:var(--qx-fs-sm)}\n.qx-mushaf-ayah-or::before,.qx-mushaf-ayah-or::after{content:\"\";flex:1;height:1px;background:var(--qx-border)}\n.qx-mushaf-ayah-direct{display:grid;grid-template-columns:1fr auto;gap:10px}\n.qx-mushaf-ayah-direct button.qx-mushaf-go{padding:0 22px}\n";
-  style.textContent += "\n/* আয়াতে যান: দুই কলাম, স্ক্রল করা তালিকা */\n.qx-mushaf-ayah-picker,.qx-mushaf-ayah-picker[hidden]{height:min(72vh,540px);gap:10px}\n.qx-mushaf-ayah-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;flex:1;min-height:0}\n.qx-mushaf-ayah-colwrap{display:flex;flex-direction:column;gap:4px;min-height:0;font-size:var(--qx-fs-sm);color:var(--qx-meta-color)}\n.qx-mushaf-ayah-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:12px;background:var(--qx-bg);padding:4px;align-content:start}\n.qx-mushaf-ayah-grid{display:flex;flex-direction:column;gap:0;padding:4px}.qx-mushaf-ayah-grid button{display:block;width:100%;padding:0 12px;text-align:start;flex:none}\n.qx-mushaf-ayah-list button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--qx-text-color);font:inherit;font-size:16px;cursor:pointer}\n.qx-mushaf-ayah-surahs button{display:block;width:100%;text-align:start;padding:0 12px}\n.qx-mushaf-ayah-list button.on{background:var(--qx-main-color);color:var(--qx-on-main)}\n.qx-mushaf-ayah-direct{flex:none}\n";
+  style.textContent += "/* Larger tap targets and readable sizes */\n.qx-mushaf-iconbtn{width:44px;height:44px}\n.qx-mushaf-navbtn{width:46px;height:46px}\n.qx-mushaf-navbtn svg{width:28px;height:28px}\n.qx-mushaf-toolbar select,.qx-mushaf-pagebox{min-height:44px}\n.qx-mushaf-overlay input.qx-mushaf-slider,.qx-mushaf-overlay input.qx-mushaf-range{height:36px}\n.qx-mushaf-info{font-size:max(14px,var(--qx-fs-sm))}\n.qx-mushaf-seg button{min-height:44px}\n.qx-mushaf-switch{width:54px;height:32px}\n.qx-mushaf-switch::after{width:26px;height:26px}\n.qx-mushaf-switch::before{content:\"\";position:absolute;inset:-7px -2px}\n.qx-mushaf-switch.on::after{transform:translateX(22px)}\n/* Large-text mode: no frame, full-width text */\n.qx-mushaf-big .qx-mushaf-viewport{padding:2px}\n.qx-mushaf-big .qx-mushaf-frame{display:none}\n.qx-mushaf-big .qx-mushaf-page{border:0;box-shadow:none}\n";
+  style.textContent += "\n/* Header and footer: single-row header, light footer */\n.qx-mushaf-header{gap:8px;padding:6px 8px;border-bottom:0;box-shadow:0 1px 0 var(--qx-border)}\n.qx-mushaf-header .qx-mushaf-toolbar{flex:1;min-width:0;padding:0;border:0;background:transparent;gap:8px}\n.qx-mushaf-header .qx-mushaf-toolbar select{flex:1;max-width:220px;min-height:40px;border:0;border-radius:999px;background:var(--qx-bg);padding:0 14px;font-size:var(--qx-fs-sm)}\n.qx-mushaf-header .qx-mushaf-pagebox{min-height:40px;border:0;border-radius:999px;background:var(--qx-bg);padding:0 12px}\n.qx-mushaf-iconbtn{width:40px;height:40px;border:0;background:transparent}\n.qx-mushaf-iconbtn:hover,.qx-mushaf-iconbtn:active{background:var(--qx-bg)}\n.qx-mushaf-navigation{gap:2px;margin-top:8px;padding:6px 12px calc(6px + 2px);border-top:1px solid var(--qx-border);box-shadow:none}\n.qx-mushaf-navbtn{width:40px;height:40px;background:var(--qx-bg)}\n.qx-mushaf-navbtn svg{width:22px;height:22px}\n.qx-mushaf-navrow{gap:10px}\n.qx-mushaf-info{padding:0 6px}\n@media(max-width:380px){.qx-mushaf-header .qx-mushaf-toolbar select{padding:0 10px;font-size:12px}}\n";
+  style.textContent += "\n/* Go to ayah: bottom sheet */\n.qx-mushaf-ayah-wrap{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}\n.qx-mushaf-ayah-wrap[hidden]{display:none}\n.qx-mushaf-ayah-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45)}\n.qx-mushaf-ayah-picker,.qx-mushaf-ayah-picker[hidden]{position:relative;display:flex;flex-direction:column;flex-wrap:nowrap;gap:12px;width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:var(--qx-card-bg);border:0;border-radius:18px 18px 0 0}\n.qx-mushaf-ayah-head{display:flex;align-items:center;justify-content:space-between}\n.qx-mushaf-ayah-head strong{font-size:var(--qx-fs-lg)}\n.qx-mushaf-ayah-fields{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}\n.qx-mushaf-ayah-field{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:var(--qx-fs-sm);color:var(--qx-meta-color)}\n.qx-mushaf-ayah-picker select,.qx-mushaf-ayah-picker input{box-sizing:border-box;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--qx-border);border-radius:12px;background:var(--qx-bg);color:var(--qx-text-color);font:inherit;font-size:16px}\n.qx-mushaf-ayah-picker button.qx-mushaf-go{min-height:52px;border:0;border-radius:14px;background:var(--qx-main-color);color:var(--qx-on-main);font:inherit;font-size:16px;font-weight:600}\n.qx-mushaf-ayah-or{display:flex;align-items:center;gap:10px;color:var(--qx-meta-color);font-size:var(--qx-fs-sm)}\n.qx-mushaf-ayah-or::before,.qx-mushaf-ayah-or::after{content:\"\";flex:1;height:1px;background:var(--qx-border)}\n.qx-mushaf-ayah-direct{display:grid;grid-template-columns:1fr auto;gap:10px}\n.qx-mushaf-ayah-direct button.qx-mushaf-go{padding:0 22px}\n";
+  style.textContent += "\n/* Go to ayah: two scrolling columns */\n.qx-mushaf-ayah-picker,.qx-mushaf-ayah-picker[hidden]{height:min(72vh,540px);gap:10px}\n.qx-mushaf-ayah-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;flex:1;min-height:0}\n.qx-mushaf-ayah-colwrap{display:flex;flex-direction:column;gap:4px;min-height:0;font-size:var(--qx-fs-sm);color:var(--qx-meta-color)}\n.qx-mushaf-ayah-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:12px;background:var(--qx-bg);padding:4px;align-content:start}\n.qx-mushaf-ayah-grid{display:flex;flex-direction:column;gap:0;padding:4px}.qx-mushaf-ayah-grid button{display:block;width:100%;padding:0 12px;text-align:start;flex:none}\n.qx-mushaf-ayah-list button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--qx-text-color);font:inherit;font-size:16px;cursor:pointer}\n.qx-mushaf-ayah-surahs button{display:block;width:100%;text-align:start;padding:0 12px}\n.qx-mushaf-ayah-list button.on{background:var(--qx-main-color);color:var(--qx-on-main)}\n.qx-mushaf-ayah-direct{flex:none}\n";
   style.textContent += "\n.qx-mushaf-ayah-hint{flex:none;min-height:20px;margin-top:-4px;padding:0 4px;font-size:var(--qx-fs-sm);color:var(--qx-meta-color)}\n.qx-mushaf-ayah-hint.bad{color:#b3261e}\n.qx-mushaf-ayah-picker input[aria-invalid=\"true\"]{border-color:#b3261e}\n";
   style.textContent += "\n.qx-mushaf-info{cursor:pointer}\n.qx-mushaf-ayah-picker-trigger{display:inline-flex;align-items:center;gap:8px;color:var(--qx-main-color)}\n.qx-mushaf-ayah-picker-trigger svg{width:20px;height:20px;flex:none}\n.qx-mushaf-ayah-picker-trigger span{color:var(--qx-meta-color)}\n";
   style.textContent += "\n.qx-mushaf-info{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}\n.qx-mushaf-ayah-picker-trigger{justify-self:start;color:var(--qx-meta-color)}\n.qx-mushaf-info-surah{justify-self:end}\n.qx-mushaf-info-icon{display:inline-flex;color:var(--qx-main-color)}\n.qx-mushaf-info-icon svg{width:26px;height:26px;stroke-width:2.4}\n";
-  style.textContent += "\n/* হেডারের মুসহাফ-বাছাই: বর্ডার ছাড়া, শিরোনামের মতো ড্রপডাউন */\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar{border:0;box-shadow:none;outline:0;background:transparent}\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select{-webkit-appearance:none;appearance:none;border:0;outline:0;box-shadow:none;background-color:transparent;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;min-height:44px;max-width:260px;padding:0 34px 0 16px;border-radius:999px;color:var(--qx-text-color);font-size:17px;font-weight:700;text-align:center;text-align-last:center;cursor:pointer}\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select:hover,.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select:focus-visible{background-color:var(--qx-bg)}\n/* ফুটারের তিনটা জিনিস এক সরলরেখায় */\n.qx-mushaf-overlay .qx-mushaf-info{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:44px;padding:0 4px}\n.qx-mushaf-overlay .qx-mushaf-info>*{display:flex;align-items:center;align-self:center;height:44px;margin:0;line-height:1.2}\n.qx-mushaf-overlay .qx-mushaf-ayah-picker-trigger{justify-self:start;padding:0 8px;font-size:15px;background:transparent;border:0}\n.qx-mushaf-overlay .qx-mushaf-info-icon{justify-self:center}\n.qx-mushaf-overlay .qx-mushaf-info-surah{justify-self:end;justify-content:flex-end;min-width:0}\n/* পৃষ্ঠা ও ফুটারের মাঝে ফাঁক */\n.qx-mushaf-overlay .qx-mushaf-viewport{margin-bottom:14px;padding-bottom:8px}\n.qx-mushaf-overlay .qx-mushaf-navigation{margin-top:0}\n";
-  style.textContent += "\n/* অ্যাপের গ্লোবাল input{margin-top:8px} যেন সরাসরি-নম্বর ঘরকে সরিয়ে না দেয় */\n.qx-mushaf-overlay .qx-mushaf-ayah-picker input,.qx-mushaf-overlay .qx-mushaf-ayah-picker select{margin:0}\n";
+  style.textContent += "\n/* Header mushaf select: borderless, title-style dropdown */\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar{border:0;box-shadow:none;outline:0;background:transparent}\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select{-webkit-appearance:none;appearance:none;border:0;outline:0;box-shadow:none;background-color:transparent;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;min-height:44px;max-width:260px;padding:0 34px 0 16px;border-radius:999px;color:var(--qx-text-color);font-size:17px;font-weight:700;text-align:center;text-align-last:center;cursor:pointer}\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select:hover,.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select:focus-visible{background-color:var(--qx-bg)}\n/* Footer info row: page label, chevron and surah name on one line */\n.qx-mushaf-overlay .qx-mushaf-info{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:44px;padding:0 4px}\n.qx-mushaf-overlay .qx-mushaf-info>*{display:flex;align-items:center;align-self:center;height:44px;margin:0;line-height:1.2}\n.qx-mushaf-overlay .qx-mushaf-ayah-picker-trigger{justify-self:start;padding:0 8px;font-size:15px;background:transparent;border:0}\n.qx-mushaf-overlay .qx-mushaf-info-icon{justify-self:center}\n.qx-mushaf-overlay .qx-mushaf-info-surah{justify-self:end;justify-content:flex-end;min-width:0}\n/* Gap between the page and the footer */\n.qx-mushaf-overlay .qx-mushaf-viewport{margin-bottom:14px;padding-bottom:8px}\n.qx-mushaf-overlay .qx-mushaf-navigation{margin-top:0}\n";
+  style.textContent += "\n/* Cancel the app-wide input margin so the direct-jump field stays aligned */\n.qx-mushaf-overlay .qx-mushaf-ayah-picker input,.qx-mushaf-overlay .qx-mushaf-ayah-picker select{margin:0}\n";
   document.head.appendChild(style);
 })();
 
@@ -77,17 +75,17 @@
     return ratio;
   }
 
-  /* বর্ডারের ভেতরে টেক্সটের জায়গা (পেজের মাপের অনুপাত)। বর্ডার PNG (১৩৪৪×১৭৯২) পিক্সেল ধরে মেপে বের করা:
-     l/r = বাম/ডানের ফাঁকা (পেজের প্রস্থের অনুপাত), t/b = উপর/নিচের ফাঁকা (পেজের উচ্চতার অনুপাত),
-     font = ফন্ট সাইজ (প্রস্থের অনুপাত)।
-     কোণার নকশা (ফুল/তারা) ভেতরে ঢুকে থাকে, তাই t/b-তে সেই উচ্চতাও ধরা আছে, যাতে প্রথম ও শেষ লাইন নকশার নিচে পড়ে। */
-  const MUSHAF_SURA_FRAME_RATIO = 2080 / 170; /* sura-heading-madani.svg ও sura-heading-indopak.svg-এর width/height */
+  /* Text area inside the frame, as ratios of the page size, measured from the 1344x1792 border image.
+     l/r: left/right inset (ratio of page width); t/b: top/bottom inset (ratio of page height);
+     font: font size (ratio of page width).
+     Corner ornaments extend inward, so t/b include their height to keep the first and last lines clear. */
+  const MUSHAF_SURA_FRAME_RATIO = 2080 / 170; /* Aspect ratio (width/height) of sura-heading-madani.svg and sura-heading-indopak.svg */
   const MUSHAF_FIT = {
     indopak15: { l: .070, r: .070, t: .070, b: .070, font: .0495 },
     madina15:  { l: .0735, r: .0735, t: .065, b: .065, font: .0490 }
   };
 
-  /* বড় লেখা মোডে ফ্রেম থাকে না, তাই চারপাশের ফাঁকা কম আর ফন্ট বড় */
+  /* Large-text mode has no frame, so insets are smaller and the font is larger */
   const MUSHAF_BIG_FIT = { l: .0235, r: .0235, t: .015, b: .015, scale: 1.11, maxFont: 36 };
 
   function fitMushafPage(root, viewport){
@@ -101,7 +99,7 @@
     const pageHeight = pageWidth * 7 / 5;
     root.style.width = pageWidth + "px";
     root.style.height = pageHeight + "px";
-    /* বর্ডারের ভেতরের কিনারা থেকে টেক্সট শুরু হবে: প্যাডিং ও ফন্ট পেজের মাপের অনুপাতে (px) */
+    /* Start text at the inner edge of the border; padding and font scale with the page size (px) */
     const fitCfg = root.classList.contains("qx-mushaf-indopak") ? MUSHAF_FIT.indopak15 : (root.classList.contains("qx-mushaf-madina") ? MUSHAF_FIT.madina15 : null);
     if(fitCfg){
       const box = big ? MUSHAF_BIG_FIT : fitCfg;
@@ -112,7 +110,7 @@
       root.style.padding = "";
       root.style.fontSize = Math.max(12,Math.min(30,pageWidth * .055)) + "px";
     }
-    /* সূরার নাম হেডিংয়ের মাঝের নামের ঘরে রাখো: চওড়ায় ব্যানারের ≈৩৪% পর্যন্ত; বেশি চওড়া হলে ফন্ট কমাও */
+    /* Keep the surah name inside the banner's name cell (up to about 34% of its width); shrink the font if wider */
     root.querySelectorAll(".qx-mushaf-sura").forEach(function(line){
       const title = line.querySelector(".qx-mushaf-sura-text");
       if(!title) return;
@@ -122,7 +120,7 @@
       const room = bannerWidth * .34;
       const natural = title.getBoundingClientRect().width;
       if(natural > room && natural > 0) title.style.fontSize = (parseFloat(getComputedStyle(title).fontSize) * room / natural) + "px";
-      /* প্রথম দুই পেজে ব্যানার ৩ সারি জুড়ে থাকে কিন্তু ছবি উপরে বসে; লেখাকে ব্যানারের মাঝে আনো */
+      /* On the first two pages the banner spans 3 rows but the image sits at the top; center the text on the banner */
       if(root.classList.contains("qx-mushaf-initial")){
         const bannerHeight = bannerWidth / MUSHAF_SURA_FRAME_RATIO;
         title.style.marginTop = Math.max(0,(bannerHeight - title.offsetHeight) / 2) + "px";
@@ -169,7 +167,7 @@
     return pages;
   }
 
-  /* প্রথম দুই পেজে হেডিং ৩ সারি নেয়, বাকি ১২ সারিতে লেখার লাইনগুলো সমান ফাঁকে ছড়িয়ে বসে */
+  /* On the first two pages the heading takes 3 rows; text lines are spread evenly over the remaining 12 */
   function mushafInitialRows(lines){
     if(!SURA_LINE.test(String(lines[0] || ""))) return null;
     let last = 0;
@@ -332,8 +330,8 @@
     const [plain,star]=await Promise.all([load("./images/mushaf-indopak-plain.svg.gz"),load("./images/mushaf-indopak-star.svg.gz")]);
     return {plain,star};
   }
-  /* সিজদার চিহ্ন বসবে সিজদার লাইনে, আয়াতের শুরুর লাইনে নয়:
-     আয়াতের শুরু থেকে তার নিজের আয়াত-নম্বরের লাইন পর্যন্ত সিজদা-চিহ্ন (۩ বা ইন্দোপাকের ࣛ) খোঁজো; না পেলে আয়াত-নম্বরের লাইন। */
+  /* Place the sajda mark on the sajda line, not the ayah's first line:
+     search from the ayah start to its own number line for the sajda sign (۩ or the IndoPak ࣛ); fall back to the number line. */
   function findSajdaPosition(pages, markerByKey, sura, aya, start){
     const target = markerByKey.get(sura + ":" + aya);
     if(!target || !start) return start;
@@ -346,7 +344,7 @@
     }
     return {pageIndex:target.pageIndex,lineIndex:target.lineIndex};
   }
-  /* ইন্দোপাক ফ্রেম SVG-তে মার্জিন-চিহ্নের গ্রুপ (qx-marker-১…৪) */
+  /* Margin-marker groups in the IndoPak frame SVG (qx-marker-1 to 4) */
   const MUSHAF_INDOPAK_MARKERS = 4;
   function buildIndopakFrameData(pages,meta){
     const suras=meta.suras,totalAyas=suras.reduce((sum,sura)=>sum+Number(sura.ayas||0),0);
@@ -408,7 +406,7 @@
       if(event.type==="juz")juzEvents.push(mapped);
       if(event.type==="hizb"||event.type==="sajda"||event.type==="manzil")eventsByPage[position.pageIndex].push(mapped);
     }
-    /* রুকু: মেটার তালিকা নয়, ইন্দোপাক লেখার নিজের রুকু-চিহ্ন (ࣖ, আয়াত-নম্বরের পরে) যে লাইনে আছে সেখানেই */
+    /* Ruku: use the line holding the IndoPak text's own ruku sign (ࣖ, after the ayah number), not the meta list */
     let rukuIndex=0;
     pages.forEach((page,pageIndex)=>page.forEach((line,lineIndex)=>{
       for(const match of String(line||"").matchAll(/\u08D6/gu)){
@@ -424,10 +422,10 @@
     markers.forEach(marker => { ayahPageMap[marker.ordinal] = marker.pageIndex; });
     return {eventsByPage,juzByPage,ayahPageMap};
   }
-  /* ইন্দোপাক মার্জিন-চিহ্ন: হিজব ✳, সিজদা (রোজেট), রুকু ع, মঞ্জিল (منزل + নম্বর)।
-     একই লাইনে একাধিক চিহ্ন হলে লাইনের মাঝ বরাবর উপর-নিচে সাজাও, যাতে একটার উপর আরেকটা না পড়ে। */
+  /* IndoPak margin markers: hizb ✳, sajda (rosette), ruku ع, manzil (منزل + number).
+     When several markers share a line, stack them around the line's center so they do not overlap. */
   const MUSHAF_INDOPAK_SYMBOL = { hizb:"#qx-sym-star", sajda:"#qx-sym-rosette", ruku:"#qx-sym-ruku", manzil:"#qx-sym-manzil" };
-  const MUSHAF_MARKER_STEP = 58; /* মেডেলের ব্যাস (৫৪) + ফাঁক, SVG একক */
+  const MUSHAF_MARKER_STEP = 58; /* Medal diameter (54) plus gap, in SVG units */
   function positionIndopakMarkers(page,pageIndex,frameData){
     if(!page||!frameData)return;
     const frame=page.querySelector(".qx-mushaf-frame");
@@ -630,7 +628,7 @@
     }
     window.qxCloseMushaf = closeMushaf;
 
-    /* ---- হেডার: শুধু নাম + সেটিং + বন্ধ ---- */
+    /* ---- Header: title, settings, close ---- */
     const header = document.createElement("header");
     header.className = "qx-mushaf-header";
     const closeBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-close","মুসহাফ বন্ধ করুন",MX_ICON.close,closeMushaf);
@@ -652,7 +650,7 @@
     const viewport = document.createElement("div");
     viewport.className = "qx-mushaf-viewport";
 
-    /* ---- ফুটার: তথ্য-সারি + আগের/স্লাইডার/পরের ---- */
+    /* ---- Footer: info row, previous / slider / next ---- */
     const navigation = document.createElement("div");
     navigation.className = "qx-mushaf-navigation";
     navigation.setAttribute("role","navigation");
@@ -683,7 +681,7 @@
     slider.className = "qx-mushaf-slider";
     slider.setAttribute("dir","rtl");
     slider.setAttribute("aria-label","পৃষ্ঠায় যান");
-    /* মুসহাফ ডান থেকে বামে: বাম বোতাম = পরের পৃষ্ঠা, ডান বোতাম = আগের পৃষ্ঠা */
+    /* The mushaf reads right to left: the left button is next page, the right button is previous page */
     const next = mxIconButton("qx-mushaf-navbtn","পরের পৃষ্ঠা",MX_ICON.left,() => showPage(pageNo+1));
     const previous = mxIconButton("qx-mushaf-navbtn","আগের পৃষ্ঠা",MX_ICON.right,() => showPage(pageNo-1));
     navRow.append(next,slider,previous);
@@ -721,7 +719,7 @@
     ayahWrap.append(ayahBackdrop,ayahPicker);
     ayahBackdrop.addEventListener("click",() => { ayahWrap.hidden = true; });
 
-    /* ---- সেটিং বটম শিট ---- */
+    /* ---- Settings bottom sheet ---- */
     const sheetWrap = document.createElement("div");
     sheetWrap.className = "qx-mushaf-sheetwrap";
     sheetWrap.setAttribute("aria-hidden","true");
@@ -861,7 +859,7 @@
     }
     backdrop.addEventListener("click",closeSheet);
 
-    /* টেনে নামিয়ে বন্ধ (swipe to dismiss) */
+    /* Swipe down to dismiss */
     let dragStartY = null, dragDy = 0, dragStartTime = 0;
     sheetHead.addEventListener("pointerdown",event => {
       dragStartY = event.clientY;
@@ -886,7 +884,7 @@
     sheetHead.addEventListener("pointerup",endDrag);
     sheetHead.addEventListener("pointercancel",endDrag);
 
-    /* ---- পৃষ্ঠা-ডেটা ও দেখানো ---- */
+    /* ---- Page data and display ---- */
     let pages = [];
     let pageSurah = [];
     let pageNo = 1;
@@ -951,7 +949,8 @@
       if(Number.isInteger(pageIndex)) showPage(pageIndex+1);
       ayahWrap.hidden = true;
     }
-    /* "৫০:২৫" = সূরা ৫০, আয়াত ২৫। শুধু "৫০" লিখলে সূরা ৫০-এর ১ নম্বর আয়াত। বাংলা/আরবি/ইংরেজি অঙ্ক ও যেকোনো বিভাজক (: . / - ,) চলবে */
+    /* "50:25" means surah 50, ayah 25; "50" alone means surah 50, ayah 1.
+       Accepts Bengali, Arabic and English digits and any separator (: . / - ,). */
     function parseAyahTarget(){
       if(!mushafMeta || !mushafMeta.suras) return null;
       const text = directAyah.value.replace(/[\u09E6-\u09EF]/g,d => String(d.charCodeAt(0)-0x09E6)).replace(/[\u0660-\u0669]/g,d => String(d.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,d => String(d.charCodeAt(0)-0x06F0));
@@ -994,11 +993,11 @@ slider.max = String(pages.length);
       });
       viewport.scrollTop = 0;
       try { localStorage.setItem("qx_mushaf_page",String(pageNo)); } catch(e) {}
-      // history: mushaf page as t:"m"
+      // History entry: mushaf page (t: "m")
       try{
         const _m = {t:"m", n:pageNo, y:0, m:layout, at: Date.now()};
         if(typeof qxPushHistory === "function") qxPushHistory(_m);
-        // also keep last as mushaf for resume
+        // Also store it as the last mushaf position, used to resume reading
         if(typeof reading !== "undefined"){
           reading = last = {t:"m", n:pageNo, y:0, m:layout, at: Date.now()};
           lsSet("last", last);
@@ -1105,7 +1104,7 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
       overlay.classList.toggle("qx-mushaf-controls-hidden");
     });
 
-    /* সোয়াইপ: ডানমুখী টান = পরের পৃষ্ঠা (ডান-থেকে-বামের বইয়ের নিয়ম) */
+    /* Swipe: a rightward drag goes to the next page (right-to-left book order) */
     let touchX = null, touchY = null;
     viewport.addEventListener("touchstart",event => {
       if(event.touches.length !== 1){ touchX = null; return; }

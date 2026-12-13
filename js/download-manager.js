@@ -415,7 +415,7 @@
     return Promise.resolve(window.confirm(message));
   }
 
-  // ---- নেটওয়ার্ক: ডিফল্টে শুধু Wi-Fi ----
+  // ---- Network: Wi-Fi only by default ----
   function connectionKind() {
     var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     var t = c && c.type;
@@ -1366,7 +1366,7 @@
     function renderSettingsPanel() {
       var current = readPackageMeta();
 
-      // ডাউনলোড
+      // Downloads
       content.appendChild(makeSectionHeader('ডাউনলোড'));
       var downloadList = makeListContainer();
       var mobileToggle = createButton('', function () {
@@ -1408,7 +1408,7 @@
       ));
       content.appendChild(downloadList);
 
-      // স্টোরেজ
+      // Storage
       content.appendChild(makeSectionHeader('স্টোরেজ'));
       var storageList = makeListContainer();
       var persistBtn = createButton('চালু করুন', function () {
@@ -1440,7 +1440,7 @@
       content.appendChild(storageList);
       refreshPersist();
 
-      // রক্ষণাবেক্ষণ
+      // Maintenance
       content.appendChild(makeSectionHeader('রক্ষণাবেক্ষণ'));
       var maintList = makeListContainer();
 
@@ -1481,7 +1481,7 @@
       ));
       content.appendChild(maintList);
 
-      // মুছে ফেলা
+      // Delete
       content.appendChild(makeSectionHeader('মুছে ফেলা'));
       var deleteList = makeListContainer();
       [
@@ -1768,7 +1768,7 @@
         });
       }
 
-      // Download করা থাকলে আগে লোকাল কপি; না থাকলে শুধু অনলাইনে সার্ভার থেকে পড়বে।
+      // Use the downloaded local copy when present; otherwise read from the server (online only).
       var savedPages = await contentGet('mushaf|madina-15|data');
       if (Array.isArray(savedPages) && savedPages.length === 604) return savedPages;
       try {
@@ -1784,7 +1784,7 @@
     getMushafFont: async function () {
       var savedFont = await contentGet('mushaf|madina-15|font');
       if (savedFont instanceof Blob && savedFont.size > 1000) return savedFont;
-      // অনলাইন পাঠের জন্য ফন্ট সাময়িকভাবে আনবে; IndexedDB-তে সংরক্ষণ করবে না।
+      // Fetch the font temporarily for online reading; it is not saved to IndexedDB.
       try {
         var response = await fetch('./fonts/digitalkhatt-new-madina-vf.woff2', { cache: 'no-store' });
         if (!response.ok) return null;
