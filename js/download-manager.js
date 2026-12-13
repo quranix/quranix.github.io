@@ -366,7 +366,8 @@
   }
 
   function fullAudioUrl(fileName) {
-    return new URL('audio/' + encodeURIComponent(fileName), document.baseURI).href;
+    var base = fullAudioNativePlugin() ? 'https://quranix.github.io/' : document.baseURI;
+    return new URL('audio/' + encodeURIComponent(fileName), base).href;
   }
 
   function loadFullAudioManifest() {
