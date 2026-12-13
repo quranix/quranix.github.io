@@ -7617,7 +7617,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     };
     var searchAllowed = pageSearchReady[activeMode] === true;
     if (searchBtn) searchBtn.hidden = !searchAllowed;
-    if (quranSettingsBtn) quranSettingsBtn.hidden = !isQuranHome;
+    if (quranSettingsBtn) quranSettingsBtn.hidden = !(isQuranHome || isQuranPage);
     var gridMenu = document.getElementById("gridMenu");
     if (gridMenu) gridMenu.hidden = !(isHomeDashboard || activeMode === "more");
 
