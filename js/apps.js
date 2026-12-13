@@ -6459,6 +6459,29 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
           download.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>downloading</span>';
           try {
             if (!navigator.onLine) throw new Error("ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন");
+            let downloadSettings = {};
+            try { downloadSettings = JSON.parse(localStorage.getItem("quranix_dm_settings") || "{}"); } catch(e) {}
+            if (!downloadSettings.mobileData) {
+              let connectionKind = "unknown";
+              const cap = window.Capacitor;
+              const nativePlugin = cap && typeof cap.isPluginAvailable === "function" &&
+                cap.isPluginAvailable("QuranixAudioDownloads") && cap.Plugins && cap.Plugins.QuranixAudioDownloads;
+              if (nativePlugin && typeof nativePlugin.getNetworkStatus === "function") {
+                const network = await nativePlugin.getNetworkStatus();
+                connectionKind = network && network.connected
+                  ? (network.type === "wifi" || network.type === "ethernet" ? "wifi" : network.type === "cellular" ? "cellular" : "unknown")
+                  : "none";
+              } else {
+                const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                connectionKind = connection && (connection.type === "wifi" || connection.type === "ethernet")
+                  ? "wifi" : connection && connection.type === "cellular" ? "cellular" : "unknown";
+              }
+              if (connectionKind === "cellular") throw new Error("ডাউনলোডের জন্য Wi-Fi লাগবে। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন");
+              if (connectionKind === "none") throw new Error("ইন্টারনেট সংযোগ নেই");
+              if (connectionKind !== "wifi" && !window.confirm("Wi-Fi সংযোগ নিশ্চিত করা যাচ্ছে না। মোবাইল ডেটায় ডাউনলোড চালাবেন?")) {
+                throw new Error("ডাউনলোড বাতিল করা হয়েছে");
+              }
+            }
             const manifest = await window.qxSurahAudioDownloads.manifest();
             const audioFile = manifest.find(item => Number(item.number) === Number(s.number));
             if (!audioFile) throw new Error("এই সূরার অডিও ফাইল পাওয়া যায়নি");
