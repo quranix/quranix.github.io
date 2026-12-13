@@ -22,7 +22,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 497900
+      "bytes": 497825
     },
     {
       "url": "./js/mushaf.js",
@@ -93,7 +93,7 @@
       "bytes": 6884
     }
   ],
-  "size_bytes": 4080274,
+  "size_bytes": 4080199,
   "manifest_version": 2,
   "platforms": {
     "browser": {
