@@ -1,14 +1,9 @@
-/* sw.js - RECOMMENDED FINAL
-   WHAT IT IS: service worker for Quranix. Offline cache for app files, fonts and icons.
-   LOADED BY: js/apps.js (navigator.serviceWorker.register)
-*/
-
 const CACHE = 'quranix-v2.0.311';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 
-// এগুলো প্রথমবার প্রয়োজন হলে cache হবে; পরের SW আপডেটে আগে থেকে cache থাকলেই যাচাই হবে।
+// Cached on first use. Later service worker updates only revalidate copies that are already cached.
 const LAZY_ASSETS = [
   './data/mushaf-indopak-15.json',
   './data/mushaf-meta.json',
@@ -18,9 +13,6 @@ const LAZY_ASSETS = [
   './images/mushaf-indopak-star.svg.gz',
   './fonts/digitalkhatt-indopak-vf.woff2',
   './fonts/noorehuda.ttf',
-  './images/mushaf-ayaframe.svg',
-  './images/madani-border-gold.png',
-  './images/indopak-border-color.png',
   './fonts/material-symbols-rounded-w300.woff2',
   './fonts/islamic-icons.ttf',
   './fonts/hind-siliguri-300.woff',
@@ -46,6 +38,7 @@ const LAZY_ASSETS = [
   './js/doqx.js'
 ];
 
+// Precached when the service worker installs.
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -83,8 +76,8 @@ async function cleanOldCaches() {
   );
 }
 
-/* পুরোনো Cache API কপির validator দিয়ে সার্ভার যাচাই করে।
-   304 হলে আগের কপি অক্ষত থাকে; 200 হলে নতুন কপি সংরক্ষণ হয়। */
+/* Revalidates an asset with the validators (ETag/Last-Modified) of the previously cached copy.
+   A 304 response keeps the old copy; a 200 response stores the new one. */
 async function refreshCachedAsset(cache, url, required, previousCache) {
   let previous = null;
   try {
@@ -154,8 +147,8 @@ async function copyCacheEntries(source, target) {
   }
 }
 
-/* প্রথমবার নতুন updater বসানোর সময় পুরোনো আচরণে core cache তৈরি হয়।
-   marker বসে গেলে পরের সব সংস্করণ ব্যবহারকারীর Update বাটন না চাপা পর্যন্ত অপেক্ষা করে। */
+/* First install of the manual updater: build the core cache and write the marker.
+   Once the marker exists, later versions wait until the user taps the Update button. */
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const previousCache = await previousAppCache();
@@ -206,9 +199,9 @@ async function cacheFirst(request, cacheRequest) {
   }
 }
 
-/* নোটিফিকেশনে ক্লিক করলে data.url-এর পেজ খোলে (যেমন ./?action=prayer)।
-   অ্যাপের উইন্ডো খোলা থাকলে সেটিই ফোকাস করে ওই পেজে নেয়, না থাকলে নতুন উইন্ডো খোলে।
-   শুধু এই সাইটের স্কোপের ভেতরের URL গ্রহণ করে; অন্য কিছু হলে অ্যাপের হোমে নেয়। */
+/* A notification click opens the page in data.url (for example ./?action=prayer).
+   An open app window is focused and moved to that page; otherwise a new window opens.
+   Only URLs inside this site's scope are accepted; anything else opens the app home. */
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const data = event.notification.data || {};
@@ -288,7 +281,7 @@ self.addEventListener('fetch', event => {
   if (/\.(mp3|m4a|ogg|wav|aac)$/i.test(url.pathname)) return;
   // Madinah Mushaf is stored only after the user's explicit Download Manager action.
   if (/\/data\/mushaf-madina-15\.json$|\/fonts\/digitalkhatt-new-madina-vf\.woff2$/i.test(url.pathname)) return;
-  // নেভিগেশনে ?action=... (শর্টকাট) ও ?share_*=... (শেয়ার) থাকলেও অফলাইনে ক্যাশ থেকে পেজ খুলতে query বাদ দিয়ে মেলানো হয়।
+  // Ignore the query string on navigations (?action=... shortcuts, ?share_*=... share target) so the cached page still opens offline.
   const ignoreSearch = request.mode === 'navigate' || url.pathname.includes('/api/') || url.pathname.includes('quran-data');
   const cacheRequest = ignoreSearch ? new Request(url.origin + url.pathname) : request;
   if (isCodeRequest(request, url)) {
@@ -297,26 +290,3 @@ self.addEventListener('fetch', event => {
     event.respondWith(cacheFirst(request, cacheRequest));
   }
 });
-
-/*
- * MATERIAL SYMBOLS — ICON REFERENCE
- *
- * ব্যবহৃত (বর্তমান অ্যাপের HTML/JS-এ পাওয়া গেছে):
- * add, article, bedtime, calendar_month, center_focus_strong,
- * chevron_left, chevron_right, close, dashboard_2_edit, download,
- * explore, folder_open, format_list_bulleted, fullscreen_exit,
- * headphones, home, keyboard_arrow_down, menu_book, pause,
- * play_arrow, refresh, remove, repeat, repeat_one, search,
- * settings, share, skip_next, skip_previous, smartphone,
- * text_fields, tune, volume_up, volunteer_activism
- *
- * অব্যবহৃত / ভবিষ্যৎ ব্যবহারের জন্য:
- * dictionary, help_center, brightness_6, progress_activity,
- * touch_app, pan_tool_alt
- *
- * নোট:
- * - এটি শুধু রেফারেন্স; কোনো আইকন লোড বা সক্রিয় করে না।
- * - Islamic Icons (islamic-icons.ttf) আলাদা আইকন ফন্ট;
- *   তার data-i কোডগুলো Material Symbols নয়।
- * - কোনো আইকন ব্যবহারে যুক্ত হলে এই তালিকা হালনাগাদ করতে হবে।
- */
