@@ -2638,18 +2638,7 @@ function renderTabs(){
     };
     tabsEl.appendChild(b);
   });
-  const mushafWrap = document.createElement("span");
-  mushafWrap.setAttribute("role", "presentation");
-  mushafWrap.style.display = "inline-flex";
-  const mushafBtn = document.createElement("button");
-  mushafBtn.type = "button";
-  mushafBtn.className = "qx-mushaf-tab-action";
-  mushafBtn.setAttribute("aria-label", "মুসহাফ পাঠ খুলুন");
-  mushafBtn.title = "মুসহাফ পাঠ";
-  mushafBtn.textContent = "মুসহাফ পাঠ";
-  mushafBtn.onclick = () => { if (typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); };
-  mushafWrap.appendChild(mushafBtn);
-  tabsEl.appendChild(mushafWrap);
+
 }
 // [TABS: Quran tab bar] end
 
@@ -3844,6 +3833,12 @@ function ayahCard(label, ar, bn, a, removable){
   const ar_ = document.createElement("div"); ar_.className = "ar"; ar_.dataset.raw = ar; if(a){ ar_.dataset.surah = a.s.number; ar_.dataset.ayah = a.no; } if(window.renderAyahArabic){ ar_.innerHTML = window.renderAyahArabic(ar, a?a.s.number:0, a?a.no:0); } else { ar_.textContent = ar; }
   const b = document.createElement("div"); b.className = "bn"; b.textContent = bn;
   d.appendChild(no); d.appendChild(ar_); d.appendChild(b);
+  // Double-click/tap the ayah text to save it; action buttons keep their own behavior.
+  d.addEventListener("dblclick", function(e){
+    if (!a || !st || (e.target && e.target.closest && e.target.closest("button, a, input, textarea, select, .ayah-menu"))) return;
+    e.preventDefault();
+    st.click();
+  });
   // Ayah-card click no longer opens Tafsir; Tafsir remains available in the ... menu.
   return d;
 }
