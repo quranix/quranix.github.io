@@ -13,7 +13,8 @@
   style.textContent += "\n.qx-mushaf-ayah-hint{flex:none;min-height:20px;margin-top:-4px;padding:0 4px;font-size:var(--qx-fs-sm);color:var(--qx-meta-color)}\n.qx-mushaf-ayah-hint.bad{color:#b3261e}\n.qx-mushaf-ayah-picker input[aria-invalid=\"true\"]{border-color:#b3261e}\n";
   style.textContent += "\n.qx-mushaf-info{cursor:pointer}\n.qx-mushaf-ayah-picker-trigger{display:inline-flex;align-items:center;gap:8px;color:var(--qx-main-color)}\n.qx-mushaf-ayah-picker-trigger svg{width:20px;height:20px;flex:none}\n.qx-mushaf-ayah-picker-trigger span{color:var(--qx-meta-color)}\n";
   style.textContent += "\n.qx-mushaf-info{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}\n.qx-mushaf-ayah-picker-trigger{justify-self:start;color:var(--qx-meta-color)}\n.qx-mushaf-info-surah{justify-self:end}\n.qx-mushaf-info-icon{display:inline-flex;color:var(--qx-main-color)}\n.qx-mushaf-info-icon svg{width:26px;height:26px;stroke-width:2.4}\n";
-  style.textContent += "\n/* হেডারের মুসহাফ-বাছাই: বর্ডার ছাড়া, শিরোনামের মতো ড্রপডাউন */\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar{border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important}\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select{-webkit-appearance:none!important;appearance:none!important;border:0!important;outline:0!important;box-shadow:none!important;background-color:transparent!important;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px!important;min-height:44px;max-width:260px;padding:0 34px 0 16px!important;border-radius:999px!important;color:var(--qx-text-color);font-size:17px;font-weight:700;text-align:center;text-align-last:center;cursor:pointer}\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select:hover,.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select:focus-visible{background-color:var(--qx-bg)!important}\n/* ফুটারের তিনটা জিনিস এক সরলরেখায় */\n.qx-mushaf-overlay .qx-mushaf-info{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;gap:8px;min-height:44px;padding:0 4px!important}\n.qx-mushaf-overlay .qx-mushaf-info>*{display:flex!important;align-items:center!important;align-self:center!important;height:44px;margin:0!important;line-height:1.2!important}\n.qx-mushaf-overlay .qx-mushaf-ayah-picker-trigger{justify-self:start!important;padding:0 8px!important;font-size:15px;background:transparent;border:0}\n.qx-mushaf-overlay .qx-mushaf-info-icon{justify-self:center!important}\n.qx-mushaf-overlay .qx-mushaf-info-surah{justify-self:end!important;justify-content:flex-end;min-width:0}\n/* পৃষ্ঠা ও ফুটারের মাঝে ফাঁক */\n.qx-mushaf-overlay .qx-mushaf-viewport{margin-bottom:14px;padding-bottom:8px}\n.qx-mushaf-overlay .qx-mushaf-navigation{margin-top:0}\n";
+  style.textContent += "\n/* হেডারের মুসহাফ-বাছাই: বর্ডার ছাড়া, শিরোনামের মতো ড্রপডাউন */\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar{border:0;box-shadow:none;outline:0;background:transparent}\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select{-webkit-appearance:none;appearance:none;border:0;outline:0;box-shadow:none;background-color:transparent;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;min-height:44px;max-width:260px;padding:0 34px 0 16px;border-radius:999px;color:var(--qx-text-color);font-size:17px;font-weight:700;text-align:center;text-align-last:center;cursor:pointer}\n.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select:hover,.qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select:focus-visible{background-color:var(--qx-bg)}\n/* ফুটারের তিনটা জিনিস এক সরলরেখায় */\n.qx-mushaf-overlay .qx-mushaf-info{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:44px;padding:0 4px}\n.qx-mushaf-overlay .qx-mushaf-info>*{display:flex;align-items:center;align-self:center;height:44px;margin:0;line-height:1.2}\n.qx-mushaf-overlay .qx-mushaf-ayah-picker-trigger{justify-self:start;padding:0 8px;font-size:15px;background:transparent;border:0}\n.qx-mushaf-overlay .qx-mushaf-info-icon{justify-self:center}\n.qx-mushaf-overlay .qx-mushaf-info-surah{justify-self:end;justify-content:flex-end;min-width:0}\n/* পৃষ্ঠা ও ফুটারের মাঝে ফাঁক */\n.qx-mushaf-overlay .qx-mushaf-viewport{margin-bottom:14px;padding-bottom:8px}\n.qx-mushaf-overlay .qx-mushaf-navigation{margin-top:0}\n";
+  style.textContent += "\n/* অ্যাপের গ্লোবাল input{margin-top:8px} যেন সরাসরি-নম্বর ঘরকে সরিয়ে না দেয় */\n.qx-mushaf-overlay .qx-mushaf-ayah-picker input,.qx-mushaf-overlay .qx-mushaf-ayah-picker select{margin:0}\n";
   document.head.appendChild(style);
 })();
 
@@ -652,8 +653,9 @@
     viewport.className = "qx-mushaf-viewport";
 
     /* ---- ফুটার: তথ্য-সারি + আগের/স্লাইডার/পরের ---- */
-    const navigation = document.createElement("nav");
+    const navigation = document.createElement("div");
     navigation.className = "qx-mushaf-navigation";
+    navigation.setAttribute("role","navigation");
     const infoRow = document.createElement("div");
     infoRow.className = "qx-mushaf-info";
     const infoPage = document.createElement("button");
@@ -919,7 +921,7 @@
         const item = document.createElement("button");
         item.type = "button";
         item.setAttribute("role","option");
-        item.textContent = format(index+1)+". "+String(sura.bname || sura.tname || sura.name || "").replace(/^[\s0-9\u0966-\u096F\u09E6-\u09EF\u0660-\u0669.\-–—)]+/,"");
+        item.textContent = format(index+1)+". "+String((window.QX_BN_SURAH && window.QX_BN_SURAH[index]) || sura.bname || sura.tname || sura.name || "").replace(/^[\s0-9\u0966-\u096F\u09E6-\u09EF\u0660-\u0669.\-–—)]+/,"");
         item.addEventListener("click",() => selectSura(index+1,false));
         surahList.appendChild(item);
       });
@@ -959,7 +961,7 @@
       if(sura < 1 || sura > mushafMeta.suras.length) return {error:"সূরা ১ থেকে "+mxBn(mushafMeta.suras.length)+"-এর মধ্যে হতে হবে"};
       const info = mushafMeta.suras[sura-1], count = Number(info.ayas);
       if(aya < 1 || aya > count) return {error:"এই সূরায় আয়াত ১ থেকে "+mxBn(count)+" পর্যন্ত আছে"};
-      const name = String(info.bname || info.tname || info.name || "").replace(/^[\s0-9\u0966-\u096F\u09E6-\u09EF\u0660-\u0669.\-–—)]+/,"");
+      const name = String((window.QX_BN_SURAH && window.QX_BN_SURAH[sura-1]) || info.bname || info.tname || info.name || "").replace(/^[\s0-9\u0966-\u096F\u09E6-\u09EF\u0660-\u0669.\-–—)]+/,"");
       return {sura,aya,label:"সূরা "+name+" · আয়াত "+mxBn(aya)};
     }
     function updateAyahHint(){
