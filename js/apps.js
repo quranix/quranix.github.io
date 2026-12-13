@@ -6311,6 +6311,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   let activeFilter = "";
   let pageMode = "player";
   let selectedSurah = 0;
+  let downloadStatusTimer = null;
 
   function bnNumber(value){
     return String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[Number(d)]);
@@ -6333,6 +6334,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     return state && state.number ? getSurah(state.number) : getSurah(1);
   }
   function renderPage(surahNumber){
+    if (downloadStatusTimer) { window.clearInterval(downloadStatusTimer); downloadStatusTimer = null; }
     if (Number.isInteger(Number(surahNumber)) && Number(surahNumber) >= 1 && Number(surahNumber) <= 114) selectedSurah = Number(surahNumber);
     window.qxFullAudioPageOpen = true;
     pageMode = "player";
@@ -6498,6 +6500,15 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     search.addEventListener("keyup", renderList);
     page.querySelector("#qxFaListBack").addEventListener("click", renderPage);
     renderList();
+    if (downloadStatusTimer) window.clearInterval(downloadStatusTimer);
+    downloadStatusTimer = window.setInterval(function(){
+      if (!document.querySelector(".qx-full-audio-page .qx-fa-list")) {
+        window.clearInterval(downloadStatusTimer);
+        downloadStatusTimer = null;
+        return;
+      }
+      if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
+    }, 1800);
   }
   const HERO_ICONS = ["quran", "learn", "hadith", "asma", "kalima", "dua"];
   function updatePlayer(){
