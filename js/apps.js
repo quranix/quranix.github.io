@@ -6417,7 +6417,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     const circumference = 56.55;
     const dash = indeterminate ? "14 42.55" : String(circumference);
     const offset = indeterminate ? "0" : String(circumference * (1 - Math.max(0, Math.min(1, progress))));
-    return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" style="display:block;transform:rotate(-90deg)">' +
+    return '<svg class="qx-fa-ring' + (indeterminate ? ' is-waiting' : '') + '" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" style="display:block;transform:rotate(-90deg)">' +
+      '<rect x="9.25" y="9.25" width="5.5" height="5.5" rx="1" fill="currentColor"></rect>' +
       '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2.4"></circle>' +
       '<circle class="qx-fa-ring-arc" cx="12" cy="12" r="9" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="' + dash + '" stroke-dashoffset="' + offset + '" style="transition:stroke-dashoffset .5s linear"></circle></svg>';
   }
@@ -6460,16 +6461,20 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " পড়ুন");
     } else if (mode === "progress" || mode === "wait") {
       action.dataset.ready = "false";
-      action.disabled = true;
+      action.disabled = false;   // stays tappable: a second tap cancels
       const arc = action.querySelector(".qx-fa-ring-arc");
       if (mode === "progress" && previous.indexOf("progress:") === 0 && arc) {
         arc.setAttribute("stroke-dashoffset", String(56.55 * (1 - ratio)));   // move the arc only
       } else {
         action.innerHTML = downloadRing(ratio, mode === "wait");
       }
-      action.title = mode === "progress" ? "ডাউনলোড হচ্ছে · " + percent + "%" : "ডাউনলোড শুরু হয়েছে";
-      action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড হচ্ছে");
+      action.title = (mode === "progress" ? "ডাউনলোড হচ্ছে · " + percent + "%" : "ডাউনলোড শুরু হয়েছে") + " · বাতিল করতে চাপুন";
+      action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড বাতিল করুন");
     } else {
+      // The phone's download manager reports failure only through the status.
+      if (state === "failed" && previous && previous !== "idle" && typeof window.showToast === "function") {
+        window.showToast("সূরা " + bnNumber(number) + " ডাউনলোড ব্যর্থ, আবার চেষ্টা করুন");
+      }
       action.dataset.ready = "false";
       action.disabled = false;
       action.innerHTML = '<span class="ms" data-nosnippet>download</span>';
@@ -6557,6 +6562,18 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
             return;
           }
           if (!window.qxSurahAudioDownloads || action.disabled) return;
+          const current = action.dataset.dlState || "";
+          if (current === "wait" || current.indexOf("progress:") === 0) {
+            action.dataset.queued = "false";
+            try {
+              await window.qxSurahAudioDownloads.remove(s.number);
+              await refreshSurahDownloadProgress();
+              if (typeof window.showToast === "function") window.showToast("ডাউনলোড বাতিল হয়েছে");
+            } catch (error) {
+              if (typeof window.showToast === "function") window.showToast("ডাউনলোড বাতিল করা যায়নি");
+            }
+            return;
+          }
           action.disabled = true;
           action.dataset.queued = "true";
           action.dataset.dlState = "wait";
@@ -7102,6 +7119,22 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   function names(){ return (window.QX_BN_SURAH && window.QX_BN_SURAH.length === 114) ? window.QX_BN_SURAH : FALLBACK; }
   // Expose the Bengali surah names for other UI, including Juz boundaries.
   if (!window.QX_BN_SURAH || window.QX_BN_SURAH.length !== 114) window.QX_BN_SURAH = FALLBACK;
+  // Surah list, audio player and download manager read the Bengali names from here.
+  // Built on first read after the Quran data has loaded (it is still empty when this script runs).
+  if (!window.SURAH_META) {
+    var surahMetaCache = null;
+    Object.defineProperty(window, 'SURAH_META', {
+      configurable: true,
+      get: function () {
+        if (surahMetaCache) return surahMetaCache;
+        if (typeof surahs === 'undefined' || surahs.length !== 114) return undefined;
+        surahMetaCache = surahs.map(function (s) {
+          return { n: s.number, bn: names()[s.number - 1], ayahs: s.numberOfAyahs, name: s.englishName };
+        });
+        return surahMetaCache;
+      }
+    });
+  }
   function parseNum(text){
     var map = {"০":0,"১":1,"২":2,"৩":3,"৪":4,"৫":5,"৬":6,"৭":7,"৮":8,"৯":9}, out = "";
     String(text || "").split("").forEach(function(ch){ if (ch in map) out += map[ch]; else if (/\d/.test(ch)) out += ch; });
