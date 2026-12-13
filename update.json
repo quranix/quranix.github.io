@@ -1,7 +1,7 @@
 {
-  "version": "v2.0.315",
+  "version": "v2.0.316",
   "changes": [
-    "PDF viewer-এর লাইব্রেরি path ঠিক করা হয়েছে; PDF.js ও WASM ফাইল PWA-তে প্রথম ব্যবহারের পর অফলাইনে এবং Android bundle-এ পাওয়া যাবে।"
+    "সহিহ মুসলিমের অধ্যায় তালিকা ও নাম ঠিক করা হয়েছে; যেসব হাদিস অধ্যায় খুলছিল না সেগুলো ঠিক করা হয়েছে।"
   ],
   "files": [
     {
@@ -30,7 +30,7 @@
     },
     {
       "url": "./data/hadith.js",
-      "bytes": 136219
+      "bytes": 136205
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
@@ -83,9 +83,17 @@
     {
       "url": "./libs/wasm/qcms_bg.wasm",
       "bytes": 96589
+    },
+    {
+      "url": "./data/hadith/muslim/chapters.json",
+      "bytes": 7450
+    },
+    {
+      "url": "./data/hadith/muslim/meta.json",
+      "bytes": 6884
     }
   ],
-  "size_bytes": 4021848,
+  "size_bytes": 4036168,
   "manifest_version": 2,
   "platforms": {
     "browser": {

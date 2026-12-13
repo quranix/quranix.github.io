@@ -6311,6 +6311,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   let activeFilter = "";
   let pageMode = "player";
   let selectedSurah = 0;
+  let downloadStatusTimer = null;
 
   function bnNumber(value){
     return String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[Number(d)]);
@@ -6333,6 +6334,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     return state && state.number ? getSurah(state.number) : getSurah(1);
   }
   function renderPage(surahNumber){
+    if (downloadStatusTimer) { window.clearInterval(downloadStatusTimer); downloadStatusTimer = null; }
     if (Number.isInteger(Number(surahNumber)) && Number(surahNumber) >= 1 && Number(surahNumber) <= 114) selectedSurah = Number(surahNumber);
     window.qxFullAudioPageOpen = true;
     pageMode = "player";
@@ -6395,6 +6397,70 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       <div class="qx-fa-list" id="qxFaList"></div>`;
     const list = page.querySelector("#qxFaList");
     const search = page.querySelector("#qxFaSearch");
+    let audioStatusRefreshBusy = false;
+    const progressRing = (progress, indeterminate) => {
+      const circumference = 56.55;
+      const dash = indeterminate ? "14 42.55" : String(circumference);
+      const offset = indeterminate ? "0" : String(circumference * (1 - Math.max(0, Math.min(1, progress))));
+      return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" style="display:block;transform:rotate(-90deg)">' +
+        '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2.4"></circle>' +
+        '<circle cx="12" cy="12" r="9" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="' + dash + '" stroke-dashoffset="' + offset + '"></circle></svg>';
+    };
+    const refreshSurahDownloadProgress = async () => {
+      if (audioStatusRefreshBusy || !window.qxSurahAudioDownloads || typeof window.qxSurahAudioDownloads.getAll !== "function") return;
+      audioStatusRefreshBusy = true;
+      try {
+        const statuses = await window.qxSurahAudioDownloads.getAll();
+        const byNumber = new Map((Array.isArray(statuses) ? statuses : []).map(item => [Number(item.number), item]));
+        list.querySelectorAll(".qx-fa-row[data-surah]").forEach(row => {
+          const number = Number(row.dataset.surah);
+          const action = row.querySelector(".qx-fa-row-download");
+          const indicator = row.querySelector(".qx-fa-num-indicator");
+          if (!action || !indicator) return;
+          const status = byNumber.get(number);
+          const state = status && status.status;
+          if (state === "complete") {
+            action.dataset.ready = "true";
+            action.dataset.queued = "false";
+            action.disabled = false;
+            action.innerHTML = '<span class="ms" data-nosnippet>menu_book</span>';
+            action.title = "ডাউনলোড করা অডিও পড়ুন";
+            action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " পড়ুন");
+            indicator.style.background = "#16a34a";
+            return;
+          }
+          indicator.style.background = "transparent";
+          if (state === "running" || state === "pending" || state === "paused") {
+            action.dataset.ready = "false";
+            action.disabled = true;
+            const downloaded = Math.max(0, Number(status.bytesDownloaded) || 0);
+            const total = Math.max(0, Number(status.totalBytes) || 0);
+            const hasRealProgress = total > 0;
+            const ratio = hasRealProgress ? downloaded / total : 0;
+            action.innerHTML = progressRing(ratio, !hasRealProgress);
+            action.title = hasRealProgress
+              ? "ডাউনলোড হচ্ছে · " + Math.round(Math.max(0, Math.min(1, ratio)) * 100) + "%"
+              : "ডাউনলোড শুরু হয়েছে";
+            action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড হচ্ছে");
+            return;
+          }
+          if (action.dataset.queued === "true") {
+            action.disabled = true;
+            action.innerHTML = progressRing(0, true);
+            return;
+          }
+          action.dataset.ready = "false";
+          action.disabled = false;
+          action.innerHTML = '<span class="ms" data-nosnippet>download</span>';
+          action.title = "এই সূরার অডিও ডাউনলোড করুন";
+          action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড করুন");
+        });
+      } catch (error) {
+        console.warn("[Quranix] Surah audio progress refresh failed", error);
+      } finally {
+        audioStatusRefreshBusy = false;
+      }
+    };
     const renderList = () => {
       const query = search.value.trim().toLowerCase();
       list.innerHTML = "";
@@ -6416,19 +6482,73 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         row.setAttribute("role", "button"); row.setAttribute("tabindex", "0");
         row.setAttribute("aria-label", "সূরা " + bnNumber(s.number) + " এর প্লেয়ার খুলুন");
         const info = document.createElement("div"); info.className = "qx-fa-row-info";
+        const numIndicator = document.createElement("span");
+        numIndicator.className = "qx-fa-num-indicator";
+        numIndicator.style.cssText = "width:3px;height:31px;flex:0 0 3px;border-radius:3px;background:transparent;";
         const num = document.createElement("span"); num.className = "qx-fa-num"; num.textContent = bnNumber(s.number);
         const names = document.createElement("span"); names.className = "qx-fa-names";
         const surahMeta = window.SURAH_META && window.SURAH_META.find(item => Number(item.n) === Number(s.number));
         const primary = document.createElement("strong"); primary.textContent = surahMeta ? surahMeta.bn : (s.englishNameTranslation || ("সূরা " + bnNumber(s.number)));
         const secondary = document.createElement("small"); secondary.textContent = (s.englishName || "") + " · " + bnNumber(s.numberOfAyahs || (surahMeta && surahMeta.ayahs) || 0) + " আয়াত";
-        names.append(primary, secondary); info.append(num, names);
+        names.append(primary, secondary); info.append(numIndicator, num, names);
         const actions = document.createElement("div"); actions.className = "qx-fa-row-actions";
-        const read = document.createElement("button"); read.type = "button"; read.className = "qx-fa-row-read"; read.innerHTML = '<span class="ms" data-nosnippet>menu_book</span>'; read.title = "সূরা পড়ুন"; read.setAttribute("aria-label", "সূরা " + bnNumber(s.number) + " পড়ুন");
-        read.addEventListener("click", () => {
-          window.qxFullAudioPageOpen = false;
-          if (typeof openSurah === "function") openSurah(s.number);
-          const audioState = typeof window.qxGetFullSurahAudioState === "function" ? window.qxGetFullSurahAudioState() : null;
-          if(audioState && audioState.number && typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("full");
+        const action = document.createElement("button");
+        action.type = "button";
+        action.className = "qx-fa-row-read qx-fa-row-download";
+        action.dataset.ready = "false";
+        action.innerHTML = '<span class="ms" data-nosnippet>download</span>';
+        action.title = "এই সূরার অডিও ডাউনলোড করুন";
+        action.setAttribute("aria-label", "সূরা " + bnNumber(s.number) + " ডাউনলোড করুন");
+        action.addEventListener("click", async event => {
+          event.stopPropagation();
+          if (action.dataset.ready === "true") {
+            window.qxFullAudioPageOpen = false;
+            if (typeof openSurah === "function") openSurah(s.number);
+            const audioState = typeof window.qxGetFullSurahAudioState === "function" ? window.qxGetFullSurahAudioState() : null;
+            if (audioState && audioState.number && typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("full");
+            return;
+          }
+          if (!window.qxSurahAudioDownloads || action.disabled) return;
+          action.disabled = true;
+          action.dataset.queued = "true";
+          action.innerHTML = progressRing(0, true);
+          try {
+            if (!navigator.onLine) throw new Error("ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন");
+            let downloadSettings = {};
+            try { downloadSettings = JSON.parse(localStorage.getItem("quranix_dm_settings") || "{}"); } catch(e) {}
+            if (!downloadSettings.mobileData) {
+              let connectionKind = "unknown";
+              const cap = window.Capacitor;
+              const nativePlugin = cap && typeof cap.isPluginAvailable === "function" &&
+                cap.isPluginAvailable("QuranixAudioDownloads") && cap.Plugins && cap.Plugins.QuranixAudioDownloads;
+              if (nativePlugin && typeof nativePlugin.getNetworkStatus === "function") {
+                const network = await nativePlugin.getNetworkStatus();
+                connectionKind = network && network.connected
+                  ? (network.type === "wifi" || network.type === "ethernet" ? "wifi" : network.type === "cellular" ? "cellular" : "unknown")
+                  : "none";
+              } else {
+                const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                connectionKind = connection && (connection.type === "wifi" || connection.type === "ethernet")
+                  ? "wifi" : connection && connection.type === "cellular" ? "cellular" : "unknown";
+              }
+              if (connectionKind === "cellular") throw new Error("ডাউনলোডের জন্য Wi-Fi লাগবে। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন");
+              if (connectionKind === "none") throw new Error("ইন্টারনেট সংযোগ নেই");
+              if (connectionKind !== "wifi" && !window.confirm("Wi-Fi সংযোগ নিশ্চিত করা যাচ্ছে না। মোবাইল ডেটায় ডাউনলোড চালাবেন?")) {
+                throw new Error("ডাউনলোড বাতিল করা হয়েছে");
+              }
+            }
+            const manifest = await window.qxSurahAudioDownloads.manifest();
+            const audioFile = manifest.find(item => Number(item.number) === Number(s.number));
+            if (!audioFile) throw new Error("এই সূরার অডিও ফাইল পাওয়া যায়নি");
+            await window.qxSurahAudioDownloads.download(s.number, audioFile.file);
+            if (window.qxRefreshSurahAudioBadges) await window.qxRefreshSurahAudioBadges();
+          } catch (error) {
+            action.dataset.queued = "false";
+            action.disabled = false;
+            action.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>download</span>';
+            if (typeof window.showToast === "function") window.showToast(error.message || "ডাউনলোড শুরু করা যায়নি");
+            else console.warn("[Quranix] Surah audio download failed", error);
+          }
         });
         const play = document.createElement("button"); play.type = "button"; play.className = "qx-surah-audio-btn qx-fa-row-play"; play.dataset.surah = String(s.number); play.innerHTML = '<span class="ms" data-nosnippet>play_arrow</span>'; play.title = "সম্পূর্ণ সূরা শুনুন"; play.setAttribute("aria-label", "সূরা " + bnNumber(s.number) + " চালান");
         play.addEventListener("click", () => {
@@ -6452,10 +6572,12 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
             openAndPlay();
           }
         });
-        actions.append(read, play);
+        actions.append(action, play);
         row.append(info, actions); list.appendChild(row);
       });
       if (!rows.length) { const empty = document.createElement("p"); empty.className = "qx-fa-empty"; empty.textContent = "কোনো সূরা পাওয়া যায়নি।"; list.appendChild(empty); }
+      refreshSurahDownloadProgress();
+      if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
       if (window.qxSyncFullSurahAudioButtons) window.qxSyncFullSurahAudioButtons();
     };
     search.addEventListener("input", renderList);
@@ -6463,6 +6585,16 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     search.addEventListener("keyup", renderList);
     page.querySelector("#qxFaListBack").addEventListener("click", renderPage);
     renderList();
+    if (downloadStatusTimer) window.clearInterval(downloadStatusTimer);
+    downloadStatusTimer = window.setInterval(function(){
+      if (!document.querySelector(".qx-full-audio-page .qx-fa-list")) {
+        window.clearInterval(downloadStatusTimer);
+        downloadStatusTimer = null;
+        return;
+      }
+      refreshSurahDownloadProgress();
+      if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
+    }, 800);
   }
   const HERO_ICONS = ["quran", "learn", "hadith", "asma", "kalima", "dua"];
   function updatePlayer(){
@@ -6506,6 +6638,30 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     page.querySelectorAll(".qx-fa-row").forEach(row => row.classList.toggle("current", Number(row.dataset.surah) === state.number));
   }
   window.qxUpdateFullSurahAudioPage = updatePlayer;
+  window.qxRefreshSurahAudioBadges = async function(statuses){
+    if (!window.qxSurahAudioDownloads) return;
+    try {
+      statuses = Array.isArray(statuses) ? statuses : await window.qxSurahAudioDownloads.getAll();
+      const statusByNumber = new Map(statuses.map(item => [Number(item.number), item.status]));
+      document.querySelectorAll(".qx-fa-row").forEach(row => {
+        const number = Number(row.dataset.surah);
+        const state = statusByNumber.get(number) || "not_downloaded";
+        const ready = state === "complete";
+        const indicator = row.querySelector(".qx-fa-num-indicator");
+        const action = row.querySelector(".qx-fa-row-download");
+        const busy = ["pending", "running", "paused"].includes(state);
+        if (indicator) indicator.style.background = ready ? "#16A34A" : "transparent";
+        if (action) {
+          action.dataset.ready = ready ? "true" : "false";
+          action.disabled = busy;
+          action.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>' +
+            (ready ? "menu_book" : busy ? "progress_activity" : "download") + '</span>';
+          action.title = ready ? "সূরা পড়ুন" : busy ? "অডিও ডাউনলোড হচ্ছে" : "এই সূরার অডিও ডাউনলোড করুন";
+          action.setAttribute("aria-label", ready ? "সূরা " + bnNumber(number) + " পড়ুন" : busy ? "সূরা " + bnNumber(number) + " অডিও ডাউনলোড হচ্ছে" : "সূরা " + bnNumber(number) + " ডাউনলোড করুন");
+        }
+      });
+    } catch(e) {}
+  };
   window.qxOpenFullSurahAudioPage = renderPage;
 })();
 // [FULL-SURAH-AUDIO-PAGE] end
@@ -6608,7 +6764,10 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   }
 
   function audioUrl(file){
-    return new URL("audio/" + encodeURIComponent(file), document.baseURI).href;
+    const base = window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()
+      ? "https://quranix.github.io/"
+      : document.baseURI;
+    return new URL("audio/" + encodeURIComponent(file), base).href;
   }
 
   function releaseObjectUrl(){
@@ -6724,7 +6883,12 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       audio.pause();
       releaseObjectUrl();
       const url = audioUrl(item.file);
-      audio.src = url;   // Setting src starts loading; no separate load() call is needed
+      const localSource = window.qxSurahAudioDownloads
+        ? await window.qxSurahAudioDownloads.getSource(number, item.file).catch(() => null)
+        : null;
+      if (token !== requestToken) return;
+      if (localSource && localSource.indexOf("blob:") === 0) objectUrl = localSource;
+      audio.src = localSource || url;   // Downloaded local copy first; otherwise stream online.
 
       const playRequest = audio.play();
       if (playRequest && typeof playRequest.catch === "function") {
@@ -6734,6 +6898,15 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
             loading = false;
             if (typeof showToast === "function") showToast("অডিও চালাতে আবার সূরার Play বাটনে চাপুন।");
             syncButtons();
+            return;
+          }
+          if (localSource) {
+            releaseObjectUrl();
+            audio.src = url;
+            const onlinePlay = audio.play();
+            if (onlinePlay && typeof onlinePlay.catch === "function") {
+              onlinePlay.catch(() => fallbackToCachedAudio(number, token));
+            }
             return;
           }
           fallbackToCachedAudio(number, token);
