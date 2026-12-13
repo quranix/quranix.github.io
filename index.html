@@ -1,19 +1,4 @@
 <!DOCTYPE html>
-<!--
-QURANIX VERSION: <meta name="qx-app-version"> দেখুন
-QX FILE EDIT RULES
-1. NO OVERRIDE RULE - Do not add duplicate rules that override previous ones. Edit existing rule directly.
-2. NO !important - Never use !important in any CSS.
-3. NO KEEPING OLD RULE + ADDING NEW RULE - When changing a rule, replace old rule, do not keep old and add new.
-4. DO NOT MINIFY OR MAKE UNREADABLE - Keep code formatted, readable, with line breaks.
-
-ABOUT THIS FILE
-- This file has the page markup only. CSS is in css/settings.css (fonts-themes, base, txt-audio, picker) then css/features.css (tools, settings panel, donate); keep this link order.
-- The JavaScript is in separate files. Do not change the script order at the bottom of this file:
-  quran-data.js, data/topics-dictionary.js, data/district.js, js/quran.js, js/download-manager.js, data/hadith.js, js/core.js, js/apps.js
-- After you change any file in the app, raise the CACHE number in sw.js so offline users get the new files.
-- Every block has [NAME] start and [NAME] end markers. Keep them. When you add a new function or block, add its markers.
--->
 <html lang="bn" translate="no" class="notranslate qx-booting">
 <head>
 <meta charset="utf-8">
@@ -90,7 +75,7 @@ ABOUT THIS FILE
 })();
 </script>
 <script>
-/* [IN-APP-DETECT] start — isInApp(): অ্যাপের ভিতরে (ইনস্টল করা PWA / Capacitor / TWA) চললে true; সাধারণ ব্রাউজার ট্যাবে false */
+/* [IN-APP-DETECT] start — isInApp() is true inside an installed PWA, Capacitor or TWA, and false in a normal browser tab */
 (function(){
   function mm(q){ try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch(e){ return false; } }
   window.isInApp = function(){
@@ -207,9 +192,7 @@ ABOUT THIS FILE
 </div>
 <!-- [CONTROLS] end -->
 
-<!-- [QURAN-FEATURE-CONTROLS] removed: moved to grid menu (gQuick) -->
 
-<!-- [HIFZ-BAR] removed: Hifz is controlled by the single Quran feature toggle -->
 
 
 <!-- [TAJWEED-LEGEND] start -->
@@ -227,7 +210,7 @@ ABOUT THIS FILE
   <div class="audio-inner qx-audio-v3">
     <!-- [AUDIO-BAR > Title and top buttons item] -->
     <div class="audio-top-row"><div class="audio-info"><b id="audioTitle">সূরা · আয়াত</b><small id="audioReciterLabel">মিশারি রশিদ আল-আফাসি</small></div><div class="audio-top-actions"><button id="audioHide" type="button" aria-label="মিনিমাইজ"><span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_down</span></button><button id="audioClose" type="button" aria-label="প্লেয়ার বন্ধ করো"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div></div>
-    <!-- [AUDIO-BAR > Time item: directly below the #D9E6E5 title banner] -->
+    <!-- [AUDIO-BAR > Time item] -->
     <div class="audio-bottom"><span id="audioCurrentTime">০:০০</span><div class="audio-progress-top"><input id="audioSeek" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="অডিও অগ্রগতি"><div class="audio-progress-fill" id="audioProgressFill"></div></div><span id="audioDuration">০:০০</span></div>
     <!-- [AUDIO-BAR > Controls item] -->
     <div class="audio-ctrls qx-audio-ctrls-v3"><button id="audioRepeat" type="button" class="qx-side-btn" aria-label="আয়াত পুনরাবৃত্তি চালু করুন" aria-pressed="false"><span class="ms" aria-hidden="true" data-nosnippet>repeat_one</span></button><button id="audioPrev" type="button" class="qx-side-btn" aria-label="আগের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_previous</span></button><button id="audioPlayPause" type="button" class="qx-center-btn primary" aria-label="অডিও চালাও"><span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span></button><button id="audioNext" type="button" class="qx-side-btn" aria-label="পরের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_next</span></button><button id="audioTimerControl" type="button" class="qx-side-btn qx-audio-speed-btn" aria-label="অডিও গতি: ১ গুণ; স্লিপ টাইমারের জন্য ওপরের তীর কী চাপুন অথবা লং প্রেস করুন" title="গতি: ১×"><span class="ms" aria-hidden="true" data-nosnippet>timer</span><span class="qx-speed-label">১×</span></button></div>
@@ -244,7 +227,7 @@ ABOUT THIS FILE
 
 <!-- [QURAN-READER-CONTROLS] start -->
 <div id="quranFeatureControls" role="group" aria-label="কুরআন পাঠের নিয়ন্ত্রণ">
-  <!-- [QURAN-READER-CONTROLS > Auto scroll panel: same row, left of the auto scroll button] -->
+  <!-- [QURAN-READER-CONTROLS > Auto scroll panel] -->
   <div id="qxAutoScrollFloat" class="qx-auto-scroll-float" hidden role="group" aria-label="অটো স্ক্রল কন্ট্রোল">
     <button id="qxAutoScrollCollapse" type="button" aria-label="অটো স্ক্রল বার গুটিয়ে রাখুন" title="গুটিয়ে রাখুন"><span class="ms" aria-hidden="true" data-nosnippet>chevron_left</span></button>
     <button id="qxAutoScrollFloatToggle" type="button" aria-label="অটো স্ক্রল পজ করুন" title="পজ"><span class="ms" aria-hidden="true" data-nosnippet>pause</span></button>
@@ -293,8 +276,8 @@ ABOUT THIS FILE
 <!-- [GRID-POPUP] end -->
 <!-- [SCRIPTS] start -->
 <script>
-/* [AUDIO-BAR-HEIGHT] start — প্লেয়ার বারের উচ্চতা --qx-audio-h এ রাখে, যাতে বারের নিচে শেষ আয়াত ঢাকা না পড়ে।
-   অটো স্ক্রল ও "নিজে স্ক্রল করলে বন্ধ" লজিক এখন js/quran.js এ। */
+/* [AUDIO-BAR-HEIGHT] start — stores the player bar height in --qx-audio-h so the last ayah is not hidden behind the bar.
+   The auto-scroll and stop-on-manual-scroll logic lives in js/quran.js. */
 (function(){
   function bar(){ return document.getElementById('audioBar'); }
   function setBarH(){
@@ -345,7 +328,7 @@ ABOUT THIS FILE
 <script>
 /* [DONATE-POPUP] start */
 (function(){
-  /* একই নম্বরের ওয়ালেটগুলো একটি কার্ডে দেখায়; নম্বর আলাদা হলে আলাদা কার্ড হবে */
+  /* Wallets with the same number are shown in one card; different numbers get separate cards. */
   var WALLETS = [
     { name: 'bKash',  number: '01627168957', color: '#e2136e', pkg: 'com.bKash.customerapp', site: 'https://www.bkash.com/' },
     { name: 'Nagad',  number: '01627168957', color: '#d9531e', pkg: 'com.konasl.nagad', site: 'https://nagad.com.bd/' },
@@ -363,7 +346,7 @@ ABOUT THIS FILE
   var box = document.getElementById('gridPopupBox');
   if (!overlay || !box) return;
 
-  /* নম্বরে x থাকলে সেটা এখনো বসানো হয়নি ধরা হয় */
+  /* A number containing x is treated as a placeholder that has not been filled in yet. */
   function isReady(number){ return !/x/i.test(number); }
 
   function groupByNumber(){
@@ -449,7 +432,7 @@ ABOUT THIS FILE
     box.scrollTop = 0;
   }
 
-  /* বন্ধ হলে focus আগের জায়গায় ফেরে */
+  /* On close, focus returns to the element that opened the popup. */
   var lastFocus = null;
   new MutationObserver(function(){
     if (!lastFocus || overlay.classList.contains('open')) return;
@@ -490,7 +473,7 @@ ABOUT THIS FILE
     });
   }
 
-  /* বাটনের লেখা কিছুক্ষণের জন্য বদলে আগের অবস্থায় ফেরায় */
+  /* Temporarily changes the button label, then restores it. */
   function flashLabel(btn, text, icon){
     var label = btn.querySelector('.qx-copy-label') || btn.querySelector('.qx-share-label');
     var svg = btn.querySelector('svg');
@@ -537,18 +520,18 @@ ABOUT THIS FILE
       if (siteUrl.protocol === 'https:') site = siteUrl.href;
     }catch(e){}
 
-    /* নতুন ট্যাবটি ক্লিকের সময় খুলি, যাতে ব্রাউজারের popup blocker বাধা না দেয়। */
+    /* Open the new tab during the click itself so the browser's popup blocker allows it. */
     var opened = null;
     if (!isAndroid) {
       opened = window.open('about:blank', '_blank');
       if (opened) opened.opener = null;
     }
 
-    /* Clipboard write ক্লিকের user gesture-এর মধ্যেই শুরু করি। Android intent
-       navigation-ও একই gesture-এ চালাই, যাতে ব্রাউজার app launch আটকে না দেয়। */
+    /* Start the clipboard write inside the click gesture. The Android intent
+       navigation runs in the same gesture so the browser does not block the app launch. */
     var copyResult = copyText(number);
     if (isAndroid) {
-      /* ইনস্টল থাকলে MAIN/LAUNCHER intent দিয়ে অ্যাপ; না থাকলে Play Store */
+      /* Open the app through a MAIN/LAUNCHER intent if installed, otherwise the Play Store. */
       location.href = launch;
     } else if (opened && site) {
       opened.location.href = site;
@@ -578,7 +561,7 @@ ABOUT THIS FILE
     });
   }
 
-  /* apps.js-এর openPopup('donate'), সার্চ রেজাল্ট ও core.js-এর মেনু এই হুক দিয়ে সহযোগিতা পপআপ খোলে */
+  /* Hook used by openPopup('donate') in apps.js, search results and the menu in core.js to open the support popup. */
   window.qxOpenDonate = openDonate;
 
   box.addEventListener('click', function(e){
@@ -614,7 +597,7 @@ window.addEventListener('load', function(){
 /* [SPLASH-HIDE] end */
 </script>
 <script>
-/* [NAV-HEIGHT] start — ফুটারের আসল উচ্চতা --qx-nav-h এ রাখে, যাতে প্লেয়ার পেজ ঠিক জায়গায় বসে */
+/* [NAV-HEIGHT] start — stores the real footer height in --qx-nav-h so the player page sits in the right place */
 (function(){
   function setNavH(){
     var n = document.querySelector('nav');

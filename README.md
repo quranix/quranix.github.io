@@ -1,77 +1,129 @@
 # Quranix | বাংলা কুরআন
 
-বাংলা কুরআন পড়া, শোনা ও আমল ট্র্যাক করার একটি web app / PWA। প্রকল্পের লক্ষ্য offline-first ব্যবহার, বিনামূল্যে মূল ফিচার এবং বিনামূল্যের hosting বজায় রাখা.
+বাংলা কুরআন পড়া, শোনা ও আমল ট্র্যাক করার একটি web app (PWA)। প্রকল্পের লক্ষ্য offline-first ব্যবহার, বিনামূল্যে মূল ফিচার এবং বিনামূল্যের hosting বজায় রাখা।
 
-## প্রধান ফিচার
+Live: <https://quranix.github.io/>
 
-* কুরআন পড়া, সূরা/পারা browsing ও reader
+## Features
+
+* কুরআন পড়া, সূরা/পারা browsing ও reader, মুসহাফ (Indo-Pak ও Madina, ১৫ লাইন)
 * অনুবাদ, তাফসির, শব্দে-শব্দে, তাজউইদ ও হিফজ-সংক্রান্ত সুবিধা
-* অডিও তেলাওয়াত ও offline audio
-* দোয়া, তাসবিহ, হাদিস ও ৯৯ নাম
-* নামাজের সময়, কিবলা ও নামাজ শিক্ষা
+* অডিও তেলাওয়াত ও offline audio
+* দোয়া, তাসবিহ, হাদিস ও ৯৯ নাম
+* নামাজের সময়, কিবলা ও নামাজ শিক্ষা
 * হিজরি/রমজান, খতম ও Tracker
 * Dictionary, Topics, Download Manager ও Backup/Restore
 
-## Repository Structure \& File Map
+## File Map
 
-|Path|দায়িত্ব|
-|-|-|
-|`index.html`|App shell, page containers, header/footer, CSS links ও script loading order|
-|`css/settings.css`|Settings, theme selection, settings popup ও সংশ্লিষ্ট styles|
-|`css/features.css`|Quran reader, tools, page components ও responsive feature styles|
-|`js/quran.js`|Merged Quran UI layer: reader, Surah/Juz, ayah cards, audio UI, topics, dictionary, Hadith views, notes/bookmarks ও 99 Names cards|
-|`js/core.js`|Shared picker, navigation, dialogs, grid/More menu ও core app behavior|
-|`js/apps.js`|Settings, backup/restore, Help/Donate, Prayer, Dua, Tasbih, Ramadan, Tracker, PWA ও অন্যান্য app features|
-|`quran-data.js`|Main Quran text/data|
-|`data/topics-dictionary.js`|Topics এবং 150-word dictionary data|
-|`data/district.js`|District/upazila data, coordinates ও district image mapping|
-|`data/hadith.js`|Hadith local chunk loader ও copy/share behavior|
-|`data/hadith/`|Hadith books/chapter datasets|
-|`data/districts/`|জেলার ছবি; কোন জেলার কোন ছবি তা `data/district.js`-এ নির্ধারিত|
-|`audio/surah-audio-manifest.json`|পূর্ণ সূরা অডিওর manifest; `sw.js`-এর core asset|
-|`themes.json`|Built-in ও seasonal theme catalog|
-|`manifest.json`|PWA name, display settings ও install metadata|
-|`sw.js`|Service Worker, core/optional asset cache, cache cleanup ও offline fetch behavior|
-|`fonts/`, `icons/`|Font, icon-font, favicon ও PWA icon assets|
+### Root
 
-### CSS loading order
+| Path | ভূমিকা |
+|---|---|
+| `index.html` | App shell: page markup, head metadata, boot scripts, CSS link ও script loading order |
+| `sw.js` | Service Worker: core ও lazy asset cache, পুরোনো cache পরিষ্কার, offline fetch |
+| `manifest.json` | PWA নাম, display সেটিংস ও install metadata |
+| `themes.json` | Built-in ও seasonal theme catalog |
+| `update.json` | Manual update-এর তথ্য: ভার্সন, পরিবর্তনের তালিকা ও ফাইলের আকার |
+| `quran-data.js` | আরবি কুরআন ও বাংলা অনুবাদের মূল ডেটা (একটাই লাইনে, হাতে এডিট করা হয় না) |
 
-`index.html`-এ বর্তমানে:
+### `css/`
+
+| Path | ভূমিকা |
+|---|---|
+| `css/settings.css` | Core layer: font, theme variable, base style, reader ও audio player, custom picker |
+| `css/features.css` | Feature layer: tools page, settings panel, theme picker, dashboard editor, download ও support |
+
+### `js/`
+
+| Path | ভূমিকা |
+|---|---|
+| `js/quran.js` | Quran UI layer: home, সূরা/পারা তালিকা, reader, ayah card, audio, ৯৯ নাম, নোট, বুকমার্ক, topics ও dictionary |
+| `js/download-manager.js` | Download Manager-এর UI ও logic |
+| `js/core.js` | Core UI: picker, navigation, dialog, grid/More menu, search ও app mode |
+| `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান, tracker ও অন্যান্য feature page |
+| `js/mushaf.js` | Mushaf reader: আলাদা renderer ও নিজস্ব style |
+
+### `data/`
+
+| Path | ভূমিকা |
+|---|---|
+| `data/topics-dictionary.js` | বিষয়ভিত্তিক আয়াত (`QX_TOPICS`) ও ১৫০ শব্দের অভিধান (`QX_DICT150`) |
+| `data/district.js` | বিভাগ, জেলা, থানা/উপজেলা, স্থানাঙ্ক ও জেলার ছবির তালিকা |
+| `data/hadith.js` | ছোট হাদিস সংকলন, হাদিস পেজ ও কুতুবুস সিত্তাহর chunk loader |
+| `data/hadith/` | ছয় গ্রন্থের হাদিসের chunk ফাইল (প্রতি গ্রন্থের আলাদা ফোল্ডার) |
+| `data/tafsir-groups.js` | তাফসিরের আয়াত-গুচ্ছের সূচি (তাফসিরের লেখা নেই, শুধু কোন আয়াত একসাথে) |
+| `data/mushaf-*.json` | মুসহাফের পেজ-লাইন ডেটা ও meta |
+| `data/districts/` | জেলার ছবি; কোন জেলার কোন ছবি তা `data/district.js`-এ ঠিক করা |
+
+### Assets ও docs
+
+| Path | ভূমিকা |
+|---|---|
+| `audio/` | সূরা অডিও ও `surah-audio-manifest.json` (`sw.js`-এর core asset) |
+| `images/` | মুসহাফের পেজ-ফ্রেম ও অলংকরণ (SVG) |
+| `fonts/` | Font ও icon-font ফাইল |
+| `icons/` | Favicon ও PWA icon |
+| `docs/` | প্রকল্পের নথি, মুসহাফের উৎস ও font license (`docs/licence/`) |
+
+## Loading Order
+
+`index.html`-এ CSS-এর ক্রম:
 
 1. `css/settings.css`
 2. `css/features.css`
 
-### JavaScript loading order declared in index.html
+`index.html`-এ JavaScript-এর ক্রম:
 
 1. `quran-data.js`
 2. `data/topics-dictionary.js`
 3. `data/district.js`
 4. `js/quran.js`
-5. `data/hadith.js`
-6. `js/core.js`
-7. `js/apps.js`
+5. `js/download-manager.js`
+6. `data/hadith.js`
+7. `js/core.js`
+8. `js/apps.js`
+9. `js/mushaf.js`
 
+## Data & Content Sources
 
-
-## Data \& content sources
-
-* **Offline translation:** মুহিউদ্দীন খান; `quran-data.js`-এ bundled।
-* **Online translation:** ডঃ আবু বকর মুহাম্মাদ যাকারিয়া; QuranEnc থেকে আসে। QuranEnc-এর terms অনুযায়ী source attribution বজায় রাখতে হবে।
+* **Offline translation:** মুহিউদ্দীন খান, সূত্র alquran.cloud; `quran-data.js`-এ বিল্ট-ইন।
+* **Online translation:** ডঃ আবু বকর মুহাম্মাদ যাকারিয়া; QuranEnc থেকে আসে। QuranEnc-এর শর্ত অনুযায়ী সূত্রসহ, কোনো বদল ছাড়া দেখাতে হবে।
 * **Topics ও word roots:** Quranic Arabic Corpus (Morphology v0.4)।
-* **Fonts:** Font license ও attribution notice `docs/licence/`-এ রাখা আছে।
+* **Mushaf text:** DigitalKhatt; বিস্তারিত `docs/source/MUSHAF-SOURCES.md`-এ।
+* **Fonts:** প্রতিটি font-এর license `docs/licence/`-এ রাখা আছে।
 
-## Development rules
+## Icon Fonts
 
-* কোনো পরিবর্তনের আগে বর্তমান source, function, selector, event ও data dependency যাচাই করুন।
-* Existing function বা CSS selector-এর duplicate তৈরি করবেন না।
-* CSS-এ `!important` বা নতুন override স্তূপ করবেন না; existing rule সম্পাদনা করুন।
-* `\[NAME] start/end` marker, CSS rule order ও JavaScript load order অকারণে পরিবর্তন করবেন না।
-* Feature-এর বাইরে unrelated code পরিবর্তন করবেন না।
-* সব source, data, style ও asset পরিবর্তন শেষ হওয়ার পরেই `sw.js`-এর asset list/cache version update করুন।
-* Syntax/static checks এবং বাস্তব browser/device tests আলাদা করে report করুন; যে পরীক্ষা হয়নি, সেটি হয়েছে বলা যাবে না।
-* Notification, location, sensor বা device integration user-এর স্পষ্ট permission ছাড়া চালু করা যাবে না।
+* **Material Symbols** (`fonts/material-symbols-rounded*.woff2`): এই তালিকা শুধু রেফারেন্স, কোনো icon লোড করে না। ব্যবহৃত: `add`, `article`, `bedtime`, `calendar_month`, `center_focus_strong`, `chevron_left`, `chevron_right`, `close`, `dashboard_2_edit`, `download`, `explore`, `folder_open`, `format_list_bulleted`, `fullscreen_exit`, `headphones`, `home`, `keyboard_arrow_down`, `menu_book`, `pause`, `play_arrow`, `refresh`, `remove`, `repeat`, `repeat_one`, `search`, `settings`, `share`, `skip_next`, `skip_previous`, `smartphone`, `text_fields`, `tune`, `volume_up`, `volunteer_activism`। নতুন icon ব্যবহারে এলে এই তালিকা হালনাগাদ করুন।
+* **Islamic Icons** (`fonts/islamic-icons.ttf`): আলাদা icon font; এর `data-i` কোড Material Symbols-এর নাম নয়।
 
-## Local validation
+## Edit Rules
 
-Browser DevTools-এর Console ও Network panel-এ missing asset, failed request এবং JavaScript error পরীক্ষা করুন। Offline validation করতে Service Worker install/activation এবং cache থেকে app পুনরায় load হচ্ছে কি না যাচাই করুন।
+**সব ফাইলের জন্য**
 
+1. Code পড়ার মতো ফরম্যাটে রাখুন; minify করবেন না।
+2. কোনো rule বা function বদলাতে হলে যেখানে আছে সেখানেই বদলান। পুরোনোটা রেখে একই নামে নতুন যোগ করবেন না।
+3. CSS-এ `!important` ব্যবহার করবেন না। সব CSS variable-এর নাম `--qx-` দিয়ে শুরু হবে।
+4. `[NAME] start/end` marker, block-এর ক্রম এবং CSS/JavaScript-এর লোড-ক্রম বদলাবেন না। নতুন block যোগ করলে marker দিন। কোন ফাইলে কোন কোন block আছে, তা দেখতে `] start` সার্চ করুন।
+5. কোনো function বা `window.*` নাম বদলানোর আগে সব JS ফাইলে (বিশেষ করে `js/apps.js`-এ) খুঁজে দেখুন। বড় ডেটা তালিকা `data/` ফোল্ডারে রাখুন।
+6. ফাইলের নামের বড়-ছোট হাতের অক্ষর হুবহু মেলাতে হবে (GitHub Pages case-sensitive)।
+7. Feature-এর বাইরের কোড বদলাবেন না। Notification, location বা sensor user-এর স্পষ্ট অনুমতি ছাড়া চালু করা যাবে না।
+8. কুরআন ও হাদিসের কনটেন্ট উৎস উল্লেখসহ হতে হবে। উৎস দেখানো যায় না এমন কিছু যোগ করবেন না।
+9. সব পরিবর্তন শেষ হলে `sw.js`-এর cache ভার্সন বাড়ান এবং asset list মেলান।
+
+**ডেটা ফাইলের জন্য**
+
+* `data/topics-dictionary.js`: `QX_TOPICS` ও `QX_DICT150`-এর নাম বদলাবেন না; নতুন topic বা শব্দ শুধু শেষে যোগ করুন (ক্রমই serial)।
+* `data/district.js`: জেলার নানান বানান তিন জায়গায় (`BD_DISTRICTS`, `BD_THANAS`, `BD_DISTRICT_IMAGES`) হুবহু এক হতে হবে।
+* `quran-data.js`: হাতে এডিট করবেন না।
+
+## Validation
+
+* Syntax/static check এবং বাস্তব browser/device test আলাদা করে report করুন; যে পরীক্ষা হয়নি, তা হয়েছে বলা যাবে না।
+* Browser DevTools-এর Console ও Network panel-এ missing asset, failed request ও JavaScript error দেখুন।
+* Offline যাচাইয়ে Service Worker install/activation হয়েছে কি না এবং cache থেকে app আবার load হচ্ছে কি না দেখুন।
+
+## License
+
+GPL-3.0; বিস্তারিত `LICENSE` ফাইলে।

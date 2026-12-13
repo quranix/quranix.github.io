@@ -1,48 +1,5 @@
-/**
- * ===========================================================================
- * Quranix | Core Layer
- * ===========================================================================
- * @file         core.js
- * @project      Quranix PWA
- * @description  Merged core layer: picker + app-core
- *
- * WHAT IT IS:
- *   Core UI system. qx-picker.js = custom select (Bottom Sheet on mobile, Dropdown on desktop).
- *   app-core.js = app init, nav, mode switching, dialog, grid menu, more menu, search.
- *   Both are global scope, no export. Picker is independent, core uses picker.
- *
- * MERGED FROM (old file names; line counts are not kept here because they go stale):
- *   1. qx-picker.js  | openPicker, closePicker, filterOptions
- *   2. app-core.js   | setMode, openDialog, qxNavHighlight, renderTabs
- *
- * LOAD ORDER:
- *   MUST: picker -> core. core uses picker functions.
- *   Full: quran-data.js, data/topics-dictionary.js, data/district.js, js/quran.js,
- *         data/hadith.js, js/core.js, js/apps.js
- *   LOADS AFTER: quran.js (needs ayahCard etc)
- *   LOADS BEFORE: apps.js (apps.js uses setMode, qxNavHighlight from this file)
- *
- * EDIT RULES:
- *   1. Keep formatted and readable. Do not minify.
- *   2. Change function where it is. Do not duplicate name.
- *   3. Picker must stay independent - do not add app logic inside picker IIFE.
- *   4. Some blocks run as soon as file loads - keep their order.
- *   5. After any change, raise CACHE in sw.js.
- *
- * SECTION INDEX:
- *   [QX-PICKER-SYSTEM] - openPicker, closePicker, normalize, optionRows
- *   [APP-CORE] - setMode, openDialog, qxNavHighlight, renderTabs, saveScroll
- *   [NAV] - bottom nav, swipeBack, backBtn
- *   [MORE-MENU] - grid menu, search popup, settings popup
- *   [BARS] - auto-hide logic
- *
- * @version      v2.0.218
- * ===========================================================================
- */
-
 /* ===========================================================================
  * [QX-PICKER] start
- * File: js/qx-picker.js | 399 lines
  * =========================================================================== */
 
 /* [QX-PICKER-SYSTEM] start
@@ -330,7 +287,7 @@
     }
   }
 
-  /* label-এর নিজের লেখা; ভেতরের select, option ও বানানো trigger বাদ (নইলে সব অপশনের নাম জোড়া লেগে যায়) */
+  /* The label's own text only; the inner select, option elements and the generated trigger are excluded (otherwise all option names run together). */
   function ownLabelText(label) {
     const copy = label.cloneNode(true);
     copy.querySelectorAll("select, option, [data-qx-picker-trigger]").forEach(function (node) { node.remove(); });
@@ -457,47 +414,10 @@
 
 /* ===========================================================================
  * [APP-CORE] start
- * File: js/app-core.js | 2526 lines
  * =========================================================================== */
 
-/* js/app-core.js
-   WHAT IT IS: first part of the old js/app-core.js. Tools and pages: custom dialog, nav, My Space page,
-   section pages, saved page, prayer times, qibla, prayer alerts, namaz learn, tasbih, dua.
-   LOADS: after js/quran.js, before js/app-settings.js and js/app-features.js.
-   The rest of the old file (app prefs, themes, back navigation, gestures, backup, settings, init,
-   more menu) is now in js/app-settings.js. Names are shared between the files (plain scripts).
-
-   EDIT RULES
-   1. Keep the code formatted and readable. Do not minify.
-   2. Change a function where it is. Do not keep the old one and add a new one with the same name.
-   3. Some blocks run as soon as the file loads. Keep their order. Do not move blocks up or down.
-   4. Do not change the script order in index.html. Order: quran-data.js, data/topics-dictionary.js, data/district.js, js/quran.js, data/hadith.js, js/core.js, js/apps.js.
-   5. After any change, raise the CACHE number in sw.js (example: quranix-v23 to quranix-v24).
-
-   LOAD ORDER: quran-data.js, data/topics-dictionary.js, data/district.js, js/quran.js, data/hadith.js, js/core.js, js/apps.js
-*/
-
-// SECTION INDEX (search: "[NAME] start"). Blocks keep their original order (EDIT RULES #3).
-//   [NAV: setMode / nav highlight / showOther]
-//   [DATA: Ramadan, Kalima, QX_SECTIONS + qxRow]
-//   [PAGE-TOOLS: grid/list + card show/hide sheet]
-//   [PAGE: More]
-//   [PAGE: Section (generic list pages)]
-//   [PAGE: Saved (+ sheet/confirm helpers)]
-//   [PRAYER-CALC: methods, cities, times, adhan, alerts]
-//   [PAGE: Qibla]
-//   [PAGE: Prayer Alerts]
-//   [REMINDERS: suhoor, iftar, Quran, dua, dhikr reminders (fixed daily time)]
-//   [DATA: Namaz-e-Nabvi chapters]
-//   [PAGE: Prayer Learn (Namaz Shikkha)]
-//   [PRAYER-FLIP-CLOCK + tick sound]
-//   [PAGE: Prayer]
-//   [PAGE: Tasbih (+ duaTabs)]
-//   [PAGE: Dua (+ DUAS data)]
-
-
 /* [CUSTOM-DIALOG] start */
-/* ===== CUSTOM DIALOG (ac-ov) — ব্রাউজারের prompt/confirm/alert এর বদলে সাইটের নিজের পপ আপ ===== */
+/* --- Custom dialog (ac-ov): the site's own popup in place of the browser's prompt/confirm/alert --- */
 (function(){
   function el(tag, cls, text){
     var n = document.createElement(tag);
@@ -571,8 +491,8 @@
     x.onclick = function(){ finish(false); };
     if(no) no.onclick = function(){ finish(false); };
     yes.onclick = function(){ finish(true); };
-    // সাজেশনসহ ডায়ালগে (স্লিপ টাইমার) খোলার সময় ইনপুটে ফোকাস দেওয়া হয় না, তাই কিবোর্ড নিজে থেকে চালু হয় না।
-    // কাস্টম সময় লিখতে ইনপুটে ট্যাপ করলেই শুধু কিবোর্ড খুলবে।
+    // When the dialog opens with suggestions (sleep timer), the input is not focused, so the on-screen keyboard does not open by itself.
+    // The keyboard opens only when the user taps the input to type a custom time.
     var hasSuggestions = !!(input && Array.isArray(opts.suggestions) && opts.suggestions.length);
     setTimeout(function(){ try{ if(input){ if(!hasSuggestions){ input.focus(); input.select(); } } else { yes.focus(); } }catch(e){} }, 60);
   }
@@ -605,7 +525,7 @@
 // [NAV: setMode / nav highlight / showOther] start
 
 
-/* ===== নামাজের সময়, তাসবিহ, দোয়া ===== */
+/* --- Prayer times, tasbih, dua --- */
 function qxNavHighlight(m){
   document.body.classList.toggle("quran-mode", m === "quran");
   const isHome = m === "home";
@@ -645,12 +565,12 @@ function qxMainHeaderTitle(title){
     .replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, "")
     .trim();
 
-  // Reader ও কুরআনের সব ট্যাব/উপপেজ একই মূল পরিচয় দেখাবে।
+  // The reader and all Quran tabs/sub-pages show the same top-level title.
   if (mode === "home") return "হোম";
   if (mode === "quran") return "আল-কুরআন";
   if (mode === "prayer") return "নামাজ";
   if (mode === "dua" || mode === "tasbih") return "দোয়া ও তাসবিহ";
-  // হাদিসের সব পেজে (গ্রন্থ ও অধ্যায়সহ) শুধু মূল আইটেমের নাম।
+  // On every hadith page (including book and chapter pages), show only the top-level item name.
   if (mode === "hadith") return "হাদিস";
   if (mode === "saved") return "সংরক্ষিত";
   if (mode === "dict") return "শব্দার্থ";
@@ -659,7 +579,7 @@ function qxMainHeaderTitle(title){
   if (mode === "hijri") return "হিজরি ক্যালেন্ডার";
   if (mode === "more") return clean || "My Space";
 
-  // More-এর অধীন কোনো বিভাগের ভিতরের পেজে বিভাগের নামই Header-এ থাকবে।
+  // Inside a section under More, the header shows the section name.
   if (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[mode] && QX_SECTIONS[mode].title) {
     return QX_SECTIONS[mode].title;
   }
@@ -704,7 +624,7 @@ function showOther(title){
 // [NAV: setMode / nav highlight / showOther] end
 
 // [DATA: Ramadan, Kalima, QX_SECTIONS + qxRow] start
-/* --- আরও পেইজ ও নতুন বিভাগের পেইজ (তালিকা প্যাটার্ন) --- */
+/* --- More page and list pages for new sections (list pattern) --- */
 var RAMADAN_ARTICLE = {
   intro: "রমজান রহমত, মাগফিরাত ও নাজাতের মাস। এই মাসে কুরআন নাজিল হয়েছে, রোজা ফরজ করা হয়েছে এবং জান্নাতের দরজাগুলো খুলে দেওয়া হয়। রোজা শুধু না খেয়ে থাকা নয় — চোখ, কান, জিহ্বা ও মনকে গুনাহ থেকে বাঁচিয়ে রাখাই আসল রোজা।",
   quotes: [
@@ -753,24 +673,25 @@ function qxRow(icon, title, sub, onclick){
 }
 // [DATA: Ramadan, Kalima, QX_SECTIONS + qxRow] end
 // [PAGE-TOOLS: grid/list + card show/hide sheet] start
-/* ===== পেজ টুলবার (হোম ও My Space): গ্রিড/লিস্ট + কার্ড দেখানো/লুকানো + কার্ড সাজানো =====
-   পছন্দ localStorage-এ সেভ থাকে, রিফ্রেশ দিলেও থাকে। প্রতিটা পেজের নিজস্ব সেভ:
-     ভিউ:   quranix_view_home / quranix_view_myspace   ("grid" = ডিফল্ট, "list")
-     কার্ড: quranix_cards_home / quranix_cards_myspace  ({ order: [id...], hidden: [id...] })
-   qxPageTools(page, groups, onChange) টুলবার বানায়; groups = [{ title, items: [{ id, title, icon }] }] (ডিফল্ট ক্রমে; icon ঐচ্ছিক) */
+/* --- Page toolbar (Home and My Space): grid/list view, show/hide cards, reorder cards ---
+   Choices are saved in localStorage and survive a refresh. Each page has its own keys:
+     view:  quranix_view_home / quranix_view_myspace    ("grid" = default, "list")
+     cards: quranix_cards_home / quranix_cards_myspace  ({ order: [id...], hidden: [id...] })
+   qxPageTools(page, groups, onChange) builds the toolbar; groups = [{ title, items: [{ id, title, icon }] }]
+   in default order (icon is optional). */
 const QX_VIEW_KEY = { home: "quranix_view_home", myspace: "quranix_view_myspace" };
 const QX_CARDS_KEY = { home: "quranix_cards_home", myspace: "quranix_cards_myspace" };
 const QX_DASH_EDIT_PATH = "M11,11V4H22v7H11ZM2,20V13H12v7H2Zm0-9V4H9v7H2ZM13,9h7V6H13V9ZM4,18h6V15H4v3ZM4,9H7V6H4V9Zm9,0Zm-3,6ZM7,9Zm7,13V18.93l5.53-5.5q0.22-0.22 0.5-0.32T20.58,13q0.3,0 0.57,0.11q0.27,0.11 0.5,0.34l0.93,0.93q0.22,0.22 0.32,0.5T23,15.43t-0.1,0.56T22.58,16.5L17.08,22H14Zm7.5-6.58L20.58,14.5l0.92,0.92Zm-6,5.08h0.95l3.03-3.05l-0.45-0.47l-0.48-0.45L15.5,19.55V20.5Zm3.53-3.52l-0.48-0.45l0.93,0.93l-0.45-0.47Z";
 function qxPageView(page){
   try{ return localStorage.getItem(QX_VIEW_KEY[page]) === "list" ? "list" : "grid"; }catch(e){ return "grid"; }
 }
-/* যে কার্ড ডিফল্টে লুকানো থাকবে (ড্যাশবোর্ড সাজানের "যোগ করতে পারেন" তালিকায় থাকে, চাইলে যোগ করা যায়) */
+/* Cards hidden by default (they stay in the dashboard editor's "can add" list and can be added back). */
 const QX_DEFAULT_HIDDEN = { home: ["prayer", "quran", "dua"] };
 function qxPageCfg(page){
   const dh = (QX_DEFAULT_HIDDEN[page] || []).slice();
   try{
     const raw = localStorage.getItem(QX_CARDS_KEY[page]);
-    if (raw === null) return { order: [], hidden: dh };   // কখনো সাজানো হয়নি = ডিফল্ট
+    if (raw === null) return { order: [], hidden: dh };   // Never reordered = default order.
     const c = JSON.parse(raw) || {};
     return { order: Array.isArray(c.order) ? c.order : [], hidden: Array.isArray(c.hidden) ? c.hidden : [] };
   }catch(e){ return { order: [], hidden: dh }; }
@@ -781,7 +702,7 @@ function qxPageCfgReset(page){
 function qxPageCfgSave(page, cfg){
   try{ localStorage.setItem(QX_CARDS_KEY[page], JSON.stringify(cfg)); }catch(e){}
 }
-/* items = [{id,...}] ডিফল্ট ক্রমে পরিণত হয় { all: সাজানো (লুকানোসহ), visible: সাজানো (লুকানো বাদে) } */
+/* items = [{id,...}] in default order becomes { all: ordered (including hidden), visible: ordered (excluding hidden) }. */
 function qxPageArrange(page, items){
   const c = qxPageCfg(page);
   const pos = (id) => { const i = c.order.indexOf(id); return i < 0 ? 1e6 + items.findIndex(x => x.id === id) : i; };
@@ -807,7 +728,7 @@ function qxOpenCardSheet(page, groups, onChange){
   const icoHtml = (it) => (it.icon ? qxIco(it.icon) : "");
   const changed = (focusId) => { try{ onChange(); }catch(e){} draw(focusId); };
 
-  /* একটা গ্রুপের দেখানো আইটেমের নতুন ক্রম সেভ: বাকিগুলো লুকানো তালিকায় যায় */
+  /* Saves the new order of a group's visible items; the rest go to the hidden list. */
   function applyGroup(gi, shownIds, focusId){
     const all = groups[gi].items.map(x => x.id);
     const hid = all.filter(id => shownIds.indexOf(id) < 0);
@@ -927,12 +848,12 @@ function qxPageTools(page, groups, onChange){
   };
   const view = qxPageView(page);
   const next = view === "grid" ? "list" : "grid";
-  /* গ্রিড দেখালে লিস্ট আইকন, লিস্ট দেখালে গ্রিড আইকন (পরের ভিউয়ের আইকন) */
+  /* Grid view shows the list icon; list view shows the grid icon (the icon of the next view). */
   bar.appendChild(mkBtn(qxIco(next === "grid" ? "grid_view" : "view_list"), next === "grid" ? "গ্রিড ভিউ" : "লিস্ট ভিউ", () => {
     try{ localStorage.setItem(QX_VIEW_KEY[page], next); }catch(e){}
     onChange();
   }));
-  window.qxPageEditCtx = { page: page, groups: groups, onChange: onChange };   // লং প্রেসে ড্যাশবোর্ড সাজান খুলতে
+  window.qxPageEditCtx = { page: page, groups: groups, onChange: onChange };   // Long press opens the dashboard editor.
   bar.appendChild(mkBtn('<span class="ms" style="font-weight:300">dashboard_2_edit</span>', "ড্যাশবোর্ড সাজান — কার্ড সাজান, যোগ ও সরান", () => qxOpenCardSheet(page, groups, onChange)));
   return bar;
 }
@@ -1509,7 +1430,7 @@ function renderSection(key){
 // [PAGE: Section (generic list pages)] end
 
 // [PAGE: Saved (+ sheet/confirm helpers)] start
-/* --- সংরক্ষিত পেইজ --- */
+/* --- Saved page --- */
 var savedView = "cat";
 var savedFolder = null;
 function qxSheet(title, build){
@@ -1718,7 +1639,7 @@ function renderSaved(){
   else if (savedView === "mem") renderSavedMemorized();
   else renderSavedFolders();
 }
-/* মুখস্থ ট্যাব: ⋯ মেনু থেকে "মুখস্থ চিহ্নিত করুন" দেওয়া আয়াত ও হাদিস এখানে জমা হয় */
+/* Memorized tab: ayahs and hadith marked "Mark as memorized" in the ⋯ menu are collected here. */
 function qxMemAyahEntry(key, after){
   const wrap = mk("div", "qx-saved"), body = mk("div", "qx-saved-body");
   wrap.appendChild(body);
@@ -1927,14 +1848,14 @@ function renderSavedFolders(){
 // [PAGE: Saved (+ sheet/confirm helpers)] end
 
 // [PRAYER-CALC: methods, cities, times, adhan, alerts] start
-/* --- নামাজের সময় ও ইউটিলিটি (Phase 3) --- */
+/* --- Prayer times and utilities --- */
 const D2R = Math.PI / 180;
 const dsin = d => Math.sin(d*D2R), dcos = d => Math.cos(d*D2R), dtan = d => Math.tan(d*D2R);
 const darcsin = x => Math.asin(x)/D2R, darccos = x => Math.acos(x)/D2R;
 const darctan2 = (y,x) => Math.atan2(y,x)/D2R, darccot = x => Math.atan(1/x)/D2R;
 const fixA = a => a - 360*Math.floor(a/360), fixH = a => a - 24*Math.floor(a/24);
 
-/* হিসাব পদ্ধতিসমূহ (Calculation Methods) */
+/* Calculation methods */
 const CALC_METHODS = {
   karachi: { name: "করাচি (ইসলামিক সায়েন্সেস বিশ্ববিদ্যালয়)", fajr: 18, isha: 18, ishaMin: 0 },
   mwl:     { name: "মুসলিম ওয়ার্ল্ড লীগ (MWL)", fajr: 18, isha: 17, ishaMin: 0 },
@@ -1949,7 +1870,7 @@ let tzMode = lsGet("tzMode", "auto"); // "auto" or numeric offset e.g. 6, 5.5, 0
 let dstAdd = lsGet("dstAdd", 0); // 0 or 1 hour
 let prayerSubTab = "learn"; // "learn" | "times" | "qibla" | "alerts"
 
-/* নামাজের নোটিফিকেশন ও আজান সেটিংস */
+/* Prayer notification and adhan settings */
 let alertCfg = lsGet("prayerAlerts", {
   enabled: false,
   sound: "adhan", // "adhan" | "beep" | "silent"
@@ -1990,8 +1911,8 @@ function playAdhanTone(type){
   } catch(e){}
 }
 
-/* ডিভাইস/ব্রাউজার কী কী সাপোর্ট করে তার একটাই তালিকা। শুধু যাচাই করে, কিছু চালু করে না।
-   অনুমতির অবস্থা আলাদা: window.qxPermissions.status(...) (js/apps.js)। */
+/* A single list of what the device/browser supports. It only checks; it does not enable anything.
+   Permission state is separate: window.qxPermissions.status(...) (js/apps.js). */
 function qxCapabilities(){
   return {
     notifications: "Notification" in window,
@@ -2005,10 +1926,10 @@ function qxCapabilities(){
 }
 window.qxCapabilities = qxCapabilities;
 
-/* নোটিফিকেশন দেখানোর একটাই জায়গা। অনুমতি না থাকলে কিছুই করে না (অনুমতি এখানে চাওয়া হয় না)।
-   প্রথমে service worker দিয়ে দেখায় (Android-এ শুধু এভাবেই কাজ করে); না পারলে সাধারণ Notification দিয়ে।
-   options.url দিলে সেটি নোটিফিকেশনের data-তে থাকে, যাতে sw.js ক্লিকে ওই পেজ খুলতে পারে।
-   সফল হলে true, না হলে false। */
+/* The single place that shows notifications. Does nothing without permission (permission is not requested here).
+   Tries the service worker first (the only way that works on Android), then falls back to a plain Notification.
+   If options.url is given it is stored in the notification data so sw.js can open that page on click.
+   Returns true on success, false otherwise. */
 async function qxShowNotification(title, options){
   if (!("Notification" in window) || Notification.permission !== "granted") return false;
   const opts = options || {};
@@ -2076,7 +1997,7 @@ function calcDay(date, lat, lng, asrF){
   return out;
 }
 
-/* BD_DISTRICTS, BD_THANAS (বিভাগ থেকে জেলা, এরপর থানা/উপজেলা) এখন data/district.js-এ আছে */
+/* BD_DISTRICTS and BD_THANAS (division → district → thana/upazila) live in data/district.js. */
 
 
 const CITIES = [
@@ -2100,7 +2021,7 @@ let loc = lsGet("loc", { n:"ঢাকা", lat:23.8103, lng:90.4125 });
 let asrF = lsGet("asr", 2);
 function fmtTime(d){ if (!d) return "—"; let h = d.getHours(); const m = d.getMinutes(), ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return toBn(String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0")) + " " + ap; }
 function fmtCd(ms){ const s = Math.max(0, Math.floor(ms/1000)); return toBn([Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(v => String(v).padStart(2,"0")).join(":")); }
-// Phase 4 v2.0.31 — Flip clock: HH MM SS আলাদা ঘরে
+// Flip clock: hours, minutes and seconds in separate cells.
 function fmtCdFlip(ms){
   const s = Math.max(0, Math.floor(ms/1000));
   const hh = String(Math.floor(s/3600)).padStart(2,"0");
@@ -2127,8 +2048,8 @@ function nextPrayer(now){
   return { k:"fajr", l:"ফজর", at:t2.fajr, today:false };
 }
 function addOpt(sel, v, text){ const o = document.createElement("option"); o.value = String(v); o.textContent = text; sel.appendChild(o); }
-/* GPS অবস্থান থেকে সবচেয়ে কাছের বিভাগীয় শহর / জেলা সদর / থানা-উপজেলা খুঁজে বের করে।
-   ১৫০ কিমির মধ্যে কিছু না পেলে (বাংলাদেশের বাইরে) null ফেরত দেয়। */
+/* Uses the GPS position to find the nearest divisional city, district seat or thana/upazila.
+   Returns null if nothing is within 150 km (outside Bangladesh). */
 function gpsNearestPlace(lat, lng){
   const R = 6371, rad = Math.PI / 180;
   const km = (la, ln) => {
@@ -2153,7 +2074,7 @@ function useGps(status){
   navigator.geolocation.getCurrentPosition(p => {
     const lat = Number(p.coords.latitude.toFixed(4)), lng = Number(p.coords.longitude.toFixed(4));
     loc = { n:"আপনার অবস্থান (GPS)", lat:lat, lng:lng, gps:true };
-    // বাংলাদেশে হলে বিভাগ, জেলা ও থানা/উপজেলা ফর্মে নিজে থেকে বসে যাবে; সময়ের হিসাব আসল GPS অবস্থান দিয়েই হয়
+    // In Bangladesh the division, district and thana/upazila fields fill in automatically; prayer times are still calculated from the real GPS position.
     const place = gpsNearestPlace(lat, lng);
     if (place) {
       loc.div = place.div;
@@ -2174,7 +2095,7 @@ function renderPrayerSelectReset(){
 // [PRAYER-CALC: methods, cities, times, adhan, alerts] end
 
 // [PAGE: Qibla] start
-/* --- কিবলা দিক ও দূরত্ব গণনা (Great Circle Bearing) --- */
+/* --- Qibla bearing and distance (great-circle bearing) --- */
 function calcQiblaInfo(lat, lng){
   const kLat = 21.422487 * D2R;
   const kLng = 39.826206 * D2R;
@@ -2297,8 +2218,8 @@ function renderQiblaView(){
     sensorBtn.textContent = "সেন্সর সংযোগ হচ্ছে…";
   };
 
-  // Android/সমর্থিত ব্রাউজারে permission prompt লাগে না—পেজ খুললেই সেন্সর সংযোগ শুরু হবে।
-  // iOS-এ requestPermission থাকলে ব্যবহারকারীর বোতাম চাপা আবশ্যক।
+  // Android and supporting browsers need no permission prompt: the sensor connects as soon as the page opens.
+  // On iOS, when requestPermission exists, the user must tap a button.
   if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") {
     attachOrientation();
     sensorBtn.textContent = "সেন্সর সংযোগ হচ্ছে…";
@@ -2317,7 +2238,7 @@ function renderQiblaView(){
 function renderAlertsView(){
   const prayerNames = {fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"};
   const prayerKeys = ["fajr","dhuhr","asr","maghrib","isha"];
-  // পরিবর্তনগুলো Save না করা পর্যন্ত draft-এ থাকবে; মূল alertCfg শুধু Save-এ আপডেট হবে।
+  // Changes stay in a draft until Save is pressed; the real alertCfg is updated only on Save.
   const draft = {
     enabled: !!alertCfg.enabled,
     sound: alertCfg.sound,
@@ -2397,7 +2318,7 @@ function renderAlertsView(){
   const testBtn = mk("button", "qx-azan-test-btn", "▶ টেস্ট অ্যালার্ট");
   testBtn.type = "button"; testBtn.onclick = () => { playAdhanTone(draft.sound === "silent" ? "adhan" : draft.sound); };
   settings.appendChild(testBtn);
-  // নোটিফিকেশন না থাকলে বা অনুমতি বন্ধ থাকলে কী হবে, তা আগেই জানানো (শব্দ ও বার্তা তখনও কাজ করে)।
+  // Tell the user in advance what happens when notifications are unavailable or blocked (sound and in-app message still work).
   const notifyIssue = !("Notification" in window)
     ? "এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই। অ্যালার্টে শুধু শব্দ ও বার্তা আসবে।"
     : (Notification.permission === "denied"
@@ -2429,7 +2350,7 @@ function renderAlertsView(){
     showToast(permissionDenied ? "সেটিংস সংরক্ষিত; তবে নোটিফিকেশন অনুমতি বন্ধ" : "আজান অ্যালার্টের সেটিংস সংরক্ষণ হয়েছে");
   };
   settings.appendChild(saveBtn); app.appendChild(settings);
-  // রিমাইন্ডার (সেহরি, ইফতার, কুরআন, দোয়া, জিকির): নিচের [REMINDERS] ব্লকে; সুইচ বা সময় বদলালেই সেভ হয়।
+  // Reminders (suhoor, iftar, Quran, dua, dhikr) are in the [REMINDERS] block below; they save as soon as a switch or time changes.
   const remindersCard = qxBuildRemindersCard();
   if (remindersCard) app.appendChild(remindersCard);
 
@@ -2452,13 +2373,13 @@ function renderAlertsView(){
 // [PAGE: Prayer Alerts] end
 
 // [REMINDERS: suhoor, iftar, Quran, dua, dhikr + custom reminders (fixed daily time)] start
-/* প্রতিদিন নির্ধারিত সময়ে রিমাইন্ডার: সেহরি, ইফতার, কুরআন তিলাওয়াত, দোয়া, জিকির, এবং নিজের নামে সর্বোচ্চ ১০টি কাস্টম।
-   - তালিকা সংরক্ষণ হয় js/apps.js-এর window.qxReminders-এ ("quranix_reminders" কী); এখানে শুধু চালানো ও পেজের UI।
-   - সময়: ব্যবহারকারীর ঠিক করা নির্দিষ্ট ঘড়ির সময়। শুধু সেহরি/ইফতারে বিকল্প আছে নামাজের সাথে বাঁধার (সেহরি = ফজরের কিছু আগে, ইফতার = মাগরিব; রমজান পেজের সাথে মিল রেখে)।
-   - প্রতি ২০ সেকেন্ডে চেক হয়; সময় থেকে ৫ মিনিটের মধ্যে অ্যাপ চালু থাকলে (বা খুললে) দিনে একবার আসে।
-   - অ্যাপ পুরো বন্ধ থাকলে বা ফোন ব্রাউজারকে ঘুম পাড়ালে আসবে না (ফ্রি ও সার্ভারহীন ব্যবস্থার সীমা)।
-   - সুইচ চালু করলেই শুধু নোটিফিকেশন অনুমতি চাওয়া হয়; না দিলেও অ্যাপের ভেতরের বার্তা আসে।
-   - নোটিফিকেশনে চাপলে সংশ্লিষ্ট পেজ খোলে (sw.js-এর notificationclick + ?action=...)। */
+/* Daily reminders at a fixed time: suhoor, iftar, Quran recitation, dua, dhikr, plus up to 10 custom ones.
+   - The list is stored in window.qxReminders in js/apps.js (key "quranix_reminders"); this file only runs them and builds the page UI.
+   - Time: a fixed clock time set by the user. Only suhoor and iftar can instead be tied to prayer times (suhoor = shortly before Fajr, iftar = Maghrib, matching the Ramadan page).
+   - Checked every 20 seconds; fires once a day if the app is running (or is opened) within 5 minutes of the time.
+   - Nothing fires while the app is fully closed or the phone has suspended the browser (a limit of a free, serverless setup).
+   - Notification permission is requested only when a switch is turned on; without it, in-app messages still appear.
+   - Tapping the notification opens the related page (sw.js notificationclick + ?action=...). */
 const QX_REMINDER_WINDOW_MIN = 5;
 const QX_REMINDER_FIRED_KEY = "quranix_reminder_fired";
 const QX_REMINDER_PRESETS = [
@@ -2474,15 +2395,15 @@ const QX_REMINDER_ACTIONS = { suhoor: "./?action=prayer", iftar: "./?action=pray
 let qxReminderFired = lsGet(QX_REMINDER_FIRED_KEY, {});
 if (!qxReminderFired || typeof qxReminderFired !== "object" || Array.isArray(qxReminderFired)) qxReminderFired = {};
 
-// আজকের নামাজের সময় (Date); হিসাব না পেলে null। rel: "fajr" | "maghrib"
+// Today's prayer time (Date); null if it cannot be calculated. rel: "fajr" | "maghrib"
 function qxPrayerDateToday(rel, now){
   try {
     const t = calcDay(now, loc.lat, loc.lng, asrF)[rel];
     return (t instanceof Date && !isNaN(t)) ? t : null;
   } catch(e){ return null; }
 }
-// রিমাইন্ডারের আজকের সময়, দিনের মিনিটে। নামাজের সাথে বাঁধা হলে নামাজের সময় ± offset;
-// নামাজের সময় না পেলে বা ফল দিনের বাইরে গেলে ভরসা-সময় item.time।
+// Today's reminder time in minutes of the day. When tied to a prayer, prayer time ± offset;
+// if the prayer time is unavailable or the result falls outside the day, falls back to item.time.
 function qxReminderMinutes(item, now){
   if (item.rel) {
     const t = qxPrayerDateToday(item.rel, now);
@@ -2499,7 +2420,7 @@ function qxFireReminder(item){
   const preset = QX_REMINDER_PRESETS.find(function(p){ return p.id === item.id; });
   const label = item.label || (preset ? preset.label : "রিমাইন্ডার");
   let body = preset ? preset.body : "আপনার রিমাইন্ডারের সময় হয়েছে।";
-  // নামাজের সময় না পেয়ে ভরসা-সময়ে এলে "আর N মিনিট বাকি" বলা ভুল হতো, তাই তখন সাধারণ বার্তা।
+  // Saying "N minutes left" after falling back to the fixed time would be wrong, so a plain message is used then.
   if (preset && item.rel && qxPrayerDateToday(item.rel, new Date())) {
     if (item.offset < 0) body = (item.type === "suhoor" ? "সেহরি শেষ হতে আর " : "ইফতারের আর ") + toBn(-item.offset) + " মিনিট বাকি।";
     else if (item.type === "iftar") body = "ইফতারের সময় হয়েছে।";
@@ -2537,14 +2458,14 @@ function qxCheckReminders(){
 }
 setInterval(qxCheckReminders, 20000);
 
-// ---- রিমাইন্ডার সেভ/মোছা/অনুমতি: প্রিসেট ও কাস্টম দুই ধরনের সারিই এগুলো ব্যবহার করে ----
+// ---- Reminder save/delete/permission: used by both preset and custom rows ----
 const QX_CUSTOM_REMINDER_MAX = 10;
 async function qxReminderAskNotify(){
   if (!window.qxPermissions) return;
   const state = await window.qxPermissions.request("notifications");
   if (state === "denied" || state === "unsupported") showToast("নোটিফিকেশন বন্ধ আছে; শুধু অ্যাপের ভেতরে বার্তা আসবে");
 }
-// আইডি আগে থাকলে একই জায়গায় বদলায় (ক্রম ঠিক থাকে), না থাকলে শেষে যোগ হয়। সফল হলে true।
+// If the id already exists the item is replaced in place (order kept); otherwise it is appended. Returns true on success.
 function qxReminderUpsert(item){
   const list = window.qxReminders.get().items.slice();
   const at = list.findIndex(function(i){ return i.id === item.id; });
@@ -2561,7 +2482,7 @@ function qxNewReminderId(){
   return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 }
 
-// আজান অ্যালার্ট পেজের নিচের "রিমাইন্ডার" কার্ড। রিমাইন্ডার স্টোর না থাকলে (apps.js লোড না হলে) null।
+// The "Reminders" card at the bottom of the adhan alert page. Returns null if the reminder store is missing (apps.js not loaded).
 function qxBuildRemindersCard(){
   if (!window.qxReminders) return null;
   const card = mk("section", "trk-cat qx-azan-list-card");
@@ -2573,8 +2494,8 @@ function qxBuildRemindersCard(){
     const saved = stored.find(function(i){ return i.id === preset.id; });
     let on = !!(saved && saved.on);
     let time = saved ? saved.time : preset.time;
-    // নামাজের সাথে বাঁধা মোড (শুধু সেহরি/ইফতার): offset = মিনিট; null = নির্দিষ্ট সময়।
-    // আগে rel ছাড়া সেভ করা আইটেম নির্দিষ্ট সময়েই থাকে; নতুন হলে ডিফল্ট বাঁধা মোড।
+    // Tied-to-prayer mode (suhoor/iftar only): offset = minutes; null = fixed time.
+    // Items saved earlier without rel keep their fixed time; new items default to tied mode.
     let offset = null;
     if (preset.rel) offset = saved ? (saved.rel === preset.rel ? saved.offset : null) : preset.relDefault;
 
@@ -2616,7 +2537,7 @@ function qxBuildRemindersCard(){
       relSelect.className = "qx-azan-sound-select";
       relSelect.setAttribute("aria-label", preset.label + " রিমাইন্ডার কখন আসবে");
       preset.relOptions.forEach(function(o){ addOpt(relSelect, o[0], o[1]); });
-      // ব্যাকআপ থেকে আসা তালিকার বাইরের মান হলেও সিলেক্ট যেন ফাঁকা না দেখায়।
+      // Keeps the select from looking empty when a value from a backup is not in the list.
       if (offset !== null && !preset.relOptions.some(function(o){ return o[0] === offset; })) {
         const base = preset.rel === "fajr" ? "ফজরের " : "মাগরিবের ";
         addOpt(relSelect, offset, offset === 0 ? base + "ঠিক সময়ে" : base + toBn(Math.abs(offset)) + " মিনিট " + (offset < 0 ? "আগে" : "পরে"));
@@ -2653,7 +2574,7 @@ function qxBuildRemindersCard(){
       on = !on;
       syncToggle();
       save();
-      // শুধু চালু করার সময়, ব্যবহারকারীর নিজের চাপে, নোটিফিকেশন অনুমতি চাওয়া হয়।
+      // Notification permission is requested only when turning on, and only from the user's own tap.
       if (on) await qxReminderAskNotify();
     };
     row.appendChild(info);
@@ -2661,7 +2582,7 @@ function qxBuildRemindersCard(){
     card.appendChild(row);
   });
 
-  // ---- নিজের (কাস্টম) রিমাইন্ডার: নাম ও সময় দিয়ে যোগ, চালু/বন্ধ, মোছা ----
+  // ---- Custom reminders: add with a name and time, turn on/off, delete ----
   card.appendChild(mk("div", "sub", "নিজের রিমাইন্ডার (সর্বোচ্চ " + toBn(QX_CUSTOM_REMINDER_MAX) + "টি)"));
   const customList = mk("div");
   function buildCustomRow(item){
@@ -2777,9 +2698,7 @@ function qxBuildRemindersCard(){
 
 
 // [DATA: Namaz-e-Nabvi chapters] start
-// ===== NAMAZ-E-NABVI (S) - Sheikh Albani - Chapter Wise Data for Quranix =====
-// Namaz-e-Nabvi: full-text chapters
-// ===== NAMAZ-E-NABVI (S) - 15 + 1 Source = 16 Chapters =====
+// --- Namaz-e-Nabvi (Sheikh Albani): chapter-wise data, 15 chapters + 1 source = 16 chapters ---
 const NAMAZ_NABVI_DATA = [
 {
     id: "vumika",
@@ -3144,7 +3063,7 @@ container.appendChild(qxListHeading(toBn(NAMAZ_NABVI_DATA.length) + "টি অ�
 
 
 // [PRAYER-FLIP-CLOCK + tick sound] start
-/* --- নামাজের সময়: ফ্লিপ ক্লক (বাংলা সংখ্যা) + সেকেন্ডের টিক শব্দ --- */
+/* --- Prayer times: flip clock (Bangla digits) and per-second tick sound --- */
 let qxTickCtx = null, qxTickOn = true, qxTickPhase = 0, qxCdTok = 0;
 try{ qxTickOn = localStorage.getItem("qxTick") !== "0"; }catch(e){}
 function qxTickUnlock(){
@@ -3155,7 +3074,7 @@ function qxTickUnlock(){
     if (qxTickCtx.state === "suspended") qxTickCtx.resume();
   }catch(e){}
 }
-/* ব্রাউজার নিয়মে শব্দ চালাতে প্রথম টাচ/ক্লিক লাগে; তাই প্রথম ইন্টারঅ্যাকশনেই অডিও চালু হয় */
+/* Browsers need a first touch/click before playing sound, so audio is enabled on the first interaction. */
 ["pointerdown","keydown","touchstart"].forEach(ev => document.addEventListener(ev, qxTickUnlock, { once:true, passive:true }));
 function qxTick(){
   if (!qxTickOn || document.hidden || !qxTickCtx || qxTickCtx.state !== "running") return;
@@ -3165,7 +3084,7 @@ function qxTick(){
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
     const src = ctx.createBufferSource(); src.buffer = buf;
     const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 2.2;
-    bp.frequency.value = (qxTickPhase++ % 2) ? 1900 : 2600;   // টিক-টক
+    bp.frequency.value = (qxTickPhase++ % 2) ? 1900 : 2600;   // tick, tock
     const g = ctx.createGain(); g.gain.value = 0.9;
     src.connect(bp); bp.connect(g); g.connect(ctx.destination);
     src.start(t0);
@@ -3203,7 +3122,7 @@ function renderPrayer(){
   window.qxCdResync = null;
   stopCompass();
   showOther("নামাজ ও কিবলা");
-  // আজান অ্যালার্ট এখন Header Bar থেকে খোলে; একই বোতাম চাপলে সময়সূচিতে ফেরে।
+  // The adhan alert page now opens from the header bar; pressing the same button returns to the schedule.
   window.qxTogglePrayerAlerts = function(){
     prayerSubTab = prayerSubTab === "alerts" ? "times" : "alerts";
     renderPrayer();
@@ -3277,7 +3196,7 @@ function renderPrayer(){
   row.appendChild(sel); row.appendChild(as);
   app.appendChild(row);
 
-  // District & Thana/Upazila (Bangladesh): বিভাগীয় শহর, কুমিল্লা, GPS ও ম্যানুয়াল — সব ক্ষেত্রেই দেখাবে
+  // District & Thana/Upazila (Bangladesh): shown for divisional cities, Cumilla, GPS and manual entry alike.
   let pDiv = (loc.div && BD_DISTRICTS[loc.div]) ? loc.div : null, pDist = loc.dist || null;
   if (!pDiv && !loc.gps && !loc.manual) {
     for (const dn in BD_DISTRICTS) {
@@ -3336,7 +3255,7 @@ function renderPrayer(){
     app.appendChild(row3);
   }
 
-  // সার্চযোগ্য ৬৪ জেলার তালিকা ও প্রতিটি জেলার আলাদা abstract art tile
+  // Searchable list of all 64 districts, each with its own abstract art tile.
   const districtEntries = [];
   Object.keys(BD_DISTRICTS || {}).forEach((dn) => {
     (BD_DISTRICTS[dn] || []).forEach((d) => {
@@ -3383,7 +3302,7 @@ function renderPrayer(){
     app.appendChild(districtWrap);
   }
 
-  // আলাদা GPS অপশন: ওপরের ড্রপডাউন থেকে স্বাধীন; চাপলে লোকেশন নিয়ে বিভাগ, জেলা ও থানা/উপজেলা নিজে ভরে দেয়
+  // Separate GPS option, independent of the dropdown above: tapping it fills division, district and thana/upazila from the current location.
   const gpsBtn = mk("button", "qx-gps-btn", "{{place}} GPS দিয়ে লোকেশন শনাক্ত করুন");
   gpsBtn.type = "button";
   const gpsNote = mk("div", "note");
@@ -3490,8 +3409,8 @@ function renderPrayer(){
   const activeMethod = CALC_METHODS[calcMethodKey] || CALC_METHODS.karachi;
   app.appendChild(mk("div","note",`গণনা: ${activeMethod.name}, ইন্টারনেট ছাড়াই ডিভাইসে হিসাব হয়। স্থানীয় মসজিদের সময়সূচির সাথে কয়েক মিনিটের পার্থক্য হতে পারে; জামাতের সময় মসজিদের সূচিই অনুসরণ করুন।`));
 
-  /* কাউন্টডাউন ডিভাইসের ঘড়ির সেকেন্ডের সাথে মেলানো: প্রতিটি টিক ঠিক সেকেন্ড বদলের মুহূর্তে চলে, দেরি জমে না;
-     অ্যাপ ব্যাকগ্রাউন্ড থেকে ফিরলে সাথে সাথে ঘড়ির সময়ে ফিরে আসে */
+  /* The countdown is aligned to the device clock's seconds: each tick runs exactly when the second changes, so delay does not build up.
+     When the app returns from the background it snaps to the clock time immediately. */
   if (nx.at) {
     const tok = ++qxCdTok;
     const secLeft = () => Math.floor(nx.at.getTime() / 1000) - Math.floor(Date.now() / 1000);
@@ -3517,7 +3436,7 @@ function renderPrayer(){
 // [PAGE: Prayer] end
 
 // [PAGE: Tasbih (+ duaTabs)] start
-/* --- তাসবিহ --- */
+/* --- Tasbih --- */
 const DHIKR = [["sub","সুবহানাল্লাহ","سُبْحَانَ اللَّهِ"],["ham","আলহামদুলিল্লাহ","الْحَمْدُ لِلَّهِ"],["akb","আল্লাহু আকবার","اللَّهُ أَكْبَرُ"],["free","ফ্রি",""]];
 function duaTabs(cur){
   const w = mk("div","p3-tabs");
@@ -3552,8 +3471,8 @@ function qxTasbihPlayCountSound(cycleDone){
     osc.stop(now + 0.13);
   } catch(e){}
 }
-/* তাসবিহ কম্পন: আগের ১২ms অনেক ডিভাইসে অনুভবই হয় না, তাই ৪০ms। কম্পন সমর্থিত না হলে
-   (যেমন iPhone/Safari বা কিছু ডেস্কটপ ব্রাউজার) প্রতি সেশনে একবার জানানো হয়। শব্দ আলাদা, এখানে প্রভাব নেই। */
+/* Tasbih vibration: the old 12 ms is not noticeable on many devices, so 40 ms is used. If vibration is unsupported
+   (for example iPhone/Safari or some desktop browsers), the user is told once per session. Sound is separate and unaffected here. */
 function qxTasbihVibrationSupported(){ return typeof navigator.vibrate === "function"; }
 function qxTasbihVibrate(cycleDone){
   if (!qxTasbihVibrationSupported()) {
@@ -3575,7 +3494,7 @@ function renderTasbih(){
   const page = mk("div", "qx-sec-page qx-tsb qx-tsb-page");
   const cur = DHIKR.find(d => d[0] === ts.k) || DHIKR[0];
 
-  // আরবি জিকির, গোল কাউন্টার ও লক্ষ্য-নিয়ন্ত্রণ একই পূর্ণ-প্রস্থ কার্ডে থাকবে।
+  // The Arabic dhikr, the round counter and the target controls share one full-width card.
   const ph = mk("div", "ayah qx-sec-card qx-tsb-phrase");
   if (cur[2]) {
     const ar = mk("div", "ar", cur[2]);
@@ -3585,7 +3504,7 @@ function renderTasbih(){
     ph.appendChild(mk("div", "bn", "নিজের পছন্দমতো জিকির গণনা করুন"));
   }
 
-  // গোল কাউন্টার: চারপাশে অগ্রগতির রিং
+  // Round counter: a progress ring around it.
   const wrap = mk("div", "qx-tsb-wrap");
   const C = 2 * Math.PI * 88;
   const btn = mk("button", "qx-tsb-btn");
@@ -3627,7 +3546,7 @@ function renderTasbih(){
   wrap.appendChild(btn);
   ph.appendChild(wrap);
 
-  // লক্ষ্য ও রিসেট
+  // Target and reset
   const ctl = mk("div", "qx-tsb-ctl");
   [33, 99, 100, 0].forEach(n => {
     const b = mk("button", "qx-tsb-opt" + (ts.t === n ? " on" : ""), n ? toBn(n) : "∞");
@@ -3660,7 +3579,7 @@ window.qxSetTasbihFeedbackSettings = function(settings){
 // [PAGE: Tasbih (+ duaTabs)] end
 
 // [PAGE: Dua (+ DUAS data)] start
-/* --- দোয়া ও তাসবিহ --- */
+/* --- Dua and tasbih --- */
 const DUAS = [
   ["ঘুম ও জাগরণ", [
     ["ঘুমানোর দোয়া","بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا","হে আল্লাহ, আপনার নামেই আমি মরি (ঘুমাই) ও বাঁচি (জাগি)।","সহীহ বুখারী ৬৩২৪"],
@@ -3698,8 +3617,8 @@ function duaCard(d){
   }
   return c;
 }
-/* দোয়ার কলাপসিবল কার্ড: মাথায় নম্বর + নাম + ▽, ট্যাপ করলে আরবি, অনুবাদ, সূত্র ও বাটন খোলে।
-   opts.quranKey দিলে সংরক্ষণ কুরআনের আয়াত হিসেবে (আয়াতুল কুরসী), নইলে দোয়া হিসেবে। */
+/* Collapsible dua card: number + name + ▽ on top; tapping opens the Arabic text, translation, source and buttons.
+   With opts.quranKey it is saved as a Quran ayah (Ayatul Kursi), otherwise as a dua. */
 function qxDuaCard(d, n, opts){
   opts = opts || {};
   const card = mk("div", "ayah qx-sec-card");
@@ -4083,7 +4002,3 @@ function renderDua(){
   document.addEventListener("DOMContentLoaded", ()=>setTimeout(patchSearch, 1200));
 })();
 /* [UNIFIED-SEARCH-ENHANCE] end */
-
-/* ===========================================================================
- * END OF FILE - core.js
- * =========================================================================== */

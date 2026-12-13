@@ -1,70 +1,8 @@
-/**
- * ===========================================================================
- * Quranix | বাংলা কুরআন - Quran Layer
- * ===========================================================================
- * @file         quran.js
- * @project      Quranix PWA
- * @description  Merged Quran reader layer: cards + pages
- *
- * WHAT IT IS:
- *   Main Quran UI layer. Home screen, surah list, reader, audio, offline audio,
- *   99 names, notes, bookmarks, topics & dictionary screens.
- *   (Hadith code lives in hadith.js; only the shared translation/copy sheet stays here.)
- *   Contains buildAsmaCard, ayahCard, renderHome, openSurah, openJuz etc.
- *   Pure global scope, no module export. Used by apps.js.
- *
- * MERGED FROM (old file names; line counts are not kept here because they go stale):
- *   1. quran-cards.js  | buildAsmaCard, asmaToday, ayahCard
- *   2. quran-pages.js  | renderHome, qxListView, openSurah, openJuz
- *
- * LOAD ORDER:
- *   MUST: cards -> pages. pages uses functions from cards.
- *   Full app order: quran-data.js, data/topics-dictionary.js, data/district.js,
- *                   js/quran.js, js/download-manager.js, data/hadith.js,
- *                   js/core.js, js/apps.js, js/mushaf.js
- *   LOADS AFTER: quran-data.js, data/topics-dictionary.js, data/district.js
- *   LOADS BEFORE: hadith.js, core.js, apps.js (apps.js uses many names from this file)
- *
- * EDIT RULES:
- *   1. Keep the code formatted and readable. Do not minify.
- *   2. Change a function where it is. Do not keep old and add new with same name.
- *   3. Before you rename a function or window.* name, search js/apps.js too.
- *   4. Put big new data lists in data/ folder, not here.
- *   5. After any change, raise CACHE number in sw.js (v2.0.311 -> v2.0.312).
- *
- * SECTION INDEX (search: "[NAME] start"):
- *   [CARD: Asma of the Day] | [PAGE: Asma ul Husna] | [PAGE: Asma Detail]
- *   [CUSTOM-COPY + HADITH-TRANSLATION]  (Hadith sections are now in hadith.js)
- *   [SHEET: Ayah Note Editor] | [CARD: Reading Goal] | [MENU: Quick Jump]
- *   [CARD: Ayah of the Day] | [SHEET: Tafseer] | [TABS: Quran tab bar]
- *   [ROUTER: renderHome] | [PAGE: Topics] | [PAGE: Dictionary] | [PAGE: Dictionary List/Detail]
- *   [PAGE: Topic Detail] | [PAGE: Quran Home] | [SHEET: Today]
- *   [READER: Reading Mode] | [PAGE: Reader shell] | [WAKE-LOCK] | [PAGE: Surah Reader] | [PAGE: Juz Reader]
- *   [DOWNLOAD-MANAGER: IndexedDB, package store, audio/content downloads, popup]
- *
- * CONSEQUENCE:
- *   No duplicate function names (verified). cards defines buildAsmaCard used by pages' renderHome.
- *   If reversed, renderHome will be undefined. Size: 3379 lines, ~233KB.
- *
- * @version      v2.0.220-merged (tafsir restored + gap updates)
- * ===========================================================================
- */
-
 /* ===========================================================================
  * [QURAN-CARDS] start
- * File: js/quran-cards.js | 2359 lines
  * =========================================================================== */
 
-/* js/quran-cards.js - PART 2/3 of original quran.js
-   WHAT IT IS: Cards, Sheets, Menus, Audio Engine, Helpers (ayahCard, toBn, lsGet, cache, etc)
-   ORIGINAL: js/quran.js (lines 1273-3354)
-   LOADS AFTER: js/quran-core.js
-   LOADS BEFORE: js/quran-pages.js, js/apps.js
-   DEPENDS ON: window.SURAH_META, quran-data.js, offline DBs from core
-*/
-
-
-/* ===== ৯৯ নাম ===== */
+/* --- 99 Names --- */
 
 var ASMA_DATA=[["الله", "আল্লাহ", "একমাত্র উপাস্য", "১:১", "সব নামের মূল। সূরা ফাতিহায় আল্লাহ নাম দিয়েই শুরু।"], ["الرَّحْمَنُ", "আর-রহমান", "পরম করুণাময়", "৫৫:১", "যাঁর দয়া সব সৃষ্টিকে ঘিরে আছে। সূরা আর-রহমানের শুরু।"], ["الرَّحِيمُ", "আর-রহিম", "অতি দয়ালু", "১:১", "মুমিনদের প্রতি বিশেষ দয়ালু। ফাতিহার প্রতিটি রাকাতে পড়ি।"], ["الْمَلِكُ", "আল-মালিক", "সার্বভৌম অধিপতি", "৫৯:২৩", "সব রাজত্বের মালিক একমাত্র তিনি।"], ["الْقُدُّوسُ", "আল-কুদ্দুস", "পরম পবিত্র", "৫৯:২৩", "সব দোষ-ত্রুটি থেকে পবিত্র।"], ["السَّلَامُ", "আস-সালাম", "শান্তির উৎস", "৫৯:২৩", "যাঁর থেকে সব শান্তি ও নিরাপত্তা আসে।"], ["الْمُؤْمِنُ", "আল-মুমিন", "নিরাপত্তাদানকারী", "৫৯:২৩", "বান্দাকে ভয় থেকে নিরাপত্তা দেন।"], ["الْمُهَيْمِنُ", "আল-মুহাইমিন", "সবকিছুর তত্ত্বাবধায়ক", "৫৯:২৩", "সবকিছু দেখেন, রক্ষা করেন, নিয়ন্ত্রণ করেন।"], ["الْعَزِيزُ", "আল-আজিজ", "পরাক্রমশালী", "৫৯:২৩", "যাঁকে কেউ পরাজিত করতে পারে না।"], ["الْجَبَّارُ", "আল-জাব্বার", "প্রতাপশালী", "৫৯:২৩", "অহংকারীদের দমনকারী, ভাঙা হৃদয় জোড়া লাগান।"], ["الْمُتَكَبِّرُ", "আল-মুতাকাব্বির", "মহিমান্বিত", "৫৯:২৩", "বড়ত্ব শুধু তাঁরই শোভা পায়।"], ["الْخَالِقُ", "আল-খালিক", "সৃষ্টিকর্তা", "৫৯:২৪", "সবকিছু শূন্য থেকে সৃষ্টি করেছেন।"], ["الْبَارِئُ", "আল-বারি", "নিখুঁত সৃষ্টিকারী", "৫৯:২৪", "কোনো নমুনা ছাড়াই সৃষ্টি করেন।"], ["الْمُصَوِّرُ", "আল-মুসাওয়ির", "আকৃতিদানকারী", "৫৯:২৪", "প্রত্যেককে আলাদা আকৃতি দিয়েছেন।"], ["الْغَفَّارُ", "আল-গাফফার", "বারবার ক্ষমাকারী", "৩৮:৬৬", "যতবারই ফিরে আসো, ক্ষমা করেন।"], ["الْقَهَّارُ", "আল-কাহহার", "সবার উপর বিজয়ী", "৩৮:৬৫", "সবকিছু তাঁর ক্ষমতার অধীন।"], ["الْوَهَّابُ", "আল-ওয়াহহাব", "অফুরন্ত দানকারী", "৩:৮", "চাওয়া ছাড়াও দান করেন, বিনিময় চান না।"], ["الرَّزَّاقُ", "আর-রজ্জাক", "রিজিকদাতা", "৫১:৫৮", "সবার রিজিক তাঁর হাতে।"], ["الْفَتَّاحُ", "আল-ফাত্তাহ", "বিজয় ও সমাধানদানকারী", "৩৪:২৬", "বন্ধ দরজা খুলে দেন, ফয়সালা করেন।"], ["الْعَلِيمُ", "আল-আলিম", "সর্বজ্ঞ", "২:২৯", "প্রকাশ্য-গোপন সব জানেন।"], ["الْقَابِضُ", "আল-কাবিদ", "সংকোচনকারী", "২:২৪৫", "রিজিক ও জীবন সংকুচিত করেন হিকমত অনুযায়ী।"], ["الْبَاسِطُ", "আল-বাসিত", "প্রসারিতকারী", "২:২৪৫", "রিজিক ও বরকত প্রশস্ত করেন।"], ["الْخَافِضُ", "আল-খাফিদ", "নতকারী", "৫৬:৩", "অহংকারীকে নত করেন।"], ["الرَّافِعُ", "আর-রাফি", "উন্নতকারী", "৫৮:১১", "বিনয়ীদের মর্যাদা বাড়িয়ে দেন।"], ["الْمُعِزُّ", "আল-মুইজ্জ", "সম্মানদানকারী", "৩:২৬", "যাকে চান সম্মান দেন।"], ["الْمُذِلُّ", "আল-মুযিল্ল", "অপমানকারী", "৩:২৬", "যাকে চান অপমান করেন — সবই ন্যায়।"], ["السَّمِيعُ", "আস-সামি", "সর্বশ্রোতা", "২:১২৭", "ফিসফিস দোয়াও শোনেন।"], ["الْبَصِيرُ", "আল-বাসির", "সর্বদ্রষ্টা", "২:১১০", "চোখের পলকও তাঁর অগোচর নয়।"], ["الْحَكَمُ", "আল-হাকাম", "ন্যায়বিচারক", "২২:৬৯", "কিয়ামতে চূড়ান্ত ফয়সালা করবেন।"], ["الْعَدْلُ", "আল-আদল", "পরম ন্যায়পরায়ণ", "৬:১১৫", "তাঁর বিচারে বিন্দুমাত্র জুলুম নেই।"], ["اللَّطِيفُ", "আল-লতিফ", "সূক্ষ্মদর্শী, কোমল", "২২:৬৩", "সূক্ষ্ম উপায়ে বান্দার উপকার করেন।"], ["الْخَبِيرُ", "আল-খাবির", "সব খবর রাখেন", "৬:১৮", "ভেতরের খবরও জানেন।"], ["الْحَلِيمُ", "আল-হালিম", "পরম সহনশীল", "২:২২৫", "পাপের পরও সাথে সাথে শাস্তি দেন না।"], ["الْعَظِيمُ", "আল-আজিম", "মহান", "২:২৫৫", "আয়াতুল কুরসিতে এই নাম এসেছে।"], ["الْغَفُورُ", "আল-গাফুর", "ক্ষমাশীল", "২:১৭৩", "তওবা করলেই ক্ষমা করেন।"], ["الشَّكُورُ", "আশ-শাকুর", "কৃতজ্ঞতা গ্রহণকারী", "৩৫:৩০", "ছোট আমলকেও বড় প্রতিদান দেন।"], ["الْعَلِيُّ", "আল-আলিয়্য", "সুমহান", "৪:৩৪", "সবার ঊর্ধ্বে, সবচেয়ে উঁচু।"], ["الْكَبِيرُ", "আল-কাবির", "সুমহান, বড়", "২২:৬২", "তাঁর চেয়ে বড় কেউ নেই।"], ["الْحَفِيظُ", "আল-হাফিজ", "রক্ষাকারী", "১১:৫৭", "বান্দাকে সব বিপদ থেকে রক্ষা করেন।"], ["الْمُقِيتُ", "আল-মুকিত", "সবার খাদ্য ও শক্তিদাতা", "৪:৮৫", "সবার প্রয়োজন মেটান।"], ["الْحَسِيبُ", "আল-হাসিব", "হিসাব গ্রহণকারী", "৪:৬", "প্রতিটি কাজের হিসাব নেবেন।"], ["الْجَلِيلُ", "আল-জালিল", "মহিমান্বিত", "৫৫:২৭", "মর্যাদা ও মহিমার অধিকারী।"], ["الْكَرِيمُ", "আল-কারিম", "পরম দয়ালু, সম্মানিত", "২৭:৪০", "দানেও সম্মানিত, ক্ষমায়ও।"], ["الرَّقِيبُ", "আর-রকিব", "পর্যবেক্ষণকারী", "৪:১", "সবসময় তোমাকে দেখছেন।"], ["الْمُجِيبُ", "আল-মুজিব", "দোয়া কবুলকারী", "১১:৬১", "ডাকলেই সাড়া দেন।"], ["الْوَاسِعُ", "আল-ওয়াসি", "সবকিছু পরিবেষ্টনকারী", "২:১১৫", "তাঁর দয়া ও জ্ঞান সীমাহীন।"], ["الْحَكِيمُ", "আল-হাকিম", "প্রজ্ঞাময়", "৩১:২৭", "প্রতিটি সিদ্ধান্তে হিকমত আছে।"], ["الْوَدُودُ", "আল-ওয়াদুদ", "অতি স্নেহময়", "১১:৯০", "বান্দাকে গভীরভাবে ভালোবাসেন।"], ["الْمَجِيدُ", "আল-মাজিদ", "মহা সম্মানিত", "১১:৭৩", "সম্মান ও মর্যাদায় পরিপূর্ণ।"], ["الْبَاعِثُ", "আল-বায়িস", "পুনরুত্থানকারী", "২২:৭", "মৃতদের আবার জীবিত করবেন।"], ["الشَّهِيدُ", "আশ-শাহিদ", "সাক্ষী", "৪:৭৯", "সবকিছুর সাক্ষী তিনি।"], ["الْحَقُّ", "আল-হাক্ক", "চিরন্তন সত্য", "২২:৬", "তিনিই একমাত্র সত্য।"], ["الْوَكِيلُ", "আল-ওয়াকিল", "কর্মবিধায়ক", "৩:১৭৩", "তাঁর উপর ভরসা করাই যথেষ্ট।"], ["الْقَوِيُّ", "আল-কাওয়িয়্য", "মহাশক্তিশালী", "১১:৬৬", "তাঁর শক্তির কোনো সীমা নেই।"], ["الْمَتِينُ", "আল-মাতিন", "সুদৃঢ়", "৫১:৫৮", "তাঁর শক্তি কখনো কমে না।"], ["الْوَلِيُّ", "আল-ওয়ালিয়্য", "অভিভাবক, বন্ধু", "২:২৫৭", "মুমিনদের অভিভাবক তিনি।"], ["الْحَمِيدُ", "আল-হামিদ", "প্রশংসিত", "১১:৭৩", "সব প্রশংসা তাঁরই।"], ["الْمُحْصِي", "আল-মুহসি", "সবকিছু গণনাকারী", "৭৮:২৯", "কিছুই তাঁর গণনার বাইরে নয়।"], ["الْمُبْدِئُ", "আল-মুবদি", "প্রথম সৃষ্টিকারী", "৩০:২৭", "সৃষ্টির শুরু তাঁর হাতে।"], ["الْمُعِيدُ", "আল-মুয়িদ", "পুনরায় সৃষ্টিকারী", "৩০:২৭", "আবার ফিরিয়ে আনবেন।"], ["الْمُحْيِي", "আল-মুহয়ি", "জীবনদানকারী", "৩০:৫০", "মৃত জমিনকেও জীবিত করেন।"], ["الْمُمِيتُ", "আল-মুমিত", "মৃত্যুদানকারী", "৩:১৫৬", "জীবন-মৃত্যু তাঁর হাতে।"], ["الْحَيُّ", "আল-হায়্য", "চিরঞ্জীব", "২:২৫৫", "আয়াতুল কুরসির নাম — কখনো মরেন না।"], ["الْقَيُّومُ", "আল-কাইয়্যুম", "সবকিছুর ধারক", "২:২৫৫", "সবকিছু তাঁর উপর নির্ভরশীল।"], ["الْوَاجِدُ", "আল-ওয়াজিদ", "সবকিছু পাওয়া যায় যাঁর কাছে", "৩৮:৩৭", "কোনো কিছুর অভাব নেই তাঁর।"], ["الْمَاجِدُ", "আল-মাজিদ", "মহা মর্যাদাবান", "৮৫:১৫", "আরশের মালিক, মর্যাদাবান।"], ["الْوَاحِدُ", "আল-ওয়াহিদ", "একক", "১৩:১৬", "তিনি এক, তাঁর কোনো শরিক নেই।"], ["الصَّمَدُ", "আস-সামাদ", "অমুখাপেক্ষী", "১১২:২", "সবাই তাঁর মুখাপেক্ষী, তিনি কারো নন।"], ["الْقَادِرُ", "আল-কাদির", "সর্বশক্তিমান", "৬:৬৫", "সবকিছু করতে সক্ষম।"], ["الْمُقْتَدِرُ", "আল-মুকতাদির", "পূর্ণ ক্ষমতাবান", "৫৪:৫৫", "তাঁর ক্ষমতা পরিপূর্ণ।"], ["الْمُقَدِّمُ", "আল-মুকাদ্দিম", "অগ্রবর্তীকারী", "১৬:৬১", "যাকে চান আগে আনেন।"], ["الْمُؤَخِّرُ", "আল-মুআখখির", "পশ্চাৎবর্তীকারী", "৭১:৪", "যাকে চান পিছিয়ে দেন।"], ["الْأَوَّلُ", "আল-আউয়াল", "প্রথম", "৫৭:৩", "সবকিছুর আগে ছিলেন।"], ["الْآخِرُ", "আল-আখির", "শেষ", "৫৭:৩", "সবকিছুর পরেও থাকবেন।"], ["الظَّاهِرُ", "আজ-জাহির", "প্রকাশ্য", "৫৭:৩", "নিদর্শনে প্রকাশ্য।"], ["الْبَاطِنُ", "আল-বাতিন", "গোপন", "৫৭:৩", "গোপন রহস্য জানেন।"], ["الْوَالِي", "আল-ওয়ালি", "পরিচালক", "১৩:১১", "সবকিছুর পরিচালনা করেন।"], ["الْمُتَعَالِي", "আল-মুতাআলি", "সবার ঊর্ধ্বে", "১৩:৯", "সব ত্রুটির ঊর্ধ্বে।"], ["الْبَرُّ", "আল-বার্র", "পরম কল্যাণকারী", "৫২:২৮", "বান্দার প্রতি দয়ায় ভরা।"], ["التَّوَّابُ", "আত-তাওয়াব", "তওবা কবুলকারী", "২:৩৭", "বারবার তওবা কবুল করেন।"], ["الْمُنْتَقِمُ", "আল-মুনতাকিম", "প্রতিশোধ গ্রহণকারী", "৩২:২২", "জালিমদের শাস্তি দেন।"], ["الْعَفُوُّ", "আল-আফুও", "ক্ষমাকারী, মুছে দেন", "৪:৯৯", "পাপ পুরো মুছে দেন।"], ["الرَّؤُوفُ", "আর-রাউফ", "পরম স্নেহশীল", "৯:১১৭", "বান্দার প্রতি দয়ায় ভরা।"], ["مَالِكُ الْمُلْكِ", "মালিকুল মুলক", "রাজত্বের মালিক", "৩:২৬", "রাজত্ব দেন, কেড়ে নেন।"], ["ذُو الْجَلَالِ وَالْإِكْرَامِ", "যুল-জালালি ওয়াল-ইকরাম", "মহিমা ও সম্মানের অধিকারী", "৫৫:২৭", "সূরা আর-রহমানে বারবার এসেছে।"], ["الْمُقْسِطُ", "আল-মুকসিত", "ন্যায় প্রতিষ্ঠাকারী", "৭:২৯", "সবাইকে ন্যায় দেন।"], ["الْجَامِعُ", "আল-জামি", "একত্রকারী", "৩:৯", "কিয়ামতে সবাইকে জমা করবেন।"], ["الْغَنِيُّ", "আল-গানিয়্য", "অমুখাপেক্ষী", "৩৫:১৫", "তাঁর কিছুই লাগে না।"], ["الْمُغْنِي", "আল-মুগনি", "অভাব দূরকারী", "৯৩:৮", "অভাবীকে ধনী করেন।"], ["الْمَانِعُ", "আল-মানি", "বাধাদানকারী", "৬৭:২১", "যা দিতে চান না, কেউ দিতে পারে না।"], ["الضَّارُّ", "আদ-দার্র", "ক্ষতির মালিক", "৬:১৭", "ক্ষতিও তাঁর হুকুমে হয়।"], ["النَّافِعُ", "আন-নাফি", "উপকারকারী", "৬:১৭", "উপকারও তাঁর হাতেই।"], ["النُّورُ", "আন-নূর", "আলো", "২৪:৩৫", "আসমান-জমিনের আলো। সূরা নূর।"], ["الْهَادِي", "আল-হাদি", "পথপ্রদর্শক", "২৫:৩১", "সঠিক পথ দেখান।"], ["الْبَدِيعُ", "আল-বাদি", "অতুলনীয় স্রষ্টা", "২:১১৭", "যেমন আগে কেউ বানায়নি।"], ["الْبَاقِي", "আল-বাকি", "চিরস্থায়ী", "৫৫:২৭", "সব ধ্বংস হবে, তিনি থাকবেন।"], ["الْوَارِثُ", "আল-ওয়ারিস", "উত্তরাধিকারী", "১৫:২৩", "সবকিছুর শেষ মালিক।"], ["الرَّشِيدُ", "আর-রশিদ", "সঠিক পথ দেখানেওয়ালা", "১১:৮৭", "ভুল পথে যেতে দেন না।"], ["الصَّبُورُ", "আস-সাবুর", "পরম ধৈর্যশীল", "২:১৫৩", "বান্দার ভুলেও সাথে সাথে ধরেন না।"]];
 function asmaToday(){var d=new Date();return ASMA_DATA[(d.getDate()-1)%99];}
@@ -166,9 +104,9 @@ function openAsmaDetail(idx){var item=ASMA_DATA[idx];var favs={};try{favs=JSON.p
 window.renderAsma=renderAsma;window.buildAsmaCard=buildAsmaCard;window.openAsmaDetail=openAsmaDetail;
 
 
-/* ===== হাদিস =====
-   হাদিসের কোড (HADITH_DATA, কার্ড, পেজ, বুকমার্ক, পড়া-ট্র্যাকার) hadith.js-এ সরানো হয়েছে।
-   অনুবাদ সেটিংস ও কাস্টম কপি sheet নিচের [CUSTOM-COPY + HADITH-TRANSLATION] ব্লকে (আয়াত কার্ডও ব্যবহার করে) আছে। */
+/* --- Hadith ---
+   The hadith code (HADITH_DATA, cards, pages, bookmarks, reading tracker) lives in data/hadith.js.
+   The translation settings and the custom copy sheet (also used by ayah cards) are in the [CUSTOM-COPY + HADITH-TRANSLATION] block below. */
 
 // [CUSTOM-COPY + HADITH-TRANSLATION] start
 window.qxCustomCopySheet = function(data, mode, onDone){
@@ -359,9 +297,9 @@ window.qxOpenHadithDisplaySettings = function(){
 
 
 
-/* আইকন সাহায্যকারী: i_ দিয়ে শুরু নাম = ইসলামিক আইকন ফন্ট (fonts/islamic-icons.ttf), বাকিগুলো Material */
+/* Icon helper: names starting with i_ come from the Islamic icon font (fonts/islamic-icons.ttf); all others are Material Symbols icons. */
 function qxTopicSortOnly(){
-  // Phase 3: sort শুধু topic + dictionary tab-এ
+  // Sorting applies only to the topics and dictionary tabs.
   try{
     const active = document.querySelector('.tab-btn.on')?.dataset?.tab || window.tab;
     const sortEl = document.querySelector('.qx-topic-sort');
@@ -415,7 +353,7 @@ const API = "https://api.alquran.cloud/v1";
 
 /* Speed control removed: playback remains at normal speed. */
 
-/* --- ব্যক্তিগত আয়াত নোট (Personal Notes) --- */
+/* --- Personal ayah notes --- */
 let ayahNotes = lsGet("notes", {});
 var ayahHighlights = lsGet("highlights", {}) || {};
 function qxSaveHighlights(){ lsSet("highlights", ayahHighlights); }
@@ -496,7 +434,7 @@ function openNoteEditor(surahNo, ayahNo, label, onSaved){
 }
 // [SHEET: Ayah Note Editor] end
 
-/* --- দৈনিক পড়ার লক্ষ্য ও অগ্রগতি (Reading Goal & Progress) --- */
+/* --- Daily reading goal and progress --- */
 function todayStr(){
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
@@ -593,7 +531,7 @@ function buildGoalCard(){
 }
 // [CARD: Reading Goal] end
 
-/* --- দ্রুত সূরা ও আয়াত নেভিগেশন (Quick Jump) --- */
+/* --- Quick jump to a surah and ayah --- */
 // [MENU: Quick Jump (surah/ayah)] start
 function initQuickJump(){
   const sSel = document.getElementById("jumpSurah");
@@ -652,7 +590,7 @@ function initQuickJump(){
 // [MENU: Quick Jump (surah/ayah)] end
 
 
-/* --- আজকের বিশেষ আয়াত (Ayah of the Day) --- */
+/* --- Ayah of the Day --- */
 const DAILY_AYAHS = [
   { s: 94, a: 5, name: "Al-Inshirah" }, { s: 2, a: 286, name: "Al-Baqarah" },
   { s: 2, a: 152, name: "Al-Baqarah" }, { s: 65, a: 3, name: "At-Talaq" },
@@ -675,7 +613,7 @@ function getTodayAyah(){
 // [CARD: Ayah of the Day] start
 function buildAotdCard(){
   const base = getTodayAyah();
-  // আরবি ও অনুবাদ সরাসরি অ্যাপের লাইসেন্স-যাচাইযোগ্য লোকাল ডেটা থেকে (হাতে লেখা নয়)
+  // Arabic text and translation come straight from the app's own local data, which can be checked against its license; nothing is typed by hand.
   const item = LOCAL && LOCAL.ar[base.s-1] ? { ...base, ar: LOCAL.ar[base.s-1][base.a-1] || "", bn: (LOCAL.bn[base.s-1] || [])[base.a-1] || "" } : null;
   if (!item || !item.ar) return document.createElement("div");
   const sObj = surahs.find(x => x.number === item.s);
@@ -782,7 +720,7 @@ function buildAotdCard(){
 // [CARD: Ayah of the Day] end
 
 
-/* --- অডিও তেলাওয়াত ও প্লেয়ার --- */
+/* --- Audio recitation and player --- */
 const RECITERS = [
   ["Saood_ash-Shuraym_128kbps", "সৌদ আশ-শুরাইম"],
   ["Alafasy_128kbps", "মিশারি রশিদ আল-আফাসি"],
@@ -801,7 +739,7 @@ let _nextPreloadedIdx = -1;
 let _crossfadeTimer = null;
 let _crossfadeRaf = null;
 
-// --- P11: blob revoke + room-tone + real 300ms crossfade ---
+// --- Blob revoke, room tone and a real 300 ms crossfade ---
 function qxIsBlobUrl(u){ return typeof u === 'string' && u.indexOf('blob:') === 0; }
 function qxRevokeBlobUrl(u){ if(qxIsBlobUrl(u)){ try{ URL.revokeObjectURL(u); }catch(e){} } }
 function qxSafeRevokeAudioSrc(aud){
@@ -811,7 +749,7 @@ function qxSafeRevokeAudioSrc(aud){
   }catch(e){}
 }
 
-// Room-tone (Decision 3): very low pink noise to avoid dead silence between ayahs
+// Room tone: very low pink noise to avoid dead silence between ayahs
 let qxRoomCtx = null;
 let qxRoomGain = null;
 function qxEnsureRoomTone(){
@@ -872,7 +810,7 @@ function qxPreloadNextAyah(){
     };
     qxAudioDb.get(qxAudioDb.keyFor(rec, nextItem.s.number, nextItem.no)).then(blob => {
       if(blob){ apply(URL.createObjectURL(blob)); return; }
-      // অনলাইনে: পরের আয়াত পুরোটা আগেই নামিয়ে রাখি, যাতে আয়াত বদলের সময় নেটওয়ার্কের অপেক্ষা না থাকে
+      // Online: the whole next ayah is downloaded ahead of time so there is no network wait when the ayah changes.
       return fetch(remote)
         .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
         .then(blob2 => apply(URL.createObjectURL(blob2)))
@@ -881,12 +819,12 @@ function qxPreloadNextAyah(){
   }catch(e){}
 }
 
-/* ---------- গ্যাপলেস আয়াত বদল ----------
-   আগে: আয়াত শেষ হলে ("ended") পরের আয়াত ভলিউম ০ থেকে ৩০০ms ধরে ধীরে ধীরে জোরালো হতো। ফলে
-   পরের আয়াতের শুরুর শব্দ চাপা পড়ত, আর "ended" ইভেন্ট + play() শুরুর বিলম্বে ফাঁকও থাকত।
-   এখন: আয়াত শেষ হওয়ার ঠিক আগে (প্লে চালু হতে যত সময় লাগে ততটুকু আগে, নিজে মেপে নেয়) পরের আয়াত
-   পুরো ভলিউমে চালু হয়। আগের আয়াতের ভলিউম/অবস্থান কিছুই বদলানো হয় না — সে নিজে শেষ পর্যন্ত বাজে,
-   তাই কোনো আয়াতের শেষ বা শুরু কাটা পড়ে না। */
+/* ---------- Gapless ayah change ----------
+   Before: when an ayah ended ("ended"), the next ayah faded in from volume 0 over 300 ms. That muffled the
+   first word of the next ayah, and the "ended" event plus the start-up delay of play() also left a gap.
+   Now: shortly before the ayah ends (by as much as play() needs to start, measured by the code itself) the next ayah
+   starts at full volume. The volume and position of the previous ayah are not touched; it plays to its end,
+   so neither the end nor the start of any ayah is cut off. */
 let qxHandoffLeadMs = 60;
 let _qxHandoffTimer = null;
 function qxClearHandoffTimer(){ if(_qxHandoffTimer){ clearTimeout(_qxHandoffTimer); _qxHandoffTimer = null; } }
@@ -912,7 +850,7 @@ function qxStartPreloadedNext(nextIdx, isEarly){
   try{
     if(_nextPreloadedIdx !== nextIdx || !_nextAudioObj.src) return false;
     const newAud = _nextAudioObj;
-    if(isEarly && newAud.readyState < 2) return false;   // প্রস্তুত না থাকলে আগে বদল নয়; "ended" পথ আছে
+    if(isEarly && newAud.readyState < 2) return false;   // If the next ayah is not ready, do not switch early; the "ended" path still exists.
     const oldAud = audioObj;
     newAud.playbackRate = qxAudioSpeed;
     newAud.volume = 1;
@@ -925,7 +863,7 @@ function qxStartPreloadedNext(nextIdx, isEarly){
     };
     newAud.addEventListener('playing', onPlaying);
     newAud.play().catch(()=>{});
-    // ভূমিকা বদল: নতুনটা মূল, পুরোনোটা ধারক। পুরোনোর বাকি অংশ নিজে বাজতে দেওয়া হয়।
+    // Role swap: the new element becomes the main one and the old one becomes the holder. The rest of the old one is left to play out.
     audioObj = newAud;
     _nextAudioObj = oldAud;
     _nextPreloadedIdx = -1;
@@ -963,13 +901,13 @@ function qxMaybeScheduleHandoff(){
     const nextIdx = qxNextPlayableIdx();
     if(nextIdx < 0 || _nextPreloadedIdx !== nextIdx) return;
     const remainingMs = (a.duration - a.currentTime) * 1000 / (a.playbackRate || 1);
-    if(remainingMs > 1500) return;   // এখনো দূরে; পরের timeupdate এ আবার দেখা হবে
+    if(remainingMs > 1500) return;   // Still far away; checked again on the next timeupdate.
     const delay = Math.max(0, remainingMs - qxHandoffLeadMs);
     _qxHandoffTimer = setTimeout(() => {
       _qxHandoffTimer = null;
       if(audioObj !== a || a.paused || a.ended) return;
       const leftMs = (a.duration - a.currentTime) * 1000;
-      if(leftMs > qxHandoffLeadMs + 120){ qxMaybeScheduleHandoff(); return; }   // বাফারিং/সিকের কারণে পিছিয়ে গেছে
+      if(leftMs > qxHandoffLeadMs + 120){ qxMaybeScheduleHandoff(); return; }   // Fell behind because of buffering or seeking.
       const ni = qxNextPlayableIdx();
       if(ni >= 0) qxStartPreloadedNext(ni, true);
     }, delay);
@@ -986,7 +924,7 @@ function qxRebindAudioEvents(){
   }catch(e){}
 }
 
-// Phase 2 — Hide / Float button
+// Hide / float button
 function qxInitAudioHide(){
   const hideBtn = document.getElementById('audioHide');
   const floatWrap = document.getElementById('audioFloat');
@@ -1087,7 +1025,7 @@ function updateAudioBarPos(){
   if (floatEl) floatEl.classList.toggle("with-nav", navVisible);
 }
 
-/* দুই অডিও প্লেয়ারের জন্য একই Floating Button ও একই visibility rule */
+/* One floating button and one visibility rule for both audio players. */
 window.qxShowSharedAudioFloat = function(player){
   const floatEl = document.getElementById('audioFloat');
   if(!floatEl) return;
@@ -1105,7 +1043,7 @@ window.qxHideSharedAudioFloat = function(player){
   if(!player || !floatEl.dataset.player || floatEl.dataset.player === player) floatEl.style.display = 'none';
 };
 
-/* প্লেয়ার বার দেখানো: একই Floating Button লুকায় */
+/* Showing the player bar hides the same floating button. */
 function qxAudioBarShow(){
   const floatEl = document.getElementById("audioFloat");
   if (floatEl) floatEl.style.display = "none";
@@ -1122,7 +1060,7 @@ let qxReaderSessionAutoScroll = true;
 /* [READER-AUTO-SCROLL] start
  * Independent from audio-follow scrolling. Manual user input pauses it.
  */
-const QX_AUTO_SCROLL_SPEEDS = [18, 24, 30, 36, 48]; // ০.৭৫×, ১×, ১.২৫×, ১.৫০×, ২×
+const QX_AUTO_SCROLL_SPEEDS = [18, 24, 30, 36, 48]; // 0.75×, 1×, 1.25×, 1.5×, 2×
 let qxAutoScrollEnabled = false;
 let qxAutoScrollSpeed = 24;
 let qxAutoScrollFrame = 0;
@@ -1201,7 +1139,7 @@ function qxStopAutoScrollByUser() {
   qxAutoScrollEnabled = false;
   qxStopAutoScrollFrame();
   qxSaveAutoScroll();
-  // ব্যবহারকারী নিজে স্ক্রল করলে ফোকাস মোডও বন্ধ হবে, যাতে Header ও Footer আবার দেখা যায়।
+  // When the user scrolls manually, focus mode also turns off so the header and footer are visible again.
   document.body.classList.remove("qx-reader-focus");
   document.dispatchEvent(new CustomEvent("qx-auto-scroll-change"));
 }
@@ -1242,7 +1180,7 @@ window.addEventListener("scroll", () => {
   const toggle = document.getElementById("qxAutoScrollToggle");
   const focus = document.getElementById("qxReaderFocus");
   const home = document.getElementById("qxReaderHome");
-  /* মুসহাফ পাঠ: Quran সেটিংসের বদলে এখন ফুটার বারে (হোম বাটনের আগে)। */
+  /* Mushaf reading: now in the footer bar (before the Home button) instead of the Quran settings. */
   if (home && home.parentNode && !document.getElementById("qxReaderMushaf")) {
     const mushafBtn = document.createElement("button");
     mushafBtn.type = "button"; mushafBtn.id = "qxReaderMushaf";
@@ -1387,7 +1325,7 @@ function playAyahAtIndex(idx){
   if(typeof window.qxActivateAyahMediaSession === 'function') window.qxActivateAyahMediaSession();
   const item = currentPlaylist[idx];
   const rec = qxAudioDb.reciterNow();
-  // P11: try offline blob first, revoke old blob url
+  // Try the offline blob first and revoke the old blob URL
   qxSafeRevokeAudioSrc(audioObj);
   const remoteUrl = `https://everyayah.com/data/${currentReciter}/${pad3(item.s.number)}${pad3(item.no)}.mp3`;
   // Async offline check
@@ -1629,7 +1567,7 @@ if(audioSpeedBtn){
     if(qxLongPressTimer){clearTimeout(qxLongPressTimer);qxLongPressTimer=null;}
   }));
   audioSpeedBtn.addEventListener("contextmenu",e=>e.preventDefault());
-  /* কিবোর্ড: ওপরের তীর দিয়ে টাইমার খোলে, Escape দিয়ে বন্ধ হয় */
+  /* Keyboard: the up arrow opens the timer, Escape closes it. */
   audioSpeedBtn.addEventListener("keydown",e=>{
     if(e.key!=="ArrowUp") return;
     e.preventDefault(); qxOpenTimerPopup();
@@ -1641,7 +1579,7 @@ if(audioSpeedBtn){
 }
 document.getElementById("audioClose").onclick = stopAudio;
 try{ qxInitAudioHide(); }catch(e){}
-/* দুটো অডিও এলিমেন্টেই (আসল ও প্রিলোড/ক্রসফেড) "ended" শোনা হয়: swap-এর পর নতুন মূল এলিমেন্টেও অটো-প্লে চলে */
+/* "ended" is listened to on both audio elements (the main one and the preload/crossfade one), so after a swap the new main element also auto-plays. */
 function qxHandleAudioEnded(){
   // [AUDIO: range repeat]
   if(typeof qxAudioRange!=="undefined" && qxAudioRange && currentPlayIdx >= 0){
@@ -1665,7 +1603,7 @@ function qxHandleAudioEnded(){
     }
   }
   if(qxAudioRepeatMode === 2 && currentPlayIdx >= 0 && currentPlayIdx < currentPlaylist.length){
-    // একই আয়াত আবার: নতুন করে লোড না করে শুরুতে ফিরে চালাই, তাই ফাঁক প্রায় নেই
+    // Same ayah again: restart from the beginning without reloading, so there is almost no gap.
     try{
       audioObj.currentTime = 0;
       audioObj.play().catch(() => playAyahAtIndex(currentPlayIdx));
@@ -1679,14 +1617,14 @@ function qxHandleAudioEnded(){
     return;
   }
   if (autoPlayNext && hasNext) {
-    // আগে-থেকে-প্রস্তুত পরের আয়াত থাকলে সঙ্গে সঙ্গে (ফেড ছাড়া) চালাই, নইলে স্বাভাবিক পথে
+    // If the next ayah is already prepared, play it immediately (no fade); otherwise take the normal path.
     if(!qxStartPreloadedNext(currentPlayIdx + 1, false)) playAyahAtIndex(currentPlayIdx + 1);
   } else {
     audioPlayPause.textContent = "{{play_arrow}}";
   }
 }
 [audioObj, _nextAudioObj].forEach(aud => aud.addEventListener("ended", () => { if (aud === audioObj) qxHandleAudioEnded(); }));
-/* আয়াত শেষ হওয়ার ঠিক আগের মুহূর্ত ধরে পরের আয়াত শুরু করার সময় নির্ধারণ */
+/* Works out when to start the next ayah, just before the current one ends. */
 [audioObj, _nextAudioObj].forEach(aud => {
   aud.addEventListener("timeupdate", () => { if (aud === audioObj) qxMaybeScheduleHandoff(); });
   aud.addEventListener("playing", () => { if (aud === audioObj) qxMaybeScheduleHandoff(); });
@@ -1767,13 +1705,13 @@ function qxSyncPlayButtons(){
       status.textContent='';
       try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(e){}
       audioPlayPause.textContent='{{pause}}';
-      // P11: background check - ensure room tone off when playing
+      // Make sure the room tone is off while playing
       qxRoomToneFade(0, 150);
     });
     aud.addEventListener('pause',function(){
       if(aud!==getMain()) return;
       try{ if('mediaSession' in navigator && aud.src) navigator.mediaSession.playbackState='paused'; }catch(e){}
-      // বিরতির সময় স্ট্যাটাস লাইন খালি থাকে।
+      // The status line stays empty during a pause.
       if(aud.src && !aud.ended){
         status.textContent='';
       }
@@ -1787,7 +1725,7 @@ function qxSyncPlayButtons(){
       if(aud!==getMain()) return;
       seek.value='0';seek.disabled=true;curEl.textContent='০:০০';durEl.textContent='০:০০';status.textContent='';
       if(fillEl) fillEl.style.width='0%';
-      // P11: revoke blob on emptied to prevent leak
+      // Revoke the blob on emptied to prevent a memory leak
       qxSafeRevokeAudioSrc(aud);
     });
     aud.addEventListener('timeupdate',function(){
@@ -1808,7 +1746,7 @@ function qxSyncPlayButtons(){
   };
   window.addEventListener('online',function(){if(status.textContent==='ইন্টারনেট সংযোগ নেই')status.textContent='সংযোগ ফিরে এসেছে';});
   window.addEventListener('offline',function(){const aud=getMain(); if(aud.paused)status.textContent='অফলাইন — সংরক্ষিত অডিও থাকলে চালানো যাবে';});
-  // P11: background check - audio should continue in background, do NOT pause on visibilitychange
+  // Audio should keep playing in the background; do not pause on visibilitychange
   document.addEventListener('visibilitychange',function(){
     // Explicitly do nothing - let audio continue
     // If browser pauses, try resume if was playing
@@ -1852,7 +1790,7 @@ function qxSyncPlayButtons(){
 /* [AUDIO-PROGRESS-AND-BACKGROUND] end */
 
 
-/* স্ক্রল স্মুথ হবে কি না: সিস্টেম সেটিং বা অ্যাপের "অ্যানিমেশন কম" চালু থাকলে স্মুথ নয় */
+/* Smooth scrolling is off when the system setting or the app's "reduce animation" option is on. */
 function qxScrollBehavior(){
   const rm = document.documentElement.hasAttribute("data-reduced-motion") || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   return rm ? "auto" : "smooth";
@@ -1860,9 +1798,9 @@ function qxScrollBehavior(){
 function lsGet(k,d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
 function lsSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 
-/* P9 v2.0.32 — F-05: তাফসির HTML allowlist sanitizer (লাইব্রেরি ছাড়া, অফলাইনে চলে)
-   শুধু নিচের ট্যাগ থাকে, কোনো attribute থাকে না। বিপজ্জনক ট্যাগ লেখাসহ বাদ যায়,
-   অন্য অচেনা ট্যাগ খুলে ভেতরের লেখা রাখা হয়। */
+/* HTML allowlist sanitizer for tafsir text (no library, works offline).
+   Only the tags listed below are kept, and no attributes. Dangerous tags are removed together with their text;
+   other unknown tags are unwrapped and their inner text is kept. */
 const QX_SAFE_TAGS = new Set(["p","br","b","strong","i","em","u","ul","ol","li","blockquote","span","div","sub","sup","small","h1","h2","h3","h4","h5","h6"]);
 const QX_DROP_TAGS = new Set(["script","style","iframe","object","embed","link","meta","form","input","button","textarea","select","svg","math","template","noscript","title"]);
 function safeHtml(html){
@@ -1933,13 +1871,13 @@ const TAFSIRS = [
 ];
 const TAFSIR_CDN = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/";
 // Fallback when the pinned release does not contain an edition.
-/* NOTE: ফলব্যাক ref-ও কমিট হ্যাশে পিন করা আছে। */
+/* NOTE: the fallback ref is also pinned to a commit hash. */
 const TAFSIR_CDN_FALLBACK_REF = "311a038";
 const TAFSIR_CDN_MAIN = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@" + TAFSIR_CDN_FALLBACK_REF + "/tafsir/";
 const TAFSIR_RAW_CDN = "https://raw.githubusercontent.com/spa5k/tafsir_api/v1.2.3/tafsir/";
 function getTafsirSlug(id){ const item=TAFSIRS.find(t=>Number(t[0])===Number(id)); return item?item[2]:""; }
 let tafsirId = lsGet("tafsirId", 164);
-/* সরানো তাফসিরের (যেমন ফাতহুল মাজীদ, ৩৮১) পুরনো সেভ করা আইডি থাকলে ডিফল্টে ফেরে */
+/* If a saved id belongs to a removed tafsir (for example Fathul Majid, 381), it falls back to the default. */
 if (!TAFSIRS.some(t => Number(t[0]) === Number(tafsirId))) { tafsirId = 164; lsSet("tafsirId", 164); }
 async function shareTextOrCopy(text, title, copyMessage){
   if (typeof navigator.share === "function") {
@@ -2005,7 +1943,7 @@ async function copyText(text, okMsg){
   }
   return legacyCopy();
 }
-/* আয়াতের তাফসির-পপআপে লেখা ছোট ছোট ব্লকে বসায় (লেখা বদলায় না; text node দিয়ে, innerHTML নয়) */
+/* Places the text in the ayah's tafsir popup in small blocks (the text is not changed; text nodes are used, not innerHTML). */
 function qxRenderTafsirBlocks(el, raw){
   const src = String(raw == null ? "" : raw).replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n");
   const plain = new DOMParser().parseFromString(src, "text/html").body.textContent || "";
@@ -2020,7 +1958,7 @@ function qxRenderTafsirBlocks(el, raw){
     } else { const p = document.createElement("p"); p.className = "qx-tafsir-block"; qxTfpFill(p, b.text); el.appendChild(p); }
   });
 }
-// [SHEET: Tafseer] start - Phase 3.3 Dedicated redesign
+// [SHEET: Tafseer] start
 async function openTafseer(surahNo, ayahNo, label){
   const tfEntry = TAFSIRS.find(t => t[0] === tafsirId) || TAFSIRS[0];
   const tfName = tfEntry ? tfEntry[1] : "তাফসির";
@@ -2155,15 +2093,15 @@ document.documentElement.style.setProperty("--qx-fs-ar", fs + "px");
 const TABS = [["all","সূরা"],["dict","শব্দার্থ"],["topic","বিষয়"],["juz","পারা"]];
 
 /* [QURAN-LIST-TABS] start
-   কুরআন তালিকার অভ্যন্তরীণ নেভিগেশন: সূরা, পারা, মাক্কী ও মাদানী।
-   মূল কুরআন হোমে সরাসরি তালিকা দেখায়; আলাদা category-tile landing page নেই। */
+   Internal navigation of the Quran list: Surah, Juz, Makki and Madani.
+   The main Quran home shows the list directly; there is no separate category-tile landing page. */
 const QX_QURAN_LIST_TABS = ["all", "juz", "Meccan", "Medinan"];
 /* [QURAN-LIST-TABS] end */
 
 function toBn(n){ return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
 
-/* --- সংরক্ষিত: বুকমার্ক ও ফেভারিট একটাই ফিচার ---
-   items: {c:"quran|hadith|dua", id, f:ফোল্ডার id বা null, ts, snap}, folders: {id, name} */
+/* --- Saved: bookmarks and favorites are one feature ---
+   items: {c:"quran|hadith|dua", id, f: folder id or null, ts, snap}, folders: {id, name} */
 let saved = lsGet("saved", null);
 if (!saved || !Array.isArray(saved.items) || !Array.isArray(saved.folders)) {
   saved = { items: [], folders: [] };
@@ -2309,7 +2247,7 @@ window.addEventListener("pointerdown", event => {
 }, true);
 let qxTouchY0 = null;
 window.addEventListener("touchstart", e => { const t = e.touches && e.touches[0]; qxTouchY0 = t ? t.clientY : null; }, { passive:true });
-// শুধু আসল টানা (drag) ব্যবহারকারীর স্ক্রল ধরা হয়; বাটনে ট্যাপ বা প্লেয়ার বারে স্পর্শ নয়
+// Only a real drag counts as the user taking over scrolling; a tap on a button or a touch on the player bar does not.
 window.addEventListener("touchmove", e => {
   if(!reading || qxTouchY0 === null || document.body.classList.contains("qx-mushaf-open")) return;
   const t = e.touches && e.touches[0];
@@ -2317,7 +2255,7 @@ window.addEventListener("touchmove", e => {
   if(e.target && e.target.closest && e.target.closest("#audioBar, #audioFloat, input[type='range']")) return;
   if(Math.abs(t.clientY - qxTouchY0) > 10){ qxReaderUserScrolled = true; qxStopAutoScrollByUser(); }
 }, { passive:true });
-// প্লে / আগের / পরের বা আয়াতের ▷ বাটনে চাপলে অটো স্ক্রল আবার চালু
+// Pressing play / previous / next or an ayah's ▷ button turns auto scroll back on.
 document.addEventListener("click", e => {
   const el = e.target && e.target.closest ? e.target.closest("#audioPlayPause, #audioPrev, #audioNext, .ayah-play-btn") : null;
   if(el){ qxReaderUserScrolled = false; qxReaderSessionAutoScroll = true; }
@@ -2539,16 +2477,8 @@ function stripBismillah(text, surahNo, ayahNo){
 
 /* ===========================================================================
  * [QURAN-PAGES] start
- * File: js/quran-pages.js | 1020 lines
  * =========================================================================== */
 
-/* js/quran-pages.js - PART 3/3 of original quran.js
-   WHAT IT IS: Tabs, Router, All Page Renderers, Reader Shell, Surah/Juz Reader
-   ORIGINAL: js/quran.js (lines 3355-end)
-   LOADS AFTER: js/quran-cards.js
-   LOADS BEFORE: js/apps.js
-   DEPENDS ON: core + cards (ayahCard, renderTabs, etc)
-*/
 // [TABS: Quran tab bar] start
 function renderTabs(){
   const selectedTab = TABS.some(([key]) => key === tab) ? tab : "all";
@@ -2595,7 +2525,7 @@ function renderTabs(){
 }
 // [TABS: Quran tab bar] end
 
-/* রিফ্রেশে বর্তমান মোড ও ট্যাব ধরে রাখা ("qxNav" কী-তে সেভ) */
+/* Keep the current mode and tab across a refresh (saved under the "qxNav" key). */
 var QX_NAV_MODES = ["home","quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict"];
 function qxSaveNav(){ lsSet("qxNav", { mode: mode, tab: tab }); }
 function qxRestoreNav(){
@@ -2605,7 +2535,7 @@ function qxRestoreNav(){
   if (sv.tab === "home" || sv.tab === "qmenu" || sv.tab === "tafsir") tab = "all";
   else if (TABS.some(([k]) => k === sv.tab)) tab = sv.tab;
 }
-/* রিফ্রেশে বর্তমান মোড ও ট্যাব মনে রাখা (কী: quranix_view — রিসেটে নিজে মুছে যায়) */
+/* Remember the current mode and tab across a refresh (key: quranix_view; cleared by a reset). */
 function qxSaveView(){
   try { lsSet("quranix_view", { mode: mode, tab: tab === "bm" ? "all" : tab }); } catch(e){}
 }
@@ -2657,8 +2587,8 @@ function renderHome(){
 }
 // [ROUTER: renderHome (mode -> page)] end
 
-/* ===== কুরআন তালিকার গ্রিড / লিস্ট ভিউ (সব ট্যাবে) =====
-   পছন্দ localStorage-এ "qxListView" নামে সেভ থাকে: "grid" বা "list". */
+/* --- Grid / list view of the Quran list (all tabs) ---
+   The choice is saved in localStorage under "qxListView": "grid" or "list". */
 function qxListView(){ return lsGet("qxListView", "grid") === "list" ? "list" : "grid"; }
 function qxApplyListView(view){
   lsSet("qxListView", view);
@@ -2709,10 +2639,10 @@ function qxAddGridTag(card, label){
   card.appendChild(tag);
   return card;
 }
-/* Sort — বিষয়ভিত্তিক ট্যাবে সাজানো। গ্রিড / লিস্ট — ২ ভিউতেই একই Sort কাজ করে।
-   কালার: ফাইলের নিজের ভেরিয়েবল — var(--qx-card-bg), var(--qx-border), var(--qx-meta-color), var(--qx-text-color), var(--qx-main-color) / var(--qx-on-main)। নতুন হার্ডকোড কালার নাই।
-   Grid/List বাটন: .qx-view-btn-এর পুরান রুলই ব্যবহার হয় (off = card-bg + meta, on = main-color + on-main)।
-   count = শব্দের সংখ্যা বেশি থেকে কম | pair = জোড়া পাশাপাশি | bn = বাংলা অভিধান ক্রম | imp = কুরআনে গুরুত্ব (কত আয়াতে আছে, তারপর সংখ্যা) */
+/* Sort applies to the topics tab; grid and list views use the same sort.
+   Colors: this file's own variables - var(--qx-card-bg), var(--qx-border), var(--qx-meta-color), var(--qx-text-color), var(--qx-main-color) / var(--qx-on-main). No new hard-coded colors.
+   Grid/List button: the existing .qx-view-btn rules (off = card-bg + meta, on = main-color + on-main).
+   count = word count, high to low | pair = paired items side by side | bn = Bangla dictionary order | imp = importance in the Quran (number of ayahs it appears in, then count) */
 let qxTopicSort = "count";
 let qxTopicQ = "";
 const QX_PAIR_GROUPS = [[1,6,24],[7,8,48],[9,10,17],[11,12],[13,14],[15,16,31],[18,19],[20,21],[22,23],[25,26],[27,28],[29,30],[32,33],[34,35],[36,37],[38,39],[40,41],[42,43],[44,45],[46,47],[49,50],[51,52],[53,54],[55,56],[57,58],[59,60],[61,62],[63,64],[65,66],[67,68],[69,70],[71,72],[73,74],[75,76],[77,78],[79,80],[81,82],[83,84],[85,86],[87,88],[89,90],[91,92],[93,94],[95,96],[97,98]];
@@ -2729,15 +2659,15 @@ function qxSortTopics(list){
   } else if (qxTopicSort === "imp"){
     withSerial.sort((a, b) => (b.t.ayahs.length - a.t.ayahs.length) || (b.t.count - a.t.count));
   } else if (qxTopicSort === "num"){
-    /* নম্বর ক্রম: তালিকার নিজের ক্রমিক নম্বর (১, ২, ৩…) — সাজানো ছাড়াই */
+    /* Serial number: the list's own running number (1, 2, 3...), independent of sorting. */
   } else {
     withSerial.sort((a, b) => b.t.count - a.t.count);
   }
   return withSerial;
 }
-/* ===== সবার জন্য এক সর্ট ড্রপডাউন ও এক সার্চ বক্স (বিষয়ভিত্তিক ট্যাব + শব্দার্থ ট্যাব) =====
-   qxSortDropdown(opts, current, onPick, ariaLabel): opts = [[মান, লেবেল], ...]; ছোট আইকন বাটন + মেনু। নেটিভ <select> মোবাইলে ক্লিক না খাওয়ার কারণে বাদ।
-   qxSearchBox(value, placeholder, ariaLabel, onInput): .qx-search বক্স; ইনপুট নতুন করে বানানো হয় না, শুধু onInput-এ তালিকা ছেঁকে দেখানো হয়। */
+/* --- One sort dropdown and one search box for all tabs (topics tab + word-meaning tab) ---
+   qxSortDropdown(opts, current, onPick, ariaLabel): opts = [[value, label], ...]; a small icon button + menu. A native <select> is not used because it does not respond to taps on mobile.
+   qxSearchBox(value, placeholder, ariaLabel, onInput): the .qx-search box; the input is not rebuilt, the list is only filtered in onInput. */
 const QX_SORT_ICON = "sort"; // Material icon name of the sort button. If this icon is missing from the icon font, change only this name.
 function qxSortDropdown(opts, current, onPick, ariaLabel){
   const currentLabel = (opts.find(([v]) => v === current) || opts[0])[1];
@@ -2828,15 +2758,15 @@ function renderTopics(){
   topicHead.style.cssText = "opacity:.7;font-size:11px;font-style:italic;margin:2px 0 8px;text-align:center;";
   topicHead.textContent = "*প্রতিটা শব্দের সংখ্যা চূড়ান্ত হিসাব নয়।";
   app.appendChild(topicHead);
-  // Sort — Grid/List-এর একই লাইনে, কাস্টম ড্রপডাউন (বাটন + মেনু)। নেটিভ <select> মোবাইলে ক্লিক না খাওয়ার কারণে বাদ দেওয়া।
+  // Sort: on the same row as Grid/List, as a custom dropdown (button + menu). A native <select> is not used because it does not respond to taps on mobile.
   const topicHeading = qxListHeading(toBn(uniqueTopics.length) + "টি বিষয়");
   const sortOpts = [["num","নম্বর ক্রম"],["count","সংখ্যা অনুযায়ী"],["pair","জোড়া অনুযায়ী"],["bn","বাংলা বর্ণক্রম"],["imp","গুরুত্ব অনুযায়ী"]];
   const sortWrap = qxSortDropdown(sortOpts, qxTopicSort, v => { qxTopicSort = v; renderTopics(); }, "বিষয় সাজানো");
-  // heading: [count] ........ [sort আইকন] [single view toggle] — sort ও toggle ডানে
+  // heading: [count] ........ [sort icon] [single view toggle] - sort and toggle sit on the right
   const toggleEl = topicHeading.querySelector(".qx-view-toggle");
   topicHeading.insertBefore(sortWrap, toggleEl);
   app.appendChild(topicHeading);
-  // সার্চ বার: ইনপুট নতুন করে বানানো হয় না (বাংলা কিবোর্ডে টাইপ নষ্ট হয় না), শুধু তালিকা ছেঁকে দেখায়
+  // Search bar: the input is not rebuilt (so typing on a Bangla keyboard is not broken); the list is only filtered.
   const qxTopicFilterApply = () => {
     const norm = (x) => String(x || "").replace(/[০-৯]/g, c => "০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/\s+/g, "").toLowerCase();
     const q = norm(qxTopicQ);
@@ -2878,8 +2808,8 @@ function renderTopics(){
 
 let qxDictQ = "", qxDictFilter = "all";
 
-/* ===== ১৫০ শব্দের অভিধান (শব্দার্থ ট্যাব ও "আরও" পেজ) =====
-   ডেটা (QX_DICT150, QX_DICT150_CATS, QX_DICT150_SOURCE, QX_DICT150_MEANING_SRC) এখন data/topics-dictionary.js-এ। নিচে শুধু UI কোড। */
+/* --- 150-word dictionary (word-meaning tab and the "More" page) ---
+   The data (QX_DICT150, QX_DICT150_CATS, QX_DICT150_SOURCE, QX_DICT150_MEANING_SRC) lives in data/topics-dictionary.js. Only the UI code is below. */
 
 let qxDict150Q = "", qxDict150Cat = 0;
 
@@ -2890,7 +2820,7 @@ function qxDict150CountText(d){
   return (d[5] ? "≈" : "") + toBn(d[4]) + " বার";
 }
 
-/* "আরও" পেজ থেকে খোলা অভিধান পেজ (mode = "dict") */
+/* Dictionary page opened from the "More" page (mode = "dict") */
 // [PAGE: Dictionary (Home navigation wrapper)] start
 function renderDictPage(){
   showOther("{{dictionary}} শব্দার্থ");
@@ -2906,12 +2836,12 @@ function renderDict(){
   head.style.cssText = "opacity:.7;font-size:11px;font-style:italic;margin:2px 0 8px;text-align:center;";
   head.textContent = "*প্রতিটা শব্দের সংখ্যা চূড়ান্ত হিসাব নয়।";
   app.appendChild(head);
-  // ক্যাটাগরি চিপ এখন সর্ট ড্রপডাউনে — বিষয়ভিত্তিক ট্যাবের মতোই [সংখ্যা] [ড্রপডাউন] [গ্রিড/লিস্ট]
+  // Category chips are now in the sort dropdown, same as the topics tab: [count] [dropdown] [grid/list].
   const dictHeading = qxListHeading(toBn(QX_DICT150.length) + "টি শব্দ");
   const catOpts = [[0, "সব"]].concat(QX_DICT150_CATS.slice(1).map((n, i) => [i + 1, n]));
   const dictSort = qxSortDropdown(catOpts, qxDict150Cat, v => { qxDict150Cat = v; renderDict(); }, "শব্দের ধরন");
   dictHeading.insertBefore(dictSort, dictHeading.querySelector(".qx-view-toggle"));
-  /* ছোট সার্চ বক্স এখন একই হেডিং রোতে (গ্রিড/লিস্ট টগলের বামে); নিচের ফুল-চওড়া বক্স নেই */
+  /* The small search box now sits on the same heading row (left of the grid/list toggle); there is no full-width box below. */
   const dictSearch = qxSearchBox(qxDict150Q, "খুঁজুন…", "বাংলা অর্থ, আরবি শব্দ বা নম্বর (১–" + toBn(QX_DICT150.length) + ") লিখে শব্দার্থে খোঁজো", v => { qxDict150Q = v; renderDict150List(); });
   dictSearch.style.cssText = "flex:1 1 90px;min-width:90px;margin:0 8px;";
   dictHeading.insertBefore(dictSearch, dictSort);
@@ -2971,7 +2901,7 @@ function renderDict150List(){
 }
 // [PAGE: Dictionary List] end
 
-/* উদাহরণ: আয়াতের আরবি ও অনুবাদ অ্যাপের নিজের ডেটা (window.QURAN) থেকে আসে; ডেটা ফাইলে শুধু রেফারেন্স, শব্দের ক্রম ও শব্দটা থাকে */
+/* Examples: the ayah's Arabic text and translation come from the app's own data (window.QURAN); the data file holds only the reference, the word position and the word. */
 function qxDict150AyahData(ref){
   const p = String(ref).split(":"), s = +p[0], a = +p[1];
   const ok = s > 0 && a > 0 && LOCAL && LOCAL.ar && LOCAL.ar[s - 1] && LOCAL.ar[s - 1][a - 1];
@@ -2984,7 +2914,7 @@ function qxDict150AyahNode(ex){
   const card = document.createElement("div"); card.className = "ayah qx-sec-card qx-dict-ex-card";
   const nm = (window.QX_BN_SURAH && window.QX_BN_SURAH[x.s - 1]) || ("সূরা " + toBn(x.s));
   const link = document.createElement("button"); link.type = "button"; link.className = "qx-dict-ref";
-  link.style.paddingLeft = "8px"; /* লাইন বাম কিনারা ছুঁয়ে থাকবে না */
+  link.style.paddingLeft = "8px"; /* The line does not touch the left edge. */
   link.textContent = nm + " · আয়াত " + toBn(x.a) + " {{chevron_right}}";
   link.onclick = () => openSurah(x.s, 0, x.a);
   card.appendChild(link);
@@ -2992,7 +2922,7 @@ function qxDict150AyahNode(ex){
     const ar = document.createElement("div"); ar.className = "ar";
     ar.setAttribute("lang", "ar"); ar.setAttribute("dir", "rtl");
     const tokens = x.ar.split(/\s+/).filter(Boolean);
-    /* কিছু সূরার ১ম আয়াতের আগে বিসমিল্লাহ থাকলে সেটা শব্দ গণনায় ধরা হয় না */
+    /* If a surah has Bismillah before ayah 1, it is not counted in the word count. */
     let skip = 0;
     if (x.a === 1 && x.s !== 1 && x.s !== 9 && tokens.slice(0, 4).map(qxDict150Plain).join(" ") === "بسم الله الرحمن الرحيم") skip = 4;
     const target = qxDict150Plain(word);
@@ -3021,7 +2951,7 @@ function qxDict150AyahNode(ex){
 function renderDict150Detail(d, rank){
   qxNav.pushMode(); showOther(d[2]);
   const card = document.createElement("div"); card.className = "ayah qx-sec-card qx-dict-detail";
-  /* একই রোতে: আরবি ডানে, #নম্বর ট্যাগ বামে */
+  /* Same row: Arabic on the right, #number tag on the left. */
   const arRow = document.createElement("div");
   arRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;direction:ltr;";
   const numTag = document.createElement("span");
@@ -3038,7 +2968,7 @@ function renderDict150Detail(d, rank){
     const pr = document.createElement("div"); pr.className = "qx-dict-line"; pr.textContent = "উচ্চারণ : " + d[6];
     info.appendChild(pr);
   }
-  /* ধাতু না থাকলে কিছু লেখা হয় না, কিন্তু লাইনের জায়গা ফাঁকা থাকে (\u00A0) */
+  /* If there is no root nothing is written, but the line keeps its space (\u00A0). */
   const root = document.createElement("div"); root.className = "bn qx-dict-line";
   root.textContent = d[3] ? "ধাতু: " + d[3].split("").join(" ") : "\u00A0";
   const meta = document.createElement("div"); meta.className = "bn qx-dict-line";
@@ -3181,7 +3111,7 @@ function renderQuranHome(){
     const type = s.revelationType === "Meccan" ? "মাক্কী" : "মাদানী";
     const surahItem = item(s.number, s.englishName, s.englishNameTranslation, s.name, () => openSurah(s.number));
     surahItem.classList.add("surah-item");
-    // Task 07: remove the Surah-specific grid label; retain the revelation and ayah metadata.
+    // The Surah-specific grid label is removed; the revelation and ayah metadata are kept.
     surahItem.setAttribute("role", "button");
     surahItem.setAttribute("tabindex", "0");
     surahItem.setAttribute("aria-label", "সূরা " + toBn(s.number) + ": " + s.englishName + ", " + s.englishNameTranslation + ", " + type + ", আয়াত " + toBn(s.numberOfAyahs));
@@ -3219,9 +3149,9 @@ function renderQuranHome(){
 
 
 // [PAGE: Tafsir] start
-/* তাফসির পেজ (ধাপ ২)। তাফসির আয়াতের গুচ্ছ ধরে লেখা হয়, তাই এখানে একটা "অংশ" = আয়াতের গুচ্ছ + তার একটাই তাফসির।
-   গুচ্ছের সূচি data/tafsir-groups.js থেকে (শুধু আয়াতের পরিসর, কোনো লেখা নেই)।
-   তাফসিরের লেখা আগের মতোই: ক্যাশ → অফলাইন প্যাকেজ → CDN। লেখা সবসময় textContent / text node দিয়ে বসে, innerHTML দিয়ে নয়। */
+/* Tafsir page. Tafsir is written for groups of ayahs, so a "part" here = an ayah group + its single tafsir.
+   The group index comes from data/tafsir-groups.js (ayah ranges only, no text).
+   Tafsir text works as before: cache → offline package → CDN. Text is always set with textContent / text nodes, never innerHTML. */
 const QX_TFP_GROUPS_SRC = "data/tafsir-groups.js";
 let qxTfp = lsGet("tfpPos", { s: 1, a: 1 });
 if (!qxTfp || !Number(qxTfp.s)) qxTfp = { s: 1, a: 1 };
@@ -3282,7 +3212,7 @@ async function qxTfpFetchText(id, surah, ayah){
   return "";
 }
 
-/* লম্বা একটানা লেখা বাক্যের শেষে (।) ভেঙে পড়ার উপযোগী অনুচ্ছেদে ভাগ করে; লেখা বদলায় না। মিলে না গেলে ভাগ না করেই ফেরত। */
+/* Splits long continuous text at sentence ends (।) into readable paragraphs; the text itself is not changed. Returns it unsplit if nothing matches. */
 function qxTfpSplitLong(p, limit, chunk){
   limit = limit || 700; chunk = chunk || 380;
   if (p.length < limit) return [p];
@@ -3294,11 +3224,11 @@ function qxTfpSplitLong(p, limit, chunk){
   return out.join("").replace(/\s+/g, "") === p.replace(/\s+/g, "") ? out : [p];
 }
 
-/* প্লেইন টেক্সট → শিরোনাম / অনুচ্ছেদ / টীকা ([১] দিয়ে শুরু)। */
+/* Plain text → heading / paragraph / footnote (footnotes start with [১]). */
 function qxTfpBlocks(text, limit, chunk){
   const out = [];
   let t = String(text || "").replace(/\r/g, "");
-  const hm = t.match(/^\s*([০-৯]+(?:\s*[-–]\s*[০-৯]+)?\s*নং আ(?:\u09DF|\u09AF\u09BC)াতের তাফসীর)/);   /* য় দুই রকম কোডে লেখা থাকতে পারে */
+  const hm = t.match(/^\s*([০-৯]+(?:\s*[-–]\s*[০-৯]+)?\s*নং আ(?:\u09DF|\u09AF\u09BC)াতের তাফসীর)/);   /* The letter য় (ya) can be stored with two different code sequences. */
   if (hm) { out.push({ type: "heading", text: hm[1].trim() }); t = t.slice(hm[0].length); }
   t.split(/\n+/).map(s => s.trim()).filter(Boolean).forEach(part => {
     const fn = part.match(/^\[([০-৯0-9]+)\]\s*([\s\S]*)$/);
@@ -3308,7 +3238,7 @@ function qxTfpBlocks(text, limit, chunk){
   return out;
 }
 
-/* টেক্সটের ভিতরের [১] চিহ্ন ছোট সুপারস্ক্রিপ্ট হয়ে বসে; বাকি লেখা text node। */
+/* [১]-style marks inside the text become small superscripts; the rest is text nodes. */
 function qxTfpFill(el, text){
   String(text).split(/(\[[০-৯0-9]+\])/).forEach(part => {
     if (!part) return;
@@ -3317,7 +3247,7 @@ function qxTfpFill(el, text){
   });
 }
 
-/* আয়াতের শিট বা অন্য কোথাও থেকে তাফসির পেজে নির্দিষ্ট আয়াতে যাওয়া। */
+/* Jump to a specific ayah on the tafsir page, from the ayah sheet or elsewhere. */
 function qxTfpOpenAt(s, a){
   qxTfp = { s: Number(s) || 1, a: Number(a) || 1 };
   lsSet("tfpPos", qxTfp);
@@ -3327,7 +3257,7 @@ function qxTfpOpenAt(s, a){
   setMode("quran");
 }
 
-/* পাঠের আকার ও লাইন-ব্যবধান: হেডার বারের সেটিংস বাটন থেকে শিটে খোলে (পেজে আর আলাদা সেকশন নেই)। */
+/* Reading size and line spacing: opened in a sheet from the settings button in the header bar (there is no separate section on the page any more). */
 function qxTfpApplyFont(root, v){
   qxTfpFont = Math.min(26, Math.max(14, v));
   if (root) root.style.setProperty("--qx-tfp-size", qxTfpFont + "px");
@@ -3387,7 +3317,7 @@ function renderTafsirPage(){
   let groups = null, slug = "", avail = [], list = [], idx = 0, seq = 0, rawText = "";
 
   const bookName = () => { const t = TAFSIRS.find(x => Number(x[0]) === Number(tafsirId)); return t ? t[1] : "তাফসির"; };
-  const surahName = n => (window.QX_BN_SURAH && window.QX_BN_SURAH[n - 1]) || ("সূরা " + n);   /* নামের তালিকা apps.js থেকে আসে */
+  const surahName = n => (window.QX_BN_SURAH && window.QX_BN_SURAH[n - 1]) || ("সূরা " + n);   /* The list of names comes from apps.js */
   TAFSIRS.forEach(t => bookSel.add(new Option(t[1], t[0])));
   bookSel.value = String(tafsirId);
   $("credit").textContent = "তাফসিরের লেখা: spa5k/tafsir_api (MIT)।";
@@ -3531,7 +3461,7 @@ function item(n, name, sub, arName, onClick){
   return d;
 }
 
-// ক্লিকের ছোট pop অ্যানিমেশন (toast-এর বদলে); prefers-reduced-motion চালু থাকলে কিছু করে না
+// A small pop animation on click (instead of a toast); does nothing when prefers-reduced-motion is on.
 function qxClickFx(el){
   try{
     if(!el || typeof el.animate !== "function") return;
@@ -3778,9 +3708,9 @@ window.qxInvalidateReaderRender = function(){
 };
 
 // [HEADER-STATE] start
-/* হোম পেজে লোগো। অন্য সব মেনু ও পেজে লোগোর জায়গায় ব্যাক বাটন বসে এবং শিরোনামে শুধু মূল আইটেমের নাম থাকে।
-   হোম = কুরআন মোডের 'home' ট্যাব, রিডার ও ভিতরের পেজ বাদে। বডিতে qx-hdr-inner ক্লাস থাকলে লোগো লুকায়। */
-/* হোম ও My Space পেজে হেডারের সার্চ বাটনে গ্লোব (public), বাকি পেজে আগের search আইকন। */
+/* The logo shows on the home page. On every other menu and page a back button replaces the logo and the title shows only the top-level item name.
+   Home = the 'home' tab of Quran mode, excluding the reader and inner pages. The logo is hidden when the body has the qx-hdr-inner class. */
+/* On the Home and My Space pages the header search button shows a globe (public); other pages keep the search icon. */
 function qxSetHeaderSearchIcon(btn, isGlobal){
   const ms = btn.querySelector(".ms");
   if (ms) ms.textContent = isGlobal ? "public" : "search";
@@ -3796,7 +3726,7 @@ function qxSyncHeader(){
   body.classList.toggle("qx-hdr-inner", !isMainLanding);
   backBtn.style.display = isMainLanding ? "none" : "inline-flex";
   if (tabsEl) tabsEl.style.display = isQuranLanding ? "" : "none";
-  /* কুরআন পেজে কুরআন সার্চ; Home ও My Space-এ গ্লোবাল সার্চ। */
+  /* Quran pages search the Quran; Home and My Space use the global search. */
   const searchButton = document.getElementById("headerSearchBtn");
   if (searchButton) qxSetHeaderSearchIcon(searchButton, mode === "home" || mode === "more");
 }
@@ -3832,7 +3762,7 @@ function qxSyncHeader(){
     requestAnimationFrame(function(){ window.scrollTo(0, y); });
     return mode;
   }
-  /* সেটিংসের "পাঠের ধরন" সরানো হয়েছে; আগে সেভ করা focus/mushaf মোডে আটকে না থাকতে সাধারণ পাঠে ফেরানো হলো। */
+  /* The "reading mode" setting was removed from Settings; anyone with a saved focus/mushaf mode is reset to normal reading so they are not stuck in it. */
   if (getMode() !== "normal") { try { localStorage.setItem(KEY, "normal"); } catch(e){} }
   applyMode(getMode());
   window.qxGetReadingMode = getMode;
@@ -3857,14 +3787,14 @@ function showReader(title){
 // [PAGE: Reader shell] end
 
 // [WAKE-LOCK: optional keep-screen-awake while reading] start
-/* কুরআন ও হাদিস পড়ার পেজে স্ক্রিন জাগিয়ে রাখার ঐচ্ছিক সুবিধা (Screen Wake Lock API)।
-   - ডিফল্টে বন্ধ; কুরআন সেটিংসের সুইচ চালু করলে তবেই কাজ করে ("quranix_wakelock" কী)। কোনো permission লাগে না।
-   - লক শুধু তখনই ধরা থাকে যখন: সুইচ চালু + অ্যাপ দেখা যাচ্ছে + কুরআন/হাদিস পড়ার পেজ (reader-active) খোলা।
-   - পেজ ছাড়লে, সুইচ বন্ধ করলে বা অ্যাপ লুকালে লক ছেড়ে দেওয়া হয়। ব্রাউজার লুকানো অবস্থায় নিজেও ছেড়ে দেয়,
-     তাই অ্যাপে ফিরলে (এবং এখনো পড়ার পেজে থাকলে) আবার নেওয়া হয়।
-   - ব্যাটারি সেভার ইত্যাদিতে ব্রাউজার লক দিতে অস্বীকার করলে চুপচাপ ব্যর্থ হয়; পরের পেজ/ভিউ বদলে আবার চেষ্টা হয়।
-   - ব্রাউজার সাপোর্ট না করলে (বা HTTPS না থাকলে) supported() false; সুইচ দেখানো হয় কিন্তু disabled থাকে (apps.js-এ)।
-   - হাদিস রিডারে যোগ করা হয়েছে: wanted() এ hadith মোড অন্তর্ভুক্ত। */
+/* Optional Screen Wake Lock API support on the Quran and Hadith reading pages.
+   - Off by default; works only when the switch in the Quran settings is on (key "quranix_wakelock"). No permission is needed.
+   - The lock is held only when: the switch is on + the app is visible + a Quran/Hadith reading page (reader-active) is open.
+   - The lock is released when the page is left, the switch is turned off or the app is hidden. The browser also releases it
+     itself while hidden, so it is taken again when the user returns to the app (and is still on a reading page).
+   - If the browser refuses the lock (battery saver and so on), it fails silently and is tried again on the next page/view change.
+   - If the browser does not support it (or there is no HTTPS), supported() is false; the switch is shown but disabled (in apps.js).
+   - Hadith reader support: wanted() includes the hadith mode. */
 window.qxWakeLock = (function(){
   const KEY = "quranix_wakelock";
   let sentinel = null, pending = false, dirty = false, cached = null;
@@ -3877,7 +3807,7 @@ window.qxWakeLock = (function(){
     return cached;
   }
   function wanted(){
-    // Quran + Hadith both support wake lock (task 4)
+    // Quran and Hadith both support wake lock
     return supported() && enabled() && document.visibilityState === "visible" &&
       document.body.classList.contains("reader-active") &&
       (typeof mode === "undefined" || mode === "quran" || mode === "hadith" || String(mode).includes("hadith"));
@@ -3888,7 +3818,7 @@ window.qxWakeLock = (function(){
     pending = true;
     try {
       const lock = await navigator.wakeLock.request("screen");
-      // অপেক্ষার মধ্যে অবস্থা বদলে গেলে (পেজ ছাড়া/সুইচ বন্ধ) সঙ্গে সঙ্গে ছেড়ে দেওয়া হয়।
+      // If the state changes while waiting (page left / switch turned off), the lock is released immediately.
       if (!wanted()) { try { await lock.release(); } catch(e){} return false; }
       sentinel = lock;
       lock.addEventListener("release", function(){ if (sentinel === lock) sentinel = null; });
@@ -3907,7 +3837,7 @@ window.qxWakeLock = (function(){
   }
   function sync(){ return wanted() ? acquire() : release(); }
 
-  // সুইচ থেকে ডাকুন। ফেরত মান: লক এখন ধরা আছে কি না (পড়ার পেজের বাইরে থেকে ডাকলে false হওয়াই স্বাভাবিক)।
+  // Call from the switch. Returns whether the lock is now held (false is normal when called from outside a reading page).
   async function setEnabled(value){
     cached = !!value;
     lsSet(KEY, cached);
@@ -3916,7 +3846,7 @@ window.qxWakeLock = (function(){
   }
 
   document.addEventListener("visibilitychange", function(){ sync(); });
-  // পড়ার পেজ খোলা/বন্ধ হওয়া body-র reader-active ক্লাস দিয়ে ধরা হয়, তাই showReader বা অন্য ফাংশন বদলাতে হয়নি।
+  // Opening and closing a reading page is detected through the body's reader-active class, so showReader and other functions did not need to change.
   new MutationObserver(function(){ sync(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
   return { supported: supported, enabled: enabled, setEnabled: setEnabled, sync: sync };
@@ -3928,7 +3858,7 @@ async function openSurah(n, y, targetAyah){
   const renderToken = ++readerRenderToken;
   qxReaderUserScrolled = false;
   qxReaderSessionAutoScroll = !targetAyah;
-  // fix y:0 bug — preserve passed y, also store target ayah
+  // Preserve the passed y (not 0) and also store the target ayah
   const _sy = (typeof y === "number" && isFinite(y)) ? y : (Number(y)||0);
   reading = last = {t:"s", n, y:_sy, ayah: targetAyah||null, at: Date.now()}; lsSet("last", last);
   try{ qxPushHistory(last); }catch(e){}
@@ -3941,12 +3871,12 @@ async function openSurah(n, y, targetAyah){
     app.innerHTML = "";
     qxPageTransition();
 
-    // পূর্ণ সূরার অডিও প্লেয়ার শুধু Grid Menu-এর Full Audio Quran আইটেম থেকে খোলা যাবে।
+    // The full-surah audio player can be opened only from the Full Audio Quran item of the Grid Menu.
     const surahHeader = document.createElement("div");
     const revelation = String(s && (s.revelationType || s.type) || "").toLowerCase();
     const isMadani = revelation.indexOf("mad") >= 0 || revelation.indexOf("med") >= 0;
     surahHeader.className = "sh qx-surah-header qx-surah-banner qx-sb2 " + (isMadani ? "madani" : "makki");
-    /* সূরা নাম হেডারে, বিসমিল্লাহ আইকন কেন্দ্রে, মাক্কী/মাদানী ও আয়াত-সংখ্যা ফুটারে */
+    /* Surah name in the header, Bismillah icon in the center, Makki/Madani and ayah count in the footer. */
     const mkSb = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
     const bnNames = (window.QX_BN_SURAH && window.QX_BN_SURAH.length === 114) ? window.QX_BN_SURAH : null;
     const bnName = (bnNames && bnNames[n - 1]) || (s && s.englishName) || ("সূরা " + n);
@@ -3962,13 +3892,13 @@ async function openSurah(n, y, targetAyah){
     sbDiv.setAttribute("aria-hidden", "true");
     surahHeader.appendChild(sbDiv);
     if (n !== 1 && n !== 9) {
-      const b = mkSb("span", "qx-sb-bism", "\uE860");   /* QXIslamic আইকন ফন্টের বিসমিল্লাহ গ্লিফ */
+      const b = mkSb("span", "qx-sb-bism", "\uE860");   /* Bismillah glyph from the QXIslamic icon font */
       b.setAttribute("role", "img");
       b.setAttribute("aria-label", "بسم الله الرحمن الرحيم");
       surahHeader.appendChild(b);
     }
     const sbBottom = mkSb("div", "qx-sb-bottom");
-    // ফুটারে আয়াত সংখ্যা বামে, মাক্কী/মাদানী ডানে — DOM order-ও স্পষ্ট রাখা হলো।
+    // In the footer the ayah count is on the left and Makki/Madani on the right; the DOM order is kept explicit too.
     sbBottom.append(mkSb("span", "qx-sb-chip qx-sb-ayah-count", toBn(ayahs.length) + " আয়াত"), mkSb("span", "qx-sb-chip qx-sb-revelation", isMadani ? "মাদানী" : "মাক্কী"));
     surahHeader.appendChild(sbBottom);
     app.appendChild(surahHeader);
@@ -4040,7 +3970,7 @@ async function openJuz(n, y){
 
 /* [PAGE: Mushaf Reader] end */
 
-// Phase 7 v2.0.31 — Download + Offline + Cache helpers
+// Download, offline and cache helpers
 function qxP7DownloadHelpers(){
   // Offline badge: online/offline status
   function updateOfflineBadge(){
@@ -4086,15 +4016,3 @@ function qxP7DownloadHelpers(){
 try{ qxP7DownloadHelpers(); }catch(e){}
 
 /* [QURAN-PAGES] end */
-
-
-
-
-/* ===========================================================================
- * END OF FILE - quran.js
- * SOURCE: 2 files merged
- *   1) js/quran-cards.js
- *   2) js/quran-pages.js
- * Total: 3379 lines
- * ===========================================================================
- */
