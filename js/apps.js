@@ -6517,10 +6517,10 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     page.querySelectorAll(".qx-fa-row").forEach(row => row.classList.toggle("current", Number(row.dataset.surah) === state.number));
   }
   window.qxUpdateFullSurahAudioPage = updatePlayer;
-  window.qxRefreshSurahAudioBadges = async function(){
+  window.qxRefreshSurahAudioBadges = async function(statuses){
     if (!window.qxSurahAudioDownloads) return;
     try {
-      const statuses = await window.qxSurahAudioDownloads.getAll();
+      statuses = Array.isArray(statuses) ? statuses : await window.qxSurahAudioDownloads.getAll();
       const downloaded = new Set(statuses.filter(item => item.status === "complete").map(item => Number(item.number)));
       document.querySelectorAll(".qx-fa-row").forEach(row => {
         const badge = row.querySelector(".qx-fa-downloaded");
