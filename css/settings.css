@@ -2988,7 +2988,7 @@ nav button[data-m="quran"] b {
 }
 
 /* [MEDIA (max-height: 480px) and (orientation: landscape)] end */
-/* P13 Home / More menu - separate roles */
+/* Home / More menu: separate roles */
 /* ===== Page toolbar and card view (Home and More): qxPageTools in apps.js ===== */
 .qx-page-tools {
   display: flex;
@@ -3095,7 +3095,7 @@ body.qx-g-ptr {
   cursor: default;
 }
 
-/* P14 B - LITE size fix - Item 3 */
+/* Small size setting: scale fix */
 html[data-size="small"] {
   --qx-scale: 1.04;
 }

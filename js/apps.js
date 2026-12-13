@@ -1,46 +1,9 @@
 /* App features: settings, backup/restore, PWA hooks, prayer, dua, tasbih, ramadan, tracker and other pages.
- * Must be the last script loaded. Edit rules: see README.md. */
+ * Loaded after js/core.js; only js/mushaf.js loads later. Edit rules: see README.md. */
 
 /* ===========================================================================
  * [APP-SETTINGS] start
  * =========================================================================== */
-
-/* js/app-settings.js
-   WHAT IT IS: second part of the old js/app-core.js. App core and settings: app prefs, themes,
-   back navigation, gestures, backup and restore, help and settings modals, settings popup,
-   app init, more menu and popups, bars auto-hide.
-   LOADS: right after js/app-core.js, before js/app-features.js. It uses names from js/app-core.js and js/quran.js.
-
-   EDIT RULES
-   1. Keep the code formatted and readable. Do not minify.
-   2. Change a function where it is. Do not keep the old one and add a new one with the same name.
-   3. Some blocks run as soon as the file loads. Keep their order. Do not move blocks up or down.
-   4. Do not change the script order in index.html. Order: quran-data.js, data/topics-dictionary.js, data/district.js, js/quran.js, data/hadith.js, js/core.js, js/apps.js.
-   5. After any change, raise the CACHE number in sw.js (example: quranix-v23 to quranix-v24).
-
-   LOAD ORDER: quran-data.js, data/topics-dictionary.js, data/district.js, js/quran.js, data/hadith.js, js/core.js, js/apps.js
-*/
-
-// SECTION INDEX (search: "[NAME] start"). Blocks keep their original order (EDIT RULES #3).
-//   [APP-PREFS: header wiring, font size, display mode, applyAppPrefs, online/offline toasts]
-//   [BACK-NAVIGATION: back button, popstate, qxNav, openSurah/openJuz wrappers]
-//   [GESTURES: swipe, pull-to-refresh, long-press]
-//   [ANDROID-BACK (Capacitor)]
-//   [UTILS: escape, clean data, timezone, ISO date]
-//   [PERMISSIONS: central device permission status + user-triggered requests]
-//   [REMINDER-STORE: reminder list saved in one localStorage key]
-//   [APP-BADGE: plain dot on the installed app icon (no number)]
-//   [BACKUP-RESTORE: export, import, reset]
-//   [MODAL: Help]
-//   [MODAL: Settings]
-//   [PRAYER-ALERT-CHECK (+ 5s timer)]
-//   [APP-INIT (restore view/nav)]
-//   [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)]
-//   [PWA-SHARE-TARGET: text shared from other apps opens global search]
-//   [PWA-FILE-HANDLING: PDF, audio, TXT and MD files opened with the installed app or file picker]
-//   [MORE-MENU + POPUPS: grid menu, search, filters, settings popups, home hero]
-//   [BARS-AUTO-HIDE on scroll]
-
 
 // [APP-PREFS: header wiring, font size, display mode, applyAppPrefs, online/offline toasts] start
 backBtn.onclick = () => { qxHandleBackAction(); };
@@ -247,7 +210,7 @@ window.qxThemeSeasonPopup = function(){
 })();
 
 
-// Phase 4: Font Selection, Accessibility, Backup/Restore, Reset, Onboarding & Android Support
+// Arabic font options
 const AR_FONTS = [
   ['"Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif', "শেহেরজাদে নিউ"],
   ['"NooreHuda","Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif', "নূরানি · নূর-এ-হুদা"],
@@ -1981,7 +1944,6 @@ function openHelpModal(isFirstTime){
 }
 // [MODAL: Help] end
 
-// Comprehensive Settings Modal (Phase 4)
 // [MODAL: Settings] start
 // [SETTINGS-POPUP: font / translation / tafsir / audio in a separate popup] start
 /* Settings links and More menu open the same dedicated popup (#gridPopupOverlay).
@@ -4261,7 +4223,6 @@ function qxHandleShareTarget(){
   },{passive:true});
 })();
 // [BARS-AUTO-HIDE on scroll] end
-// (continues in js/app-features.js, which loads right after this file)
 
 /* [APP-SETTINGS] end */
 
@@ -4269,17 +4230,6 @@ function qxHandleShareTarget(){
 /* ===========================================================================
  * [APP-FEATURES] start
  * =========================================================================== */
-
-/* js/app-features.js
-   WHAT IT IS: second part of the old js/app-core.js. Hifz mode, khatam planner, ayah image card,
-   tracker, tajweed, word by word, hijri calendar, PWA install, full reset, quick actions BN,
-   full surah audio page + player, background sync, surah names BN.
-   LOADS RIGHT AFTER: js/app-core.js (it uses names from that file and from js/quran.js).
-   Same EDIT RULES as js/app-core.js (do not minify, keep block order, keep this file last, bump CACHE in sw.js).
-*/
-
-
-
 
 // [TRANSIENT-PANELS] start
 /* The Tajweed legend and the word-by-word hint share the same auto-hide/show behavior. */

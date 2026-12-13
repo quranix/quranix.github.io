@@ -1,46 +1,5 @@
-/**
- * ===========================================================================
- * Quranix | বাংলা কুরআন - Document Viewer Layer
- * ===========================================================================
- * @file         doqx.js
- * @project      Quranix PWA
- * @description  Document viewer for PDF, TXT and Markdown files, plus a TXT/Markdown editor (Phase 3)
- *
- * WHAT IT IS:
- *   Lazy-loaded viewer. It is NOT listed in index.html. js/apps.js loads it
- *   on demand (qxLoadDocs) when a PDF, TXT or MD file is opened from
- *   launchQueue or the file picker, then calls window.QXDoc.open(...).
- *   Exposes only window.QXDoc. Everything else stays private inside one IIFE.
- *
- * API:
- *   QXDoc.open({ file: File, handle: FileSystemFileHandle|null, kind: "pdf"|"txt"|"md", library: adapter|null })
- *     -> Promise. The handle is kept on the viewer for the Save phase; nothing is written here.
- *     library (optional, from js/apps.js [LIBRARY]) adds saved reading position, bookmarks and notes.
- *   QXDoc.kinds   -> ["pdf", "txt", "md"]
- *   QXDoc.hasUnsaved() -> true while the open document has edits that are not saved
- *   QXDoc.version -> string
- *
- * LIBRARIES (local, offline; only PDF viewing needs them):
- *   libs/pdf.min.mjs, libs/pdf.worker.min.mjs, libs/wasm/*
- *   Loaded with import() the first time a PDF is opened. Add them to sw.js ASSETS.
- *
- * LOAD ORDER:
- *   After js/apps.js (apps.js loads this file itself). No other file uses its inner names.
- *
- * EDIT RULES:
- *   1. Keep the code formatted and readable. Do not minify.
- *   2. Change a function where it is. Do not keep old and add new with the same name.
- *   3. Styles live in DOQX-STYLES below and are added to <head> once (no !important).
- *   4. Markdown is built with DOM nodes and textContent only. Never use innerHTML here.
- *   5. After any change, raise CACHE in sw.js.
- *
- * SECTION INDEX (search: "[NAME] start"):
- *   [DOQX-CONFIG] | [DOQX-STYLES] | [DOQX-HELPERS] | [DOQX-SHELL]
- *   [DOQX-MARKDOWN] | [DOQX-EDITOR] | [DOQX-LIBRARY] | [DOQX-TEXT-VIEWER] | [DOQX-PDF-VIEWER] | [DOQX-ENTRY]
- *
- * @version      v2.2.0-doqx
- * ===========================================================================
- */
+/* Document viewer for PDF, TXT and Markdown files, plus a TXT/Markdown editor.
+ * Lazy-loaded by js/apps.js; not listed in index.html. Exposes only window.QXDoc. Edit rules: see README.md. */
 (function(){
 "use strict";
 
@@ -48,7 +7,7 @@ if (window.QXDoc && window.QXDoc.version) return;
 
 /* [DOQX-CONFIG] start */
 var DOQX_VERSION = "doqx-2.2.0";
-var PDFJS_DIR = "libs/";
+var PDFJS_DIR = "libs/pdfjs/";
 var MAX_TEXT_BYTES = 10 * 1024 * 1024;
 var MAX_CANVAS_PIXELS = 16 * 1024 * 1024;
 var MAX_PIXEL_RATIO = 2;
@@ -865,7 +824,7 @@ function renderMarkdown(source){
 /* [DOQX-EDITOR] start */
 /* Plain-text editor used by the TXT and Markdown viewers: own undo history,
    find and replace with live highlighting, word and character count,
-   unsaved-changes flag. Saving to a file is added in Phase 4. */
+   unsaved-changes flag. Saving to a file is not implemented yet. */
 var MAX_MATCHES = 20000;
 var MAX_MARKS = 2000;
 var HISTORY_MAX_STEPS = 200;

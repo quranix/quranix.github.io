@@ -31,7 +31,12 @@ const LAZY_ASSETS = [
   './icons/icon-maskable-192x192.png',
   './icons/icon-maskable-512x512.png',
   './icons/icon-512x512.png',
-  './js/doqx.js'
+  './js/doqx.js',
+  './libs/pdfjs/pdf.min.mjs',
+  './libs/pdfjs/pdf.worker.min.mjs',
+  './libs/pdfjs/wasm/jbig2.wasm',
+  './libs/pdfjs/wasm/openjpeg.wasm',
+  './libs/pdfjs/wasm/qcms_bg.wasm'
 ];
 
 // Precached when the service worker installs.
