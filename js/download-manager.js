@@ -580,7 +580,9 @@
     return Promise.resolve(window.confirm(message));
   }
 
-  // ---- Network: Wi-Fi only by default ----
+  // ---- Network: native Android detection, browser fallback ----
+  var latestNativeNetworkStatus = null;
+
   function connectionKind() {
     var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     var t = c && c.type;
@@ -588,6 +590,54 @@
     if (t === 'cellular') return 'cellular';
     return 'unknown';
   }
+
+  function networkKindFromStatus(status) {
+    if (!status || !status.connected) return 'none';
+    if (status.type === 'wifi' || status.type === 'ethernet') return 'wifi';
+    if (status.type === 'cellular') return 'cellular';
+    return 'unknown';
+  }
+
+  async function getConnectionKind() {
+    var native = fullAudioNativePlugin();
+    if (native && typeof native.getNetworkStatus === 'function') {
+      try {
+        latestNativeNetworkStatus = await native.getNetworkStatus();
+        return networkKindFromStatus(latestNativeNetworkStatus);
+      } catch (error) {}
+    }
+    return connectionKind();
+  }
+
+  function handleNetworkChange(status) {
+    latestNativeNetworkStatus = status || latestNativeNetworkStatus;
+    var kind = networkKindFromStatus(status);
+    var job = activeJob;
+    if (!job || job.finished || job.paused) return;
+    if (readSettings().mobileData || kind !== 'cellular') return;
+    job.paused = true;
+    job.pausedByNet = true;
+    setProgress(job, 'বিরতিতে আছে · মোবাইল ডেটায় চলে গেছে');
+    syncPauseButton();
+    toast('মোবাইল ডেটায় যাওয়ায় ডাউনলোড বিরতিতে রাখা হয়েছে');
+  }
+
+  (function watchConnection() {
+    var native = fullAudioNativePlugin();
+    if (native && typeof native.addListener === 'function') {
+      native.addListener('networkStatusChange', handleNetworkChange).catch(function () {});
+    }
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (c && c.addEventListener) {
+      c.addEventListener('change', function () {
+        handleNetworkChange({
+          connected: navigator.onLine,
+          type: c.type === 'wifi' || c.type === 'ethernet' ? c.type
+            : c.type === 'cellular' ? 'cellular' : 'unknown'
+        });
+      });
+    }
+  })();
 
   function askWifi() {
     return new Promise(function (resolve) {
@@ -600,7 +650,7 @@
       title.textContent = 'আপনি কি এখন Wi-Fi-তে আছেন?';
       var note = document.createElement('div');
       note.style.cssText = 'font-size:var(--qx-fs-sm);line-height:1.6;color:var(--qx-meta-color);';
-      note.textContent = 'এই ব্রাউজার সংযোগের ধরন জানায় না। মোবাইল ডেটায় ডাউনলোড করলে ডেটা দ্রুত শেষ হতে পারে।';
+      note.textContent = 'অ্যাপ সংযোগের ধরন নিশ্চিত করতে পারেনি। মোবাইল ডেটায় ডাউনলোড করলে ডেটা দ্রুত শেষ হতে পারে।';
       var row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:8px;margin-top:6px;';
       function done(value) {
@@ -626,10 +676,14 @@
 
   async function networkAllowed() {
     if (readSettings().mobileData) return true;
-    var kind = connectionKind();
+    var kind = await getConnectionKind();
     if (kind === 'wifi') return true;
     if (kind === 'cellular') {
       toast('ডাউনলোডের জন্য Wi-Fi লাগবে। মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে চালু করুন');
+      return false;
+    }
+    if (kind === 'none') {
+      toast('ইন্টারনেট সংযোগ নেই');
       return false;
     }
     var yes = await askWifi();
@@ -641,21 +695,6 @@
     var btn = document.getElementById('qxPauseBtn');
     if (btn && activeJob) btn.textContent = activeJob.paused ? 'চালিয়ে যান' : 'বিরতি';
   }
-
-  (function watchConnection() {
-    var c = navigator.connection;
-    if (!c || !c.addEventListener) return;
-    c.addEventListener('change', function () {
-      var job = activeJob;
-      if (!job || job.finished || job.paused) return;
-      if (readSettings().mobileData || connectionKind() !== 'cellular') return;
-      job.paused = true;
-      job.pausedByNet = true;
-      setProgress(job, 'বিরতিতে আছে · মোবাইল ডেটায় চলে গেছে');
-      syncPauseButton();
-      toast('মোবাইল ডেটায় যাওয়ায় ডাউনলোড বিরতিতে রাখা হয়েছে');
-    });
-  })();
 
   function getSurahList() {
     if (typeof surahs !== 'undefined' && Array.isArray(surahs) && surahs.length === 114) {
@@ -1555,13 +1594,17 @@
       var mobileDesc = mobileRow.querySelector('small');
       function refreshMobile() {
         var on = !!readSettings().mobileData;
-        var kind = connectionKind();
         mobileToggle.textContent = on ? 'চালু' : 'বন্ধ';
         var head = on ? 'চালু · যেকোনো নেটে ডাউনলোড হবে' : 'বন্ধ · শুধু Wi-Fi-তে ডাউনলোড হবে';
-        var now = kind === 'wifi' ? 'এখন Wi-Fi-তে আছেন'
-          : kind === 'cellular' ? 'এখন মোবাইল ডেটায় আছেন'
-          : 'এই ব্রাউজার সংযোগের ধরন জানায় না' + (on ? '' : ', তাই ডাউনলোডের আগে জিজ্ঞাসা করা হবে');
-        mobileDesc.textContent = head + ' · ' + now;
+        mobileDesc.textContent = head + ' · নেটওয়ার্ক শনাক্ত করা হচ্ছে…';
+        getConnectionKind().then(function (kind) {
+          if (!mobileDesc || !mobileDesc.isConnected) return;
+          var now = kind === 'wifi' ? 'এখন Wi-Fi-তে আছেন'
+            : kind === 'cellular' ? 'এখন মোবাইল ডেটায় আছেন'
+            : kind === 'none' ? 'এখন ইন্টারনেট সংযোগ নেই'
+            : 'নেটওয়ার্কের ধরন শনাক্ত করা যায়নি' + (on ? '' : ', তাই ডাউনলোডের আগে জিজ্ঞাসা করা হবে');
+          mobileDesc.textContent = head + ' · ' + now;
+        }).catch(function () {});
       }
       refreshMobile();
       downloadList.appendChild(mobileRow);
@@ -2035,7 +2078,7 @@
       pauseBtn.textContent = activeJob.paused ? 'চালিয়ে যান' : 'বিরতি';
       pauseBtn.onclick = function () {
         if (activeJob.paused) {
-          if (!readSettings().mobileData && connectionKind() === 'cellular') {
+          if (!readSettings().mobileData && await getConnectionKind() === 'cellular') {
             toast('Wi-Fi ছাড়া চালিয়ে যাওয়া যাবে না। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন');
             return;
           }
