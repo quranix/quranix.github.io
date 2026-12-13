@@ -6623,7 +6623,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         const play = document.createElement("button"); play.type = "button"; play.className = "qx-surah-audio-btn qx-fa-row-play"; play.dataset.surah = String(s.number); play.innerHTML = '<span class="ms" data-nosnippet>play_arrow</span>'; play.title = "সম্পূর্ণ সূরা শুনুন"; play.setAttribute("aria-label", "সূরা " + bnNumber(s.number) + " চালান");
         play.addEventListener("click", () => {
           selectedSurah = s.number;
-          if (window.qxToggleFullSurahAudio) window.qxToggleFullSurahAudio(s.number);
+          if (window.qxPlayFullSurahFromStart) window.qxPlayFullSurahFromStart(s.number);
         });
         const openAndPlay = () => {
           renderPage(s.number);
@@ -6757,6 +6757,9 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     holdUntil = 0;
     setPos(loadedSurah, t);
   }
+  function savePlaybackSession(){
+    writeJson(LAST_KEY, currentSurah ? { n: currentSurah, playing: !audio.paused && !audio.ended } : null);
+  }
   function restart(){ holdUntil = 0; pendingSeek = 0; try { audio.currentTime = 0; } catch(e) {} }
   // First press goes to the start of this surah, pressing again goes to the previous one.
   function backward(){
@@ -6768,7 +6771,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   window.addEventListener("pagehide", function(){
     unloading = true;
     savePosition();
-    writeJson(LAST_KEY, currentSurah ? { n: currentSurah, playing: !audio.paused } : null);
+    savePlaybackSession();
   });
   window.addEventListener("pageshow", function(){ unloading = false; });
 
@@ -7018,6 +7021,13 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     }
   }
 
+  window.qxPlayFullSurahFromStart = async function(number){
+    number = Number(number);
+    if (!Number.isInteger(number) || number < 1 || number > 114) return;
+    if (typeof window.stopAudio === "function") window.stopAudio();
+    await startSurah(number, false);
+  };
+
   window.qxToggleFullSurahAudio = async function(number, resume){
     number = Number(number);
     if (!Number.isInteger(number) || number < 1 || number > 114) return;
@@ -7103,14 +7113,14 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   audio.addEventListener("timeupdate", function(){
     if (sleepEndsAt && Date.now() >= sleepEndsAt) { fireSleep(); return; }
     updateFullSurahPosition();
-    if (Date.now() - lastSavedAt > 2000) { lastSavedAt = Date.now(); savePosition(); }
+    if (Date.now() - lastSavedAt > 2000) { lastSavedAt = Date.now(); savePosition(); savePlaybackSession(); }
     syncButtons();
   });
   audio.addEventListener("loadedmetadata", function(){ if (pendingSeek && pendingSeek < audio.duration - 2) audio.currentTime = pendingSeek; pendingSeek = 0; updateFullSurahMediaMetadata(); updateFullSurahPosition(); });
   audio.addEventListener("durationchange", function(){ updateFullSurahPosition(); syncButtons(); });
-  audio.addEventListener("play", function(){ activateFullSurahMediaSession(); syncButtons(); });
+  audio.addEventListener("play", function(){ savePlaybackSession(); activateFullSurahMediaSession(); syncButtons(); });
   audio.addEventListener("playing", function(){ loading = false; try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(e){} updateFullSurahMediaMetadata(); syncButtons(); });
-  audio.addEventListener("pause", function(){ if (!unloading) savePosition(); try{ if('mediaSession' in navigator && currentSurah) navigator.mediaSession.playbackState='paused'; }catch(e){} syncButtons(); });
+  audio.addEventListener("pause", function(){ if (!unloading) savePosition(); savePlaybackSession(); try{ if('mediaSession' in navigator && currentSurah) navigator.mediaSession.playbackState='paused'; }catch(e){} syncButtons(); });
   audio.addEventListener("ended", function(){
     if (loadedSurah) { setPos(loadedSurah, 0); holdUntil = 0; }
     if (sleepAtEnd) {
@@ -7124,6 +7134,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       syncButtons();
       return;
     }
+    writeJson(LAST_KEY, null);
     if (currentSurah >= 1 && currentSurah < 114) {
       startSurah(currentSurah + 1);
     } else {
