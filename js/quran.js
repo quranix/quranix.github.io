@@ -1274,6 +1274,8 @@ window.qxAutoScroll = {
   setEnabled(value) {
     const nextEnabled = value === true;
     if (nextEnabled && !qxAutoScrollEnabled) qxAutoScrollRestoreY = window.scrollY;
+    // Manual scrolling and audio-follow scrolling are mutually exclusive.
+    qxReaderSessionAutoScroll = nextEnabled ? false : (!!audioObj && !audioObj.paused && !audioObj.ended);
     qxAutoScrollEnabled = nextEnabled;
     qxStopAutoScrollFrame();
     qxSaveAutoScroll();
