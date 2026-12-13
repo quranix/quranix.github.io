@@ -317,17 +317,20 @@
     return {plain,rosette};
   }
   async function fetchIndopakFrames(){
-    if(typeof DecompressionStream!=="function") throw new Error("এই ব্রাউজারে SVG ফ্রেম ডিকম্প্রেশন সমর্থিত নয়");
+    /* Without DecompressionStream (older browsers) the uncompressed .svg files are used. */
+    const canGunzip=typeof DecompressionStream==="function";
+    const ext=canGunzip?".svg.gz":".svg";
     async function load(path){
       const response=await fetch(path);
       if(!response.ok) throw new Error("ইন্দোপাক মুসহাফের পৃষ্ঠা-ফ্রেম লোড করা যায়নি");
-      const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
-      const source=await new Response(stream).text();
+      const source=canGunzip
+        ? await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).text()
+        : await response.text();
       const doc=new DOMParser().parseFromString(source,"image/svg+xml");
       if(doc.querySelector("parsererror")) throw new Error("ইন্দোপাক মুসহাফের SVG ফ্রেমটি সঠিক নয়");
       return document.importNode(doc.documentElement,true);
     }
-    const [plain,star]=await Promise.all([load("./images/mushaf-indopak-plain.svg.gz"),load("./images/mushaf-indopak-star.svg.gz")]);
+    const [plain,star]=await Promise.all([load("./images/mushaf-indopak-plain"+ext),load("./images/mushaf-indopak-star"+ext)]);
     return {plain,star};
   }
   /* Place the sajda mark on the sajda line, not the ayah's first line:

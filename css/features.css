@@ -674,8 +674,6 @@ html[data-reduced-motion] .qx-fd.flip b {
   margin-bottom: 12px;
 }
 
-.district-art-card.selected::after {top:8px;right:8px;transform:none;z-index:2;box-shadow:0 0 0 3px var(--qx-card-bg);}
-
 .district-item {
   position: relative;
   border-radius: 12px;
@@ -686,7 +684,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .qx-district-feature-art {
   position:absolute; inset:0;
-  background:linear-gradient(135deg,var(--qx-c-dist-f1) 0%,var(--qx-c-dist-f2) 35%,var(--qx-c-dist-f3) 65%,var(--qx-c-dist-f4) 100%);
   background-size:cover; background-position:center; background-repeat:no-repeat;
 }
 
@@ -704,7 +701,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 .qx-district-sheet { width:min(100%,560px); max-height:min(82vh,720px); overflow:auto; padding:16px; box-sizing:border-box; background:var(--qx-card-bg); color:var(--qx-text-color); border-radius:20px 20px 0 0; box-shadow:0 -8px 32px rgba(0,0,0,.2); }
 
 
-
 .qx-district-sheet .qx-district-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 
 
@@ -713,46 +709,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 .qx-district-title { display:block; margin: 0 0 9px; font-size: var(--qx-fs-md); }
 
 .qx-district-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
-
-.district-art-card[hidden] { display:none; }
-
-.district-art-card .district-art {
-  display: block;
-  width: 100%;
-  height: 120px;
-  object-fit: cover;
-  position: relative;
-  background: var(--district-art-bg, linear-gradient(135deg, var(--qx-c-dist-1-a) 0%, var(--qx-c-dist-1-b) 100%));
-  background-size: cover; background-position: center; background-repeat: no-repeat;
-  overflow: hidden;
-}
-
-.district-art-card .district-art:not([style*="url("])::before {
-  content:""; position:absolute; inset:-18%;
-  background:radial-gradient(ellipse 65% 55% at 22% 30%,rgba(255,255,255,.68) 0%,transparent 65%),
-             radial-gradient(ellipse 55% 70% at 78% 72%,rgba(255,255,255,.38) 0%,transparent 60%),
-             radial-gradient(ellipse 42% 45% at 52% 45%,rgba(0,0,0,.06) 0%,transparent 75%);
-}
-
-.district-art-card .district-art:not([style*="url("])::after {
-  content:""; position:absolute; width:74px; height:74px; right:-14px; bottom:-38px;
-  border:1px solid rgba(255,255,255,.58); border-radius:42% 58% 62% 38%;
-  box-shadow:0 0 0 9px rgba(255,255,255,.10),0 0 0 19px rgba(255,255,255,.08);
-  transform:rotate(28deg);
-}
-
-
-.district-art-card .district-division { display:block; padding:0 4px 7px; color:var(--qx-meta-color); font-size:10px; }
-
-.district-art-card .district-art.art-1 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-1-a) 0%, var(--qx-c-dist-1-b) 40%, var(--qx-c-dist-1-c) 100%); }
-
-.district-art-card .district-name {
-  display: block;
-  padding: 10px 12px;
-  text-align: center;
-  font-weight: 600;
-  font-size: 14px;
-}
 
 .prayer-times-grid {
   display: grid;
@@ -1034,8 +990,6 @@ html[data-reduced-motion] .qx-fd.flip b {
   font-weight: 700;
 }
 
-.district-art-card .district-art.art-2 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-2-a) 0%, var(--qx-c-dist-2-b) 40%, var(--qx-c-dist-2-c) 100%); }
-
 .prayer-time-card.dhuhr {
   background-image: linear-gradient(rgba(0,0,0,0.12), rgba(0,0,0,0.34)), url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800');
 }
@@ -1090,8 +1044,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 }
 
-.district-art-card .district-art.art-3 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-3-a) 0%, var(--qx-c-dist-3-b) 40%, var(--qx-c-dist-3-c) 100%); }
-
 .prayer-time-card.asr {
   background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800');
 }
@@ -1100,23 +1052,13 @@ html[data-reduced-motion] .qx-fd.flip b {
   padding-top: calc(18px * var(--qx-scale));
 }
 
-.district-art-card .district-art.art-4 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-4-a) 0%, var(--qx-c-dist-4-b) 40%, var(--qx-c-dist-4-c) 100%); }
-
 .prayer-time-card.maghrib {
   background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=400');
 }
 
-.district-art-card .district-art.art-5 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-5-a) 0%, var(--qx-c-dist-5-b) 40%, var(--qx-c-dist-5-c) 100%); }
-
 .prayer-time-card.isha {
   background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1531306728370-e2ebd9d7bb99?w=400');
 }
-
-.district-art-card .district-art.art-6 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-6-a) 0%, var(--qx-c-dist-6-b) 40%, var(--qx-c-dist-6-c) 100%); }
-
-.district-art-card .district-art.art-7 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-7-a) 0%, var(--qx-c-dist-7-b) 40%, var(--qx-c-dist-7-c) 100%); }
-
-.district-art-card .district-art.art-8 { --district-art-bg: linear-gradient(135deg, var(--qx-c-dist-8-a) 0%, var(--qx-c-dist-8-b) 40%, var(--qx-c-dist-8-c) 100%); }
 
 /* ---------- Hijri calendar ---------- */
 
@@ -3610,15 +3552,7 @@ body .audio-bar.with-nav {
   background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; cursor:pointer;
 }
 
-.district-art-card {
-  display:flex; flex-direction:column; min-width:0; padding:0; text-align:center;
-  border-radius:var(--qx-radius-lg); overflow:hidden; background:var(--qx-card-bg);
-  border:1px solid var(--qx-border); color:var(--qx-text-color); cursor:pointer;
-}
-
 .trk-prayer span { flex: 0 0 96px; font-weight: 600; font-size: var(--qx-fs-sm); }
-
- .district-art-card.selected {border:2px solid var(--qx-border-accent);}
 
 .alert-row.active {
   border-color: var(--qx-main-color);
@@ -6527,7 +6461,6 @@ body.inside-page .ayah .bn {
 .qx-download-undo-toast { display:flex;align-items:center;justify-content:space-between;gap:12px; }
 
 
-
 .dl-card .dl-status {
   font-size: 12px;
   font-weight: 600;
@@ -6547,9 +6480,7 @@ body.inside-page .ayah .bn {
 }
 
 
-
 .qx-download-undo-toast button { border:0;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px 6px; }
-
 
 
 .dl-grid.cols-2 {
@@ -6568,7 +6499,6 @@ body.inside-page .ayah .bn {
 
 /* Buttons with text: same padding and height */
 .qx-btn,.pp-btn,.dl-btn {padding:var(--qx-btn-pad-y) var(--qx-btn-pad-x);min-height:var(--qx-btn-min-h);border-radius:var(--qx-radius-lg);box-sizing:border-box;}
-
 
 
 .dl-card .dl-status.failed {

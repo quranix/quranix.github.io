@@ -3940,7 +3940,7 @@ function renderDua(){
         try{ if(window.qxNavHistory && window.qxNavHistory.goBack()){ e.preventDefault(); } }catch(err){}
       }
       if(e.key==="/" && !readerActive){
-        const searchBtn = document.getElementById("gridSearchBtn") || document.getElementById("searchBtn");
+        const searchBtn = document.getElementById("headerSearchBtn") || document.getElementById("gridSearchBtn") || document.getElementById("searchBtn");
         if(searchBtn && !searchBtn.hidden){
           e.preventDefault();
           searchBtn.click();

@@ -38,8 +38,8 @@
   ],
   "shortcuts": [
     {
-      "name": "নামাজের সময়",
-      "url": "./?action=prayer",
+      "name": "কুরআন",
+      "url": "./?action=quran",
       "icons": [
         {
           "src": "icons/icon-192x192.png",
@@ -48,8 +48,18 @@
       ]
     },
     {
-      "name": "কিবলা",
-      "url": "./?action=qibla",
+      "name": "শেষ পড়া",
+      "url": "./?action=resume",
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "নামাজের সময়",
+      "url": "./?action=prayer",
       "icons": [
         {
           "src": "icons/icon-192x192.png",
@@ -68,28 +78,8 @@
       ]
     },
     {
-      "name": "কুরআন",
-      "url": "./?action=quran",
-      "icons": [
-        {
-          "src": "icons/icon-192x192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "লাইব্রেরি",
-      "url": "./?action=library",
-      "icons": [
-        {
-          "src": "icons/icon-192x192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "শেষ পড়া",
-      "url": "./?action=resume",
+      "name": "কিবলা",
+      "url": "./?action=qibla",
       "icons": [
         {
           "src": "icons/icon-192x192.png",
@@ -110,6 +100,16 @@
     {
       "name": "হাদিস",
       "url": "./?action=hadith",
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "লাইব্রেরি",
+      "url": "./?action=library",
       "icons": [
         {
           "src": "icons/icon-192x192.png",
@@ -162,9 +162,6 @@
         "text/markdown": [
           ".md",
           ".markdown"
-        ],
-        "application/epub+zip": [
-          ".epub"
         ]
       }
     }

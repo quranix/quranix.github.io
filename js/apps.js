@@ -165,7 +165,7 @@ window.qxThemeApply = function(theme, silent){
   root.dataset.qxTheme = saved.id;
   if(saved.flat === true) root.dataset.qxFlat = "true"; else delete root.dataset.qxFlat;
   root.dataset.homeTheme = saved.id;
-  const imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\//, "")) : "";
+  const imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : new URL(saved.illust.replace(/^\//, ""), document.baseURI).href) : "";
   /* Outer background: for image themes use the theme color; otherwise CSS decides (light and dark modes).
      Earlier, dark mode also got the light color, which left a pale strip around the surah footer. */
   if (imagePath) root.style.setProperty("--qx-outer-bg", colors["--qx-home-bg"] || "#E5E7EB"); else root.style.removeProperty("--qx-outer-bg");
@@ -2042,7 +2042,7 @@ function qxBuildAppearancePanel(container) {
     const card = mk("button", "qx-settings-theme-card"); card.type="button"; card.dataset.themeId=theme.id;
     const preview=mk("span","preview");
     const img=theme.preview || theme.illust;
-    if(img){ preview.style.backgroundImage="linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)),url('"+(img.startsWith("http")?img:"https://quranix.github.io/"+img.replace(/^\//,""))+"')"; }
+    if(img){ preview.style.backgroundImage="linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)),url('"+(img.startsWith("http")?img:new URL(img.replace(/^\//,""), document.baseURI).href)+"')"; }
     else if(theme.colors && theme.colors["--qx-home-bg"]) preview.style.backgroundColor=theme.colors["--qx-home-bg"];
     card.appendChild(preview); card.appendChild(mk("span","name",theme.name_bn || theme.name));
     card.appendChild(mk("span","qx-theme-check","{{check_circle:f}}"));
@@ -2741,6 +2741,10 @@ function qxHandleShareTarget(){
       return true;
     }).catch(function(err){
       console.warn("Quranix doqx.js unavailable, using basic viewer:", err);
+      if (kind === "epub") {
+        toastMsg("EPUB খোলা গেল না: ডক ভিউয়ার লোড হয়নি।");
+        return false;
+      }
       openFileViewer(file, kind);
       return true;
     });
@@ -3356,7 +3360,7 @@ function qxHandleShareTarget(){
           var esc=res.snippet.replace(/</g,'&lt;').replace(/>/g,'&gt;');
           var re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
           esc=esc.replace(re, '<b>$1</b>');
-          row.innerHTML="<div class='qx-lib-deep-file'><span class='ms'>"+kindIcon(res.kind)+"</span><b>"+res.fileName+"</b>"+(res.chapter!=null?" · অধ্যায় "+(res.chapter+1):"")+"</div><div class='qx-lib-deep-snippet'>"+esc+"</div>";
+          row.innerHTML="<div class='qx-lib-deep-file'><span class='ms'>"+kindIcon(res.kind)+"</span><b>"+qxEscapeHtml(res.fileName)+"</b>"+(res.chapter!=null?" · অধ্যায় "+(res.chapter+1):"")+"</div><div class='qx-lib-deep-snippet'>"+esc+"</div>";
           row.onclick=function(){ window.qxOpenLibraryFile(res.fileId); };
           deepResults.appendChild(row);
         }).then(function(all){ if(!all.length){ deepResults.innerHTML="<div style='padding:12px;color:var(--qx-meta-color)'>ভিতরে কোনো ফলাফল নেই</div>"; } });

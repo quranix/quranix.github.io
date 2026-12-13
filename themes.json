@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-05",
+  "updated": "2026-12-13",
   "cdn_base": "https://quranix.github.io",
   "themes": [
     {
@@ -12,7 +12,7 @@
       "colors": {
         "--qx-home-bg": "#EAF0F7",
         "--qx-home-card-bg": "#DCE5F0",
-        "--qx-home-accent": "#647FAD",
+        "--qx-home-accent": "#4C648F",
         "--qx-home-text": "#34445B"
       }
     },
@@ -40,7 +40,7 @@
       "colors": {
         "--qx-home-bg": "#E6F1FA",
         "--qx-home-card-bg": "#FFFFFF",
-        "--qx-home-accent": "#2874AE",
+        "--qx-home-accent": "#2771A9",
         "--qx-home-text": "#0F3F66"
       }
     },
@@ -108,10 +108,10 @@
       "type": "builtin",
       "season": "adha",
       "colors": {
-        "--qx-home-bg": "#F1EEE6",
+        "--qx-home-bg": "#FBEDEA",
         "--qx-home-card-bg": "#FFFFFF",
-        "--qx-home-accent": "#7A5A12",
-        "--qx-home-text": "#2B2208"
+        "--qx-home-accent": "#A82121",
+        "--qx-home-text": "#3F0D0D"
       }
     }
   ]
