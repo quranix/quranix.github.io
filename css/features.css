@@ -6970,6 +6970,20 @@ body.inside-page .ayah .bn {
   background: var(--qx-danger);
 }
 
+[data-popup="app-update"] > span:first-child > .ms { position: relative; }
+
+[data-popup="app-update"].qx-has-update > span:first-child > .ms::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--qx-card-bg);
+  border-radius: 50%;
+  background: var(--qx-danger);
+}
+
 .qx-app-update {
   display: flex;
   flex-direction: column;
@@ -7022,6 +7036,14 @@ body.inside-page .ayah .bn {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.qx-app-update-button-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: inherit;
 }
 
 .qx-app-update-button:disabled {
