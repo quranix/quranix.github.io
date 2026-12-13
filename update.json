@@ -1,12 +1,12 @@
 {
-  "version": "v2.0.317",
+  "version": "v2.0.318",
   "changes": [
     "সহিহ মুসলিমের অধ্যায় তালিকা ও নাম ঠিক করা হয়েছে; যেসব হাদিস অধ্যায় খুলছিল না সেগুলো ঠিক করা হয়েছে।"
   ],
   "files": [
     {
       "url": "./index.html",
-      "bytes": 37724
+      "bytes": 37727
     },
     {
       "url": "./css/settings.css",
@@ -14,7 +14,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 171118
+      "bytes": 172740
     },
     {
       "url": "./js/core.js",
@@ -22,7 +22,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 495982
+      "bytes": 497900
     },
     {
       "url": "./js/mushaf.js",
@@ -93,7 +93,7 @@
       "bytes": 6884
     }
   ],
-  "size_bytes": 4076731,
+  "size_bytes": 4080274,
   "manifest_version": 2,
   "platforms": {
     "browser": {
