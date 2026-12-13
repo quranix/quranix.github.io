@@ -5420,14 +5420,13 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 @media(max-width:520px){.qx-rm-day{grid-template-columns:24px minmax(62px,.8fr) minmax(95px,1fr) minmax(78px,.9fr);gap:4px;font-size:11px;padding:8px 3px}}
 
 /* [READER-MODE] start - Normal / Focus / Study. Edits existing rules only. */
-body.qx-mode-focus #quranFeatureControls,
-body.qx-mode-focus .ayah-actions,
-body.qx-mode-focus .qx-surah-header .qx-sb-bottom{display:none}
+body.qx-reader-focus .ayah-actions,
+body.qx-reader-focus .qx-surah-header .qx-sb-bottom{display:none}
 /* Reading typography (values set by qxApplyTypography in apps.js); the focus/study modes below build on it */
 #app > .ayah, .ayah, body.inside-page #app > .ayah, body.inside-page .ayah { max-width: var(--qx-content-max); margin-bottom: var(--qx-para-gap, 12px); }
 .ayah .ar { letter-spacing: var(--qx-ar-ls, 0px); }
-body.qx-mode-focus #app>.ayah{max-width:640px;margin-inline:auto}
-body.qx-mode-focus #app>.ayah .bn{line-height:1.9}
+body.qx-reader-focus #app>.ayah{max-width:640px;margin-inline:auto}
+body.qx-reader-focus #app>.ayah .bn{line-height:1.9}
 body.qx-mode-study #app>.ayah{max-width:760px;margin-inline:auto}
 body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 /* [READER-MODE] end */
@@ -6970,10 +6969,24 @@ body.inside-page .ayah .bn {
   background: var(--qx-danger);
 }
 
+[data-popup="app-update"] > span:first-child > .ms { position: relative; }
+
+[data-popup="app-update"].qx-has-update > span:first-child > .ms::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--qx-card-bg);
+  border-radius: 50%;
+  background: var(--qx-danger);
+}
+
 .qx-app-update {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   color: var(--qx-text-color);
 }
 
@@ -6981,7 +6994,7 @@ body.inside-page .ayah .bn {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px;
+  padding: 10px 12px;
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
   background: var(--qx-card-bg);
@@ -6997,35 +7010,94 @@ body.inside-page .ayah .bn {
   font-size: var(--qx-fs-sm);
 }
 
+.qx-app-update-heading {
+  margin: 2px 0 0;
+  font-size: var(--qx-fs-md);
+  font-weight: 700;
+}
+
 .qx-app-update-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 7px;
   margin: 0;
-  padding: 0 0 0 22px;
+  padding: 0 0 0 18px;
+  list-style: disc;
   font-size: var(--qx-fs-md);
-  line-height: 1.65;
+  line-height: 1.55;
+}
+
+.qx-app-update-list li::marker {
+  color: var(--qx-main-color);
+  font-size: .85em;
 }
 
 .qx-app-update-status {
-  min-height: 1.4em;
+  min-height: 1.2em;
   margin: 0;
 }
 
-.qx-app-update-button {
-  width: 100%;
-  min-height: var(--qx-btn-min-h);
-  border: 0;
-  border-radius: var(--qx-radius-lg);
-  background: var(--qx-main-color);
-  color: var(--qx-on-main);
+.qx-app-update-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.qx-app-update-later {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
   font: inherit;
+  font-size: var(--qx-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qx-app-update-button {
+  position: relative;
+  overflow: hidden;
+  width: auto;
+  min-width: 124px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--qx-main-color);
+  border-radius: var(--qx-radius);
+  background: linear-gradient(90deg, var(--qx-main-color) 0 var(--qx-update-progress, 0%), var(--qx-card-bg) var(--qx-update-progress, 0%) 100%);
+  color: var(--qx-text-color);
+  font: inherit;
+  font-size: var(--qx-fs-sm);
   font-weight: 700;
   cursor: pointer;
 }
 
+.qx-app-update-button-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
 .qx-app-update-button:disabled {
-  opacity: .5;
+  opacity: .55;
   cursor: default;
 }
 /* [APP-UPDATE-UI] end */
+
+/* Full-surah audio list: back arrow close to the edge */
+.qx-full-audio-page .qx-fa-topbar {gap:6px;padding-left:8px;}
+.qx-full-audio-page .qx-fa-search input {margin:0;height:100%;line-height:20px;}
+
+.qx-fa-ring.is-waiting {animation:qxFaRingSpin .9s linear infinite;}
+@keyframes qxFaRingSpin {from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+
+/* Surah number badge */
+.qx-full-audio-page .qx-fa-num {width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;background:var(--qx-main-soft);color:var(--qx-main-color);font-size:14px;font-weight:700;line-height:1;}
+.qx-full-audio-page .qx-fa-row.current .qx-fa-num {background:var(--qx-main-color);color:var(--qx-on-main);}

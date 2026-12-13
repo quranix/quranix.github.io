@@ -5828,6 +5828,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if (meta) meta.textContent = version;
     if (grid) grid.classList.toggle('qx-has-update', !!appUpdateState.available);
     var updateMenuItem = document.querySelector('[data-popup="app-update"]');
+    if (updateMenuItem) updateMenuItem.classList.toggle('qx-has-update', !!appUpdateState.available);
     var standalonePwa = false;
     try {
       standalonePwa = !!((window.matchMedia && (
@@ -5883,11 +5884,15 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     box.classList.remove('wide','wide-fixed','qx-global-search','qx-quran-search');
     box.innerHTML = updatePopupHeader()
       + '<div class="qx-app-update">'
-      + '<div class="qx-app-update-summary"><b>' + (available ? 'নতুন আপডেট পাওয়া গেছে' : (known ? 'এখনই সর্বশেষ সংস্করণ' : 'আপডেট তথ্য পাওয়া যায়নি')) + '</b>'
+      + '<div class="qx-app-update-summary"><b>' + (available ? 'নতুন আপডেট পাওয়া গেছে' : (known ? 'সর্বশেষ সংস্করণ' : 'আপডেট তথ্য পাওয়া যায়নি')) + '</b>'
       + '<span id="qxAppUpdateVersion"></span></div>'
+      + '<h4 class="qx-app-update-heading">What’s New</h4>'
       + '<ul class="qx-app-update-list" id="qxAppUpdateList"></ul>'
       + '<p class="qx-app-update-status" id="qxAppUpdateStatus" aria-live="polite"></p>'
-      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && updateFiles(manifest).length ? '' : ' disabled') + '>এখনই আপডেট করুন</button>'
+      + '<div class="qx-app-update-actions">'
+      + '<button type="button" class="qx-app-update-later" id="qxAppUpdateLater">এখন না</button>'
+      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && updateFiles(manifest).length ? '' : ' disabled') + '><span class="qx-app-update-button-content">আপডেট করুন</span></button>'
+      + '</div>'
       + '</div>';
     overlay.classList.add('open');
     box.setAttribute('role','dialog');
@@ -5912,6 +5917,8 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     }
     var button = document.getElementById('qxAppUpdateNow');
     if (button) button.addEventListener('click', installAppUpdate);
+    var later = document.getElementById('qxAppUpdateLater');
+    if (later) later.addEventListener('click', function(){ overlay.classList.remove('open'); });
   }
 
   function waitForWaitingWorker(registration){
@@ -5946,13 +5953,25 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     });
   }
 
+  function renderAppUpdateProgress(button, loaded, total){
+    if (!button) return;
+    var hasTotal = Number(total) > 0;
+    var ratio = hasTotal ? Math.max(0, Math.min(1, Number(loaded) / Number(total))) : 0;
+    var percent = hasTotal ? Math.round(ratio * 100) : null;
+    var progress = percent === null ? 4 : percent;
+    button.style.setProperty('--qx-update-progress', progress + '%');
+    button.innerHTML = '<span class="qx-app-update-button-content">আপডেট হচ্ছে' + (percent === null ? '…' : ' · ' + percent + '%') + '</span>';
+    button.setAttribute('aria-label', percent === null ? 'আপডেট হচ্ছে' : 'আপডেট হচ্ছে ' + percent + ' শতাংশ');
+  }
+
   /* Sends the file list to the waiting worker and reloads when the new version activates; throws an error on failure */
   async function applyAppUpdate(registration, manifest){
     var worker = await waitForWaitingWorker(registration);
     if (!worker) throw new Error('আপডেট প্রস্তুত হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
     var files = updateFiles(manifest).map(function(file){
-      return typeof file === 'string' ? file : file && file.url;
-    }).filter(function(path){ return typeof path === 'string' && path.length > 0; });
+      if (typeof file === 'string') return { url: file, bytes: 0 };
+      return file && typeof file.url === 'string' ? { url: file.url, bytes: Math.max(0, Number(file.bytes) || 0) } : null;
+    }).filter(function(file){ return !!file && file.url.length > 0; });
     if (!files.length) throw new Error('আপডেটের ফাইল তালিকা খালি।');
 
     var controllerChanged = new Promise(function(resolve){
@@ -5962,12 +5981,22 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     var result = await new Promise(function(resolve, reject){
       var timer = setTimeout(function(){ reject(new Error('আপডেটের উত্তর পাওয়া যায়নি।')); }, 120000);
       channel.port1.onmessage = function(event){
+        var data = event.data || {};
+        if (data.type === 'progress') {
+          renderAppUpdateProgress(document.getElementById('qxAppUpdateNow'), data.loaded, data.totalBytes);
+          var progressStatus = document.getElementById('qxAppUpdateStatus');
+          if (progressStatus) {
+            var fileLabel = data.fileIndex && data.fileCount ? ' · ফাইল ' + data.fileIndex + '/' + data.fileCount : '';
+            progressStatus.textContent = fileLabel ? 'ডাউনলোড হচ্ছে' + fileLabel : 'ফাইল ডাউনলোড হচ্ছে…';
+          }
+          return;
+        }
         clearTimeout(timer);
         channel.port1.close();
-        resolve(event.data || {});
+        resolve(data);
       };
       try {
-        worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files }, [channel.port2]);
+        worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files, totalBytes: updateBytes(manifest) }, [channel.port2]);
       } catch(error) {
         clearTimeout(timer);
         reject(error);
@@ -5986,7 +6015,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     var manifest = appUpdateState.manifest;
     if (!button || !manifest || !appUpdateState.available) return;
     button.disabled = true;
-    button.textContent = 'আপডেট হচ্ছে...';
+    renderAppUpdateProgress(button, 0, 0);
     if (status) status.textContent = 'ফাইলগুলো ডাউনলোড ও যাচাই করা হচ্ছে।';
     try {
       var registration = appUpdateState.registration;
@@ -5998,7 +6027,9 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     } catch(error) {
       if (status) status.textContent = error && error.message ? error.message : 'আপডেট করা যায়নি।';
       button.disabled = false;
-      button.textContent = 'আবার চেষ্টা করুন';
+      button.style.setProperty('--qx-update-progress', '0%');
+      button.innerHTML = '<span class="qx-app-update-button-content">আবার চেষ্টা করুন</span>';
+      button.removeAttribute('aria-label');
     }
   }
 
@@ -6383,6 +6414,78 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     page.querySelector("#qxFaSleep").addEventListener("click", () => { if (window.qxCycleFullSurahSleep) window.qxCycleFullSurahSleep(); });
     updatePlayer();
   }
+  // Ring icon for a running download. Only the arc length changes between updates
+  // (see applyDownloadState), so the icon is not rebuilt on every refresh.
+  function downloadRing(progress, indeterminate){
+    const circumference = 56.55;
+    const dash = indeterminate ? "14 42.55" : String(circumference);
+    const offset = indeterminate ? "0" : String(circumference * (1 - Math.max(0, Math.min(1, progress))));
+    return '<svg class="qx-fa-ring' + (indeterminate ? ' is-waiting' : '') + '" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" style="display:block;transform:rotate(-90deg)">' +
+      '<rect x="9.25" y="9.25" width="5.5" height="5.5" rx="1" fill="currentColor"></rect>' +
+      '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2.4"></circle>' +
+      '<circle class="qx-fa-ring-arc" cx="12" cy="12" r="9" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="' + dash + '" stroke-dashoffset="' + offset + '" style="transition:stroke-dashoffset .5s linear"></circle></svg>';
+  }
+
+  // Applies one surah's download status to its list row. Both status refreshers use this function,
+  // so they cannot overwrite each other, and the DOM is touched only when the visible state changes.
+  function applyDownloadState(row, status){
+    const action = row.querySelector(".qx-fa-row-download");
+    if (!action) return;
+    const indicator = row.querySelector(".qx-fa-num-indicator");
+    const number = Number(row.dataset.surah);
+    const state = status && status.status;
+    const total = Math.max(0, Number(status && status.totalBytes) || 0);
+    const downloaded = Math.max(0, Number(status && status.bytesDownloaded) || 0);
+    const ratio = total > 0 ? Math.max(0, Math.min(1, downloaded / total)) : 0;
+    const percent = Math.round(ratio * 100);
+    const busy = state === "running" || state === "pending" || state === "paused";
+    const mode = state === "complete" ? "complete"
+      : busy ? (total > 0 ? "progress" : "wait")
+      : (action.dataset.queued === "true" ? "wait" : "idle");
+
+    const color = mode === "complete" ? "#16a34a" : "transparent";
+    if (indicator && indicator.dataset.dlColor !== color) {
+      indicator.dataset.dlColor = color;
+      indicator.style.background = color;
+    }
+    // Once the real status is visible, the temporary "queued" flag is no longer needed.
+    if ((mode === "complete" || busy) && action.dataset.queued !== "false") action.dataset.queued = "false";
+
+    const key = mode === "progress" ? "progress:" + percent : mode;
+    if (action.dataset.dlState === key) return;
+    const previous = action.dataset.dlState || "";
+    action.dataset.dlState = key;
+
+    if (mode === "complete") {
+      action.dataset.ready = "true";
+      action.disabled = false;
+      action.innerHTML = '<span class="ms" data-nosnippet>menu_book</span>';
+      action.title = "ডাউনলোড করা অডিও পড়ুন";
+      action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " পড়ুন");
+    } else if (mode === "progress" || mode === "wait") {
+      action.dataset.ready = "false";
+      action.disabled = false;   // stays tappable: a second tap cancels
+      const arc = action.querySelector(".qx-fa-ring-arc");
+      if (mode === "progress" && previous.indexOf("progress:") === 0 && arc) {
+        arc.setAttribute("stroke-dashoffset", String(56.55 * (1 - ratio)));   // move the arc only
+      } else {
+        action.innerHTML = downloadRing(ratio, mode === "wait");
+      }
+      action.title = (mode === "progress" ? "ডাউনলোড হচ্ছে · " + percent + "%" : "ডাউনলোড শুরু হয়েছে") + " · বাতিল করতে চাপুন";
+      action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড বাতিল করুন");
+    } else {
+      // The phone's download manager reports failure only through the status.
+      if (state === "failed" && previous && previous !== "idle" && typeof window.showToast === "function") {
+        window.showToast("সূরা " + bnNumber(number) + " ডাউনলোড ব্যর্থ, আবার চেষ্টা করুন");
+      }
+      action.dataset.ready = "false";
+      action.disabled = false;
+      action.innerHTML = '<span class="ms" data-nosnippet>download</span>';
+      action.title = "এই সূরার অডিও ডাউনলোড করুন";
+      action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড করুন");
+    }
+  }
+
   function renderListPage(){
     const page = document.querySelector(".qx-full-audio-page");
     if (!page) return;
@@ -6398,14 +6501,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     const list = page.querySelector("#qxFaList");
     const search = page.querySelector("#qxFaSearch");
     let audioStatusRefreshBusy = false;
-    const progressRing = (progress, indeterminate) => {
-      const circumference = 56.55;
-      const dash = indeterminate ? "14 42.55" : String(circumference);
-      const offset = indeterminate ? "0" : String(circumference * (1 - Math.max(0, Math.min(1, progress))));
-      return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" style="display:block;transform:rotate(-90deg)">' +
-        '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="2.4"></circle>' +
-        '<circle cx="12" cy="12" r="9" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="' + dash + '" stroke-dashoffset="' + offset + '"></circle></svg>';
-    };
+    const progressRing = downloadRing;
     const refreshSurahDownloadProgress = async () => {
       if (audioStatusRefreshBusy || !window.qxSurahAudioDownloads || typeof window.qxSurahAudioDownloads.getAll !== "function") return;
       audioStatusRefreshBusy = true;
@@ -6413,47 +6509,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         const statuses = await window.qxSurahAudioDownloads.getAll();
         const byNumber = new Map((Array.isArray(statuses) ? statuses : []).map(item => [Number(item.number), item]));
         list.querySelectorAll(".qx-fa-row[data-surah]").forEach(row => {
-          const number = Number(row.dataset.surah);
-          const action = row.querySelector(".qx-fa-row-download");
-          const indicator = row.querySelector(".qx-fa-num-indicator");
-          if (!action || !indicator) return;
-          const status = byNumber.get(number);
-          const state = status && status.status;
-          if (state === "complete") {
-            action.dataset.ready = "true";
-            action.dataset.queued = "false";
-            action.disabled = false;
-            action.innerHTML = '<span class="ms" data-nosnippet>menu_book</span>';
-            action.title = "ডাউনলোড করা অডিও পড়ুন";
-            action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " পড়ুন");
-            indicator.style.background = "#16a34a";
-            return;
-          }
-          indicator.style.background = "transparent";
-          if (state === "running" || state === "pending" || state === "paused") {
-            action.dataset.ready = "false";
-            action.disabled = true;
-            const downloaded = Math.max(0, Number(status.bytesDownloaded) || 0);
-            const total = Math.max(0, Number(status.totalBytes) || 0);
-            const hasRealProgress = total > 0;
-            const ratio = hasRealProgress ? downloaded / total : 0;
-            action.innerHTML = progressRing(ratio, !hasRealProgress);
-            action.title = hasRealProgress
-              ? "ডাউনলোড হচ্ছে · " + Math.round(Math.max(0, Math.min(1, ratio)) * 100) + "%"
-              : "ডাউনলোড শুরু হয়েছে";
-            action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড হচ্ছে");
-            return;
-          }
-          if (action.dataset.queued === "true") {
-            action.disabled = true;
-            action.innerHTML = progressRing(0, true);
-            return;
-          }
-          action.dataset.ready = "false";
-          action.disabled = false;
-          action.innerHTML = '<span class="ms" data-nosnippet>download</span>';
-          action.title = "এই সূরার অডিও ডাউনলোড করুন";
-          action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড করুন");
+          applyDownloadState(row, byNumber.get(Number(row.dataset.surah)));
         });
       } catch (error) {
         console.warn("[Quranix] Surah audio progress refresh failed", error);
@@ -6509,8 +6565,21 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
             return;
           }
           if (!window.qxSurahAudioDownloads || action.disabled) return;
+          const current = action.dataset.dlState || "";
+          if (current === "wait" || current.indexOf("progress:") === 0) {
+            action.dataset.queued = "false";
+            try {
+              await window.qxSurahAudioDownloads.remove(s.number);
+              await refreshSurahDownloadProgress();
+              if (typeof window.showToast === "function") window.showToast("ডাউনলোড বাতিল হয়েছে");
+            } catch (error) {
+              if (typeof window.showToast === "function") window.showToast("ডাউনলোড বাতিল করা যায়নি");
+            }
+            return;
+          }
           action.disabled = true;
           action.dataset.queued = "true";
+          action.dataset.dlState = "wait";
           action.innerHTML = progressRing(0, true);
           try {
             if (!navigator.onLine) throw new Error("ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন");
@@ -6544,6 +6613,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
             if (window.qxRefreshSurahAudioBadges) await window.qxRefreshSurahAudioBadges();
           } catch (error) {
             action.dataset.queued = "false";
+            delete action.dataset.dlState;
             action.disabled = false;
             action.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>download</span>';
             if (typeof window.showToast === "function") window.showToast(error.message || "ডাউনলোড শুরু করা যায়নি");
@@ -6592,8 +6662,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         downloadStatusTimer = null;
         return;
       }
+      if (document.hidden) return;
       refreshSurahDownloadProgress();
-      if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
     }, 800);
   }
   const HERO_ICONS = ["quran", "learn", "hadith", "asma", "kalima", "dua"];
@@ -6642,23 +6712,9 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (!window.qxSurahAudioDownloads) return;
     try {
       statuses = Array.isArray(statuses) ? statuses : await window.qxSurahAudioDownloads.getAll();
-      const statusByNumber = new Map(statuses.map(item => [Number(item.number), item.status]));
+      const statusByNumber = new Map(statuses.map(item => [Number(item.number), item]));
       document.querySelectorAll(".qx-fa-row").forEach(row => {
-        const number = Number(row.dataset.surah);
-        const state = statusByNumber.get(number) || "not_downloaded";
-        const ready = state === "complete";
-        const indicator = row.querySelector(".qx-fa-num-indicator");
-        const action = row.querySelector(".qx-fa-row-download");
-        const busy = ["pending", "running", "paused"].includes(state);
-        if (indicator) indicator.style.background = ready ? "#16A34A" : "transparent";
-        if (action) {
-          action.dataset.ready = ready ? "true" : "false";
-          action.disabled = busy;
-          action.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>' +
-            (ready ? "menu_book" : busy ? "progress_activity" : "download") + '</span>';
-          action.title = ready ? "সূরা পড়ুন" : busy ? "অডিও ডাউনলোড হচ্ছে" : "এই সূরার অডিও ডাউনলোড করুন";
-          action.setAttribute("aria-label", ready ? "সূরা " + bnNumber(number) + " পড়ুন" : busy ? "সূরা " + bnNumber(number) + " অডিও ডাউনলোড হচ্ছে" : "সূরা " + bnNumber(number) + " ডাউনলোড করুন");
-        }
+        applyDownloadState(row, statusByNumber.get(Number(row.dataset.surah)));
       });
     } catch(e) {}
   };
@@ -7066,6 +7122,22 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   function names(){ return (window.QX_BN_SURAH && window.QX_BN_SURAH.length === 114) ? window.QX_BN_SURAH : FALLBACK; }
   // Expose the Bengali surah names for other UI, including Juz boundaries.
   if (!window.QX_BN_SURAH || window.QX_BN_SURAH.length !== 114) window.QX_BN_SURAH = FALLBACK;
+  // Surah list, audio player and download manager read the Bengali names from here.
+  // Built on first read after the Quran data has loaded (it is still empty when this script runs).
+  if (!window.SURAH_META) {
+    var surahMetaCache = null;
+    Object.defineProperty(window, 'SURAH_META', {
+      configurable: true,
+      get: function () {
+        if (surahMetaCache) return surahMetaCache;
+        if (typeof surahs === 'undefined' || surahs.length !== 114) return undefined;
+        surahMetaCache = surahs.map(function (s) {
+          return { n: s.number, bn: names()[s.number - 1], ayahs: s.numberOfAyahs, name: s.englishName };
+        });
+        return surahMetaCache;
+      }
+    });
+  }
   function parseNum(text){
     var map = {"০":0,"১":1,"২":2,"৩":3,"৪":4,"৫":5,"৬":6,"৭":7,"৮":8,"৯":9}, out = "";
     String(text || "").split("").forEach(function(ch){ if (ch in map) out += map[ch]; else if (/\d/.test(ch)) out += ch; });
