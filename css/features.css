@@ -6987,7 +6987,7 @@ body.inside-page .ayah .bn {
 .qx-app-update {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   color: var(--qx-text-color);
 }
 
@@ -6995,7 +6995,7 @@ body.inside-page .ayah .bn {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px;
+  padding: 10px 12px;
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
   background: var(--qx-card-bg);
@@ -7011,43 +7011,83 @@ body.inside-page .ayah .bn {
   font-size: var(--qx-fs-sm);
 }
 
+.qx-app-update-heading {
+  margin: 2px 0 0;
+  font-size: var(--qx-fs-md);
+  font-weight: 700;
+}
+
 .qx-app-update-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 7px;
   margin: 0;
-  padding: 0 0 0 22px;
+  padding: 0 0 0 18px;
+  list-style: disc;
   font-size: var(--qx-fs-md);
-  line-height: 1.65;
+  line-height: 1.55;
+}
+
+.qx-app-update-list li::marker {
+  color: var(--qx-main-color);
+  font-size: .85em;
 }
 
 .qx-app-update-status {
-  min-height: 1.4em;
+  min-height: 1.2em;
   margin: 0;
 }
 
-.qx-app-update-button {
-  width: 100%;
-  min-height: var(--qx-btn-min-h);
-  border: 0;
-  border-radius: var(--qx-radius-lg);
-  background: var(--qx-main-color);
-  color: var(--qx-on-main);
+.qx-app-update-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.qx-app-update-later {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
   font: inherit;
+  font-size: var(--qx-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qx-app-update-button {
+  position: relative;
+  overflow: hidden;
+  width: auto;
+  min-width: 124px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--qx-main-color);
+  border-radius: var(--qx-radius);
+  background: linear-gradient(90deg, var(--qx-main-color) 0 var(--qx-update-progress, 0%), var(--qx-card-bg) var(--qx-update-progress, 0%) 100%);
+  color: var(--qx-text-color);
+  font: inherit;
+  font-size: var(--qx-fs-sm);
   font-weight: 700;
   cursor: pointer;
 }
 
 .qx-app-update-button-content {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: inherit;
+  min-height: 36px;
+  white-space: nowrap;
 }
 
 .qx-app-update-button:disabled {
-  opacity: .5;
+  opacity: .55;
   cursor: default;
 }
 /* [APP-UPDATE-UI] end */
