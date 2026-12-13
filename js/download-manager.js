@@ -366,7 +366,9 @@
   }
 
   function fullAudioUrl(fileName) {
-    var base = fullAudioNativePlugin() ? 'https://quranix.github.io/' : document.baseURI;
+    var cap = window.Capacitor;
+    var nativeApp = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+    var base = nativeApp ? 'https://quranix.github.io/' : document.baseURI;
     return new URL('audio/' + encodeURIComponent(fileName), base).href;
   }
 
