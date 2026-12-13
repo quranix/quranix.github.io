@@ -1,46 +1,5 @@
-/**
- * ===========================================================================
- * Quranix | বাংলা কুরআন - settings.css (Core Stylesheet)
- * ===========================================================================
- * @file         css/settings.css
- * @project      Quranix - Bangla Quran PWA
- * @description  Core layer in four sections: fonts + theme variables, base
- *               styles, Quran reader & audio player, custom picker.
- *               Note: despite the file name, the settings-panel CSS lives in
- *               css/features.css [SETTINGS], not here.
- *
- * @sections     [FONTS-THEMES] -> [BASE] -> [TXT-AUDIO] -> [QX-PICKER]
- *               These were separate files (fonts-themes.css, base.css,
- *               txt-audio.css, qx-picker.css) and are now merged here.
- *
- * @load-order   CRITICAL - index.html links css/settings.css FIRST and
- *               css/features.css SECOND. Do not reorder sections inside this
- *               file. [FONTS-THEMES] must stay first (all others use var(--qx-*)).
- *
- * @notes (checked on 2026-12-05):
- *   -: 0
- *   - :root blocks: 3 ([FONTS-THEMES] 1, [BASE] 2). Not merged on
- *     purpose: [data-theme] rules sit between them and order matters.
- *   - Font url() uses ../fonts/..., so the file must stay inside css/.
- *   - Variables with fallbacks but no definition in the CSS files:
- *     --qx-muted-color, --qx-soft-bg, --qx-light-mint-2, --qx-top-bar
- *
- * @pwa-steps:
- *   - sw.js CORE_ASSETS must list css/settings.css and css/features.css.
- *   - After any change raise the CACHE number in sw.js, then test offline.
- *
- * @maintain:
- *   - Edit sections directly here using markers [FONTS-THEMES] / [BASE] /
- *     [TXT-AUDIO] / [QX-PICKER]
- *   - Do not create duplicate selectors - edit the existing rule
- *   - Do not add
- *   - Keep rule order - theme overrides at the end of [FONTS-THEMES] are critical
- *
- * @version      2.0.1 - merged duplicate rules, fixed section markers,
- *               refreshed header
- * @date         2026-12-05
- * ===========================================================================
- */
+/* Core stylesheet: fonts and theme variables, base styles, Quran reader and audio player, custom picker.
+ * Loads first; css/features.css loads after it. Edit rules: see README.md. */
 
 /* [SEARCH-ICON-ALIGN] start */
 .qx-picker-search > .ms,
@@ -59,20 +18,7 @@
 }
 /* [SEARCH-ICON-ALIGN] end */
 
-/* ===========================================================================
- * TABLE OF CONTENTS
- * 1. [FONTS-THEMES]  - 318 lines - Fonts + :root / theme variables (MUST be first)
- * 2. [BASE]          - 2764 lines - Base styles, header, item, toast
- * 3. [TXT-AUDIO]     - 2139 lines - Reader, surah banner, tafsir, audio player
- * 4. [QX-PICKER]     - 283 lines - Custom picker / select system
- * Search markers: [FONTS-THEMES], [BASE], [TXT-AUDIO], [QX-PICKER] start/end
- * =========================================================================== */
-
-/* ===========================================================================
- * [FONTS-THEMES] start
- * SECTION 1/4 - Fonts & Theme Variables
- * Origin: css/fonts-themes.css (merged into this file)
- * =========================================================================== */
+/* [FONTS-THEMES] start - fonts and :root / theme variables. Must stay first: every other section uses var(--qx-*). */
 
 /* [FONTS] start */
 @font-face {
@@ -430,14 +376,8 @@ html[data-theme="dark"][data-qx-theme="default"]:not([data-hc]) {
 /* [FONTS-THEMES] end */
 
 
-/* ===========================================================================
- * [BASE] start
- * SECTION 2/4 - Base / Stable Styles
- * Origin: css/base.css (merged into this file)
- * Purpose: header, bar, item, num, toast, chips, icon-btn, search, calendar
- * Dependency: Requires [FONTS-THEMES] for vars, defines --qx-banner-bg etc.
- * Consequence: Must be BEFORE txt-audio, AFTER fonts-themes
- * =========================================================================== */
+/* [BASE] start - base styles: header, items, toast, chips, icon buttons, search, calendar.
+   Must come after [FONTS-THEMES], which defines the variables used here. */
 
 /* base.css — base / general / stable styles (loads after fonts-themes.css) */
 body > header {
@@ -560,7 +500,7 @@ body.bars-hidden > header {
   white-space: pre-line;
 }
 
-/* [DIALOG-CHIPS] সাজেশন চিপ (স্লিপ টাইমার ইত্যাদি) */
+/* [DIALOG-CHIPS] Suggestion chips (sleep timer and similar) */
 
 
 .ac-chip:active {transform:scale(.97)}
@@ -1129,7 +1069,7 @@ body.inside-page h1 {
   box-sizing: border-box;
 }
 
-/* গ্রিড ড্রপডাউনের মূল আইটেম — সাবটাইটেল ছাড়া, একই কার্ড */
+/* Main grid-dropdown item: same card, no subtitle */
 #gridDropdown .g-menu-item {
   border: 1px solid transparent;
   border-radius: var(--qx-radius-lg);
@@ -1162,7 +1102,7 @@ body.inside-page h1 {
   place-items: center;
 }
 
-/* সব হোম কার্ডে ডানে তীর নিশ্চিত */
+/* Always show the right-hand arrow on every home card */
 .home-tile::after {
   content: "›";
   margin-left: auto;
@@ -3049,7 +2989,7 @@ nav button[data-m="quran"] b {
 
 /* [MEDIA (max-height: 480px) and (orientation: landscape)] end */
 /* P13 Home / More menu - separate roles */
-/* ===== পেজ টুলবার ও কার্ড ভিউ (হোম + আরও): apps.js-এর qxPageTools ===== */
+/* ===== Page toolbar and card view (Home and More): qxPageTools in apps.js ===== */
 .qx-page-tools {
   display: flex;
   justify-content: flex-end;
@@ -3078,7 +3018,7 @@ nav button[data-m="quran"] b {
   font-variant-numeric:tabular-nums;
 }
 
-/* তারিখ থাকলে আইকন নিজে আঁকা ক্যালেন্ডার: মোটা মাথা, দুই রিং, ভেতরে তারিখ */
+/* With a date, the icon is a drawn calendar: thick top, two rings, date inside */
 .qx-cal-wrap:has(> .qx-cal-date) > .ms {visibility:hidden;}
 
 .qx-cal-wrap:has(> .qx-cal-date)::before {
@@ -3099,7 +3039,7 @@ html.qx-final-test .qx-debug {
   outline: 1px dashed #e65100;
 }
 
-/* ===== জেসচার: টেনে রিফ্রেশ, ডাবল ট্যাপ ইফেক্ট, সেটিংসের হিন্ট ===== */
+/* ===== Gestures: pull to refresh, double-tap effect, settings hint ===== */
 body.qx-g-ptr {
   overscroll-behavior-y: contain;
 }
@@ -3204,11 +3144,11 @@ body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:
 
 :root {--qx-banner-bg:linear-gradient(118deg,#0a6044 0%,#07513f 52%,#063b35 100%);--qx-banner-mid:#07513f;--qx-gold:#f3d38a;--qx-banner-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='white' stroke-opacity='.14' stroke-width='1.2'%3E%3Crect x='16' y='16' width='40' height='40'/%3E%3Crect x='16' y='16' width='40' height='40' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3C/g%3E%3C/svg%3E");--qx-pat-size:72px;}
 
-/* ব্যাক বাটন: আইকন বাটনের ঠিক মাঝখানে */
+/* Back button: icon centered in the button */
 #back {align-items:center;justify-content:center;}
 
-/* নামাজ পেজের ৪টি ট্যাব: সমান ভাগে, আইকন উপরে লেখা নিচে — কিছুই কেটে যায় না */
-/* সব বাটনের কমন মাপ, padding, কোণ ও রঙ এক জায়গায় — এখানে বদলালে পুরো সাইটে বদলায় */
+/* Prayer page: 4 equal-width tabs, icon above label, nothing clipped */
+/* Shared button size, padding, radius and color in one place; changes here apply site-wide */
 :root {
   --qx-ibtn-size:calc(40px * var(--qx-scale));
   --qx-ibtn-radius:var(--qx-radius-lg);
@@ -3263,7 +3203,7 @@ body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:
 .row2:has(select[aria-label="বিভাগ নির্বাচন"]) select { min-height:42px; }
 }
 
-/* মেনু আইটেমের অ্যালাইনমেন্ট — সব আইকন একই বক্স, লেবেল একই লাইনে, ডানের অংশ একই প্রান্তে */
+/* Menu item alignment: same icon box, labels on one line, trailing part on the same edge */
 #gridDropdown .g-menu-item > span:first-child {
   flex:1 1 auto;
   min-width:0;
@@ -3300,17 +3240,13 @@ body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:
   flex:0 0 auto;
 }
 
-/* প্লে চাপার পর অডিও আসল চালু হওয়া পর্যন্ত বাটন হালকা স্পন্দিত হয় */
+/* After Play is pressed, the button pulses until audio actually starts */
 @keyframes qxPlayPulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.65; transform:scale(.94); } }
 
 /* [BASE] end */
 
 
-/* ===========================================================================
- * [TXT-AUDIO] start
- * SECTION 3/4 - Quran Reader & Audio Player
- * Origin: css/txt-audio.css (merged into this file)
- * =========================================================================== */
+/* [TXT-AUDIO] start - Quran reader, surah banner, tafsir and audio player. */
 
 /* txt-audio.css — Quran reader (ayah, surah banner, tafsir, word-by-word, tajweed) + audio player */
 .reader-progress {
@@ -3563,7 +3499,7 @@ body.reader-active #app {
   border-left: 3px solid var(--qx-border-accent);
 }
 
-/* ⋯ মেনু খোলা থাকলে ওই আয়াত-কার্ডটি পরের কার্ডগুলোর ওপরে থাকবে */
+/* While the ⋯ menu is open, keep that ayah card above the cards that follow */
 .ayah:has(.ayah-menu.open) {
   position: relative;
   z-index: 1;
@@ -3998,7 +3934,7 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   padding: 0;
 }
 
-/* অটো স্ক্রল চালু হলে কন্ট্রোল প্যানেল একই ফুটার সারিতে, অটো স্ক্রল বাটনের বাঁ পাশে বসে */
+/* With auto scroll on, the control panel joins the same footer row, left of the auto scroll button */
 #quranFeatureControls .qx-auto-scroll-float {
   display: flex;
   flex: 0 0 auto;
@@ -4067,7 +4003,7 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   font-variant-numeric: tabular-nums;
 }
 
-/* প্যানেল খোলা থাকলে জায়গা বাঁচাতে বাকি বাটন শুধু আইকন, বাড়তি বাটন লুকানো */
+/* While the panel is open, other buttons show icons only and extra buttons are hidden to save space */
 #quranFeatureControls.is-panel-open > button {
   padding: 0 6px;
 }
@@ -5046,7 +4982,7 @@ body.inside-page .ayah .ar {
   }
 }
 
-/* নামাজ শিক্ষা: অধ্যায় সংখ্যা বামে, গ্রিড/লিস্ট বাটন ডানে (DOM ক্রম যাই হোক) */
+/* Namaz learning: chapter count on the left, grid/list buttons on the right (regardless of DOM order) */
 .qx-sec-page .surah-list-heading {
   display: flex;
   flex-direction: row;
@@ -5306,12 +5242,12 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   padding:4px;
 }
 
-/* সূরা ব্যানার: বামে বাংলা/ইংরেজি, ডানে আরবি; বিসমিল্লাহ কেন্দ্রে; ফুটারে আয়াত ও নাজিলের স্থান */
+/* Surah banner: Bengali/English on the left, Arabic on the right; Bismillah centered; ayah count and place of revelation in the footer */
 .qx-surah-banner.qx-sb2 {
   position:relative;
   margin:0;
   display:grid;
-  grid-template-columns:minmax(0,1fr);   /* একটাই কলাম — পুরো ব্যানার জুড়ে */
+  grid-template-columns:minmax(0,1fr);   /* Single column spanning the full banner */
   grid-template-rows:auto 1px minmax(44px,1fr) auto;
   justify-content:stretch;
   justify-items:stretch;
@@ -5428,14 +5364,14 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
   .qx-sb2 .qx-sb-bism {font-size:clamp(240px,80vw,300px);}
 }
 
-/* শব্দার্থ ও বিষয়ভিত্তিক পেজ: একই টুলবার — [সংখ্যা] [সার্চ] [সর্ট] [গ্রিড/লিস্ট] */
+/* Word meaning and Topics pages: shared toolbar of [count] [search] [sort] [grid/list] */
 .surah-list-heading:has(.qx-topic-sort) .qx-search input {height:calc(44px * var(--qx-scale));padding:0 14px 0 calc(40px * var(--qx-scale));box-shadow:none;}
 
 .surah-list-heading:has(.qx-topic-sort) .qx-search-ic {left:14px;}
 
 .qx-surah-banner,.qx-surah-banner.madani {background:var(--qx-banner-bg);box-shadow:0 8px 22px color-mix(in srgb,var(--qx-banner-mid) 26%,transparent);}
 
-/* আয়াতের মিনি-প্লেয়ার (অপশন ক): সময় প্রগ্রেস বারের দুই মাথায়, বাটন মাঝখানে জড়ো */
+/* Ayah mini player (option A): time at both ends of the progress bar, buttons grouped in the middle */
 .audio-bar .audio-bottom {
   display: flex;
   align-items: center;
@@ -5504,7 +5440,7 @@ main:has(.qx-full-audio-page) {
   margin-right: 0;
 }
 
-/* প্লেয়ার পেজ: হেডার, ফুটার ও মাঝের গোল কুরআন বাটনের (notch) উপরে সামান্য ফাঁক রেখে বসবে */
+/* Player page: keep a small gap above the header, footer and the central round Quran button (notch) */
 .qx-full-audio-page:has(.qx-fa-current-row) {
   display: flex;
   flex-direction: column;
@@ -5517,7 +5453,7 @@ main:has(.qx-full-audio-page) {
 .qx-full-audio-page .qx-fa-progress,
 .qx-full-audio-page .qx-fa-time { flex: 0 0 auto; }
 
-/* বাঁ দিকের প্লে/পজ গোল বাটন: ফ্যাকাশে ব্যাকগ্রাউন্ডে সাদা আইকন মিলে যাচ্ছিল */
+/* Left round play/pause button: the white icon blended into the pale background */
 .qx-full-audio-page .qx-fa-current-row .qx-fa-current-play {
   background: var(--qx-main-color);
   color: var(--qx-on-main);
@@ -5553,8 +5489,8 @@ main:has(.qx-full-audio-page) {
 .audio-bar .audio-ctrls.qx-audio-ctrls-v3 .qx-center-btn {width:54px;height:54px;min-width:54px;flex-basis:54px;}
 }
 
-/* অডিও চালু থাকলে পেজ স্ক্রল করা যায় (html/body তে আর overflow:hidden বসানো হয় না) */
-/* প্লেয়ার বারের নিচে শেষ আয়াত যেন ঢেকে না যায় */
+/* Page stays scrollable while audio plays (overflow:hidden is no longer set on html/body) */
+/* Keep the last ayah from being hidden under the player bar */
 body.qx-audio-open main,
 body:has(.audio-bar.show) main,
 body:has(.audio-bar.on) main,
@@ -5580,7 +5516,7 @@ body:has(.audio-bar.visible) main {
   pointer-events: none;
 }
 
-/* ফিলের উপরের কপি: ফিল যতটুকু ঢাকে ততটুকুতে সাদা/অন-মেইন রঙের সময় দেখায় */
+/* Overlay copy on the fill: shows the time in white/on-main color over the filled part */
 .qx-full-audio-page .qx-fa-progress .qx-fa-bar-labels.on-fill {
   right: auto;
   width: 100%;
@@ -5589,7 +5525,7 @@ body:has(.audio-bar.visible) main {
 
 .qx-full-audio-page .qx-fa-time { display: none; }
 
-/* রিপিট ও স্লিপ টাইমার বাটন */
+/* Repeat and sleep timer buttons */
 .qx-full-audio-page .qx-fa-controls {
   gap: 10px;
   flex: 0 0 auto;
@@ -5618,7 +5554,7 @@ body:has(.audio-bar.visible) main {
 
 .qx-full-audio-page .qx-fa-controls #qxFaSleep small:empty { display: none; }
 
-/* ফুটার লুকালে ফ্লোটিং অডিও বাটন ও অডিও বারও ফুটারের সাথে নিচে নেমে যায়, শূন্যে ঝুলে থাকে না */
+/* When the footer hides, the floating audio button and audio bar move down with it instead of hanging in mid-air */
 body.bars-hidden .audio-float.with-nav { bottom: calc(20px + env(safe-area-inset-bottom)); }
 
 body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
@@ -5642,11 +5578,7 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 /* [TXT-AUDIO] end */
 
 
-/* ===========================================================================
- * [QX-PICKER] start
- * SECTION 4/4 - QX Picker System
- * Origin: css/qx-picker.css (merged into this file)
- * =========================================================================== */
+/* [QX-PICKER] start - custom picker (select replacement). */
 
 /* [QX-PICKER-SYSTEM] start */
 .qx-picker-source {
@@ -5928,17 +5860,3 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 /* [QX-PICKER-SYSTEM] end */
 
 /* [QX-PICKER] end */
-
-
-/* ===========================================================================
- * END OF FILE - quranix-merged.css (4 files)
- * ===========================================================================
- * SOURCE: Merged from 4 files:
- *   1) css/fonts-themes.css
- *   2) css/base.css
- *   3) css/txt-audio.css
- *   4) css/qx-picker.css
- * Total: 4 files, ~5485 lines, 2 overlaps only, 0
- * Verified load order: fonts-themes -> base -> txt-audio -> picker
- * ===========================================================================
- */

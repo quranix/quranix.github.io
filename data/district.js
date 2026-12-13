@@ -1,31 +1,7 @@
-/* data/district.js - MERGED
-   WHAT IT IS: places + images in Bangladesh, used by the prayer page (renderPrayer in js/apps.js).
-   BD_DISTRICTS: division name -> list of [district name, latitude, longitude]
-   BD_THANAS: district name -> list of [thana/upazila name, latitude, longitude]
-   BD_DISTRICT_IMAGES: district name -> list of illustration images
-   BD_DEFAULT_DISTRICT_IMAGE: fallback image when district has no illustration
-   getDistrictImage(): returns one image path for a district
+/* Bangladesh places and images for the prayer page: BD_DISTRICTS, BD_THANAS, BD_DISTRICT_IMAGES, BD_DEFAULT_DISTRICT_IMAGE.
+ * District names must match exactly across the three maps. Edit rules: see README.md. */
 
-   MERGED FROM:
-   1. data/district.js (12.3KB, 95 lines) - places data
-   2. data/district-images.js (3.1KB, 82 lines) - images data + helper
-   Total: 2 files -> 1 file (~15.4KB)
-
-   EDIT RULES
-   1. Usually you do not need to touch this file.
-   2. A district name must be spelled exactly the same in BD_DISTRICTS, BD_THANAS and BD_DISTRICT_IMAGES keys.
-      A small spelling difference breaks the match.
-   3. Do not rename BD_DISTRICTS, BD_THANAS, BD_DISTRICT_IMAGES, BD_DEFAULT_DISTRICT_IMAGE.
-   4. Keep the file formatted and readable. Do not minify.
-   5. After any change, raise the CACHE number in sw.js.
-
-   LOAD ORDER: quran-data.js, data/topics.js, data/dictionary.js, data/district.js, js/quran.js, js/apps.js
-   CONSEQUENCE: Reduces 1 HTTP request, offline cache faster. No breaking change - image missing -> default image fallback.
-
-   QURANIX VERSION: v2.0.208
-*/
-
-/* [BD_DISTRICTS] start — বিভাগ → জেলা (জেলা সদরের আনুমানিক স্থানাঙ্ক) */
+/* [BD_DISTRICTS] start — division to districts (approximate coordinates of each district seat) */
 const BD_DISTRICTS = {
   "ঢাকা": [["ঢাকা", 23.8103, 90.4125], ["গাজীপুর", 24.0023, 90.4264], ["নারায়ণগঞ্জ", 23.6238, 90.5], ["নরসিংদী", 23.9322, 90.7151], ["মুন্সিগঞ্জ", 23.5422, 90.5305], ["মানিকগঞ্জ", 23.8617, 90.0003], ["টাঙ্গাইল", 24.2513, 89.9167], ["কিশোরগঞ্জ", 24.4449, 90.7766], ["ফরিদপুর", 23.607, 89.8429], ["গোপালগঞ্জ", 23.005, 89.8266], ["মাদারীপুর", 23.1641, 90.1897], ["রাজবাড়ী", 23.7574, 89.6445], ["শরীয়তপুর", 23.2423, 90.4348]],
   "চট্টগ্রাম": [["চট্টগ্রাম", 22.3569, 91.7832], ["কক্সবাজার", 21.4272, 92.0058], ["কুমিল্লা", 23.4607, 91.1809], ["ফেনী", 23.0159, 91.3976], ["ব্রাহ্মণবাড়িয়া", 23.9571, 91.1115], ["নোয়াখালী", 22.8696, 91.0995], ["চাঁদপুর", 23.2332, 90.6713], ["লক্ষ্মীপুর", 22.9425, 90.8412], ["খাগড়াছড়ি", 23.1193, 91.9847], ["রাঙ্গামাটি", 22.7324, 92.2985], ["বান্দরবান", 22.1953, 92.2184]],
@@ -38,7 +14,7 @@ const BD_DISTRICTS = {
 };
 /* [BD_DISTRICTS] end */
 
-/* [BD_THANAS] start — জেলা → থানা/উপজেলা [নাম, lat, lng] */
+/* [BD_THANAS] start — district to thanas/upazilas [name, lat, lng] */
 const BD_THANAS = {
   "ঢাকা": [["মিরপুর",23.8069,90.3687],["গুলশান",23.7925,90.4078],["ধানমন্ডি",23.7461,90.3742],["উত্তরা",23.8759,90.3795],["মতিঝিল",23.733,90.4172],["মোহাম্মদপুর",23.7662,90.3589],["তেজগাঁও",23.759,90.393],["যাত্রাবাড়ী",23.7104,90.4349],["ডেমরা",23.7184,90.4929],["সাভার",23.8583,90.2667],["কেরানীগঞ্জ",23.6981,90.354],["ধামরাই",23.939,90.1408],["নবাবগঞ্জ",23.6724,90.1608],["দোহার",23.6016,90.1084]],
   "কুমিল্লা": [["দেবিদ্বার",23.5797,90.9981],["বরুড়া",23.3569,91.04],["ব্রাহ্মণপাড়া",23.647,91.096],["চান্দিনা",23.4463,90.9448],["চৌদ্দগ্রাম",23.2218,91.2797],["দাউদকান্দি",23.5029,90.7731],["হোমনা",23.68,90.8115],["লাকসাম",23.2314,91.1049],["মুরাদনগর",23.6781,90.9428],["নাঙ্গলকোট",23.1403,91.2091],["কুমিল্লা আদর্শ সদর",23.4798,91.1567],["মেঘনা",23.6258,90.6902],["মনোহরগঞ্জ",23.1385,91.0667],["সদর দক্ষিণ",23.3883,91.2022],["তিতাস",23.5909,90.7955],["বুড়িচং",23.5352,91.1169],["লালমাই",23.2977,91.1594]],
@@ -107,7 +83,7 @@ const BD_THANAS = {
 };
 /* [BD_THANAS] end */
 
-/* [BD_DISTRICT_IMAGES] start — জেলা → illustration images */
+/* [BD_DISTRICT_IMAGES] start — district to illustration images */
 const BD_DISTRICT_IMAGES = {
   "ঢাকা": ["data/districts/dhaka_lalbagh_fort.webp"],
   "নারায়ণগঞ্জ": ["data/districts/Narayanganj_Panam_City.webp"],

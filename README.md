@@ -118,6 +118,15 @@ Live: <https://quranix.github.io/>
 * `data/district.js`: জেলার নানান বানান তিন জায়গায় (`BD_DISTRICTS`, `BD_THANAS`, `BD_DISTRICT_IMAGES`) হুবহু এক হতে হবে।
 * `quran-data.js`: হাতে এডিট করবেন না।
 
+## Maintenance Notes
+
+* **`css/settings.css`:** `:root` block তিনটা ([FONTS-THEMES]-এ ১, [BASE]-এ ২) ইচ্ছা করেই আলাদা; মাঝখানে `[data-theme]` rule আছে, তাই ক্রম বদলাবেন না। Font-এর `url()` `../fonts/...` ধরে, তাই ফাইল `css/` ফোল্ডারেই থাকতে হবে। Fallback আছে কিন্তু CSS-এ সংজ্ঞা নেই এমন variable: `--qx-muted-color`, `--qx-soft-bg`, `--qx-light-mint-2`, `--qx-top-bar`। Settings panel-এর CSS `css/features.css`-এর `[SETTINGS]` অংশে, এই ফাইলে নয়।
+* **`css/features.css`:** `[TOOLS]` তারপর `[SETTINGS]`, এই ক্রম বদলাবেন না। `css/settings.css`-এও আছে এমন ৮টা selector এখানে পরে লোড হয় বলে এই ফাইলের rule জেতে: `.audio-bar .audio-bottom`, `.audio-top-actions button`, `.hadith-item .ar`, `.qx-fa-controls .qx-fa-main-play`, `.qx-fa-row.current`, `.qx-full-audio-page .qx-fa-controls`, `.qx-loc-search input`, `.qx-sec-page .surah-list-heading`। `.hero` দুইবার আছে; মাঝে landscape `@media` থাকায় একসাথে করলে cascade বদলে যায়। সমান specificity-র rule-এর ক্রম বদলাবেন না। `sw.js`-এর `CORE_ASSETS`-এ দুই CSS ফাইলই থাকতে হবে।
+* **`js/apps.js`:** `DOMContentLoaded` হ্যান্ডলার এখানে, তাই এটা সবার শেষের script। কিছু block ফাইল লোড হওয়ামাত্র চলে; তাদের ক্রম বদলাবেন না।
+* **`data/hadith.js`:** ছোট সংকলনের package key: `nawawi`, `qudsi`, `short`, `masnun`, `shamail`। এর অনুবাদ-সেটিং function (`qxOpenHadithDisplaySettings`, `qxApplyHadithDisplay`) থাকে `js/quran.js`-এর `[CUSTOM-COPY + HADITH-TRANSLATION]` block-এ।
+* **`data/topics-dictionary.js`:** `QX_TOPICS`-এর ক্রমই serial; `QX_DICT150`-এর প্রতি সারিতে ৮টা আইটেম।
+* **`data/tafsir-groups.js`:** `"a-b"` = a থেকে b একটাই গুচ্ছ, `"a~b"` = প্রতিটা আয়াত আলাদা অংশ, `"a"` = একটা আয়াত। উৎস: spa5k/tafsir_api v1.2.3।
+
 ## Validation
 
 * Syntax/static check এবং বাস্তব browser/device test আলাদা করে report করুন; যে পরীক্ষা হয়নি, তা হয়েছে বলা যাবে না।

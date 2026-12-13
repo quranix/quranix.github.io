@@ -1,49 +1,10 @@
-/**
- * hadith.js — Quranix হাদিস মডিউল (৫ প্যাকেজ + ৬ গ্রন্থ)
- * WHAT IT IS: সব হাদিসের কোড এক ফাইলে —
- *   1. ছোট সংকলন (HADITH_DATA) — ৫ প্যাকেজ, মোট ১৮৭টি হাদিস:
- *      • nawawi — ৪০ হাদিস (ইমাম নববী) — ৪২টি (৪০ + ২ অতিরিক্ত) — রেফারেন্স সহ
- *      • qudsi — হাদিসে কুদসি — ৪০টি (বুখারি, মুসলিম, তিরমিজি)
- *      • short — ছোট হাদিস — দৈনন্দিন জীবন — ২৫টি (মুখস্থ সহজ)
- *      • masnun — মাসনুন দোয়া ও হাদিস — ৪০টি (বুখারি, মুসলিম, আবু দাউদ, তিরমিজি সহ)
- *      • shamail — শামায়েলে মুহাম্মাদী ﷺ — ৪০টি (নবী ﷺ এর রূপ, চরিত্র, অভ্যাস — শামায়েল থেকে)
- *      সাথে: আজকের হাদিস, বুকমার্ক, পড়া-ট্র্যাকার, রিং গ্রাফ
- *   2. হাদিস প্যাকেজ page — renderHadith(), অফলাইন সংরক্ষিত গ্রন্থ — buildHadithAyahCard
- *   3. কুতুবুস সিত্তাহ ৬ গ্রন্থ: local chunk loader + hadithLocalCard + hadithQxCard
- *   ছোট সংকলনের কার্ডও hadithLocalCard দিয়ে হয় (hadithQxCard)।
- * LOADS AFTER: quran.js (toBn, savedToggle, qxCustomCopySheet, qxOpenHadithDisplaySettings, renderTajweed, qxApplyHadithDisplay ইত্যাদি সেখানে)
- * LOADS BEFORE: core.js, apps.js
- * অনুবাদ সেটিংস (qxOpenHadithDisplaySettings, qxApplyHadithDisplay) quran.js-এর [CUSTOM-COPY + HADITH-TRANSLATION] ব্লকে থাকে।
- * SECTION INDEX:
- *   [DATA: HADITH_DATA] start/end — ৫ প্যাকেজের সব হাদিস (nawawi, qudsi, short, masnun, shamail)
- *   [UTIL: Animation] start/end — hadithFx, hadithFxReduced, hadithShakeFx, hadithCopiedFx
- *   [UTIL: Migration] start/end — [HADITH-MEMORISED-MIGRATION-V2], V3, V4, V5 — পুরনো mem -> নতুন map
- *   [UTIL: Core] start/end — hadithAll(), hadithToday() — সব প্যাকেজ থেকে
- *   [UTIL: Today Tools] — hadithTodayHidden, hadithTodayTools, hadithRingHtml, hadithTajweed
- *   [CARD: Hadith of the Day] start/end — buildHadithCard()
- *   [UTIL: Bookmark + Read] — HADITH_BM_KEY, hadithBm*, hadithRead*
- *   [CARD: Hadith/Ayah card] start/end — buildHadithAyahCard()
- *   [PAGE: Hadith Offline Collections list] start/end — renderOfflineHadithCollections()
- *   [PAGE: Hadith Offline Collection Detail] start/end — openOfflineHadithCollection()
- *   [UTIL: Search + Back] start/end — qxOpenHadithSearch(), qxHadithBack()
- *   [PAGE: Hadith] start/end — renderHadith() — ৫ প্যাকেজ + ৬ গ্রন্থের মূল পেজ
- *   [PAGE: Hadith List] start/end — renderHadithList(pkgKey,pkgName)
- *   [PAGE: Hadith Detail] start/end — openHadithDetail(pkgKey,idx)
- *   [UTIL: Custom Copy] start/end — hadithCopyOpts, hadithCopyBuild, hadithCopySheet
- *   [CARD: Local Hadith Card] start/end — hadithLocalCard()
- *   [PAGE: Local Books + Chapters] start/end — renderLocalHadithBooks, openLocalHadithBook, openLocalHadithChapter
- * USAGE:
- *   renderHadith() — মূল হাদিস পেজ (৫ প্যাকেজ দেখায়)
- *   renderHadithList('nawawi'|'qudsi'|'short'|'masnun'|'shamail', name)
- *   openHadithDetail(pkgKey, idx)
- *   renderLocalHadithBooks(), openLocalHadithBook(bookId), openLocalHadithChapter(bookId, chapterId)
- *   buildHadithCard(), buildHadithAyahCard(h), hadithLocalCard(book, chapterNo, h, chapterTitle, o)
- */
+/* Hadith module: short collections (nawawi, qudsi, short, masnun, shamail), hadith pages and the six-book local loader.
+ * Loads after js/quran.js and before js/core.js. Edit rules: see README.md. */
 
 /* ===== [UTIL: Animation] start ===== */
-/* ===== ক্লিক অ্যানিমেশন — toast-এর বদলে বোতামেই বোঝা যায় ক্লিক কাজ করেছে =====
-   hadithFx: ছোট pop · hadithCopiedFx: pop + কিছুক্ষণ ✓ আইকন · hadithShakeFx: ভুল/অসম্পূর্ণ ক্লিকে কাঁপুনি
-   prefers-reduced-motion চালু থাকলে pop/কাঁপুনি হয় না (আইকন বদল থাকে)। */
+/* ===== Click animations: the button itself shows that the click worked, instead of a toast =====
+   hadithFx: small pop | hadithCopiedFx: pop plus a brief check icon | hadithShakeFx: shake on a wrong or incomplete click
+   With prefers-reduced-motion on, there is no pop or shake (the icon change stays). */
 function hadithFxReduced(){
   try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
 }
@@ -78,11 +39,11 @@ var HADITH_DATA = {"nawawi": [["নিয়ত", "إِنَّمَا الأَعْ
 /* [HADITH-MEMORISED-MIGRATION-V3] end */
 /* ===== [UTIL: Memorised Migration V3] end ===== */
 /* ===== [UTIL: Memorised Migration V4] start ===== */
-/* নববীর ৪টি ডুপ্লিকেট স্লটের মুখস্থ/পড়া চিহ্ন রেখে-দেওয়া কপিতে সরানো */
+/* Move the memorised/read marks of the four duplicate Nawawi slots to the kept copy */
 (function(){try{if(localStorage.getItem('quranix_hadith_mem_v4'))return;var map={21:37,25:35,26:34,30:39};[['quranix_hadith_mem','nawawi:'],['quranix_hadith_read','hadith|qx-nawawi|']].forEach(function(p){var m=JSON.parse(localStorage.getItem(p[0])||'{}')||{};Object.keys(map).forEach(function(i){var a=p[1]+i,b=p[1]+map[i];if(m[a]){if(!m[b])m[b]=m[a];delete m[a];}});localStorage.setItem(p[0],JSON.stringify(m));});localStorage.setItem('quranix_hadith_mem_v4','1');}catch(e){}})();
 /* ===== [UTIL: Memorised Migration V4] end ===== */
 /* ===== [UTIL: Index Migration V5] start ===== */
-/* কুদসি ১১ → ৪০ হওয়ায় ক্রম বদলেছে, নববীর ৪ স্লটও বদলেছে: পুরনো চিহ্ন নতুন জায়গায় সরানো */
+/* Qudsi grew from 11 to 40, which changed the order, and the four Nawawi slots changed too: move the old marks to their new positions */
 (function(){try{if(localStorage.getItem('quranix_hadith_idx_v5'))return;
 var q=[14,16,9,24,33,36,10,17,0,15,34], n={21:37,25:35,26:34,30:39};
 function move(k){var m=k.match(/^(.*?)(nawawi|qudsi)([:|])(\d+)$/);if(!m)return k;var to=(m[2]==='qudsi'?q:n)[m[4]];return to===undefined?k:m[1]+m[2]+m[3]+to;}
@@ -97,7 +58,7 @@ function hadithAll(){var out=[];['nawawi','qudsi','short','masnun','shamail'].fo
 function hadithToday(){var all=hadithAll();var d=new Date();var day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return all[day%all.length];}
 /* ===== [UTIL: Core] end ===== */
 /* ===== [UTIL: Today Tools] start ===== */
-// ===== আজকের হাদিস কার্ড: লুকানো/দেখানো + সংরক্ষণ, কপি, মুখস্থ =====
+// ===== Hadith of the Day card: hide/show, plus save, copy, memorise =====
 function hadithTodayHidden(){ try{ return localStorage.getItem('quranix_hide_today_hadith')==='1'; }catch(e){ return false; } }
 function hadithTodaySetHidden(v){ try{ if(v) localStorage.setItem('quranix_hide_today_hadith','1'); else localStorage.removeItem('quranix_hide_today_hadith'); }catch(e){} }
 function hadithTodayRestoreRow(onShow){
@@ -140,15 +101,15 @@ function hadithTodayTools(h){
   });
   return row;
 }
-// গোল গ্রাফ: মোট হাদিস + মুখস্থ একসাথে (QX সংকলন কার্ডে)
+// Ring graph: total hadith and memorised together (on the QX collection card)
 function hadithRingHtml(total, done){
   var R=42, C=2*Math.PI*R, frac=total?Math.min(done/total,1):0;
   var bn=function(n){ return typeof toBn==='function' ? toBn(n) : n; };
   var arc = done>0 ? '<circle cx="48" cy="48" r="'+R+'" fill="none" stroke="var(--qx-main-color)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*frac).toFixed(2)+' '+C.toFixed(2)+'" transform="rotate(-90 48 48)"/>' : '';
   return '<div role="img" aria-label="মুখস্থ '+bn(done)+'/'+bn(total)+'" style="position:relative;width:96px;height:96px;flex:none"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="'+R+'" fill="none" stroke="var(--qx-main-color)" stroke-opacity=".22" stroke-width="8"/>'+arc+'</svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;text-align:center"><small style="font-size:11px;color:var(--qx-meta-color)">'+bn(total)+'টি হাদিস</small><b style="font-size:17px;color:var(--qx-main-color)">'+bn(done)+'/'+bn(total)+'</b><small style="font-size:11px;color:var(--qx-meta-color)">মুখস্থ</small></div></div>';
 }
-// ===== তাজবীদ রঙ: শুধু হাদিস কার্ডে, ⋯ মেনু থেকে চালু/বন্ধ =====
-// কুরআনের তাজবীদ বোতাম (apps.js) হাদিসে লাগে না; হাদিসের নিজস্ব সেটিং এখানে।
+// ===== Tajweed colors: hadith cards only, toggled from the ⋯ menu =====
+// The Quran Tajweed button (apps.js) does not apply to hadith; hadith has its own setting here.
 var HADITH_TAJWEED_KEY = 'quranix_hadith_tajweed';
 function hadithTajweedOn(){ try{ return localStorage.getItem(HADITH_TAJWEED_KEY)==='1'; }catch(e){ return false; } }
 function hadithTajweedApply(root){
@@ -189,15 +150,15 @@ function buildHadithCard(){
 }
 // [CARD: Hadith of the Day] end
 /* ===== [UTIL: Bookmark + Read] start ===== */
-/* ===== হাদিস বুকমার্ক (⭐ সংরক্ষণ থেকে আলাদা) =====
-   বুকমার্ক = "এখানে থেমেছি, পরে ফিরব"। ⭐ সংরক্ষণ = প্রিয় হাদিসের সংগ্রহ। দুটো আলাদা স্টোরে থাকে।
-   ৩ ধরনের বুকমার্ক: book (হাদিসের বই) · chapter (অধ্যায়) · hadith (একটা হাদিস)
-   স্টোর: localStorage "quranix_hadith_bookmarks" = [ item, ... ] (নতুন আগে)
+/* ===== Hadith bookmarks (separate from the ⭐ saved items) =====
+   A bookmark means "I stopped here, I will come back". ⭐ save is a collection of favourite hadith. They live in separate stores.
+   Three bookmark types: book (a hadith book), chapter, hadith (a single hadith)
+   Store: localStorage "quranix_hadith_bookmarks" = [ item, ... ] (newest first)
    item: {id, type, col, colName, chapter, chapterTitle, hid, title, ts}
-   id:   book হলো "book|Bukhari" · chapter হলো "chapter|Bukhari|1" · hadith হলো "hadith|Bukhari|1" */
+   id: book is "book|Bukhari", chapter is "chapter|Bukhari|1", hadith is "hadith|Bukhari|1" */
 var HADITH_BM_KEY='quranix_hadith_bookmarks';
 var HADITH_BM_TYPES={book:'হাদিসের বই',chapter:'অধ্যায়',hadith:'হাদিস'};
-// শুধু উদাহরণ (সেভ হয় না): একই বইয়ের ৩ স্তর — বই, অধ্যায়, হাদিস
+// Example only (not saved): the three levels of one book are book, chapter, hadith
 var HADITH_BM_EXAMPLE=[
   {type:'book',col:'Bukhari',colName:'সহিহ আল-বুখারি',title:'সহিহ আল-বুখারি'},
   {type:'chapter',col:'Bukhari',colName:'সহিহ আল-বুখারি',chapter:1,chapterTitle:'ওহীর সূচনা',title:'ওহীর সূচনা'},
@@ -211,7 +172,7 @@ function hadithBmId(type,col,chapter,hid){
 function hadithBmLoad(){ try{ var a=JSON.parse(localStorage.getItem(HADITH_BM_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
 function hadithBmSave(a){ try{ localStorage.setItem(HADITH_BM_KEY,JSON.stringify(a)); }catch(e){} }
 function hadithBmHas(id){ return hadithBmLoad().some(function(x){return x.id===id;}); }
-// info = {type,col,colName,chapter,chapterTitle,hid,title} — true হলে বুকমার্ক যোগ হলো, false হলে সরলো
+// info = {type,col,colName,chapter,chapterTitle,hid,title}; true means a bookmark was added, false means it was removed
 function hadithBmToggle(info){
   var id=hadithBmId(info.type,info.col,info.chapter,info.hid);
   var a=hadithBmLoad(), i=a.findIndex(function(x){return x.id===id;});
@@ -221,7 +182,7 @@ function hadithBmToggle(info){
 }
 function hadithBmList(type){ var a=hadithBmLoad(); return type?a.filter(function(x){return x.type===type;}):a; }
 
-/* ===== হাদিস কার্ড: "পড়া হয়েছে" ট্র্যাকার (কী = কার্ডের key, যেমন hadith|কিতাব|নম্বর|অধ্যায়) ===== */
+/* ===== Hadith card "read" tracker (key = the card key, for example hadith|book|number|chapter) ===== */
 function hadithReadMap(){ try{ return JSON.parse(localStorage.getItem('quranix_hadith_read')||'{}')||{}; }catch(e){ return {}; } }
 function hadithReadHas(key){ return !!hadithReadMap()[key]; }
 function hadithReadToggle(key, info){
@@ -336,7 +297,7 @@ function buildHadithAyahCard(h){
   });
 
   // NO play button here
-  // কার্ডের অ্যাকশন: পড়া হয়েছে · সংরক্ষণ (⭐) · কপি · শেয়ার · আরও
+  // Card actions: read, save (⭐), copy, share, more
   var rd=document.createElement('button'); rd.type='button'; rd.className='more-btn hadith-read'; rd.setAttribute('aria-label','পড়া হয়েছে'); rd.title='পড়া হয়েছে';
   var paintRead=function(){ var on=hadithReadHas(key); rd.textContent=on?'{{check_circle:f}}':'{{check_circle}}'; rd.setAttribute('aria-pressed',on?'true':'false'); d.classList.toggle('read',on); };
   rd.onclick=function(e){ e.stopPropagation(); toggleRead(); };
@@ -428,9 +389,9 @@ async function openOfflineHadithCollection(collection){
 }
 // [PAGE: Hadith Offline Collection Detail] end
 /* ===== [UTIL: Search + Back] start ===== */
-// ===== হেডারের সার্চ আইকন দিয়ে খোলে এমন সার্চ বক্স + হাদিস পেজের ব্যাক =====
-// হেডারের সার্চ আইকন এই পপআপ খোলে (পেজে আলাদা সার্চ বক্স নেই)।
-// QX হাদিস (বিষয়, আরবি, অনুবাদ, সূত্র) আর ৬ গ্রন্থের নাম ও অধ্যায়ের নামে খোঁজে।
+// ===== Search box opened from the header search icon, plus Back handling for hadith pages =====
+// The header search icon opens this popup (the page has no search box of its own).
+// Searches QX hadith (topic, Arabic, translation, source) and the names of the six books and their chapters.
 window.qxOpenHadithSearch = function(){
   if(document.getElementById('qxHadithSearchOv')) return;
   var ov=document.createElement('div'); ov.className='ac-ov'; ov.id='qxHadithSearchOv'; ov.style.zIndex='130';
@@ -495,7 +456,7 @@ window.qxOpenHadithSearch = function(){
 };
 window.qxHadithView = 'main';
 window.qxHadithCtx = {};
-// apps.js-এর handleBackNavigation এটা ডাকে: হাদিসের ভিতরের পেজ থেকে এক ধাপ পিছনে যায়; সামলালে true।
+// Called by handleBackNavigation in apps.js: goes one step back from a page inside hadith; returns true when handled.
 window.qxHadithBack = function(){
   var v = window.qxHadithView;
   if(v === 'chapter' && window.qxHadithCtx.bookId){ openLocalHadithBook(window.qxHadithCtx.bookId); return true; }
@@ -571,7 +532,7 @@ function renderHadith(){
     bookSection.appendChild(topTitle);
     const topGrid = document.createElement('div');
     topGrid.className = 'hadith-books-grid';
-    topGrid.style.cssText = 'padding:12px 0;width:100%;box-sizing:border-box'; // কার্ড পুরো চওড়া, দুই পাশ থেকে চাপা নয়
+    topGrid.style.cssText = 'padding:12px 0;width:100%;box-sizing:border-box'; // Cards take the full width and are not squeezed from the sides
     HADITH_LOCAL_BOOKS.forEach(function(b){
       const card = document.createElement('button');
       card.type = 'button';
@@ -717,7 +678,7 @@ function hadithCopySheet(d){
 /* ===== [CARD: Local Hadith Card] start ===== */
 /* ===== [UTIL: Custom Copy] end ===== */
 // Ayat style e hadith card - play, hifz, pic banao, tafseer bad
-// o (optional): ছোট সংকলনের কার্ডের জন্য override — label, bookName, chapterName, title, refLine, refText, key, readKey, memKey
+// o (optional): overrides for the short-collection card: label, bookName, chapterName, title, refLine, refText, key, readKey, memKey
 function hadithLocalCard(book, chapterNo, h, chapterTitle, o){
   o = o || {};
   var hid = h.hadithnumber || h.arabicnumber || h.id || 0;
@@ -806,7 +767,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle, o){
     var on=hadithReadToggle(readKey,{title:label,book:bookName,ar:ar,bn:bn,en:en,ref:refText});
     d.classList.toggle('read', on); hadithFx(typeof more!=='undefined' ? more : null);
   });
-  // মুখস্থ চিহ্ন (শুধু ছোট সংকলনে; পুরনো 'quranix_hadith_mem' store-ই ব্যবহার হয়)
+  // Memorised mark (short collections only; the old 'quranix_hadith_mem' store is still used)
   var memMap = function(){ try{ return JSON.parse(localStorage.getItem('quranix_hadith_mem')||'{}')||{}; }catch(e){ return {}; } };
   var memText = function(){ return [o.refLine||'', o.title||'', memMap()[o.memKey] ? 'মুখস্থ' : ''].filter(Boolean).join(' · '); };
   if(o.memKey){
@@ -820,7 +781,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle, o){
       hadithFx(ref);
     });
   }
-  // অনুবাদ সেটিংস: quran.js-এর বিদ্যমান সেটিংস sheet (qx_hadith_display_opts), সব হাদিস কার্ডে এক
+  // Translation settings: the existing sheet from quran.js (qx_hadith_display_opts), the same for all hadith cards
   addMenu(8, function(){ return '{{translate}} অনুবাদ নির্বাচন'; }, function(){
     if(typeof window.qxOpenHadithDisplaySettings==='function') window.qxOpenHadithDisplaySettings();
   });
@@ -886,8 +847,8 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle, o){
   return d;
 }
 
-// ছোট সংকলন (৪০ হাদিস, কুদসি, ছোট হাদিস) — HADITH_DATA-র row: [শিরোনাম, আরবি, বাংলা, সূত্র]
-// একই hadithLocalCard দিয়ে কার্ড হয়; saved key আগের মতোই pkgKey:idx (পুরনো সংরক্ষণ ঠিক থাকে)
+// Short collections (40 hadith, qudsi, short hadith): HADITH_DATA row = [title, Arabic, Bangla, source]
+// Cards use the same hadithLocalCard; the saved key stays pkgKey:idx as before, so old saved items still work
 function hadithQxCard(pkgKey, idx, pkgName){
   var row = (typeof HADITH_DATA!=='undefined' && HADITH_DATA[pkgKey]) ? HADITH_DATA[pkgKey][idx] : null;
   if(!row) return null;
@@ -918,7 +879,7 @@ const HADITH_LOCAL_BOOKS = [
   {id:'ibnmajah', name:'সুনানে ইবনে মাজাহ', en:'Sunan Ibn Majah', chapters:38, start:0}
 ];
 
-// বুখারির Book 0-তে কোনো হাদিস নেই, তাই অধ্যায়ের তালিকা ও সংখ্যা থেকে বাদ
+// Bukhari Book 0 has no hadith, so it is left out of the chapter list and the counts
 function hadithVisibleChapters(bookId, list){
   if(bookId==='bukhari' && Array.isArray(list)) return list.filter(function(ch){ return Number(ch.id)!==0; });
   return list;
@@ -1125,7 +1086,7 @@ async function openLocalHadithChapter(bookId, chapterId){
     appEl.appendChild(empty); return;
   }
 
-  // ২০টা করে কার্ড বানাই; বাকিগুলো স্ক্রল করলে আসে
+  // Build 20 cards at a time; the rest appear as the user scrolls
   var PAGE = 20, shown = 0, io = null;
   var sentinel = document.createElement('div'); sentinel.style.height = '1px';
   function more(){

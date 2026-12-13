@@ -1,40 +1,5 @@
-/**
- * ===========================================================================
- * Quranix | App Features Layer
- * ===========================================================================
- * @file         apps.js
- * @project      Quranix PWA
- * @description  Merged app features: settings + features - MUST BE LAST FILE
- *
- * WHAT IT IS:
- *   App settings + all feature pages. Theme, font, language, backup/restore,
- *   prayer times, dua, tasbih, ramadan, tracker, khatam, hadith offline,
- *   dictionary filter, header controls, home hero, download feedback.
- *   Contains DOMContentLoaded - must be last script in index.html.
- *
- * LOAD ORDER:
- *   MUST: settings -> features. features uses settings functions (applyMode etc).
- *   Full: quran-data.js, data/topics-dictionary.js, data/district.js, js/quran.js,
- *         data/hadith.js, js/core.js, js/apps.js (THIS FILE LAST)
- *   LOADS AFTER: all other JS files. Uses names from quran.js and core.js.
- *   LOADS BEFORE: nothing - this is last file.
- *
- * EDIT RULES:
- *   1. Keep formatted and readable. Do not minify.
- *   2. Change function where it is. Do not keep old and add new same name.
- *   3. Some blocks run as soon as file loads - keep their order, do not move.
- *   4. Do not change script order in index.html - this must stay last.
- *   5. After any change, raise CACHE in sw.js.
- *
- * SECTION INDEX (search: "[NAME] start"):
- *   [APP-PREFS] | [BACK-NAVIGATION] | [GESTURES] | [ANDROID-BACK]
- *   [UTILS] | [PERMISSIONS] | [REMINDER-STORE] | [APP-BADGE] | [BACKUP-RESTORE] | [MODAL: Help] | [MODAL: Settings]
- *   [PRAYER-ALERT-CHECK] | [APP-INIT] | [PWA-SHORTCUTS] | [PWA-SHARE-TARGET] | [PWA-FILE-HANDLING] | [MORE-MENU + POPUPS] | [BARS-AUTO-HIDE]
- *   [PAGE: Prayer] | [PAGE: Dua] | [PAGE: Tasbih] | [PAGE: Hadith] | [PAGE: Ramadan]
- *   [PAGE: Tracker] | [PAGE: Topics Detail] | [PAGE-HEADER-CONTROLS] | [APP-FEATURES]
- *
- * ===========================================================================
- */
+/* App features: settings, backup/restore, PWA hooks, prayer, dua, tasbih, ramadan, tracker and other pages.
+ * Must be the last script loaded. Edit rules: see README.md. */
 
 /* ===========================================================================
  * [APP-SETTINGS] start
@@ -115,12 +80,12 @@ function setFs(d){
 })();
 
 // [THEMES: presets + seasons] start
-/* থিমের তালিকা এক জায়গায়। season না থাকলে থিম সব সময় থাকবে (Quranix, শান্তি)।
-   season থাকলে শুধু ওই সময়ে তালিকায় দেখা যাবে (হিজরি তারিখ বাংলাদেশের হিসাবে):
-   ramadan = রমজানের পুরো ৩০ দিন (রহমত, মাগফিরাত, নাজাত) | qadr = রমজানের ২১ তারিখ থেকে শেষ পর্যন্ত
-   eid = ঈদুল ফিতরের ৩ দিন আগে থেকে ৭ দিন পর | adha = ঈদুল আজহার ৩ দিন আগে থেকে ৩ দিন পর
-   সিজন শেষ হলে সিজনাল থিম লুকিয়ে যায় এবং সক্রিয় থাকলে আগের বাছা থিমে (না থাকলে Quranix) ফিরে যায়।
-   ব্যানারের রঙ ও প্যাটার্ন index.html-এর [THEME-BANNER] অংশে, থিমের id ধরে (data-qx-theme / data-theme-id)। */
+/* Theme list in one place. A theme without a season is always listed (Quranix, Shanti).
+   A theme with a season is listed only during that period (Hijri dates follow the Bangladesh calculation):
+   ramadan = all 30 days of Ramadan (Rahmat, Maghfirah, Najat) | qadr = from the 21st of Ramadan to its end
+   eid = from 3 days before Eid al-Fitr to 7 days after | adha = from 3 days before Eid al-Adha to 3 days after
+   When a season ends, its theme is hidden; if it was active, the app returns to the previously chosen theme (Quranix if none).
+   Banner colors and patterns live in the [THEME-BANNER] block of index.html, keyed by theme id (data-qx-theme / data-theme-id). */
 window.QX_THEME_PRESETS = [];
 window.qxThemesReady = fetch("themes.json", {cache:"no-cache"})
   .then(function(response){
@@ -138,8 +103,8 @@ window.qxThemesReady = fetch("themes.json", {cache:"no-cache"})
     console.error("Quranix theme data could not be loaded:", error);
     return [];
   });
-/* বাংলাদেশের হিজরি তারিখ: উম্মুল কুরা তারিখ থেকে ১ দিন পিছিয়ে (বাংলাদেশে মাস সাধারণত সৌদির ১ দিন পরে শুরু হয়)।
-   নিজে থেকে মিলে যায়, হাতে কমানো/বাড়ানোর কিছু নেই। */
+/* Bangladesh Hijri date: one day behind the Umm al-Qura date (months in Bangladesh usually start a day after Saudi Arabia).
+   It follows automatically; no manual adjustment is needed. */
 window.qxBdHijri = function(date){
   try {
     const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric", month:"numeric", year:"numeric"});
@@ -148,7 +113,7 @@ window.qxBdHijri = function(date){
     return (day && month) ? {day: day, month: month, year: year || 0} : null;
   } catch(e) { return null; }
 };
-/* সিজন চালু থাকলে "সিজন-হিজরিবছর" (যেমন ramadan-1448), নইলে null। পপ আপ ও "নতুন" ট্যাগ এই কী ধরে বছরে একবার করে কাজ করে। */
+/* "season-hijriYear" (for example ramadan-1448) while a season is active, otherwise null. Popups and the "New" tag use this key to run once a year. */
 window.qxThemeSeasonKey = function(season){
   if(!season) return null;
   const now = new Date(), h = window.qxBdHijri(now);
@@ -171,12 +136,12 @@ window.qxThemeIsExpired = function(id){
   const p = window.QX_THEME_PRESETS.find(t => t.id === id);
   return !!(p && p.season && !window.qxThemeSeasonActive(p.season));
 };
-/* সিজনাল থিম শেষ হলে যেখানে ফিরবে: সিজনাল থিম বাছার আগে শেষ যে সাধারণ থিম বাছা ছিল; না থাকলে Quranix */
+/* Where to return when a seasonal theme ends: the last regular theme chosen before the seasonal one, or Quranix if none */
 window.qxThemeFallback = function(){
   const P = window.QX_THEME_PRESETS, prev = lsGet("qx_theme_prev", null);
   return P.find(t => t.id === prev && !t.season) || P.find(t => t.id === "default") || P[0] || null;
 };
-/* থিমের রঙ অনুযায়ী ব্রাউজারের address bar-এর রঙ মিলিয়ে দেয়। */
+/* Match the browser address-bar color to the theme color. */
 window.qxSyncThemeColor = function(){
   const meta = document.querySelector('meta[name="theme-color"]');
   if(!meta) return;
@@ -187,7 +152,7 @@ window.qxSyncThemeColor = function(){
     if(color !== "rgba(0, 0, 0, 0)" && color !== "transparent") meta.setAttribute("content", color);
   });
 };
-/* থিম প্রয়োগ (সেটিংস, পপ আপ ও অ্যাপ চালুর সময় একই ফাংশন)। silent = true হলে টোস্ট দেখায় না। */
+/* Apply a theme (the same function serves settings, popups and app start). With silent = true no toast is shown. */
 window.qxThemeApply = function(theme, silent){
   const root = document.documentElement, P = window.QX_THEME_PRESETS;
   const preset = theme && theme.id ? P.find(t => t.id === theme.id) : null;
@@ -201,14 +166,14 @@ window.qxThemeApply = function(theme, silent){
   if(saved.flat === true) root.dataset.qxFlat = "true"; else delete root.dataset.qxFlat;
   root.dataset.homeTheme = saved.id;
   const imagePath = saved.illust ? (saved.illust.startsWith("http") ? saved.illust : "https://quranix.github.io/" + saved.illust.replace(/^\//, "")) : "";
-  /* বাইরের ব্যাকগ্রাউন্ড: ছবির থিমে থিমের রঙ; বাকিতে CSS-ই ঠিক করে (লাইট/ডার্ক দুই মোডে)।
-     আগে ডার্ক মোডেও হালকা রঙ বসত, তাই সূরা ফুটারের চারপাশে হালকা ফালি দেখা যেত। */
+  /* Outer background: for image themes use the theme color; otherwise CSS decides (light and dark modes).
+     Earlier, dark mode also got the light color, which left a pale strip around the surah footer. */
   if (imagePath) root.style.setProperty("--qx-outer-bg", colors["--qx-home-bg"] || "#E5E7EB"); else root.style.removeProperty("--qx-outer-bg");
   root.style.setProperty("--qx-theme-image", imagePath ? "url('" + imagePath + "')" : "none");
   root.style.setProperty("--qx-theme-overlay", imagePath ? "rgba(255,255,255,.08)" : "transparent");
   const cur = lsGet("qx_theme_config", null);
   if(saved.season){
-    // সিজনাল থিম: আগের সাধারণ থিম মনে রাখা + এই বছরের জন্য "নতুন" ট্যাগ বন্ধ
+    // Seasonal theme: remember the previous regular theme and hide the "New" tag for this year
     const curPreset = cur && cur.id ? P.find(t => t.id === cur.id) : null;
     if(!lsGet("qx_theme_prev", null) && cur && cur.id && !(curPreset && curPreset.season)) lsSet("qx_theme_prev", cur.id);
     const key = window.qxThemeSeasonKey(saved.season);
@@ -220,10 +185,10 @@ window.qxThemeApply = function(theme, silent){
   lsSet("qx_theme_config", saved);
   document.querySelectorAll(".qx-settings-theme-card").forEach(card => card.classList.toggle("on", card.dataset.themeId === saved.id));
   window.qxSyncThemeColor();
-  // থিম সঙ্গে সঙ্গে প্রয়োগ হয়; নির্বাচিত কার্ডই পরিবর্তনের দৃশ্যমান নিশ্চিতকরণ।
+  // The theme applies immediately; the selected card is the visible confirmation of the change.
 };
-/* মৌসুমের পপ আপ: রমজানের শুরু, লাইলাতুল কদর, দুই ঈদ। প্রতিটি হিজরি বছরে একবারই (থিম নিলেও, না নিলেও)।
-   রহমত/মাগফিরাত/নাজাতের আলাদা পপ আপ নেই। একবারে একটাই পপ আপ; ঈদ > কদর > রমজান। */
+/* Seasonal popups: start of Ramadan, Laylat al-Qadr, the two Eids. Shown once per Hijri year (whether or not the theme is taken).
+   There are no separate popups for Rahmat/Maghfirah/Najat. Only one popup at a time; Eid > Qadr > Ramadan. */
 window.qxThemeSeasonPopup = function(){
   try {
     if(typeof qxSheet !== "function" || document.querySelector(".sheet-ov,.modal-overlay")) return;
@@ -240,7 +205,7 @@ window.qxThemeSeasonPopup = function(){
     const active = POPUPS.map(p => ({p: p, key: window.qxThemeSeasonKey(p.season)})).filter(x => x.key);
     const pick = active.find(x => !shown[x.key]);
     if(!pick) return;
-    active.forEach(x => { shown[x.key] = 1; });   // একই সময়ের বাকি পপ আপও আর আসবে না
+    active.forEach(x => { shown[x.key] = 1; });   // The other popups due at the same time will not appear either
     lsSet("qx_theme_popups", shown);
     const cfg = pick.p;
     qxSheet(cfg.title, function(box, close){
@@ -307,7 +272,7 @@ let appPrefs = lsGet("appPrefs", {
   reducedMotion: false
 });
 
-/* নির্বাচিত বাংলা ফন্টের পরে বাকি বাংলা ফন্ট ফলব্যাক হিসেবে জুড়ে দেয় (ফাইল না এলেও বাংলা ঠিক দেখাবে) */
+/* After the selected Bengali font, append the other Bengali fonts as fallbacks (Bengali still renders if a font file fails to load) */
 function qxFontStack(v){
   v=String(v||'');
   var m=v.match(/,\s*(sans-serif|serif)\s*$/), g=m?m[1]:'sans-serif';
@@ -450,7 +415,7 @@ var qxNav = {
     handleBackNavigation();
   }
 };
-/* হোমে ব্যাক: প্রথমবার সতর্কতা, ২ সেকেন্ডের মধ্যে দ্বিতীয়বার অ্যাপ থেকে বের হওয়া। */
+/* Back on Home: first press shows a warning; a second press within 2 seconds exits the app. */
 let qxExitBackAt = 0;
 const QX_EXIT_CONFIRM_MS = 2000;
 function qxHandleBackAction(fromPopstate){
@@ -463,7 +428,7 @@ function qxHandleBackAction(fromPopstate){
     history.back();
     return true;
   }
-  // কুরআনের তালিকা/পারা ট্যাব থেকে আগে মূল কুরআন হোমে ফিরবে।
+  // From the Quran list/Juz tabs, go back to the main Quran home first.
   if (mode === "quran" && tab !== "all" && !document.body.classList.contains("reader-active")) {
     tab = "all";
     renderTabs();
@@ -487,7 +452,7 @@ function qxConfirmAppExit(CapApp){
     }
     const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
     if (standalone) {
-      // ইনস্টল করা PWA-তে এক ধাপ আগের history entry-তে ফিরে OS-কে অ্যাপ বন্ধ করতে দিই।
+      // In an installed PWA, go back one history entry so the OS can close the app.
       history.back();
       return;
     }
@@ -496,7 +461,7 @@ function qxConfirmAppExit(CapApp){
   }
   qxExitBackAt = now;
   if (typeof showToast === "function") showToast("আবার ব্যাক চাপলে অ্যাপ বন্ধ হবে");
-  // Home guard: প্রথম back-এ অ্যাপের document থেকে বেরিয়ে যেতে দেবে না।
+  // Home guard: on the first back press, do not let the user leave the app document.
   try { history.pushState({ qx: "home-guard" }, ""); } catch(e){}
 }
 
@@ -545,16 +510,16 @@ const _origOpenSurah = openSurah;
 openSurah = async function(n, y, targetAyah){ pushReaderState(); return _origOpenSurah(n, y, targetAyah); };
 const _origOpenJuz = openJuz;
 openJuz = async function(n, y){ pushReaderState(); return _origOpenJuz(n, y); };
-// Home history guard: Android/PWA browser-back-কে প্রথমে অ্যাপের ভেতরে ধরে রাখে।
+// Home history guard: keeps Android/PWA browser-back inside the app at first.
 try { history.pushState({ qx: "home-guard" }, ""); } catch(e){}
 // [BACK-NAVIGATION: back button, popstate, qxNav, openSurah/openJuz wrappers] end
 
 // [GESTURES: swipe, pull-to-refresh, long-press] start
-/* ===== জেসচার সিস্টেম =====
-   নতুন জেসচার যোগ করতে: ১) QX_GESTURES তালিকায় একটা এন্ট্রি দিন, ২) নিচে তার হ্যান্ডলার লিখুন, শুরুতে qxGestureOn("id") দিয়ে চেক করুন।
-   কাস্টমাইজেশন মেনুর "জেসচার" অংশে অন/অফ সুইচ নিজে থেকেই চলে আসবে। */
-/* জেসচার অংশের Material Symbols আইকন local material-symbols-rounded-w300.woff2 ফন্ট থেকে আসে;
-   animation = তিনটি overlapping বৃত্তের নিজস্ব SVG চিহ্ন। */
+/* ===== Gesture system =====
+   To add a gesture: 1) add an entry to the QX_GESTURES list, 2) write its handler below and check qxGestureOn("id") at the start.
+   The on/off switch appears automatically in the "Gestures" part of the customization menu. */
+/* The Material Symbols icons in the gesture section come from the local material-symbols-rounded-w300.woff2 font;
+   the animation is a custom SVG of three overlapping circles. */
 const QX_ICON_PATHS = {
   animation: '<circle cx="6" cy="12" r="6" fill-opacity=".3"/><circle cx="12" cy="12" r="6" fill-opacity=".6"/><circle cx="18" cy="12" r="6"/>'
 };
@@ -584,12 +549,12 @@ function qxGestureSet(id, on){
 }
 qxGestureApply();
 
-/* সাধারণ রিফ্রেশ শুধু ক্যাশে থাকা অ্যাপ খুলবে; আপডেট ডাউনলোড হবে আলাদা সম্মতিতে। */
+/* A normal refresh only opens the cached app; updates are downloaded separately with the user's consent. */
 function qxRefreshNow(){
   window.location.reload();
 }
 
-/* কুরআন পড়ার পেজে পরের/আগের সূরা বা পারা খোলে। dir: +1 পরের, −1 আগের */
+/* On the Quran reading page, open the next/previous surah or juz. dir: +1 next, -1 previous */
 function qxReaderStep(dir){
   if (window.qxTopicOpen) return false;
   const r = (typeof reading !== "undefined" && reading) ? reading : {};
@@ -613,8 +578,8 @@ function qxReaderStep(dir){
   return true;
 }
 
-/* সোয়াইপ: ১) কুরআন পড়ার পেজে পরের/আগের সূরা ২) শীর্ষ স্তরের পেজে নিচের ট্যাব বদল।
-   অন্য ভিতরের পেজে আগের মতোই পিছনে যাওয়া (শুধু ইনস্টল করা অ্যাপে)। ইনপুট, স্লাইডার ও পাশে-স্ক্রল হয় এমন জায়গায় চলবে না। */
+/* Swipe: 1) on the Quran reading page, next/previous surah; 2) on top-level pages, switch the bottom tab.
+   On other inner pages it goes back as before (installed app only). Disabled on inputs, sliders and horizontally scrolling areas. */
 (function(){
   const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true || !!window.Capacitor;
   const MIN_DX = 80, MAX_MS = 600;
@@ -631,12 +596,12 @@ function qxReaderStep(dir){
   function swipeNav(dx){
     if (!qxGestureOn("swipe")) return false;
     if (qxNav.ovPushed > 0 || document.querySelector(qxNav.overlaySelector)) return false;
-    const dir = dx < 0 ? 1 : -1;               // বামে সোয়াইপ = পরের, ডানে = আগের
+    const dir = dx < 0 ? 1 : -1;               // Swipe left = next, right = previous
     const inReader = document.body.classList.contains("reader-active") && typeof reading !== "undefined" && reading;
     if (inReader) return qxReaderStep(dir);
     if ((typeof reading !== "undefined" && reading) || window.qxTopicOpen || window.qxNamazChapter || document.querySelector(".qx-dict-detail")) return false;
 
-    // কুরআনের তালিকা/বিষয়/পারা ট্যাবের ভেতরে একই মেনুর পরের বা আগের ট্যাবে যাবে।
+    // Within the Quran list/topics/juz tabs, move to the next or previous tab of the same menu.
     if (mode === "quran" && tab !== "home") {
       const tabs = TABS.filter(([key]) => QX_QURAN_LIST_TABS.indexOf(key) >= 0);
       const curTab = tabs.findIndex(([key]) => key === tab);
@@ -650,10 +615,10 @@ function qxReaderStep(dir){
           window.scrollTo(0, 0);
         }
       }
-      return true;                              // কুরআন মেনুর প্রথম/শেষ ট্যাবে footer বদলাবে না
+      return true;                              // The footer does not change on the first/last tab of the Quran menu
     }
 
-    // নামাজের সাবট্যাব একই নামাজ মেনুর ভেতরে থাকবে।
+    // Prayer sub-tabs stay inside the same prayer menu.
     if (mode === "prayer") {
       const prayerTabs = ["learn", "times", "qibla"];
       const curPrayerTab = prayerTabs.indexOf(prayerSubTab);
@@ -668,7 +633,7 @@ function qxReaderStep(dir){
       return true;
     }
 
-    // দোয়া ও তাসবিহ একই footer মেনুর দুটি সাবট্যাব।
+    // Dua and Tasbih are two sub-tabs of the same footer menu.
     if (mode === "dua" || mode === "tasbih") {
       const duaModes = ["dua", "tasbih"];
       const curDuaMode = duaModes.indexOf(mode);
@@ -677,7 +642,7 @@ function qxReaderStep(dir){
       return true;
     }
 
-    // My Space-এর সাবপেজগুলো একই ক্রমে চলবে; প্রান্তে swipeBack হবে না।
+    // My Space sub-pages move in the same order; swipeBack does not trigger at the ends.
     const moreModes = ["hajj", "zakat", "books", "saved", "tracker", "dict", "asma"];
     const moreIndex = moreModes.indexOf(mode);
     if (moreIndex >= 0) {
@@ -692,10 +657,10 @@ function qxReaderStep(dir){
     const isRoot = btns[cur].id === "navHome"
       ? (mode === "quran" && TABS.some(function(pair){ return pair[0] === tab; }))
       : btns[cur].dataset.m === mode;
-    if (!isRoot) return true;                   // অচেনা/অন্য সাবপেজে footer বা history বদলাবে না
+    if (!isRoot) return true;                   // The footer and history do not change on unknown or other sub-pages
     const nb = btns[cur + dir];
     if (nb) nb.click();
-    return true;                                // root footer পেজে আগের navigation বজায় থাকবে
+    return true;                                // Existing navigation stays on root footer pages
   }
   document.addEventListener("touchstart", function(e){
     track = e.touches.length === 1 && window.innerWidth < 900 && !blocked(e.target) && !(e.target.closest && e.target.closest(qxNav.overlaySelector));
@@ -715,7 +680,7 @@ function qxReaderStep(dir){
   }, { passive: true });
 })();
 
-/* টেনে রিফ্রেশ: পেজের একদম উপরে থাকলে নিচে টেনে ছাড়লে বর্তমান পেজ রিফ্রেশ হয় (কুরআন পড়ার পেজ ও পপআপে নয়) */
+/* Pull to refresh: when at the very top of a page, pulling down and releasing refreshes the current page (not on the Quran reading page or in popups) */
 (function(){
   const TRIGGER = 60, MAXPULL = 100;
   let sy = 0, sx = 0, pulling = false, dist = 0, busy = false, ind = null;
@@ -777,7 +742,7 @@ function qxReaderStep(dir){
   document.addEventListener("touchcancel", function(){ if (pulling) reset(); }, { passive: true });
 })();
 
-/* ডাবল ট্যাপ (আয়াত সংরক্ষণ), লং প্রেস (আয়াতের ⋯ মেনু) এবং হোম/My Space পেজে লং প্রেস (ড্যাশবোর্ড সাজান) */
+/* Double tap (save ayah), long press (ayah ⋯ menu), and long press on Home/My Space pages (customize dashboard) */
 (function(){
   const LONG_MS = 550, EDIT_MS = 650, TOL = 10, DBL_MS = 320;
   let timer = null, px = 0, py = 0, fired = 0;
@@ -819,7 +784,7 @@ function qxReaderStep(dir){
   }, true);
   ["pointerup", "pointercancel", "scroll"].forEach(function(ev){ document.addEventListener(ev, cancel, true); });
 
-  /* লং প্রেসের পরের ক্লিক আর কনটেক্সট মেনু আটকানো */
+  /* Suppress the click and context menu that follow a long press */
   document.addEventListener("click", function(e){
     if (fired && Date.now() - fired < 500) { e.preventDefault(); e.stopPropagation(); fired = 0; lastClick.t = 0; }
   }, true);
@@ -827,7 +792,7 @@ function qxReaderStep(dir){
     if (fired && Date.now() - fired < 1200) e.preventDefault();
   }, true);
 
-  /* ডাবল ট্যাপ: মাউসের ডাবল ক্লিক আর টাচের দুবার ট্যাপ দুটোই এখানে ধরা পড়ে */
+  /* Double tap: both a mouse double-click and a touch double-tap are caught here */
   document.addEventListener("click", function(e){
     if (!qxGestureOn("dbl")) return;
     const t = e.target; if (!t || !t.closest || t.closest(SKIP)) return;
@@ -843,9 +808,9 @@ function qxReaderStep(dir){
   });
 })();
 // [POPUP-SWIPE-DISMISS] start
-/* সব পপআপে ওপর/নিচের মাঝখানের handle-এর ৬৪×৪৮px hit-area থাকবে।
-   হেডারের ফাঁকা অংশও ওপর-নিচে drag করা যাবে; বাটন/ইনপুট/লিংক থেকে drag শুরু হবে না।
-   ডান-বাম drag নিষ্ক্রিয় থাকবে। */
+/* Every popup gets a 64x48px hit area for the center top/bottom handle.
+   The empty part of the header can also be dragged up and down; a drag cannot start from buttons, inputs or links.
+   Horizontal drag is disabled. */
 (function(){
   const LOCK = 10, MIN_DIST = 80, FRAC = 0.28, FLING = 0.6;
   const selector = qxNav.overlaySelector + ", .qx-picker-overlay, .qx-district-sheet-ov";
@@ -1052,7 +1017,7 @@ function qxReaderStep(dir){
 // [GESTURES: swipe, pull-to-refresh, long-press] end
 
 // [ANDROID-BACK (Capacitor)] start
-// Android hardware back: আগে ভেতরের পেজ, তারপর হোমে double-back exit।
+// Android hardware back: inner pages first, then double-back to exit from Home.
 try {
   const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (CapApp && CapApp.addListener) {
@@ -1075,9 +1040,9 @@ function safeHtmlAllowIcons(str){
   return esc.replace(/%%QXICO_([a-z_0-9]+)(:f)?%%/g, (_,n,f)=>{ try{ return qxIco(n,f); }catch(e){ return ''; } });
 }
 
-/* P9 v2.0.32 — F-01/F-02: ব্যাকআপ যাচাই ও পরিষ্কার */
+/* Backup validation and cleanup */
 const QX_BACKUP_MAX_BYTES = 5 * 1024 * 1024;
-/* tzMode: "auto" বা -12..14 সংখ্যা। select-এর মতো string-এ রাখা হয় ("6", "5.5") */
+/* tzMode: "auto" or a number from -12 to 14. Stored as a string, like a select value ("6", "5.5") */
 function qxNormTz(v){
   if (v === "auto") return "auto";
   if (typeof v !== "string" && typeof v !== "number") return null;
@@ -1086,7 +1051,7 @@ function qxNormTz(v){
   if (!Number.isFinite(n) || n < -12 || n > 14) return null;
   return String(n);
 }
-/* নোট: কী "সূরা:আয়াত", মান string। ভুল এন্ট্রি বাদ যায়, বাকি থাকে */
+/* Notes: key is "surah:ayah", value is a string. Invalid entries are dropped, the rest are kept */
 function qxCleanNotes(n){
   if (!n || typeof n !== "object" || Array.isArray(n)) return undefined;
   const out = {};
@@ -1101,7 +1066,7 @@ function qxCleanNotes(n){
   }
   return out;
 }
-/* লক্ষ্য: readKeys string-এর array না হলে পুরো goal বাদ (আগের মতো) */
+/* Goal: if readKeys is not an array of strings, the whole goal is dropped (as before) */
 function qxCleanGoal(g){
   if (!g || typeof g !== "object" || Array.isArray(g) || !Array.isArray(g.readKeys)) return undefined;
   const seen = new Set();
@@ -1116,7 +1081,7 @@ function qxCleanGoal(g){
   const date = typeof g.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(g.date) ? g.date : todayStr();
   return { target: target, date: date, readKeys: keys };
 }
-/* আজান অ্যালার্ট: অ্যাপ চালুর সময়কার normalize-এর মতোই */
+/* Prayer alerts: normalized the same way as at app start */
 function qxCleanAlerts(x){
   if (!x || typeof x !== "object" || Array.isArray(x)) return undefined;
   if (!x.prayers || typeof x.prayers !== "object" || Array.isArray(x.prayers)) return undefined;
@@ -1472,13 +1437,13 @@ function getLocalISO(){
 // [UTILS: escape, clean data, timezone, ISO date] end
 
 // [PERMISSIONS: central device permission status + user-triggered requests] start
-/* কেন্দ্রীয় permission ম্যানেজমেন্ট (নোটিফিকেশন, অবস্থান, কম্পাস সেন্সর)।
-   নিয়ম:
-   1. status() শুধু অবস্থা দেখে, কখনো অনুমতি চায় না।
-   2. request() শুধু ব্যবহারকারীর বোতাম চাপার জবাবে ডাকতে হবে; কোনো কোড এটি নিজে থেকে ডাকবে না।
-   3. অবস্থার মান: "granted" | "prompt" | "denied" | "unknown" | "unsupported"
-      ("unknown" = ব্রাউজার অবস্থা নিশ্চিত করতে পারেনি; তখন ভুল করে "granted" দেখানো হয় না)
-   4. অনুমতি "denied" হলে ব্রাউজার আবার প্রশ্ন করে না; ব্যবহারকারীকে ব্রাউজারের সাইট সেটিংস থেকে চালু করতে হয়। */
+/* Central permission management (notifications, location, compass sensor).
+   Rules:
+   1. status() only reads the state and never asks for permission.
+   2. request() must be called only in response to a user button press; no code calls it on its own.
+   3. State values: "granted" | "prompt" | "denied" | "unknown" | "unsupported"
+      ("unknown" = the browser could not confirm the state; "granted" is never shown by mistake then)
+   4. When permission is "denied" the browser does not ask again; the user must enable it in the browser's site settings. */
 window.qxPermissions = (function(){
   const NAMES = ["notifications", "geolocation", "motion"];
   const LABELS = {
@@ -1494,7 +1459,7 @@ window.qxPermissions = (function(){
     unknown: "সেন্সরের সাড়া পাওয়া যায়নি"
   };
 
-  // সেন্সর সত্যিই ডেটা পাঠাচ্ছে কি না ছোট সময় শুনে যাচাই (null মান মানে সেন্সর নেই/বন্ধ)।
+  // Listen briefly to check that the sensor really sends data (a null value means the sensor is missing or off).
   function probeMotion(ms){
     return new Promise(function(resolve){
       let done = false, timer = null;
@@ -1529,9 +1494,9 @@ window.qxPermissions = (function(){
       }
       if (name === "motion") {
         if (typeof DeviceOrientationEvent === "undefined") return "unsupported";
-        // iOS: অবস্থা জানার উপায় নেই, বোতাম চাপলে তবেই অনুমতি চাওয়া যায়।
+        // iOS: the state cannot be read; permission can only be requested when a button is pressed.
         if (typeof DeviceOrientationEvent.requestPermission === "function") return "prompt";
-        // Android Chrome: সাইট সেটিংসে "Motion sensors" বন্ধ থাকলে কোনো একটি সেন্সর "denied" দেখায়।
+        // Android Chrome: if "Motion sensors" is off in site settings, one of the sensors reports "denied".
         if (navigator.permissions && typeof navigator.permissions.query === "function") {
           const sensors = ["magnetometer", "accelerometer", "gyroscope"];
           for (let i = 0; i < sensors.length; i++) {
@@ -1541,14 +1506,14 @@ window.qxPermissions = (function(){
             } catch(e){}
           }
         }
-        // "denied" না হলেও আসল সেন্সর-ডেটা না এলে "granted" বলা যাবে না।
+        // Even if not "denied", "granted" cannot be reported unless real sensor data arrives.
         return (await probeMotion(1200)) ? "granted" : "unknown";
       }
     } catch(e){ return "prompt"; }
     return "unsupported";
   }
 
-  // শুধু ব্যবহারকারীর বোতাম চাপার জবাবে ডাকুন।
+  // Call only in response to a user button press.
   async function request(name){
     const current = await status(name);
     if (current !== "prompt") return current;
@@ -1558,7 +1523,7 @@ window.qxPermissions = (function(){
         return answer === "default" ? "prompt" : answer;
       }
       if (name === "geolocation") {
-        // শুধু অনুমতির প্রশ্ন তোলার জন্য; পাওয়া অবস্থান কোথাও সংরক্ষণ হয় না।
+        // Used only to raise the permission prompt; the obtained location is not stored anywhere.
         return await new Promise(function(resolve){
           navigator.geolocation.getCurrentPosition(
             function(){ resolve("granted"); },
@@ -1581,14 +1546,14 @@ window.qxPermissions = (function(){
 
 
 // [REMINDER-STORE: reminder list saved in one localStorage key] start
-/* রিমাইন্ডারের তালিকা একটাই কী-তে থাকে: "quranix_reminders" → { version: 1, items: [...] }
-   প্রতিটি আইটেম: { id, type, time: "HH:MM", on: true/false, label }
-   ঐচ্ছিক (শুধু নামাজের সাথে বাঁধা সেহরি/ইফতারের জন্য): rel: "fajr" | "maghrib", offset: মিনিট (-180..180)
+/* The reminder list lives under a single key: "quranix_reminders" -> { version: 1, items: [...] }
+   Each item: { id, type, time: "HH:MM", on: true/false, label }
+   Optional (only for suhoor/iftar tied to prayer times): rel: "fajr" | "maghrib", offset: minutes (-180..180)
    type: suhoor | iftar | quran | dua | dhikr | custom
-   - নামাজের অ্যালার্ট আলাদা, "prayerAlerts" কী-তে (আগে থেকেই ব্যাকআপে আছে)।
-   - কী "quranix_" দিয়ে শুরু, তাই Full Reset নিজে থেকেই এটি মুছে দেয়।
-   - ব্যাকআপ রিস্টোরের ডেটাও এই qxCleanReminders দিয়ে যাচাই হয়।
-   - এখানে শুধু সেভ ও পড়া; কখন কীভাবে বাজবে তা পরের ধাপে core.js-এ। */
+   - Prayer alerts are separate, under the "prayerAlerts" key (already part of backups).
+   - The key starts with "quranix_", so Full Reset removes it automatically.
+   - Backup restore data is also validated with qxCleanReminders.
+   - This block only saves and reads; when and how alerts ring is handled later in core.js. */
 const QX_REMINDER_KEY = "quranix_reminders";
 const QX_REMINDER_TYPES = ["suhoor", "iftar", "quran", "dua", "dhikr", "custom"];
 const QX_REMINDER_RELS = ["fajr", "maghrib"];
@@ -1604,8 +1569,8 @@ function qxCleanReminders(x){
     seen.add(id);
     const label = typeof it.label === "string" ? it.label.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 60) : "";
     const clean = { id: id, type: type, time: time, on: it.on === true, label: label };
-    // ঐচ্ছিক: নামাজের সময়ের সাথে বাঁধা (rel = fajr/maghrib, offset = মিনিট; ঋণাত্মক মানে আগে)।
-    // এ ক্ষেত্রে time শুধু নামাজের সময় না পেলে বা পুরোনো ভার্সনে ব্যবহারের ভরসা-সময় (fallback)।
+    // Optional: tied to a prayer time (rel = fajr/maghrib, offset = minutes; negative means before).
+    // In that case time is only the fallback used when the prayer time is unavailable or on older versions.
     if (QX_REMINDER_RELS.indexOf(it.rel) !== -1) {
       const offset = Number(it.offset);
       clean.rel = it.rel;
@@ -1619,7 +1584,7 @@ window.qxReminders = {
   key: QX_REMINDER_KEY,
   types: QX_REMINDER_TYPES.slice(),
   get: function(){ return qxCleanReminders(lsGet(QX_REMINDER_KEY, null)) || { version: 1, items: [] }; },
-  // সেভ হলে true, ব্যর্থ হলে (স্টোরেজ পূর্ণ/বন্ধ) false।
+  // true when saved, false on failure (storage full or disabled).
   set: function(value){
     const clean = qxCleanReminders(value);
     if (!clean) return false;
@@ -1629,12 +1594,12 @@ window.qxReminders = {
 // [REMINDER-STORE: reminder list saved in one localStorage key] end
 
 // [APP-BADGE: plain dot on the installed app icon (no number)] start
-/* ইনস্টল করা অ্যাপের আইকনে সংখ্যাহীন ডট (navigator.setAppBadge() আর্গুমেন্ট ছাড়া)।
-   - শুধু যেখানে ব্রাউজার সাপোর্ট করে (Windows/macOS-এ Chrome ও Edge-এর ইনস্টল করা অ্যাপ); সাপোর্ট না থাকলে কিছুই দেখায় না।
-   - Android-এ এই API নেই; সেখানে আইকনের ডট অ্যান্ড্রয়েড নিজে দেখায় কেবল নোটিফিকেশন থাকলে।
-   - কোনো আলাদা সেটিংস নেই; API সমর্থিত হলে স্বয়ংক্রিয়ভাবে কাজ করে।
-   - অ্যাপ লুকানো/ব্যাকগ্রাউন্ডে থাকা অবস্থায় আজান অ্যালার্ট বাজলে ডট দেখায়; অ্যাপে ফিরলেই মুছে যায়।
-   - কোনো permission লাগে না, কিছু সংরক্ষণ বা কোথাও পাঠানো হয় না। */
+/* Numberless dot on the installed app icon (navigator.setAppBadge() without an argument).
+   - Only where the browser supports it (installed Chrome and Edge apps on Windows/macOS); otherwise nothing is shown.
+   - Android has no such API; there the OS shows the icon dot itself, only when a notification exists.
+   - No separate setting; it works automatically when the API is supported.
+   - The dot appears when a prayer alert rings while the app is hidden or in the background, and clears when the user returns.
+   - No permission is needed; nothing is stored or sent anywhere. */
 window.qxAppBadge = (function(){
   const KEY = "quranix_badge_on";
   function supported(){ return typeof navigator.setAppBadge === "function"; }
@@ -1656,7 +1621,7 @@ window.qxAppBadge = (function(){
   return { supported: supported, enabled: enabled, setEnabled: setEnabled, show: show, clear: clear };
 })();
 
-// আজান অ্যালার্ট বাজলে অ্যাপ লুকানো থাকলে ডট দেখানো (core.js-এর triggerPrayerAlert না বদলে এখানে মুড়ে নেওয়া)।
+// Show the dot when a prayer alert rings while the app is hidden (wrapped here so core.js triggerPrayerAlert stays unchanged).
 (function(){
   if (typeof triggerPrayerAlert !== "function") return;
   const originalTriggerPrayerAlert = triggerPrayerAlert;
@@ -2034,7 +1999,7 @@ function qxAccSection(title, ico, subtitle, collapsible) {
   return sec;
 }
 
-/* রং ও থিম + ডিসপ্লে মোড: আরও > টুলস এবং Settings দুই জায়গা থেকেই এই একটি popup খোলে (একটাই নিয়ন্ত্রণ) */
+/* Colors and themes + display mode: both More > Tools and Settings open this one popup (a single control) */
 function qxBuildAppearancePanel(container) {
   // Display mode is independent of decorative color/theme presets.
   const displayModeSec = qxAccSection("Display mode", "brightness_6", "Light, Dark অথবা ডিভাইসের সেটিং অনুসরণ করুন");
@@ -2071,7 +2036,7 @@ function qxBuildAppearancePanel(container) {
   const themeSec = qxAccSection("রং ও থিম", "palette", "অ্যাপের রং ও থিম বদলান");
   const themeGrid = mk("div", "qx-settings-theme-grid");
   themeSec.appendChild(themeGrid);
-  // সব থিম themes.json থেকে আসে; এখানে শুধু বর্তমানে দৃশ্যমান থিমগুলো দেখানো হয়
+  // All themes come from themes.json; only the currently visible themes are shown here.
   const qxThemeApply = (theme, silent) => window.qxThemeApply(theme, silent);
   function qxRenderThemeCard(theme){
     const card = mk("button", "qx-settings-theme-card"); card.type="button"; card.dataset.themeId=theme.id;
@@ -2082,7 +2047,7 @@ function qxBuildAppearancePanel(container) {
     card.appendChild(preview); card.appendChild(mk("span","name",theme.name_bn || theme.name));
     card.appendChild(mk("span","qx-theme-check","{{check_circle:f}}"));
     if(theme.season){
-      // সিজনাল থিম বাছা না হওয়া পর্যন্ত "নতুন" দেখায়; পরের বছর আবার আসবে
+      // Shows "New" until the seasonal theme is chosen; it returns next year.
       const seen = lsGet("qx_theme_seen", {}) || {}, key = window.qxThemeSeasonKey(theme.season);
       if(key && seen[theme.id] !== key) card.appendChild(mk("span","qx-theme-new","নতুন"));
     }
@@ -2461,7 +2426,7 @@ function openSettingsModal() {
   // Settings section builder is shared with the appearance popup (qxAccSection).
   const accSection = qxAccSection;
 
-  // Settings-এর সবার ওপরে: ফন্ট এবং অনুবাদ, তাফসির ও অডিও (আলাদা পেজ খোলে)
+  // At the top of Settings: font, and translation, tafsir and audio (open separate pages).
   const settingsLinks = mk("div", "qx-settings-links");
   const openSettingsItem = kind => {
     dismissSettings();
@@ -2484,7 +2449,7 @@ function openSettingsModal() {
     lsSet("qx_lang",val); document.documentElement.setAttribute("lang",val);
   });
   langSec.appendChild(langSelect);
-  langSec.hidden = true; langSec.style.display = "none"; // ভাষা ব্লক তৈরি থাকবে, ইংরেজি প্রস্তুত হলে দেখানো হবে
+  langSec.hidden = true; langSec.style.display = "none"; // The language block stays built and will be shown once English is ready
   body.appendChild(langSec);
 
   // 3. Gesture and animation (small switches at the right; gesture rows come from the QX_GESTURES list)
@@ -2554,11 +2519,11 @@ setInterval(checkPrayerAlerts, 5000);
 // [APP-INIT (restore view/nav)] end
 
 // [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)] start
-/* manifest.json-এর shortcuts ও নোটিফিকেশন থেকে অ্যাপ খুললে URL-এ ?action=নাম থাকে (যেমন ./?action=qibla)।
-   শুধু নিচের তালিকার নাম কাজ করে, অন্য যেকোনো মান উপেক্ষা করা হয়।
-   এতে কোনো permission লাগে না এবং কোনো ডিভাইস ফিচার নিজে থেকে চালু হয় না:
-   ব্যবহারকারী অ্যাপের নিচের মেনু থেকে যে পেজ খুলতেন, এখানে সেই পেজই খোলে।
-   নতুন শর্টকাট যোগ করতে এই তালিকায় নাম যোগ করুন এবং manifest.json-এ একই নামের shortcut দিন। */
+/* Opening the app from manifest.json shortcuts or from a notification puts ?action=name in the URL (for example ./?action=qibla).
+   Only the names in the list below work; any other value is ignored.
+   No permission is needed and no device feature turns on by itself:
+   the page that opens is the one the user would have opened from the bottom menu.
+   To add a shortcut, add its name to this list and add a shortcut with the same name in manifest.json. */
 var QX_LAUNCH_ACTIONS = {
   quran:   function(){ tab = "all"; renderTabs(); setMode("quran"); },
   resume:  function(){
@@ -2582,7 +2547,7 @@ function qxHandleLaunchAction(){
   try { action = new URLSearchParams(location.search).get("action") || ""; } catch(e){ return false; }
   if (!action) return false;
   const run = Object.prototype.hasOwnProperty.call(QX_LAUNCH_ACTIONS, action) ? QX_LAUNCH_ACTIONS[action] : null;
-  // রিফ্রেশ দিলে একই অ্যাকশন আবার না চলতে URL থেকে ?action মুছে দেওয়া হয়।
+  // On refresh, remove ?action from the URL so the same action does not run again.
   try {
     const url = new URL(location.href);
     url.searchParams.delete("action");
@@ -2594,12 +2559,12 @@ function qxHandleLaunchAction(){
 // [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)] end
 
 // [PWA-SHARE-TARGET: text shared from other apps (?share_text=...) opens global search] start
-/* অন্য অ্যাপ থেকে "শেয়ার" করে Quranix বাছলে manifest.json-এর share_target (GET) URL-এ লেখা পাঠায়:
+/* When the user shares to Quranix from another app, manifest.json share_target (GET) sends the text in the URL:
    ./?share_title=...&share_text=...&share_url=...
-   এখানে শেয়ার করা লেখা গ্লোবাল সার্চের বক্সে বসিয়ে সার্চ চালানো হয়।
-   - সার্চের জন্য text নেওয়া হয়, না থাকলে title; শুধু লিংক এলে (লেখা নেই) কিছু খোঁজা হয় না।
-   - লেখা সর্বোচ্চ ১২০ অক্ষর নেওয়া হয়; কিছু সংরক্ষণ বা কোথাও পাঠানো হয় না।
-   - কোনো permission লাগে না, কোনো ডিভাইস ফিচার চালু হয় না। */
+   The shared text is put into the global search box and the search runs.
+   - text is used for the search, falling back to title; a link alone (no text) searches nothing.
+   - At most 120 characters are used; nothing is stored or sent anywhere.
+   - No permission is needed and no device feature turns on. */
 function qxHandleShareTarget(){
   let params;
   try { params = new URLSearchParams(location.search); } catch(e){ return false; }
@@ -2643,17 +2608,17 @@ function qxHandleShareTarget(){
 // [PWA-SHARE-TARGET: text shared from other apps (?share_text=...) opens global search] end
 
 // [PWA-FILE-HANDLING: PDF, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker] start
-/* manifest.json-এর file_handlers দিয়ে কম্পিউটারে PDF, TXT, MD বা অডিও ফাইলে "Open with → Quranix" করলে
-   ফাইলটি এখানে আসে। ফাইল শুধু ডিভাইসেই থাকে, কোথাও আপলোড বা নিজে থেকে সংরক্ষণ হয় না।
-   launchQueue না থাকলেও (যেমন ফোনে) window.qxPickDocFile() দিয়ে ফাইল বেছে খোলা যায়।
-   - অডিও: সাধারণ প্লেয়ারে খোলে (নিজে থেকে বাজে না, প্লে চাপতে হয়)।
-   - PDF, TXT, MD: আগে js/doqx.js লেজি লোড হয় (window.QXDoc.open({file, handle, kind}))।
-     doqx.js লোড না হলে বা না থাকলে সাধারণ ভিউয়ারে খোলে: PDF ব্রাউজারের নিজস্ব ভিউয়ারে,
-     TXT ও MD শুধু পড়ার জন্য সাধারণ লেখা হিসেবে (HTML চালানো হয় না)।
-   - ফাইলের ধরন আগে এক্সটেনশন দেখে চেনা হয়; এক্সটেনশন না থাকলে তবেই MIME টাইপ দেখা হয়।
-   - ফাইল হ্যান্ডেল (handle) ভবিষ্যতের Save-এর জন্য doqx.js-এ পাঠানো হয়; এখানে কিছু লেখা হয় না।
-   - একসাথে একাধিক ফাইল এলে শুধু প্রথমটি খোলে।
-   - ফাইল বন্ধ করলে blob লিংক মুছে যায়। */
+/* With manifest.json file_handlers, "Open with -> Quranix" on a PDF, TXT, MD or audio file on a computer
+   delivers the file here. The file stays on the device; it is neither uploaded nor saved automatically.
+   Without launchQueue (for example on a phone), window.qxPickDocFile() can pick and open a file.
+   - Audio: opens in the standard player (does not auto-play; the user presses play).
+   - PDF, TXT, MD: js/doqx.js is lazy-loaded first (window.QXDoc.open({file, handle, kind})).
+     If doqx.js fails to load or is missing, the standard viewer is used: PDF in the browser's own viewer,
+     TXT and MD as plain read-only text (HTML is not executed).
+   - The file type is detected from the extension first; the MIME type is checked only when there is no extension.
+   - The file handle is passed to doqx.js for a future Save; nothing is written here.
+   - If several files arrive together, only the first is opened.
+   - When the file is closed, the blob link is revoked. */
 (function(){
   var QX_DOC_LOADER = { src: "js/doqx.js", promise: null };
   var QX_DOC_MAX_TEXT = 5 * 1024 * 1024;
@@ -2688,7 +2653,7 @@ function qxHandleShareTarget(){
     });
   }
 
-  // doqx.js একবারই লোড হয়। ব্যর্থ হলে পরের বার আবার চেষ্টা করা যায়।
+  // doqx.js loads only once. If it fails, the next call can try again.
   window.qxLoadDocs = function(){
     if (window.QXDoc && typeof window.QXDoc.open === "function") return Promise.resolve(window.QXDoc);
     if (!QX_DOC_LOADER.promise) {
@@ -2738,7 +2703,7 @@ function qxHandleShareTarget(){
       audio.style.cssText = "width:100%;margin-top:8px";
       content.appendChild(audio);
     } else {
-      // TXT ও MD: শুধু পড়ার জন্য সাধারণ লেখা (textContent), HTML হিসেবে চালানো হয় না।
+      // TXT and MD: plain read-only text (textContent), never executed as HTML.
       const pre = document.createElement("pre");
       pre.style.cssText = "white-space:pre-wrap;word-break:break-word;max-height:72vh;overflow:auto;margin:8px 0 0;font:inherit";
       if (file.size > QX_DOC_MAX_TEXT) {
@@ -2754,7 +2719,7 @@ function qxHandleShareTarget(){
     overlay.onclick = function(e){ if (e.target === overlay) overlay.remove(); };
     document.body.appendChild(overlay);
 
-    // ফাইল বন্ধ হলে (বোতাম, বাইরে চাপ বা Back) blob লিংক মুছে মেমরি খালি করা হয়।
+    // When the file closes (button, outside tap or Back), the blob link is revoked to free memory.
     const watcher = new MutationObserver(function(){
       if (!overlay.isConnected) { if (url) URL.revokeObjectURL(url); watcher.disconnect(); }
     });
@@ -2762,8 +2727,8 @@ function qxHandleShareTarget(){
     content.focus();
   }
 
-  // ফাইল চিনে সঠিক ভিউয়ারে পাঠায়। খোলা গেলে true, সমর্থিত না হলে false।
-  function openDocFile(file, handle){
+  // Detects the file type and routes it to the right viewer. Returns true if opened, false if unsupported.
+  function openDocFile(file, handle, extra){
     const kind = fileKind(file);
     if (!kind) {
       toastMsg("এই ধরনের ফাইল খোলা যাবে না। সমর্থিত: PDF, TXT, MD ও অডিও।");
@@ -2771,7 +2736,7 @@ function qxHandleShareTarget(){
     }
     if (kind === "audio") { openFileViewer(file, kind); return Promise.resolve(true); }
     return window.qxLoadDocs().then(function(doc){
-      return doc.open({ file: file, handle: handle || null, kind: kind });
+      return doc.open({ file: file, handle: handle || null, kind: kind, library: (extra && extra.library) || null });
     }).then(function(){
       return true;
     }).catch(function(err){
@@ -2801,7 +2766,7 @@ function qxHandleShareTarget(){
     });
   }
 
-  // ব্যবহারকারীর চাপে ফাইল বাছাই। হ্যান্ডেল পাওয়া গেলে (Chromium) পরে Save-এ কাজে লাগে।
+  // File pick on user action. When a handle is available (Chromium) it is later used for Save.
   window.qxPickDocFile = function(){
     if (typeof window.showOpenFilePicker !== "function") return pickWithInput();
     return window.showOpenFilePicker({
@@ -2907,7 +2872,7 @@ function qxHandleShareTarget(){
   function updateProgress(id, pct, extra){
     var list=libList(); var f=list.find(function(x){return x.id===id;}); if(!f) return;
     f.progress=Math.max(0, Math.min(100, pct|0)); f.lastReadAt=Date.now();
-    if(extra){ if(typeof extra.scrollTop!=="undefined") f.scrollTop=extra.scrollTop; if(extra.total) f.totalChars=extra.total; if(typeof extra.chapterIndex!=="undefined") f.chapterIndex=extra.chapterIndex; }
+    if(extra){ if(typeof extra.scrollTop!=="undefined") f.scrollTop=extra.scrollTop; if(extra.total) f.totalChars=extra.total; if(typeof extra.chapterIndex!=="undefined") f.chapterIndex=extra.chapterIndex; if(typeof extra.page!=="undefined") f.page=extra.page; }
     libSave(list);
     var pm=progMap(); pm[id]={pct:f.progress, at:Date.now(), scrollTop: extra&&extra.scrollTop||0}; progSave(pm);
   }
@@ -2927,6 +2892,20 @@ function qxHandleShareTarget(){
     m[fileId].push(note); noteSave(m); return note;
   }
   function delNote(fileId, noteId){ var m=noteMap(); if(!m[fileId]) return; m[fileId]=m[fileId].filter(function(x){return x.id!==noteId;}); noteSave(m); }
+  // Hands one Library file's reading position, bookmarks and notes to the doqx.js viewer (PDF, TXT, MD).
+  function makeDocAdapter(meta){
+    var id=meta.id;
+    return {
+      restore: function(){ var f=libList().find(function(x){return x.id===id;})||{}; return {scrollTop:f.scrollTop||0, page:f.page||0}; },
+      saveProgress: function(pct, extra){ updateProgress(id, pct, extra); },
+      bookmarks: function(){ return bmMap()[id]||[]; },
+      addBookmark: function(pos, label){ addBookmark(id, pos, label); },
+      removeBookmark: function(bmId){ var m=bmMap(); m[id]=(m[id]||[]).filter(function(x){return x.id!==bmId;}); bmSave(m); },
+      notes: function(){ return noteMap()[id]||[]; },
+      addNote: function(pos, text, snippet){ return addNote(id, pos, text, snippet); },
+      removeNote: function(noteId){ delNote(id, noteId); }
+    };
+  }
   function createCollection(name){ if(!name || !name.trim()) return null; var list=colList(); var col={id:uid(), name:name.trim(), fileIds:[], createdAt:Date.now()}; list.unshift(col); colSave(list); return col; }
   function renameCollection(id, newName){ var list=colList(); var c=list.find(function(x){return x.id===id;}); if(!c) return; c.name=newName.trim(); colSave(list); }
   function deleteCollection(id){ var list=colList().filter(function(x){return x.id!==id;}); colSave(list); }
@@ -3115,7 +3094,13 @@ function qxHandleShareTarget(){
     idbGet(id).then(function(blob){
       if(!blob){ if(typeof showToast==="function") showToast("ফাইল ডেটা পাওয়া যায়নি, আবার যোগ করুন"); return; }
       var kind=meta.kind||detectKind({name:meta.name, type:""});
-      if(kind==="pdf") openPdfReader(meta, blob); else if(kind==="audio") openAudioReader(meta, blob); else if(kind==="epub") openEpubReader(meta, blob); else { blob.text().then(function(txt){ openTxtReader(meta, txt, kind==="md"); }); }
+      function openBasicReader(){
+        if(kind==="pdf") openPdfReader(meta, blob); else if(kind==="audio") openAudioReader(meta, blob); else if(kind==="epub") openEpubReader(meta, blob); else { blob.text().then(function(txt){ openTxtReader(meta, txt, kind==="md"); }); }
+      }
+      if((kind==="pdf"||kind==="md"||kind==="txt") && typeof window.qxLoadDocs==="function"){
+        var docFile=new File([blob], meta.name||"document", {type: blob.type||""});
+        window.qxLoadDocs().then(function(doc){ return doc.open({file:docFile, handle:null, kind:kind, library:makeDocAdapter(meta)}); }).catch(function(err){ console.warn("doqx.js unavailable, using the basic Library reader:", err); openBasicReader(); });
+      } else { openBasicReader(); }
     });
   };
 
@@ -3389,6 +3374,7 @@ function qxHandleShareTarget(){
       var k=detectKind(file);
       if(["pdf","txt","md","epub","audio"].indexOf(k)>=0){
         if(k==="epub"){ return addFile(file, k).then(function(meta){ window.qxOpenLibraryFile(meta.id); return true; }); }
+        if(k==="pdf"||k==="md"||k==="txt"){ var restArgs=arguments; var self=this; return addFile(file, k).then(function(meta){ return orig.call(self, file, restArgs[1], {library: meta?makeDocAdapter(meta):null}); }); }
         addFile(file, k).then(function(){});
       }
       return orig.apply(this, arguments);
@@ -3940,7 +3926,7 @@ function qxHandleShareTarget(){
       if(key==='khatam'&&typeof window.renderKhatamPopup==='function') window.renderKhatamPopup();
       else if(['downloads','backup','settings','pwa','help','share'].indexOf(key)!==-1 && typeof window.openGridPopup==='function') window.openGridPopup(key);
       else if(key==='donate' && typeof window.qxOpenDonate==='function') window.qxOpenDonate();
-      else if(key==='donate'){ /* সহযোগিতা পেজ না থাকলে কিছু হবে না; setMode('donate') যেন না ডাকে */ }
+      else if(key==='donate'){ /* Do nothing when the support page is missing; setMode('donate') must not be called */ }
       else if(typeof setMode==='function') setMode(key);
     }
   }
@@ -3958,7 +3944,7 @@ function qxHandleShareTarget(){
     var lw=normalizeQuranSearch(word);
     var hre=buildHighlightRegex(word);
     var out='';
-    // Direct jump: "2:255", "২ ২৫৫" or surah name + ayah ("বাকারা ২৫৫", "baqara 255")
+    // Direct jump: "2:255", "২ ২৫৫" (Bengali digits) or surah name + ayah ("baqara 255", "বাকারা ২৫৫")
     try{
       var asciiWord=String(word).replace(/[০-৯]/g,function(c){return String(c.charCodeAt(0)-0x09E6);}).replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-0x0660);}).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-0x06F0);});
       var directNums=(asciiWord.match(/\d+/g)||[]).map(Number);
@@ -4292,7 +4278,7 @@ function qxHandleShareTarget(){
 
 
 // [TRANSIENT-PANELS] start
-/* Tajweed legend ও Word-by-Word hint একই auto-hide/show আচরণ ব্যবহার করে। */
+/* The Tajweed legend and the word-by-word hint share the same auto-hide/show behavior. */
 (function(){
   var timers = new WeakMap();
   window.qxShowTransientPanel = function(panel, delay){
@@ -4329,8 +4315,8 @@ function qxHandleShareTarget(){
     updateProgress();
   }
   function clearOv(){ document.querySelectorAll('.ayah[data-hifz-bn]').forEach(function(x){ delete x.dataset.hifzBn; }); }
-  // হিফজ মোড শুধু কুরআনের আয়াতের জন্য। হাদিস কার্ডে (.ayah ক্লাস থাকলেও) এটা লাগবে না;
-  // হাদিসের অনুবাদ লুকানোর আলাদা সেটিং আছে।
+  // Hifz mode applies to Quran ayahs only. It does not apply to hadith cards (even if they carry the .ayah class);
+  // hadith translation hiding has its own setting.
   function isHadithCard(card){ return card.classList.contains('hadith-local') || card.classList.contains('hadith-card'); }
   function applyToCard(card){
     if(isHadithCard(card)){
@@ -4344,12 +4330,12 @@ function qxHandleShareTarget(){
       el.classList.toggle('hifz-hide', MODE!=='off');
     });
     card.classList.toggle('hifz-memorized', !!(key && MEM[key]));
-    // আরবি ব্লার হলে ট্যাপ করে দেখা যাবে (বাংলা পুরো হাইড, তাই ট্যাপ নেই — ⋯ মেনু থেকে দেখানো যায়)
+    // With blurred Arabic, tap to reveal (Bengali is fully hidden, so there is no tap; it can be shown from the ⋯ menu).
     if(ar && !ar.dataset.hifzBound){ ar.dataset.hifzBound='1';
       ar.addEventListener('click', function(e){ if(!ar.classList.contains('hifz-hide')) return; e.stopPropagation(); ar.classList.toggle('revealed'); });
     }
   }
-  // আয়াত কার্ডের ⋯ মেনুতে হিফজের দুটো অপশন যোগ করে (ayahCard এটা ডাকে)
+  // Adds two Hifz options to the ayah card ⋯ menu (called by ayahCard).
   window.qxHifzMenuItems=function(card, items){
     var key=card.dataset.key||''; if(!key) return;
     items.push([function(){ return MEM[key] ? '{{psychology:f}} মুখস্থ' : '{{psychology}} মুখস্থ'; }, function(){
@@ -4410,7 +4396,7 @@ function qxHandleShareTarget(){
   function addDays(s,n){ var d=parse(s)||new Date(); d.setDate(d.getDate()+n); return ymd(d); }
   function fmtDate(s){ var d=parse(s); if(!d) return '—'; try{ return d.toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return s; } }
 
-  /* সূরার তথ্য SURAH_META থেকে — বাংলা নাম ও আয়াতসংখ্যা */
+  /* Surah info from SURAH_META: Bengali name and ayah count */
   function meta(){ return (window.SURAH_META && window.SURAH_META.length===114) ? window.SURAH_META : null; }
   function fromGlobal(idx){
     idx=Math.max(0,Math.min(TOTAL-1,idx));
@@ -4425,7 +4411,7 @@ function qxHandleShareTarget(){
     for(var i=0;i<M.length;i++){ if(M[i].n===s) return (a>=1&&a<=M[i].ayahs)?acc+a-1:-1; acc+=M[i].ayahs; }
     return -1;
   }
-  /* [from,to) গ্লোবাল ইনডেক্সকে সূরা-ভিত্তিক টুকরোয় ভাঙে: কোন সূরা, কত থেকে কত, কয়টি আয়াত */
+  /* Splits the global index range [from,to) into per-surah pieces: which surah, from where to where, how many ayahs */
   function segments(from,to){
     var out=[], M=meta(); if(!M||to<=from) return out;
     var acc=0;
@@ -4443,14 +4429,14 @@ function qxHandleShareTarget(){
     });
   }
 
-  /* পড়ার হিসাব: bits = ৬২৩৬ অক্ষরের '0'/'1' স্ট্রিং, প্রতিটি আয়াত পড়া হয়েছে কি না */
+  /* Reading record: bits = a 6236-character string of 0/1, whether each ayah has been read */
   function ensure(p){
     if(typeof p.bits!=='string' || p.bits.length!==TOTAL){
       var c=Math.max(0,Math.min(TOTAL,p.current||0));
       p.bits=new Array(c+1).join('1')+new Array(TOTAL-c+1).join('0');
     }
     if(!p.log) p.log={};
-    if(!p.ticks || typeof p.ticks!=='object') p.ticks={};   // দিন নম্বর -> {n: যোগ হওয়া আয়াত, runs: [[from,to)...]}
+    if(!p.ticks || typeof p.ticks!=='object') p.ticks={};   // day number -> {n: ayahs added, runs: [[from,to)...]}
     return p;
   }
   function countOnes(bits,a,b){ var n=0; for(var i=a;i<b;i++) if(bits.charCodeAt(i)===49) n++; return n; }
@@ -4458,17 +4444,17 @@ function qxHandleShareTarget(){
   function getPlan(){ var p=load(); return p?ensure(p):null; }
   function addLog(p,delta){ var t=todayStr2(); p.log[t]=Math.max(0,(p.log[t]||0)+delta); }
 
-  /* n আয়াত k দিনে সমান ভাগ (বাড়তি আয়াত প্রথম দিনগুলোতে ১টা করে) */
+  /* Splits n ayahs evenly over k days (extra ayahs go one each to the first days) */
   function split(n,k){
     var o=[]; if(k<=0) return o;
     var b=Math.floor(n/k), x=n%k;
     for(var i=0;i<k;i++) o.push(b+(i<x?1:0));
     return o;
   }
-  /* মূল পরিকল্পনা: ৬২৩৬ আয়াত p.days দিনে সমান ভাগ — i = ১-ভিত্তিক দিন নম্বর */
+  /* Base plan: 6236 ayahs split evenly over p.days days; i = 1-based day number */
   function origSize(p,i){ var d=p.days||30, b=Math.floor(TOTAL/d), x=TOTAL%d; return b+((i-1)<x?1:0); }
   function origCum(p,n){ var d=p.days||30, b=Math.floor(TOTAL/d), x=TOTAL%d; n=Math.max(0,Math.min(d,n)); return b*n+Math.min(n,x); }
-  /* গত দিন পূর্ণ কি না: টিক দেওয়া, অথবা ওই দিন মূল লক্ষ্যের সমান/বেশি পড়া */
+  /* Whether a past day is complete: ticked, or reading that day met or exceeded the base target */
   function dayDone(p,i){
     if(p.ticks[i]) return true;
     return (p.log[addDays(p.start,i-1)]||0) >= origSize(p,i);
@@ -4485,9 +4471,9 @@ function qxHandleShareTarget(){
     var remain=Math.max(0,daysBetween(today,endDate)+1);
     var readToday=notStarted?0:(p.log[today]||0);
     var remainNow=TOTAL-done;
-    /* আজ সকালে যত আয়াত বাকি ছিল (আজকের পড়া যোগ করে) — এতে দিনের মধ্যে আজকের লক্ষ্য স্থির থাকে */
+    /* Ayahs remaining this morning (including today's reading), which keeps today's target fixed during the day */
     var remainBase=Math.min(TOTAL,remainNow+readToday);
-    var remDays=notStarted?days:(over?0:days-dayNo+1);          // আজসহ বাকি দিন
+    var remDays=notStarted?days:(over?0:days-dayNo+1);          // Days left, including today
     var ticked=!notStarted && !!p.ticks[dayNo];
     var target, needToday, todayDone, perDay;
     if(notStarted){
@@ -4511,7 +4497,7 @@ function qxHandleShareTarget(){
             readToday:readToday,state:state,notStarted:notStarted,over:over,days:days};
   }
 
-  /* বাম থেকে ডানে প্রথম না-পড়া আয়াতগুলো n টি পড়া ধরে; কোন কোন রেঞ্জ বদলাল তা ফেরত দেয় */
+  /* From the left, takes the first unread ayahs as read, n of them; returns which ranges changed */
   function fillForward(p,n){
     var arr=p.bits.split(''), runs=[], moved=0, i=firstZero(p.bits), run=null;
     while(moved<n && i<TOTAL){
@@ -4525,7 +4511,7 @@ function qxHandleShareTarget(){
     return {moved:moved,runs:runs};
   }
 
-  /* দিনের ঘরে টিক: ওই দিনের লক্ষ্য পূর্ণ করে; আবার চাপলে শুধু টিকের যোগ-করা আয়াত বাদ যায় */
+  /* Tick on a day cell: completes that day's target; pressing again removes only the ayahs the tick added */
   function tickDay(p,i){
     ensure(p);
     var ds=addDays(p.start,i-1), st=planStats(p), r;
@@ -4538,8 +4524,8 @@ function qxHandleShareTarget(){
       return {ticked:false,moved:moved};
     }
     var need;
-    if(!st.notStarted && !st.over && i===st.dayNo) need=st.needToday;               // আজ: আজকের বাকিটুকু
-    else need=Math.max(0,origSize(p,i)-(p.log[ds]||0));                              // গত দিন: ওই দিনের মূল ভাগ
+    if(!st.notStarted && !st.over && i===st.dayNo) need=st.needToday;               // Today: what is left for today
+    else need=Math.max(0,origSize(p,i)-(p.log[ds]||0));                              // Past day: that day's original share
     need=Math.min(need,st.remainNow);
     r=fillForward(p,need);
     p.log[ds]=(p.log[ds]||0)+r.moved;
@@ -4766,7 +4752,7 @@ function qxHandleShareTarget(){
     };
   }
 
-  /* রিডারে কোনো আয়াত "পঠিত" চিহ্নিত/বাতিল করলে খতম প্ল্যানেও সেটা গুনে যাবে */
+  /* Marking an ayah read/unread in the reader is also counted in the Khatam plan */
   window.qxKhatamOnRead=function(k,marked){
     try{
       var p=getPlan(); if(!p) return;
@@ -5721,7 +5707,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     } catch(e) {}
   }
 
-  // অ্যাপের ভিতরে বা (ব্রাউজারে থাকলেও) ডিভাইসে ইনস্টল করা থাকলে true
+  // true when inside the app, or (even in a browser) when installed on the device
   function isInstalled(){
     return inApp() || getInstalledFlag();
   }
@@ -5730,7 +5716,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if (mini) mini.textContent = inApp() ? '{{chevron_right}}' : (isInstalled() ? 'অ্যাপ খুলুন {{chevron_right}}' : 'ইনস্টল করুন {{chevron_right}}');
   }
 
-  // ব্রাউজার ট্যাব থেকে ইনস্টল করা অ্যাপ খোলার চেষ্টা (লিংক ক্যাপচার কাজ করলে অ্যাপে খুলবে)
+  // Try to open the installed app from a browser tab (opens in the app if link capture works).
   function openInstalledApp(){
     if (inApp()) return;
     try { window.open(new URL('./', location.href).href, '_blank'); } catch(e) {}
@@ -5766,7 +5752,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   window.addEventListener('beforeinstallprompt', function(event){
     event.preventDefault();
     deferred = event;
-    // প্রম্পট আসা মানে অ্যাপ এখন ইনস্টল করা নেই (আনইনস্টল হলে পুরনো ফ্ল্যাগ মুছে যাবে)
+    // A prompt means the app is not currently installed (after an uninstall, the old flag is cleared).
     setInstalledFlag(false);
     setInstallAvailability(true);
     updateMini();
@@ -5789,7 +5775,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   };
 
   async function doInstall(){
-    if (inApp()) return; // অ্যাপের ভিতরে কিছুই দেখানো/করা হবে না
+    if (inApp()) return; // Inside the app nothing is shown or done
     if (isInstalled()) { openInstalledApp(); return; }
 
     if (deferred) {
@@ -5825,7 +5811,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   window.quranixIsInstalled = isInstalled;
   window.quranixOpenApp = openInstalledApp;
 
-  // ব্রাউজারে থাকলেও ইনস্টল আছে কি না যাচাই (Chrome Android; manifest-এ related_applications লাগে)
+  // Check whether it is installed even when in a browser (Chrome Android; manifest needs related_applications).
   if (!inApp() && navigator.getInstalledRelatedApps) {
     navigator.getInstalledRelatedApps().then(function(apps){
       if (apps && apps.length) { setInstalledFlag(true); hideBanner(); updateMini(); }
@@ -6006,7 +5992,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     });
   }
 
-  /* অপেক্ষমাণ worker-কে ফাইল তালিকা পাঠায়, নতুন সংস্করণ চালু হলে রিলোড করে; ব্যর্থ হলে error ছোড়ে */
+  /* Sends the file list to the waiting worker and reloads when the new version activates; throws an error on failure */
   async function applyAppUpdate(registration, manifest){
     var worker = await waitForWaitingWorker(registration);
     if (!worker) throw new Error('আপডেট প্রস্তুত হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
@@ -6063,7 +6049,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   }
 
 
-  /* সাধারণ ব্রাউজারে স্বয়ংক্রিয় আপডেট; standalone PWA ও Android WebView বাদ। */
+  /* Automatic update in a normal browser; not in a standalone PWA or Android WebView. */
   async function autoInstallBrowserUpdate(registration, manifest){
     if (!registration || !manifest || !appUpdateState.available || window.isInApp()) return;
     try {
@@ -6209,7 +6195,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if(controls) controls.style.display = 'none';
   }catch(e){}
 
-  // 1.6 আইকন ফন্ট: লোড হলে আইকন দেখাও; না হলে .ms লেখার বদলে ইউনিকোড চিহ্ন দেখাও (কাঁচা শব্দ নয়)
+  // 1.6 Icon font: when loaded, show icons; otherwise show a Unicode symbol instead of the raw .ms text.
   try{
     var QX_IC_FB={abc:'Ab',chevron_left:'',chevron_right:'',keyboard_arrow_up:'',keyboard_arrow_down:'',auto_awesome:'\u2728',auto_stories:'\uD83D\uDCD6',bar_chart:'\uD83D\uDCCA',bedtime:'\uD83C\uDF19',
       bubble_chart:'\u25CC',calendar_month:'\uD83D\uDCC5',calendar_today:'\uD83D\uDCC5',event:'\uD83D\uDCC5',check:'\u2713',done:'\u2713',done_all:'\u2713',check_circle:'\u2714',
@@ -6324,7 +6310,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
 // [READ-WIDTH toggle (widthToggle)] end
 
 // [QUICK-ACTIONS-BN: Bengali names + DOMContentLoaded apply] start
-// Quick Actions বাংলা নাম (গ্রিড/লিস্ট, হোম কাস্টমাইজ ও ড্যাশবোর্ড এডিট এখন হোম ও My Space পেজের টুলবারে: qxPageTools)
+// Quick Actions Bengali names (grid/list, Home customization and dashboard edit now live in the Home and My Space page toolbar: qxPageTools)
 window.QX_QUICK_ACTIONS_BN = {
   "hijri": "হিজরি ক্যালেন্ডার",
   "downloads": "ডাউনলোড",
@@ -6584,7 +6570,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   let objectUrl = null;
   let requestToken = 0;
   let cacheFallbackTried = false;
-  let loading = false; // প্লে চাপার পর অডিও আসল চালু হওয়ার আগের সময়টুকু
+  let loading = false; // The time after Play is pressed and before audio really starts
 
   function surahName(number){
     const meta = Array.isArray(window.SURAH_META) ? window.SURAH_META.find(item => Number(item.n) === Number(number)) : null;
@@ -6634,7 +6620,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     }catch(e){}
   }
 
-  // সূরা পুনরাবৃত্তি ও স্লিপ টাইমার
+  // Surah repeat and sleep timer
   let repeatOne = false;
   try { repeatOne = localStorage.getItem("qx_fa_repeat") === "1"; } catch(e) {}
   const SLEEP_CYCLE = [0, 15, 30, 60, "end"];
@@ -6771,7 +6757,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     const token = ++requestToken;
     currentSurah = number;
     cacheFallbackTried = false;
-    loading = true;   // বাটনের আইকন সঙ্গে সঙ্গে বদলে যায়, নেটওয়ার্কের অপেক্ষায় নয়
+    loading = true;   // The button icon changes immediately, without waiting for the network
     activateFullSurahMediaSession();
     syncButtons();
 
@@ -6784,7 +6770,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       audio.pause();
       releaseObjectUrl();
       const url = audioUrl(item.file);
-      audio.src = url;   // src সেট করলেই লোড শুরু হয়; আলাদা load() কল লাগে না
+      audio.src = url;   // Setting src starts loading; no separate load() call is needed
 
       const playRequest = audio.play();
       if (playRequest && typeof playRequest.catch === "function") {
@@ -6832,7 +6818,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       return;
     }
 
-    // একই সময়ে আয়াতের অডিও ও পূর্ণ সূরার অডিও যেন একসঙ্গে না বাজে।
+    // Ayah audio and full-surah audio must not play at the same time.
     if (typeof window.stopAudio === "function") window.stopAudio();
     await startSurah(number);
   };
@@ -6928,14 +6914,14 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     fallbackToCachedAudio(currentSurah, requestToken);
   });
 
-  // পেজ খোলার আগেই manifest প্রস্তুত রাখি, যাতে বাটনে চাপলে দ্রুত প্লে শুরু হয়।
+  // Prepare the manifest before the page opens so play starts quickly when the button is pressed.
   loadManifest().catch(() => {});
 })();
 // [FULL-SURAH-AUDIO-PLAYER] end
 
 
 /* [ONLINE-UPDATE-CHECK] start */
-// নেটওয়ার্ক ফিরে এলে শুধু ছোট update.json পরীক্ষা; অ্যাপ ফাইল বা SW স্ক্রিপ্ট ডাউনলোড নয়।
+// When the network returns, check only the small update.json; app files and the SW script are not downloaded.
 (function () {
   window.addEventListener('online', function () {
     if (typeof window.qxCheckAppUpdate === 'function') {
@@ -6946,12 +6932,12 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 /* [ONLINE-UPDATE-CHECK] end */
 
 // [SURAH-NAMES-BN] start
-// কুরআনের সূরা তালিকায় ইংরেজি নামের জায়গায় বাংলা নাম দেখায় (তালিকা রেন্ডার হলেই প্রয়োগ হয়)
+// In the Quran surah list, show the Bengali name in place of the English name (applied whenever the list renders).
 (function(){
   "use strict";
   var FALLBACK = ['আল-ফাতিহা','আল-বাকারা','আলে ইমরান','আন-নিসা','আল-মায়িদা','আল-আনআম','আল-আরাফ','আল-আনফাল','আত-তাওবা','ইউনুস','হুদ','ইউসুফ','আর-রাদ','ইবরাহীম','আল-হিজর','আন-নাহল','বনি ইসরাঈল','আল-কাহফ','মারইয়াম','ত্বা-হা','আল-আম্বিয়া','আল-হাজ্জ','আল-মুমিনুন','আন-নূর','আল-ফুরকান','আশ-শুআরা','আন-নামল','আল-কাসাস','আল-আনকাবুত','আর-রূম','লুকমান','আস-সাজদা','আল-আহযাব','সাবা','ফাতির','ইয়াসীন','আস-সাফফাত','সোয়াদ','আয-যুমার','গাফির','ফুসসিলাত','আশ-শূরা','আয-যুখরুফ','আদ-দুখান','আল-জাসিয়া','আল-আহকাফ','মুহাম্মাদ','আল-ফাতহ','আল-হুজুরাত','ক্বাফ','আয-যারিয়াত','আত-তূর','আন-নাজম','আল-ক্বামার','আর-রাহমান','আল-ওয়াকিয়া','আল-হাদীদ','আল-মুজাদালা','আল-হাশর','আল-মুমতাহিনা','আস-সাফ','আল-জুমুআ','আল-মুনাফিকুন','আত-তাগাবুন','আত-তালাক','আত-তাহরীম','আল-মুলক','আল-কালাম','আল-হাক্কাহ','আল-মাআরিজ','নূহ','আল-জিন','আল-মুয্যাম্মিল','আল-মুদ্দাসসির','আল-কিয়ামাহ','আদ-দাহর','আল-মুরসালাত','আন-নাবা','আন-নাযিআত','আবাসা','আত-তাকউীর','আল-ইনফিতার','আল-মুতাফফিফীন','আল-ইনশিক্বাক','আল-বুরূজ','আত-তারিক','আল-আ\'লা','আল-গাশিয়া','আল-ফাজর','আল-বালাদ','আশ-শামস','আল-লাইল','আদ-দুহা','আল-ইনশিরাহ','আত-তীন','আল-আলাক','আল-কদর','আল-বাইয়্যিনাহ','আয-যিলযাল','আল-আদিয়াত','আল-কারিআ','আত-তাকাসুর','আল-আসর','আল-হুমাযাহ','আল-ফীল','কুরাইশ','আল-মাউন','আল-কাউসার','আল-কাফিরুন','আন-নাসর','আল-মাসাদ','আল-ইখলাস','আল-ফালাক','আন-নাস'];
   function names(){ return (window.QX_BN_SURAH && window.QX_BN_SURAH.length === 114) ? window.QX_BN_SURAH : FALLBACK; }
-  // সূরার বাংলা নাম Juz boundary-সহ অন্য UI-তেও ব্যবহারের জন্য প্রকাশ।
+  // Expose the Bengali surah names for other UI, including Juz boundaries.
   if (!window.QX_BN_SURAH || window.QX_BN_SURAH.length !== 114) window.QX_BN_SURAH = FALLBACK;
   function parseNum(text){
     var map = {"০":0,"১":1,"২":2,"৩":3,"৪":4,"৫":5,"৬":6,"৭":7,"৮":8,"৯":9}, out = "";
@@ -6961,7 +6947,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   function apply(root){
     var list = names();
     (root || document).querySelectorAll(".surah-item").forEach(function(item){
-      // শুধু কুরআনের সূরা কার্ড (মাক্কী/মাদানী ও আয়াত-সংখ্যার চিপ আছে); নামাজের অধ্যায় কার্ড নয়
+      // Quran surah cards only (they have Makki/Madani and ayah-count chips); not Namaz chapter cards.
       if (!item.querySelector(".surah-revelation, .surah-ayah-count")) return;
       var numEl = item.querySelector(".num"), title = item.querySelector(".mid b");
       if (!numEl || !title) return;
@@ -6995,7 +6981,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 
 
 /* [PAGE-HEADER-CONTROLS] start */
-/* প্রতিটি পেজের জন্য আলাদা Header Bar controls ও বিদ্যমান local search-এর সংযোগ। */
+/* Per-page Header Bar controls and their connection to the existing local search. */
 (function(){
   "use strict";
   var tools = document.querySelector(".header-tools");
@@ -7051,8 +7037,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (!scrollToElement(target)) showToast(message || "বিভাগের তালিকা পাওয়া যায়নি");
   }
 
-  /* হেডার বাটন থেকে বিভাগ বাছাই: পেজের বিদ্যমান category বাটনগুলো থেকে শিট বানায়;
-     বাছাই করলে মূল বাটনটিই চাপা হয়, তাই ফিল্টারের যুক্তি একটাই থাকে (এখানে নকল নেই)। */
+  /* Pick a category from the header button: builds a sheet from the page's existing category buttons;
+   choosing one presses the original button, so the filter logic lives in one place (no duplicate here). */
   function openCategorySheet(barSelector, title, message){
     var bar = document.querySelector(barSelector);
     var cats = bar ? Array.prototype.slice.call(bar.querySelectorAll(".qx-page-category")) : [];
@@ -7091,7 +7077,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     return !!document.querySelector("#app " + selector);
   }
 
-  // Dua: বিদ্যমান দোয়া সার্চ এবং বিদ্যমান বিভাগ তালিকা - improved interaction
+  // Dua: existing dua search and existing category list (improved interaction).
   makeButton("qxHeaderDuaCategoryBtn", "category", "দোয়ার বিভাগ", "দোয়ার বিভাগ - দ্রুত নির্বাচন", function(){
     // Improved: show sheet with search and quick select, not just scroll
     const bar = document.querySelector("#app .qx-dua-headerbar .qx-page-header-categories");
@@ -7099,7 +7085,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     openCategorySheet("#app .qx-dua-headerbar .qx-page-header-categories", "দোয়ার বিভাগ", "দোয়ার বিভাগ পাওয়া যায়নি");
   });
 
-  // Tasbih: বিদ্যমান জিকির নির্বাচন ও গণনার শব্দ/কম্পন সেটিংস।
+  // Tasbih: existing dhikr selection and count sound/vibration settings.
   makeButton("qxHeaderTasbihDhikrBtn", "self_improvement", "জিকির নির্বাচন", "জিকির বাছাই", function(){
     if (typeof window.qxGetTasbihDhikr !== "function" || typeof window.qxSelectTasbihDhikr !== "function" || typeof window.qxSheet !== "function") {
       showToast("জিকির নির্বাচন এখন খোলা যাচ্ছে না"); return;
@@ -7169,7 +7155,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     });
   });
 
-  // Prayer: বর্তমান নামাজের সময় পেজের বিদ্যমান লোকেশন ও আসর-পদ্ধতি নির্বাচন।
+  // Prayer: location and Asr-method selection on the current prayer-times page.
   makeButton("qxHeaderPrayerLocationBtn", "place", "নামাজের অবস্থান", "অবস্থান নির্বাচন", function(){
     openPageControl("#app select[aria-label='নামাজের সময়ের জন্য অবস্থান নির্বাচন']", "অবস্থান নির্বাচন পাওয়া যায়নি");
   });
@@ -7181,7 +7167,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     else showToast("আজান অ্যালার্ট এখন খোলা যাচ্ছে না");
   });
 
-  // Hadith: মূল প্যাকেজ পেজের category bar; প্যাকেজের ভেতরে local search input।
+  // Hadith: category bar on the main package page; local search input inside a package.
   makeButton("qxHeaderHadithCategoryBtn", "category", "হাদিসের বিভাগ", "হাদিসের বিভাগ", function(){
     openCategorySheet("#app .qx-hadith-headerbar .qx-page-header-categories", "হাদিসের বিভাগ", "হাদিসের বিভাগ পাওয়া যায়নি");
   });
@@ -7249,7 +7235,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     });
   })();
 
-  // Ramadan: ক্যালেন্ডার ও সেহরি/ইফতারের সময়সূচি - separate views
+  // Ramadan: calendar and suhoor/iftar schedule (separate views).
   function openRamadanCalendarView(){
     const cal = document.querySelector("#app .qx-rm-calendar");
     if (!cal) { showToast("রমজান ক্যালেন্ডার পাওয়া যায়নি"); return; }
@@ -7296,7 +7282,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     openRamadanTimesView();
   });
 
-  // Tracker: পরিসংখ্যান - separate statistics view/report
+  // Tracker: statistics (separate statistics view/report).
   function openTrackerStatsView(){
     const summary = document.querySelector("#app .trk-sum-wrap") || document.querySelector("#app .trk-head");
     const stats = document.querySelector("#app .trk-stats") || document.querySelector("#app .trk-summary");
@@ -7340,14 +7326,14 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (!scrollToElement(target)) showToast("হ্যাবিট ট্র্যাকার পাওয়া যায়নি");
   });
 
-  // Dictionary: বিদ্যমান শব্দের ধরন filter এবং বিদ্যমান search field।
+  // Dictionary: existing word-type filter and existing search field.
   makeButton("qxHeaderDictTypeBtn", "category", "শব্দের ধরন বাছাই", "শব্দের ধরন", function(){
     var sortButton = document.querySelector("#app .qx-topic-sort button[aria-label^='শব্দের ধরন']");
     if (sortButton) sortButton.click();
     else showToast("শব্দের ধরন বাছাই এখন পাওয়া যাচ্ছে না");
   });
 
-  // Tafsir page: পাঠের আকার ও আরামদায়ক লাইন (আগে পেজের ভেতরে ছিল)।
+  // Tafsir page: reading size and comfortable lines (previously inside the page).
   makeButton("qxHeaderTafsirSettingsBtn", "text_fields", "তাফসির পাঠের সেটিংস", "পাঠের আকার", function(){
     if (typeof window.qxTfpOpenSettings !== "function" || !window.qxTfpOpenSettings()) showToast("পাঠের সেটিংস এখন খোলা যাচ্ছে না");
   });
@@ -7360,7 +7346,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     var isQuranHome = activeMode === "quran" &&
       !document.body.classList.contains("reader-active") && !(typeof reading !== "undefined" && reading);
     var isHomeDashboard = activeMode === "home";
-    // কুরআনে নিজস্ব সার্চ; Home ও My Space-এ গ্লোবাল সার্চ।
+    // Quran has its own search; Home and My Space use global search.
     var isQuranPage = activeMode === "quran" && !isQuranHome;
     var pageSearchReady = {
       home: true,

@@ -1,78 +1,9 @@
-/**
- * ===========================================================================
- * Quranix | বাংলা কুরআন - features.css (Feature Layer)
- * ===========================================================================
- * @file         css/features.css
- * @project      Quranix - Bangla Quran PWA
- * @description  Feature layer in two sections:
- *               [TOOLS]    feature pages + shared UI overrides (home, prayer &
- *                          azan, hijri, tasbih/qibla/zakat, tracker/khatam,
- *                          asma-ul-husna/dua, hadith/topics/dictionary)
- *               [SETTINGS] settings panel, theme picker, dashboard editor,
- *                          downloads & file manager, support/donate
- *               Note: the [SETTINGS] section here is NOT the file
- *               css/settings.css. That file is the core layer.
- *
- * @load-order   CRITICAL - index.html links css/settings.css FIRST and
- *               css/features.css SECOND. This file must stay after settings.css.
- *               Do not reorder [TOOLS] -> [SETTINGS] inside this file.
- *
- * @notes (checked on 2026-12-05):
- *   - !important: 0
- *   - :root blocks: 1. Font url(): none, so moving the file is safe.
- *   - 8 selectors are also defined in settings.css. This file loads later,
- *     so these rules win: .audio-bar .audio-bottom, .audio-top-actions button,
- *     .hadith-item .ar, .qx-fa-controls .qx-fa-main-play, .qx-fa-row.current,
- *     .qx-full-audio-page .qx-fa-controls, .qx-loc-search input,
- *     .qx-sec-page .surah-list-heading
- *   - Same-selector pair still left in this file: .hero (a landscape
- *     @media rule sits between the two rules, so merging changes the cascade)
- *   - Rule order matters for equal-specificity rules: do not re-sort.
- *
- * @pwa-steps:
- *   - sw.js CORE_ASSETS must list css/settings.css and css/features.css.
- *   - After any change raise the CACHE number in sw.js, then test offline.
- *
- * @maintain:
- *   - Edit sections directly here using markers [TOOLS] / [SETTINGS]
- *   - Do not create duplicate selectors - edit the existing rule
- *   - Do not add !important
- *
- * @version      1.0.1 - removed stray closing brace before .ac-toggle input, merged
- *               duplicate rules, refreshed header
- * @date         2026-12-05
- * ===========================================================================
- */
+/* Feature stylesheet: [TOOLS] feature pages and shared UI, [SETTINGS] settings panel, themes, downloads and support.
+ * Must load after css/settings.css. Edit rules: see README.md. */
 
-/* ===========================================================================
- * TABLE OF CONTENTS
- * 1. [TOOLS]     - 5324 lines - Feature pages + shared UI overrides
- * 2. [SETTINGS]  - 1452 lines - Theme picker, settings, dashboard, downloads
- * Search markers: [TOOLS] start/end, [SETTINGS] start/end
- * =========================================================================== */
-
-/* ===========================================================================
- * [TOOLS] start
- * SECTION 1/2 - Feature Pages & Shared UI Overrides
- * Origin: css/tools.css (merged into this file)
- * Purpose:
- *   - Home: .home-tile, #gridMenu, .qx-district-grid
- *   - Prayer: .qx-azan-prayer-row, flip clock, .qx-rm-calendar
- *   - Hijri: .qx-cal-wrap
- *   - Tasbih/Qibla/Zakat: tasbih tap, qibla
- *   - Tracker: .trk-stat, .trk-multi-legend
- *   - Asma/Dua: .qx-asma-hero, .qx-dua-page, .qx-dua-surah-toggle
- *   - Hadith/Topics/Dictionary: .hadith-book-card, .qx-dict-line
- *   - Shared: header/nav/audio bar overrides, responsive @media
- * Dependency: Requires base.css for base item styles, fonts-themes.css for vars.
- * Consequence if moved before base: item padding, header height will break.
- * Verified: No !important, 831 selectors, internal order critical.
- * =========================================================================== */
-
-/* tools.css — feature pages: home, prayer times & azan, hijri, tasbih/qibla/zakat,
-   tracker, asma-ul-husna, dua, hadith/topics/dictionary, plus shared UI overrides.
-   Load order: settings.css -> features.css (this file).
-   Rule order inside this file matters (equal-specificity rules): do not re-sort. */
+/* [TOOLS] start - feature pages and shared UI overrides: home, prayer and azan, hijri, tasbih/qibla/zakat,
+   tracker, asma-ul-husna/dua, hadith/topics/dictionary, header/nav/audio bar.
+   Rule order matters for equal-specificity rules: do not re-sort. */
 
 /* ---------- Shared UI overrides (header, nav, audio bar, buttons, focus, modals) ---------- */
 
@@ -459,7 +390,7 @@ nav {
 
 }
 
-/* হেডারের আইকন বাটন (সার্চ, থিম, গ্রিড, ব্যাক): একই মাপ ও কোণ */
+/* Header icon buttons (search, theme, grid, back): same size and radius */
 .header-btn,#back {
   width: var(--qx-ibtn-size);
   height: var(--qx-ibtn-size);
@@ -734,7 +665,7 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .trk-prayer.on i { background: var(--trk-c, var(--qx-main-color)); }
 
-/* জেলা নির্বাচনের পপ আপ: সার্চ আইকন ঠিক মাঝে, সিলেক্ট করা কার্ডের ✓ উপরের ডান কোণে */
+/* District picker popup: search icon centered, ✓ of the selected card in the top-right corner */
 .qx-district-sheet-head {
   gap: 12px;
   display: flex;
@@ -876,7 +807,7 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .qx-azan-sound-select { width:100%; min-height:44px; padding:0 12px; border:1px solid var(--qx-border); border-radius:12px; background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; }
 
-/* ===== ৯৯ নামের পপআপ: বাঁয়ে বাংলা, মাঝে খাড়া ডিভাইডার, ডানে আরবি ===== */
+/* ===== 99 Names popup: Bengali on the left, vertical divider in the middle, Arabic on the right ===== */
 .qx-asma-hero {
   display: grid;
   grid-template-columns: minmax(0,1fr) 1px minmax(0,1fr);
@@ -985,7 +916,7 @@ html[data-reduced-motion] .qx-fd.flip b {
   color: var(--qx-main-color);
 }
 
-/* ===== নামাজের সময়: ফ্লিপ ক্লক কাউন্টডাউন, ক্যালেন্ডার আইকন, শব্দ বাটন ===== */
+/* ===== Prayer times: flip-clock countdown, calendar icon, sound button ===== */
 .hero-date.hero-date-ic {
   display: grid;
   place-items: center;
@@ -2325,7 +2256,7 @@ body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved
   font-weight: 600;
 }
 
-/* কাস্টম কপি / অনুবাদ নির্বাচন শিট: পরিষ্কার সারি, টিক দিলে সারি সবুজ হয়, বোতাম স্পষ্ট */
+/* Custom copy / translation picker sheet: clean rows, a ticked row turns green, clear buttons */
 .qx-custom-copy-box {
   gap: 8px;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
@@ -2376,7 +2307,7 @@ body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved
   font-weight: 600;
 }
 
-/* হাদিস কার্ড: চারদিকে সমান প্যাডিং। হেডারের নম্বর (আগে ৪২px বক্সের বাইরে উপচে বাঁয়ে সরত), আরবি, বাংলা, ইংরেজি আর ফুটারের সূত্র — সবার বাম-ডান কিনারা এক রেখায় */
+/* Hadith card: equal padding on all sides; header number, Arabic, Bengali, English and footer source share the same left and right edges */
 .ayah.hadith-local {
   padding: 16px;
 }
@@ -2395,7 +2326,7 @@ body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved
   margin-bottom: 0;
 }
 
-/* হাদিস পেজের ট্যাব: সেগমেন্টেড স্টাইল (দোয়া পেজের চিপ আগের মতোই থাকে) */
+/* Hadith page tabs: segmented style (dua page chips are unchanged) */
 .qx-hadith-headerbar {
   gap: 0;
   padding-top: 8px;
@@ -2690,7 +2621,7 @@ body.inside-page .ayah .no {
 
 }
 
-/* সেটিংস প্যানেল ও গ্রিড নেভিগেশনের সব কার্ড একই ক্লাস ব্যবহার করবে */
+/* Settings panel and grid navigation cards share one class */
 .qx-settings-card,
 .g-menu-item.qx-settings-card,
 .g-menu-item {
@@ -2727,7 +2658,7 @@ body.inside-page .ayah .no {
 
 /* ---------- Dashboard editor & gestures ---------- */
 
-/* ===== ড্যাশবোর্ড সাজান (হোম ও আরও পেজ) ===== */
+/* ===== Customize dashboard (Home and More pages) ===== */
 .qx-de-ov {
   position:fixed;
   inset:0;
@@ -3002,7 +2933,7 @@ body.inside-page .ayah .no {
   white-space: nowrap;
 }
 
-/* ইনস্টল করা অ্যাপে সিস্টেমের নিজস্ব স্প্ল্যাশ আছে, তাই এটা শুধু ব্রাউজার ট্যাবে দেখায় */
+/* An installed app has its own system splash, so this one shows only in a browser tab */
 html.in-app #qxSplash {
   display: none;
 }
@@ -3406,8 +3337,8 @@ html.in-app #pwaBanner {
   border-color: var(--qx-main-color);
 }
 
-/* আয়াত-ভিত্তিক অডিও প্লেয়ার (#audioBar) — ফুল অডিও কুরআন প্লেয়ার (.qx-fa-*) থেকে সম্পূর্ণ আলাদা স্টাইল */
-/* ১) ব্যাকগ্রাউন্ড: আগে --qx-main-soft (স্বচ্ছ) ছিল, তাই পেছনের আয়াত কার্ড ভেসে উঠছিল। এখন একটাই নিরেট সারফেস */
+/* Ayah audio player (#audioBar): styled completely separately from the full audio Quran player (.qx-fa-*) */
+/* 1) Background: a single solid surface, so the ayah cards behind it no longer show through */
 .audio-bar,
 [data-theme="dark"] .audio-bar {
   background: color-mix(in srgb, var(--qx-main-color) 12%, var(--qx-card-bg));
@@ -3488,7 +3419,7 @@ body .audio-bar.with-nav {
 
 }
 
-/* ২) উপরের সারি, সময়ের সারি ও কন্ট্রোল সারি — আলাদা আলাদা রঙের বার নয়, একই সারফেসের অংশ */
+/* 2) Top row, time row and control row are parts of one surface, not separate colored bars */
 .audio-bar .audio-top-row,
 [data-theme="dark"] .audio-bar .audio-top-row {
   background: transparent;
@@ -4268,12 +4199,12 @@ nav button {
   color: var(--qx-on-main);
 }
 
-/* ১) সূরা তালিকার হেডার: ব্যানার radius, তীর/আইকনের সমান padding, ১১৪টি ট্যাগ ও সার্চ বক্স */
+/* 1) Surah list header: banner radius, padding matching the arrow/icon, 114 tags and search box */
 .qx-full-audio-page .qx-fa-topbar {border-radius:18px;padding:10px 16px 10px 8px;gap:10px;}
 
 .qx-sb2 .qx-sb-chip {display:inline-flex;align-items:center;min-height:26px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:var(--qx-c-white);font-size:.7em;line-height:1;white-space:nowrap;}
 
-/* ৩) সিক বার: .qx-fa-progress এর সাথে শেয়ার করা স্টাইল থেকে আলাদা করে নিজস্ব নিয়ম */
+/* 3) Seek bar: its own rules, separate from the styles shared with .qx-fa-progress */
 .audio-bar .audio-progress-top {
   position: absolute;
   top: 0; left: 0; right: 0;
@@ -4715,7 +4646,7 @@ nav button, .bottom-nav button {
   padding: 6px 2px;
 }
 
-/* নামাজ শিক্ষা ইত্যাদি .qx-sec-page-এ কাউন্ট বাঁয়ে, গ্রিড/লিস্ট বাটন ডানে */
+/* In .qx-sec-page (Namaz learning etc.): count on the left, grid/list buttons on the right */
 .qx-sec-page .surah-list-heading {
   margin: 6px 0 0;
 }
@@ -4730,7 +4661,7 @@ nav button, .bottom-nav button {
 }
 
 
-/* সময়: আলাদা স্ট্রিপ নয়, একই ব্যাকগ্রাউন্ডে, ছোট ও চাপা */
+/* Time: not a separate strip, same background, small and subdued */
 .audio-bar .audio-bottom {
   margin: 0;
   line-height: 1.2;
@@ -4770,7 +4701,7 @@ nav button {
   margin-bottom: 2px;
 }
 
-/* প্রগ্রেস বার: ট্র্যাক + কালার ফিল + দুই পাশের সময় বারের ভেতরে */
+/* Progress bar: track + colored fill, with the times inside on both sides */
 .qx-full-audio-page .qx-fa-progress {
   margin-top: 8px;
   position: relative;
@@ -4887,7 +4818,7 @@ body.inside-page .qx-saved .ayah .no {
   gap: 6px;
 }
 
-/* সংরক্ষিত কার্ড: চিপের ব্যাকগ্রাউন্ড নেই; সূরা-আয়াতের লেখা ও কুইক আইটেম এক লাইনে */
+/* Saved card: no chip background; surah-ayah text and quick items on one line */
 body.inside-page .qx-saved .ayah .no {flex-wrap:nowrap;justify-content:space-between;align-items:center;}
 
 /* ---------- Settings panel ---------- */
@@ -5271,7 +5202,7 @@ html[data-size="lite"] .ayah .ar {
 
 .audio-bar .audio-top-actions button .ms {font-size:21px;line-height:1;}
 
-/* "সূরা তালিকা" বাটনের ভাঙা আইকন: আইকন-ফন্টের উপর নির্ভর না করে SVG মাস্ক */
+/* Broken icon of the "Surah list" button: use an SVG mask instead of relying on the icon font */
 .qx-full-audio-page .qx-fa-open-list .ms {
   font-size: 0;
   line-height: 0;
@@ -5308,7 +5239,7 @@ html[data-size="lite"] .ayah .ar {
 
 /* ---------- Hijri calendar ---------- */
 
-/* আইকন বাটন (✕ বন্ধ): পপ আপ, শিট, জেলা পিকার, হিজরি তথ্য — সব এক চেহারা */
+/* Icon button (✕ close): same look for popups, sheets, the district picker and Hijri info */
 .qx-district-sheet-close,.hijri-info-close,.sheet-head>button {
   display:grid;place-items:center;flex:0 0 var(--qx-ibtn-size);width:var(--qx-ibtn-size);height:var(--qx-ibtn-size);
   box-sizing:border-box;padding:0;border:1px solid var(--qx-ibtn-border);border-radius:var(--qx-ibtn-radius);
@@ -5412,7 +5343,7 @@ body.inside-page .ayah {
   font-size: 12px;
 }
 
-/* ৩) সংরক্ষিত পেজের আয়াত কার্ড: স্টাইল আগের মতোই, শুধু সমান padding ও লাইন মেলানো */
+/* 3) Ayah card on the saved page: same style as before, with equal padding and aligned lines */
 body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 
 /* ---------- Shared UI overrides (header, nav, audio bar, buttons, focus, modals) ---------- */
@@ -5554,11 +5485,11 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-rm-note{display:block;margin-top:10px;line-height:1.6}
 @media(max-width:520px){.qx-rm-day{grid-template-columns:24px minmax(62px,.8fr) minmax(95px,1fr) minmax(78px,.9fr);gap:4px;font-size:11px;padding:8px 3px}}
 
-/* [READER-MODE] start - Normal / Focus / Study. Edits existing rules only, no !important. */
+/* [READER-MODE] start - Normal / Focus / Study. Edits existing rules only. */
 body.qx-mode-focus #quranFeatureControls,
 body.qx-mode-focus .ayah-actions,
 body.qx-mode-focus .qx-surah-header .qx-sb-bottom{display:none}
-/* রিডিং টাইপোগ্রাফি (মান বসায় apps.js-এর qxApplyTypography); নিচের focus/study মোড এর ওপরে কাজ করে */
+/* Reading typography (values set by qxApplyTypography in apps.js); the focus/study modes below build on it */
 #app > .ayah, .ayah, body.inside-page #app > .ayah, body.inside-page .ayah { max-width: var(--qx-content-max); margin-bottom: var(--qx-para-gap, 12px); }
 .ayah .ar { letter-spacing: var(--qx-ar-ls, 0px); }
 body.qx-mode-focus #app>.ayah{max-width:640px;margin-inline:auto}
@@ -5573,25 +5504,9 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 /* [TOOLS] end */
 
 
-/* ===========================================================================
- * [SETTINGS] start
- * SECTION 2/2 - Settings Panel, Theme Picker & Support
- * Origin: old css/settings.css (settings panel; not the live css/settings.css)
- * Purpose:
- *   - Theme picker: .qx-theme-picker, .qx-theme-grid, .qx-settings-theme-card
- *   - Settings: .qx-settings-*, dashboard editor .qx-de-ov, gestures
- *   - Downloads: .qx-dl-*, file manager
- *   - Support/donate: .qx-donate
- * Dependency: Requires [TOOLS] - overrides 4 selectors in tools intentionally.
- *             Must be LAST per original file comment.
- * Consequence if not last: theme card checkmark (.qx-theme-check), download
- *                          button (.dl-btn) will not show selected state.
- * Verified: No !important, 271 selectors, 0 keyframes.
- * =========================================================================== */
-
-/* settings.css — settings panel, theme picker, dashboard editor, gestures, downloads/file manager,
-   support/donate. Must be linked LAST (after tools.css).
-   Rule order inside this file matters (equal-specificity rules): do not re-sort. */
+/* [SETTINGS] start - theme picker, settings panel, dashboard editor, gestures, downloads and file manager, support/donate.
+   Must stay after [TOOLS]: it intentionally overrides a few of its selectors (for example .qx-theme-check and .dl-btn).
+   Rule order matters for equal-specificity rules: do not re-sort. */
 
 /* ---------- Themes & theme picker ---------- */
 
@@ -5653,8 +5568,8 @@ html[data-qx-theme="adha"],.qx-settings-theme-card[data-theme-id="adha"],.qx-pop
 
 .qx-pop-note {display:block;margin:12px 2px 8px;color:var(--qx-meta-color);font-size:12px;line-height:1.5;}
 
-/* থিম বাছাই করলে রঙ শুধু বাইরের ব্যাকগ্রাউন্ডে নয়, পুরো UI-তে।
-   থিমের রঙ app-settings.js এ --qx-home-accent এ সেট হয়; যে থিমে flat: true, তাতে UI টিন্ট হয় না (আগের টিল চেহারা থাকে)। */
+/* Choosing a theme tints the whole UI, not just the outer background.
+   The theme color is set on --qx-home-accent by app-settings.js; a theme with flat: true does not tint the UI (it keeps the earlier teal look). */
 html[data-qx-theme]:not([data-qx-flat]):not([data-theme="dark"]):not([data-hc]) {
   --qx-main-color: var(--qx-home-accent, var(--qx-c-teal));
   --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 10%, var(--qx-c-white));
@@ -5702,7 +5617,7 @@ html[data-qx-theme] #gridPopupBox { background:var(--qx-card-bg); border-color:v
 }
 
 html[data-qx-theme]:not([data-qx-flat])[data-theme="dark"]:not([data-hc]) {
-  /* ডার্কে থিমের রঙ হালকা করে নেওয়া হয়, যাতে গাঢ় ব্যাকগ্রাউন্ডে পড়া যায় */
+  /* In dark mode the theme color is lightened so it stays readable on a dark background */
   --qx-main-color: color-mix(in srgb, var(--qx-home-accent-dark, var(--qx-home-accent, var(--qx-c-green))) 62%, #ffffff);
   --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-night-outer));
   --qx-bg: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-c-night));
@@ -6651,7 +6566,7 @@ body.inside-page .ayah .bn {
   color: var(--qx-warning);
 }
 
-/* লেখাসহ বাটন: একই padding ও উচ্চতা */
+/* Buttons with text: same padding and height */
 .qx-btn,.pp-btn,.dl-btn {padding:var(--qx-btn-pad-y) var(--qx-btn-pad-x);min-height:var(--qx-btn-min-h);border-radius:var(--qx-radius-lg);box-sizing:border-box;}
 
 
@@ -6676,7 +6591,7 @@ body.inside-page .ayah .bn {
   font-family: inherit;
 }
 
-/* হিরো: হার্ট, শিরোনাম, ছোট বার্তা, ঐচ্ছিক ট্যাগ */
+/* Hero: heart, title, short message, optional tag */
 #gridPopupBox .qx-donate .qx-donate-hero {
   display: flex;
   flex-direction: column;
@@ -6705,7 +6620,7 @@ body.inside-page .ayah .bn {
   display: none;
 }
 
-/* সেন্ড মানি কার্ড: নম্বর দেখা যায় না, শুধু কপি বাটন; নিচে কোন কোন ওয়ালেটে পাঠানো যায় */
+/* Send-money card: the number is hidden, only a copy button; below it, the wallets you can send to */
 #gridPopupBox .qx-donate .qx-send-card {
   display: flex;
   flex-direction: column;
@@ -6806,7 +6721,7 @@ body.inside-page .ayah .bn {
   background: var(--chip-color, var(--qx-main-color));
 }
 
-/* কীভাবে পাঠাবেন: আলাদা পেজ নয়, এখানেই খোলে-বন্ধ হয় */
+/* How to send: opens and closes in place, not a separate page */
 #gridPopupBox .qx-donate .qx-how {
   margin-bottom: 14px;
   border: 1px solid var(--qx-border);
@@ -6877,7 +6792,7 @@ body.inside-page .ayah .bn {
   font-weight: 800;
 }
 
-/* টাকা ছাড়াও সহায়তা */
+/* Ways to help besides money */
 #gridPopupBox .qx-donate .qx-other {
   display: flex;
   flex-direction: column;
@@ -6914,7 +6829,7 @@ body.inside-page .ayah .bn {
   background: var(--qx-hover);
 }
 
-/* সতর্কতা ও ধন্যবাদ */
+/* Notice and thank-you */
 #gridPopupBox .qx-donate .qx-donate-note {
   margin-bottom: 10px;
   padding: 10px 12px;
@@ -6982,7 +6897,7 @@ body.inside-page .ayah .bn {
 
 
 /* [TAFSIR-REDESIGN] start - ayah tafsir popup */
-/* সব জায়গায় একই ফাঁক: --qx-tafsir-pad (হেডার, বডি, ব্লক, ফুটার) */
+/* One spacing everywhere: --qx-tafsir-pad (header, body, blocks, footer) */
 .qx-tafsir-overlay .qx-tafsir-modal {
   --qx-tafsir-pad: calc(16px * var(--qx-scale));
   width: min(720px, calc(100vw - 24px));
@@ -7039,7 +6954,7 @@ body.inside-page .ayah .bn {
 
 .qx-tafsir-bn { font-size: var(--qx-fs-md); line-height: 1.9; }
 
-/* তাফসিরের ছোট ছোট ব্লক */
+/* Small tafsir blocks */
 .qx-tafsir-content {
   display: flex;
   flex-direction: column;
@@ -7052,7 +6967,7 @@ body.inside-page .ayah .bn {
 .qx-tafsir-content .qx-tafsir-block { margin: 0; }
 .qx-tafsir-content .qx-tfp-h { margin: 0; }
 
-/* ফুটার: পূর্ববর্তী | পরবর্তী, নিচে পুরো প্রস্থে পেজ-বাটন */
+/* Footer: previous | next, with a full-width page button below */
 .qx-tafsir-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -7084,7 +6999,7 @@ body.inside-page .ayah .bn {
 /* [TAFSIR-REDESIGN] end */
 
 /* ===== Tafsir page (QX-TFP) start ===== */
-/* সব সেকশনের মাঝে একই ফাঁক (--qx-tfp-gap), উপর থেকে নিচ পর্যন্ত; ডানে-বামে কোনো নিজস্ব padding নেই (main-এর padding-ই যথেষ্ট) */
+/* One gap between all sections (--qx-tfp-gap), top to bottom; no side padding of its own (the main padding is enough) */
 .qx-tfp { --qx-tfp-size: 17px; --qx-tfp-gap: calc(16px * var(--qx-scale)); display: flex; flex-direction: column; gap: var(--qx-tfp-gap); max-width: 760px; margin: 0 auto; padding: var(--qx-tfp-gap) 0; color: var(--qx-text-color); }
 .qx-tfp-bar { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--qx-scale)); }
 .qx-tfp-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: var(--qx-fs-xs); color: var(--qx-meta-color); }
@@ -7092,7 +7007,7 @@ body.inside-page .ayah .bn {
 .qx-tfp-field select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-size: var(--qx-fs-sm); }
 .qx-tfp-head { display: flex; justify-content: center; align-items: center; gap: 8px; color: var(--qx-meta-color); font-size: var(--qx-fs-sm); text-align: center; }
 .qx-tfp-orn { color: var(--qx-main-color); font-size: 1.35em; line-height: 1; }
-/* আয়াত-কার্ড: বাইরে বর্ডার, ভেতরে আরবি, সরু ডিভাইডার, তারপর বাংলা অনুবাদ */
+/* Ayah card: border outside, Arabic inside, thin divider, then the Bengali translation */
 .qx-tfp-verses { display: flex; flex-direction: column; gap: calc(var(--qx-tfp-gap) * 0.75); }
 .qx-tfp-verses:empty { display: none; }
 .qx-tfp-ayah { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: calc(16px * var(--qx-scale)); border: 1px solid var(--qx-border); border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); }
