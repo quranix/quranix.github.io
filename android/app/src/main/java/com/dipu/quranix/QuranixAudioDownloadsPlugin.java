@@ -110,12 +110,16 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
         String url = call.getString("url", "");
         String fileName = call.getString("fileName", "");
 
-        if (number < 1 || number > 114 || url == null || fileName == null ||
+        Uri sourceUri = url == null ? null : Uri.parse(url);
+        String scheme = sourceUri == null ? null : sourceUri.getScheme();
+        String host = sourceUri == null ? null : sourceUri.getHost();
+        String path = sourceUri == null ? null : sourceUri.getPath();
+        if (number < 1 || number > 114 || fileName == null ||
                 !fileName.toLowerCase(Locale.ROOT).endsWith(".mp3") ||
                 fileName.contains("/") || fileName.contains("\\\\") ||
-                !Uri.parse(url).getScheme().equalsIgnoreCase("https") ||
-                !"quranix.github.io".equalsIgnoreCase(Uri.parse(url).getHost()) ||
-                !Uri.parse(url).getPath().startsWith("/audio/")) {
+                !"https".equalsIgnoreCase(scheme) ||
+                !"quranix.github.io".equalsIgnoreCase(host) ||
+                path == null || !path.startsWith("/audio/")) {
             call.reject("অডিও ডাউনলোডের তথ্য সঠিক নয়");
             return;
         }
@@ -124,7 +128,7 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
             long oldId = savedId(number);
             if (oldId > 0) {
                 JSObject old = inspect(oldId, number, fileName);
-                String oldStatus = old.getString("status", "");
+                String oldStatus = old.optString("status", "");
                 if ("complete".equals(oldStatus) || "pending".equals(oldStatus) ||
                         "running".equals(oldStatus) || "paused".equals(oldStatus)) {
                     call.resolve(old);
