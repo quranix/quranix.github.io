@@ -1,0 +1,32 @@
+{
+  "name": "quranix",
+  "version": "1.0.0",
+  "description": "বাংলা কুরআন পড়া, শোনা ও আমল ট্র্যাক করার একটি web app / PWA। প্রকল্পের লক্ষ্য offline-first ব্যবহার, বিনামূল্যে মূল ফিচার এবং বিনামূল্যের hosting বজায় রাখা.",
+  "main": "hadith.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "prepare:android": "node scripts/prepare-android-web.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quranix/quranix.github.io.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/quranix/quranix.github.io/issues"
+  },
+  "homepage": "https://github.com/quranix/quranix.github.io#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  }
+}
