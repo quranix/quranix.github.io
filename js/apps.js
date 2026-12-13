@@ -5828,6 +5828,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if (meta) meta.textContent = version;
     if (grid) grid.classList.toggle('qx-has-update', !!appUpdateState.available);
     var updateMenuItem = document.querySelector('[data-popup="app-update"]');
+    if (updateMenuItem) updateMenuItem.classList.toggle('qx-has-update', !!appUpdateState.available);
     var standalonePwa = false;
     try {
       standalonePwa = !!((window.matchMedia && (
@@ -5887,7 +5888,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       + '<span id="qxAppUpdateVersion"></span></div>'
       + '<ul class="qx-app-update-list" id="qxAppUpdateList"></ul>'
       + '<p class="qx-app-update-status" id="qxAppUpdateStatus" aria-live="polite"></p>'
-      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && updateFiles(manifest).length ? '' : ' disabled') + '>এখনই আপডেট করুন</button>'
+      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && updateFiles(manifest).length ? '' : ' disabled') + '><span class="qx-app-update-button-content">এখনই আপডেট করুন</span></button>'
       + '</div>';
     overlay.classList.add('open');
     box.setAttribute('role','dialog');
@@ -5946,13 +5947,28 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     });
   }
 
+  function renderAppUpdateProgress(button, loaded, total){
+    if (!button) return;
+    var hasTotal = Number(total) > 0;
+    var ratio = hasTotal ? Math.max(0, Math.min(1, Number(loaded) / Number(total))) : 0;
+    var circumference = 56.55;
+    var percent = hasTotal ? Math.round(ratio * 100) : null;
+    button.innerHTML = '<span class="qx-app-update-button-content">' +
+      '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" style="display:block;flex:none;transform:rotate(-90deg)">' +
+      '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="2.4"></circle>' +
+      '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="' + (hasTotal ? String(circumference) : '14 42.55') + '" stroke-dashoffset="' + (hasTotal ? String(circumference * (1-ratio)) : '0') + '"></circle>' +
+      '</svg><span>আপডেট হচ্ছে' + (percent === null ? '…' : ' · ' + percent + '%') + '</span></span>';
+    button.setAttribute('aria-label', percent === null ? 'আপডেট হচ্ছে' : 'আপডেট হচ্ছে ' + percent + ' শতাংশ');
+  }
+
   /* Sends the file list to the waiting worker and reloads when the new version activates; throws an error on failure */
   async function applyAppUpdate(registration, manifest){
     var worker = await waitForWaitingWorker(registration);
     if (!worker) throw new Error('আপডেট প্রস্তুত হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
     var files = updateFiles(manifest).map(function(file){
-      return typeof file === 'string' ? file : file && file.url;
-    }).filter(function(path){ return typeof path === 'string' && path.length > 0; });
+      if (typeof file === 'string') return { url: file, bytes: 0 };
+      return file && typeof file.url === 'string' ? { url: file.url, bytes: Math.max(0, Number(file.bytes) || 0) } : null;
+    }).filter(function(file){ return !!file && file.url.length > 0; });
     if (!files.length) throw new Error('আপডেটের ফাইল তালিকা খালি।');
 
     var controllerChanged = new Promise(function(resolve){
@@ -5962,12 +5978,23 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     var result = await new Promise(function(resolve, reject){
       var timer = setTimeout(function(){ reject(new Error('আপডেটের উত্তর পাওয়া যায়নি।')); }, 120000);
       channel.port1.onmessage = function(event){
+        var data = event.data || {};
+        if (data.type === 'progress') {
+          renderAppUpdateProgress(document.getElementById('qxAppUpdateNow'), data.loaded, data.totalBytes);
+          var progressStatus = document.getElementById('qxAppUpdateStatus');
+          if (progressStatus) {
+            var fileLabel = data.fileIndex && data.fileCount ? ' · ফাইল ' + data.fileIndex + '/' + data.fileCount : '';
+            progressStatus.textContent = 'আপডেট ডাউনলোড হচ্ছে · ' +
+              Math.round(Math.max(0, Math.min(1, Number(data.loaded) / Math.max(1, Number(data.totalBytes)))) * 100) + '%' + fileLabel;
+          }
+          return;
+        }
         clearTimeout(timer);
         channel.port1.close();
-        resolve(event.data || {});
+        resolve(data);
       };
       try {
-        worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files }, [channel.port2]);
+        worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files, totalBytes: updateBytes(manifest) }, [channel.port2]);
       } catch(error) {
         clearTimeout(timer);
         reject(error);
@@ -5986,7 +6013,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     var manifest = appUpdateState.manifest;
     if (!button || !manifest || !appUpdateState.available) return;
     button.disabled = true;
-    button.textContent = 'আপডেট হচ্ছে...';
+    renderAppUpdateProgress(button, 0, 0);
     if (status) status.textContent = 'ফাইলগুলো ডাউনলোড ও যাচাই করা হচ্ছে।';
     try {
       var registration = appUpdateState.registration;
@@ -5998,7 +6025,8 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     } catch(error) {
       if (status) status.textContent = error && error.message ? error.message : 'আপডেট করা যায়নি।';
       button.disabled = false;
-      button.textContent = 'আবার চেষ্টা করুন';
+      button.innerHTML = '<span class="qx-app-update-button-content">আবার চেষ্টা করুন</span>';
+      button.removeAttribute('aria-label');
     }
   }
 
