@@ -21,7 +21,7 @@
  *   QXDoc.version -> string
  *
  * LIBRARIES (local, offline; only PDF viewing needs them):
- *   libs/pdfjs/pdf.min.mjs, libs/pdfjs/pdf.worker.min.mjs, libs/pdfjs/wasm/*
+ *   libs/pdf.min.mjs, libs/pdf.worker.min.mjs, libs/wasm/*
  *   Loaded with import() the first time a PDF is opened. Add them to sw.js ASSETS.
  *
  * LOAD ORDER:
@@ -48,7 +48,7 @@ if (window.QXDoc && window.QXDoc.version) return;
 
 /* [DOQX-CONFIG] start */
 var DOQX_VERSION = "doqx-2.2.0";
-var PDFJS_DIR = "libs/pdfjs/";
+var PDFJS_DIR = "libs/";
 var MAX_TEXT_BYTES = 10 * 1024 * 1024;
 var MAX_CANVAS_PIXELS = 16 * 1024 * 1024;
 var MAX_PIXEL_RATIO = 2;
