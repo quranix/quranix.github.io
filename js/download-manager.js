@@ -1878,7 +1878,6 @@
               try {
                 await window.qxSurahAudioDownloads.remove(item.number, item.file);
                 await refreshSurahAudioRows();
-                if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
               } catch (error) {
                 toast('ফাইল মুছে ফেলা যায়নি');
               }
@@ -1890,9 +1889,6 @@
               try {
                 await window.qxSurahAudioDownloads.download(item.number, item.file);
                 await refreshSurahAudioRows();
-                if (!window.qxSurahAudioDownloads.isNative() && window.qxRefreshSurahAudioBadges) {
-                  window.qxRefreshSurahAudioBadges();
-                }
               } catch (error) {
                 toast('ডাউনলোড শুরু করা যায়নি: ' + (error.message || 'অজানা সমস্যা'));
               }
