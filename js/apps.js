@@ -5884,11 +5884,15 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     box.classList.remove('wide','wide-fixed','qx-global-search','qx-quran-search');
     box.innerHTML = updatePopupHeader()
       + '<div class="qx-app-update">'
-      + '<div class="qx-app-update-summary"><b>' + (available ? 'নতুন আপডেট পাওয়া গেছে' : (known ? 'এখনই সর্বশেষ সংস্করণ' : 'আপডেট তথ্য পাওয়া যায়নি')) + '</b>'
+      + '<div class="qx-app-update-summary"><b>' + (available ? 'নতুন আপডেট পাওয়া গেছে' : (known ? 'সর্বশেষ সংস্করণ' : 'আপডেট তথ্য পাওয়া যায়নি')) + '</b>'
       + '<span id="qxAppUpdateVersion"></span></div>'
+      + '<h4 class="qx-app-update-heading">What’s New</h4>'
       + '<ul class="qx-app-update-list" id="qxAppUpdateList"></ul>'
       + '<p class="qx-app-update-status" id="qxAppUpdateStatus" aria-live="polite"></p>'
-      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && updateFiles(manifest).length ? '' : ' disabled') + '><span class="qx-app-update-button-content">এখনই আপডেট করুন</span></button>'
+      + '<div class="qx-app-update-actions">'
+      + '<button type="button" class="qx-app-update-later" id="qxAppUpdateLater">এখন না</button>'
+      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && updateFiles(manifest).length ? '' : ' disabled') + '><span class="qx-app-update-button-content">আপডেট করুন</span></button>'
+      + '</div>'
       + '</div>';
     overlay.classList.add('open');
     box.setAttribute('role','dialog');
@@ -5913,6 +5917,8 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     }
     var button = document.getElementById('qxAppUpdateNow');
     if (button) button.addEventListener('click', installAppUpdate);
+    var later = document.getElementById('qxAppUpdateLater');
+    if (later) later.addEventListener('click', function(){ overlay.classList.remove('open'); });
   }
 
   function waitForWaitingWorker(registration){
@@ -5951,13 +5957,10 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if (!button) return;
     var hasTotal = Number(total) > 0;
     var ratio = hasTotal ? Math.max(0, Math.min(1, Number(loaded) / Number(total))) : 0;
-    var circumference = 56.55;
     var percent = hasTotal ? Math.round(ratio * 100) : null;
-    button.innerHTML = '<span class="qx-app-update-button-content">' +
-      '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" style="display:block;flex:none;transform:rotate(-90deg)">' +
-      '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="2.4"></circle>' +
-      '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="' + (hasTotal ? String(circumference) : '14 42.55') + '" stroke-dashoffset="' + (hasTotal ? String(circumference * (1-ratio)) : '0') + '"></circle>' +
-      '</svg><span>আপডেট হচ্ছে' + (percent === null ? '…' : ' · ' + percent + '%') + '</span></span>';
+    var progress = percent === null ? 4 : percent;
+    button.style.setProperty('--qx-update-progress', progress + '%');
+    button.innerHTML = '<span class="qx-app-update-button-content">আপডেট হচ্ছে' + (percent === null ? '…' : ' · ' + percent + '%') + '</span>';
     button.setAttribute('aria-label', percent === null ? 'আপডেট হচ্ছে' : 'আপডেট হচ্ছে ' + percent + ' শতাংশ');
   }
 
@@ -6025,6 +6028,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     } catch(error) {
       if (status) status.textContent = error && error.message ? error.message : 'আপডেট করা যায়নি।';
       button.disabled = false;
+      button.style.setProperty('--qx-update-progress', '0%');
       button.innerHTML = '<span class="qx-app-update-button-content">আবার চেষ্টা করুন</span>';
       button.removeAttribute('aria-label');
     }
