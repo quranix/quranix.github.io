@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.314';
+const CACHE = 'quranix-v2.0.315';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
@@ -32,11 +32,11 @@ const LAZY_ASSETS = [
   './icons/icon-maskable-512x512.png',
   './icons/icon-512x512.png',
   './js/doqx.js',
-  './libs/pdfjs/pdf.min.mjs',
-  './libs/pdfjs/pdf.worker.min.mjs',
-  './libs/pdfjs/wasm/jbig2.wasm',
-  './libs/pdfjs/wasm/openjpeg.wasm',
-  './libs/pdfjs/wasm/qcms_bg.wasm'
+  './libs/pdf.min.mjs',
+  './libs/pdf.worker.min.mjs',
+  './libs/wasm/jbig2.wasm',
+  './libs/wasm/openjpeg.wasm',
+  './libs/wasm/qcms_bg.wasm'
 ];
 
 // Precached when the service worker installs.

@@ -22,6 +22,7 @@ const folders = [
   'fonts',
   'icons',
   'images',
+  'libs',
 ];
 
 await rm(output, { recursive: true, force: true });

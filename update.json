@@ -1,7 +1,7 @@
 {
-  "version": "v2.0.314",
+  "version": "v2.0.315",
   "changes": [
-    "PDF দেখার ফাইলগুলো প্রথমবার খোলার পর অফলাইনেও কাজ করবে।"
+    "PDF viewer-এর লাইব্রেরি path ঠিক করা হয়েছে; PDF.js ও WASM ফাইল PWA-তে প্রথম ব্যবহারের পর অফলাইনে এবং Android bundle-এ পাওয়া যাবে।"
   ],
   "files": [
     {
@@ -59,9 +59,33 @@
     {
       "url": "./manifest.json",
       "bytes": 3353
+    },
+    {
+      "url": "./js/doqx.js",
+      "bytes": 93087
+    },
+    {
+      "url": "./libs/pdf.min.mjs",
+      "bytes": 474284
+    },
+    {
+      "url": "./libs/pdf.worker.min.mjs",
+      "bytes": 1271915
+    },
+    {
+      "url": "./libs/wasm/jbig2.wasm",
+      "bytes": 103671
+    },
+    {
+      "url": "./libs/wasm/openjpeg.wasm",
+      "bytes": 220817
+    },
+    {
+      "url": "./libs/wasm/qcms_bg.wasm",
+      "bytes": 96589
     }
   ],
-  "size_bytes": 1761485,
+  "size_bytes": 4021848,
   "manifest_version": 2,
   "platforms": {
     "browser": {

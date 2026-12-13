@@ -7,7 +7,7 @@ if (window.QXDoc && window.QXDoc.version) return;
 
 /* [DOQX-CONFIG] start */
 var DOQX_VERSION = "doqx-2.2.0";
-var PDFJS_DIR = "libs/pdfjs/";
+var PDFJS_DIR = "libs/";
 var MAX_TEXT_BYTES = 10 * 1024 * 1024;
 var MAX_CANVAS_PIXELS = 16 * 1024 * 1024;
 var MAX_PIXEL_RATIO = 2;
