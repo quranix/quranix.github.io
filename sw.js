@@ -231,6 +231,7 @@ self.addEventListener('message', event => {
   event.waitUntil((async () => {
     try {
       const files = Array.isArray(event.data.files) ? event.data.files : [];
+      const totalBytes = Math.max(0, Number(event.data.totalBytes) || files.reduce((sum, file) => sum + Math.max(0, Number(file && file.bytes) || 0), 0));
       if (!files.length) throw new Error('Update file list is empty');
 
       const previousCache = await previousAppCache();
@@ -242,21 +243,58 @@ self.addEventListener('message', event => {
       await copyCacheEntries(previousCache, cache);
 
       const updated = new Set();
-      for (const path of files) {
+      let completedBytes = 0;
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index];
+        const path = typeof file === 'string' ? file : file && file.url;
+        const expectedBytes = Math.max(0, Number(file && file.bytes) || 0);
         if (typeof path !== 'string' || !path.trim()) throw new Error('Invalid update path');
         const url = new URL(path, self.registration.scope);
-        if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope) || url.search || url.hash) {
-          throw new Error('Update path is outside the app scope');
-        }
+        if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope) || url.search || url.hash) throw new Error('Update path is outside the app scope');
         if (updated.has(url.href)) continue;
         updated.add(url.href);
 
         const response = await fetch(new Request(url.href, { cache: 'no-store' }));
         if (!response || !response.ok) throw new Error('Could not download ' + path);
-        await cache.put(url.href, response.clone());
-        if (url.pathname.endsWith('/index.html')) {
-          await cache.put(new URL('./', self.registration.scope).href, response.clone());
+        const headers = new Headers(response.headers);
+        headers.delete('content-length');
+        headers.delete('content-encoding');
+        headers.delete('transfer-encoding');
+        const chunks = [];
+        let fileBytes = 0;
+        if (response.body && typeof response.body.getReader === 'function') {
+          const reader = response.body.getReader();
+          while (true) {
+            const part = await reader.read();
+            if (part.done) break;
+            chunks.push(part.value);
+            fileBytes += part.value.byteLength;
+            if (reply) reply.postMessage({
+              type: 'progress',
+              loaded: completedBytes + (expectedBytes > 0 ? Math.min(fileBytes, expectedBytes) : fileBytes),
+              totalBytes: totalBytes,
+              fileIndex: index + 1,
+              fileCount: files.length,
+              path: path
+            });
+          }
+        } else {
+          const buffer = await response.arrayBuffer();
+          chunks.push(buffer);
+          fileBytes = buffer.byteLength;
         }
+        const storedResponse = new Response(new Blob(chunks, { type: headers.get('content-type') || 'application/octet-stream' }), {
+          status: response.status,
+          statusText: response.statusText,
+          headers: headers
+        });
+        await cache.put(url.href, storedResponse);
+        if (url.pathname.endsWith('/index.html')) {
+          const rootResponse = await cache.match(url.href);
+          if (rootResponse) await cache.put(new URL('./', self.registration.scope).href, rootResponse.clone());
+        }
+        completedBytes += expectedBytes > 0 ? expectedBytes : fileBytes;
+        if (reply) reply.postMessage({ type: 'progress', loaded: completedBytes, totalBytes: totalBytes, fileIndex: index + 1, fileCount: files.length, path: path });
       }
 
       await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
