@@ -1662,19 +1662,93 @@
         var count = Object.keys(current).filter(function (key) {
           return current[key] && current[key].type === type;
         }).length;
-        var btn = createButton('মুছুন', function () {
-          deletePackagesWhere(function (record) {
-            return record.type === type;
-          }, titleMap[type] + ' ফোল্ডারের {n}টি ফাইল মুছে ফেলবেন?').then(refreshAfter);
+        if (type === 'audio') {
+          count += fullAudioStatusesCache.filter(function (item) {
+            return item && item.status !== 'not_downloaded';
+          }).length;
+        }
+        var btn = createButton('মুছুন', async function () {
+          if (type !== 'audio') {
+            await deletePackagesWhere(function (record) {
+              return record.type === type;
+            }, titleMap[type] + ' ফোল্ডারের {n}টি ফাইল মুছে ফেলবেন?');
+            await refreshAfter();
+            return;
+          }
+          if (jobBusy()) return;
+          var all = readPackageMeta();
+          var keys = Object.keys(all).filter(function (key) {
+            return all[key] && all[key].type === 'audio';
+          });
+          var statuses = await window.qxSurahAudioDownloads.getAll();
+          var audioItems = statuses.filter(function (item) {
+            return item && item.status !== 'not_downloaded';
+          });
+          var total = keys.length + audioItems.length;
+          if (!total) { toast('মোছার মতো অডিও নেই'); return; }
+          var approved = await confirmAction('সব ' + total + 'টি অডিও ডাউনলোড মুছে ফেলবেন?');
+          if (!approved) return;
+          var removed = 0;
+          for (var i = 0; i < keys.length; i++) {
+            var record = all[keys[i]];
+            try {
+              await removePackageData(record.type || 'audio', record.id || keys[i].split('|')[1]);
+              delete all[keys[i]];
+              removed++;
+            } catch (error) {}
+          }
+          writePackageMeta(all);
+          for (var j = 0; j < audioItems.length; j++) {
+            try {
+              await window.qxSurahAudioDownloads.remove(audioItems[j].number, audioItems[j].fileName);
+              removed++;
+            } catch (error) {}
+          }
+          fullAudioStatusesCache = await window.qxSurahAudioDownloads.getAll();
+          if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
+          toast(removed + 'টি অডিও ফাইল মুছে ফেলা হয়েছে');
+          await refreshAfter();
         }, 'dl-btn ghost');
-        btn.disabled = !count;
+        btn.disabled = !count && type !== 'audio';
         deleteList.appendChild(makeSettingRow(entry[1], count + 'টি ফাইল', btn));
       });
 
-      var totalCount = Object.keys(current).filter(function (key) { return current[key]; }).length;
-      var allBtn = createButton('সব মুছুন', function () {
-        deletePackagesWhere(function () { return true; },
-          'সব {n}টি ডাউনলোড মুছে ফেলবেন? এটি ফেরানো যাবে না।').then(refreshAfter);
+      var totalCount = Object.keys(current).filter(function (key) { return current[key]; }).length +
+        fullAudioStatusesCache.filter(function (item) {
+          return item && item.status !== 'not_downloaded';
+        }).length;
+      var allBtn = createButton('সব মুছুন', async function () {
+        if (jobBusy()) return;
+        var all = readPackageMeta();
+        var keys = Object.keys(all).filter(function (key) { return all[key]; });
+        var statuses = await window.qxSurahAudioDownloads.getAll();
+        var audioItems = statuses.filter(function (item) {
+          return item && item.status !== 'not_downloaded';
+        });
+        var total = keys.length + audioItems.length;
+        if (!total) { toast('মোছার মতো ডাউনলোড নেই'); return; }
+        var approved = await confirmAction('সব ' + total + 'টি ডাউনলোড মুছে ফেলবেন? এটি ফেরানো যাবে না।');
+        if (!approved) return;
+        var removed = 0;
+        for (var i = 0; i < keys.length; i++) {
+          var record = all[keys[i]];
+          try {
+            await removePackageData(record.type || keys[i].split('|')[0], record.id || keys[i].split('|')[1]);
+            delete all[keys[i]];
+            removed++;
+          } catch (error) {}
+        }
+        writePackageMeta(all);
+        for (var j = 0; j < audioItems.length; j++) {
+          try {
+            await window.qxSurahAudioDownloads.remove(audioItems[j].number, audioItems[j].fileName);
+            removed++;
+          } catch (error) {}
+        }
+        fullAudioStatusesCache = await window.qxSurahAudioDownloads.getAll();
+        if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
+        toast(removed + 'টি ফাইল মুছে ফেলা হয়েছে');
+        await refreshAfter();
       }, 'dl-btn ghost');
       allBtn.disabled = !totalCount;
       deleteList.appendChild(makeSettingRow('সব ডাউনলোড মুছুন', totalCount + 'টি ফাইল', allBtn));
