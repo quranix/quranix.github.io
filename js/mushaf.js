@@ -317,21 +317,17 @@
     return {plain,rosette};
   }
   async function fetchIndopakFrames(){
-    /* Without DecompressionStream (older browsers) the uncompressed .svg files are used. */
+    /* Without DecompressionStream (older browsers) the uncompressed .svg file is used. */
     const canGunzip=typeof DecompressionStream==="function";
     const ext=canGunzip?".svg.gz":".svg";
-    async function load(path){
-      const response=await fetch(path);
-      if(!response.ok) throw new Error("ইন্দোপাক মুসহাফের পৃষ্ঠা-ফ্রেম লোড করা যায়নি");
-      const source=canGunzip
-        ? await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).text()
-        : await response.text();
-      const doc=new DOMParser().parseFromString(source,"image/svg+xml");
-      if(doc.querySelector("parsererror")) throw new Error("ইন্দোপাক মুসহাফের SVG ফ্রেমটি সঠিক নয়");
-      return document.importNode(doc.documentElement,true);
-    }
-    const [plain,star]=await Promise.all([load("./images/mushaf-indopak-plain"+ext),load("./images/mushaf-indopak-star"+ext)]);
-    return {plain,star};
+    const response=await fetch("./images/mushaf-indopak-plain"+ext);
+    if(!response.ok) throw new Error("ইন্দোপাক মুসহাফের পৃষ্ঠা-ফ্রেম লোড করা যায়নি");
+    const source=canGunzip
+      ? await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).text()
+      : await response.text();
+    const doc=new DOMParser().parseFromString(source,"image/svg+xml");
+    if(doc.querySelector("parsererror")) throw new Error("ইন্দোপাক মুসহাফের SVG ফ্রেমটি সঠিক নয়");
+    return {plain:document.importNode(doc.documentElement,true)};
   }
   /* Place the sajda mark on the sajda line, not the ayah's first line:
      search from the ayah start to its own number line for the sajda sign (۩ or the IndoPak ࣛ); fall back to the number line. */
