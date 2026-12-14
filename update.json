@@ -54,7 +54,7 @@
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 103706
+      "bytes": 103636
     },
     {
       "url": "./data/topics-dictionary.js",
@@ -113,7 +113,7 @@
       "bytes": 16437
     }
   ],
-  "size_bytes": 4111287,
+  "size_bytes": 4111217,
   "manifest_version": 2,
   "platforms": {
     "browser": {
