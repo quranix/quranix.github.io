@@ -655,7 +655,17 @@
     if (typeof window.qxConfirmAsync === 'function') {
       return window.qxConfirmAsync(message);
     }
-    return Promise.resolve(window.confirm(message));
+    if (typeof window.qxShowConfirm === 'function') {
+      return new Promise(function (resolve) {
+        window.qxShowConfirm(message, function () {
+          resolve(true);
+        }, function () {
+          resolve(false);
+        }, { title: 'নিশ্চিত করুন' });
+      });
+    }
+    toast('Quranix কনফার্ম ডায়ালগ লোড হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+    return Promise.resolve(false);
   }
 
   // ---- Network: native Android detection, browser fallback ----
