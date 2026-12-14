@@ -3083,29 +3083,7 @@ function renderQuranHome(){
   });
   app.appendChild(surahGrid);
 
-  // Mark only audio files confirmed as fully downloaded on this device.
-  if (window.qxSurahAudioDownloads && typeof window.qxSurahAudioDownloads.getAll === "function") {
-    const listRoot = surahGrid;
-    window.qxSurahAudioDownloads.getAll().then(statuses => {
-      if (!listRoot.isConnected || !Array.isArray(statuses)) return;
-      const completed = new Set(statuses
-        .filter(entry => entry && entry.status === "complete")
-        .map(entry => Number(entry.number)));
-      listRoot.querySelectorAll(".surah-item").forEach(card => {
-        const numberText = card.querySelector(".num") ? card.querySelector(".num").textContent : "";
-        const number = Number(numberText.replace(/[০-৯]/g, digit => String("০১২৩৪৫৬৭৮৯".indexOf(digit))).replace(/[^0-9]/g, ""));
-        if (!completed.has(number) || card.querySelector(".qx-audio-downloaded")) return;
-        const meta = card.querySelector(".surah-meta");
-        if (!meta) return;
-        const mark = document.createElement("span");
-        mark.className = "surah-revelation qx-audio-downloaded";
-        mark.textContent = "✓ অডিও";
-        mark.setAttribute("aria-label", "এই সূরার অডিও ডাউনলোড করা আছে");
-        mark.title = "অডিও ডাউনলোড করা আছে";
-        meta.appendChild(mark);
-      });
-    }).catch(error => console.warn("[Quranix] Surah audio status unavailable", error));
-  }
+
 }
 // [PAGE: Quran Home] end
 
