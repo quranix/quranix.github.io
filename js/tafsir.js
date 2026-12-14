@@ -127,31 +127,37 @@ function qxTfpApplyRoomy(root, on){
   if (root) root.classList.toggle("is-roomy", qxTfpRoomy);
   need().lsSet("tfpRoomy", qxTfpRoomy);
 }
-function qxTfpOpenSettings(){
+function qxTfpAppendSettings(box){
   const root = document.querySelector("#app .qx-tfp");
-  if (!root || typeof window.qxSheet !== "function") return false;
-  window.qxSheet("তাফসির পাঠের সেটিংস", function(box){
-    const row = document.createElement("div");
-    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:var(--qx-fs-md);";
-    const label = document.createElement("span"); label.textContent = "পাঠের আকার";
-    const ctl = document.createElement("div"); ctl.style.cssText = "display:flex;align-items:center;gap:8px;";
-    const down = document.createElement("button"); down.type = "button"; down.className = "qx-btn ghost"; down.textContent = "A−"; down.setAttribute("aria-label", "লেখা ছোট করুন");
-    const val = document.createElement("span"); val.style.cssText = "min-width:2.4em;text-align:center;"; val.textContent = need().toBn(qxTfpFont);
-    const up = document.createElement("button"); up.type = "button"; up.className = "qx-btn ghost"; up.textContent = "A+"; up.setAttribute("aria-label", "লেখা বড় করুন");
-    down.onclick = () => { qxTfpApplyFont(root, qxTfpFont - 1); val.textContent = need().toBn(qxTfpFont); };
-    up.onclick = () => { qxTfpApplyFont(root, qxTfpFont + 1); val.textContent = need().toBn(qxTfpFont); };
-    ctl.append(down, val, up); row.append(label, ctl); box.appendChild(row);
+  if (!root || !box) return false;
+  const row = document.createElement("div");
+  row.className = "set-row qx-tfp-setting-row";
+  row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:var(--qx-fs-md);";
+  const label = document.createElement("span"); label.textContent = "পাঠের আকার";
+  const ctl = document.createElement("div"); ctl.style.cssText = "display:flex;align-items:center;gap:8px;";
+  const down = document.createElement("button"); down.type = "button"; down.className = "qx-btn ghost"; down.textContent = "A−"; down.setAttribute("aria-label", "লেখা ছোট করুন");
+  const val = document.createElement("span"); val.style.cssText = "min-width:2.4em;text-align:center;"; val.textContent = need().toBn(qxTfpFont);
+  const up = document.createElement("button"); up.type = "button"; up.className = "qx-btn ghost"; up.textContent = "A+"; up.setAttribute("aria-label", "লেখা বড় করুন");
+  down.onclick = () => { qxTfpApplyFont(root, qxTfpFont - 1); val.textContent = need().toBn(qxTfpFont); };
+  up.onclick = () => { qxTfpApplyFont(root, qxTfpFont + 1); val.textContent = need().toBn(qxTfpFont); };
+  ctl.append(down, val, up); row.append(label, ctl); box.appendChild(row);
 
-    const rl = document.createElement("label");
-    rl.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:var(--qx-fs-md);";
-    const rt = document.createElement("span"); rt.textContent = "আরামদায়ক লাইন";
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = qxTfpRoomy;
-    cb.style.cssText = "width:20px;height:20px;accent-color:var(--qx-main-color);";
-    cb.onchange = () => qxTfpApplyRoomy(root, cb.checked);
-    rl.append(rt, cb); box.appendChild(rl);
-  });
+  const rl = document.createElement("label");
+  rl.className = "set-row qx-tfp-setting-row";
+  rl.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:var(--qx-fs-md);";
+  const rt = document.createElement("span"); rt.textContent = "আরামদায়ক লাইন";
+  const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = qxTfpRoomy;
+  cb.className = "set-switch";
+  cb.setAttribute("aria-label", "আরামদায়ক লাইন");
+  cb.onchange = () => qxTfpApplyRoomy(root, cb.checked);
+  rl.append(rt, cb); box.appendChild(rl);
   return true;
-};
+}
+function qxTfpOpenSettings(){
+  if (!document.querySelector("#app .qx-tfp") || typeof window.qxSheet !== "function") return false;
+  window.qxSheet("তাফসির পাঠের সেটিংস", function(box){ qxTfpAppendSettings(box); });
+  return true;
+}
 
 function renderTafsirPage(){
   const root = document.createElement("div");
@@ -309,6 +315,6 @@ function renderTafsirPage(){
   function renderPage(d){ configure(d); renderTafsirPage(); }
   function openAt(s,a,d){ configure(d); qxTfpOpenAt(s,a); }
   function openSettings(){ return qxTfpOpenSettings(); }
-  return { configure, renderPage, openAt, openSettings, blocks: qxTfpBlocks, fill: qxTfpFill };
+  return { configure, renderPage, openAt, openSettings, appendSettings: qxTfpAppendSettings, blocks: qxTfpBlocks, fill: qxTfpFill };
 })();
 window.qxTfpOpenSettings = function(){ return window.QX_TAFSIR.openSettings(); };

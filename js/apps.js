@@ -2154,16 +2154,22 @@ function qxOpenSettingsPopup(kind) {
     return;
   }
   if (kind === "quran") {
-    const readingLinks = mk("div", "qx-settings-links");
-    [
-      qxRow("translate", "অনুবাদ নির্বাচন", "বাংলা ও ইংরেজি অনুবাদ", function(){ window.qxOpenSettingsPopup("translation"); }),
-      qxRow("auto_stories", "তাফসির নির্বাচন", "পছন্দের তাফসির বেছে নিন", function(){ window.qxOpenSettingsPopup("tafsir"); }),
-      qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); })
-    ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
-    section.appendChild(readingLinks);
+    const tafsirPage = !!document.querySelector("#app .qx-tfp");
+    if (tafsirPage) {
+      if (window.QX_TAFSIR && typeof window.QX_TAFSIR.appendSettings === "function") {
+        window.QX_TAFSIR.appendSettings(section);
+      }
+    } else {
+      const readingLinks = mk("div", "qx-settings-links");
+      [
+        qxRow("translate", "অনুবাদ নির্বাচন", "বাংলা ও ইংরেজি অনুবাদ", function(){ window.qxOpenSettingsPopup("translation"); }),
+        qxRow("auto_stories", "তাফসির নির্বাচন", "পছন্দের তাফসির বেছে নিন", function(){ window.qxOpenSettingsPopup("tafsir"); }),
+        qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); })
+      ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
+      section.appendChild(readingLinks);
 
-    // Screen Wake Lock: preference can be enabled here and is held only inside a reader.
-    if (window.qxWakeLock) {
+      // Screen Wake Lock: preference can be enabled here and is held only inside a reader.
+      if (window.qxWakeLock) {
       const wakeSupported = window.qxWakeLock.supported();
       const wakeRow = mk("label", "set-row");
       const wakeLab = mk("span", "set-label", "স্ক্রিন জাগ্রত রাখুন");
@@ -2186,6 +2192,7 @@ function qxOpenSettingsPopup(kind) {
       wakeRow.appendChild(wakeLab);
       wakeRow.appendChild(wakeSwitch);
       section.appendChild(wakeRow);
+      }
     }
   } else if (kind === "font") {
     section.appendChild(choiceField("অ্যাপের সাইজ", [
@@ -7604,11 +7611,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     else showToast("শব্দের ধরন বাছাই এখন পাওয়া যাচ্ছে না");
   });
 
-  // Tafsir page: reading size and comfortable lines (previously inside the page).
-  makeButton("qxHeaderTafsirSettingsBtn", "text_fields", "তাফসির পাঠের সেটিংস", "পাঠের আকার", function(){
-    if (typeof window.qxTfpOpenSettings !== "function" || !window.qxTfpOpenSettings()) showToast("পাঠের সেটিংস এখন খোলা যাচ্ছে না");
-  });
-
   function syncHeader(nextMode){
     // Source of truth is the app's global `mode` (it can change without qxNavHighlight, e.g. refresh restore).
     activeMode = nextMode || (typeof mode !== "undefined" && mode ? mode : activeMode);
@@ -7621,7 +7623,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     var isQuranPage = activeMode === "quran" && !isQuranHome;
     var pageSearchReady = {
       home: true,
-      quran: isQuranHome || isQuranPage,
+      quran: (isQuranHome || isQuranPage) && !hasPageElement(".qx-tfp"),
       more: true,
       dua: hasPageElement(".qx-dua-headerbar"),
       hadith: typeof window.qxOpenHadithSearch === "function",
@@ -7661,7 +7663,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {
       buttons.qxHeaderDictTypeBtn.hidden = false;
     }
-    if (activeMode === "quran" && hasPageElement(".qx-tfp")) buttons.qxHeaderTafsirSettingsBtn.hidden = false;
   }
 
   if (searchBtn) {
