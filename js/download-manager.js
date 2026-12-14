@@ -975,7 +975,7 @@
     if (typeof TAFSIR_CDN_MAIN !== 'undefined' && TAFSIR_CDN_MAIN !== TAFSIR_CDN) bases.push(TAFSIR_CDN_MAIN);
     if (typeof TAFSIR_RAW_CDN !== 'undefined' && TAFSIR_RAW_CDN) bases.push(TAFSIR_RAW_CDN);
     var lastError = null;
-    var sawNotFound = false;
+    var allNotFound = true;
     for (var b = 0; b < bases.length; b++) {
       for (var attempt = 0; attempt < 3; attempt++) {
         var response;
@@ -986,7 +986,8 @@
           if (attempt < 2) await new Promise(function (resolve) { setTimeout(resolve, 350 * Math.pow(2, attempt)); });
           continue;
         }
-        if (response.status === 404) { sawNotFound = true; break; }
+        if (response.status === 404) break;
+        allNotFound = false;
         if (response.ok) return response;
         if (response.status === 408 || response.status === 429 || response.status >= 500) {
           lastError = new Error('HTTP ' + response.status);
@@ -997,7 +998,7 @@
         break;
       }
     }
-    if (sawNotFound && !lastError) return null;
+    if (allNotFound) return null;
     if (lastError) throw new Error('তাফসির source সাময়িকভাবে পাওয়া যাচ্ছে না · ' + surahNo + ':' + ayahNo + ' · ' + lastError.message);
     return null;
   }
@@ -1881,14 +1882,13 @@
         try {
           if (!navigator.onLine) { toast('ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন'); return; }
           if (!(await networkAllowed())) return;
+          var api = window.qxSurahAudioDownloads;
+          var manifest = await api.manifest();
+          manifestTotalBytes = manifest.reduce(function (sum, item) { return sum + Number(item.bytes || 0); }, 0);
           if (readSettings().confirmAudio) {
             var approved = await confirmAction('১১৪টি পূর্ণ সূরার অডিও ডাউনলোড হবে। মোট ফাইলের আকার প্রায় ' + formatFileSize(manifestTotalBytes) + '। চালিয়ে যাবেন?');
             if (!approved) return;
           }
-          syncBatchButton(true);
-          var api = window.qxSurahAudioDownloads;
-          var manifest = await api.manifest();
-          manifestTotalBytes = manifest.reduce(function (sum, item) { return sum + Number(item.bytes || 0); }, 0);
           syncBatchButton(true);
           var existing = await api.getAll();
           var stateByNumber = new Map(existing.map(function (item) { return [Number(item.number), item.status]; }));
@@ -1957,7 +1957,7 @@
           playButton.prepend(playIcon);
           actions.push(playButton);
           actions.push(createButton('মুছুন', async function () {
-            var approved = await confirmAction('“' + title + '” এর চলমান ডাউনলোড বাতিল করবেন?');
+            var approved = await confirmAction('“' + title + '” Download folder থেকে মুছে ফেলবেন?');
             if (!approved) return;
             try {
               await window.qxSurahAudioDownloads.remove(item.number, item.file);
@@ -1968,6 +1968,17 @@
           }, 'is-quiet'));
         } else if (status.status === 'running' || status.status === 'pending' || status.status === 'paused') {
           actions.push(createButton('বাতিল', async function () {
+            var approved = await confirmAction('“' + title + '” এর চলমান ডাউনলোড বাতিল করবেন?');
+            if (!approved) return;
+            try {
+              await window.qxSurahAudioDownloads.remove(item.number, item.file);
+              await refreshSurahAudioRows();
+            } catch (error) {
+              toast('ডাউনলোড বাতিল করা যায়নি');
+            }
+          }, 'is-quiet'));
+        } else {
+          actions.push(createButton('ডাউনলোড', async function () {
             if (!navigator.onLine) { toast('ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন'); return; }
             if (!(await networkAllowed())) return;
             try {
@@ -1982,7 +1993,6 @@
         }
         return actions;
       }
-
       refreshRowsNow = refreshSurahAudioRows;
 
       // Updates the existing rows in place. Only a row whose state changed is touched, so a running
