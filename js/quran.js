@@ -2590,6 +2590,13 @@ function renderTabs(){
     };
     tabsEl.appendChild(b);
   });
+  /* মুসহাফ আলাদা রিডার খোলে; তাই এটি TABS-এর তালিকা-ট্যাব নয় */
+  const mushafButton = document.createElement("button");
+  mushafButton.type = "button";
+  mushafButton.textContent = "মুসহাফ";
+  mushafButton.onclick = () => { if (typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); };
+  tabsEl.appendChild(mushafButton);
+
   /* Tafsir opens its own full-page reader inside the Quran section. */
   const tafsirButton = document.createElement("button");
   tafsirButton.type = "button";
@@ -2601,13 +2608,6 @@ function renderTabs(){
   if (tab === "tafsir") tafsirButton.className = "on";
   tafsirButton.onclick = () => { tab = "tafsir"; qEl.value = ""; renderTabs(); renderHome(); };
   tabsEl.appendChild(tafsirButton);
-
-  /* মুসহাফ আলাদা রিডার খোলে; তাই এটি TABS-এর তালিকা-ট্যাব নয় */
-  const mushafButton = document.createElement("button");
-  mushafButton.type = "button";
-  mushafButton.textContent = "মুসহাফ";
-  mushafButton.onclick = () => { if (typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); };
-  tabsEl.appendChild(mushafButton);
 
 }
 // [TABS: Quran tab bar] end
