@@ -178,7 +178,7 @@ function renderTafsirPage(){
 
   const $ = n => root.querySelector('[data-r="' + n + '"]');
   /* Tafsir-local auto scroll: independent from Quran reader state. */
-  let tfScrollSpeed = 24, tfScrollFrame = 0, tfScrollLast = 0, tfScrollOn = false;
+  let tfScrollSpeed = 24, tfScrollFrame = 0, tfScrollLast = 0, tfScrollOn = false, tfScrollPanelOpen = false;
   const tfScrollWrap = document.createElement("div");
   tfScrollWrap.className = "qx-tfp-scroll-controls";
   tfScrollWrap.innerHTML =
@@ -203,7 +203,7 @@ function renderTafsirPage(){
     tfToggle.querySelector(".ms").textContent = tfScrollOn ? "pause" : "play_arrow";
     tfToggle.setAttribute("aria-label", tfScrollOn ? "অটো স্ক্রল বন্ধ করুন" : "অটো স্ক্রল চালু করুন");
     tfToggle.setAttribute("aria-pressed", String(tfScrollOn));
-    tfTools.hidden = !tfScrollOn;
+    tfTools.hidden = !tfScrollPanelOpen;
   }
   function tfScrollTick(time){
     tfScrollFrame = 0;
@@ -219,7 +219,7 @@ function renderTafsirPage(){
     if(tfScrollOn) tfScrollFrame = requestAnimationFrame(tfScrollTick);
     tfScrollSync();
   }
-  tfToggle.addEventListener("click", () => tfScrollSet(!tfScrollOn));
+  tfToggle.addEventListener("click", () => { tfScrollPanelOpen = true; tfScrollSet(!tfScrollOn); });
   tfTools.querySelector('[data-tf-scroll="slower"]').addEventListener("click", () => {
     const i = tfSpeeds.indexOf(tfScrollSpeed); if(i > 0){ tfScrollSpeed = tfSpeeds[i - 1]; tfScrollSync(); }
   });
