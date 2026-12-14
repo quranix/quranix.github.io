@@ -2590,6 +2590,18 @@ function renderTabs(){
     };
     tabsEl.appendChild(b);
   });
+  /* Tafsir opens its own full-page reader inside the Quran section. */
+  const tafsirButton = document.createElement("button");
+  tafsirButton.type = "button";
+  tafsirButton.textContent = "তাফসির";
+  tafsirButton.setAttribute("role", "tab");
+  tafsirButton.setAttribute("aria-selected", tab === "tafsir" ? "true" : "false");
+  tafsirButton.setAttribute("tabindex", tab === "tafsir" ? "0" : "-1");
+  tafsirButton.setAttribute("aria-controls", "app");
+  if (tab === "tafsir") tafsirButton.className = "on";
+  tafsirButton.onclick = () => { tab = "tafsir"; qEl.value = ""; renderTabs(); renderHome(); };
+  tabsEl.appendChild(tafsirButton);
+
   /* মুসহাফ আলাদা রিডার খোলে; তাই এটি TABS-এর তালিকা-ট্যাব নয় */
   const mushafButton = document.createElement("button");
   mushafButton.type = "button";
@@ -2607,8 +2619,8 @@ function qxRestoreNav(){
   const sv = lsGet("qxNav", null);
   if (!sv || typeof sv !== "object") return;
   if (QX_NAV_MODES.indexOf(sv.mode) !== -1 || (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[sv.mode])) mode = sv.mode;
-  if (sv.tab === "home" || sv.tab === "qmenu" || sv.tab === "tafsir") tab = "all";
-  else if (TABS.some(([k]) => k === sv.tab)) tab = sv.tab;
+  if (sv.tab === "home" || sv.tab === "qmenu") tab = "all";
+  else if (sv.tab === "tafsir" || TABS.some(([k]) => k === sv.tab)) tab = sv.tab;
 }
 /* Remember the current mode and tab across a refresh (key: quranix_view; cleared by a reset). */
 function qxSaveView(){
@@ -2618,8 +2630,8 @@ function qxRestoreView(){
   try {
     var v = lsGet("quranix_view", null); if (!v) return;
     var okModes = ["home","quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict"];
-    var legacyHomeTab = v.tab === "home" || v.tab === "qmenu" || v.tab === "tafsir";
-    var okTab = legacyHomeTab || TABS.some(function(t){ return t[0] === v.tab && t[0] !== "bm"; });
+    var legacyHomeTab = v.tab === "home" || v.tab === "qmenu";
+    var okTab = legacyHomeTab || v.tab === "tafsir" || TABS.some(function(t){ return t[0] === v.tab && t[0] !== "bm"; });
     var okMode = okModes.indexOf(v.mode) >= 0 || !!QX_SECTIONS[v.mode];
     if (okTab) tab = legacyHomeTab ? "all" : v.tab;
     if (okMode && v.mode !== "quran") {
@@ -3084,6 +3096,7 @@ function renderQuranHome(){
   app.innerHTML = "";
   qxPageTransition();
   if (tab === "bm") { tab = "all"; return setMode("saved"); }
+  if (tab === "tafsir") return renderTafsirPage();
   const qVal = qEl.value.trim();
   /* home top boxes are built by buildHero() (4 square tiles) */
   if (last && tab !== "juz" && tab !== "all") {
