@@ -2561,7 +2561,7 @@ function stripBismillah(text, surahNo, ayahNo){
 
 // [TABS: Quran tab bar] start
 function renderTabs(){
-  const selectedTab = TABS.some(([key]) => key === tab) ? tab : "all";
+  const selectedTab = tab === "tafsir" ? "tafsir" : (TABS.some(([key]) => key === tab) ? tab : "all");
   tabsEl.setAttribute("role", "tablist");
   tabsEl.setAttribute("aria-label", "কুরআন ব্রাউজের ধরন");
   tabsEl.innerHTML = "";
