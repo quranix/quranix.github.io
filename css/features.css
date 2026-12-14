@@ -135,7 +135,7 @@
   line-height: 2.1;
 }
 
-.ayah .bn,.aotd-bn,.tafseer-body,.note-box {
+.ayah .bn,.aotd-bn,.note-box {
   overflow-wrap: anywhere;
 }
 
@@ -6825,108 +6825,6 @@ body.inside-page .ayah .bn {
 /* [SETTINGS] end */
 
 
-
-/* [TAFSIR-REDESIGN] start - ayah tafsir popup */
-/* One spacing everywhere: --qx-tafsir-pad (header, body, blocks, footer) */
-.qx-tafsir-overlay .qx-tafsir-modal {
-  --qx-tafsir-pad: calc(16px * var(--qx-scale));
-  width: min(720px, calc(100vw - 24px));
-  max-width: 720px;
-  max-height: min(85vh, 800px);
-  display: flex;
-  flex-direction: column;
-}
-
-.qx-tafsir-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: var(--qx-tafsir-pad);
-  border-bottom: 1px solid var(--qx-border);
-  background: var(--qx-card-bg);
-}
-
-.qx-tafsir-header-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.qx-tafsir-title { font-size: var(--qx-fs-lg); font-weight: 700; line-height: 1.4; color: var(--qx-text-color); margin: 0; }
-.qx-tafsir-subtitle { font-size: var(--qx-fs-sm); color: var(--qx-meta-color); line-height: 1.4; }
-
-.qx-tafsir-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--qx-tafsir-pad);
-  padding: var(--qx-tafsir-pad);
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.qx-tafsir-ar,
-.qx-tafsir-bn,
-.qx-tafsir-block {
-  padding: var(--qx-tafsir-pad);
-  border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius);
-  background: var(--qx-card-bg);
-  color: var(--qx-text-color);
-}
-
-.qx-tafsir-ar {
-  font-family: "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", serif;
-  font-size: calc(28px * var(--qx-scale));
-  line-height: 2;
-  text-align: right;
-  direction: rtl;
-  background: color-mix(in srgb, var(--qx-main-color) 4%, var(--qx-card-bg));
-}
-
-.qx-tafsir-bn { font-size: var(--qx-fs-md); line-height: 1.9; }
-
-/* Small tafsir blocks */
-.qx-tafsir-content {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--qx-tafsir-pad) * 0.6);
-  font-size: var(--qx-fs-md);
-  line-height: 2;
-  color: var(--qx-text-color);
-  overflow-wrap: anywhere;
-}
-.qx-tafsir-content .qx-tafsir-block { margin: 0; }
-.qx-tafsir-content .qx-tfp-h { margin: 0; }
-
-/* Footer: previous | next, with a full-width page button below */
-.qx-tafsir-nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: calc(var(--qx-tafsir-pad) * 0.6);
-  padding: var(--qx-tafsir-pad);
-  padding-bottom: calc(var(--qx-tafsir-pad) + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--qx-border);
-  background: var(--qx-card-bg);
-}
-.qx-tafsir-nav > button { width: 100%; justify-content: center; }
-.qx-tafsir-nav > button:disabled { opacity: .45; }
-.qx-tafsir-nav > .qx-tafsir-pagebtn { grid-column: 1 / -1; }
-
-@media (max-width: 600px) {
-  .qx-tafsir-overlay .qx-tafsir-modal {
-    --qx-tafsir-pad: calc(14px * var(--qx-scale));
-    width: 100vw;
-    max-width: 100vw;
-    max-height: 100dvh;
-    border-radius: 0;
-    margin: 0;
-  }
-  .qx-tafsir-ar { font-size: calc(24px * var(--qx-scale)); }
-}
-
-[data-theme="dark"] .qx-tafsir-ar {
-  background: color-mix(in srgb, var(--qx-main-color) 8%, var(--qx-card-bg));
-}
-/* [TAFSIR-REDESIGN] end */
 
 /* ===== Tafsir page (QX-TFP) start ===== */
 /* One gap between all sections (--qx-tfp-gap), top to bottom; no side padding of its own (the main padding is enough) */
