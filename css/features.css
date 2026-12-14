@@ -2131,12 +2131,7 @@ nav button.on .dua-ic {
   line-height: 1.65;
 }
 
-@media(max-width:520px){
-body.inside-page .ayah:not(.hadith-local) .no>span:first-child {
-    flex: 1 1 100%;
-  }
 
-}
 
 .hadith-pkg .sub {
   font-size: var(--qx-fs-sm);
