@@ -3388,19 +3388,6 @@ function ayahCard(label, ar, bn, a, removable){
     const isRead = goalData.readKeys.includes(k);
     if (isRead) d.classList.add("read-done");
 
-    const readBtn = document.createElement("button");
-    readBtn.type = "button";
-    readBtn.setAttribute("aria-label", "পড়া হয়েছে");
-    readBtn.className = "icon-btn";
-    readBtn.title = "পড়া হয়েছে";
-    readBtn.textContent = isRead ? "{{check_circle:f}}" : "{{radio_button_unchecked}}";
-    readBtn.onclick = () => {
-      const nowRead = toggleReadAyah(k);
-      readBtn.textContent = nowRead ? "{{check_circle:f}}" : "{{radio_button_unchecked}}";
-      d.classList.toggle("read-done", nowRead);
-      qxClickFx(readBtn);
-    };
-    addMenu(50, () => (goalData.readKeys.includes(k) ? "{{check_circle:f}} পড়া হয়েছে" : "{{radio_button_unchecked}} পড়া হয়েছে"), () => readBtn.onclick());
     const noteBtn = document.createElement("button");
     noteBtn.className = "icon-btn";
     noteBtn.title = "ব্যক্তিগত নোট লিখুন";
