@@ -295,7 +295,7 @@ function renderTafsirPage(){
     goTo(keep.s, keep.a);
   };
   const composed = () => metaEl.textContent + " — " + bookName() + "\n\n" + rawText;
-  $("copybtn").onclick = () => { if (rawText && typeof copyText === "function") need().copyText(composed(), "তাফসির কপি করা হয়েছে"); };
+  $("copybtn").onclick = () => { if (rawText && typeof need().copyText === "function") need().copyText(composed(), "তাফসির কপি করা হয়েছে"); };
   $("sharebtn").onclick = () => { if (rawText) need().shareTextOrCopy(composed(), "Quranix — তাফসির", "তাফসির কপি করা হয়েছে"); };
 
   say("তাফসির লোড হচ্ছে…");
