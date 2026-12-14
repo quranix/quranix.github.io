@@ -317,9 +317,6 @@
     return {plain,rosette};
   }
   async function fetchIndopakFrames(){
-    /* Without DecompressionStream (older browsers) the uncompressed .svg file is used. */
-    const canGunzip=typeof DecompressionStream==="function";
-    const ext=canGunzip?".svg.gz":".svg";
     const load=async name=>{
       const response=await fetch("./images/mushaf-indopak-"+name+".svg");
       if(!response.ok) throw new Error("ইন্দোপাক মুসহাফের "+name+" ফ্রেম লোড করা যায়নি");
