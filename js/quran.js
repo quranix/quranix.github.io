@@ -2636,6 +2636,12 @@ function renderTabs(){
     };
     tabsEl.appendChild(b);
   });
+  /* মুসহাফ আলাদা রিডার খোলে; তাই এটি TABS-এর তালিকা-ট্যাব নয় */
+  const mushafButton = document.createElement("button");
+  mushafButton.type = "button";
+  mushafButton.textContent = "মুসহাফ";
+  mushafButton.onclick = () => { if (typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); };
+  tabsEl.appendChild(mushafButton);
 
 }
 // [TABS: Quran tab bar] end
@@ -3858,7 +3864,7 @@ window.qxInvalidateReaderRender = function(){
 /* On the Home and My Space pages the header search button shows a globe (public); other pages keep the search icon. */
 function qxSetHeaderSearchIcon(btn, isGlobal){
   const ms = btn.querySelector(".ms");
-  if (ms) ms.textContent = isGlobal ? "public" : "search";
+  if (ms) ms.textContent = isGlobal ? "manage_search" : "search";
   const label = isGlobal ? "গ্লোবাল সার্চ" : "কুরআন সার্চ";
   btn.setAttribute("aria-label", label);
   btn.title = label;

@@ -577,7 +577,7 @@ function qxMainHeaderTitle(title){
   if (mode === "tracker") return "ট্র্যাকার";
   if (mode === "asma") return "৯৯ নাম";
   if (mode === "hijri") return "হিজরি ক্যালেন্ডার";
-  if (mode === "more") return clean || "My Space";
+  if (mode === "more") return clean || "সংগ্রহ";
 
   // Inside a section under More, the header shows the section name.
   if (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[mode] && QX_SECTIONS[mode].title) {
@@ -867,7 +867,8 @@ function renderHomeDashboard(){
       items: [
         { id:"prayer", icon:"mosque", title:"নামাজ", sub:"নামাজের সময় ও কিবলা", action:function(){ setMode("prayer"); } },
         { id:"quran", icon:"menu_book", title:"আল-কুরআন", sub:"সূরা, পারা ও বিষয়ভিত্তিক পাঠ", action:function(){ tab="all"; renderTabs(); setMode("quran"); } },
-        { id:"dua", icon:"volunteer_activism", title:"দোয়া ও তাসবিহ", sub:"দোয়া পড়ুন ও তাসবিহ গণনা করুন", action:function(){ setMode("dua"); } },
+        { id:"mushaf", icon:"auto_stories", title:"মুসহাফ পাঠ", sub:"১৫ লাইনের ইন্দোপাক ও মদিনা মুসহাফ", action:function(){ if(typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); } },
+        { id:"dua", icon:"i_dua", title:"দোয়া ও তাসবিহ", sub:"দোয়া পড়ুন ও তাসবিহ গণনা করুন", action:function(){ setMode("dua"); } },
         { id:"hadith", icon:"auto_stories", title:"হাদিস", sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ", action:function(){ setMode("hadith"); } }
       ]
     },
@@ -877,7 +878,7 @@ function renderHomeDashboard(){
         { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"দৈনন্দিন আমলের অগ্রগতি", action:function(){ setMode("tracker"); } },
         { id:"ramadan", icon:"event", title:"রমজান", sub:"রমজানের তথ্য ও আমল", action:function(){ setMode("ramadan"); } },
         { id:"hijri", icon:"calendar_month", title:"হিজরি ক্যালেন্ডার", sub:"হিজরি তারিখ ও মাস", action:function(){ setMode("hijri"); } },
-        { id:"asma", icon:"auto_awesome", title:"আসমাউল হুসনা", sub:"আল্লাহর সুন্দর নামসমূহ", action:function(){ setMode("asma"); } }
+        { id:"asma", icon:"i_asma", title:"আসমাউল হুসনা", sub:"আল্লাহর সুন্দর নামসমূহ", action:function(){ setMode("asma"); } }
       ]
     }
   ];
@@ -926,7 +927,7 @@ function renderHomeDashboard(){
 
 // [PAGE: My Space] start
 function renderMySpace(){
-  showOther("My Space");
+  showOther("সংগ্রহ");
   function _ls(k, def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v!=null?v:def; }catch(e){ return def; } }
   const highlightsCount = (function(){ try{ const h=_ls("highlights",{}); return Object.keys(h).length; }catch(e){ return 0; } })();
   const notesCount = (function(){ try{ const n=_ls("notes",{}); return Object.keys(n).length; }catch(e){ return 0; } })();
@@ -966,7 +967,7 @@ function renderMySpace(){
       items: [
         { id:"audio_resume", icon:"play_circle", title:"অডিও চালিয়ে যান", sub: audioLast? ("সূরা "+audioLast.s+" · আয়াত "+audioLast.a) : "শেষ অডিও থেকে শুরু করুন", action:function(){ if(window.qxResumeLastAudio) { if(!window.qxResumeLastAudio()) showToast("কোনো অডিও ইতিহাস নেই"); } } },
         { id:"collections", icon:"collections_bookmark", title:"স্টাডি কালেকশন", sub:"বিষয়ভিত্তিক সংগ্রহ", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("collections"); } },
-        { id:"flashcards", icon:"auto_stories", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } }
+        { id:"flashcards", icon:"style", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } }
       ]
     },
     {
@@ -1186,7 +1187,7 @@ function renderMySpace(){
   }
 
   function renderFlashcards(){
-    renderListPage("{{auto_stories}} ফ্ল্যাশকার্ড", function(app){
+    renderListPage("{{style}} ফ্ল্যাশকার্ড", function(app){
       const cards=_ls("flashcards",[]);
       const due = cards.filter(c=> !c.due || c.due <= Date.now());
       const card=_mk("div","ayah qx-sec-card");
@@ -2964,7 +2965,7 @@ function renderPrayerLearnView(){
   if(currentChapterId){
     const ch = NAMAZ_NABVI_DATA.find(c=>c.id===currentChapterId);
     if(ch){
-      qxPrayerShowOther('{{school}} ' + ch.title);
+      qxPrayerShowOther('{{i_learn}} ' + ch.title);
       const wrap = mk('div','qx-nm qx-sec-page');
 
       const back = qxNmBtn('qx-nm-back', 'সব অধ্যায়', 'left', ()=>{ window.qxNamazChapter=null; renderPrayerLearnView(); });
@@ -3031,7 +3032,7 @@ function renderPrayerLearnView(){
   }
 
   // List view
-  qxPrayerShowOther('{{school}} নামাজ শিক্ষা');
+  qxPrayerShowOther('{{i_learn}} নামাজ শিক্ষা');
   const container = mk('div','qx-nm qx-sec-page');
 
   const introCard = mk('div','ayah qx-sec-card');
@@ -3130,7 +3131,7 @@ function renderPrayer(){
 
   // Sub-navigation tabs for Prayer Times and Qibla Compass
   const subTabs = mk("div", "p3-tabs");
-  [["learn","{{school}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{explore}} কিবলা"]].forEach(([k, label]) => {
+  [["learn","{{i_learn}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{explore}} কিবলা"]].forEach(([k, label]) => {
     const b = mk("button", prayerSubTab === k ? "on" : "", label);
     b.onclick = () => { prayerSubTab = k; renderPrayer(); };
     subTabs.appendChild(b);
