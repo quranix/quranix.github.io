@@ -316,6 +316,31 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(new Request(request, { cache: 'no-store' })));
     return;
   }
+  if (url.pathname.endsWith('/audio/surah-audio-manifest.json')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(new Request(request, { cache: 'no-store' }));
+        if (response && response.ok) {
+          const body = await response.clone().text();
+          const rows = JSON.parse(body);
+          if (!Array.isArray(rows) || rows.length !== 114) {
+            throw new Error('Invalid surah audio manifest');
+          }
+          await cache.put(request, response.clone());
+          return response;
+        }
+      } catch (error) {}
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      return new Response('Surah audio manifest unavailable', {
+        status: 503,
+        statusText: 'Service Unavailable',
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    })());
+    return;
+  }
   if (/\.(mp3|m4a|ogg|wav|aac)$/i.test(url.pathname)) return;
   // Madinah Mushaf is stored only after the user's explicit Download Manager action.
   if (/\/data\/mushaf-madina-15\.json$|\/fonts\/digitalkhatt-new-madina-vf\.woff2$/i.test(url.pathname)) return;
