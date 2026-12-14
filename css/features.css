@@ -6861,6 +6861,16 @@ body.inside-page .ayah .bn {
 .qx-tfp-nav > button:disabled { opacity: .45; }
 .qx-tfp-credit { margin: 0; text-align: center; color: var(--qx-meta-color); font-size: var(--qx-fs-xs); }
 @media (min-width: 600px) { .qx-tfp-ar { font-size: calc(30px * var(--qx-scale)); } }
+
+/* Tafsir floating auto-scroll controls */
+.qx-tfp-scroll-controls { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 7px; }
+.qx-tfp-scroll-toggle, .qx-tfp-scroll-tools button { display: inline-flex; align-items: center; justify-content: center; width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: 0; border: 0; outline: 0; border-radius: 50%; background: var(--qx-main-color); color: var(--qx-on-main); box-shadow: 0 3px 12px rgba(0,0,0,.18); cursor: pointer; }
+.qx-tfp-scroll-toggle .ms, .qx-tfp-scroll-tools .ms { font-size: 21px; line-height: 1; }
+.qx-tfp-scroll-tools { display: flex; align-items: center; gap: 4px; padding: 4px; border: 0; border-radius: 999px; background: var(--qx-card-bg); box-shadow: 0 3px 12px rgba(0,0,0,.16); }
+.qx-tfp-scroll-tools[hidden] { display: none; }
+.qx-tfp-scroll-tools button { width: 34px; min-width: 34px; height: 34px; min-height: 34px; background: var(--qx-tile-bg); color: var(--qx-text-color); box-shadow: none; }
+.qx-tfp-scroll-tools output { min-width: 32px; color: var(--qx-text-color); font-size: var(--qx-fs-sm); font-weight: 700; text-align: center; }
+.qx-tfp-scroll-tools button:disabled { opacity: .35; cursor: not-allowed; }
 /* ===== Tafsir page (QX-TFP) end ===== */
 
 /* [APP-UPDATE-UI] start */
