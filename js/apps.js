@@ -2156,8 +2156,40 @@ function qxOpenSettingsPopup(kind) {
   if (kind === "quran") {
     const tafsirPage = !!document.querySelector("#app .qx-tfp");
     if (tafsirPage) {
+      const fontLinks = mk("div", "qx-settings-links");
+      const fontRow = qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); });
+      fontRow.classList.add("qx-settings-card");
+      fontLinks.appendChild(fontRow);
+      section.appendChild(fontLinks);
+
       if (window.QX_TAFSIR && typeof window.QX_TAFSIR.appendSettings === "function") {
         window.QX_TAFSIR.appendSettings(section);
+      }
+
+      // Screen Wake Lock: keep the screen awake while reading tafsir.
+      if (window.qxWakeLock) {
+        const wakeSupported = window.qxWakeLock.supported();
+        const wakeRow = mk("label", "set-row");
+        const wakeLab = mk("span", "set-label", "স্ক্রিন জাগ্রত রাখুন");
+        wakeLab.appendChild(mk("small", "qx-g-hint", wakeSupported ? "তাফসির পড়ার সময় স্ক্রিন বন্ধ হওয়া ঠেকায়; ব্যাটারি বেশি খরচ হতে পারে" : "এই ব্রাউজারে স্ক্রিন জাগ্রত রাখার সুবিধা সমর্থিত নয়"));
+        const wakeSwitch = document.createElement("input");
+        wakeSwitch.type = "checkbox";
+        wakeSwitch.className = "set-switch";
+        wakeSwitch.checked = window.qxWakeLock.enabled();
+        wakeSwitch.disabled = !wakeSupported;
+        wakeSwitch.setAttribute("aria-label", "স্ক্রিন জাগ্রত রাখুন");
+        wakeSwitch.onchange = async function(){
+          const held = await window.qxWakeLock.setEnabled(wakeSwitch.checked);
+          if (!wakeSwitch.checked) return;
+          const inReader = document.body.classList.contains("reader-active");
+          showToast(inReader && !held
+            ? "এখন স্ক্রিন জাগিয়ে রাখা যায়নি। ব্যাটারি সেভার বন্ধ করে আবার চেষ্টা করুন।"
+            : "পড়ার সময় স্ক্রিন জাগ্রত রাখা হবে");
+        };
+        wakeRow.appendChild(qxSetIco("wb_sunny"));
+        wakeRow.appendChild(wakeLab);
+        wakeRow.appendChild(wakeSwitch);
+        section.appendChild(wakeRow);
       }
     } else {
       const readingLinks = mk("div", "qx-settings-links");
