@@ -2556,8 +2556,20 @@ summary.set-title::after {
   }
 
 body.inside-page .ayah .no {
-    align-items: flex-start;
-    row-gap: 8px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+body.inside-page .ayah .no > .ayah-number {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+body.inside-page .ayah-actions {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    width: auto;
   }
 
 }
@@ -3829,7 +3841,9 @@ body .audio-bar.with-nav {
 @media(max-width:520px){
 body.inside-page .ayah-actions {
     gap: 5px;
-    width: 100%;
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
     justify-content: flex-end;
   }
 
@@ -3875,7 +3889,7 @@ body.inside-page .ayah-actions {
 
 @media(max-width:360px){
 body.inside-page .ayah-actions {
-    justify-content: flex-start;
+    justify-content: flex-end;
   }
 
 }
