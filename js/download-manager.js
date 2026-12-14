@@ -54,6 +54,7 @@
 .qx-dl-act { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
 .qx-dl-act button { display:inline-flex; align-items:center; justify-content:center; gap:5px; width:auto; min-width:0; margin:0; padding:8px 12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:transparent; color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); font-weight:700; line-height:1.3; white-space:nowrap; cursor:pointer; }
 .qx-dl-act button .ms { font-size:17px; line-height:1; }
+.qx-dl-act button.qx-dl-progress-button { border-color:var(--qx-main-color); background:linear-gradient(90deg,var(--qx-main-soft) 0 var(--qx-dl-progress,0%),transparent var(--qx-dl-progress,0%)); }
 .qx-dl-progress { display:none; width:100%; height:5px; margin-top:5px; overflow:hidden; border-radius:var(--qx-radius-pill); background:var(--qx-border); }
 .qx-dl-progress.is-active { display:block; }
 .qx-dl-progress span { display:block; width:0; height:100%; border-radius:inherit; background:var(--qx-main-color); transition:width .2s ease; }
@@ -1940,7 +1941,7 @@
 
       var surahRows = new Map();   // surah number -> { row, title, mode, stateText }
 
-      function surahAudioActions(item, title, status, complete) {
+      function surahAudioActions(item, title, status, complete, percent) {
         var actions = [];
         if (complete) {
           var playButton = createButton('চালু করুন', async function () {
@@ -1968,7 +1969,7 @@
             }
           }, 'is-quiet'));
         } else if (status.status === 'running' || status.status === 'pending' || status.status === 'paused') {
-          actions.push(createButton('বাতিল', async function () {
+          var cancelButton = createButton('বাতিল', async function () {
             var approved = await confirmAction('“' + title + '” এর চলমান ডাউনলোড বাতিল করবেন?');
             if (!approved) return;
             try {
@@ -1977,7 +1978,10 @@
             } catch (error) {
               toast('ডাউনলোড বাতিল করা যায়নি');
             }
-          }, 'is-quiet'));
+          }, 'is-quiet');
+          cancelButton.classList.add('qx-dl-progress-button');
+          cancelButton.style.setProperty('--qx-dl-progress', Math.max(0, Math.min(100, Number(percent) || 0)) + '%');
+          actions.push(cancelButton);
         } else {
           actions.push(createButton('ডাউনলোড', async function () {
             if (!navigator.onLine) { toast('ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন'); return; }
@@ -2038,7 +2042,7 @@
             : null;
           var title = bnDigits(item.number) + '. ' +
             (meta && meta.bn ? meta.bn : ('সূরা ' + bnDigits(item.number)));
-            var row = makeCard('audio', title, stateText, complete, surahAudioActions(item, title, status, complete));
+            var row = makeCard('audio', title, stateText, complete, surahAudioActions(item, title, status, complete, percent));
             row.dataset.qxCategory = 'audio';
             var progressTrack = document.createElement('div');
             progressTrack.className = 'qx-dl-progress';
@@ -2068,10 +2072,14 @@
             entry.progressTrack.classList.toggle('is-active', active);
             if (entry.progressFill) entry.progressFill.style.width = percent + '%';
           }
+          if (active) {
+            var progressButton = entry.row.querySelector('.qx-dl-progress-button');
+            if (progressButton) progressButton.style.setProperty('--qx-dl-progress', percent + '%');
+          }
           if (entry.mode !== mode) {
             var actionBox = entry.row.querySelector('.qx-dl-act');
             if (actionBox) {
-              actionBox.replaceChildren.apply(actionBox, surahAudioActions(item, entry.title, status, complete));
+              actionBox.replaceChildren.apply(actionBox, surahAudioActions(item, entry.title, status, complete, percent));
             }
             entry.mode = mode;
             changed = true;
