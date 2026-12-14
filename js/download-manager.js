@@ -24,8 +24,9 @@
 .qx-file-folders { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 14px; }
 .qx-file-list .dl-item { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; box-sizing:border-box; text-align:left; background:var(--qx-card-bg); color:var(--qx-text-color); }
 .qx-file-section-title { color:var(--qx-main-color); font-size:var(--qx-fs-md); font-weight:700; grid-column:1/-1; }
-.qx-file-folder { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; width:100%; padding:13px 38px 13px 13px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; cursor:pointer; }
-.qx-file-folder b { font-size:var(--qx-fs-sm); }
+.qx-file-folder { position:relative; display:flex; flex-direction:row; align-items:center; gap:10px; min-width:0; width:100%; padding:13px 38px 13px 13px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; cursor:pointer; }
+.qx-file-folder-text { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; }
+.qx-file-folder b { font-size:var(--qx-fs-sm); line-height:1.4; }
 .qx-file-folder small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
 .qx-file-folder > .ms { color:var(--qx-main-color); font-size:25px; flex:0 0 25px; }
 .qx-file-storage { grid-column:1/-1; min-width:0; padding:12px; margin:0 0 4px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); }
@@ -89,6 +90,8 @@
   var audioConnections = new Set();
   var contentConnections = new Set();
   var activeJob = null;
+  var startingJob = false;
+  var surahBatch = null; // the running "download all surahs" loop
   var renderSequence = 0;
   var currentFolder = null;
   var settingsOpen = false;
@@ -98,6 +101,7 @@
   var fullAudioPollTimer = null;
   var fullAudioRenderToken = 0;
   var fullAudioStatusesCache = [];
+  var refreshRowsNow = null;
 
   function safeJsonParse(value, fallback) {
     try {
@@ -359,6 +363,12 @@
   // Browser downloads in progress: surah number -> bytes so far and a way to stop.
   var webDownloads = new Map();
 
+  function stopWebSurahDownloads() {
+    if (surahBatch) surahBatch.stopped = true;
+    webDownloads.forEach(function (job) { job.controller.abort(); });
+    webDownloads.clear();
+  }
+
   function webDownloadStatus(number, fileName) {
     var job = webDownloads.get(Number(number));
     if (!job) return null;
@@ -531,7 +541,7 @@
       if (job.controller.signal.aborted) return { number: key, fileName: file, status: 'not_downloaded' };
       throw error;
     } finally {
-      webDownloads.delete(key);
+      if (webDownloads.get(key) === job) webDownloads.delete(key);
     }
     return { number: key, fileName: file, status: 'complete' };
   }
@@ -651,21 +661,47 @@
     }
   }
 
+  // The app's confirm dialog can open behind this full-screen page (z-index 99000),
+  // which makes every button that asks first look dead. So the page has its own.
   function confirmAction(message) {
-    if (typeof window.qxConfirmAsync === 'function') {
-      return window.qxConfirmAsync(message);
-    }
-    if (typeof window.qxShowConfirm === 'function') {
-      return new Promise(function (resolve) {
-        window.qxShowConfirm(message, function () {
-          resolve(true);
-        }, function () {
-          resolve(false);
-        }, { title: 'নিশ্চিত করুন' });
-      });
-    }
-    toast('Quranix কনফার্ম ডায়ালগ লোড হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
-    return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var wrap = document.createElement('div');
+      wrap.className = 'qx-dm-confirm';
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(0,0,0,.55);';
+      var card = document.createElement('div');
+      card.setAttribute('role', 'alertdialog');
+      card.setAttribute('aria-modal', 'true');
+      card.style.cssText = 'width:100%;max-width:340px;box-sizing:border-box;padding:18px;border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);background:var(--qx-card-bg);color:var(--qx-text-color);display:flex;flex-direction:column;gap:12px;';
+      var title = document.createElement('b');
+      title.style.cssText = 'font-size:var(--qx-fs-md);';
+      title.textContent = 'নিশ্চিত করুন';
+      var note = document.createElement('div');
+      note.style.cssText = 'font-size:var(--qx-fs-sm);line-height:1.6;';
+      note.textContent = message;
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;';
+      function done(value) {
+        window.removeEventListener('popstate', onBack);
+        wrap.remove();
+        resolve(value);
+      }
+      function onBack() { done(false); }
+      function btn(text, primary, value) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = text;
+        b.style.cssText = 'flex:1 1 0;min-width:0;padding:10px 8px;border-radius:var(--qx-radius-pill);font:inherit;font-size:var(--qx-fs-sm);font-weight:700;cursor:pointer;border:1px solid ' +
+          (primary ? 'var(--qx-main-color);background:var(--qx-main-soft);color:var(--qx-main-color);' : 'var(--qx-border);background:transparent;color:var(--qx-text-color);');
+        b.onclick = function () { done(value); };
+        return b;
+      }
+      row.append(btn('না', false, false), btn('হ্যাঁ', true, true));
+      card.append(title, note, row);
+      wrap.appendChild(card);
+      wrap.addEventListener('click', function (event) { if (event.target === wrap) done(false); });
+      window.addEventListener('popstate', onBack);
+      document.body.appendChild(wrap);
+    });
   }
 
   // ---- Network: native Android detection, browser fallback ----
@@ -700,6 +736,10 @@
   function handleNetworkChange(status) {
     latestNativeNetworkStatus = status || latestNativeNetworkStatus;
     var kind = networkKindFromStatus(status);
+    if (kind === 'cellular' && !readSettings().mobileData && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
+      stopWebSurahDownloads();
+      toast('মোবাইল ডেটায় যাওয়ায় সূরার অডিও ডাউনলোড বন্ধ করা হয়েছে');
+    }
     var job = activeJob;
     if (!job || job.finished || job.paused) return;
     if (readSettings().mobileData || kind !== 'cellular') return;
@@ -870,56 +910,54 @@
       throw new Error('বর্তমান Quran reader-এর loadSurahAyahs() পাওয়া যায়নি');
     }
 
-    var previousEdition = currentEdition;
+    // An older loadSurahAyahs(n) ignores the edition and would save the wrong text.
+    if (loadSurahAyahs.length < 2) {
+      throw new Error('loadSurahAyahs() আপডেট করা হয়নি');
+    }
+
     var list = await getSurahList();
 
-    try {
-      currentEdition = String(id);
+    for (var surahNo = 1; surahNo <= 114; surahNo++) {
+      await waitIfPaused(job);
 
-      for (var surahNo = 1; surahNo <= 114; surahNo++) {
-        await waitIfPaused(job);
+      var key = 'translation|' + id + '|' + surahNo;
+      var cached = await contentGet(key);
+      var expected = Number(list[surahNo - 1].numberOfAyahs || 0);
 
-        var key = 'translation|' + id + '|' + surahNo;
-        var cached = await contentGet(key);
-        var expected = Number(list[surahNo - 1].numberOfAyahs || 0);
-
-        if (!Array.isArray(cached) || cached.length !== expected ||
-            !cached.every(function (row, index) {
-              return Number(row.no) === index + 1 &&
-                String(row.ar || '').trim() &&
-                String(row.bn || '').trim();
+      if (!Array.isArray(cached) || cached.length !== expected ||
+          !cached.every(function (row, index) {
+            return Number(row.no) === index + 1 &&
+              String(row.ar || '').trim() &&
+              String(row.bn || '').trim();
+          })) {
+        await contentDelete(key);
+        var rows = await loadSurahAyahs(surahNo, String(id));
+        if (!Array.isArray(rows) || rows.length !== expected ||
+            !rows.every(function (row) {
+              return String(row.ar || '').trim() && String(row.bn || '').trim();
             })) {
-          await contentDelete(key);
-          var rows = await loadSurahAyahs(surahNo);
-          if (!Array.isArray(rows) || rows.length !== expected ||
-              !rows.every(function (row) {
-                return String(row.ar || '').trim() && String(row.bn || '').trim();
-              })) {
-            throw new Error('অনুবাদের তথ্য অসম্পূর্ণ: সূরা ' + surahNo);
-          }
-
-          cached = rows.map(function (row, index) {
-            return {
-              no: Number(row.no || index + 1),
-              ar: String(row.ar || ''),
-              bn: String(row.bn || '')
-            };
-          });
-
-          await contentPut(key, cached);
+          throw new Error('অনুবাদের তথ্য অসম্পূর্ণ: সূরা ' + surahNo);
         }
 
-        job.done = surahNo;
-        job.bytes += new Blob([JSON.stringify(cached)]).size;
-        setProgress(job, 'অনুবাদ ডাউনলোড হচ্ছে');
-        updatePackageRecord(job.key, {
-          done: job.done,
-          bytes: job.bytes,
-          updated: new Date().toISOString()
+        cached = rows.map(function (row, index) {
+          return {
+            no: Number(row.no || index + 1),
+            ar: String(row.ar || ''),
+            bn: String(row.bn || '')
+          };
         });
+
+        await contentPut(key, cached);
       }
-    } finally {
-      currentEdition = previousEdition;
+
+      job.done = surahNo;
+      job.bytes += new Blob([JSON.stringify(cached)]).size;
+      setProgress(job, 'অনুবাদ ডাউনলোড হচ্ছে');
+      updatePackageRecord(job.key, {
+        done: job.done,
+        bytes: job.bytes,
+        updated: new Date().toISOString()
+      });
     }
   }
 
@@ -1096,11 +1134,24 @@
   }
 
   async function runPackage(type, id, label) {
-    if (activeJob && !activeJob.finished) {
+    // startingJob covers the awaits (network check, confirm) before activeJob is set.
+    if (startingJob || (activeJob && !activeJob.finished)) {
       toast('আগের ডাউনলোডটি আগে শেষ বা বাতিল করুন');
       return;
     }
 
+    var job = null;
+    startingJob = true;
+    try {
+      job = await prepareJob(type, id, label);
+      if (job) activeJob = job;
+    } finally {
+      startingJob = false;
+    }
+    if (job) await executeJob(job);
+  }
+
+  async function prepareJob(type, id, label) {
     if (!navigator.onLine) {
       toast('ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন');
       return;
@@ -1143,7 +1194,12 @@
       finished: false
     };
 
-    activeJob = job;
+    return job;
+  }
+
+  async function executeJob(job) {
+    var type = job.type;
+    var id = job.id;
     updatePackageRecord(job.key, {
       type: type,
       id: String(id),
@@ -1239,8 +1295,15 @@
     );
     if (!approved) return;
 
-    await removePackageData(type, id);
+    toast('মুছে ফেলা হচ্ছে…');
+    try {
+      await removePackageData(type, id);
+    } catch (error) {
+      toast('মুছে ফেলা যায়নি: ' + (error.message || 'অজানা সমস্যা'));
+      return;
+    }
 
+    all = readPackageMeta();
     delete all[key];
     writePackageMeta(all);
     toast('ডাউনলোড মুছে ফেলা হয়েছে');
@@ -1423,7 +1486,7 @@
       }, 'is-primary'));
     }
     actions.push(createButton('মুছুন', function () {
-      deletePackage(record.type, record.id);
+      deletePackage(type, record.id || key.split('|')[1]);
     }, 'is-quiet'));
 
     var row = makeCard(type, record.label || key, stateText, record.status === 'complete', actions);
@@ -1559,7 +1622,10 @@
         var chevron = document.createElement('span');
         chevron.className = 'qx-file-chevron';
         chevron.textContent = '›';
-        btn.append(icon, name, count, chevron);
+        var text = document.createElement('span');
+        text.className = 'qx-file-folder-text';
+        text.append(name, count);
+        btn.append(icon, text, chevron);
         btn.onclick = function () { goFolder(key); };
         folders.appendChild(btn);
       });
@@ -1585,7 +1651,7 @@
       updateHeader();
       var searching = !settingsOpen && !activeFolder && !!search.value.trim();
       var rootView = !settingsOpen && !activeFolder;
-      storage.style.display = settingsOpen ? 'none' : '';
+      storage.style.display = rootView ? '' : 'none';
       search.style.display = rootView ? '' : 'none';
       folders.style.display = (settingsOpen || activeFolder || searching) ? 'none' : '';
       if (!settingsOpen && !activeFolder && !searching) renderFoldersUI();
@@ -1701,6 +1767,8 @@
     }
 
     function addDownloadChoice(parent, title, buttonLabel, type, id, category) {
+      var record = packages[packageKey(type, id)];
+      if (record && record.status) return;
       var btn = createButton(buttonLabel, function () { runPackage(type, id, title); }, 'is-primary');
       var row = makeCard(type, title, '', false, [btn]);
       row.dataset.qxCategory = category;
@@ -1723,6 +1791,39 @@
       if (empty) empty.style.display = visible ? 'none' : 'block';
     }
 
+    function isActiveStatus(item) {
+      return item.status === 'running' || item.status === 'pending' || item.status === 'paused';
+    }
+
+    function syncBatchButton(stop) {
+      var btn = document.getElementById('qxAudioAllBtn');
+      if (!btn) return;
+      btn.dataset.qxStop = stop ? '1' : '';
+      btn.textContent = stop ? 'সব ডাউনলোড বন্ধ করুন' : 'সব ১১৪টি ডাউনলোড';
+    }
+
+    function refreshVisibleSurahRows() {
+      if (refreshRowsNow) refreshRowsNow().catch(function () {});
+    }
+
+    async function stopAllSurahDownloads() {
+      if (!(await confirmAction('চলমান সব সূরার ডাউনলোড বন্ধ করবেন?'))) return;
+      var api = window.qxSurahAudioDownloads;
+      if (surahBatch) surahBatch.stopped = true;
+      try {
+        if (api.isNative()) {
+          var active = (await api.getAll()).filter(isActiveStatus);
+          for (var i = 0; i < active.length; i++) await api.remove(active[i].number);
+        } else {
+          stopWebSurahDownloads();
+        }
+        toast('ডাউনলোড বন্ধ করা হয়েছে');
+      } catch (error) {
+        toast('সব ডাউনলোড বন্ধ করা যায়নি');
+      }
+      refreshVisibleSurahRows();
+    }
+
     async function renderSurahAudioFolder() {
       var token = ++fullAudioRenderToken;
       if (fullAudioPollTimer) { window.clearInterval(fullAudioPollTimer); fullAudioPollTimer = null; }
@@ -1733,39 +1834,54 @@
       content.appendChild(heading);
       var toolbar = makeListContainer();
       var downloadAllBtn = createButton('সব ১১৪টি ডাউনলোড', async function () {
-        if (!navigator.onLine) { toast('ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন'); return; }
-        if (!(await networkAllowed())) return;
-        if (readSettings().confirmAudio) {
-          var approved = await confirmAction('১১৪টি পূর্ণ সূরার অডিও ডাউনলোড হবে। মোট প্রায় ৬৫০ MB বা তার বেশি জায়গা লাগতে পারে। চালিয়ে যাবেন?');
-          if (!approved) return;
-        }
-        downloadAllBtn.disabled = true;
-        downloadAllBtn.textContent = 'ডাউনলোড যোগ হচ্ছে…';
+        if (downloadAllBtn.dataset.qxStop) { await stopAllSurahDownloads(); return; }
+        if (surahBatch) return; // still starting
+        var batch = surahBatch = { stopped: false };
         try {
-          var manifest = await window.qxSurahAudioDownloads.manifest();
-          var existing = await window.qxSurahAudioDownloads.getAll();
+          if (!navigator.onLine) { toast('ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন'); return; }
+          if (!(await networkAllowed())) return;
+          if (readSettings().confirmAudio) {
+            var approved = await confirmAction('১১৪টি পূর্ণ সূরার অডিও ডাউনলোড হবে। মোট প্রায় ৬৫০ MB বা তার বেশি জায়গা লাগতে পারে। চালিয়ে যাবেন?');
+            if (!approved) return;
+          }
+          syncBatchButton(true);
+          var api = window.qxSurahAudioDownloads;
+          var manifest = await api.manifest();
+          var existing = await api.getAll();
           var stateByNumber = new Map(existing.map(function (item) { return [Number(item.number), item.status]; }));
           var queued = 0;
-          for (var i = 0; i < manifest.length; i++) {
+          for (var i = 0; i < manifest.length && !batch.stopped; i++) {
             var item = manifest[i];
             var state = stateByNumber.get(Number(item.number));
             if (state === 'complete' || state === 'pending' || state === 'running' || state === 'paused') continue;
-            await window.qxSurahAudioDownloads.download(item.number, item.file);
-            queued++;
-            if (!window.qxSurahAudioDownloads.isNative()) {
-              downloadAllBtn.textContent = 'ডাউনলোড হচ্ছে · ' + bnDigits(i + 1) + '/১১৪';
-              await refreshSurahAudioRows();
+            // Browsers without connection events still get checked between surahs.
+            if (!api.isNative() && !readSettings().mobileData && await getConnectionKind() === 'cellular') {
+              batch.stopped = true;
+              toast('মোবাইল ডেটায় যাওয়ায় সূরার অডিও ডাউনলোড বন্ধ করা হয়েছে');
+              break;
             }
+            if (batch.stopped) break;
+            var pending = api.download(item.number, item.file);
+            if (!api.isNative()) {
+              window.setTimeout(function () { refreshVisibleSurahRows(); }, 300);
+            }
+            await pending;
+            // Stop was pressed while this one was being queued on Android.
+            if (batch.stopped && api.isNative()) await api.remove(item.number, item.file);
+            else queued++;
           }
-          toast(queued ? (queued + 'টি সূরার ডাউনলোড শুরু হয়েছে') : 'সব সূরার অডিও আগে থেকেই ডাউনলোড করা আছে বা ডাউনলোড হচ্ছে');
-          await refreshSurahAudioRows();
+          if (!batch.stopped) {
+            toast(queued ? (queued + 'টি সূরার ডাউনলোড শুরু হয়েছে') : 'সব সূরার অডিও আগে থেকেই ডাউনলোড করা আছে বা ডাউনলোড হচ্ছে');
+          }
         } catch (error) {
-          toast('অডিও ডাউনলোড শুরু করা যায়নি: ' + (error.message || 'অজানা সমস্যা'));
+          toast('অডিও ডাউনলোড শুরু করা যায়নি: ' + (error.message || 'অজানা সমস্যা'));
         } finally {
-          downloadAllBtn.disabled = false;
-          downloadAllBtn.textContent = 'সব ১১৪টি ডাউনলোড';
+          surahBatch = null;
+          refreshVisibleSurahRows();
         }
       }, 'is-primary');
+      downloadAllBtn.id = 'qxAudioAllBtn';
+      downloadAllBtn.style.cssText = 'padding:10px 14px;margin:0 0 8px;border:1px solid var(--qx-main-color);border-radius:var(--qx-radius-pill);background:var(--qx-main-soft);color:var(--qx-main-color);font:inherit;font-size:var(--qx-fs-sm);font-weight:700;cursor:pointer;';
       toolbar.appendChild(downloadAllBtn);
       content.appendChild(toolbar);
 
@@ -1807,6 +1923,8 @@
         return actions;
       }
 
+      refreshRowsNow = refreshSurahAudioRows;
+
       // Updates the existing rows in place. Only a row whose state changed is touched, so a running
       // download does not rebuild the list (no flicker, no scroll jump, buttons stay tappable).
       async function refreshSurahAudioRows() {
@@ -1815,6 +1933,7 @@
         var statuses = await window.qxSurahAudioDownloads.getAll();
         if (token !== fullAudioRenderToken) return;
         fullAudioStatusesCache = statuses;
+        syncBatchButton(!!surahBatch || statuses.some(isActiveStatus));
         var stateByNumber = new Map(statuses.map(function (item) {
           return [Number(item.number), item];
         }));
@@ -1945,7 +2064,8 @@
         content.appendChild(pendingList);
 
         var available = makeListContainer();
-        content.appendChild(makeSectionHeader('ডাউনলোডের জন্য উপলভ্য'));
+        var availableHeader = makeSectionHeader('ডাউনলোডের জন্য উপলভ্য');
+        content.appendChild(availableHeader);
         addDownloadChoice(available, 'মদিনা মুসহাফ · ১৫ লাইন (৬০৪ পৃষ্ঠা)', 'ডাউনলোড', 'mushaf', 'madina-15', 'mushaf');
         addDownloadChoice(available, 'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া', 'ডাউনলোড', 'translation', 'bn.zakaria', 'translation');
         addDownloadChoice(available, 'English · Marmaduke Pickthall', 'ডাউনলোড', 'translation', 'en.pickthall', 'translation');
@@ -1953,6 +2073,7 @@
           addDownloadChoice(available, item[1], 'ডাউনলোড', 'tafsir', item[0], 'tafsir');
         });
         content.appendChild(available);
+        if (!available.children.length) availableHeader.remove();
 
         var empty = document.createElement('div');
         empty.id = 'qxEmptyState';
@@ -1970,7 +2091,8 @@
         content.appendChild(list);
 
         var availableList = makeListContainer();
-        content.appendChild(makeSectionHeader('আরও ' + (titleMap[activeFolder] || activeFolder) + ' ডাউনলোড'));
+        var moreHeader = makeSectionHeader('আরও ' + (titleMap[activeFolder] || activeFolder) + ' ডাউনলোড');
+        content.appendChild(moreHeader);
         if (activeFolder === 'translation') {
           addDownloadChoice(availableList, 'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া', 'ডাউনলোড', 'translation', 'bn.zakaria', 'translation');
           addDownloadChoice(availableList, 'English · Marmaduke Pickthall', 'ডাউনলোড', 'translation', 'en.pickthall', 'translation');
@@ -1984,6 +2106,7 @@
           addDownloadChoice(availableList, 'মদিনা মুসহাফ · ১৫ লাইন (৬০৪ পৃষ্ঠা)', 'ডাউনলোড', 'mushaf', 'madina-15', 'mushaf');
         }
         content.appendChild(availableList);
+        if (!availableList.children.length) moreHeader.remove();
       }
       filterRows();
     }
