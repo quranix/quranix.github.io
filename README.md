@@ -25,6 +25,7 @@ Live: <https://quranix.github.io/>
 | `manifest.json` | PWA নাম, display সেটিংস ও install metadata |
 | `themes.json` | Built-in ও seasonal theme catalog |
 | `update.json` | Manual update-এর তথ্য: ভার্সন, পরিবর্তনের তালিকা ও ফাইলের আকার |
+| `CHANGELOG.md` | সব ভার্সনের পরিবর্তনের ইতিহাস। নতুন লাইন `update.json` ও এই ফাইল দুটোতেই ওপরে বসবে; `update.json`-এ শুধু সর্বশেষ ৫টা থাকবে |
 | `quran-data.js` | আরবি কুরআন ও বাংলা অনুবাদের মূল ডেটা (একটাই লাইনে, হাতে এডিট করা হয় না) |
 | `package.json`, `package-lock.json` | Capacitor (Android) বিল্ডের dependency; `npm run prepare:android` চালালে `www/` বান্ডিল তৈরি হয় |
 | `capacitor.config.json` | Capacitor-এর app id (`com.dipu.quranix`) ও web ফোল্ডার (`www`) |

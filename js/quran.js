@@ -658,58 +658,12 @@ function buildGoalCard(){
 /* --- Quick jump to a surah and ayah --- */
 // [MENU: Quick Jump (surah/ayah)] start
 function initQuickJump(){
-  const sSel = document.getElementById("jumpSurah");
-  const aInp = document.getElementById("jumpAyah");
   const goBtn = document.getElementById("jumpGo");
-  if (!sSel || !aInp || !goBtn) return;
-  sSel.innerHTML = "";
-  let ayahList = document.getElementById("jumpAyahSuggestions");
-  if (!ayahList) {
-    ayahList = document.createElement("datalist");
-    ayahList.id = "jumpAyahSuggestions";
-    document.body.appendChild(ayahList);
-  }
-  aInp.setAttribute("list", "jumpAyahSuggestions");
-  aInp.setAttribute("autocomplete", "off");
-  aInp.setAttribute("inputmode", "numeric");
-  aInp.placeholder = "আয়াত নং (তালিকা থেকে বাছুন)";
-  const refreshAyahSuggestions = () => {
-    const selected = surahs.find(x => x.number === +sSel.value);
-    const count = selected ? selected.numberOfAyahs : 286;
-    aInp.max = count;
-    ayahList.innerHTML = "";
-    for (let n = 1; n <= count; n++) {
-      const option = document.createElement("option");
-      option.value = String(n);
-      option.label = `আয়াত ${toBn(n)}`;
-      ayahList.appendChild(option);
-    }
-  };
-  surahs.forEach(s => {
-    const opt = document.createElement("option");
-    opt.value = s.number;
-    opt.textContent = `${toBn(s.number)}. ${qxSurahBanglaName(s)} (${toBn(s.numberOfAyahs)})`;
-    sSel.appendChild(opt);
+  if (!goBtn) return;
+  goBtn.onclick = () => window.QXPicker.openSurahAyah({
+    surahs: surahs.map(s => ({ name: qxSurahBanglaName(s), count: s.numberOfAyahs })),
+    onSelect: (surah, ayah) => openSurah(surah, 0, ayah)
   });
-  sSel.onchange = () => {
-    refreshAyahSuggestions();
-    aInp.value = "";
-  };
-  const doJump = () => {
-    const sn = +sSel.value || 1;
-    const s = surahs.find(x => x.number === sn);
-    const maxA = s ? s.numberOfAyahs : 286;
-    let an = parseInt(aInp.value, 10) || 1;
-    if (an < 1) an = 1;
-    if (an > maxA) {
-      showToast(`এই সূরায় মোট আয়াত ${toBn(maxA)}টি`);
-      an = maxA;
-    }
-    openSurah(sn, 0, an);
-  };
-  refreshAyahSuggestions();
-  goBtn.onclick = doJump;
-  aInp.onkeydown = (e) => { if (e.key === "Enter") doJump(); };
 }
 // [MENU: Quick Jump (surah/ayah)] end
 
@@ -1274,6 +1228,8 @@ window.qxAutoScroll = {
   setEnabled(value) {
     const nextEnabled = value === true;
     if (nextEnabled && !qxAutoScrollEnabled) qxAutoScrollRestoreY = window.scrollY;
+    // Manual scrolling and audio-follow scrolling are mutually exclusive.
+    qxReaderSessionAutoScroll = nextEnabled ? false : (!!audioObj && !audioObj.paused && !audioObj.ended);
     qxAutoScrollEnabled = nextEnabled;
     qxStopAutoScrollFrame();
     qxSaveAutoScroll();
@@ -1324,7 +1280,7 @@ window.addEventListener("scroll", () => {
     const focused = document.body.classList.contains("qx-reader-focus");
     const mainIcon = toggle.querySelector(".ms");
     const floatIcon = floatToggle.querySelector(".ms");
-    if (mainIcon) mainIcon.textContent = enabled ? "autorenew" : "play_arrow";
+    if (mainIcon) mainIcon.textContent = enabled ? "" : "play_arrow";
     if (floatIcon) floatIcon.textContent = enabled ? "pause" : "play_arrow";
     toggle.setAttribute("aria-label", enabled ? "অটো স্ক্রল কন্ট্রোল দেখান" : "অটো স্ক্রল চালু করুন");
     toggle.setAttribute("title", enabled ? "কন্ট্রোল দেখান" : "অটো স্ক্রল");
@@ -1380,11 +1336,7 @@ window.addEventListener("scroll", () => {
     const index = speeds.indexOf(window.qxAutoScroll.speed());
     if(index < speeds.length - 1) window.qxAutoScroll.setSpeed(speeds[index + 1]);
   });
-  const readerSettings = document.getElementById("qxReaderSettings");
   const readerTop = document.getElementById("qxReaderTop");
-  if(readerSettings) readerSettings.addEventListener("click", function(){
-    if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("quran");
-  });
   if(readerTop) readerTop.addEventListener("click", function(){
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
@@ -2638,6 +2590,12 @@ function renderTabs(){
     };
     tabsEl.appendChild(b);
   });
+  /* মুসহাফ আলাদা রিডার খোলে; তাই এটি TABS-এর তালিকা-ট্যাব নয় */
+  const mushafButton = document.createElement("button");
+  mushafButton.type = "button";
+  mushafButton.textContent = "মুসহাফ";
+  mushafButton.onclick = () => { if (typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); };
+  tabsEl.appendChild(mushafButton);
 
 }
 // [TABS: Quran tab bar] end
@@ -2783,7 +2741,7 @@ function qxSortTopics(list){
   return withSerial;
 }
 /* --- One sort dropdown and one search box for all tabs (topics tab + word-meaning tab) ---
-   qxSortDropdown(opts, current, onPick, ariaLabel): opts = [[value, label], ...]; a small icon button + menu. A native <select> is not used because it does not respond to taps on mobile.
+   qxSortDropdown(opts, current, onPick, ariaLabel): opts = [[value, label], ...]; a small icon button that opens the shared picker.
    qxSearchBox(value, placeholder, ariaLabel, onInput): the .qx-search box; the input is not rebuilt, the list is only filtered in onInput. */
 const QX_SORT_ICON = "sort"; // Material icon name of the sort button. If this icon is missing from the icon font, change only this name.
 function qxSortDropdown(opts, current, onPick, ariaLabel){
@@ -2796,52 +2754,22 @@ function qxSortDropdown(opts, current, onPick, ariaLabel){
   const sortBtn = document.createElement("button");
   sortBtn.type = "button";
   sortBtn.setAttribute("aria-label", ariaLabel + ": " + currentLabel);
-  sortBtn.setAttribute("aria-haspopup", "menu");
+  sortBtn.setAttribute("aria-haspopup", "dialog");
   sortBtn.setAttribute("aria-expanded", "false");
   sortBtn.textContent = "{{" + QX_SORT_ICON + "}}";
-  const sortMenu = document.createElement("div");
-  sortMenu.setAttribute("role", "menu");
-  sortMenu.setAttribute("aria-label", ariaLabel);
-  sortMenu.className = "qx-sort-menu";
-  sortMenu.style.cssText = "display:none;position:absolute;top:calc(100% + 8px);z-index:var(--qx-z-dropdown);min-width:210px;max-width:calc(100vw - 28px);max-height:min(60vh,340px);overflow-y:auto;box-sizing:border-box;padding:6px;border:1px solid var(--qx-border);border-radius:18px;background:var(--qx-card-bg);color:var(--qx-text-color);box-shadow:0 12px 32px rgba(0,0,0,.22);";
-  // Menu rows are divs (not buttons) so the icon-button rules of .qx-topic-sort do not apply to them.
-  opts.forEach(([v, label], i) => {
-    const isOn = v === current;
-    const o = document.createElement("div");
-    o.setAttribute("role", "menuitemradio");
-    o.setAttribute("aria-checked", isOn ? "true" : "false");
-    o.tabIndex = 0;
-    o.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;box-sizing:border-box;padding:0 14px;border-radius:12px;font-size:var(--qx-fs-sm);cursor:pointer;font-weight:" + (isOn ? "700" : "400") + ";background:" + (isOn ? "var(--qx-main-soft)" : "transparent") + ";color:" + (isOn ? "var(--qx-main-color)" : "var(--qx-text-color)") + ";";
-    const oLabel = document.createElement("span"); oLabel.textContent = label; o.appendChild(oLabel);
-    if (isOn) { const oTick = document.createElement("span"); oTick.textContent = "✓"; oTick.setAttribute("aria-hidden", "true"); o.appendChild(oTick); }
-    const pick = (ev) => { ev.stopPropagation(); closeSortMenu(); onPick(v); };
-    o.onclick = pick;
-    o.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(ev); } };
-    sortMenu.appendChild(o);
-  });
-  const onDocClick = (ev) => { if (!sortWrap.contains(ev.target)) closeSortMenu(); };
-  const onDocKey = (ev) => { if (ev.key === "Escape") { closeSortMenu(); sortBtn.focus(); } };
-  function closeSortMenu(){
-    sortMenu.style.display = "none";
-    sortBtn.classList.remove("on");
-    sortBtn.setAttribute("aria-expanded", "false");
-    document.removeEventListener("click", onDocClick);
-    document.removeEventListener("keydown", onDocKey);
-  }
-  function openSortMenu(){
-    sortMenu.style.display = "block";
-    // keep the menu fully inside the screen: right edge on the button, clamped to 8px from both screen sides
-    const wr = sortWrap.getBoundingClientRect();
-    const mw = sortMenu.offsetWidth;
-    const left = Math.min(Math.max(wr.right - mw, 8), window.innerWidth - 8 - mw);
-    sortMenu.style.left = (left - wr.left) + "px";
-    sortBtn.classList.add("on");
-    sortBtn.setAttribute("aria-expanded", "true");
-    document.addEventListener("click", onDocClick);
-    document.addEventListener("keydown", onDocKey);
-  }
-  sortBtn.onclick = (ev) => { ev.stopPropagation(); if (sortMenu.style.display === "block") closeSortMenu(); else openSortMenu(); };
-  sortWrap.append(sortBtn, sortMenu);
+  // The options open in the shared picker (window.QXPicker in core.js).
+  sortBtn.onclick = (ev) => {
+    ev.stopPropagation();
+    window.QXPicker.open({
+      anchor: sortBtn,
+      title: ariaLabel,
+      ariaLabel: ariaLabel,
+      options: opts.map(([value, label]) => ({ value: value, label: label })),
+      selectedValue: current,
+      onSelect: onPick
+    });
+  };
+  sortWrap.append(sortBtn);
   return sortWrap;
 }
 function qxSearchBox(value, placeholder, ariaLabel, onInput){
@@ -2875,7 +2803,7 @@ function renderTopics(){
   topicHead.style.cssText = "opacity:.7;font-size:11px;font-style:italic;margin:2px 0 8px;text-align:center;";
   topicHead.textContent = "*প্রতিটা শব্দের সংখ্যা চূড়ান্ত হিসাব নয়।";
   app.appendChild(topicHead);
-  // Sort: on the same row as Grid/List, as a custom dropdown (button + menu). A native <select> is not used because it does not respond to taps on mobile.
+  // Sort: on the same row as Grid/List, as an icon button that opens the shared picker.
   const topicHeading = qxListHeading(toBn(uniqueTopics.length) + "টি বিষয়");
   const sortOpts = [["num","নম্বর ক্রম"],["count","সংখ্যা অনুযায়ী"],["pair","জোড়া অনুযায়ী"],["bn","বাংলা বর্ণক্রম"],["imp","গুরুত্ব অনুযায়ী"]];
   const sortWrap = qxSortDropdown(sortOpts, qxTopicSort, v => { qxTopicSort = v; renderTopics(); }, "বিষয় সাজানো");
@@ -3860,7 +3788,7 @@ window.qxInvalidateReaderRender = function(){
 /* On the Home and My Space pages the header search button shows a globe (public); other pages keep the search icon. */
 function qxSetHeaderSearchIcon(btn, isGlobal){
   const ms = btn.querySelector(".ms");
-  if (ms) ms.textContent = isGlobal ? "public" : "search";
+  if (ms) ms.textContent = isGlobal ? "manage_search" : "search";
   const label = isGlobal ? "গ্লোবাল সার্চ" : "কুরআন সার্চ";
   btn.setAttribute("aria-label", label);
   btn.title = label;

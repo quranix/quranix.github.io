@@ -5749,7 +5749,8 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
   color: var(--qx-muted-color, var(--qx-c-meta));
 }
 
-.qx-picker-search input {
+.qx-picker-search input,
+.qx-picker-search input:focus-visible {
   width: 100%;
   min-width: 0;
   min-height: 42px;
@@ -5860,3 +5861,18 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 /* [QX-PICKER-SYSTEM] end */
 
 /* [QX-PICKER] end */
+
+/* [SURAH-AYAH-PICKER] start - two-column picker built by QXPicker.openSurahAyah in js/core.js */
+.qx-sa .qx-picker-panel,
+.qx-sa .qx-picker-panel:focus-visible { height: min(72vh, 540px); outline: 0; }
+.qx-sa-tag { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; min-height: 40px; margin: 0 0 8px; padding: 0 12px; border: 1px solid var(--qx-border, var(--qx-c-line)); border-radius: 12px; background: transparent; color: var(--qx-main-color); font: inherit; text-align: start; cursor: pointer; }
+.qx-sa-tag[hidden] { display: none; }
+.qx-sa-tag .ms { flex: 0 0 auto; font-size: 20px; line-height: 1; }
+.qx-sa-tag.bad { color: #b3261e; border-color: #b3261e; cursor: default; }
+.qx-sa-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; flex: 1 1 auto; min-height: 0; }
+.qx-sa-col { display: flex; flex-direction: column; gap: 4px; min-height: 0; font-size: var(--qx-fs-sm); color: var(--qx-meta-color); }
+.qx-sa-list { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 4px; border-radius: 12px; background: var(--qx-soft-bg, var(--qx-c-offwhite)); }
+.qx-sa-list button { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--qx-text-color, var(--qx-c-ink)); font: inherit; font-size: 16px; text-align: start; cursor: pointer; }
+.qx-sa-list button[hidden] { display: none; }
+.qx-sa-list button.on { background: var(--qx-main-color); color: var(--qx-on-main); }
+/* [SURAH-AYAH-PICKER] end */

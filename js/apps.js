@@ -331,7 +331,7 @@ function pushReaderState(){
 /* In-app history: one entry per open popup, one for any non-home page, one for the reader.
    Browser back, Android back and the swipe gesture all go through this. */
 var qxNav = {
-  overlaySelector: ".modal-overlay, .ac-ov, .sheet-ov, .qx-custom-copy-overlay, #gridPopupOverlay.open, .hijri-info-overlay.open",
+  overlaySelector: ".modal-overlay, .ac-ov, .sheet-ov, .qx-custom-copy-overlay, #gridPopupOverlay.open, .hijri-info-overlay.open, .qx-mushaf-overlay",
   ovPushed: 0,
   stale: 0,
   ignore: 0,
@@ -348,6 +348,7 @@ var qxNav = {
     if (!list.length) return false;
     const el = list[list.length - 1];
     if (el.id === "gridPopupOverlay" || el.classList.contains("hijri-info-overlay")) el.classList.remove("open");
+    else if (el.classList.contains("qx-mushaf-overlay") && typeof window.qxCloseMushaf === "function") window.qxCloseMushaf();
     else el.remove();
     return true;
   },
@@ -497,7 +498,7 @@ const QX_GESTURES = [
   { id: "dbl",      icon: "touch_double",  label: "ডাবল ট্যাপ",        hint: "আয়াতে ডাবল ট্যাপ করে সংরক্ষণ করুন" },
   { id: "long",     icon: "touch_long", label: "লং প্রেস",           hint: "আয়াত চেপে ধরে অতিরিক্ত অপশন খুলুন" },
   { id: "ptr",      icon: "progress_activity",    label: "টেনে রিফ্রেশ",       hint: "পেজের একদম ওপরে থেকে নিচে টেনে রিফ্রেশ করুন" },
-  { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বা My Space পেজে চেপে ধরে সাজানোর অপশন খুলুন" },
+  { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বা সংগ্রহ পেজে চেপে ধরে সাজানোর অপশন খুলুন" },
   { id: "popup",    icon: "close",      label: "পপআপ সোয়াইপে বন্ধ",   hint: "পপআপ বা ডায়ালগ ওপর, নিচ, বাঁ বা ডানে সোয়াইপ করে বন্ধ করুন" }
 ];
 function qxGestureCfg(){
@@ -816,13 +817,17 @@ function qxReaderStep(dir){
     return false;
   }
   function addHandle(ov){
-    if (!isOpen(ov)) return;
+    // The Mushaf overlay is a full screen, not a sheet; its settings sheet has its own grabber.
+    if (!isOpen(ov) || ov.classList.contains("qx-mushaf-overlay")) return;
     const panel = panelOf(ov);
     if (!panel) return;
     let handle = panel.querySelector(":scope > [data-qx-popup-swipe-handle]");
     if (!handle && ov.classList.contains("qx-picker-overlay")) {
       handle = panel.querySelector(".qx-picker-handle");
-      if (handle) handle.setAttribute("data-qx-popup-swipe-handle", "");
+      if (handle) {
+        handle.setAttribute("data-qx-popup-swipe-handle", "");
+        panel.insertBefore(handle, panel.firstChild);
+      }
     }
     const anchorEdge = edgeOf(ov, panel);
     const swipeEdge = anchorEdge === "top" ? "top" : "bottom";
@@ -861,7 +866,8 @@ function qxReaderStep(dir){
     }
     Object.assign(mark.style, {
       position: "absolute", display: "block", width: "36px", height: "4px",
-      left: "50%", top: "50%", transform: "translate(-50%, -50%)",
+      left: "50%", top: placeAtBottom ? "auto" : "8px", bottom: placeAtBottom ? "8px" : "auto",
+      transform: "translateX(-50%)",
       borderRadius: "999px",
       background: "var(--qx-border, var(--qx-meta-color, currentColor))",
       opacity: ".85", pointerEvents: "none"
@@ -7617,7 +7623,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     };
     var searchAllowed = pageSearchReady[activeMode] === true;
     if (searchBtn) searchBtn.hidden = !searchAllowed;
-    if (quranSettingsBtn) quranSettingsBtn.hidden = !isQuranHome;
+    if (quranSettingsBtn) quranSettingsBtn.hidden = !(isQuranHome || isQuranPage);
     var gridMenu = document.getElementById("gridMenu");
     if (gridMenu) gridMenu.hidden = !(isHomeDashboard || activeMode === "more");
 
@@ -7689,6 +7695,33 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   }
   syncHeader("quran");
 })();
+/* [READER-PLAYER-MINIMIZE-ON-EXIT] start
+ * When leaving the Surah/Juz reader, keep the active ayah audio running
+ * and move its visible player bar into the shared floating audio button.
+ */
+(function(){
+  "use strict";
+  var wasReaderActive = document.body.classList.contains("reader-active");
+  if (typeof MutationObserver === "undefined") return;
+  var observer = new MutationObserver(function(){
+    var isReaderActive = document.body.classList.contains("reader-active");
+    if (wasReaderActive && !isReaderActive) {
+      var bar = document.getElementById("audioBar");
+      var floatEl = document.getElementById("audioFloat");
+      var fullPageOpen = !!window.qxFullAudioPageOpen || !!document.querySelector(".qx-full-audio-page");
+      if (!fullPageOpen && bar && bar.style.display === "block" && floatEl) {
+        bar.style.display = "none";
+        document.documentElement.classList.remove("qx-audio-open");
+        document.body.classList.remove("qx-audio-open");
+        floatEl.dataset.player = "ayah";
+        if (typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("ayah");
+      }
+    }
+    wasReaderActive = isReaderActive;
+  });
+  observer.observe(document.body, { attributes:true, attributeFilter:["class"] });
+})();
+ /* [READER-PLAYER-MINIMIZE-ON-EXIT] end */
 /* [PAGE-HEADER-CONTROLS] end */
 
 /* [APP-FEATURES] end */

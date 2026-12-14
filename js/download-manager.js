@@ -392,17 +392,39 @@
     fullAudioManifestPromise = fetch(FULL_AUDIO_MANIFEST, { cache: 'no-store' })
       .then(function (response) {
         if (!response.ok) throw new Error('সূরা অডিওর তালিকা পাওয়া যায়নি');
-        return response.json();
+        return response.text();
       })
-      .then(function (rows) {
+      .then(function (text) {
+        if (!text || !text.trim()) {
+          throw new Error('সূরা অডিওর তালিকা খালি পাওয়া গেছে');
+        }
+
+        var rows;
+        try {
+          rows = JSON.parse(text);
+        } catch (error) {
+          throw new Error('সূরা অডিওর তালিকার JSON সঠিক নয়');
+        }
+
         if (!Array.isArray(rows) || rows.length !== 114) {
           throw new Error('সূরা অডিওর তালিকায় ১১৪টি ফাইল নেই');
         }
-        return rows.map(function (item) {
-          return { number: Number(item.number), file: String(item.file || '') };
-        }).filter(function (item) {
-          return item.number >= 1 && item.number <= 114 && item.file;
+
+        var seen = {};
+        var normalized = rows.map(function (item) {
+          var number = Number(item && item.number);
+          var file = String(item && item.file || '').trim();
+          if (!Number.isInteger(number) || number < 1 || number > 114 || !file || seen[number]) {
+            throw new Error('সূরা অডিওর তালিকায় ভুল বা ডুপ্লিকেট তথ্য রয়েছে');
+          }
+          seen[number] = true;
+          return { number: number, file: file };
         }).sort(function (a, b) { return a.number - b.number; });
+
+        if (normalized.some(function (item, index) { return item.number !== index + 1; })) {
+          throw new Error('সূরা অডিওর তালিকায় ১১৪টি সূরার ক্রম সঠিক নয়');
+        }
+        return normalized;
       })
       .catch(function (error) {
         fullAudioManifestPromise = null;

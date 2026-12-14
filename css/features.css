@@ -408,7 +408,7 @@ nav {
 
 .ms.qi[data-i="quran"] {
   --qi-o: "\e851";
-  --qi-s: "\e83b";
+  --qi-s: "\e851";
 }
 
 .ms.qi[data-i="hadith"] {
@@ -1240,6 +1240,10 @@ html body .g-menu-item:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::b
   line-height: 1.65;
 }
 
+/* help-এর বৃত্ত অন্য আইকনের চেয়ে বড়; চোখে সমান ভারী দেখাতে সামান্য ছোট */
+.g-menu-item[data-popup="help"] > span:first-child > .ms {
+  transform: scale(.9);
+}
 .g-menu-item[data-popup="hijri"] > span:first-child > .ms {
   background: transparent;
 }

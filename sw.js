@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.320';
+const CACHE = 'quranix-v2.0.325';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
@@ -10,7 +10,6 @@ const LAZY_ASSETS = [
   './images/mushaf-madina-plain.svg',
   './images/mushaf-madina-rosette.svg',
   './images/mushaf-indopak-plain.svg.gz',
-  './images/mushaf-indopak-star.svg.gz',
   './images/mushaf-indopak-plain.svg',
   './images/mushaf-indopak-star.svg',
   './fonts/digitalkhatt-indopak-vf.woff2',
