@@ -6934,7 +6934,7 @@ body.inside-page .ayah .bn {
 .qx-tfp-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10px * var(--qx-scale)); }
 .qx-tfp-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: var(--qx-fs-xs); color: var(--qx-meta-color); }
 .qx-tfp-field-wide { grid-column: 1 / -1; }
-.qx-tfp-field select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-size: var(--qx-fs-sm); }
+.qx-tfp-field select:not(.qx-picker-source) { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-size: var(--qx-fs-sm); }
 .qx-tfp-head { display: flex; justify-content: center; align-items: center; gap: 8px; color: var(--qx-meta-color); font-size: var(--qx-fs-sm); text-align: center; }
 .qx-tfp-orn { color: var(--qx-main-color); font-size: 1.35em; line-height: 1; }
 /* Ayah card: border outside, Arabic inside, thin divider, then the Bengali translation */
