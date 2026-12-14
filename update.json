@@ -47,7 +47,7 @@
     },
     {
       "url": "./js/quran.js",
-      "bytes": 227156
+      "bytes": 227188
     },
     {
       "url": "./js/download-manager.js",
@@ -110,7 +110,7 @@
       "bytes": 13693
     }
   ],
-  "size_bytes": 4121791,
+  "size_bytes": 4121823,
   "manifest_version": 2,
   "platforms": {
     "browser": {
