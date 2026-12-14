@@ -982,6 +982,7 @@
         try {
           response = await fetch(bases[b] + slug + '/' + surahNo + '/' + ayahNo + '.json');
         } catch (error) {
+          allNotFound = false;
           lastError = error;
           if (attempt < 2) await new Promise(function (resolve) { setTimeout(resolve, 350 * Math.pow(2, attempt)); });
           continue;
