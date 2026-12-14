@@ -194,10 +194,10 @@ function renderTafsirPage(){
   const tfToggle = tfScrollWrap.querySelector('[data-tf-scroll="toggle"]');
   const tfSpeedOut = tfScrollWrap.querySelector('[data-tf-scroll="speed"]');
   const tfSpeeds = [18, 24, 30, 36, 48];
-  const tfBn = value => String(value).replace(/\\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+  const tfBn = value => String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
   function tfScrollSync(){
     const idx = tfSpeeds.indexOf(tfScrollSpeed);
-    tfSpeedOut.textContent = tfBn((tfScrollSpeed / 24).toFixed(2).replace(/\\.00$/, "")) + "×";
+    tfSpeedOut.textContent = tfBn((tfScrollSpeed / 24).toFixed(2).replace(/\.00$/, "")) + "×";
     tfTools.querySelector('[data-tf-scroll="slower"]').disabled = idx <= 0;
     tfTools.querySelector('[data-tf-scroll="faster"]').disabled = idx >= tfSpeeds.length - 1;
     tfToggle.querySelector(".ms").textContent = tfScrollOn ? "pause" : "play_arrow";
