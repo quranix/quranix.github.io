@@ -186,7 +186,7 @@
     page.setAttribute("aria-label","পৃষ্ঠা " + (pageIndex+1));
 
     if(layout==="indopak15"&&indopakFrameTemplates&&indopakFrameData){
-      const frame=indopakFrameTemplates.plain.cloneNode(true);
+      const frame=(pageIndex<2?indopakFrameTemplates.star:indopakFrameTemplates.plain).cloneNode(true);
       frame.classList.add("qx-mushaf-frame");frame.setAttribute("preserveAspectRatio","none");
       frame.setAttribute("role","img");frame.setAttribute("aria-label","ইন্দোপাক মুসহাফের পৃষ্ঠা "+(pageIndex+1));
       const setFrameText=(id,value)=>{const node=frame.querySelector("#"+id);if(node)node.textContent=value;};
@@ -320,14 +320,15 @@
     /* Without DecompressionStream (older browsers) the uncompressed .svg file is used. */
     const canGunzip=typeof DecompressionStream==="function";
     const ext=canGunzip?".svg.gz":".svg";
-    const response=await fetch("./images/mushaf-indopak-plain"+ext);
-    if(!response.ok) throw new Error("ইন্দোপাক মুসহাফের পৃষ্ঠা-ফ্রেম লোড করা যায়নি");
-    const source=canGunzip
-      ? await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).text()
-      : await response.text();
-    const doc=new DOMParser().parseFromString(source,"image/svg+xml");
-    if(doc.querySelector("parsererror")) throw new Error("ইন্দোপাক মুসহাফের SVG ফ্রেমটি সঠিক নয়");
-    return {plain:document.importNode(doc.documentElement,true)};
+    const load=async name=>{
+      const response=await fetch("./images/mushaf-indopak-"+name+".svg");
+      if(!response.ok) throw new Error("ইন্দোপাক মুসহাফের "+name+" ফ্রেম লোড করা যায়নি");
+      const doc=new DOMParser().parseFromString(await response.text(),"image/svg+xml");
+      if(doc.querySelector("parsererror")) throw new Error("ইন্দোপাক মুসহাফের SVG ফ্রেমটি সঠিক নয়");
+      return document.importNode(doc.documentElement,true);
+    };
+    const [plain,star]=await Promise.all([load("plain"),load("star")]);
+    return {plain,star};
   }
   /* Place the sajda mark on the sajda line, not the ayah's first line:
      search from the ayah start to its own number line for the sajda sign (۩ or the IndoPak ࣛ); fall back to the number line. */
