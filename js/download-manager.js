@@ -1450,7 +1450,7 @@
   }
 
   var TYPE_ICON = { translation: 'translate', tafsir: 'menu_book', audio: 'headphones', mushaf: 'auto_stories' };
-  var TYPE_SUB = { tafsir: 'সব সূরার তাফসির', audio: 'সম্পূর্ণ কুরআনের অডিও' };
+  var TYPE_SUB = { tafsir: 'সব সূরার তাফসির' };
 
   function splitLabel(label, type) {
     var text = String(label || '');
