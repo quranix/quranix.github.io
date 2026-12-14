@@ -2314,10 +2314,11 @@ async function getQuranComTrans(endpoint, resourceId){
   return cleaned;
 }
 
-async function loadSurahAyahs(n){
+async function loadSurahAyahs(n, edition){
+  const ed = edition || currentEdition;
   if (window.quranixPackageStore) {
     try {
-      const offlineChapter = await window.quranixPackageStore.getTranslation(currentEdition, n);
+      const offlineChapter = await window.quranixPackageStore.getTranslation(ed, n);
       if (offlineChapter && offlineChapter.length) {
         const meta = (LOCAL && LOCAL.meta[n-1]) || (surahs.find(x => x.number === n) || {});
         const chapterInfo = {number:n, name:meta.name || "", englishName:meta.en || meta.englishName || "সূরা " + n};
@@ -2325,11 +2326,11 @@ async function loadSurahAyahs(n){
       }
     } catch(e) {}
   }
-  if (LOCAL && currentEdition === "bn.bengali") {
+  if (LOCAL && ed === "bn.bengali") {
     const m = LOCAL.meta[n-1], s = {number:n,name:m.name,englishName:m.en};
     return LOCAL.ar[n-1].map((t,i) => ({s,no:i+1,ar:t,bn:LOCAL.bn[n-1][i] || ""}));
   }
-  if (currentEdition === "bn.zakaria") {
+  if (ed === "bn.zakaria") {
     const trList = await getZakariaSurahTranslation(n);
     if (LOCAL) {
       const m = LOCAL.meta[n-1], s = {number:n,name:m.name,englishName:m.en};
@@ -2339,7 +2340,7 @@ async function loadSurahAyahs(n){
     const s = {number:n,name:d.name,englishName:d.englishName};
     return d.ayahs.map((a,i) => ({s,no:a.numberInSurah,ar:a.text,bn:trList[i] || ""}));
   }
-  const d = await getJSON("/surah/" + n + "/editions/quran-uthmani," + currentEdition);
+  const d = await getJSON("/surah/" + n + "/editions/quran-uthmani," + ed);
   const s = {number:n,name:d[0].name,englishName:d[0].englishName};
   return d[0].ayahs.map((a,i) => ({s,no:a.numberInSurah,ar:a.text,bn:d[1].ayahs[i] ? d[1].ayahs[i].text : ""}));
 }
