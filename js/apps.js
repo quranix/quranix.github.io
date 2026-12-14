@@ -6608,8 +6608,14 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
               }
               if (connectionKind === "cellular") throw new Error("ডাউনলোডের জন্য Wi-Fi লাগবে। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন");
               if (connectionKind === "none") throw new Error("ইন্টারনেট সংযোগ নেই");
-              if (connectionKind !== "wifi" && !window.confirm("Wi-Fi সংযোগ নিশ্চিত করা যাচ্ছে না। মোবাইল ডেটায় ডাউনলোড চালাবেন?")) {
-                throw new Error("ডাউনলোড বাতিল করা হয়েছে");
+              if (connectionKind !== "wifi") {
+                const confirmMobileData = typeof window.qxConfirmAsync === "function"
+                  ? await window.qxConfirmAsync(
+                      "Wi-Fi সংযোগ নিশ্চিত করা যাচ্ছে না। মোবাইল ডেটায় ডাউনলোড করলে ডেটা খরচ হতে পারে। চালিয়ে যাবেন?",
+                      { title: "ডাউনলোড নিশ্চিত করুন", okLabel: "ডাউনলোড করুন" }
+                    )
+                  : false;
+                if (!confirmMobileData) throw new Error("ডাউনলোড বাতিল করা হয়েছে");
               }
             }
             const manifest = await window.qxSurahAudioDownloads.manifest();
@@ -6629,7 +6635,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         const play = document.createElement("button"); play.type = "button"; play.className = "qx-surah-audio-btn qx-fa-row-play"; play.dataset.surah = String(s.number); play.innerHTML = '<span class="ms" data-nosnippet>play_arrow</span>'; play.title = "সম্পূর্ণ সূরা শুনুন"; play.setAttribute("aria-label", "সূরা " + bnNumber(s.number) + " চালান");
         play.addEventListener("click", () => {
           selectedSurah = s.number;
-          if (window.qxPlayFullSurahFromStart) window.qxPlayFullSurahFromStart(s.number);
+          if (window.qxToggleFullSurahAudio) window.qxToggleFullSurahAudio(s.number);
         });
         const openAndPlay = () => {
           renderPage(s.number);
