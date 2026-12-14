@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.333';
+const CACHE = 'quranix-v2.0.334';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
@@ -59,6 +59,7 @@ const CORE_ASSETS = [
   './data/district.js',
   './data/tafsir-groups.js',
   './js/quran.js',
+  './js/tafsir.js',
   './js/download-manager.js',
   './data/hadith.js',
   './js/core.js',
