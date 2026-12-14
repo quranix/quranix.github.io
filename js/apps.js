@@ -817,13 +817,17 @@ function qxReaderStep(dir){
     return false;
   }
   function addHandle(ov){
-    if (!isOpen(ov)) return;
+    // The Mushaf overlay is a full screen, not a sheet; its settings sheet has its own grabber.
+    if (!isOpen(ov) || ov.classList.contains("qx-mushaf-overlay")) return;
     const panel = panelOf(ov);
     if (!panel) return;
     let handle = panel.querySelector(":scope > [data-qx-popup-swipe-handle]");
     if (!handle && ov.classList.contains("qx-picker-overlay")) {
       handle = panel.querySelector(".qx-picker-handle");
-      if (handle) handle.setAttribute("data-qx-popup-swipe-handle", "");
+      if (handle) {
+        handle.setAttribute("data-qx-popup-swipe-handle", "");
+        panel.insertBefore(handle, panel.firstChild);
+      }
     }
     const anchorEdge = edgeOf(ov, panel);
     const swipeEdge = anchorEdge === "top" ? "top" : "bottom";
@@ -862,7 +866,8 @@ function qxReaderStep(dir){
     }
     Object.assign(mark.style, {
       position: "absolute", display: "block", width: "36px", height: "4px",
-      left: "50%", top: "50%", transform: "translate(-50%, -50%)",
+      left: "50%", top: placeAtBottom ? "auto" : "8px", bottom: placeAtBottom ? "8px" : "auto",
+      transform: "translateX(-50%)",
       borderRadius: "999px",
       background: "var(--qx-border, var(--qx-meta-color, currentColor))",
       opacity: ".85", pointerEvents: "none"
