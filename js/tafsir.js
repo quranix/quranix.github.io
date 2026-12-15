@@ -178,7 +178,7 @@ function renderTafsirPage(){
 
   const $ = n => root.querySelector('[data-r="' + n + '"]');
   /* Tafsir-local auto scroll: independent from Quran reader state. */
-  let tfScrollSpeed = 24, tfScrollFrame = 0, tfScrollLast = 0, tfScrollOn = false, tfScrollPanelOpen = false;
+  let tfScrollSpeed = 24, tfScrollFrame = 0, tfScrollLast = 0, tfScrollOn = false;
   const tfScrollWrap = document.createElement("div");
   tfScrollWrap.className = "qx-tfp-scroll-controls";
   tfScrollWrap.innerHTML =
@@ -188,7 +188,7 @@ function renderTafsirPage(){
       '<output data-tf-scroll="speed">১×</output>' +
       '<button type="button" data-tf-scroll="faster" aria-label="স্ক্রল দ্রুত করুন" title="দ্রুত করুন"><span class="ms">add</span></button>' +
     '</div>' +
-    '<button type="button" class="qx-tfp-scroll-toggle" data-tf-scroll="toggle" aria-label="অটো স্ক্রল চালু করুন" title="অটো স্ক্রল"><span class="qx-tfp-double-down" aria-hidden="true"><i class="ms">keyboard_arrow_down</i><i class="ms">keyboard_arrow_down</i></span></button>';
+    '<button type="button" class="qx-tfp-scroll-toggle" data-tf-scroll="toggle" aria-label="অটো স্ক্রল চালু করুন" title="অটো স্ক্রল"><span class="qx-tfp-double-down" aria-hidden="true"><span class="ms">keyboard_arrow_down</span><span class="ms">keyboard_arrow_down</span></span></button>';
   root.appendChild(tfScrollWrap);
   const tfTools = tfScrollWrap.querySelector(".qx-tfp-scroll-tools");
   const tfToggle = tfScrollWrap.querySelector('[data-tf-scroll="toggle"]');
