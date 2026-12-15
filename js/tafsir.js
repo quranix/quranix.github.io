@@ -195,15 +195,26 @@ function renderTafsirPage(){
   const tfSpeedOut = tfScrollWrap.querySelector('[data-tf-scroll="speed"]');
   const tfSpeeds = [18, 24, 30, 36, 48];
   const tfBn = value => String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+  let tfScrollCollapsed = false, tfScrollIdleTimer = 0;
+  function tfScrollWake(){
+    if (!tfScrollOn) return;
+    tfScrollCollapsed = false;
+    if (tfScrollIdleTimer) clearTimeout(tfScrollIdleTimer);
+    tfScrollIdleTimer = setTimeout(() => {
+      tfScrollIdleTimer = 0;
+      if (tfScrollOn) { tfScrollCollapsed = true; tfScrollSync(); }
+    }, 10000);
+    tfScrollSync();
+  }
   function tfScrollSync(){
     const idx = tfSpeeds.indexOf(tfScrollSpeed);
     tfSpeedOut.textContent = tfBn((tfScrollSpeed / 24).toFixed(2).replace(/\.00$/, "")) + "×";
     tfTools.querySelector('[data-tf-scroll="slower"]').disabled = idx <= 0;
     tfTools.querySelector('[data-tf-scroll="faster"]').disabled = idx >= tfSpeeds.length - 1;
     tfToggle.querySelector(".qx-tfp-toggle-state").textContent = tfScrollOn ? "pause" : "play_arrow";
-    tfToggle.setAttribute("aria-label", tfScrollOn ? "অটো স্ক্রল বন্ধ করুন" : "অটো স্ক্রল চালু করুন");
+    tfToggle.setAttribute("aria-label", tfScrollOn ? (tfScrollCollapsed ? "কন্ট্রোল দেখান" : "অটো স্ক্রল বন্ধ করুন") : "অটো স্ক্রল চালু করুন");
     tfToggle.setAttribute("aria-pressed", String(tfScrollOn));
-    tfTools.hidden = !tfScrollOn;
+    tfTools.hidden = !tfScrollOn || tfScrollCollapsed;
   }
   function tfScrollTick(time){
     tfScrollFrame = 0;
@@ -216,10 +227,24 @@ function renderTafsirPage(){
     tfScrollOn = !!on; tfScrollLast = 0;
     if(tfScrollFrame) cancelAnimationFrame(tfScrollFrame);
     tfScrollFrame = 0;
-    if(tfScrollOn) tfScrollFrame = requestAnimationFrame(tfScrollTick);
-    tfScrollSync();
+    if(tfScrollIdleTimer) clearTimeout(tfScrollIdleTimer);
+    tfScrollIdleTimer = 0;
+    tfScrollCollapsed = false;
+    if(tfScrollOn) {
+      tfScrollFrame = requestAnimationFrame(tfScrollTick);
+      tfScrollWake();
+    } else tfScrollSync();
   }
-  tfToggle.addEventListener("click", () => { tfScrollSet(!tfScrollOn); });
+  tfToggle.addEventListener("click", () => {
+    if (tfScrollOn && tfScrollCollapsed) { tfScrollWake(); return; }
+    tfScrollSet(!tfScrollOn);
+  });
+  ["pointerdown", "touchstart", "keydown", "wheel"].forEach(type => {
+    document.addEventListener(type, event => {
+      if (tfScrollOn && !tfScrollWrap.contains(event.target)) tfScrollWake();
+    }, { passive: true, capture: true });
+  });
+  tfScrollWrap.addEventListener("pointerdown", () => tfScrollWake(), { passive: true });
   tfTools.querySelector('[data-tf-scroll="slower"]').addEventListener("click", () => {
     const i = tfSpeeds.indexOf(tfScrollSpeed); if(i > 0){ tfScrollSpeed = tfSpeeds[i - 1]; tfScrollSync(); }
   });
@@ -234,7 +259,10 @@ function renderTafsirPage(){
   });
   tfScrollSync();
   const tfScrollCleanup = new MutationObserver(() => {
-    if(!root.isConnected){ tfScrollSet(false); tfScrollCleanup.disconnect(); }
+    if(!root.isConnected){
+      tfScrollSet(false);
+      tfScrollCleanup.disconnect();
+    }
   });
   tfScrollCleanup.observe(document.body, {childList:true,subtree:true});
 
