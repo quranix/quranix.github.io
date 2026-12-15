@@ -327,7 +327,7 @@ function renderTafsirPage(){
   bookSel.value = String(tafsirId);
   $("credit").textContent = "তাফসিরের লেখা: spa5k/tafsir_api (MIT)।";
 
-  function say(msg){ ttsStopAll(); versesEl.replaceChildren(); copyEl.textContent = msg; rawText = ""; }
+  function say(msg){ rawText = ""; ttsStopAll(); versesEl.replaceChildren(); copyEl.textContent = msg; }
 
   function buildSurahOptions(){
     slug = need().getTafsirSlug(tafsirId);
