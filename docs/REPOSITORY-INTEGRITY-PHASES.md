@@ -20,10 +20,10 @@
 নিচের বিষয়গুলো বর্তমান `main` source/tree থেকে পাওয়া; এগুলো এখনো fix করা হয়নি।
 
 ### PWA / Update
-- PWA update fix `72b9307`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset-এর সবগুলো `update.json`-এ যোগ করা হয়েছে; এখন ৩৬টি file আছে। Bukhari chapter metadata-সহ manifest-এর size sum 8,250,425 bytes।
+- PWA update fix `72b9307`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset-এর সবগুলো `update.json`-এ যোগ করা হয়েছে; এখন ৪০টি file আছে। Bukhari ও Tirmidhi সংশোধিত chapter file-সহ manifest size sum 8,973,993 bytes।
 - Manual updater এখন manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করে।
 - `LAZY_ASSETS`-এ `images/mushaf-indopak-plain.svg.gz` আছে, কিন্তু বর্তমান Git tree-তে ফাইলটি নেই।
-- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.344`।
+- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.347`।
 
 ### Tafsir / Mushaf / Hadith
 - `js/tafsir.js`-এ `ttsStopAll()`-এর একটি call আছে; ওই ফাইলে definition নেই।
@@ -47,7 +47,6 @@
 
 ## Phase 0 — Findings Revalidation & Baseline
 
-- [ ] `docs/implementation/qx-hadith-review.md`-এর unresolved বিষয় ও বর্তমান Hadith data মিলিয়ে দেখা; বিশেষত 2026-12-08 Tirmidhi audit-এর ৭৬টি Arabic-empty বনাম পরবর্তী রিপোর্টের ৭৪টি—record-level পুনর্গণনা।
 - [ ] `docs/documentation/QURANIX-MASTER-DOCUMENT.md`-এর অসমাপ্ত checklist এবং 2026-12-09-এর `docs/implementation/reading-app-improvements.md` ও সংশ্লিষ্ট commit checklist-এর সঙ্গে বর্তমান findings মিলিয়ে দেখা; পুরোনো checklist-এর প্রতিটি item বর্তমান code-এ verify করা।
 - [ ] প্রতিটি finding-কে Confirmed Bug, Data Integrity, Code Quality, Security/Privacy অথবা Runtime-only Verification হিসেবে শ্রেণিবদ্ধ করা।
 
@@ -125,7 +124,6 @@
 ### 3.4 Chapter metadata consistency
 
 - [ ] `meta.json.generatedAt` তারিখগুলোর freshness যাচাই; Ibn Majah, Muslim ও Nasai-র metadata এখনো 2026-05-13 দেখায়।
-- [ ] `data/hadith/quranix-report-updated.json` ও `docs/source/quranix-report-updated.txt`-এর 2026-05-13 পুরোনো chunk/record/language সংখ্যা বর্তমান repository-র সঙ্গে মিলিয়ে হালনাগাদ করা।
 
 ### 3.5 Hadith audit documentation
 
