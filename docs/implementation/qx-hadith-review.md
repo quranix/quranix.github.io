@@ -182,7 +182,7 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 - সব ৪৯টি ফাইল parse করে record count যোগফল: ৩,৯৯৮।
 - প্রথম কাঠামোগত scan-এ ৩১টি chapter-এ ১২৯টি record-এ non-empty `text_schema_issues` পাওয়া গেছে। এটি issue-flagged record-এর সংখ্যা; প্রতিটি flag-ই প্রকৃত পাঠ-সমস্যা—এমন সিদ্ধান্ত নয়। দ্বিতীয় ধাপে প্রতিটি record আলাদা করে যাচাই করতে হবে।
 - একই chapter file-এ duplicate `hadithnumber` এবং `chapter` বনাম `reference.chapter` mismatch-এর সাধারণ scan-এ সমস্যা পাওয়া যায়নি। তবে ভুল chapter-এ থাকা record শনাক্ত করতে কেবল এই internal field যথেষ্ট নয়; Sunnah.com-এর in-book reference-এর সঙ্গে মিলানো হয়েছে।
-- ৭৬টি আরবি-শূন্য record-এর প্রাথমিক হিসাব; দ্বিতীয় ধাপে source-level যাচাই করতে হবে।
+- ৭৬টি আরবি-শূন্য record-এর প্রাথমিক হিসাব; দ্বিতীয় ধাপে source-level যাচাই করতে হবে। **এই প্রাথমিক সংখ্যা 2026-12-15-এর record-level re-scan-এ সংশোধিত: বর্তমান count ৭৪টি।**
 - এই পর্যায়ে Arabic, Bengali বা English মূল পাঠ/সনদ/গ্রেডিং সম্পাদনা করা হয়নি।
 
 **প্রত্যক্ষ chapter-title ও in-book reference source**
