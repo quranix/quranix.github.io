@@ -226,7 +226,12 @@ function renderTafsirPage(){
   tfTools.querySelector('[data-tf-scroll="faster"]').addEventListener("click", () => {
     const i = tfSpeeds.indexOf(tfScrollSpeed); if(i < tfSpeeds.length - 1){ tfScrollSpeed = tfSpeeds[i + 1]; tfScrollSync(); }
   });
-  tfTools.querySelector('[data-tf-scroll="top"]').addEventListener("click", () => window.scrollTo({top:0,behavior:"smooth"}));
+  tfTools.querySelector('[data-tf-scroll="top"]').addEventListener("click", () => {
+    tfScrollSet(false);
+    const scroller = document.scrollingElement || document.documentElement;
+    scroller.scrollTo({top:0,behavior:"smooth"});
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
   tfScrollSync();
   const tfScrollCleanup = new MutationObserver(() => {
     if(!root.isConnected){ tfScrollSet(false); tfScrollCleanup.disconnect(); }
