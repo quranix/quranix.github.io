@@ -317,3 +317,19 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 4. `text_schema_issues`-এর false positive হলে field পরীক্ষা করে শুধু flag ঠিক করা; প্রকৃত missing text হলে source না পাওয়া পর্যন্ত unresolved রাখা।
 
 **এই পর্যায়ে দ্বিতীয় ধাপের content correction commit করা হয়নি।** উপরের তালিকা audit inventory; কোনো অনুবাদ বা আরবি পাঠকে সংশোধিত বলে গণ্য করা যাবে না।
+
+
+## 0.1 2026-12-16 — Chapter metadata freshness recheck
+
+বর্তমান `main` branch-এর ছয়টি collection-এর `meta.json` ও `chapters.json` পুনরায় তুলনা করা হয়েছে। সব collection-এ chapter entry সংখ্যা, ID, English/Bengali title এবং chapter `hadith_count`-এর যোগফল `meta.json.totalHadith`-এর সঙ্গে মিলে। কোনো metadata-name mismatch পাওয়া যায়নি।
+
+| Collection | `generatedAt` | Chapters | Records | Count/title consistency |
+|---|---|---:|---:|---|
+| Abu Dawud | 2026-12-01 | 43 | 5,274 | Pass |
+| Bukhari | 2026-12-01 | 98 | 7,589 | Pass |
+| Ibn Majah | 2026-05-13 | 38 | 4,343 | Pass |
+| Sahih Muslim | 2026-05-13 | 57 | 7,360 | Pass |
+| Nasai | 2026-05-13 | 52 | 5,765 | Pass |
+| Tirmidhi | 2026-12-08 | 49 | 3,998 | Pass |
+
+`generatedAt`-কে source metadata তৈরির তারিখ হিসেবে অক্ষুণ্ণ রাখা হয়েছে; 2026-12-16-এর audit date দিয়ে এটি প্রতিস্থাপন করা হয়নি, কারণ বর্তমান যাচাই metadata-র মূল source regeneration নয়। এই audit কেবল বর্তমান repository-র chapter mapping ও count consistency নিশ্চিত করে; মূল source-এর সর্বশেষ সংস্করণে content freshness নিশ্চিত করে না।
