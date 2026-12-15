@@ -9,9 +9,10 @@ The initial implementation provides:
 - Native Android sign-in through Credential Manager (Java).
 - Separate, user-triggered Google Drive authorization.
 - Manual Cloud Backup upload and Restore.
+- Optional automatic Cloud Backup: while Quranix is open, it checks for local backup-data changes and uploads an updated snapshot to the same Drive file after a short debounce. If offline, it retries after the app returns online.
 - Local JSON Backup/Restore remains available and offline use is unchanged.
 
-Automatic background sync and conflict-aware merging are not part of this first stage. Do not describe manual upload/restore as automatic sync.
+Automatic upload is not background sync: it does not run after the app is fully closed, and it does not merge changes across devices. Cross-device conflict resolution remains a separate future feature.
 
 ## Google Cloud Console setup
 
@@ -25,7 +26,7 @@ Automatic background sync and conflict-aware merging are not part of this first 
    - Package name: `com.dipu.quranix`
    - Add the SHA-1 signing certificate fingerprint for the APK being tested/released.
 6. Add the Web application client ID (the public value ending in `.apps.googleusercontent.com`) to both:
-   - `js/cloud-sync-config.js` → `webClientId`
+   - `js/cloud-sync.js` → the `GOOGLE-CLOUD-CONFIG` block → `webClientId`
    - `android/app/src/main/res/values/strings.xml` → `qx_google_web_client_id`
 7. Configure the OAuth consent screen to include the `https://www.googleapis.com/auth/drive.appdata` scope and publish/verify the app as required by Google's current policy.
 
@@ -37,7 +38,7 @@ The Android Credential Manager sign-in uses the Web client ID as its server clie
 
 - Cloud data is stored in Google Drive's hidden application data folder, not in the user's visible My Drive files.
 - Quranix requests `drive.appdata`, not broad access to all Drive files.
-- Upload and Restore are explicit user actions.
+- Manual upload and Restore are explicit user actions. Optional automatic upload must be enabled by the user in the Cloud Backup controls.
 - Local Quranix data remains available when signed out or offline.
 - Downloaded audio, translations, tafsir, hadith packages, service-worker caches, and Android DownloadManager IDs are not included in this JSON cloud backup.
 
@@ -45,4 +46,4 @@ The Android Credential Manager sign-in uses the Web client ID as its server clie
 
 Google Drive access tokens are short-lived. The app requests a new token through Google's authorization flow when the user initiates a cloud action. The website currently uses the browser token model; it does not have a server or long-lived refresh-token store.
 
-Before enabling automatic cross-device sync, implement a versioned snapshot protocol with last-synced state, change detection, and conflict resolution. Never silently overwrite newer data from another device.
+Automatic upload currently updates one snapshot file; it is not a two-way sync protocol. Before enabling automatic cross-device sync, implement a versioned snapshot protocol with last-synced state and conflict resolution. Never silently overwrite newer data from another device.
