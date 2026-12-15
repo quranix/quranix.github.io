@@ -26,28 +26,44 @@ try {
 }
 
 if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
-  fail("Manifest root must be a JSON object.");
+  console.error("Update manifest validation failed: manifest root must be a JSON object.");
+  process.exit(1);
+}
+if (manifest.manifest_version !== 2) fail("manifest_version must be 2.");
+if (typeof manifest.version !== "string" || !/^v\d+\.\d+\.\d+$/.test(manifest.version)) {
+  fail("version must use the vMAJOR.MINOR.PATCH format.");
+}
+if (!Array.isArray(manifest.changes) || !manifest.changes.every((item) => typeof item === "string" && item.trim())) {
+  fail("changes must be an array of non-empty strings.");
+}
+if (!Array.isArray(manifest.files) || manifest.files.length === 0) {
+  fail("files must be a non-empty array.");
+}
+if (!Number.isSafeInteger(manifest.size_bytes) || manifest.size_bytes <= 0) {
+  fail("size_bytes must be a positive safe integer.");
+}
+if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArray(manifest.platforms)) {
+  fail("platforms must be an object.");
 } else {
-  if (manifest.manifest_version !== 2) fail("manifest_version must be 2.");
-  if (typeof manifest.version !== "string" || !/^v\\d+\\.\\d+\\.\\d+$/.test(manifest.version)) {
-    fail("version must use the vMAJOR.MINOR.PATCH format.");
-  }
-  if (!Array.isArray(manifest.changes) || !manifest.changes.every((item) => typeof item === "string" && item.trim())) {
-    fail("changes must be an array of non-empty strings.");
-  }
-  if (!Array.isArray(manifest.files) || manifest.files.length === 0) {
-    fail("files must be a non-empty array.");
-  }
-  if (!Number.isSafeInteger(manifest.size_bytes) || manifest.size_bytes <= 0) {
-    fail("size_bytes must be a positive safe integer.");
-  }
-  if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArray(manifest.platforms)) {
-    fail("platforms must be an object.");
+  const requiredPlatforms = {
+    browser: { update_mode: "automatic" },
+    pwa: { update_mode: "manual" },
+    android: { update_mode: "apk", delivery: "separate_apk" }
+  };
+  for (const [name, required] of Object.entries(requiredPlatforms)) {
+    const platform = manifest.platforms[name];
+    if (!platform || typeof platform !== "object" || Array.isArray(platform)) {
+      fail("platforms." + name + " must be an object.");
+      continue;
+    }
+    for (const [key, value] of Object.entries(required)) {
+      if (platform[key] !== value) fail("platforms." + name + "." + key + " must be \"" + value + "\".");
+    }
   }
 }
 
-const htmlVersion = html.match(/<meta\\s+name=["']qx-app-version["']\\s+content=["']([^"']+)["']/i)?.[1];
-const swVersion = sw.match(/const\\s+CACHE\\s*=\\s*["']quranix-(v\\d+\\.\\d+\\.\\d+)["']/)?.[1];
+const htmlVersion = html.match(/<meta\s+name=["']qx-app-version["']\s+content=["']([^"']+)["']/i)?.[1];
+const swVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+)["']/)?.[1];
 
 if (manifest.version && htmlVersion !== manifest.version) {
   fail(`index.html version mismatch: manifest=${manifest.version}, index=${htmlVersion || "not found"}.`);
@@ -56,7 +72,7 @@ if (manifest.version && swVersion !== manifest.version) {
   fail(`Service Worker cache version mismatch: manifest=${manifest.version}, sw=${swVersion || "not found"}.`);
 }
 
-const coreMatch = sw.match(/const\\s+CORE_ASSETS\\s*=\\s*\\[([\\s\\S]*?)\\];/);
+const coreMatch = sw.match(/const\s+CORE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
 if (!coreMatch) {
   fail("CORE_ASSETS array could not be found in sw.js.");
 }
@@ -76,7 +92,7 @@ for (const [index, file] of files.entries()) {
     continue;
   }
 
-  if (typeof file.url !== "string" || !/^\\.\\/[A-Za-z0-9._/-]+$/.test(file.url)) {
+  if (typeof file.url !== "string" || !/^\.\/[A-Za-z0-9._/-]+$/.test(file.url)) {
     fail(`${label}.url must be a safe app-relative path beginning with ./.`);
     continue;
   }

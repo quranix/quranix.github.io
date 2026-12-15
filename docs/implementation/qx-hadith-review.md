@@ -13,6 +13,8 @@
 
 এই তারিখে বর্তমান `main` branch-এর সব ৩৩৭টি `chapter-*.js` file-এর প্রতিটি record parse করে গণনা করা হয়েছে। Collection total `meta.json` এবং `chapters.json`—দুই জায়গার total-এর সঙ্গে মিলে।
 
+2026-12-09-এর audit commit `bc929d9` থেকে বর্তমান `main` পর্যন্ত compare-এ Hadith chapter JS-এর মধ্যে শুধু Tirmidhi chapter 32, 35, 39 ও 43-এর header comment বদলেছে; record body বদলায়নি। তাই আগের within-chapter duplicate ও `chapter` বনাম `reference.chapter`/source-reference scan এখনও একই record dataset-এর ওপর প্রযোজ্য।
+
 | Collection | Chapter files | Records | Arabic-empty | `text_schema_issues`-যুক্ত record |
 |---|---:|---:|---:|---:|
 | Abu Dawud | 43 | 5,274 | 0 | 0 |

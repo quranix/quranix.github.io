@@ -1,3 +1,16 @@
+## v2.0.353 (2026-12-15)
+
+* Client-side update manifest version validator-এর regular expression escape ঠিক করা হয়েছে; এখন `v2.0.353`-এর মতো semantic version সঠিকভাবে গ্রহণ করে।
+* Android build versionCode/versionName 353 / 2.0.353-এ সামঞ্জস্য করা হয়েছে।
+
+## v2.0.352 (2026-12-15)
+
+* Update popup দেখানোর আগেই `update.json`-এর manifest version, schema version, file path, duplicate entry, positive byte size এবং declared total size যাচাই করা হয়। Invalid manifest হলে update available হিসেবে দেখানো হবে না; Service Worker-এর preflight validation-ও বহাল।
+
+## v2.0.351 (2026-12-15)
+
+* Manual PWA update-এর সময় আগের cache থেকে কপি করা previously-cached lazy assets এখন `syncCachedLazyAssets()` দিয়ে ETag/Last-Modified conditional request-এ revalidate হয়। আগে cache না হওয়া lazy assets download হয় না; network failure হলে আগের cached copy থাকে।
+
 ## Repository tooling (2026-12-15)
 
 * `npm run validate:update` যোগ করা হয়েছে। এটি `update.json`-এর schema, duplicate/unsafe/missing path, প্রকৃত file size, মোট byte size, Service Worker-এর সব `CORE_ASSETS` এবং app/cache/manifest version মিলিয়ে দেখে।
