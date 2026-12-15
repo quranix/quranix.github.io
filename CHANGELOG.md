@@ -1,3 +1,7 @@
+## v2.0.351 (2026-12-15)
+
+* Manual PWA update-এর সময় আগের cache থেকে কপি করা previously-cached lazy assets এখন `syncCachedLazyAssets()` দিয়ে ETag/Last-Modified conditional request-এ revalidate হয়। আগে cache না হওয়া lazy assets download হয় না; network failure হলে আগের cached copy থাকে।
+
 ## Repository tooling (2026-12-15)
 
 * `npm run validate:update` যোগ করা হয়েছে। এটি `update.json`-এর schema, duplicate/unsafe/missing path, প্রকৃত file size, মোট byte size, Service Worker-এর সব `CORE_ASSETS` এবং app/cache/manifest version মিলিয়ে দেখে।
