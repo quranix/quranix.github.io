@@ -1607,7 +1607,7 @@ window.qxAppBadge = (function(){
 async function exportUserBackup(){
   const backup = {
     app: "Quranix",
-    version: 4,
+    version: 5,
     exportedAt: getLocalISO(),
     exportedAtUTC: new Date().toISOString(),
     tz: (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''),
@@ -1656,7 +1656,22 @@ async function exportUserBackup(){
       libraryBookmarks: lsGet("qx_library_bookmarks", {}),
       libraryNotes: lsGet("qx_library_notes", {}),
       libraryProgress: lsGet("qx_library_progress", {}),
-      libraryCollections: lsGet("qx_library_collections", [])
+      libraryCollections: lsGet("qx_library_collections", []),
+      // Personal preferences and progress not covered by the earlier backup schema.
+      asmaFav: lsGet("quranix_asma_fav", {}),
+      asmaCount: lsGet("quranix_asma_count", {}),
+      hadithDisplayOpts: lsGet("qx_hadith_display_opts", {ar:true,bn:true,en:true}),
+      mushafLayout: lsGet("qx_mushaf_layout", "indopak15"),
+      mushafPage: parseInt(localStorage.getItem("qx_mushaf_page"), 10) || 1,
+      autoScrollSpeed: (function(){
+        const saved = lsGet("qx_reader_auto_scroll", {});
+        const speed = Number(saved && saved.speed);
+        return [18,24,30,36,48].includes(speed) ? speed : 24;
+      })(),
+      docFontSize: (function(){
+        const size = parseInt(localStorage.getItem("qx_doc_font_size"), 10);
+        return size >= 12 && size <= 32 ? size : null;
+      })()
     }
   };
   const text = JSON.stringify(backup, null, 2);
@@ -1682,6 +1697,32 @@ async function exportUserBackup(){
   showToast("ব্যাকআপ ফাইল ডাউনলোড হয়েছে");
 }
 
+function qxCleanAsmaBackupMap(value, counts){
+  if(!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const clean = {};
+  Object.keys(value).forEach(function(key){
+    if(!/^(?:[0-9]|[1-8][0-9]|9[0-8])$/.test(key)) return;
+    const item = value[key];
+    if(counts){
+      if(Number.isSafeInteger(item) && item >= 0 && item <= 1000000000) clean[key] = item;
+    }else if(item === true || item === 1){
+      clean[key] = 1;
+    }
+  });
+  return clean;
+}
+
+function qxCleanHadithDisplayBackup(value){
+  if(!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const clean = {};
+  ["ar","bn","en"].forEach(function(key){
+    if(typeof value[key] === "boolean") clean[key] = value[key];
+  });
+  if(!Object.keys(clean).length) return null;
+  if(!clean.ar && !clean.bn && !clean.en) clean.bn = true;
+  return clean;
+}
+
 function qxSafeParseBackup(raw){
   try{
     const parsed = JSON.parse(raw);
@@ -1704,6 +1745,13 @@ function qxSafeParseBackup(raw){
     if(d.gestures !== undefined && (!d.gestures || typeof d.gestures !== "object" || Array.isArray(d.gestures))) return null;
     if(d.trackerCard !== undefined && (!d.trackerCard || typeof d.trackerCard !== "object" || Array.isArray(d.trackerCard))) return null;
     if(d.appPrefs !== undefined && (!d.appPrefs || typeof d.appPrefs !== "object" || Array.isArray(d.appPrefs))) return null;
+    if(d.asmaFav !== undefined){ d.asmaFav = qxCleanAsmaBackupMap(d.asmaFav, false); if(!d.asmaFav) return null; }
+    if(d.asmaCount !== undefined){ d.asmaCount = qxCleanAsmaBackupMap(d.asmaCount, true); if(!d.asmaCount) return null; }
+    if(d.hadithDisplayOpts !== undefined){ d.hadithDisplayOpts = qxCleanHadithDisplayBackup(d.hadithDisplayOpts); if(!d.hadithDisplayOpts) return null; }
+    if(d.mushafLayout !== undefined && d.mushafLayout !== "indopak15" && d.mushafLayout !== "madina15") return null;
+    if(d.mushafPage !== undefined && (!Number.isInteger(d.mushafPage) || d.mushafPage < 1 || d.mushafPage > 604)) return null;
+    if(d.autoScrollSpeed !== undefined && ![18,24,30,36,48].includes(d.autoScrollSpeed)) return null;
+    if(d.docFontSize !== undefined && d.docFontSize !== null && (!Number.isInteger(d.docFontSize) || d.docFontSize < 12 || d.docFontSize > 32)) return null;
     if(d.notes !== undefined) d.notes = qxCleanNotes(d.notes);
     if(d.highlights !== undefined) d.highlights = qxCleanHighlights(d.highlights);
     if(d.readingHistory !== undefined) d.readingHistory = qxCleanReadingHistory(d.readingHistory);
@@ -1798,6 +1846,13 @@ function importUserBackup(file, onDone){
     if(d.libraryNotes && typeof d.libraryNotes === "object") add("qx_library_notes", d.libraryNotes);
     if(d.libraryProgress && typeof d.libraryProgress === "object") add("qx_library_progress", d.libraryProgress);
     if(Array.isArray(d.libraryCollections)) add("qx_library_collections", d.libraryCollections);
+    if(d.asmaFav && typeof d.asmaFav === "object") add("quranix_asma_fav", d.asmaFav);
+    if(d.asmaCount && typeof d.asmaCount === "object") add("quranix_asma_count", d.asmaCount);
+    if(d.hadithDisplayOpts && typeof d.hadithDisplayOpts === "object") add("qx_hadith_display_opts", d.hadithDisplayOpts);
+    if(d.mushafLayout === "indopak15" || d.mushafLayout === "madina15") add("qx_mushaf_layout", d.mushafLayout);
+    if(Number.isInteger(d.mushafPage) && d.mushafPage >= 1 && d.mushafPage <= 604) add("qx_mushaf_page", d.mushafPage);
+    if([18,24,30,36,48].includes(d.autoScrollSpeed)) add("qx_reader_auto_scroll", {enabled:false,speed:d.autoScrollSpeed});
+    if(Number.isInteger(d.docFontSize) && d.docFontSize >= 12 && d.docFontSize <= 32) add("qx_doc_font_size", d.docFontSize);
 
     const previousValues = new Map();
     // Snapshot every target key before changing anything. If a read fails, do not
