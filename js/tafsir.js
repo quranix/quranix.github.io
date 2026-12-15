@@ -239,10 +239,11 @@ function renderTafsirPage(){
     if (tfScrollOn && tfScrollCollapsed) { tfScrollWake(); return; }
     tfScrollSet(!tfScrollOn);
   });
+  const tfScrollActivityHandler = event => {
+    if (tfScrollOn && !tfScrollWrap.contains(event.target)) tfScrollWake();
+  };
   ["pointerdown", "touchstart", "keydown", "wheel"].forEach(type => {
-    document.addEventListener(type, event => {
-      if (tfScrollOn && !tfScrollWrap.contains(event.target)) tfScrollWake();
-    }, { passive: true, capture: true });
+    document.addEventListener(type, tfScrollActivityHandler, { passive: true, capture: true });
   });
   tfTools.querySelector('[data-tf-scroll="slower"]').addEventListener("click", () => {
     tfScrollWake();
@@ -262,6 +263,9 @@ function renderTafsirPage(){
   const tfScrollCleanup = new MutationObserver(() => {
     if(!root.isConnected){
       tfScrollSet(false);
+      ["pointerdown", "touchstart", "keydown", "wheel"].forEach(type => {
+        document.removeEventListener(type, tfScrollActivityHandler, true);
+      });
       tfScrollCleanup.disconnect();
     }
   });
