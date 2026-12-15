@@ -19,31 +19,60 @@
 .qx-file-view { flex:none; width:36px; height:36px; padding:0; border:1px solid var(--qx-border); border-radius:10px; background:var(--qx-card-bg); color:var(--qx-text-color); display:grid; place-items:center; cursor:pointer; }
 .qx-file-chevron { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--qx-meta-color); font-size:20px; }
 .qx-file-folders [data-qx-folder] { position:relative; }
-.qx-file-folder.is-active { border-color:var(--qx-main-color); background:var(--qx-main-soft); }
+.qx-file-folder.is-active { border-color:var(--qx-folder-accent,var(--qx-main-color)); background:color-mix(in srgb,var(--qx-folder-accent,var(--qx-main-color)) 12%,var(--qx-card-bg)); }
 .qx-file-list { display:none; min-width:0; }
 .qx-file-folders { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 14px; }
 .qx-file-list .dl-item { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; box-sizing:border-box; text-align:left; background:var(--qx-card-bg); color:var(--qx-text-color); }
 .qx-file-section-title { color:var(--qx-main-color); font-size:var(--qx-fs-md); font-weight:700; grid-column:1/-1; }
-.qx-file-folder { position:relative; display:flex; flex-direction:row; align-items:center; gap:10px; min-width:0; width:100%; padding:13px 38px 13px 13px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; cursor:pointer; }
+.qx-file-folder { position:relative; display:flex; flex-direction:row; align-items:center; gap:10px; min-width:0; width:100%; padding:13px 38px 13px 13px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; cursor:pointer; transition:transform .12s ease, border-color .2s ease, background .2s ease; }
+.qx-file-folder:active { transform:scale(.98); }
+.qx-file-folder:focus-visible { outline:2px solid var(--qx-folder-accent,var(--qx-main-color)); outline-offset:2px; }
+.qx-file-folder[data-qx-folder="translation"] { --qx-folder-accent:#3b82c4; }
+.qx-file-folder[data-qx-folder="tafsir"] { --qx-folder-accent:#8a63c9; }
+.qx-file-folder[data-qx-folder="audio"] { --qx-folder-accent:#d9822b; }
+.qx-file-folder[data-qx-folder="mushaf"] { --qx-folder-accent:#b8913a; }
 .qx-file-folder-text { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; }
 .qx-file-folder b { font-size:var(--qx-fs-sm); line-height:1.4; }
 .qx-file-folder small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
-.qx-file-folder > .ms { color:var(--qx-main-color); font-size:25px; flex:0 0 25px; }
-.qx-file-storage { grid-column:1/-1; min-width:0; padding:12px; margin:0 0 4px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); }
-.qx-file-storage-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
-.qx-file-storage-head b { color:var(--qx-text-color); font-size:var(--qx-fs-sm); }
-.qx-file-storage-head small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); text-align:right; }
-.qx-file-storage-track { height:9px; overflow:hidden; border-radius:var(--qx-radius-pill); background:var(--qx-border); }
-.qx-file-storage-track span { display:block; width:0; height:100%; border-radius:inherit; background:var(--qx-main-color); transition:width .25s ease; }
+.qx-file-folder > .ms { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:color-mix(in srgb,var(--qx-folder-accent,var(--qx-main-color)) 16%,transparent); color:var(--qx-folder-accent,var(--qx-main-color)); font-size:24px; flex:0 0 42px; }
+.qx-file-storage { grid-column:1/-1; min-width:0; padding:16px; margin:0 0 4px; border:1px solid color-mix(in srgb,var(--qx-main-color) 28%,var(--qx-border)); border-radius:calc(var(--qx-radius-lg) + 4px); background:linear-gradient(135deg,var(--qx-main-soft),transparent 70%),var(--qx-card-bg); }
+.qx-file-storage-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.qx-file-storage-copy { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.qx-file-storage-label { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
+.qx-file-storage-used { color:var(--qx-text-color); font-size:var(--qx-fs-xl,22px); font-weight:800; line-height:1.25; }
+.qx-file-storage-pct { flex:none; padding:4px 10px; border-radius:var(--qx-radius-pill); background:var(--qx-main-soft); color:var(--qx-main-color); font-size:var(--qx-fs-xs); font-weight:700; }
+.qx-file-storage-pct:empty { display:none; }
+.qx-file-storage-note { display:block; margin-top:8px; color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
+.qx-file-storage-track { height:10px; overflow:hidden; border-radius:var(--qx-radius-pill); background:var(--qx-border); }
+.qx-file-storage-track span { display:block; width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,color-mix(in srgb,var(--qx-main-color) 65%,transparent),var(--qx-main-color)); transition:width .4s ease; }
+.qx-file-storage-track span.is-high { background:linear-gradient(90deg,#e0a030,#d96a2b); }
 .qx-file-list .dl-item > div:first-child { flex:1 1 auto; min-width:0; }
 .qx-file-list .dl-item b { display:block; color:var(--qx-text-color); font-size:var(--qx-fs-sm); line-height:1.5; }
 .qx-file-list .dl-item small { display:block; color:var(--qx-meta-color); font-size:var(--qx-fs-xs); line-height:1.5; }
 .qx-file-item-actions { display:flex; flex:0 1 auto; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
 .qx-file-list [data-qx-all-section] { margin:16px 0 8px; }
+.qx-dl-empty { display:flex; flex-direction:column; align-items:center; gap:6px; padding:22px 16px; margin:0 0 8px; border:1px dashed var(--qx-border); border-radius:var(--qx-radius-lg); color:var(--qx-meta-color); text-align:center; }
+.qx-dl-empty > .ms { font-size:30px; color:var(--qx-main-color); }
+.qx-dl-empty b { color:var(--qx-text-color); font-size:var(--qx-fs-sm); }
+.qx-dl-empty small { font-size:var(--qx-fs-xs); line-height:1.5; }
 .qx-file-list .dl-item > * { text-align:left; }
 .qx-file-list .dl-item .ms { flex:0 0 auto; }
-.qx-dl-card { display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; padding:12px; margin:0 0 8px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; }
-.qx-dl-ico { flex:0 0 42px; width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:var(--qx-main-soft); color:var(--qx-main-color); }
+.qx-dl-card { position:relative; overflow:hidden; display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; padding:12px 12px 12px 15px; margin:0 0 8px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; transition:border-color .2s ease, background .2s ease; }
+.qx-dl-card::before { content:''; position:absolute; top:0; bottom:0; left:0; width:3px; background:transparent; transition:background .2s ease; }
+.qx-dl-card:has(.qx-dl-state.is-done) { border-color:color-mix(in srgb,var(--qx-main-color) 38%,var(--qx-border)); }
+.qx-dl-card:has(.qx-dl-state.is-done)::before { background:var(--qx-main-color); }
+.qx-dl-card:has(.qx-dl-progress.is-active) { border-color:var(--qx-main-color); background:linear-gradient(90deg,var(--qx-main-soft),transparent 60%),var(--qx-card-bg); }
+.qx-dl-card:has(.qx-dl-progress.is-active)::before { background:var(--qx-main-color); }
+.qx-dl-ico { position:relative; flex:0 0 42px; width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:var(--qx-border); color:var(--qx-meta-color); transition:background .2s ease, color .2s ease; }
+.qx-dl-card:has(.qx-dl-state.is-done) .qx-dl-ico, .qx-dl-card:has(.qx-dl-progress.is-active) .qx-dl-ico { background:var(--qx-main-soft); color:var(--qx-main-color); }
+.qx-dl-card:has(.qx-dl-state.is-done) .qx-dl-ico::after { content:'\\2713'; position:absolute; right:-4px; bottom:-4px; width:17px; height:17px; display:grid; place-items:center; border:2px solid var(--qx-card-bg); border-radius:50%; background:var(--qx-main-color); color:var(--qx-card-bg); font-size:10px; font-weight:800; line-height:1; box-sizing:content-box; }
+.qx-dl-card:has(.qx-dl-progress.is-active) .qx-dl-ico { animation:qx-dl-pulse 1.4s ease-in-out infinite; }
+@keyframes qx-dl-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+@keyframes qx-dl-pop { 0% { transform:scale(.4); } 70% { transform:scale(1.25); } 100% { transform:scale(1); } }
+.qx-dl-card { animation:qx-dl-in .25s ease both; }
+.qx-dl-card:has(.qx-dl-state.is-done) .qx-dl-ico::after { animation:qx-dl-pop .3s ease; }
+@keyframes qx-dl-pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.07); } }
+@media (prefers-reduced-motion:reduce) { .qx-dl-card, .qx-dl-card:has(.qx-dl-state.is-done) .qx-dl-ico::after, .qx-dl-card:has(.qx-dl-progress.is-active) .qx-dl-ico { animation:none; } }
 .qx-dl-ico .ms { font-size:24px; }
 .qx-dl-body { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
 .qx-dl-title { font-size:var(--qx-fs-sm); font-weight:700; line-height:1.45; color:var(--qx-text-color); overflow-wrap:anywhere; }
@@ -52,24 +81,36 @@
 .qx-dl-state::before { content:''; width:7px; height:7px; border-radius:50%; background:currentColor; flex:none; }
 .qx-dl-state.is-done { color:var(--qx-main-color); }
 .qx-dl-act { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
-.qx-dl-act button { display:inline-flex; align-items:center; justify-content:center; gap:5px; width:auto; min-width:0; margin:0; padding:8px 12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:transparent; color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); font-weight:700; line-height:1.3; white-space:nowrap; cursor:pointer; }
+.qx-dl-act button { display:inline-flex; align-items:center; justify-content:center; gap:5px; width:auto; min-width:0; min-height:38px; margin:0; padding:8px 14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:transparent; color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); font-weight:700; line-height:1.3; white-space:nowrap; cursor:pointer; transition:background .15s ease, color .15s ease, border-color .15s ease; }
 .qx-dl-act button .ms { font-size:17px; line-height:1; }
 .qx-dl-act button.qx-dl-progress-button { border-color:var(--qx-main-color); background:linear-gradient(90deg,var(--qx-main-soft) 0 var(--qx-dl-progress,0%),transparent var(--qx-dl-progress,0%)); }
-.qx-dl-progress { display:none; width:100%; height:5px; margin-top:5px; overflow:hidden; border-radius:var(--qx-radius-pill); background:var(--qx-border); }
+.qx-dl-progress { display:none; width:100%; height:6px; margin-top:6px; overflow:hidden; border-radius:var(--qx-radius-pill); background:var(--qx-border); }
 .qx-dl-progress.is-active { display:block; }
-.qx-dl-progress span { display:block; width:0; height:100%; border-radius:inherit; background:var(--qx-main-color); transition:width .2s ease; }
-.qx-audio-all-button { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:54px; padding:9px 14px; margin:0 0 8px; border:1px solid var(--qx-main-color); border-radius:var(--qx-radius-lg); background:var(--qx-main-soft); color:var(--qx-main-color); font:inherit; cursor:pointer; }
-.qx-audio-all-button > .ms { font-size:25px; flex:none; }
+.qx-dl-progress span { display:block; width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,color-mix(in srgb,var(--qx-main-color) 65%,transparent),var(--qx-main-color)); transition:width .3s ease; }
+.qx-audio-all-button { display:flex; align-items:center; justify-content:flex-start; gap:12px; width:100%; min-height:62px; padding:10px 14px; margin:0 0 8px; border:1px solid color-mix(in srgb,var(--qx-main-color) 55%,var(--qx-border)); border-radius:calc(var(--qx-radius-lg) + 2px); background:linear-gradient(135deg,var(--qx-main-soft),transparent 75%),var(--qx-card-bg); color:var(--qx-text-color); font:inherit; text-align:left; cursor:pointer; transition:transform .12s ease, border-color .2s ease; }
+.qx-audio-all-button:active { transform:scale(.99); }
+.qx-audio-all-button:focus-visible { outline:2px solid var(--qx-main-color); outline-offset:2px; }
+.qx-audio-all-button[data-qx-stop="1"] { border-color:#d96a2b; }
+.qx-audio-all-button > .ms { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:var(--qx-main-color); color:var(--qx-card-bg); font-size:24px; flex:none; }
 .qx-audio-all-copy { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; }
 .qx-audio-all-copy b { font-size:var(--qx-fs-sm); line-height:1.4; }
 .qx-audio-all-copy small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
-.qx-dl-act button.is-primary { border-color:var(--qx-main-color); background:var(--qx-main-soft); color:var(--qx-main-color); }
-.qx-dl-act button.is-quiet { color:var(--qx-meta-color); }
+.qx-dl-act button.is-primary { border-color:var(--qx-main-color); background:var(--qx-main-color); color:var(--qx-card-bg); }
+.qx-dl-act button.is-quiet { border-color:transparent; color:var(--qx-meta-color); }
+.qx-dl-act button.is-quiet:hover, .qx-dl-act button.is-quiet:focus-visible { border-color:var(--qx-border); color:var(--qx-text-color); }
+.qx-dl-act button:focus-visible { outline:2px solid var(--qx-main-color); outline-offset:2px; }
 .qx-file-path b { font-size:var(--qx-fs-lg); }
 .qx-file-path small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
 .qx-file-view.is-active { color:var(--qx-main-color); border-color:var(--qx-main-color); background:var(--qx-main-soft); }
 .qx-file-path > .ms { color:var(--qx-main-color); font-size:22px; }
 .qx-file-list .dl-item.qx-set-row > button { flex:0 0 auto; width:auto; min-width:84px; height:36px; min-height:36px; align-self:center; margin:0; padding:0 14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-main-soft); color:var(--qx-main-color); font:inherit; font-size:var(--qx-fs-xs); font-weight:700; text-align:center; white-space:nowrap; cursor:pointer; }
+.qx-net-card { display:flex; flex-direction:column; gap:10px; padding:14px; margin:0 0 8px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); }
+.qx-net-card b { color:var(--qx-text-color); font-size:var(--qx-fs-sm); }
+.qx-net-card small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); line-height:1.6; }
+.qx-net-seg { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.qx-net-seg button { min-width:0; min-height:42px; margin:0; padding:8px 6px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:transparent; color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); font-weight:700; line-height:1.3; cursor:pointer; transition:background .15s ease, color .15s ease, border-color .15s ease; }
+.qx-net-seg button.is-active { border-color:var(--qx-main-color); background:var(--qx-main-soft); color:var(--qx-main-color); }
+.qx-net-seg button:focus-visible { outline:2px solid var(--qx-main-color); outline-offset:2px; }
 @media(max-width:480px) {
   .qx-file-folder { padding:11px 34px 11px 11px; }
   .qx-file-toolbar { align-items:center; }
@@ -148,10 +189,18 @@
 
   var SETTINGS_KEY = 'quranix_dm_settings';
 
+  // networkMode: 'wifi' (Wi-Fi only), 'mobile' (any network) or 'ask' (ask before every download).
+  // The old boolean mobileData is still written (mobileData = networkMode === 'mobile')
+  // and read as a fallback, because js/apps.js falls back to it.
   function readSettings() {
-    var defaults = { confirmAudio: true, mobileData: false };
+    var defaults = { confirmAudio: true, networkMode: 'wifi' };
     try {
-      return Object.assign(defaults, safeJsonParse(localStorage.getItem(SETTINGS_KEY) || '{}', {}));
+      var stored = safeJsonParse(localStorage.getItem(SETTINGS_KEY) || '{}', {});
+      var merged = Object.assign(defaults, stored);
+      if (['wifi', 'mobile', 'ask'].indexOf(stored.networkMode) < 0) {
+        merged.networkMode = stored.mobileData ? 'mobile' : 'wifi';
+      }
+      return merged;
     } catch (error) {
       return defaults;
     }
@@ -159,8 +208,22 @@
 
   function writeSettings(patch) {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(Object.assign(readSettings(), patch)));
+      var next = Object.assign(readSettings(), patch);
+      next.mobileData = next.networkMode === 'mobile';
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
     } catch (error) {}
+  }
+
+  // 'ask' mode: set when the person approves a download on a non-Wi-Fi network.
+  var askMeteredApproved = false;
+
+  function networkMode() {
+    return readSettings().networkMode;
+  }
+
+  function meteredAllowed() {
+    var mode = networkMode();
+    return mode === 'mobile' || (mode === 'ask' && askMeteredApproved);
   }
 
   function packageKey(type, id) {
@@ -511,7 +574,7 @@
         number: Number(number),
         url: fullAudioUrl(file),
         fileName: file,
-        allowMetered: !!readSettings().mobileData
+        allowMetered: meteredAllowed()
       });
     }
 
@@ -746,13 +809,13 @@
   function handleNetworkChange(status) {
     latestNativeNetworkStatus = status || latestNativeNetworkStatus;
     var kind = networkKindFromStatus(status);
-    if (kind === 'cellular' && !readSettings().mobileData && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
+    if (kind === 'cellular' && !meteredAllowed() && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
       stopWebSurahDownloads();
       toast('মোবাইল ডেটায় যাওয়ায় সূরার অডিও ডাউনলোড বন্ধ করা হয়েছে');
     }
     var job = activeJob;
     if (!job || job.finished || job.paused) return;
-    if (readSettings().mobileData || kind !== 'cellular') return;
+    if (meteredAllowed() || kind !== 'cellular') return;
     job.paused = true;
     job.pausedByNet = true;
     setProgress(job, 'বিরতিতে আছে · মোবাইল ডেটায় চলে গেছে');
@@ -777,7 +840,7 @@
     }
   })();
 
-  function askWifi() {
+  function askChoice(titleText, noteText, noLabel, yesLabel) {
     return new Promise(function (resolve) {
       var wrap = document.createElement('div');
       wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(0,0,0,.55);';
@@ -785,10 +848,10 @@
       card.style.cssText = 'width:100%;max-width:340px;box-sizing:border-box;padding:18px;border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);background:var(--qx-card-bg);color:var(--qx-text-color);display:flex;flex-direction:column;gap:10px;';
       var title = document.createElement('b');
       title.style.cssText = 'font-size:var(--qx-fs-md);';
-      title.textContent = 'আপনি কি এখন Wi-Fi-তে আছেন?';
+      title.textContent = titleText;
       var note = document.createElement('div');
       note.style.cssText = 'font-size:var(--qx-fs-sm);line-height:1.6;color:var(--qx-meta-color);';
-      note.textContent = 'অ্যাপ সংযোগের ধরন নিশ্চিত করতে পারেনি। মোবাইল ডেটায় ডাউনলোড করলে ডেটা দ্রুত শেষ হতে পারে।';
+      note.textContent = noteText;
       var row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:8px;margin-top:6px;';
       function done(value) {
@@ -804,12 +867,29 @@
         b.onclick = function () { done(value); };
         return b;
       }
-      row.append(btn('না, মোবাইল ডেটা', false, false), btn('হ্যাঁ, Wi-Fi-তে', true, true));
+      row.append(btn(noLabel, false, false), btn(yesLabel, true, true));
       card.append(title, note, row);
       wrap.appendChild(card);
       wrap.addEventListener('click', function (event) { if (event.target === wrap) done(false); });
       document.body.appendChild(wrap);
     });
+  }
+
+  function askWifi() {
+    return askChoice(
+      'আপনি কি এখন Wi-Fi-তে আছেন?',
+      'অ্যাপ সংযোগের ধরন নিশ্চিত করতে পারেনি। মোবাইল ডেটায় ডাউনলোড করলে ডেটা দ্রুত শেষ হতে পারে।',
+      'না, মোবাইল ডেটা',
+      'হ্যাঁ, Wi-Fi-তে'
+    );
+  }
+
+  // 'ask' mode: shown before a download only when the person is on mobile data (or the network is unknown); never on Wi-Fi.
+  function askDownloadNetwork(kind) {
+    var note = kind === 'cellular'
+      ? 'আপনি বর্তমানে মোবাইল ডেটা ব্যবহার করছেন। এই ডাউনলোডে আপনার ডেটা প্যাকেজ থেকে ডেটা খরচ হবে। চালিয়ে যেতে চান?'
+      : 'নেটওয়ার্কের ধরন শনাক্ত করা যায়নি। মোবাইল ডেটা হলে আপনার ডেটা প্যাকেজ থেকে ডেটা খরচ হতে পারে। চালিয়ে যেতে চান?';
+    return askChoice('মোবাইল ডেটায় ডাউনলোড', note, 'বাতিল', 'চালিয়ে যান');
   }
 
   // Runs silently, so there is no settings row for it.
@@ -830,11 +910,24 @@
 
   async function networkAllowed() {
     keepStorage();
-    if (readSettings().mobileData) return true;
+    var mode = networkMode();
+    if (mode === 'mobile') return true;
     var kind = await getConnectionKind();
+    if (mode === 'ask') {
+      askMeteredApproved = false;
+      if (kind === 'none') {
+        toast('ইন্টারনেট সংযোগ নেই');
+        return false;
+      }
+      if (kind === 'wifi') return true;
+      var approved = await askDownloadNetwork(kind);
+      if (!approved) return false;
+      askMeteredApproved = true;
+      return true;
+    }
     if (kind === 'wifi') return true;
     if (kind === 'cellular') {
-      toast('ডাউনলোডের জন্য Wi-Fi লাগবে। মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে চালু করুন');
+      toast('ডাউনলোডের জন্য Wi-Fi লাগবে। মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
       return false;
     }
     if (kind === 'none') {
@@ -842,7 +935,7 @@
       return false;
     }
     var yes = await askWifi();
-    if (!yes) toast('মোবাইল ডেটায় ডাউনলোড করতে ডাউনলোড সেটিংসে “মোবাইল ডেটায় ডাউনলোড” চালু করুন');
+    if (!yes) toast('মোবাইল ডেটায় ডাউনলোড করতে ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
     return yes;
   }
 
@@ -1587,18 +1680,29 @@
     storage.className = 'qx-file-storage';
     var storageHead = document.createElement('div');
     storageHead.className = 'qx-file-storage-head';
-    var storageTitle = document.createElement('b');
+    var storageCopy = document.createElement('div');
+    storageCopy.className = 'qx-file-storage-copy';
+    var storageTitle = document.createElement('small');
+    storageTitle.className = 'qx-file-storage-label';
     storageTitle.textContent = 'স্টোরেজ ব্যবহার';
-    var storageTextLeft = document.createElement('small');
-    storageTextLeft.id = 'qxStorageText';
-    storageTextLeft.textContent = 'হিসাব হচ্ছে…';
-    storageHead.append(storageTitle, storageTextLeft);
+    var storageUsedEl = document.createElement('b');
+    storageUsedEl.className = 'qx-file-storage-used';
+    storageUsedEl.id = 'qxStorageUsed';
+    storageUsedEl.textContent = 'হিসাব হচ্ছে…';
+    storageCopy.append(storageTitle, storageUsedEl);
+    var storagePct = document.createElement('span');
+    storagePct.className = 'qx-file-storage-pct';
+    storagePct.id = 'qxStoragePct';
+    storageHead.append(storageCopy, storagePct);
     var storageTrack = document.createElement('div');
     storageTrack.className = 'qx-file-storage-track';
     var storageFill = document.createElement('span');
     storageFill.id = 'qxStorageFill';
     storageTrack.appendChild(storageFill);
-    storage.append(storageHead, storageTrack);
+    var storageTextLeft = document.createElement('small');
+    storageTextLeft.className = 'qx-file-storage-note';
+    storageTextLeft.id = 'qxStorageText';
+    storage.append(storageHead, storageTrack, storageTextLeft);
 
     // SEARCH
     var search = document.createElement('input');
@@ -1616,7 +1720,7 @@
       ['translation', 'অনুবাদ', 'translate'],
       ['tafsir', 'তাফসির', 'menu_book'],
       ['audio', 'অডিও', 'headphones'],
-      ['mushaf', 'মুসহাফ', 'menu_book']
+      ['mushaf', 'মুসহাফ', 'auto_stories']
     ];
     var activeFolder = currentFolder;
     var rows = [];
@@ -1717,6 +1821,21 @@
       return h;
     }
 
+    function makeEmptyNote(title, hint) {
+      var box = document.createElement('div');
+      box.className = 'qx-dl-empty';
+      var icon = document.createElement('span');
+      icon.className = 'ms';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = 'download';
+      var head = document.createElement('b');
+      head.textContent = title;
+      var note = document.createElement('small');
+      note.textContent = hint;
+      box.append(icon, head, note);
+      return box;
+    }
+
     function makeListContainer() {
       var list = document.createElement('div');
       list.style.cssText = 'display:flex;flex-direction:column;min-width:0;';
@@ -1746,36 +1865,65 @@
       // Downloads
       content.appendChild(makeSectionHeader('ডাউনলোড'));
       var downloadList = makeListContainer();
-      var mobileToggle = createButton('', function () {
-        if (readSettings().mobileData) {
-          writeSettings({ mobileData: false });
-          refreshMobile();
-          return;
-        }
-        confirmAction('মোবাইল ডেটায় ডাউনলোড চালু করলে ডেটা দ্রুত শেষ হয়ে যেতে পারে। চালু করবেন?').then(function (ok) {
-          if (!ok) return;
-          writeSettings({ mobileData: true });
-          refreshMobile();
+      var NET_OPTIONS = [['wifi', 'Wi-Fi'], ['mobile', 'মোবাইল ডেটা'], ['ask', 'প্রতিবার জিজ্ঞাসা']];
+      var NET_DESC = {
+        wifi: 'শুধু Wi-Fi-তে ডাউনলোড হবে। কোনো প্রশ্ন করা হবে না।',
+        mobile: 'যেকোনো নেটে ডাউনলোড হবে, মোবাইল ডেটাতেও।',
+        ask: 'Wi-Fi-তে সরাসরি ডাউনলোড হবে। মোবাইল ডেটায় ডাউনলোডের আগে অনুমতি চাওয়া হবে।'
+      };
+      var netCard = document.createElement('div');
+      netCard.className = 'qx-net-card';
+      var netTitle = document.createElement('b');
+      netTitle.textContent = 'ডাউনলোডের নেটওয়ার্ক';
+      var netDesc = document.createElement('small');
+      var netSeg = document.createElement('div');
+      netSeg.className = 'qx-net-seg';
+      netSeg.setAttribute('role', 'radiogroup');
+      netSeg.setAttribute('aria-label', 'ডাউনলোডের নেটওয়ার্ক');
+      var netButtons = NET_OPTIONS.map(function (option) {
+        var optionBtn = document.createElement('button');
+        optionBtn.type = 'button';
+        optionBtn.setAttribute('role', 'radio');
+        optionBtn.dataset.qxMode = option[0];
+        optionBtn.textContent = option[1];
+        optionBtn.onclick = function () {
+          if (option[0] === networkMode()) return;
+          if (option[0] === 'mobile') {
+            confirmAction('মোবাইল ডেটায় ডাউনলোড চালু করলে ডেটা দ্রুত শেষ হয়ে যেতে পারে। চালু করবেন?').then(function (ok) {
+              if (!ok) return;
+              writeSettings({ networkMode: 'mobile' });
+              refreshNetwork();
+            });
+            return;
+          }
+          askMeteredApproved = false;
+          writeSettings({ networkMode: option[0] });
+          refreshNetwork();
+        };
+        netSeg.appendChild(optionBtn);
+        return optionBtn;
+      });
+      function refreshNetwork() {
+        var mode = networkMode();
+        netButtons.forEach(function (optionBtn) {
+          var on = optionBtn.dataset.qxMode === mode;
+          optionBtn.classList.toggle('is-active', on);
+          optionBtn.setAttribute('aria-checked', on ? 'true' : 'false');
         });
-      }, 'qx-btn ghost');
-      var mobileRow = makeSettingRow('মোবাইল ডেটায় ডাউনলোড', '', mobileToggle);
-      var mobileDesc = mobileRow.querySelector('small');
-      function refreshMobile() {
-        var on = !!readSettings().mobileData;
-        mobileToggle.textContent = on ? 'চালু' : 'বন্ধ';
-        var head = on ? 'চালু · যেকোনো নেটে ডাউনলোড হবে' : 'বন্ধ · শুধু Wi-Fi-তে ডাউনলোড হবে';
-        mobileDesc.textContent = head + ' · নেটওয়ার্ক শনাক্ত করা হচ্ছে…';
+        var head = NET_DESC[mode];
+        netDesc.textContent = head + ' · নেটওয়ার্ক যাচাই করা হচ্ছে…';
         getConnectionKind().then(function (kind) {
-          if (!mobileDesc || !mobileDesc.isConnected) return;
-          var now = kind === 'wifi' ? 'এখন Wi-Fi-তে আছেন'
-            : kind === 'cellular' ? 'এখন মোবাইল ডেটায় আছেন'
-            : kind === 'none' ? 'এখন ইন্টারনেট সংযোগ নেই'
-            : 'নেটওয়ার্কের ধরন শনাক্ত করা যায়নি' + (on ? '' : ', তাই ডাউনলোডের আগে জিজ্ঞাসা করা হবে');
-          mobileDesc.textContent = head + ' · ' + now;
+          if (!netDesc.isConnected) return;
+          var now = kind === 'wifi' ? 'বর্তমান নেটওয়ার্ক: Wi-Fi'
+            : kind === 'cellular' ? 'বর্তমান নেটওয়ার্ক: মোবাইল ডেটা'
+            : kind === 'none' ? 'ইন্টারনেট সংযোগ নেই'
+            : 'বর্তমান নেটওয়ার্ক শনাক্ত করা যায়নি' + (mode === 'wifi' ? ', তাই ডাউনলোডের আগে নিশ্চিত করতে বলা হবে' : '');
+          netDesc.textContent = head + ' · ' + now;
         }).catch(function () {});
       }
-      refreshMobile();
-      downloadList.appendChild(mobileRow);
+      netCard.append(netTitle, netDesc, netSeg);
+      refreshNetwork();
+      downloadList.appendChild(netCard);
 
       var audioToggle = createButton('', function () {
         writeSettings({ confirmAudio: !readSettings().confirmAudio });
@@ -1900,7 +2048,7 @@
             var state = stateByNumber.get(Number(item.number));
             if (state === 'complete' || state === 'pending' || state === 'running' || state === 'paused') continue;
             // Browsers without connection events still get checked between surahs.
-            if (!api.isNative() && !readSettings().mobileData && await getConnectionKind() === 'cellular') {
+            if (!api.isNative() && !meteredAllowed() && await getConnectionKind() === 'cellular') {
               batch.stopped = true;
               toast('মোবাইল ডেটায় যাওয়ায় সূরার অডিও ডাউনলোড বন্ধ করা হয়েছে');
               break;
@@ -2182,6 +2330,9 @@
         });
         content.appendChild(makeSectionHeader('ডাউনলোড করা ফাইল', filtered.length));
         filtered.forEach(function (key) { addPackageRow(packages[key], key, list); });
+        if (!filtered.length) {
+          content.appendChild(makeEmptyNote('এখনো কিছু ডাউনলোড করা হয়নি', 'নিচের তালিকা থেকে ডাউনলোড করলে ফাইল অফলাইনে পাবেন।'));
+        }
         content.appendChild(list);
 
         var availableList = makeListContainer();
@@ -2233,9 +2384,14 @@
       pauseBtn.textContent = activeJob.paused ? 'চালিয়ে যান' : 'বিরতি';
       pauseBtn.onclick = async function () {
         if (activeJob.paused) {
-          if (!readSettings().mobileData && await getConnectionKind() === 'cellular') {
-            toast('Wi-Fi ছাড়া চালিয়ে যাওয়া যাবে না। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন');
-            return;
+          if (!meteredAllowed() && await getConnectionKind() === 'cellular') {
+            if (networkMode() === 'ask') {
+              if (!(await askDownloadNetwork('cellular'))) return;
+              askMeteredApproved = true;
+            } else {
+              toast('Wi-Fi ছাড়া চালিয়ে যাওয়া যাবে না। ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
+              return;
+            }
           }
           activeJob.paused = false;
           activeJob.pausedByNet = false;
@@ -2290,12 +2446,20 @@
         var used = Number(estimate.usage || 0);
         var quota = Number(estimate.quota || 0);
         var textEl = document.getElementById('qxStorageText');
+        var usedEl = document.getElementById('qxStorageUsed');
+        var pctEl = document.getElementById('qxStoragePct');
         var fillEl = document.getElementById('qxStorageFill');
-        if (textEl) textEl.textContent = bytesLabel(used) + ' ব্যবহৃত / ' + (quota ? bytesLabel(quota) : '—');
-        if (fillEl && quota) fillEl.style.width = Math.min(100, used / quota * 100) + '%';
+        var pct = quota ? Math.min(100, used / quota * 100) : 0;
+        if (usedEl) usedEl.textContent = bytesLabel(used) + ' ব্যবহৃত';
+        if (textEl) textEl.textContent = quota ? 'মোট বরাদ্দ ' + bytesLabel(quota) : '';
+        if (pctEl) pctEl.textContent = quota ? (pct > 0 && pct < 1 ? '১%-এর কম' : bnDigits(Math.round(pct)) + '%') : '';
+        if (fillEl && quota) {
+          fillEl.style.width = pct + '%';
+          fillEl.classList.toggle('is-high', pct >= 85);
+        }
       } catch (e) {
-        var textError = document.getElementById('qxStorageText');
-        if (textError) textError.textContent = 'স্টোরেজের হিসাব পাওয়া যায়নি';
+        var usedError = document.getElementById('qxStorageUsed');
+        if (usedError) usedError.textContent = 'স্টোরেজের হিসাব পাওয়া যায়নি';
       }
     }
   }
@@ -2303,6 +2467,7 @@
   window.renderDownloadsPopup = renderDownloadsPopup;
 
   window.runPackage = runPackage;
+  window.qxNetworkAllowed = networkAllowed;
   window.packageMeta = readPackageMeta;
 
   window.qxCancelActivePackageJob = function () {
