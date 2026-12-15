@@ -1,3 +1,8 @@
+## v2.0.348 (2026-12-15)
+
+* Tafsir-এর error handler থেকে undefined `ttsStopAll()` call সরানো হয়েছে; missing-data message দেখানোর সময় আর ReferenceError হবে না।
+* Mushaf-এর page renderer-এর public restore API যোগ করা হয়েছে; history ও last-reading restore এখন nested/private `showPage()`-এর বদলে সেই API ব্যবহার করে।
+
 ## v2.0.347 (2026-12-15)
 
 * Tirmidhi-র chapter 32, 35, 39 ও 43-এর file header-এ hadith count প্রকৃত JSON record count অনুযায়ী সংশোধন করা হয়েছে।
