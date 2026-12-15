@@ -1,3 +1,10 @@
+## v2.0.350 (2026-12-15)
+
+* Tracker iframe-এর `<base href="https://quranix.github.io/">` সরানো হয়েছে; relative font path এখন parent app origin অনুসরণ করবে, যাতে Capacitor/local bundle-এ remote GitHub Pages font request না হয়।
+* `sw.js`-এর `LAZY_ASSETS` থেকে repository-তে অনুপস্থিত `mushaf-indopak-plain.svg.gz` reference সরানো হয়েছে; `prepare-android-web.mjs`-এর plain SVG fallback অপরিবর্তিত।
+* Android APK build versionCode 350 ও versionName 2.0.350 করা হয়েছে।
+* Root `.gitignore` যোগ করা হয়েছে—dependencies, generated `www`, Gradle/build output, IDE files, local signing artifacts ও environment files ignore হবে।
+
 ## v2.0.349 (2026-12-15)
 
 * Word-by-Word dictionary-র পাঁচটি duplicate key সরানো হয়েছে। প্রতিটি duplicate-এর সর্বশেষ কার্যকর value রাখা হয়েছে, তাই বর্তমান lookup result বদলায়নি।
