@@ -607,6 +607,7 @@
 
     function closeMushaf(){
       loadSequence++;
+      if(window.qxMushafPageApi === showPage) delete window.qxMushafPageApi;
       if(mushafResizeObserver) mushafResizeObserver.disconnect();
       overlay.remove();
       document.removeEventListener("keydown",onMushafKeyDown);
@@ -926,6 +927,8 @@ slider.max = String(pages.length);
       }catch(e){}
     }
 
+    window.qxMushafPageApi = showPage;
+
     async function loadLayout(value){
       const requestId = ++loadSequence;
       layout = value;
@@ -1058,5 +1061,20 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
     } catch(e) {}
     layoutSelect.value = layout;
     loadLayout(layout);
+  };
+
+  window.qxShowMushafPage = function(number){
+    const page = Math.max(1,Math.floor(Number(number)||1));
+    try { localStorage.setItem("qx_mushaf_page",String(page)); } catch(e) {}
+    const overlay = document.querySelector(".qx-mushaf-overlay");
+    if(overlay && typeof window.qxMushafPageApi === "function"){
+      window.qxMushafPageApi(page);
+      return true;
+    }
+    if(typeof window.qxOpenMushaf === "function"){
+      window.qxOpenMushaf();
+      return true;
+    }
+    return false;
   };
 })();
