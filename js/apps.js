@@ -4303,24 +4303,38 @@ function qxHandleShareTarget(){
   // ---- BACKUP / SOURCE ----
   // ---- BACKUP / SOURCE ----
   function renderBackupPopup(){
-    box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর') + '<button class="pp-btn" id="ppExport">{{share}} ব্যাকআপ ডাউনলোড</button><div style="height:8px"></div><button class="pp-btn" id="ppImport" style="background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{download}} ব্যাকআপ রিস্টোর</button><input type="file" id="ppFile" accept=".json,application/json" style="display:none">';
-    var cloudWrap=document.createElement('div');
-    cloudWrap.id='qxCloudSyncControls';
-    cloudWrap.style.margin='14px 0 10px';
-    cloudWrap.style.padding='12px';
-    cloudWrap.style.border='1px solid var(--qx-border)';
-    cloudWrap.style.borderRadius='12px';
-    cloudWrap.innerHTML='<div style="font-weight:700;margin-bottom:6px">Google Account · Cloud Sync</div><div class="pp-mini" style="margin-bottom:8px">Android APK ও ওয়েবসাইটে একই Google Account ব্যবহার করে ব্যক্তিগত ডেটা ব্যাকআপ ও Restore করুন।</div>';
-    box.insertBefore(cloudWrap, document.getElementById('ppExport'));
-    if(window.QXCloudSync) window.QXCloudSync.render(cloudWrap);
-    var backupNote=document.createElement('div');
-    backupNote.className='pp-mini';
-    backupNote.style.marginBottom='10px';
-    backupNote.textContent='ব্যাকআপে বুকমার্ক, নোট, হিফজ, হাদিসের অগ্রগতি ও খতম প্ল্যান থাকবে। ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ ফাইল ব্যাকআপে থাকে না—অন্য ডিভাইসে এগুলো আবার ডাউনলোড করতে হবে।';
-    box.insertBefore(backupNote, document.getElementById('ppExport'));
-    document.getElementById('ppExport').onclick=function(){ if(typeof exportUserBackup==='function') exportUserBackup(); };
-    document.getElementById('ppImport').onclick=function(){ document.getElementById('ppFile').click(); };
-    document.getElementById('ppFile').onchange=function(e){ if(typeof importUserBackup==='function') importUserBackup(e.target.files[0], function(){ closePopup(); }); };
+    box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর')
+      + '<section class="ayah qx-sec-card" id="qxLocalBackupSection">'
+      + '<div class="no"><span class="ms">save</span><b>লোকাল ব্যাকআপ</b></div>'
+      + '<p class="qx-muted">এই ডিভাইসের ব্যক্তিগত ডেটা JSON ফাইল হিসেবে সংরক্ষণ বা অন্য ডিভাইস থেকে ফিরিয়ে আনুন।</p>'
+      + '<div class="pp-row">'
+      + '<button class="pp-btn" id="ppExport" type="button">{{share}} ব্যাকআপ ডাউনলোড</button>'
+      + '<button class="pp-btn" id="ppImport" type="button">{{download}} ব্যাকআপ Restore</button>'
+      + '</div>'
+      + '<input type="file" id="ppFile" accept=".json,application/json" style="display:none">'
+      + '<p class="pp-mini" style="margin:4px 0 0">ব্যাকআপে বুকমার্ক, নোট, হিফজ, হাদিসের অগ্রগতি ও খতম প্ল্যান থাকবে। ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ ফাইল এতে থাকে না; অন্য ডিভাইসে সেগুলো আবার ডাউনলোড করতে হবে।</p>'
+      + '</section>'
+      + '<section class="ayah qx-sec-card" id="qxCloudBackupSection">'
+      + '<div class="no"><span class="ms">cloud_sync</span><b>Google Account · Cloud Sync</b></div>'
+      + '<p class="qx-muted">Android APK ও ওয়েবসাইটে একই Google Account ব্যবহার করে ব্যক্তিগত ডেটা Backup ও Restore করুন।</p>'
+      + '<div id="qxCloudSyncControls"></div>'
+      + '</section>';
+
+    var cloudWrap=document.getElementById('qxCloudSyncControls');
+    if(cloudWrap && window.QXCloudSync) window.QXCloudSync.render(cloudWrap);
+
+    var exportButton=document.getElementById('ppExport');
+    var importButton=document.getElementById('ppImport');
+    var fileInput=document.getElementById('ppFile');
+    if(exportButton) exportButton.onclick=function(){
+      if(typeof exportUserBackup==='function') exportUserBackup();
+    };
+    if(importButton && fileInput) importButton.onclick=function(){ fileInput.click(); };
+    if(fileInput) fileInput.onchange=function(e){
+      var file=e.target.files && e.target.files[0];
+      if(file && typeof importUserBackup==='function') importUserBackup(file,function(){ closePopup(); });
+      fileInput.value='';
+    };
   }
   function renderSourcePopup(){
     box.innerHTML=head('{{info}} উৎস ও তথ্যসূত্র') + '<div class="pp-mini">' + window.qxSourcesHtml() + '</div>';
