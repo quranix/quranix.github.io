@@ -1,5 +1,4 @@
-
-import { cp, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, cp, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,18 +55,33 @@ await rm(join(output, 'data', 'districts'), {
   force: true
 });
 
-// Decompress IndoPak SVG frames for offline Android use
+// Decompress IndoPak SVG frames when compressed sources exist.
+// If a plain SVG is already present, keep it unchanged.
 for (const name of ['plain', 'star']) {
   const source = join(output, 'images', `mushaf-indopak-${name}.svg.gz`);
-  const destination = join(output, 'images', `mushaf-indopak-${name}.svg`);
+  const destination = join(output, 'images', `mushaf-indopak-${name}.svg');
 
-  const compressed = await readFile(source);
-  const decompressed = gunzipSync(compressed);
+  let hasCompressedSource = true;
 
-  await writeFile(destination, decompressed);
+  try {
+    await access(source);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    hasCompressedSource = false;
+  }
 
-  // Remove compressed copies to avoid duplicate Android resources
-  await rm(source, { force: true });
+  if (hasCompressedSource) {
+    const compressed = await readFile(source);
+    const decompressed = gunzipSync(compressed);
+
+    await writeFile(destination, decompressed);
+
+    // Remove compressed copies to avoid duplicate Android resources
+    await rm(source, { force: true });
+  } else {
+    // Fail clearly only when neither the compressed nor plain SVG exists.
+    await access(destination);
+  }
 }
 
 console.log('Quranix Android web bundle prepared successfully.');
