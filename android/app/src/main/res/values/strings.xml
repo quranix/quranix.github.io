@@ -4,4 +4,6 @@
     <string name="title_activity_main">Quranix</string>
     <string name="package_name">io.github.quranix.app</string>
     <string name="custom_url_scheme">io.github.quranix.app</string>
+    <!-- Set the Web OAuth client ID from the same Google Cloud project used by the website. -->
+    <string name="qx_google_web_client_id"></string>
 </resources>
