@@ -1348,9 +1348,9 @@ function renderMySpace(){
         const grid=_mk("div","qx-stats");
         grid.style.display="grid";grid.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";grid.style.gap="10px";
         items.forEach(function(item){
-          const cell=_mk("div","qx-ms-stat");
+          const cell=_mk("div","");
           cell.style.cssText="padding:13px;background:var(--qx-surface);border-radius:12px;text-align:center;min-width:0";
-          const value=_mk("b","",String(item.value));
+          const value=_mk("b","",String(item.value));value.style.fontSize="23px";
           cell.appendChild(value);cell.appendChild(_mk("div","qx-muted",item.label));grid.appendChild(cell);
         });
         parent.appendChild(grid);
@@ -1358,6 +1358,17 @@ function renderMySpace(){
 
       const qCard=card("কুরআন পাঠ");
       metricGrid(qCard,[{value:bn(reading.readSurahs)+"/"+bn(reading.totalSurahs||114),label:"পঠিত সূরা"},{value:bn(reading.percent)+"%",label:"সূরা-ভিত্তিক অগ্রগতি"}]);
+      const qProgress=_mk("div","");
+      qProgress.style.cssText="height:8px;margin:12px 0 4px;border-radius:999px;background:var(--qx-surface);overflow:hidden";
+      qProgress.setAttribute("role","progressbar");
+      qProgress.setAttribute("aria-label","সূরা-ভিত্তিক পাঠের অগ্রগতি");
+      qProgress.setAttribute("aria-valuemin","0");
+      qProgress.setAttribute("aria-valuemax","100");
+      qProgress.setAttribute("aria-valuenow",String(Math.max(0,Math.min(100,Number(reading.percent)||0))));
+      const qProgressFill=_mk("div","");
+      qProgressFill.style.cssText="height:100%;width:"+Math.max(0,Math.min(100,Number(reading.percent)||0))+"%;border-radius:999px;background:var(--qx-main-color)";
+      qProgress.appendChild(qProgressFill);
+      qCard.appendChild(qProgress);
       if(reading.last) qCard.appendChild(_mk("div","qx-muted","সর্বশেষ অবস্থান: "+(reading.last.t==="s"?"সূরা ":"পারা ")+reading.last.n));
       qCard.appendChild(_mk("p","qx-muted","এই হিসাবটি পাঠের ইতিহাসে থাকা স্বতন্ত্র সূরার ভিত্তিতে; আয়াতসংখ্যা বা পড়ার সময় এখানে গণনা করা হয় না।"));
 
