@@ -20,10 +20,10 @@
 এখানে বর্তমান `main`-এ যাচাইকৃত অবস্থা, সংশোধিত finding এবং এখনো খোলা ঝুঁকি আলাদা করে রাখা হয়েছে।
 
 ### PWA / Update
-- PWA updater fix commits `72b9307`, `abbf3b2`, `a8e0abd` ও `97b7ce4`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset manifest-এ রাখা হয়েছে; এখন ৪০টি file আছে। সর্বশেষ manifest size sum 8,974,720 bytes।
+- PWA updater fix commits `72b9307`, `abbf3b2`, `a8e0abd` ও `97b7ce4`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset manifest-এ রাখা হয়েছে; এখন ৪০টি file আছে। সর্বশেষ manifest size sum 8,974,590 bytes।
 - Manual updater এখন manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করে।
 - `LAZY_ASSETS`-এ `images/mushaf-indopak-plain.svg.gz` আছে, কিন্তু বর্তমান Git tree-তে ফাইলটি নেই।
-- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.348`।
+- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.349`।
 
 ### Tafsir / Mushaf / Hadith
 - Tafsir-এর `say()` error handler থেকে undefined `ttsStopAll()` call সরানো হয়েছে; commit v2.0.348। Runtime loading/error-flow test এখনো বাকি।
@@ -36,7 +36,7 @@
 - তিনটি metadata file-এর `generatedAt` পুরোনো: Ibn Majah, Muslim ও Nasai—2026-05-13। Report-এর record-level counts 2026-12-15-এ আপডেট হয়েছে; source/license ও integration-এর কিছু অংশ historical snapshot হিসেবে রয়ে গেছে।
 
 ### Apps / Android / Repository
-- `js/apps.js`-এর Word-by-Word dictionary object-এ পাঁচটি duplicate key: `الذين`, `شر`, `ما`, `الناس`, `كان`।
+- `js/apps.js`-এর Word-by-Word dictionary-তে পাঁচটি duplicate key ছিল; প্রতিটির সর্বশেষ কার্যকর value রেখে duplicate সরানো হয়েছে (v2.0.349)।
 - `setMode`, `openSurah`, `openJuz`, `triggerPrayerAlert` declaration-এর পরে wrapper assignment দিয়ে পুনরায় assign করা হয়েছে।
 - Tracker iframe-এর embedded `qxTrackerSource`-এ production base URL `https://quranix.github.io/` আছে।
 - Android manifest-এ `android:allowBackup="true"`।
@@ -127,10 +127,6 @@
 
 ### 4.1 Word-by-Word dictionary duplicate keys
 
-- [ ] `js/apps.js`-এর Word-by-Word `DICT` object-এর duplicate Arabic key পুনরায় শনাক্ত।
-- [ ] পুরোনো audit-এ উল্লিখিত `ما`, `كان`, `شر`, `الناس`, `الذين` key-এর সব occurrence ও value যাচাই।
-- [ ] Duplicate key merge করার আগে প্রতিটি অর্থের সঠিকতা যাচাই; ভিন্ন context-এর অর্থ অকারণে বাদ নয়।
-- [ ] Duplicate-free dictionary তৈরি।
 - [ ] সংশ্লিষ্ট শব্দের lookup, diacritics stripping ও prefix fallback regression test।
 - [ ] Dictionary change-এ unrelated translation entry হারায়নি তা যাচাই।
 
