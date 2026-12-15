@@ -20,8 +20,8 @@
 নিচের বিষয়গুলো বর্তমান `main` source/tree থেকে পাওয়া; এগুলো এখনো fix করা হয়নি।
 
 ### PWA / Update
-- `CORE_ASSETS`-এ ২৭টি entry, `update.json`-এ ২৪টি file। root `./` alias বাদে ১১টি core asset update manifest-এ নেই: `fonts/islamic-icons.ttf`, `fonts/hind-siliguri-400.woff`, `icons/icon-192x192.png`, `icons/favicon.ico`, `icons/apple-touch-icon.png`, `fonts/TiroBangla-Regular-bn.woff2`, `fonts/TiroBangla-Italic-bn.woff2`, `quran-data.js`, `data/tafsir-groups.js`, `js/tafsir.js`, `js/cloud-sync.js`।
-- `update.json`-এর file size mismatch: `index.html` (+16,037 bytes), `js/core.js` (+11,750), `js/apps.js` (+5,638), `fonts/material-symbols-rounded-w300.woff2` (+592)। Manifest file-size sum 4,114,841 bytes; tree-র প্রকৃত sum 4,148,858 bytes। `size_bytes`-এ 4,120,540 লেখা।
+- PWA update fix `72b9307`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset-এর সবগুলো `update.json`-এ যোগ করা হয়েছে; এখন ৩৫টি file আছে। File-size mismatch দূর হয়েছে; manifest sum ও repository tree-র প্রকৃত sum—দুটিই 8,236,018 bytes।
+- Manual updater এখন manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করে।
 - `LAZY_ASSETS`-এ `images/mushaf-indopak-plain.svg.gz` আছে, কিন্তু বর্তমান Git tree-তে ফাইলটি নেই।
 - `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.344`।
 
@@ -57,26 +57,11 @@
 
 ### 1.1 Update manifest বনাম Service Worker asset inventory
 
-- [ ] `sw.js`-এর `CORE_ASSETS`, `LAZY_ASSETS` এবং `update.json`-এর `files` তালিকার পার্থক্য নির্ণয়।
-- [ ] `index.html`-এ লোড হওয়া এবং runtime-এ প্রয়োজনীয় সব core JS/data asset updater-এর আওতায় আছে কি না যাচাই; বিশেষভাবে `js/tafsir.js`, `js/cloud-sync.js`, `data/tafsir-groups.js`, `quran-data.js`।
-- [ ] Font ও icon asset—বিশেষভাবে `islamic-icons.ttf`, `hind-siliguri-400.woff`, `TiroBangla-*`, `icons/*)—এর update strategy যাচাই।
-- [ ] শুধু `update.json`-এ নতুন file যোগ করাই যথেষ্ট কি না তা updater-এর বাস্তব cache-copy/download logic দিয়ে যাচাই।
-- [ ] একাধিক version পিছিয়ে থাকা installed PWA যেন বর্তমান core asset inventory থেকে সঠিক asset পায়—এমন update reconciliation strategy বাস্তবায়ন।
-- [ ] `CORE_ASSETS`-এর বর্তমান asset list update-এর সময় revalidate/replace হয় কি না নিশ্চিত করা।
 - [ ] পূর্বে cache হওয়া `LAZY_ASSETS`-এর update/refresh policy নির্ধারণ ও বাস্তবায়ন।
 - [ ] অপ্রয়োজনীয় বড় file পুনরায় download কমাতে উপযুক্ত HTTP validator (ETag/Last-Modified) ব্যবহার করা যায় কি না যাচাই; ব্যবহার করলে conditional request ও fallback পরীক্ষা।
-- [ ] Update-এর সময় download ব্যর্থ হলে আগের কার্যকর cache অক্ষত রাখা।
-- [ ] Update অসম্পূর্ণ হলে নতুন cache আংশিকভাবে active না হওয়া নিশ্চিত করা।
-- [ ] Update সফল হওয়ার পর নতুন cache-ই active হচ্ছে—এটি যাচাই।
-- [ ] Update-এর পর app reload/activation flow ও user feedback যাচাই।
 
 ### 1.2 File size ও manifest validation
 
-- [ ] `update.json`-এর প্রতিটি `size_bytes` বাস্তব repository file-এর byte size-এর সঙ্গে মেলানো।
-- [ ] পুরোনো audit-এ উল্লেখিত size mismatch পুনরায় যাচাই: `index.html` (36,843 বনাম 52,880), `js/core.js` (239,956 বনাম 251,706), `js/apps.js` (502,855 বনাম 508,493)।
-- [ ] Font ও অন্যান্য asset-এর size mismatch-ও যাচাই ও সংশোধন।
-- [ ] Progress bar-এর মোট size ও per-file progress বাস্তব downloaded byte অনুযায়ী হিসাব হচ্ছে কি না পরীক্ষা।
-- [ ] Downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করা।
 - [ ] `update.json` JSON schema, duplicate path, missing path ও invalid size-এর automated validation যোগ/চালু করা।
 
 ### 1.3 Update regression
