@@ -1,3 +1,34 @@
+## Repository tooling (2026-12-15)
+
+* `npm run validate:update` যোগ করা হয়েছে। এটি `update.json`-এর schema, duplicate/unsafe/missing path, প্রকৃত file size, মোট byte size, Service Worker-এর সব `CORE_ASSETS` এবং app/cache/manifest version মিলিয়ে দেখে।
+* GitHub Actions workflow এখন `main`-এ সংশ্লিষ্ট file পরিবর্তন এবং pull request-এ একই validation চালাবে।
+
+## v2.0.350 (2026-12-15)
+
+* Tracker iframe-এর `<base href="https://quranix.github.io/">` সরানো হয়েছে; relative font path এখন parent app origin অনুসরণ করবে, যাতে Capacitor/local bundle-এ remote GitHub Pages font request না হয়।
+* `sw.js`-এর `LAZY_ASSETS` থেকে repository-তে অনুপস্থিত `mushaf-indopak-plain.svg.gz` reference সরানো হয়েছে; `prepare-android-web.mjs`-এর plain SVG fallback অপরিবর্তিত।
+* Android APK build versionCode 350 ও versionName 2.0.350 করা হয়েছে।
+* Root `.gitignore` যোগ করা হয়েছে—dependencies, generated `www`, Gradle/build output, IDE files, local signing artifacts ও environment files ignore হবে।
+
+## v2.0.349 (2026-12-15)
+
+* Word-by-Word dictionary-র পাঁচটি duplicate key সরানো হয়েছে। প্রতিটি duplicate-এর সর্বশেষ কার্যকর value রাখা হয়েছে, তাই বর্তমান lookup result বদলায়নি।
+
+## v2.0.348 (2026-12-15)
+
+* Tafsir-এর error handler থেকে undefined `ttsStopAll()` call সরানো হয়েছে; missing-data message দেখানোর সময় আর ReferenceError হবে না।
+* Mushaf-এর page renderer-এর public restore API যোগ করা হয়েছে; history ও last-reading restore এখন nested/private `showPage()`-এর বদলে সেই API ব্যবহার করে।
+
+## v2.0.347 (2026-12-15)
+
+* Tirmidhi-র chapter 32, 35, 39 ও 43-এর file header-এ hadith count প্রকৃত JSON record count অনুযায়ী সংশোধন করা হয়েছে।
+* PWA update manifest-এ সংশোধিত চারটি Hadith chapter file যুক্ত করা হয়েছে।
+
+## v2.0.346 (2026-12-15)
+
+* Bukhari-র ৯৮টি অধ্যায়ের `hadith_count` chapter file-এর প্রকৃত record count অনুযায়ী সংশোধন করা হয়েছে; মোট ৭,৫৮৯ অপরিবর্তিত।
+* PWA update manifest-এ সংশোধিত Bukhari chapter metadata যুক্ত করা হয়েছে।
+
 ## v2.0.345 (2026-12-15)
 
 * PWA ম্যানুয়াল আপডেটের manifest-এ সব core asset অন্তর্ভুক্ত করা হয়েছে, যাতে পুরোনো cache থেকে Tafsir, Cloud Sync, Quran data, font ও icon আটকে না থাকে।

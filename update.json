@@ -1,14 +1,14 @@
 {
-  "version": "v2.0.345",
+  "version": "v2.0.350",
   "changes": [
-    "ইনস্টল করা PWA-এর ম্যানুয়াল আপডেটে সব CORE_ASSETS অন্তর্ভুক্ত করা হয়েছে; Tafsir, Cloud Sync, Quran data, font ও icon পুরোনো cache থেকে আটকে থাকবে না।",
-    "Update-এর আগে manifest-এর core asset coverage যাচাই এবং download শেষে প্রতিটি ফাইলের byte size মিলিয়ে দেখা হবে; mismatch হলে নতুন cache বাতিল হবে।",
-    "update.json-এর ফাইলভিত্তিক ও মোট byte size প্রকৃত repository size অনুযায়ী হালনাগাদ করা হয়েছে।"
+    "Tracker iframe-এর font asset এখন app-এর নিজস্ব origin থেকে resolve হবে; offline/Capacitor ব্যবহারে দূরের GitHub Pages base URL-এর ওপর নির্ভর করবে না।",
+    "Service Worker থেকে repository-তে অনুপস্থিত compressed Mushaf asset-এর lazy reference সরানো হয়েছে; plain SVG ও Android preparation flow অক্ষত।",
+    "Android APK build-এর versionCode/versionName 350 / 2.0.350-এ সামঞ্জস্য করা হয়েছে।"
   ],
   "files": [
     {
       "url": "./index.html",
-      "bytes": 52880
+      "bytes": 52838
     },
     {
       "url": "./css/settings.css",
@@ -20,15 +20,15 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 251706
+      "bytes": 251826
     },
     {
       "url": "./js/apps.js",
-      "bytes": 508493
+      "bytes": 508363
     },
     {
       "url": "./js/mushaf.js",
-      "bytes": 69767
+      "bytes": 70388
     },
     {
       "url": "./data/hadith.js",
@@ -140,14 +140,34 @@
     },
     {
       "url": "./js/tafsir.js",
-      "bytes": 23092
+      "bytes": 23078
     },
     {
       "url": "./js/cloud-sync.js",
       "bytes": 22513
+    },
+    {
+      "url": "./data/hadith/bukhari/chapters.json",
+      "bytes": 14407
+    },
+    {
+      "url": "./data/hadith/tirmidhi/chapter-32.js",
+      "bytes": 114164
+    },
+    {
+      "url": "./data/hadith/tirmidhi/chapter-35.js",
+      "bytes": 42736
+    },
+    {
+      "url": "./data/hadith/tirmidhi/chapter-39.js",
+      "bytes": 128372
+    },
+    {
+      "url": "./data/hadith/tirmidhi/chapter-43.js",
+      "bytes": 438296
     }
   ],
-  "size_bytes": 8236018,
+  "size_bytes": 8974548,
   "manifest_version": 2,
   "platforms": {
     "browser": {
