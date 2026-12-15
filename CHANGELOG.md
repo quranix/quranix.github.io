@@ -1,3 +1,8 @@
+## v2.0.347 (2026-12-15)
+
+* Tirmidhi-র chapter 32, 35, 39 ও 43-এর file header-এ hadith count প্রকৃত JSON record count অনুযায়ী সংশোধন করা হয়েছে।
+* PWA update manifest-এ সংশোধিত চারটি Hadith chapter file যুক্ত করা হয়েছে।
+
 ## v2.0.346 (2026-12-15)
 
 * Bukhari-র ৯৮টি অধ্যায়ের `hadith_count` chapter file-এর প্রকৃত record count অনুযায়ী সংশোধন করা হয়েছে; মোট ৭,৫৮৯ অপরিবর্তিত।
