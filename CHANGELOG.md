@@ -1,3 +1,8 @@
+## v2.0.353 (2026-12-15)
+
+* Client-side update manifest version validator-এর regular expression escape ঠিক করা হয়েছে; এখন `v2.0.353`-এর মতো semantic version সঠিকভাবে গ্রহণ করে।
+* Android build versionCode/versionName 353 / 2.0.353-এ সামঞ্জস্য করা হয়েছে।
+
 ## v2.0.352 (2026-12-15)
 
 * Update popup দেখানোর আগেই `update.json`-এর manifest version, schema version, file path, duplicate entry, positive byte size এবং declared total size যাচাই করা হয়। Invalid manifest হলে update available হিসেবে দেখানো হবে না; Service Worker-এর preflight validation-ও বহাল।
