@@ -171,7 +171,7 @@ function renderTafsirPage(){
     '</div>' +
     '<div class="qx-tfp-head"><span class="qx-tfp-orn" aria-hidden="true">۞</span><span data-r="meta"></span></div>' +
     '<div class="qx-tfp-verses" data-r="verses"></div>' +
-    '<section class="qx-tfp-panel"><div class="qx-tfp-panel-head"><h3>ব্যাখ্যা</h3><span class="qx-tfp-chip" data-r="chip"></span></div><div class="qx-tfp-copy" data-r="copy" aria-live="polite"></div><div class="qx-tfp-foot"><button type="button" class="qx-btn ghost" data-r="copybtn">কপি</button><button type="button" class="qx-btn ghost" data-r="sharebtn">শেয়ার</button></div></section>' +
+    '<section class="qx-tfp-panel"><div class="qx-tfp-panel-head"><h3>ব্যাখ্যা</h3><span class="qx-tfp-chip" data-r="chip"></span></div><div class="qx-tfp-copy" data-r="copy" aria-live="polite"></div><div class="qx-tfp-foot"><div class="qx-tfp-tts" role="group" aria-label="বাংলা তাফসির পড়ে শোনান"><button type="button" class="qx-btn ghost" data-r="ttsplay"><span class="ms" aria-hidden="true">play_arrow</span> শুনুন</button><button type="button" class="qx-btn ghost" data-r="ttspause" disabled aria-label="বিরতি"><span class="ms" aria-hidden="true">pause</span></button><button type="button" class="qx-btn ghost" data-r="ttstop" disabled aria-label="বন্ধ করুন"><span class="ms" aria-hidden="true">stop</span></button><label class="qx-tfp-tts-speed"><span>গতি</span><select data-r="ttspeed" aria-label="পড়ার গতি"><option value="0.8">ধীর</option><option value="1" selected>স্বাভাবিক</option><option value="1.2">দ্রুত</option></select></label></div><div class="qx-tfp-copy-actions"><button type="button" class="qx-btn ghost" data-r="copybtn">কপি</button><button type="button" class="qx-btn ghost" data-r="sharebtn">শেয়ার</button></div></div></section>' +
     '<div class="qx-tfp-nav"><button type="button" class="qx-btn ghost" data-r="prev">{{chevron_left}} আগের অংশ</button><button type="button" class="qx-btn ghost" data-r="next">পরের অংশ {{chevron_right}}</button></div>' +
     '<p class="qx-tfp-credit" data-r="credit"></p>';
   need().app.appendChild(root);
@@ -234,13 +234,90 @@ function renderTafsirPage(){
   });
   tfScrollSync();
   const tfScrollCleanup = new MutationObserver(() => {
-    if(!root.isConnected){ tfScrollSet(false); tfScrollCleanup.disconnect(); }
+    if(!root.isConnected){ tfScrollSet(false); ttsStopAll(); tfScrollCleanup.disconnect(); }
   });
   tfScrollCleanup.observe(document.body, {childList:true,subtree:true});
 
   const bookSel = $("book"), surahSel = $("surah"), partSel = $("part"), metaEl = $("meta"), versesEl = $("verses"), copyEl = $("copy"), chipEl = $("chip");
   const prevBtn = $("prev"), nextBtn = $("next");
   let groups = null, slug = "", avail = [], list = [], idx = 0, seq = 0, rawText = "";
+
+  /* Bengali text-to-speech: reads rendered tafsir paragraphs/notes only. */
+  const ttsPlay = $("ttsplay"), ttsPause = $("ttspause"), ttsStop = $("ttstop"), ttsSpeed = $("ttspeed");
+  let ttsItems = [], ttsIndex = 0, ttsActive = false, ttsPaused = false, ttsUtterance = null;
+  const ttsSupported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  function ttsClearHighlight(){
+    copyEl.querySelectorAll(".is-speaking").forEach(el => el.classList.remove("is-speaking"));
+  }
+  function ttsStopAll(){
+    if (ttsSupported) window.speechSynthesis.cancel();
+    ttsItems = []; ttsIndex = 0; ttsActive = false; ttsPaused = false; ttsUtterance = null;
+    ttsClearHighlight();
+    ttsPlay.disabled = !ttsSupported || !rawText;
+    ttsPlay.innerHTML = '<span class="ms" aria-hidden="true">play_arrow</span> শুনুন';
+    ttsPause.disabled = true; ttsStop.disabled = true;
+    ttsPause.setAttribute("aria-label", "বিরতি");
+  }
+  function ttsSpeakNext(){
+    if (!ttsActive || ttsPaused) return;
+    if (ttsIndex >= ttsItems.length) { ttsStopAll(); return; }
+    const el = ttsItems[ttsIndex];
+    ttsClearHighlight();
+    el.classList.add("is-speaking");
+    const utterance = new SpeechSynthesisUtterance(el.textContent.trim());
+    utterance.lang = "bn-BD";
+    utterance.rate = Number(ttsSpeed.value) || 1;
+    const voices = window.speechSynthesis.getVoices();
+    const bnVoice = voices.find(v => /^bn(-|_)/i.test(v.lang));
+    if (bnVoice) utterance.voice = bnVoice;
+    ttsUtterance = utterance;
+    utterance.onend = () => {
+      if (!ttsActive || ttsUtterance !== utterance) return;
+      ttsIndex++;
+      ttsSpeakNext();
+    };
+    utterance.onerror = event => {
+      if (!ttsActive || ttsUtterance !== utterance || event.error === "canceled" || event.error === "interrupted") return;
+      ttsStopAll();
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+  function ttsStart(){
+    if (!ttsSupported || !rawText) return;
+    ttsStopAll();
+    ttsItems = Array.from(copyEl.querySelectorAll(":scope > p, :scope > .qx-tfp-note .qx-tfp-note-tx"))
+      .filter(el => el.textContent.trim());
+    if (!ttsItems.length) return;
+    ttsActive = true; ttsPaused = false;
+    ttsPlay.disabled = true; ttsPause.disabled = false; ttsStop.disabled = false;
+    ttsPause.setAttribute("aria-label", "বিরতি");
+    ttsSpeakNext();
+  }
+  ttsPlay.disabled = !ttsSupported;
+  ttsPlay.addEventListener("click", ttsStart);
+  ttsPause.addEventListener("click", () => {
+    if (!ttsActive || !ttsSupported) return;
+    if (ttsPaused) {
+      ttsPaused = false; window.speechSynthesis.resume();
+      ttsPause.innerHTML = '<span class="ms" aria-hidden="true">pause</span>';
+      ttsPause.setAttribute("aria-label", "বিরতি");
+    } else {
+      ttsPaused = true; window.speechSynthesis.pause();
+      ttsPause.innerHTML = '<span class="ms" aria-hidden="true">play_arrow</span>';
+      ttsPause.setAttribute("aria-label", "আবার শুরু করুন");
+    }
+  });
+  ttsStop.addEventListener("click", ttsStopAll);
+  ttsSpeed.addEventListener("change", () => {
+    if (!ttsActive || ttsPaused) return;
+    const current = ttsItems[ttsIndex];
+    if (current) { window.speechSynthesis.cancel(); ttsUtterance = null; ttsSpeakNext(); }
+  });
+  if (!ttsSupported) {
+    ttsPlay.title = "এই ব্রাউজারে বাংলা ভয়েস সুবিধা নেই";
+    ttsPlay.setAttribute("aria-label", "এই ব্রাউজারে পড়ে শোনানোর সুবিধা নেই");
+  }
+
 
   let tafsirId = need().getTafsirId();
   const bookName = () => { const t = need().TAFSIRS.find(x => Number(x[0]) === Number(tafsirId)); return t ? t[1] : "তাফসির"; };
@@ -249,7 +326,7 @@ function renderTafsirPage(){
   bookSel.value = String(tafsirId);
   $("credit").textContent = "তাফসিরের লেখা: spa5k/tafsir_api (MIT)।";
 
-  function say(msg){ versesEl.replaceChildren(); copyEl.textContent = msg; rawText = ""; }
+  function say(msg){ ttsStopAll(); versesEl.replaceChildren(); copyEl.textContent = msg; rawText = ""; }
 
   function buildSurahOptions(){
     slug = need().getTafsirSlug(tafsirId);
@@ -325,9 +402,11 @@ function renderTafsirPage(){
         n.appendChild(no); n.appendChild(tx); copyEl.appendChild(n);
       } else { const p = document.createElement("p"); qxTfpFill(p, b.text); copyEl.appendChild(p); }
     });
+    ttsPlay.disabled = !ttsSupported || !copyEl.querySelector(":scope > p, :scope > .qx-tfp-note .qx-tfp-note-tx");
   }
 
   function show(){
+    ttsStopAll();
     const my = ++seq;
     const g = list[idx];
     qxTfp = { s: qxTfp.s, a: g[0] };
