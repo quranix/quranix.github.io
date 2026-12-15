@@ -6055,6 +6055,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       + '<ul class="qx-app-update-list" id="qxAppUpdateList"></ul>'
       + '<p class="qx-app-update-status" id="qxAppUpdateStatus" aria-live="polite"></p>'
       + '<div class="qx-app-update-actions">'
+      + '<button type="button" class="qx-app-update-later" id="qxAppUpdateCheck">আপডেট খুঁজুন</button>'
       + '<button type="button" class="qx-app-update-later" id="qxAppUpdateLater">এখন না</button>'
       + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && updateFiles(manifest).length ? '' : ' disabled') + '><span class="qx-app-update-button-content">আপডেট করুন</span></button>'
       + '</div>'
@@ -6082,6 +6083,25 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     }
     var button = document.getElementById('qxAppUpdateNow');
     if (button) button.addEventListener('click', installAppUpdate);
+    var checkButton = document.getElementById('qxAppUpdateCheck');
+    if (checkButton) checkButton.addEventListener('click', async function(){
+      checkButton.disabled = true;
+      checkButton.textContent = 'খোঁজা হচ্ছে…';
+      var status = document.getElementById('qxAppUpdateStatus');
+      if (status) status.textContent = 'সর্বশেষ আপডেট খোঁজা হচ্ছে…';
+      var registration = appUpdateState.registration;
+      if (!registration && navigator.serviceWorker) {
+        try { registration = await navigator.serviceWorker.getRegistration(); } catch(error) {}
+      }
+      var latest = await checkAppUpdate(registration);
+      openAppUpdatePopup();
+      var resultStatus = document.getElementById('qxAppUpdateStatus');
+      if (resultStatus) {
+        resultStatus.textContent = latest
+          ? (appUpdateState.available ? 'নতুন আপডেট পাওয়া গেছে। আপডেট করতে পারেন।' : 'আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন।')
+          : (appUpdateState.error || 'আপডেট খোঁজা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+      }
+    });
     var later = document.getElementById('qxAppUpdateLater');
     if (later) later.addEventListener('click', function(){ overlay.classList.remove('open'); });
   }
