@@ -2,16 +2,16 @@
 QURANIX FINAL COMPREHENSIVE REPORT - UPDATED AFTER CHUNK SPLIT
 ================================================================================
 
-Generated: 6 collections, 34329 hadith total, 337 chapter chunks (343 with chapter-0)
-Date: 2026-05-13 (after chapter update)
+Generated: 6 collections, 34329 hadith total, 337 chapter files (chapter-0 included)
+Date: 2026-12-15 (record-level repository audit)
 
 --------------------------------------------------------------------------------
 1. CHUNK STRUCTURE REPORT - NEW (After split into data/hadith/)
 --------------------------------------------------------------------------------
 Total collections: 6
-Total chunk files: 343
+Total chunk files: 337
   - abudawud: 43 files (chapter-1 to chapter-43) - NO chapter-0
-  - bukhari: 98 files (chapter-0 to chapter-97) - HAS chapter-0 (100 hadith)
+  - bukhari: 98 files (chapter-0 to chapter-97) - HAS chapter-0 (311 hadith)
   - ibnmajah: 38 files (chapter-0 to chapter-37) - HAS chapter-0 (Muqaddimah)
   - muslim: 57 files (chapter-0 to chapter-56) - HAS chapter-0 (Muqaddimah)
   - nasai: 52 files (chapter-0 to chapter-51) - HAS chapter-0
@@ -27,7 +27,37 @@ Chapters files: data/hadith/<book>/chapters.json
   - [{id, name_en, name_bn, totalHadith}, ...]
 
 --------------------------------------------------------------------------------
-2. LANGUAGE REPORT - NEW (After fill - 0 empty)
+2. RECORD-LEVEL DATA INTEGRITY AUDIT - 2026-12-15
+--------------------------------------------------------------------------------
+All 337 chapter JS files were parsed record by record. The record totals for
+each collection match its meta.json and chapters.json totals.
+
+Collection       Records   Empty Arabic   Schema-flagged records
+Abu Dawud         5,274          0                 0
+Bukhari           7,589          9                62
+Ibn Majah         4,343          5                10
+Sahih Muslim      7,360          0                 0
+Nasai             5,765         86               112
+Tirmidhi          3,998         74               129
+TOTAL            34,329        174               313
+
+Tirmidhi Arabic-empty count is 74, not 76. The old 76 count was not supported
+by the current record-level scan. The previous Bukhari schema-flagged count
+was 63; current scan finds 62.
+
+Bukhari chapter metadata: all 98 hadith_count values were zero; corrected
+from actual chapter records. The corrected sum is 7,589.
+Tirmidhi chapter file header comments for chapters 32, 35, 39 and 43 were
+incorrect; corrected to 25, 10, 33 and 139 respectively. The chapters.json
+counts were already correct.
+
+Note: schema-flagged means text_schema_issues is non-empty; it does not mean
+every flagged text is substantively incorrect. No hadith text was edited
+during this audit. The source/license breakdown below is a historical
+collection-level report and was not re-audited in this pass.
+
+--------------------------------------------------------------------------------
+3. LANGUAGE REPORT - NEW (After fill - 0 empty)
 --------------------------------------------------------------------------------
 Total records: 34329
 Empty Bengali: 0
@@ -42,7 +72,7 @@ None - All filled
 None - All filled
 
 --------------------------------------------------------------------------------
-3. LANGUAGE REPORT - OLD (Before fill) - Kept for reference
+4. LANGUAGE REPORT - OLD (Before fill) - Kept for reference
 --------------------------------------------------------------------------------
 Total records: 27169
 Empty Bengali: 363
@@ -51,7 +81,7 @@ Empty English: 298
 English containing Arabic characters: 0
 
 --------------------------------------------------------------------------------
-4. SOURCE & LICENSE REPORT
+5. SOURCE & LICENSE REPORT
 --------------------------------------------------------------------------------
 ======================================================================
 QURANIX - HADITH COLLECTIONS - SOURCE & LICENSE REPORT
@@ -109,7 +139,7 @@ Collection: TIRMIDHI (tirmidhi-final.js -> 49 chunks)
 
 ======================================================================
 TOTAL HADITH ACROSS 6 COLLECTIONS: 34329
-TOTAL CHUNK FILES: 343
+TOTAL CHUNK FILES: 337
 ======================================================================
 
 LICENSE NOTES:
@@ -120,7 +150,7 @@ LICENSE NOTES:
 - For Quranix production, keep bn_source/en_source visible for attribution
 
 --------------------------------------------------------------------------------
-5. PUBLICATION REPORT (from quranix_publication_index.json)
+6. PUBLICATION REPORT (from quranix_publication_index.json)
 --------------------------------------------------------------------------------
 Total in index: 34532
 Published: 27169 (old) -> 34329 (new after fill)
@@ -129,7 +159,7 @@ Classifications: {'BASIC_SAHIH': 15152, 'NOT_SAHIH': 5986, 'DISPUTED': 1078, 'AP
 With disputes: 1078
 
 --------------------------------------------------------------------------------
-6. FILES OVERVIEW - AFTER CHUNK SPLIT
+7. FILES OVERVIEW - AFTER CHUNK SPLIT
 --------------------------------------------------------------------------------
 abudawud: 5274 hadith, 15.47 MB -> 43 chunks (chapter-1.js to chapter-43.js)
   meta.json: totalChapters=43, hasChapterZero=False
@@ -155,10 +185,10 @@ tirmidhi: 3998 hadith, 15.72 MB -> 49 chunks (chapter-1.js to chapter-49.js)
   meta.json: totalChapters=49, hasChapterZero=False
   chapters.json: 49 entries
 
-TOTAL: 34329 hadith, 337 regular chapters + 6 chapter-0 = 343 chunk files
+TOTAL: 34329 hadith, 337 chapter files total (chapter-0 included where applicable)
 
 --------------------------------------------------------------------------------
-7. INTEGRATION STATUS - QURANIX APP
+8. INTEGRATION STATUS - QURANIX APP
 --------------------------------------------------------------------------------
 Quranix App Integration:
 - js/quran.js: renderHadith() updated - 6 books on top (ayat style), QX old below
@@ -177,5 +207,5 @@ UI Order:
 - Bottom: QX collection - 40 hadith, Qudsi, Short hadith
 
 ================================================================================
-END OF REPORT - UPDATED AFTER CHUNK SPLIT (343 chunk files)
+END OF REPORT - UPDATED AFTER RECORD-LEVEL AUDIT (337 chapter files)
 ================================================================================
