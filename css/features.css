@@ -661,10 +661,6 @@ html[data-reduced-motion] .qx-fd.flip b {
   will-change: transform, opacity;
 }
 
-.trk-prayer { display: flex; align-items: center; gap: 10px; }
-
-.trk-prayer.on i { background: var(--trk-c, var(--qx-main-color)); }
-
 /* District picker popup: search icon centered, ✓ of the selected card in the top-right corner */
 .qx-district-sheet-head {
   gap: 12px;
@@ -700,17 +696,13 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .qx-district-sheet { width:min(100%,560px); max-height:min(82vh,720px); overflow:auto; padding:16px; box-sizing:border-box; background:var(--qx-card-bg); color:var(--qx-text-color); border-radius:20px 20px 0 0; box-shadow:0 -8px 32px rgba(0,0,0,.2); }
 
-
 .qx-district-sheet .qx-district-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-
 
 .qx-district-picker { margin: 10px 0 14px; }
 
 .qx-district-title { display:block; margin: 0 0 9px; font-size: var(--qx-fs-md); }
 
 .qx-district-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
-
-
 
 .qx-azan-head { margin-bottom:12px; }
 
@@ -884,7 +876,6 @@ html[data-reduced-motion] .qx-fd.flip b {
   border-radius: 2px;
   transform: rotate(-45deg);
 }
-
 
 .p3-grid input,.p3-grid select {
   margin: 0;
@@ -1597,64 +1588,6 @@ html body .g-menu-item:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::b
 
 .qx-tracker-card-edit { position:absolute; right:10px; bottom:12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-card-bg); color:var(--qx-text-color); padding:5px 10px; font:inherit; font-size:var(--qx-fs-xs); cursor:pointer; }
 
-.trk-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: calc(9px * var(--qx-scale)) calc(6px * var(--qx-scale));
-  border-bottom: 1px solid var(--qx-border);
-  font-size: var(--qx-fs);
-  gap: 10px;
-  min-height: calc(42px * var(--qx-scale));
-}
-
-.trk-row b .ms {
-  margin-inline-end: calc(6px * var(--qx-scale));
-}
-
-.trk-tick {
-  width: calc(32px * var(--qx-scale));
-  height: calc(32px * var(--qx-scale));
-  border-radius: 50%;
-  border: 2px solid var(--qx-border);
-  background: var(--qx-card-bg);
-  font-size: var(--qx-fs-lg);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.trk-dots {
-  display: flex;
-  gap: 6px;
-  margin: 6px 0 2px;
-  width: 100%;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-}
-
-.trk-dot {
-  width: auto;
-  height: calc(30px * var(--qx-scale));
-  border-radius: var(--qx-radius-pill);
-  border: 1px solid var(--qx-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--qx-fs-xs);
-  background: var(--qx-card-bg);
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.trk-row:focus-within {
-  background: var(--qx-main-soft);
-}
-
-.trk-row>div {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
 .asma-card .trk-mini {
   grid-column: 2;
   grid-row: 2;
@@ -1681,51 +1614,10 @@ html body .g-menu-item:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::b
   border: 1px solid var(--qx-border-accent);
 }
 
-.trk-tick.az-tick.on {
-  background: none;
-  border: 0;
-  color: var(--qx-main-color);
-}
-
 .trk-mini {
   color: var(--qx-meta-color);
   font-size: var(--qx-fs-xs);
 }
-
-.trk-sum-wrap { width:100%; max-width:none; margin:0 0 14px; padding:0; box-sizing:border-box; }
-
-.trk-multi-card { display:flex; align-items:center; gap:14px; width:100%; box-sizing:border-box; padding:14px; border:1px solid var(--qx-border); border-radius:14px; background:var(--qx-card-bg); box-shadow:0 1px 6px rgba(0,0,0,.04); }
-
-.trk-multi-ring { flex:0 0 44%; max-width:190px; min-width:116px; }
-
-.trk-multi-svg { display:block; width:100%; height:auto; overflow:visible; }
-
-.trk-multi-base,.trk-multi-track,.trk-multi-arc { fill:none; stroke-width:9; }
-
-.trk-multi-base { stroke:var(--qx-border); }
-
-.trk-multi-legend-list { display:grid; flex:1; min-width:0; gap:7px; }
-
-.trk-ring { display:block; width:100%; max-width:160px; height:auto; }
-
-.trk-ring-track { fill:none; stroke:var(--qx-border); stroke-width:10; }
-
-.trk-ring-arc { fill:none; stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .5s ease; }
-
-.trk-habit-suggestions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:10px 0; }
-
-.trk-habit-suggestions > .trk-mini { flex-basis:100%; }
-
-.trk-habit-suggestion { padding:6px 10px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); cursor:pointer; }
-
-
-.trk-rep-date { display: block; color: var(--qx-meta-color); font-size: var(--qx-fs-xs); }
-
-.trk-rep-ring { max-width: 210px; margin: 6px auto 0; }
-
-.trk-rep-ring .trk-ring { max-width: 210px; }
-
-.trk-rep-cap { color: var(--qx-meta-color); font-size: var(--qx-fs-sm); margin: 2px 0 14px; }
 
 .trk-bars { display: flex; align-items: flex-end; gap: 8px; height: 96px; margin: 0 0 6px; }
 
@@ -1733,56 +1625,12 @@ html body .g-menu-item:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::b
 
 .trk-bar-col { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
 
-.trk-rep-note { margin: 10px 0 4px; padding: 10px; border-radius: 12px; background: var(--qx-hover); font-size: var(--qx-fs-sm); }
-
-.trk-stats { display: flex; gap: 8px; margin: 0 0 10px; }
-
-.trk-stat { flex: 1; padding: 10px 6px; border: 1px solid var(--qx-border); border-radius: 12px; background: var(--qx-card-bg); }
-
-.trk-mgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin: 0 4px 14px; }
-
-.trk-mdot { aspect-ratio: 1; border-radius: 50%; background: var(--qx-border); }
-
-.trk-rep-bar { height: 10px; border-radius: 999px; background: var(--qx-border); overflow: hidden; margin: 4px 0 6px; }
-
-.trk-rep-btn { width: 100%; margin-top: 12px; height: 46px; border: 0; border-radius: 999px; font-weight: 700; }
-
 html[data-theme="dark"] .trk-cat {
   box-shadow: 0 1px 8px rgba(0,0,0,.2);
 }
 
-.trk-multi-percent { fill:var(--qx-text-color); font-family:inherit; font-size:21px; font-weight:800; text-anchor:middle; }
-
-.trk-multi-caption { fill:var(--qx-meta-color); font-family:inherit; font-size:9px; text-anchor:middle; }
-
-.trk-ring-num { font-family:inherit; font-weight:800; fill:var(--qx-text-color); text-anchor:middle; }
-
-.trk-ring-badge { font-family:inherit; font-weight:700; font-size:11px; text-anchor:middle; }
-
 @media (prefers-reduced-motion:reduce){
 .qx-tracker-home-fill { transition:none; }
-
-}
-
-.trk-dot.today {
-  box-shadow: 0 0 0 2px var(--qx-main-color);
-}
-
-.trk-multi-track { stroke-width:9; opacity:.42; }
-
-.trk-multi-arc { stroke-width:9; stroke-linecap:round; transition:stroke-dasharray .45s ease; }
-
-@media (max-width:390px){
-.trk-multi-card { gap:10px; padding:12px; }
-
-.trk-multi-ring { flex-basis:40%; min-width:104px; }
-
-.trk-multi-legend-list { gap:5px; }
-
-}
-
-@media (prefers-reduced-motion:reduce){
-.trk-multi-arc,.trk-ring-arc { transition:none; }
 
 }
 
@@ -1962,7 +1810,6 @@ nav button.on .dua-ic {
   color: var(--qx-main-color);
 }
 
-
 .hadith-item {
   background: var(--qx-card-bg);
   border: 1px solid var(--qx-border);
@@ -2067,8 +1914,6 @@ nav button.on .dua-ic {
 .hadith-item .ar {
   line-height: 1.65;
 }
-
-
 
 .hadith-pkg .sub {
   font-size: var(--qx-fs-sm);
@@ -2260,7 +2105,6 @@ body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved
 .qx-home-theme-bg {position:absolute;inset:0;z-index:-1;opacity:.92;transition:background .35s ease}
 
 .qx-theme-card {position:relative;border:1px solid var(--qx-border);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--qx-card-bg);transition:transform .18s ease,border-color .18s ease;min-height:88px;display:flex;flex-direction:column}
-
 
 .qx-theme-new {position:absolute;top:6px;left:6px;padding:2px 9px;border-radius:999px;background:var(--qx-main-color);color:var(--qx-on-main,var(--qx-c-white));font-size:11px;font-weight:700;line-height:1.5;}
 
@@ -3172,7 +3016,6 @@ body.inside-page #app {
 
 [data-theme="dark"] .qx-side-btn { color: var(--qx-text-color); }
 
-
 .row2 select { min-width:0; width:100%; box-sizing:border-box; }
 
 @media (min-width:900px){
@@ -3278,8 +3121,6 @@ html[data-theme="dark"] .hijri-info-overlay {
 
 /* ---------- Tracker, khatam & reading goal ---------- */
 
-.trk-multi-legend i { flex:0 0 9px; width:9px; height:9px; border-radius:50%; background:var(--trk-legend-color); }
-
 @media (min-width:700px){
 .hadith-pkg,.trk-cat {
     margin-left: 0;
@@ -3287,8 +3128,6 @@ html[data-theme="dark"] .hijri-info-overlay {
   }
 
 }
-
-.trk-multi-legend span { flex:1; font-size:var(--qx-fs-sm); }
 
 .trk-cat {
   scroll-margin-top: 84px;
@@ -3724,7 +3563,6 @@ body .audio-bar.with-nav {
 
 }
 
-
 .g-quick-btn.on {
   background: var(--qx-main-color);
   color: var(--qx-on-main);
@@ -3751,22 +3589,16 @@ body .audio-bar.with-nav {
 
 /* ---------- Prayer times, azan & flip clock ---------- */
 
-.trk-prayer i { flex: 1; height: 12px; border-radius: 999px; background: var(--qx-border); }
-
 .prayer-next-card {
   text-align: center;
   padding: 18px 14px;
 }
-
-.trk-prayers { display: grid; gap: 8px; margin: 0 0 14px; text-align: left; }
 
 .qx-district-feature {
   position:relative; display:flex; width:100%; height:280px; min-height:280px; padding:0;
   border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); overflow:hidden;
   background:var(--qx-card-bg); color:var(--qx-text-color); text-align:left; cursor:pointer;
 }
-
-.trk-prayer span { flex: 0 0 96px; font-weight: 600; font-size: var(--qx-fs-sm); }
 
 .alert-row.active {
   border-color: var(--qx-main-color);
@@ -3853,10 +3685,6 @@ body .audio-bar.with-nav {
   border-color: var(--qx-main-color);
 }
 
-.trk-row:last-child {
-  border-bottom: 0;
-}
-
 .trk-head {
   text-align: center;
   box-shadow: var(--qx-shadow);
@@ -3868,23 +3696,9 @@ body .audio-bar.with-nav {
   border: 1px solid var(--qx-border);
 }
 
-.trk-multi-legend { display:flex; align-items:center; gap:7px; min-width:0; padding:3px 0; border:0; background:transparent; color:var(--qx-text-color); font:inherit; text-align:left; cursor:pointer; }
-
-.trk-rep { text-align: center; padding: 4px 2px 6px; }
-
 .trk-rep-h { margin: 6px 0 8px; font-size: var(--qx-fs-sm); color: var(--qx-meta-color); font-weight: 600; text-align: left; }
 
 .trk-bar span { font-size: 10px; color: var(--qx-meta-color); white-space: nowrap; }
-
-.trk-rep-bar i { display: block; height: 100%; background: var(--trk-c, var(--qx-main-color)); border-radius: 999px; }
-
-.trk-dot.done {
-  background: var(--qx-main-soft);
-  border-color: var(--qx-main-color);
-  color: var(--qx-main-color);
-}
-
-.trk-stat span { font-size: var(--qx-fs-xs); color: var(--qx-meta-color); }
 
 .khatam-dot.part {
   background: color-mix(in srgb, var(--qx-main-color) 30%, var(--qx-card-bg));
@@ -4158,28 +3972,11 @@ body.inside-page .ayah-actions {
 
 .trk-bar.today span { color: var(--qx-text-color); font-weight: 700; }
 
-.trk-tick.on {
-  background: var(--qx-main-color);
-  color: var(--qx-on-main);
-  border-color: var(--qx-main-color);
-}
-
 @media (hover: hover) and (pointer: fine){
 .item:hover,.hadith-pkg:hover,.asma-card:hover,.khatam-card:hover {
     border-color: var(--qx-main-color);
   }
 
-}
-
-.trk-tick.az-tick {
-  display: inline-grid;
-  place-items: center;
-  width: calc(36px * var(--qx-scale));
-  height: calc(36px * var(--qx-scale));
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--qx-meta-color);
 }
 
 /* ---------- Asma-ul-Husna, Dua & Learn ---------- */
@@ -4551,7 +4348,7 @@ nav button {
   outline-offset: 2px;
 }
 
-.trk-tick:focus-visible,.switch-btn:focus-visible,.p3-tabs button:focus-visible,.qibla-box button:focus-visible,.alert-row button:focus-visible,.alert-row select:focus-visible {
+.switch-btn:focus-visible,.p3-tabs button:focus-visible,.qibla-box button:focus-visible,.alert-row button:focus-visible,.alert-row select:focus-visible {
   outline: 2px solid var(--qx-main-color);
   outline-offset: 2px;
 }
@@ -4575,8 +4372,6 @@ nav button {
   outline-offset: 2px;
 }
 
-.trk-mdot.today { outline: 2px solid var(--qx-text-color); outline-offset: 1px; }
-
 .trk-head .big {
   font-size: var(--qx-fs-xl);
   font-weight: 800;
@@ -4587,10 +4382,6 @@ nav button {
   color: var(--qx-meta-color);
   font-size: var(--qx-fs-xs);
   margin-bottom: 8px;
-}
-
-.trk-tick.az-tick .ms {
-  font-size: calc(30px * var(--qx-scale));
 }
 
 /* ---------- Asma-ul-Husna, Dua & Learn ---------- */
@@ -4803,7 +4594,6 @@ nav button, .bottom-nav button {
   margin-bottom: 0;
 }
 
-
 /* Time: not a separate strip, same background, small and subdued */
 .audio-bar .audio-bottom {
   margin: 0;
@@ -4920,8 +4710,6 @@ nav button {
   color: var(--qx-main-color);
 }
 
-.trk-mdot.on { background: var(--trk-c, var(--qx-main-color)); }
-
 /* ---------- Asma-ul-Husna, Dua & Learn ---------- */
 
 .asma-card b {
@@ -4953,7 +4741,6 @@ body .qx-saved .ayah .no,body.inside-page .qx-saved .ayah .no {
   padding: 0 0 6px;
   min-width: 0;
 }
-
 
 /* [PHASE1-FIXES] — Saved cards: label and Quick Menu stay aligned */
 body .qx-saved .ayah .no,
@@ -5362,7 +5149,6 @@ html[data-size="lite"] .ayah .ar {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm0-6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm0 12a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-
 .qx-fa-brand small {font-size:11px;color:rgba(255,255,255,.76);}
 
 .qx-fa-single-main small {
@@ -5462,13 +5248,58 @@ body.inside-page .ayah {
 
 .qx-district-sheet-close { width:38px; height:38px; border-radius:50%; border:1px solid var(--qx-border); background:var(--qx-card-bg); color:var(--qx-text-color); }
 
-/* ---------- Tracker, khatam & reading goal ---------- */
-
-.trk-multi-legend b { font-size:var(--qx-fs-xs); font-variant-numeric:tabular-nums; }
-
-.trk-rep-note b { color: var(--trk-c, var(--qx-main-color)); }
-
-.trk-stat b { display: block; font-size: var(--qx-fs-lg); font-weight: 800; color: var(--trk-c, var(--qx-main-color)); }
+/* ---------- Tracker v2 (phase 1) ---------- */
+.trk2 { display:flex; flex-direction:column; gap:12px; }
+.trk2 .trk-head { margin:0; }
+.trk2-hero-meta { font-size:var(--qx-fs-md); font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; }
+.trk2-hero-bar { height:8px; max-width:320px; margin:10px auto 0; border-radius:var(--qx-radius-pill); background:color-mix(in srgb, var(--qx-on-main) 25%, transparent); overflow:hidden; }
+.trk2-hero-bar i { display:block; height:100%; border-radius:inherit; background:var(--qx-on-main); transition:width .3s ease; }
+.trk2-hero-chips { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.trk2-chip { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:var(--qx-radius-pill); background:color-mix(in srgb, var(--qx-on-main) 18%, transparent); color:var(--qx-on-main); font:inherit; font-size:var(--qx-fs-xs); border:0; }
+.trk2-chip-btn { cursor:pointer; }
+.trk2-strip { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; }
+.trk2-strip::-webkit-scrollbar { display:none; }
+.trk2-day { flex:0 0 auto; width:calc(54px * var(--qx-scale)); display:flex; flex-direction:column; align-items:center; gap:5px; padding:8px 0 7px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; cursor:pointer; }
+.trk2-day small { font-size:var(--qx-fs-xs); color:var(--qx-meta-color); }
+.trk2-day-ring { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--qx-main-color) calc(var(--p) * 1%), var(--qx-border) 0); }
+.trk2-day-ring b { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--qx-card-bg); font-size:var(--qx-fs-sm); font-weight:700; font-variant-numeric:tabular-nums; }
+.trk2-day.sel { border-color:var(--qx-main-color); box-shadow:0 0 0 1px var(--qx-main-color); }
+.trk2-day.sel small { color:var(--qx-main-color); font-weight:700; }
+.trk2-card { background:var(--qx-card-bg); border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); padding:calc(12px * var(--qx-scale)) calc(12px * var(--qx-scale)) calc(6px * var(--qx-scale)); }
+.trk2-card-h { display:flex; align-items:center; gap:8px; margin:0 0 4px; }
+.trk2-card-h h3 { margin:0; flex:1; font-size:var(--qx-fs-md); font-weight:800; }
+.trk2-card-ico { color:var(--qx-main-color); display:inline-flex; }
+.trk2-cnt { font-size:var(--qx-fs-sm); color:var(--qx-meta-color); font-variant-numeric:tabular-nums; }
+.trk2-card-sub { font-size:var(--qx-fs-xs); color:var(--qx-meta-color); margin:0 0 6px; }
+.trk2-item { display:flex; align-items:center; gap:4px; border-top:1px solid var(--qx-border); }
+.trk2-row { flex:1; min-width:0; display:flex; align-items:center; gap:10px; min-height:calc(48px * var(--qx-scale)); padding:calc(6px * var(--qx-scale)) 2px; border:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.trk2-row:focus-visible, .trk2-day:focus-visible, .trk2-btn:focus-visible, .trk2-del:focus-visible { outline:2px solid var(--qx-main-color); outline-offset:2px; }
+.trk2-ico { display:inline-flex; color:var(--qx-meta-color); }
+.trk2-txt { flex:1; min-width:0; display:flex; flex-direction:column; }
+.trk2-txt b { font-weight:600; }
+.trk2-txt small { font-size:var(--qx-fs-xs); color:var(--qx-meta-color); }
+.trk2-chk { width:28px; height:28px; flex-shrink:0; display:grid; place-items:center; border-radius:50%; border:2px solid var(--qx-border); color:transparent; transition:background-color .15s ease, border-color .15s ease; }
+.trk2-row.on .trk2-chk { background:var(--qx-main-color); border-color:var(--qx-main-color); color:var(--qx-on-main); }
+.trk2-row.on .trk2-ico { color:var(--qx-main-color); }
+.trk2-del { border:0; background:transparent; color:var(--qx-meta-color); padding:8px; cursor:pointer; display:inline-flex; }
+.trk2-empty { padding:10px 2px; font-size:var(--qx-fs-sm); color:var(--qx-meta-color); }
+.trk2-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0; }
+.trk2-stat { padding:10px; border-radius:var(--qx-radius-md, 12px); background:var(--qx-surface); text-align:center; }
+.trk2-stat b { display:block; font-size:var(--qx-fs-lg); font-weight:800; color:var(--qx-main-color); font-variant-numeric:tabular-nums; }
+.trk2-stat span { font-size:var(--qx-fs-xs); color:var(--qx-meta-color); }
+.trk2-actions { display:flex; gap:8px; flex-wrap:wrap; padding:6px 0 8px; }
+.trk2-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-sm); cursor:pointer; }
+.trk2-btn.primary { background:var(--qx-main-color); border-color:var(--qx-main-color); color:var(--qx-on-main); }
+.trk2-add { margin:8px 0; width:100%; }
+@media (prefers-reduced-motion:reduce) { .trk2-hero-bar i, .trk2-chk { transition:none; } }
+.trk2-stats3 { grid-template-columns:repeat(3,1fr); }
+.trk2-sheet { max-height:75vh; overflow-y:auto; padding-bottom:8px; }
+.trk2-heatgrid { display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin-bottom:6px; }
+.trk2-heat { aspect-ratio:1; display:grid; place-items:center; border-radius:6px; font-size:var(--qx-fs-xs); font-variant-numeric:tabular-nums; color:var(--qx-text-color); background:color-mix(in srgb, var(--qx-main-color) calc(var(--a) * 100%), var(--qx-border)); }
+.trk2-heat[style*="--a:1"] { color:var(--qx-on-main); }
+.trk2-heat.today { outline:2px solid var(--qx-main-color); outline-offset:1px; }
+.trk2-kv { display:flex; justify-content:space-between; gap:10px; padding:9px 2px; border-top:1px solid var(--qx-border); font-size:var(--qx-fs-sm); }
+.trk2-kv b { font-variant-numeric:tabular-nums; text-align:right; }
 
 /* ---------- Hadith, topics & dictionary ---------- */
 
@@ -5504,7 +5335,6 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-azan-prayer-info b { font-size:15px; }
 
 .qx-district-feature-text small { font-size:13px; }
-
 
 /* Dua and Tasbih: tighten vertical rhythm without changing horizontal padding. */
 .qx-dua-page,
@@ -5601,7 +5431,6 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
   margin:0;
 }
 
-
 /* Grid Navigation icon: only the four panes fill; keep the button surface transparent. */
 #gridMenu { background:transparent; }
 #gridMenu:active,
@@ -5646,7 +5475,6 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 /* [MUSHAF-READER] end */
 
 /* [TOOLS] end */
-
 
 /* [SETTINGS] start - theme picker, settings panel, dashboard editor, gestures, downloads and file manager, support/donate.
    Must stay after [TOOLS]: it intentionally overrides a few of its selectors (for example .qx-theme-check and .dl-btn).
@@ -6670,7 +6498,6 @@ body.inside-page .ayah .bn {
 
 .qx-download-undo-toast { display:flex;align-items:center;justify-content:space-between;gap:12px; }
 
-
 .dl-card .dl-status {
   font-size: 12px;
   font-weight: 600;
@@ -6689,9 +6516,7 @@ body.inside-page .ayah .bn {
   border-radius: 999px;
 }
 
-
 .qx-download-undo-toast button { border:0;background:transparent;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px 6px; }
-
 
 .dl-grid.cols-2 {
   grid-template-columns: repeat(2, minmax(0,1fr));
@@ -6709,7 +6534,6 @@ body.inside-page .ayah .bn {
 
 /* Buttons with text: same padding and height */
 .qx-btn,.pp-btn,.dl-btn {padding:var(--qx-btn-pad-y) var(--qx-btn-pad-x);min-height:var(--qx-btn-min-h);border-radius:var(--qx-radius-lg);box-sizing:border-box;}
-
 
 .dl-card .dl-status.failed {
   background: var(--qx-danger-soft);
@@ -7002,16 +6826,13 @@ body.inside-page .ayah .bn {
   height: 20px;
 }
 
-
 /* Download Manager: direct reading view for locally stored tafsir packages. */
 .qx-tafsir-reader { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
 .qx-tafsir-reader-ayah { padding:12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); }
 .qx-tafsir-reader-ayah b { color:var(--qx-main-color); font-size:var(--qx-fs-sm); }
 .qx-tafsir-reader-ayah p { margin:7px 0 0; color:var(--qx-text-color); font-size:var(--qx-fs-md); line-height:1.8; white-space:pre-wrap; }
 
-
 /* Quran header reading-settings popup */
-
 
 /* Display mode selector: Light / Dark / System */
 .qx-display-mode-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 12px 12px}
@@ -7021,8 +6842,6 @@ body.inside-page .ayah .bn {
 @media(max-width:360px){.qx-display-mode-options{gap:5px;padding-inline:9px}.qx-settings-display-mode{font-size:12px}}
 
 /* [SETTINGS] end */
-
-
 
 /* ===== Tafsir page (QX-TFP) start ===== */
 /* One gap between all sections (--qx-tfp-gap), top to bottom; no side padding of its own (the main padding is enough) */
