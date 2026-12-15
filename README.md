@@ -13,6 +13,7 @@ Live: <https://quranix.github.io/>
 * নামাজের সময়, কিবলা ও নামাজ শিক্ষা
 * হিজরি/রমজান, খতম ও Tracker
 * Dictionary, Topics, Download Manager ও Backup/Restore
+* Google Account sign-in ও ঐচ্ছিক Cloud Backup/Restore; Google Drive-এর সীমিত `drive.appdata` scope ব্যবহার করে
 
 ## File Map
 
@@ -52,6 +53,7 @@ Live: <https://quranix.github.io/>
 | `js/download-manager.js` | Download Manager-এর UI ও logic |
 | `js/core.js` | Core UI: picker, navigation, dialog, grid/More menu, search ও app mode |
 | `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান, tracker ও অন্যান্য feature page |
+| `js/cloud-sync.js` | Google Account sign-in, Google Drive authorization, manual ও optional automatic Cloud Backup/Restore; `GOOGLE-CLOUD-CONFIG` block-এ public Web OAuth client ID থাকে |
 | `js/mushaf.js` | Mushaf reader: আলাদা renderer ও নিজস্ব style |
 | `js/doqx.js` | Document viewer (PDF, TXT, Markdown) ও TXT/Markdown editor; `index.html`-এ নেই, `js/apps.js` দরকারমতো লোড করে |
 
@@ -76,7 +78,7 @@ Live: <https://quranix.github.io/>
 | `libs/` | PDF.js (offline); `js/doqx.js` প্রথমবার PDF খোলার সময় `import()` করে। প্রতিটি অংশের license ফাইল সাথেই আছে |
 | `fonts/` | Font ও icon-font ফাইল |
 | `icons/` | Favicon ও PWA icon |
-| `docs/` | প্রকল্পের নথি, মুসহাফের উৎস ও font license (`docs/licence/`) |
+| `docs/` | প্রকল্পের নথি, মুসহাফের উৎস ও font license (`docs/licence/`); Google Cloud Sync-এর setup, privacy ও সীমাবদ্ধতার নোট `CHANGELOG.md`-এ আছে |
 
 ## Loading Order
 
