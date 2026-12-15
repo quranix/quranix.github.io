@@ -177,6 +177,100 @@ function renderTafsirPage(){
   need().app.appendChild(root);
 
   const $ = n => root.querySelector('[data-r="' + n + '"]');
+  /* Tafsir-local auto scroll: independent from Quran reader state. */
+  let tfScrollSpeed = 24, tfScrollFrame = 0, tfScrollLast = 0, tfScrollOn = false;
+  const tfScrollWrap = document.createElement("div");
+  tfScrollWrap.className = "qx-tfp-scroll-controls";
+  tfScrollWrap.innerHTML =
+    '<div class="qx-tfp-scroll-tools" hidden>' +
+      '<button type="button" data-tf-scroll="top" aria-label="উপরে যান" title="ব্যাক টু টপ"><span class="ms">keyboard_arrow_up</span></button>' +
+      '<button type="button" data-tf-scroll="slower" aria-label="স্ক্রল ধীর করুন" title="ধীর করুন"><span class="ms">remove</span></button>' +
+      '<output data-tf-scroll="speed">১×</output>' +
+      '<button type="button" data-tf-scroll="faster" aria-label="স্ক্রল দ্রুত করুন" title="দ্রুত করুন"><span class="ms">add</span></button>' +
+    '</div>' +
+    '<button type="button" class="qx-tfp-scroll-toggle" data-tf-scroll="toggle" aria-label="অটো স্ক্রল চালু করুন" title="অটো স্ক্রল"><span class="qx-tfp-double-down" aria-hidden="true"><span class="ms">keyboard_arrow_down</span><span class="ms">keyboard_arrow_down</span></span><span class="ms qx-tfp-toggle-state" aria-hidden="true">play_arrow</span></button>';
+  root.appendChild(tfScrollWrap);
+  const tfTools = tfScrollWrap.querySelector(".qx-tfp-scroll-tools");
+  const tfToggle = tfScrollWrap.querySelector('[data-tf-scroll="toggle"]');
+  const tfSpeedOut = tfScrollWrap.querySelector('[data-tf-scroll="speed"]');
+  const tfSpeeds = [18, 24, 30, 36, 48];
+  const tfBn = value => String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+  let tfScrollCollapsed = false, tfScrollIdleTimer = 0;
+  function tfScrollWake(){
+    if (!tfScrollOn) return;
+    tfScrollCollapsed = false;
+    if (tfScrollIdleTimer) clearTimeout(tfScrollIdleTimer);
+    tfScrollIdleTimer = setTimeout(() => {
+      tfScrollIdleTimer = 0;
+      if (tfScrollOn) { tfScrollCollapsed = true; tfScrollSync(); }
+    }, 10000);
+    tfScrollSync();
+  }
+  function tfScrollSync(){
+    const idx = tfSpeeds.indexOf(tfScrollSpeed);
+    tfSpeedOut.textContent = tfBn((tfScrollSpeed / 24).toFixed(2).replace(/\.00$/, "")) + "×";
+    tfTools.querySelector('[data-tf-scroll="slower"]').disabled = idx <= 0;
+    tfTools.querySelector('[data-tf-scroll="faster"]').disabled = idx >= tfSpeeds.length - 1;
+    tfToggle.querySelector(".qx-tfp-toggle-state").textContent = tfScrollOn ? "pause" : "play_arrow";
+    tfToggle.setAttribute("aria-label", tfScrollOn ? (tfScrollCollapsed ? "কন্ট্রোল দেখান" : "অটো স্ক্রল বন্ধ করুন") : "অটো স্ক্রল চালু করুন");
+    tfToggle.setAttribute("aria-pressed", String(tfScrollOn));
+    tfTools.hidden = !tfScrollOn || tfScrollCollapsed;
+  }
+  function tfScrollTick(time){
+    tfScrollFrame = 0;
+    if(!tfScrollOn || !root.isConnected) return;
+    if(tfScrollLast) window.scrollBy(0, tfScrollSpeed * Math.min(50, time - tfScrollLast) / 1000);
+    tfScrollLast = time;
+    tfScrollFrame = requestAnimationFrame(tfScrollTick);
+  }
+  function tfScrollSet(on){
+    tfScrollOn = !!on; tfScrollLast = 0;
+    if(tfScrollFrame) cancelAnimationFrame(tfScrollFrame);
+    tfScrollFrame = 0;
+    if(tfScrollIdleTimer) clearTimeout(tfScrollIdleTimer);
+    tfScrollIdleTimer = 0;
+    tfScrollCollapsed = false;
+    if(tfScrollOn) {
+      tfScrollFrame = requestAnimationFrame(tfScrollTick);
+      tfScrollWake();
+    } else tfScrollSync();
+  }
+  tfToggle.addEventListener("click", () => {
+    if (tfScrollOn && tfScrollCollapsed) { tfScrollWake(); return; }
+    tfScrollSet(!tfScrollOn);
+  });
+  const tfScrollActivityHandler = event => {
+    if (tfScrollOn && !tfScrollWrap.contains(event.target)) tfScrollWake();
+  };
+  ["pointerdown", "touchstart", "keydown", "wheel"].forEach(type => {
+    document.addEventListener(type, tfScrollActivityHandler, { passive: true, capture: true });
+  });
+  tfTools.querySelector('[data-tf-scroll="slower"]').addEventListener("click", () => {
+    tfScrollWake();
+    const i = tfSpeeds.indexOf(tfScrollSpeed); if(i > 0){ tfScrollSpeed = tfSpeeds[i - 1]; tfScrollSync(); }
+  });
+  tfTools.querySelector('[data-tf-scroll="faster"]').addEventListener("click", () => {
+    tfScrollWake();
+    const i = tfSpeeds.indexOf(tfScrollSpeed); if(i < tfSpeeds.length - 1){ tfScrollSpeed = tfSpeeds[i + 1]; tfScrollSync(); }
+  });
+  tfTools.querySelector('[data-tf-scroll="top"]').addEventListener("click", () => {
+    tfScrollSet(false);
+    const scroller = document.scrollingElement || document.documentElement;
+    scroller.scrollTo({top:0,behavior:"smooth"});
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+  tfScrollSync();
+  const tfScrollCleanup = new MutationObserver(() => {
+    if(!root.isConnected){
+      tfScrollSet(false);
+      ["pointerdown", "touchstart", "keydown", "wheel"].forEach(type => {
+        document.removeEventListener(type, tfScrollActivityHandler, true);
+      });
+      tfScrollCleanup.disconnect();
+    }
+  });
+  tfScrollCleanup.observe(document.body, {childList:true,subtree:true});
+
   const bookSel = $("book"), surahSel = $("surah"), partSel = $("part"), metaEl = $("meta"), versesEl = $("verses"), copyEl = $("copy"), chipEl = $("chip");
   const prevBtn = $("prev"), nextBtn = $("next");
   let groups = null, slug = "", avail = [], list = [], idx = 0, seq = 0, rawText = "";
@@ -188,7 +282,7 @@ function renderTafsirPage(){
   bookSel.value = String(tafsirId);
   $("credit").textContent = "তাফসিরের লেখা: spa5k/tafsir_api (MIT)।";
 
-  function say(msg){ versesEl.replaceChildren(); copyEl.textContent = msg; rawText = ""; }
+  function say(msg){ rawText = ""; ttsStopAll(); versesEl.replaceChildren(); copyEl.textContent = msg; }
 
   function buildSurahOptions(){
     slug = need().getTafsirSlug(tafsirId);

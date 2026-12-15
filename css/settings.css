@@ -3847,6 +3847,9 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
 }
 
 #quranFeatureControls #qxAutoScrollToggle {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
   border-color: var(--qx-main-color);
   background: var(--qx-main-color);
   color: var(--qx-on-main);

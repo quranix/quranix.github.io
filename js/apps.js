@@ -2156,8 +2156,40 @@ function qxOpenSettingsPopup(kind) {
   if (kind === "quran") {
     const tafsirPage = !!document.querySelector("#app .qx-tfp");
     if (tafsirPage) {
+      const fontLinks = mk("div", "qx-settings-links");
+      const fontRow = qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); });
+      fontRow.classList.add("qx-settings-card");
+      fontLinks.appendChild(fontRow);
+      section.appendChild(fontLinks);
+
       if (window.QX_TAFSIR && typeof window.QX_TAFSIR.appendSettings === "function") {
         window.QX_TAFSIR.appendSettings(section);
+      }
+
+      // Screen Wake Lock: keep the screen awake while reading tafsir.
+      if (window.qxWakeLock) {
+        const wakeSupported = window.qxWakeLock.supported();
+        const wakeRow = mk("label", "set-row");
+        const wakeLab = mk("span", "set-label", "স্ক্রিন জাগ্রত রাখুন");
+        wakeLab.appendChild(mk("small", "qx-g-hint", wakeSupported ? "তাফসির পড়ার সময় স্ক্রিন বন্ধ হওয়া ঠেকায়; ব্যাটারি বেশি খরচ হতে পারে" : "এই ব্রাউজারে স্ক্রিন জাগ্রত রাখার সুবিধা সমর্থিত নয়"));
+        const wakeSwitch = document.createElement("input");
+        wakeSwitch.type = "checkbox";
+        wakeSwitch.className = "set-switch";
+        wakeSwitch.checked = window.qxWakeLock.enabled();
+        wakeSwitch.disabled = !wakeSupported;
+        wakeSwitch.setAttribute("aria-label", "স্ক্রিন জাগ্রত রাখুন");
+        wakeSwitch.onchange = async function(){
+          const held = await window.qxWakeLock.setEnabled(wakeSwitch.checked);
+          if (!wakeSwitch.checked) return;
+          const inReader = document.body.classList.contains("reader-active");
+          showToast(inReader && !held
+            ? "এখন স্ক্রিন জাগিয়ে রাখা যায়নি। ব্যাটারি সেভার বন্ধ করে আবার চেষ্টা করুন।"
+            : "পড়ার সময় স্ক্রিন জাগ্রত রাখা হবে");
+        };
+        wakeRow.appendChild(qxSetIco("wb_sunny"));
+        wakeRow.appendChild(wakeLab);
+        wakeRow.appendChild(wakeSwitch);
+        section.appendChild(wakeRow);
       }
     } else {
       const readingLinks = mk("div", "qx-settings-links");
@@ -5842,16 +5874,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if (grid) grid.classList.toggle('qx-has-update', !!appUpdateState.available);
     var updateMenuItem = document.querySelector('[data-popup="app-update"]');
     if (updateMenuItem) updateMenuItem.classList.toggle('qx-has-update', !!appUpdateState.available);
-    var standalonePwa = false;
-    try {
-      standalonePwa = !!((window.matchMedia && (
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.matchMedia('(display-mode: fullscreen)').matches ||
-        window.matchMedia('(display-mode: minimal-ui)').matches ||
-        window.matchMedia('(display-mode: window-controls-overlay)').matches
-      )) || window.navigator.standalone === true);
-    } catch(error) {}
-    if (updateMenuItem) updateMenuItem.hidden = !standalonePwa;
+    if (updateMenuItem) updateMenuItem.hidden = false;
   }
 
   async function checkAppUpdate(registration){
@@ -6596,33 +6619,38 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
           action.innerHTML = progressRing(0, true);
           try {
             if (!navigator.onLine) throw new Error("ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন");
-            let downloadSettings = {};
-            try { downloadSettings = JSON.parse(localStorage.getItem("quranix_dm_settings") || "{}"); } catch(e) {}
-            if (!downloadSettings.mobileData) {
-              let connectionKind = "unknown";
-              const cap = window.Capacitor;
-              const nativePlugin = cap && typeof cap.isPluginAvailable === "function" &&
-                cap.isPluginAvailable("QuranixAudioDownloads") && cap.Plugins && cap.Plugins.QuranixAudioDownloads;
-              if (nativePlugin && typeof nativePlugin.getNetworkStatus === "function") {
-                const network = await nativePlugin.getNetworkStatus();
-                connectionKind = network && network.connected
-                  ? (network.type === "wifi" || network.type === "ethernet" ? "wifi" : network.type === "cellular" ? "cellular" : "unknown")
-                  : "none";
-              } else {
-                const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-                connectionKind = connection && (connection.type === "wifi" || connection.type === "ethernet")
-                  ? "wifi" : connection && connection.type === "cellular" ? "cellular" : "unknown";
-              }
-              if (connectionKind === "cellular") throw new Error("ডাউনলোডের জন্য Wi-Fi লাগবে। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন");
-              if (connectionKind === "none") throw new Error("ইন্টারনেট সংযোগ নেই");
-              if (connectionKind !== "wifi") {
-                const confirmMobileData = typeof window.qxConfirmAsync === "function"
-                  ? await window.qxConfirmAsync(
-                      "Wi-Fi সংযোগ নিশ্চিত করা যাচ্ছে না। মোবাইল ডেটায় ডাউনলোড করলে ডেটা খরচ হতে পারে। চালিয়ে যাবেন?",
-                      { title: "ডাউনলোড নিশ্চিত করুন", okLabel: "ডাউনলোড করুন" }
-                    )
-                  : false;
-                if (!confirmMobileData) throw new Error("ডাউনলোড বাতিল করা হয়েছে");
+            if (typeof window.qxNetworkAllowed === "function") {
+              // The Download Manager applies the Wi-Fi / mobile data / ask-every-time setting and shows its own messages.
+              if (!(await window.qxNetworkAllowed())) { const handled = new Error(""); handled.qxHandled = true; throw handled; }
+            } else {
+              let downloadSettings = {};
+              try { downloadSettings = JSON.parse(localStorage.getItem("quranix_dm_settings") || "{}"); } catch(e) {}
+              if (!downloadSettings.mobileData) {
+                let connectionKind = "unknown";
+                const cap = window.Capacitor;
+                const nativePlugin = cap && typeof cap.isPluginAvailable === "function" &&
+                  cap.isPluginAvailable("QuranixAudioDownloads") && cap.Plugins && cap.Plugins.QuranixAudioDownloads;
+                if (nativePlugin && typeof nativePlugin.getNetworkStatus === "function") {
+                  const network = await nativePlugin.getNetworkStatus();
+                  connectionKind = network && network.connected
+                    ? (network.type === "wifi" || network.type === "ethernet" ? "wifi" : network.type === "cellular" ? "cellular" : "unknown")
+                    : "none";
+                } else {
+                  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                  connectionKind = connection && (connection.type === "wifi" || connection.type === "ethernet")
+                    ? "wifi" : connection && connection.type === "cellular" ? "cellular" : "unknown";
+                }
+                if (connectionKind === "cellular") throw new Error("ডাউনলোডের জন্য Wi-Fi লাগবে। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন");
+                if (connectionKind === "none") throw new Error("ইন্টারনেট সংযোগ নেই");
+                if (connectionKind !== "wifi") {
+                  const confirmMobileData = typeof window.qxConfirmAsync === "function"
+                    ? await window.qxConfirmAsync(
+                        "Wi-Fi সংযোগ নিশ্চিত করা যাচ্ছে না। মোবাইল ডেটায় ডাউনলোড করলে ডেটা খরচ হতে পারে। চালিয়ে যাবেন?",
+                        { title: "ডাউনলোড নিশ্চিত করুন", okLabel: "ডাউনলোড করুন" }
+                      )
+                    : false;
+                  if (!confirmMobileData) throw new Error("ডাউনলোড বাতিল করা হয়েছে");
+                }
               }
             }
             const manifest = await window.qxSurahAudioDownloads.manifest();
@@ -6635,7 +6663,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
             delete action.dataset.dlState;
             action.disabled = false;
             action.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>download</span>';
-            if (typeof window.showToast === "function") window.showToast(error.message || "ডাউনলোড শুরু করা যায়নি");
+            if (error && error.qxHandled) { /* message already shown by the Download Manager */ }
+            else if (typeof window.showToast === "function") window.showToast(error.message || "ডাউনলোড শুরু করা যায়নি");
             else console.warn("[Quranix] Surah audio download failed", error);
           }
         });
