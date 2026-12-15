@@ -264,6 +264,7 @@ function renderTafsirPage(){
     const el = ttsItems[ttsIndex];
     ttsClearHighlight();
     el.classList.add("is-speaking");
+    if (tfScrollOn) el.scrollIntoView({behavior:"smooth", block:"center"});
     const utterance = new SpeechSynthesisUtterance(el.textContent.trim());
     utterance.lang = "bn-BD";
     utterance.rate = Number(ttsSpeed.value) || 1;
@@ -386,6 +387,7 @@ function renderTafsirPage(){
     chipEl.textContent = bookName();
     copyEl.textContent = "তাফসির লোড হচ্ছে…";
     rawText = "";
+    ttsPlay.disabled = true;
     let text = "";
     try { text = await qxTfpFetchText(tafsirId, qxTfp.s, g[0]); }
     catch(e) { if (my === seq) copyEl.textContent = "তাফসির লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।"; return; }
