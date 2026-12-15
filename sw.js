@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.344';
+const CACHE = 'quranix-v2.0.345';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
@@ -235,6 +235,27 @@ self.addEventListener('message', event => {
       const totalBytes = Math.max(0, Number(event.data.totalBytes) || files.reduce((sum, file) => sum + Math.max(0, Number(file && file.bytes) || 0), 0));
       if (!files.length) throw new Error('Update file list is empty');
 
+      const manifestUrls = new Set();
+      let manifestBytes = 0;
+      for (const file of files) {
+        const path = typeof file === 'string' ? file : file && file.url;
+        const expectedBytes = typeof file === 'string' ? 0 : Number(file && file.bytes);
+        if (typeof path !== 'string' || !path.trim()) throw new Error('Invalid update path');
+        if (!Number.isSafeInteger(expectedBytes) || expectedBytes <= 0) throw new Error('Invalid expected file size: ' + path);
+        const url = new URL(path, self.registration.scope);
+        if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope) || url.search || url.hash) throw new Error('Update path is outside the app scope');
+        if (manifestUrls.has(url.href)) throw new Error('Duplicate update path: ' + path);
+        manifestUrls.add(url.href);
+        manifestBytes += expectedBytes;
+      }
+      if (totalBytes !== manifestBytes) throw new Error('Update total size does not match file list');
+
+      for (const asset of CORE_ASSETS) {
+        if (asset === './') continue;
+        const requiredUrl = new URL(asset, self.registration.scope).href;
+        if (!manifestUrls.has(requiredUrl)) throw new Error('Update manifest missing core asset: ' + asset);
+      }
+
       const previousCache = await previousAppCache();
       if (!previousCache || !(await previousCache.match(UPDATE_SYSTEM_MARKER))) {
         throw new Error('Previous app cache is unavailable');
@@ -283,6 +304,9 @@ self.addEventListener('message', event => {
           const buffer = await response.arrayBuffer();
           chunks.push(buffer);
           fileBytes = buffer.byteLength;
+        }
+        if (fileBytes !== expectedBytes) {
+          throw new Error('File size mismatch for ' + path + ': expected ' + expectedBytes + ' bytes, received ' + fileBytes);
         }
         const storedResponse = new Response(new Blob(chunks, { type: headers.get('content-type') || 'application/octet-stream' }), {
           status: response.status,

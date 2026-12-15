@@ -1,3 +1,9 @@
+## v2.0.345 (2026-12-15)
+
+* PWA ম্যানুয়াল আপডেটের manifest-এ সব core asset অন্তর্ভুক্ত করা হয়েছে, যাতে পুরোনো cache থেকে Tafsir, Cloud Sync, Quran data, font ও icon আটকে না থাকে।
+* Service Worker এখন update manifest-এর core asset coverage যাচাই করে এবং ডাউনলোড করা প্রতিটি ফাইলের প্রকৃত byte size প্রত্যাশিত size-এর সঙ্গে মেলায়; mismatch হলে নতুন cache বাতিল করে।
+* `update.json`-এর ফাইলভিত্তিক ও মোট byte size প্রকৃত repository size অনুযায়ী সংশোধন করা হয়েছে।
+
 # পরিবর্তনের ইতিহাস
 
 নতুন ভার্সন ওপরে।
