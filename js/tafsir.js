@@ -183,12 +183,12 @@ function renderTafsirPage(){
   tfScrollWrap.className = "qx-tfp-scroll-controls";
   tfScrollWrap.innerHTML =
     '<div class="qx-tfp-scroll-tools" hidden>' +
+      '<button type="button" data-tf-scroll="top" aria-label="উপরে যান" title="ব্যাক টু টপ"><span class="ms">keyboard_arrow_up</span></button>' +
       '<button type="button" data-tf-scroll="slower" aria-label="স্ক্রল ধীর করুন" title="ধীর করুন"><span class="ms">remove</span></button>' +
       '<output data-tf-scroll="speed">১×</output>' +
       '<button type="button" data-tf-scroll="faster" aria-label="স্ক্রল দ্রুত করুন" title="দ্রুত করুন"><span class="ms">add</span></button>' +
-      '<button type="button" data-tf-scroll="top" aria-label="উপরে যান" title="ব্যাক টু টপ"><span class="ms">keyboard_arrow_up</span></button>' +
     '</div>' +
-    '<button type="button" class="qx-tfp-scroll-toggle" data-tf-scroll="toggle" aria-label="অটো স্ক্রল চালু করুন" title="অটো স্ক্রল"><span class="ms">play_arrow</span></button>';
+    '<button type="button" class="qx-tfp-scroll-toggle" data-tf-scroll="toggle" aria-label="অটো স্ক্রল চালু করুন" title="অটো স্ক্রল"><span class="qx-tfp-double-down" aria-hidden="true"><i class="ms">keyboard_arrow_down</i><i class="ms">keyboard_arrow_down</i></span></button>';
   root.appendChild(tfScrollWrap);
   const tfTools = tfScrollWrap.querySelector(".qx-tfp-scroll-tools");
   const tfToggle = tfScrollWrap.querySelector('[data-tf-scroll="toggle"]');
@@ -203,7 +203,7 @@ function renderTafsirPage(){
     tfToggle.querySelector(".ms").textContent = tfScrollOn ? "pause" : "play_arrow";
     tfToggle.setAttribute("aria-label", tfScrollOn ? "অটো স্ক্রল বন্ধ করুন" : "অটো স্ক্রল চালু করুন");
     tfToggle.setAttribute("aria-pressed", String(tfScrollOn));
-    tfTools.hidden = !tfScrollPanelOpen;
+    tfTools.hidden = !tfScrollOn;
   }
   function tfScrollTick(time){
     tfScrollFrame = 0;
@@ -219,7 +219,7 @@ function renderTafsirPage(){
     if(tfScrollOn) tfScrollFrame = requestAnimationFrame(tfScrollTick);
     tfScrollSync();
   }
-  tfToggle.addEventListener("click", () => { tfScrollPanelOpen = true; tfScrollSet(!tfScrollOn); });
+  tfToggle.addEventListener("click", () => { tfScrollSet(!tfScrollOn); });
   tfTools.querySelector('[data-tf-scroll="slower"]').addEventListener("click", () => {
     const i = tfSpeeds.indexOf(tfScrollSpeed); if(i > 0){ tfScrollSpeed = tfSpeeds[i - 1]; tfScrollSync(); }
   });
