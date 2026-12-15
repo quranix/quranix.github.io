@@ -28,7 +28,7 @@
 ### Tafsir / Mushaf / Hadith
 - Tafsir-এর `say()` error handler থেকে undefined `ttsStopAll()` call সরানো হয়েছে; commit v2.0.348। Runtime loading/error-flow test এখনো বাকি।
 - Mushaf-এর nested `showPage()`-এর জন্য `window.qxShowMushafPage` public API যোগ করা হয়েছে এবং `js/core.js`-এর চারটি restore call নতুন API-তে নেওয়া হয়েছে; commit v2.0.348। Runtime resume/back test এখনো বাকি।
-- `data/hadith.js` ফাইলটি আছে; এতে `QX_HADITH`-এর guarded references আছে, কিন্তু declaration/assignment পাওয়া যায়নি। `index.html`-এর script order-এ আলাদা QX_HADITH data script-ও নেই।
+- `QX_HADITH`-এর repository-wide definition/source পাওয়া যায়নি; `data/hadith.js`-এর দুই ব্যবহারই `typeof` guard-এ আছে। অতিরিক্ত title/topic না দেখালেও ReferenceError হয় না; metadata source না পাওয়া পর্যন্ত fallback-ই রাখা হয়েছে।
 - Bukhari-র ৯৮টি chapter file record-level parse করে গোনা হয়েছে: মোট ৭,৫৮৯; প্রতিটি file header-এর count মিলে। `chapters.json`-এর সব `hadith_count` শূন্য ছিল—সেগুলো সংশোধন করে ৯৮টি count-এর যোগফল ৭,৫৮৯ করা হয়েছে (commit `1f0084d`); PWA manifest-এ ফাইলটি যোগ করা হয়েছে।
 - ছয়টি collection-এর ৩৩৭টি chapter file-এর record-level count যোগফল ৩৪,৩২৯; প্রতিটি collection-এর যোগফল `meta.json` ও `chapters.json` total-এর সঙ্গে মেলে। Tirmidhi-র চারটি ভুল file-header count (chapter 32, 35, 39, 43) প্রকৃত count অনুযায়ী সংশোধন করা হয়েছে (v2.0.347)।
 - Arabic-empty record: Bukhari ৯, Abu Dawud ০, Ibn Majah ৫, Muslim ০, Nasai ৮৬, Tirmidhi ৭৪—মোট ১৭৪। পুরোনো Tirmidhi ৭৬ বনাম ৭৪ অসঙ্গতি মিটেছে: বর্তমান count ৭৪।
@@ -105,14 +105,12 @@
 - [ ] Arabic, Bengali, English, sanad, grade ও reference—কোন field পরিবর্তিত হয়েছে তা প্রতিটি পরিবর্তনে নথিভুক্ত।
 - [ ] পরিবর্তনের পরে flagged count ও data integrity পুনরায় গণনা।
 
-### 3.3 `QX_HADITH` metadata
+### 3.3 `QX_HADITH` metadata — যাচাই সম্পন্ন
 
-- [ ] `data/hadith.js` ফাইলটি repository-তে আছে; এতে `QX_HADITH`-এর guarded use আছে, কিন্তু এই ফাইলে কোনো declaration/assignment নেই—এটি বর্তমান source inspection-এ পাওয়া গেছে।
-- [ ] Repository-wide search ও script-load order/history দিয়ে global definition সত্যিই অনুপস্থিত কি না চূড়ান্তভাবে নিশ্চিত করা।
-- [ ] প্রয়োজনীয় hadith extra title/topic metadata-র প্রকৃত source খুঁজে বের করা।
-- [ ] Source পাওয়া গেলে বর্তমান data architecture-এ metadata যুক্ত করা।
-- [ ] Source না পাওয়া গেলে fabricated title/topic না দেখিয়ে safe fallback রাখা।
-- [ ] Hadith page-এ title/topic display ও missing metadata fallback পরীক্ষা।
+- Repository-wide search ও বর্তমান tree inspection-এ কোনো global `QX_HADITH` declaration বা source file পাওয়া যায়নি।
+- `data/hadith.js`-এর দুই use site `typeof QX_HADITH !== 'undefined'` guard-এ; missing global-এর কারণে runtime ReferenceError হয় না।
+- `extra` না থাকলে card title/topic section তৈরি হয় না—এটি safe fallback। Source evidence ছাড়া metadata তৈরি করা হবে না।
+- **ফলাফল:** কোনো code change প্রয়োজন নেই; metadata source অনুপস্থিত থাকাই সীমাবদ্ধতা, confirmed crash নয়।
 
 ### 3.4 Chapter metadata consistency
 
