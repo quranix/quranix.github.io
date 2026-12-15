@@ -1,0 +1,233 @@
+# Quranix — Repository Integrity & Reliability Work Plan
+
+> এই নথি সাময়িক কাজের তালিকা। প্রতিটি কাজ বাস্তবে সম্পন্ন ও যাচাই হলে সংশ্লিষ্ট item এই ফাইল থেকে **মুছে ফেলতে হবে**—completed section বা archive হিসেবে রেখে দেওয়া যাবে না। সব item মুছে গেলে পুরো ফাইলটি repository থেকে delete করতে হবে।
+>
+> **কাজের নিয়ম**
+> - কাজের আগে বর্তমান `main` branch-এর code পুনরায় inspect করতে হবে।
+> - আগে finding reproduce, তারপর minimal fix, তারপর সংশ্লিষ্ট regression test।
+> - কোনো item শুধু code edit করলেই complete নয়; নির্ধারিত verification পাস করতে হবে।
+> - অনিশ্চিত data অনুমান করে পূরণ করা যাবে না। নির্ভরযোগ্য source না পেলে unresolved রাখতে হবে।
+> - একসঙ্গে unrelated কাজ নয়; CSS/JS load order, existing markers ও repository conventions অক্ষুণ্ণ রাখতে হবে।
+> - সব code/data change শেষ হওয়ার পরেই প্রয়োজনীয় Service Worker cache/version update করতে হবে।
+> - কাজ `main` branch-এ; নতুন branch নয়।
+>
+> **Baseline snapshot:** `v2.0.344` — পূর্ববর্তী static audit-এ পাওয়া findings। কাজ শুরুর আগে প্রতিটি finding বর্তমান `main`-এ পুনরায় যাচাই করতে হবে। পুরোনো audit-এর সংখ্যা বা সিদ্ধান্তকে যাচাই ছাড়া বর্তমান সত্য ধরা যাবে না।
+
+---
+
+## Phase 0 — Findings Revalidation & Baseline
+
+- [ ] বর্তমান `main` HEAD, app version, Service Worker cache version ও `update.json` version মিলিয়ে নথিভুক্ত করা।
+- [ ] Hadith-এর ছয়টি collection-এর chapter/file/record count পুনরায় গণনা করে বর্তমান audit baseline তৈরি করা।
+- [ ] Arabic-empty record-এর সংখ্যা collection ও chapter অনুযায়ী পুনরায় গণনা; পুরোনো audit-এর বুখারি ৯, তিরমিযি ৭৪, নাসাঈ ৮৬, ইবনে মাজাহ ৫—মোট ১৭৪—বর্তমান data-তে সত্য কি না যাচাই।
+- [ ] `text_schema_issues`-এর বর্তমান flagged record সংখ্যা collection অনুযায়ী পুনরায় গণনা; পুরোনো সংখ্যা তিরমিযি ১২৯, নাসাঈ ১১২, বুখারি ৬৩, ইবনে মাজাহ ১০—মোট ৩১৪—মিলিয়ে দেখা।
+- [ ] Tirmidhi Arabic-empty সংখ্যা নিয়ে পুরোনো নথির ৭৬ বনাম পরবর্তী audit-এর ৭৪—কোনটি সঠিক তা record-level হিসাব দিয়ে মীমাংসা।
+- [ ] `docs/implementation/qx-hadith-review.md`-এর unresolved বিষয় ও বর্তমান Hadith data মিলিয়ে দেখা।
+- [ ] `docs/documentation/QURANIX-MASTER-DOCUMENT.md`-এর অসমাপ্ত checklist ও ৯ ডিসেম্বরের commit checklist-এর সঙ্গে বর্তমান findings মিলিয়ে দেখা; পুরোনো checklist-এর প্রতিটি item বর্তমান code-এ verify করা।
+- [ ] প্রতিটি finding-কে Confirmed Bug, Data Integrity, Code Quality, Security/Privacy অথবা Runtime-only Verification হিসেবে শ্রেণিবদ্ধ করা।
+
+## Phase 1 — PWA Update & Cache Integrity
+
+### 1.1 Update manifest বনাম Service Worker asset inventory
+
+- [ ] `sw.js`-এর `CORE_ASSETS`, `LAZY_ASSETS` এবং `update.json`-এর `files` তালিকার পার্থক্য নির্ণয়।
+- [ ] `index.html`-এ লোড হওয়া এবং runtime-এ প্রয়োজনীয় সব core JS/data asset updater-এর আওতায় আছে কি না যাচাই; বিশেষভাবে `js/tafsir.js`, `js/cloud-sync.js`, `data/tafsir-groups.js`, `quran-data.js`।
+- [ ] Font ও icon asset—বিশেষভাবে `islamic-icons.ttf`, `hind-siliguri-400.woff`, `TiroBangla-*`, `icons/*)—এর update strategy যাচাই।
+- [ ] শুধু `update.json`-এ নতুন file যোগ করাই যথেষ্ট কি না তা updater-এর বাস্তব cache-copy/download logic দিয়ে যাচাই।
+- [ ] একাধিক version পিছিয়ে থাকা installed PWA যেন বর্তমান core asset inventory থেকে সঠিক asset পায়—এমন update reconciliation strategy বাস্তবায়ন।
+- [ ] `CORE_ASSETS`-এর বর্তমান asset list update-এর সময় revalidate/replace হয় কি না নিশ্চিত করা।
+- [ ] পূর্বে cache হওয়া `LAZY_ASSETS`-এর update/refresh policy নির্ধারণ ও বাস্তবায়ন।
+- [ ] অপ্রয়োজনীয় বড় file পুনরায় download কমাতে উপযুক্ত HTTP validator (ETag/Last-Modified) ব্যবহার করা যায় কি না যাচাই; ব্যবহার করলে conditional request ও fallback পরীক্ষা।
+- [ ] Update-এর সময় download ব্যর্থ হলে আগের কার্যকর cache অক্ষত রাখা।
+- [ ] Update অসম্পূর্ণ হলে নতুন cache আংশিকভাবে active না হওয়া নিশ্চিত করা।
+- [ ] Update সফল হওয়ার পর নতুন cache-ই active হচ্ছে—এটি যাচাই।
+- [ ] Update-এর পর app reload/activation flow ও user feedback যাচাই।
+
+### 1.2 File size ও manifest validation
+
+- [ ] `update.json`-এর প্রতিটি `size_bytes` বাস্তব repository file-এর byte size-এর সঙ্গে মেলানো।
+- [ ] পুরোনো audit-এ উল্লেখিত size mismatch পুনরায় যাচাই: `index.html` (36,843 বনাম 52,880), `js/core.js` (239,956 বনাম 251,706), `js/apps.js` (502,855 বনাম 508,493)।
+- [ ] Font ও অন্যান্য asset-এর size mismatch-ও যাচাই ও সংশোধন।
+- [ ] Progress bar-এর মোট size ও per-file progress বাস্তব downloaded byte অনুযায়ী হিসাব হচ্ছে কি না পরীক্ষা।
+- [ ] Downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করা।
+- [ ] `update.json` JSON schema, duplicate path, missing path ও invalid size-এর automated validation যোগ/চালু করা।
+
+### 1.3 Update regression
+
+- [ ] Fresh install থেকে update test।
+- [ ] আগের একাধিক version/cache থেকে সরাসরি বর্তমান version-এ update test।
+- [ ] Wi-Fi/online অবস্থায় update ও offline অবস্থায় graceful fallback test।
+- [ ] Update চলাকালে network বিচ্ছিন্ন হলে recovery test।
+- [ ] Update-এর পর Tafsir, Cloud Sync, Quran data, font ও icon load test।
+- [ ] Service Worker cache ও active controller version বাস্তবে পরীক্ষা।
+
+## Phase 2 — Tafsir & Mushaf Functional Bugs
+
+### 2.1 Tafsir: undefined `ttsStopAll()`
+
+- [ ] বর্তমান `js/tafsir.js`-এ `ttsStopAll()` call এবং পুরো repository-তে তার definition/export পুনরায় যাচাই।
+- [ ] Tafsir initialization-এ `say()` call-এর আগে undefined function call হচ্ছে কি না পরীক্ষা।
+- [ ] অপ্রাসঙ্গিক TTS call সরানো অথবা প্রকৃত TTS feature থাকলে তার valid implementation নিশ্চিত করা; শুধু guard দিয়ে প্রকৃত bug আড়াল নয়।
+- [ ] Tafsir loading state, missing data, fetch failure ও error message flow পরীক্ষা।
+- [ ] Error handler-এর ভেতরে আবার error ছুড়ে UI আটকে যাচ্ছে কি না পরীক্ষা।
+
+### 2.2 Mushaf: Resume/Back page restoration
+
+- [ ] `js/core.js`-এর চারটি `showPage()`-নির্ভর Mushaf restore call বর্তমান code-এ পুনরায় যাচাই।
+- [ ] `js/mushaf.js`-এর IIFE-র ভেতরের `showPage()` বাইরে থেকে সত্যিই inaccessible কি না নিশ্চিত করা।
+- [ ] প্রয়োজন হলে conflict এড়াতে নির্দিষ্ট public API (যেমন `window.qxShowMushafPage`) export করা; generic global `showPage` export নয়।
+- [ ] `qxOpenMushaf` ও নতুন public page API-র parameter/initialization contract নির্ধারণ।
+- [ ] Saved Mushaf page থেকে Resume কাজ করে কি না পরীক্ষা।
+- [ ] Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
+- [ ] Madani ও Indo-Pak Mushaf—দুই layout-এ restore পরীক্ষা।
+- [ ] Quran surah/ayah resume flow অপরিবর্তিত আছে কি না regression test।
+- [ ] `js/quran.js`-এ `t:"m"` route/restore handling আছে কি না যাচাই এবং duplicate/conflicting navigation এড়ানো।
+
+## Phase 3 — Hadith Data Integrity
+
+### 3.1 Arabic-empty records
+
+- [ ] Phase 0-তে পাওয়া প্রতিটি Arabic-empty record-এর collection, chapter file, hadith number ও local index তালিকাভুক্ত করা।
+- [ ] প্রতিটি record-এর authoritative Arabic source শনাক্ত; collection-level source list-কে নির্দিষ্ট hadith-এর প্রমাণ হিসেবে ব্যবহার নয়।
+- [ ] Arabic text পাওয়া গেলে মূল source-এর সঙ্গে হরকত/চিহ্নসহ যথাসম্ভব নির্ভুল মিলিয়ে নেওয়া।
+- [ ] Source-এ text অনুপস্থিত/অপ্রাপ্য হলে অনুমান করে Arabic যোগ না করা; unresolved হিসেবে নথিভুক্ত করা।
+- [ ] Arabic text যোগ/সংশোধনের পর record count, duplicate, chapter reference ও JSON/JS parse পুনরায় পরীক্ষা।
+
+### 3.2 `text_schema_issues` flags
+
+- [ ] বর্তমান flagged record-গুলোর পূর্ণ তালিকা collection/chapter/hadith number অনুযায়ী তৈরি।
+- [ ] প্রতিটি flag-এর language, issue code ও সংশ্লিষ্ট field আলাদাভাবে পরীক্ষা।
+- [ ] False-positive flag এবং প্রকৃত missing/invalid text আলাদা করা।
+- [ ] সংশ্লিষ্ট text সত্যিই ঠিক না করে flag সরানো যাবে না।
+- [ ] Resolved flag কেবল evidence ও field validation-এর পরে সরানো।
+- [ ] Arabic, Bengali, English, sanad, grade ও reference—কোন field পরিবর্তিত হয়েছে তা প্রতিটি পরিবর্তনে নথিভুক্ত।
+- [ ] পরিবর্তনের পরে flagged count ও data integrity পুনরায় গণনা।
+
+### 3.3 `QX_HADITH` metadata
+
+- [ ] `data/hadith.js`-এ `QX_HADITH` guard/use site এবং runtime consumer শনাক্ত।
+- [ ] Repository-wide search ও প্রাসঙ্গিক history দিয়ে definition অনুপস্থিত কি না নিশ্চিত করা।
+- [ ] প্রয়োজনীয় hadith extra title/topic metadata-র প্রকৃত source খুঁজে বের করা।
+- [ ] Source পাওয়া গেলে বর্তমান data architecture-এ metadata যুক্ত করা।
+- [ ] Source না পাওয়া গেলে fabricated title/topic না দেখিয়ে safe fallback রাখা।
+- [ ] Hadith page-এ title/topic display ও missing metadata fallback পরীক্ষা।
+
+### 3.4 Hadith audit documentation
+
+- [ ] `docs/implementation/qx-hadith-review.md`-এ প্রতিটি পরিবর্তনের date, exact record, file, before/after, source URL/page, verification status ও commit যোগ করা।
+- [ ] Collection-level provenance-কে record-level citation হিসেবে উপস্থাপন না করা।
+- [ ] Unresolved record ও verified correction স্পষ্টভাবে পৃথক রাখা।
+- [ ] সব ছয়টি collection-এর chapter count, record count, duplicate ও reference consistency পুনরায় যাচাই।
+
+## Phase 4 — Apps.js Dictionary & Code Quality
+
+### 4.1 Word-by-Word dictionary duplicate keys
+
+- [ ] `js/apps.js`-এর Word-by-Word `DICT` object-এর duplicate Arabic key পুনরায় শনাক্ত।
+- [ ] পুরোনো audit-এ উল্লিখিত `ما`, `كان`, `شر`, `الناس`, `الذين` key-এর সব occurrence ও value যাচাই।
+- [ ] Duplicate key merge করার আগে প্রতিটি অর্থের সঠিকতা যাচাই; ভিন্ন context-এর অর্থ অকারণে বাদ নয়।
+- [ ] Duplicate-free dictionary তৈরি।
+- [ ] সংশ্লিষ্ট শব্দের lookup, diacritics stripping ও prefix fallback regression test।
+- [ ] Dictionary change-এ unrelated translation entry হারায়নি তা যাচাই।
+
+### 4.2 Function reassignment wrappers
+
+- [ ] `setMode`, `openSurah`, `openJuz`, `triggerPrayerAlert` declaration ও পরবর্তী wrapper assignment-এর বর্তমান ব্যবহার যাচাই।
+- [ ] প্রতিটি wrapper-এর original function, call order, closure ও this/context dependency বোঝা।
+- [ ] Minimal safe refactor; behavior change ছাড়া অপ্রয়োজনীয় architecture rewrite নয়।
+- [ ] Mode switch, Surah open, Juz open ও prayer alert regression test।
+
+### 4.3 Variable scope/redeclaration
+
+- [ ] `data`, `getFs`, `low`, `start`, `end`, `k`-এর reported redeclaration বর্তমান code-এ পুনরায় যাচাই।
+- [ ] প্রকৃত shadowing, accidental overwrite বা scope collision শনাক্ত।
+- [ ] কেবল বাস্তব ঝুঁকি থাকলে variable scope/name সংশোধন।
+- [ ] সংশ্লিষ্ট feature regression test।
+
+## Phase 5 — Android, Offline Assets & Repository Hygiene
+
+### 5.1 Tracker iframe base URL
+
+- [ ] `index.html`-এর embedded `qxTrackerSource`-এ `<base href="https://quranix.github.io/">` বর্তমানেও আছে কি না যাচাই।
+- [ ] Tracker-এর relative font, CSS, JS ও image URL inventory তৈরি।
+- [ ] Web ও Capacitor Android উভয় environment-এ asset path resolution ঠিক করা।
+- [ ] Android offline অবস্থায় Tracker font ও assets load হয় কি না পরীক্ষা।
+- [ ] Tracker-এর localStorage/data bridge ও existing functionality অক্ষত রাখা।
+
+### 5.2 Android Auto Backup privacy
+
+- [ ] `AndroidManifest.xml`-এ `android:allowBackup="true"` বর্তমানেও আছে কি না যাচাই।
+- [ ] Android Auto Backup-এ কোন app data/preferences অন্তর্ভুক্ত হয় তা নির্ণয়।
+- [ ] Tracker data, bookmarks/saves, local preferences ও cloud-sync state-এর backup প্রয়োজনীয়তা নির্ধারণ।
+- [ ] OAuth token, authorization state বা sensitive credential backup হওয়া ঠেকাতে উপযুক্ত exclusion rule পরীক্ষা।
+- [ ] Backup policy বদলালে data loss/restore impact যাচাই।
+- [ ] User data backup অকারণে বন্ধ না করা; evidence অনুযায়ী minimal policy নির্ধারণ।
+
+### 5.3 Asset cleanup
+
+- [ ] `sw.js`-এর `LAZY_ASSETS`-এ `images/mushaf-indopak-plain.svg.gz` reference বর্তমানেও আছে কি না যাচাই।
+- [ ] File web repository-তে অনুপস্থিত, কিন্তু Android preparation script generated asset তৈরি করে কি না যাচাই।
+- [ ] Web runtime-এ dead reference হলে শুধু web lazy list থেকে সরানো।
+- [ ] `scripts/prepare-android-web.mjs`-এর generated asset behavior অক্ষত রাখা।
+- [ ] Mushaf SVG duplicate/asset reference regression check।
+
+### 5.4 Repository size & ignore rules
+
+- [ ] Repository-তে `.gitignore` অনুপস্থিত কি না যাচাই।
+- [ ] Build output, IDE metadata, OS temporary files ও local secrets-এর জন্য প্রয়োজনীয় ignore rules নির্ধারণ।
+- [ ] Existing tracked files ভুল করে untrack/delete না করা।
+- [ ] Audio/data size ও GitHub Pages deployment limit-এর বর্তমান অবস্থা যাচাই।
+- [ ] কোনো existing audio বা Hadith data user approval ছাড়া সরানো/কমপ্রেস নয়।
+
+## Phase 6 — Full Regression & Release Verification
+
+### 6.1 Static checks
+
+- [ ] সব `js/*.js`, `data/*.js` ও `sw.js` syntax check।
+- [ ] `index.html`-এর সব local asset reference resolve হয় কি না যাচাই।
+- [ ] CSS/font/icon asset path ও case-sensitivity check।
+- [ ] `update.json` schema, path existence ও byte-size integrity check।
+- [ ] Hadith six collections-এর parse, record count, duplicate ও reference consistency check।
+- [ ] Audio manifest-এর ১১৪টি row/file mapping পুনরায় যাচাই।
+
+### 6.2 Browser/PWA runtime
+
+- [ ] Desktop browser-এ app startup, navigation ও console error check।
+- [ ] Mobile browser-এ responsive layout ও navigation check।
+- [ ] Tafsir success, loading, missing-data ও network-error states test।
+- [ ] Mushaf Resume/Back এবং page-position restoration test।
+- [ ] Hadith search, chapter navigation ও detail display test।
+- [ ] Word-by-Word dictionary regression test।
+- [ ] Online থেকে offline transition ও offline cold start test।
+- [ ] পুরোনো installed PWA থেকে বর্তমান version-এ update test।
+- [ ] Update failure/rollback/retry test।
+
+### 6.3 Android runtime
+
+- [ ] `npm run prepare:android` সফলভাবে চালানো।
+- [ ] `npx cap sync android` দিয়ে web asset sync যাচাই।
+- [ ] Android Studio থেকে APK build।
+- [ ] APK-তে Tracker font/assets offline test।
+- [ ] Mushaf, Tafsir, Hadith ও audio feature runtime test।
+- [ ] Android backup/restore policy যাচাই।
+- [ ] Debug/Release build-এ OAuth ও Cloud Backup regression test।
+
+### 6.4 Final release integrity
+
+- [ ] App version, `sw.js` cache version ও `update.json` version সামঞ্জস্য।
+- [ ] সব পরিবর্তিত asset update manifest-এ সঠিকভাবে অন্তর্ভুক্ত।
+- [ ] Release-এর পরে fresh install ও existing PWA update—দুই পথেই smoke test।
+- [ ] Static, Browser, PWA ও Android verification result আলাদাভাবে নিশ্চিত।
+- [ ] সব Phase-এর সব item সম্পন্ন ও যাচাইকৃত হওয়ার পরে এই tracking file delete করা।
+
+---
+
+## Completion & deletion rule
+
+এই ফাইলের কোনো কাজ complete হিসেবে গণ্য হবে কেবল তখনই, যখন:
+1. সংশ্লিষ্ট code/data change সম্পন্ন;
+2. নির্ধারিত verification পাস;
+3. প্রয়োজনীয় documentation/change log update সম্পন্ন;
+4. কাজের item এই ফাইল থেকে মুছে ফেলা হয়েছে।
+
+**শেষ item-টিও মুছে গেলে `docs/REPOSITORY-INTEGRITY-PHASES.md` delete করতে হবে।** অসম্পূর্ণ item থাকলে ফাইল delete করা যাবে না।
