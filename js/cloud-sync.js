@@ -194,6 +194,55 @@
     }
     user=null;driveToken=null;tokenClient=null;emit();
   }
+  function renderAccount(container){
+    if(!container) return;
+    container.innerHTML="";
+    const current=user;
+    const status=document.createElement("div");
+    status.className="pp-mini";
+    status.style.margin="4px 0 10px";
+    status.textContent=current
+      ? ((current.name ? current.name+" · " : "")+current.email)
+      : (CLIENT_ID ? "Google Account সংযুক্ত নয়। Guest Mode-এও Quranix ব্যবহার করা যাবে।" : "Google OAuth Client ID কনফিগার করা নেই।");
+    container.appendChild(status);
+    const sign=document.createElement("button");
+    sign.type="button";
+    sign.className="pp-btn";
+    sign.textContent=current ? "Google Account পরিবর্তন" : "Google দিয়ে Sign in";
+    sign.disabled=busy || !CLIENT_ID || (isNative() && !nativePlugin());
+    sign.onclick=async()=>{
+      sign.disabled=true;
+      try{ await signIn(); }
+      catch(e){ toast(e.message||"Sign-in ব্যর্থ হয়েছে।"); }
+      renderAccount(container);
+    };
+    container.appendChild(sign);
+    if(current){
+      const out=document.createElement("button");
+      out.type="button";
+      out.className="pp-btn";
+      out.style.marginTop="7px";
+      out.style.background="var(--qx-card-bg)";
+      out.style.color="var(--qx-text-color)";
+      out.style.border="1px solid var(--qx-border)";
+      out.textContent="Sign out";
+      out.disabled=busy;
+      out.onclick=async()=>{
+        out.disabled=true;
+        try{ await signOut(); }
+        catch(e){ toast(e.message||"Sign out ব্যর্থ হয়েছে।"); }
+        renderAccount(container);
+      };
+      container.appendChild(out);
+    }
+    if(!CLIENT_ID){
+      const note=document.createElement("div");
+      note.className="pp-mini";
+      note.style.marginTop="8px";
+      note.textContent="Google OAuth Client ID সেটআপ প্রয়োজন। কোনো Client Secret অ্যাপে রাখা যাবে না।";
+      container.appendChild(note);
+    }
+  }
   function render(container){
     if(!container) return;
     container.innerHTML="";
@@ -235,5 +284,5 @@
       const note=document.createElement("div");note.className="pp-mini";note.style.marginTop="8px";note.textContent="Google Cloud Console থেকে Web OAuth Client ID তৈরি করে js/cloud-sync-config.js-এ বসাতে হবে। কোনো Client Secret এখানে রাখা যাবে না।";container.appendChild(note);
     }
   }
-  window.QXCloudSync={signIn:signIn,signOut:signOut,authorizeDrive:getDriveToken,uploadBackup:uploadBackup,restoreBackup:restoreBackup,render:render,getUser:()=>user,isConfigured:()=>!!CLIENT_ID};
+  window.QXCloudSync={signIn:signIn,signOut:signOut,authorizeDrive:getDriveToken,uploadBackup:uploadBackup,restoreBackup:restoreBackup,render:render,renderAccount:renderAccount,getUser:()=>user,isConfigured:()=>!!CLIENT_ID};
 })();
