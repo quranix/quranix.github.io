@@ -1,9 +1,8 @@
 {
-  "version": "v2.0.350",
+  "version": "v2.0.351",
   "changes": [
-    "Tracker iframe-এর font asset এখন app-এর নিজস্ব origin থেকে resolve হবে; offline/Capacitor ব্যবহারে দূরের GitHub Pages base URL-এর ওপর নির্ভর করবে না।",
-    "Service Worker থেকে repository-তে অনুপস্থিত compressed Mushaf asset-এর lazy reference সরানো হয়েছে; plain SVG ও Android preparation flow অক্ষত।",
-    "Android APK build-এর versionCode/versionName 350 / 2.0.350-এ সামঞ্জস্য করা হয়েছে।"
+    "Manual PWA update এখন আগে cache হওয়া lazy Mushaf/font/PDF assets-ও ETag/Last-Modified দিয়ে revalidate করে; uncached lazy assets download করে না।",
+    "Core update manifest ও byte-size validation আগের মতোই কার্যকর।"
   ],
   "files": [
     {
