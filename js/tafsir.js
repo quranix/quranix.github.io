@@ -188,7 +188,7 @@ function renderTafsirPage(){
       '<output data-tf-scroll="speed">১×</output>' +
       '<button type="button" data-tf-scroll="faster" aria-label="স্ক্রল দ্রুত করুন" title="দ্রুত করুন"><span class="ms">add</span></button>' +
     '</div>' +
-    '<button type="button" class="qx-tfp-scroll-toggle" data-tf-scroll="toggle" aria-label="অটো স্ক্রল চালু করুন" title="অটো স্ক্রল"><span class="qx-tfp-double-down" aria-hidden="true"><span class="ms">keyboard_arrow_down</span><span class="ms">keyboard_arrow_down</span></span></button>';
+    '<button type="button" class="qx-tfp-scroll-toggle" data-tf-scroll="toggle" aria-label="অটো স্ক্রল চালু করুন" title="অটো স্ক্রল"><span class="qx-tfp-double-down" aria-hidden="true"><span class="ms">keyboard_arrow_down</span><span class="ms">keyboard_arrow_down</span></span><span class="ms qx-tfp-toggle-state" aria-hidden="true">play_arrow</span></button>';
   root.appendChild(tfScrollWrap);
   const tfTools = tfScrollWrap.querySelector(".qx-tfp-scroll-tools");
   const tfToggle = tfScrollWrap.querySelector('[data-tf-scroll="toggle"]');
@@ -200,7 +200,7 @@ function renderTafsirPage(){
     tfSpeedOut.textContent = tfBn((tfScrollSpeed / 24).toFixed(2).replace(/\.00$/, "")) + "×";
     tfTools.querySelector('[data-tf-scroll="slower"]').disabled = idx <= 0;
     tfTools.querySelector('[data-tf-scroll="faster"]').disabled = idx >= tfSpeeds.length - 1;
-    tfToggle.querySelector(".ms").textContent = tfScrollOn ? "pause" : "play_arrow";
+    tfToggle.querySelector(".qx-tfp-toggle-state").textContent = tfScrollOn ? "pause" : "play_arrow";
     tfToggle.setAttribute("aria-label", tfScrollOn ? "অটো স্ক্রল বন্ধ করুন" : "অটো স্ক্রল চালু করুন");
     tfToggle.setAttribute("aria-pressed", String(tfScrollOn));
     tfTools.hidden = !tfScrollOn;
