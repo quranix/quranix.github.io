@@ -1,9 +1,8 @@
 {
-  "version": "v2.0.347",
+  "version": "v2.0.348",
   "changes": [
-    "Bukhari chapter metadata-র ৯৮টি count সংশোধন করা হয়েছে।",
-    "Tirmidhi-র চারটি chapter file header count প্রকৃত record count অনুযায়ী ঠিক করা হয়েছে।",
-    "PWA updater manifest-এ সংশোধিত Hadith metadata file অন্তর্ভুক্ত করা হয়েছে।"
+    "Tafsir-এর error handler থেকে undefined Text-to-Speech function call সরানো হয়েছে।",
+    "Mushaf page restore-এর জন্য public API যোগ করা হয়েছে; history ও last-reading resume এখন সেই API ব্যবহার করে।"
   ],
   "files": [
     {
@@ -20,7 +19,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 251706
+      "bytes": 251826
     },
     {
       "url": "./js/apps.js",
@@ -28,7 +27,7 @@
     },
     {
       "url": "./js/mushaf.js",
-      "bytes": 69767
+      "bytes": 70388
     },
     {
       "url": "./data/hadith.js",
@@ -140,7 +139,7 @@
     },
     {
       "url": "./js/tafsir.js",
-      "bytes": 23092
+      "bytes": 23078
     },
     {
       "url": "./js/cloud-sync.js",
@@ -167,7 +166,7 @@
       "bytes": 438296
     }
   ],
-  "size_bytes": 8973993,
+  "size_bytes": 8974720,
   "manifest_version": 2,
   "platforms": {
     "browser": {
