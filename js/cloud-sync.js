@@ -46,8 +46,14 @@
       script.src=GOOGLE_SCRIPT;
       script.async=true;
       script.defer=true;
-      script.onload=()=>window.google && window.google.accounts ? resolve() : reject(new Error("Google Identity Services unavailable"));
-      script.onerror=()=>reject(new Error("Google sign-in library could not load"));
+      script.onload=()=>{
+        if(window.google && window.google.accounts) resolve();
+        else { googleLoadPromise=null; reject(new Error("Google Identity Services unavailable")); }
+      };
+      script.onerror=()=>{
+        googleLoadPromise=null;
+        reject(new Error("Google sign-in library could not load"));
+      };
       document.head.appendChild(script);
     });
     return googleLoadPromise;
@@ -297,5 +303,8 @@
       const note=document.createElement("div");note.className="pp-mini";note.style.marginTop="8px";note.textContent="Google Cloud Console থেকে Web OAuth Client ID তৈরি করে js/cloud-sync-config.js-এ বসাতে হবে। কোনো Client Secret এখানে রাখা যাবে না।";container.appendChild(note);
     }
   }
+  // Load the web identity library before the user clicks Sign in so the OAuth popup
+  // can be opened directly from the click interaction.
+  if(!isNative()) loadGoogle().catch(()=>{});
   window.QXCloudSync={signIn:signIn,signOut:signOut,authorizeDrive:getDriveToken,uploadBackup:uploadBackup,restoreBackup:restoreBackup,render:render,renderAccount:renderAccount,getUser:()=>user,isConfigured:()=>!!CLIENT_ID};
 })();
