@@ -1316,6 +1316,97 @@ function renderMySpace(){
     });
   }
 
+  function renderDetailedStats(){
+    renderListPage("বিস্তারিত পরিসংখ্যান", function(app){
+      const readSvc=window.qxReadingPosService;
+      const reading=readSvc&&typeof readSvc.getProgress==="function" ? readSvc.getProgress() : {totalSurahs:114,readSurahs:0,percent:0,last:null};
+      const tracker=_ls("quranix_tracker",{});
+      const namaz=tracker.namaz&&typeof tracker.namaz==="object"?tracker.namaz:{};
+      const dhikr=tracker.dhikr&&typeof tracker.dhikr==="object"?tracker.dhikr:{};
+      const roza=tracker.roza&&typeof tracker.roza==="object"?tracker.roza:{};
+      const habits=Array.isArray(tracker.habits)?tracker.habits.filter(function(h){return h&&typeof h.name==="string";}):[];
+      const prayers=[["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
+      const adhkar=[["morning","সকালের জিকির"],["evening","সন্ধ্যার জিকির"],["sleep","ঘুমের আগের দোয়া"],["durud","দুরুদ ১০০ বার"]];
+      const today=new Date();
+      const dayKey=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+      const bn=function(n){return Number(n||0).toLocaleString("bn-BD");};
+      const dayStat=function(key){
+        const p=prayers.filter(function(x){return !!(namaz[key]||{})[x[0]];}).length;
+        const z=adhkar.filter(function(x){return !!(dhikr[key]||{})[x[0]];}).length;
+        const h=habits.filter(function(x){return !!(x.days||{})[key];}).length;
+        const total=prayers.length+adhkar.length+1+habits.length;
+        const done=p+z+(roza[key]?1:0)+h;
+        return {p:p,z:z,h:h,done:done,total:total,pct:total?Math.round(done/total*100):0};
+      };
+      const card=function(title){
+        const el=_mk("section","ayah qx-sec-card");
+        el.appendChild(_mk("div","no",title));
+        app.appendChild(el);
+        return el;
+      };
+      const metricGrid=function(parent,items){
+        const grid=_mk("div","qx-stats");
+        grid.style.display="grid";grid.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";grid.style.gap="10px";
+        items.forEach(function(item){
+          const cell=_mk("div","");
+          cell.style.cssText="padding:13px;background:var(--qx-surface);border-radius:12px;text-align:center;min-width:0";
+          const value=_mk("b","",String(item.value));value.style.fontSize="23px";
+          cell.appendChild(value);cell.appendChild(_mk("div","qx-muted",item.label));grid.appendChild(cell);
+        });
+        parent.appendChild(grid);
+      };
+
+      const qCard=card("কুরআন পাঠ");
+      metricGrid(qCard,[{value:bn(reading.readSurahs)+"/"+bn(reading.totalSurahs||114),label:"পঠিত সূরা"},{value:bn(reading.percent)+"%",label:"সূরা-ভিত্তিক অগ্রগতি"}]);
+      if(reading.last) qCard.appendChild(_mk("div","qx-muted","সর্বশেষ অবস্থান: "+(reading.last.t==="s"?"সূরা ":"পারা ")+reading.last.n));
+      qCard.appendChild(_mk("p","qx-muted","এই হিসাবটি পাঠের ইতিহাসে থাকা স্বতন্ত্র সূরার ভিত্তিতে; আয়াতসংখ্যা বা পড়ার সময় এখানে গণনা করা হয় না।"));
+
+      const todayKey=dayKey(today),todayStats=dayStat(todayKey);
+      const tCard=card("আজকের আমল");
+      metricGrid(tCard,[{value:bn(todayStats.done)+"/"+bn(todayStats.total),label:"সম্পন্ন কাজ"},{value:bn(todayStats.pct)+"%",label:"আজকের অগ্রগতি"},{value:bn(todayStats.p),label:"নামাজ"},{value:bn(todayStats.z),label:"জিকির ও দোয়া"}]);
+      tCard.appendChild(_mk("div","qx-muted","রোজা: "+(roza[todayKey]?"সম্পন্ন":"চিহ্নিত নয়")+" · ব্যক্তিগত অভ্যাস: "+bn(todayStats.h)+"/"+bn(habits.length)));
+
+      const weekCard=card("গত ৭ দিনের আমল");
+      const chart=_mk("div","");
+      chart.style.cssText="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;align-items:end;height:150px;margin-top:14px";
+      const weekRows=[];
+      for(let i=6;i>=0;i--){
+        const d=new Date(today);d.setDate(today.getDate()-i);
+        const key=dayKey(d),st=dayStat(key);
+        weekRows.push({key:key,day:d.toLocaleDateString("bn-BD",{weekday:"short"}),stats:st});
+      }
+      weekRows.forEach(function(row){
+        const col=_mk("div","");col.style.cssText="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0";
+        const pct=_mk("small","",bn(row.stats.pct)+"%");pct.style.fontSize="10px";
+        const track=_mk("div","");track.style.cssText="height:100px;width:100%;max-width:25px;background:var(--qx-surface);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden";
+        const fill=_mk("div","");fill.style.cssText="width:100%;height:"+row.stats.pct+"%;background:var(--qx-accent,var(--qx-primary,#0f766e));border-radius:8px";
+        track.appendChild(fill);col.append(pct,track);
+        const label=_mk("small","",row.day);label.style.fontSize="10px";col.appendChild(label);
+        chart.appendChild(col);
+      });
+      weekCard.appendChild(chart);
+      const weekSummary=weekRows.reduce(function(acc,row){acc.done+=row.stats.done;acc.total+=row.stats.total;return acc;},{done:0,total:0});
+      weekCard.appendChild(_mk("div","qx-muted","সপ্তাহে "+bn(weekSummary.done)+" / "+bn(weekSummary.total)+" কাজ সম্পন্ন"));
+      weekCard.appendChild(_mk("p","qx-muted","চার্টটি ট্র্যাকার-এ সংরক্ষিত নামাজ, জিকির, রোজা ও ব্যক্তিগত অভ্যাসের দৈনিক চেক-ইন থেকে তৈরি।"));
+
+      const activity=card("আমলের বিভাগভিত্তিক হিসাব");
+      const rows=[
+        ["নামাজ",prayers.length,"প্রতিদিন ৫ ওয়াক্ত"],
+        ["জিকির ও দোয়া",adhkar.length,"প্রতিদিন ৪টি নির্ধারিত আইটেম"],
+        ["রোজা",1,"দৈনিক সম্পন্ন/অসম্পন্ন চিহ্ন"],
+        ["ব্যক্তিগত অভ্যাস",habits.length,"বর্তমানে যোগ করা অভ্যাস"]
+      ];
+      rows.forEach(function(row){
+        const line=_mk("div","qx-row");
+        line.style.cssText="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--qx-border,var(--qx-divider,#e5e7eb))";
+        line.appendChild(_mk("span","",row[0]));
+        line.appendChild(_mk("span","qx-muted",bn(row[1])+" · "+row[2]));
+        activity.appendChild(line);
+      });
+      if(!habits.length) activity.appendChild(_mk("p","qx-muted","ব্যক্তিগত অভ্যাস যোগ করা হয়নি।"));
+      activity.appendChild(_mk("p","qx-muted","তথ্য এই ডিভাইসের quranix_tracker ডেটা থেকে পড়া হয়। ট্র্যাকার খালি থাকলে এখানে শূন্য দেখাবে; কোনো নমুনা তথ্য যোগ করা হয় না।"));
+    });
+  }
   function renderCollections(){
     renderListPage("{{collections_bookmark}} স্টাডি কালেকশন", function(app){
       const cols=_ls("studyCollections",[]);
@@ -1510,7 +1601,7 @@ function renderMySpace(){
         renderMySpaceProfilePage();
         break;
       case "stats":
-        renderProgress();
+        renderDetailedStats();
         break;
       case "highlights": renderHighlights(); break;
       case "notes": renderNotes(); break;
