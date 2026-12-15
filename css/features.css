@@ -710,31 +710,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .qx-district-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
 
-.prayer-times-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));
-  gap: 12px;
-  padding: 12px var(--qx-gutter);
-}
-
-.prayer-time-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.1) 100%);
-  z-index: 0;
-}
-
-.prayer-time-card.fajr {
-  background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=400');
-}
-
-
-.prayer-card-name { font-size:var(--qx-fs-md); }
-
-.prayer-card-time { font-size:clamp(17px,4.5vw,23px); line-height:1.2; font-variant-numeric:tabular-nums; }
-
-.prayer-card-next { font-size:10px; font-weight:700; opacity:.95; }
 
 
 .qx-azan-head { margin-bottom:12px; }
@@ -923,24 +898,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .qx-district-feature-text { position:absolute; left:16px; bottom:18px; display:flex; flex-direction:column; gap:4px; color:var(--qx-c-white); text-shadow:0 1px 4px rgba(0,0,0,.35); }
 
-.prayer-time-card {
-  min-height: 112px;
-  height: auto;
-  gap: 5px;
-  box-sizing: border-box;
-  position: relative;
-  border-radius: var(--qx-radius-lg);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 12px;
-  color: var(--qx-c-white);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
-  background-size: cover;
-  background-position: center;
-}
-
 .home-hero-right .track {
   height: 6px;
   background: var(--qx-border);
@@ -990,10 +947,6 @@ html[data-reduced-motion] .qx-fd.flip b {
   font-weight: 700;
 }
 
-.prayer-time-card.dhuhr {
-  background-image: linear-gradient(rgba(0,0,0,0.12), rgba(0,0,0,0.34)), url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800');
-}
-
 .qx-azan-test-btn { color:var(--qx-main-color); }
 
 .qx-azan-save-btn {
@@ -1031,10 +984,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .qx-district-sheet .qx-district-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 
-.prayer-times-grid { gap:8px; padding-left:var(--qx-gutter); padding-right:var(--qx-gutter); }
-
-.prayer-time-card { min-height:104px; padding:10px; }
-
 }
 
 @media(max-width:380px){
@@ -1044,20 +993,8 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 }
 
-.prayer-time-card.asr {
-  background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800');
-}
-
 .hero {
   padding-top: calc(18px * var(--qx-scale));
-}
-
-.prayer-time-card.maghrib {
-  background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=400');
-}
-
-.prayer-time-card.isha {
-  background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1531306728370-e2ebd9d7bb99?w=400');
 }
 
 /* ---------- Hijri calendar ---------- */
@@ -2821,6 +2758,272 @@ body.inside-page .ayah-actions {
   display: none;
 }
 
+/* My Space: count chips */
+.qx-ms-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+
+.qx-ms-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.qx-ms-stat b {
+  font-size: var(--qx-fs-lg);
+  color: var(--qx-main-color);
+}
+
+.qx-ms-stat span {
+  font-size: var(--qx-fs-xs);
+  color: var(--qx-meta-color);
+}
+
+/* Prayer times: today's list and collapsible location card */
+.qx-pt {
+  margin: 14px 0 12px;
+}
+
+.qx-pt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 0 2px 8px;
+}
+
+.qx-pt-title {
+  margin: 0;
+  font-size: var(--qx-fs-lg);
+  color: var(--qx-text-color);
+}
+
+.qx-pt-date {
+  font-size: var(--qx-fs-sm);
+  color: var(--qx-meta-color);
+}
+
+.qx-pt-list {
+  overflow: hidden;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+}
+
+.qx-pt-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.qx-pt-row + .qx-pt-row {
+  border-top: 1px solid var(--qx-border);
+}
+
+.qx-pt-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--qx-main-soft);
+  color: var(--qx-main-color);
+}
+
+.qx-pt-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.qx-pt-name b {
+  font-size: var(--qx-fs-lg);
+  color: var(--qx-text-color);
+}
+
+.qx-pt-name small {
+  font-size: var(--qx-fs-xs);
+  color: var(--qx-meta-color);
+}
+
+.qx-pt-time {
+  font-size: var(--qx-fs-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--qx-text-color);
+}
+
+.qx-pt-st {
+  min-width: 52px;
+  text-align: right;
+  font-size: var(--qx-fs-xs);
+  font-weight: 700;
+  color: var(--qx-meta-color);
+}
+
+.qx-pt-st .ms {
+  font-size: 18px;
+}
+
+.qx-pt-row.past {
+  opacity: .6;
+}
+
+.qx-pt-row.minor {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.qx-pt-row.minor .qx-pt-ic {
+  width: 28px;
+  height: 28px;
+}
+
+.qx-pt-row.minor .qx-pt-name b,
+.qx-pt-row.minor .qx-pt-time {
+  font-size: var(--qx-fs-md);
+}
+
+.qx-pt-row.next {
+  background: var(--qx-main-color);
+}
+
+.qx-pt-row.next .qx-pt-name b,
+.qx-pt-row.next .qx-pt-time,
+.qx-pt-row.next .qx-pt-st {
+  color: var(--qx-on-main);
+}
+
+.qx-pt-row.next .qx-pt-ic {
+  background: color-mix(in srgb, var(--qx-on-main) 20%, transparent);
+  color: var(--qx-on-main);
+}
+
+.qx-pt-cfg {
+  margin: 0 0 14px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+}
+
+.qx-pt-cfg-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  color: var(--qx-text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.qx-pt-cfg-ic {
+  display: grid;
+  place-items: center;
+  color: var(--qx-main-color);
+}
+
+.qx-pt-cfg-tx {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.qx-pt-cfg-tx strong {
+  font-size: var(--qx-fs-md);
+}
+
+.qx-pt-cfg-tx small {
+  font-size: var(--qx-fs-xs);
+  color: var(--qx-meta-color);
+}
+
+.qx-pt-cfg-go {
+  display: grid;
+  place-items: center;
+  color: var(--qx-meta-color);
+  transition: transform .2s ease;
+}
+
+.qx-pt-cfg.open .qx-pt-cfg-go {
+  transform: rotate(180deg);
+}
+
+.qx-pt-cfg-body {
+  display: none;
+  padding: 0 12px 12px;
+}
+
+.qx-pt-cfg.open .qx-pt-cfg-body {
+  display: block;
+}
+
+/* Home hero: date + resume */
+.qx-home-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+}
+
+.qx-home-hero-tx {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.qx-home-hero-date {
+  font-size: var(--qx-fs-xs);
+  color: var(--qx-meta-color);
+}
+
+.qx-home-hero-tx b {
+  font-size: var(--qx-fs-md);
+  color: var(--qx-text-color);
+}
+
+.qx-home-hero-sub {
+  font-size: var(--qx-fs-sm);
+  color: var(--qx-meta-color);
+}
+
+.qx-home-hero-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  cursor: pointer;
+}
+
 .qx-home-dashboard-grid.qx-vw-grid {
   grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 8px;
@@ -3582,11 +3785,6 @@ body .audio-bar.with-nav {
   overflow: visible;
 }
 
-.prayer-time-card > * {
-  position: relative;
-  z-index: 1;
-}
-
 .district-item.selected {
   border:2px solid var(--qx-border-accent);
   background:var(--qx-main-soft);
@@ -3954,7 +4152,7 @@ body.inside-page .ayah-actions {
 
 /* ---------- Prayer times, azan & flip clock ---------- */
 
-.p3-tabs button .ms {font-size:calc(22px * var(--qx-scale));}
+.p3-tabs button .ms {font-size:calc(20px * var(--qx-scale));}
 
 /* ---------- Tracker, khatam & reading goal ---------- */
 
@@ -4267,8 +4465,6 @@ nav button {
   place-items: center;
   flex-shrink: 0;
 }
-
-.prayer-time-card.on { outline:2px solid var(--qx-main-color); outline-offset:2px; }
 
 .qx-azan-save-btn:focus-visible,.qx-azan-toggle:focus-visible,.qx-azan-master-toggle:focus-visible,.qx-azan-test-btn:focus-visible { outline:3px solid rgba(22,163,74,.35); outline-offset:2px; }
 
@@ -5048,13 +5244,15 @@ html[data-size="lite"] .g-quick-btn .ms {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: calc(8px * var(--qx-scale)) 4px;
+  gap: 6px;
+  padding: calc(10px * var(--qx-scale)) 6px;
   line-height: 1.2;
-  font-size: var(--qx-fs-sm);
+  font-size: var(--qx-fs-md);
+  color: var(--qx-meta-color);
+  background: transparent;
 }
 
 .qx-azan-toggle .ms { display:block; width:1em; height:1em; line-height:1; text-align:center; font-size:21px; }

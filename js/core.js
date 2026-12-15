@@ -850,7 +850,7 @@ function qxPageView(page){
   try{ return localStorage.getItem(QX_VIEW_KEY[page]) === "list" ? "list" : "grid"; }catch(e){ return "grid"; }
 }
 /* Cards hidden by default (they stay in the dashboard editor's "can add" list and can be added back). */
-const QX_DEFAULT_HIDDEN = { home: ["prayer", "quran", "dua"] };
+const QX_DEFAULT_HIDDEN = { home: ["prayer", "quran", "dua"], myspace: ["downloads", "backup"] };
 function qxPageCfg(page){
   const dh = (QX_DEFAULT_HIDDEN[page] || []).slice();
   try{
@@ -875,7 +875,7 @@ function qxPageArrange(page, items){
 }
 function qxOpenCardSheet(page, groups, onChange){
   if (document.querySelector(".qx-de-ov")) return;
-  const pn = ({ home: "হোম", more: "আরও" })[page] || "";
+  const pn = ({ home: "হোম", myspace: "সংগ্রহ" })[page] || "";
   const bnNum = (n) => (typeof toBn === "function" ? toBn(n) : String(n));
   const ov = document.createElement("div"); ov.className = "ac-ov qx-de-ov"; ov.style.zIndex = "130";
   const box = document.createElement("div"); box.className = "ac-box qx-de-box";
@@ -1023,6 +1023,44 @@ function qxPageTools(page, groups, onChange){
 }
 // [PAGE-TOOLS: grid/list + card show/hide sheet] end
 // [PAGE: Home Dashboard] start
+// Home hero: resume card with today's Hijri date
+function qxHomeHero(){
+  const MONTHS = ["মুহাররম","সফর","রবিউল আউয়াল","রবিউল আখির","জুমাদাল উলা","জুমাদাল আখিরা","রজব","শাবান","রমজান","শাওয়াল","জিলকদ","জিলহজ"];
+  const pos = (typeof last !== "undefined" && last) ? last : null;
+  let dateText = "";
+  try{
+    const h = typeof window.quranixHijriParts === "function" ? window.quranixHijriParts(new Date()) : null;
+    if(h && MONTHS[h.month - 1]) dateText = toBn(h.day) + " " + MONTHS[h.month - 1] + " " + toBn(h.year) + " হিজরি";
+  }catch(e){}
+
+  let sub = "সূরা, পারা বা মুসহাফ থেকে শুরু করুন";
+  if(pos){
+    if(pos.t === "s") sub = "সূরা " + toBn(pos.n) + (pos.y ? " · আয়াত " + toBn(pos.y) : "");
+    else if(pos.t === "j") sub = "পারা " + toBn(pos.n);
+    else if(pos.t === "m") sub = "মুসহাফ · পৃষ্ঠা " + toBn(pos.n);
+    else sub = "শেষ যেখানে পড়া থেমেছে";
+  }
+  const resume = function(){
+    if(pos && pos.t === "s") return openSurah(pos.n, pos.y, pos.ayah || null);
+    if(pos && pos.t === "j") return openJuz(pos.n, pos.y);
+    if(pos && pos.t === "m" && typeof showPage === "function") return showPage(pos.n);
+    tab = "all"; renderTabs(); setMode("quran");
+  };
+
+  const hero = mk("section", "qx-home-hero");
+  const tx = mk("div", "qx-home-hero-tx");
+  if(dateText) tx.appendChild(mk("small", "qx-home-hero-date", dateText));
+  tx.appendChild(mk("b", "", pos ? "পড়া চালিয়ে যান" : "কুরআন পড়া শুরু করুন"));
+  tx.appendChild(mk("span", "qx-home-hero-sub", sub));
+  const btn = mk("button", "qx-home-hero-btn");
+  btn.type = "button";
+  btn.setAttribute("aria-label", pos ? "পড়া চালিয়ে যান" : "কুরআন পড়া শুরু করুন");
+  btn.innerHTML = qxIco("play_arrow", true);
+  btn.onclick = resume;
+  hero.append(tx, btn);
+  return hero;
+}
+
 function renderHomeDashboard(){
   showOther("হোম");
   const groups = [
@@ -1030,10 +1068,10 @@ function renderHomeDashboard(){
       title: "দ্রুত প্রবেশ",
       items: [
         { id:"prayer", icon:"mosque", title:"নামাজ", sub:"নামাজের সময় ও কিবলা", action:function(){ setMode("prayer"); } },
-        { id:"quran", icon:"menu_book", title:"আল-কুরআন", sub:"সূরা, পারা ও বিষয়ভিত্তিক পাঠ", action:function(){ tab="all"; renderTabs(); setMode("quran"); } },
+        { id:"quran", icon:"i_quran", title:"আল-কুরআন", sub:"সূরা, পারা ও বিষয়ভিত্তিক পাঠ", action:function(){ tab="all"; renderTabs(); setMode("quran"); } },
         { id:"mushaf", icon:"auto_stories", title:"মুসহাফ পাঠ", sub:"১৫ লাইনের ইন্দোপাক ও মদিনা মুসহাফ", action:function(){ if(typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); } },
         { id:"dua", icon:"i_dua", title:"দোয়া ও তাসবিহ", sub:"দোয়া পড়ুন ও তাসবিহ গণনা করুন", action:function(){ setMode("dua"); } },
-        { id:"hadith", icon:"auto_stories", title:"হাদিস", sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ", action:function(){ setMode("hadith"); } },
+        { id:"hadith", icon:"library_books", title:"হাদিস", sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ", action:function(){ setMode("hadith"); } },
         { id:"tafsir", icon:"menu_book", title:"তাফসির", sub:"আয়াতভিত্তিক বিস্তারিত ব্যাখ্যা", action:function(){ tab="tafsir"; renderTabs(); setMode("quran"); } }
       ]
     },
@@ -1041,7 +1079,7 @@ function renderHomeDashboard(){
       title: "আরও ব্যবহার করুন",
       items: [
         { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"দৈনন্দিন আমলের অগ্রগতি", action:function(){ setMode("tracker"); } },
-        { id:"ramadan", icon:"event", title:"রমজান", sub:"রমজানের তথ্য ও আমল", action:function(){ setMode("ramadan"); } },
+        { id:"ramadan", icon:"nightlight", title:"রমজান", sub:"রমজানের তথ্য ও আমল", action:function(){ setMode("ramadan"); } },
         { id:"hijri", icon:"calendar_month", title:"হিজরি ক্যালেন্ডার", sub:"হিজরি তারিখ ও মাস", action:function(){ setMode("hijri"); } },
         { id:"asma", icon:"i_asma", title:"আসমাউল হুসনা", sub:"আল্লাহর সুন্দর নামসমূহ", action:function(){ setMode("asma"); } }
       ]
@@ -1055,21 +1093,7 @@ function renderHomeDashboard(){
     app.innerHTML = "";
     app.appendChild(qxPageTools("home", editGroups, draw));
 
-    if(typeof last !== "undefined" && last){
-      const section = mk("section", "qx-home-resume");
-      section.appendChild(mk("h2", "qx-more-tools-divider", "পড়া চালিয়ে যান"));
-      const list = mk("div", "qx-list qx-list-spaced qx-vw-list");
-      const resumeTitle = last.t === "s"
-        ? "সূরা " + toBn(last.n)
-        : "পারা " + toBn(last.n);
-      const resumeDetail = last.t === "s" && last.y ? "আয়াত " + toBn(last.y) + " থেকে শুরু করুন" : "শেষ যেখানে পড়া থেমেছে, সেখান থেকে শুরু করুন";
-      list.appendChild(qxRow("history", "শেষ পাঠে ফিরে যান", resumeTitle + " · " + resumeDetail, function(){
-        if(last.t === "s") openSurah(last.n, last.y);
-        else openJuz(last.n, last.y);
-      }));
-      section.appendChild(list);
-      app.appendChild(section);
-    }
+    app.appendChild(qxHomeHero());
 
     groups.forEach(function(group){
       const section = mk("section", "qx-home-group");
@@ -1098,46 +1122,24 @@ function renderMySpace(){
   const notesCount = (function(){ try{ const n=_ls("notes",{}); return Object.keys(n).length; }catch(e){ return 0; } })();
   const historyCount = (function(){ try{ const rh=_ls("readingHistory",[]); return Array.isArray(rh)?rh.length:0; }catch(e){ return 0; } })();
   const audioLast = (function(){ try{ return JSON.parse(localStorage.getItem("qx_last_audio")||"null"); }catch(e){ return null; } })();
+  const savedCount = (function(){ try{ return (typeof saved !== "undefined" && saved && Array.isArray(saved.items)) ? saved.items.length : 0; }catch(e){ return 0; } })();
   const groups = [
     {
-      title: "আমার পাঠ",
+      title: "আমার পড়া",
       items: [
-        {
-          id:"reading",
-          icon:"history",
-          title:"My Reading",
-          sub:"শেষ যেখানে পড়া থেমেছে, সেখান থেকে শুরু করুন",
-          action:function(){
-            if(typeof last !== "undefined" && last){
-              if(last.t === "s") openSurah(last.n, last.y, last.ayah||null);
-              else if(last.t === "j") openJuz(last.n, last.y);
-              else if(last.t === "m" && typeof showPage==="function") showPage(last.n);
-              return;
-            }
-            if(window.qxReadingPosService && window.qxReadingPosService.resume()) return;
-            tab = "all";
-            if(typeof renderTabs === "function") renderTabs();
-            setMode("quran");
-          }
-        },
-        { id:"saved", icon:"bookmark", title:"বুকমার্ক ও সংরক্ষিত", sub:"বুকমার্ক, ফেভারিট ও সংরক্ষিত আইটেম", action:function(){ setMode("saved"); } },
-        { id:"highlights", icon:"palette", title:"হাইলাইট", sub: highlightsCount? (highlightsCount+" টি আয়াত হাইলাইট করা") : "রঙিন মার্ক করা আয়াত", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("highlights"); else setMode("saved"); } },
-        { id:"notes", icon:"edit_note", title:"নোট", sub: notesCount? (notesCount+" টি নোট") : "আয়াতে যোগ করা ব্যক্তিগত নোট", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("notes"); else setMode("saved"); } },
-        { id:"history", icon:"history", title:"পাঠের ইতিহাস", sub: historyCount? (historyCount+" টি সাম্প্রতিক পাঠ") : "সাম্প্রতিক পাঠের তালিকা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("history"); } },
-        { id:"progress", icon:"query_stats", title:"অগ্রগতি", sub:"পড়ার অগ্রগতি ও পরিসংখ্যান", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("progress"); } }
+        { id:"saved", icon:"bookmark", title:"বুকমার্ক ও সংরক্ষিত", sub: savedCount? (toBn(savedCount)+" টি সংরক্ষিত আইটেম") : "বুকমার্ক, ফেভারিট ও সংরক্ষিত আইটেম", action:function(){ setMode("saved"); } },
+        { id:"highlights", icon:"palette", title:"হাইলাইট", sub: highlightsCount? (toBn(highlightsCount)+" টি আয়াত হাইলাইট করা") : "রঙিন মার্ক করা আয়াত", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("highlights"); else setMode("saved"); } },
+        { id:"notes", icon:"edit_note", title:"নোট", sub: notesCount? (toBn(notesCount)+" টি নোট") : "আয়াতে যোগ করা ব্যক্তিগত নোট", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("notes"); else setMode("saved"); } },
+        { id:"history", icon:"history", title:"পাঠের ইতিহাস", sub: historyCount? (toBn(historyCount)+" টি সাম্প্রতিক পাঠ") : "সাম্প্রতিক পাঠের তালিকা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("history"); } },
+        { id:"audio_resume", icon:"play_circle", title:"অডিও চালিয়ে যান", sub: audioLast? ("সূরা "+audioLast.s+" · আয়াত "+audioLast.a) : "শেষ অডিও থেকে শুরু করুন", action:function(){ if(window.qxResumeLastAudio) { if(!window.qxResumeLastAudio()) showToast("কোনো অডিও ইতিহাস নেই"); } } }
       ]
     },
     {
-      title: "অডিও ও পড়া",
+      title: "অধ্যয়ন ও আমল",
       items: [
-        { id:"audio_resume", icon:"play_circle", title:"অডিও চালিয়ে যান", sub: audioLast? ("সূরা "+audioLast.s+" · আয়াত "+audioLast.a) : "শেষ অডিও থেকে শুরু করুন", action:function(){ if(window.qxResumeLastAudio) { if(!window.qxResumeLastAudio()) showToast("কোনো অডিও ইতিহাস নেই"); } } },
+        { id:"progress", icon:"query_stats", title:"অগ্রগতি", sub:"পড়ার অগ্রগতি ও পরিসংখ্যান", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("progress"); } },
         { id:"collections", icon:"collections_bookmark", title:"স্টাডি কালেকশন", sub:"বিষয়ভিত্তিক সংগ্রহ", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("collections"); } },
-        { id:"flashcards", icon:"style", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } }
-      ]
-    },
-    {
-      title: "আমার আমল",
-      items: [
+        { id:"flashcards", icon:"style", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } },
         { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"প্রতিদিনের অগ্রগতি ও হিসাব", action:function(){ setMode("tracker"); } },
         { id:"khatam", icon:"calendar_month", title:"খতম প্ল্যান", sub:"কুরআন পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); } }
       ]
@@ -1146,10 +1148,15 @@ function renderMySpace(){
       title: "অ্যাপ ও ডেটা",
       items: [
         { id:"downloads", icon:"download", title:"ডাউনলোড ম্যানেজার", sub:"অফলাইন কনটেন্ট", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("downloads"); } },
-        { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ব্যক্তিগত ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("backup"); } },
-        { id:"search_hist", icon:"search", title:"সার্চ ইতিহাস", sub:"সাম্প্রতিক খোঁজ ও প্রিয় কোয়েরি", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("search"); } }
+        { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ব্যক্তিগত ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("backup"); } }
       ]
     }
+  ];
+  const stats = [
+    { n: savedCount, label: "সংরক্ষিত", action: function(){ setMode("saved"); } },
+    { n: highlightsCount, label: "হাইলাইট", action: function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("highlights"); } },
+    { n: notesCount, label: "নোট", action: function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("notes"); } },
+    { n: historyCount, label: "ইতিহাস", action: function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("history"); } }
   ];
 
   const draw = function(){
@@ -1163,6 +1170,17 @@ function renderMySpace(){
       };
     });
     app.appendChild(qxPageTools("myspace", editGroups, draw));
+
+    const strip = mk("div", "qx-ms-stats");
+    stats.forEach(function(st){
+      const chip = mk("button", "qx-ms-stat");
+      chip.type = "button";
+      chip.appendChild(mk("b", "", toBn(st.n)));
+      chip.appendChild(mk("span", "", st.label));
+      chip.onclick = st.action;
+      strip.appendChild(chip);
+    });
+    app.appendChild(strip);
 
     const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("myspace");
     groups.forEach(function(group){
@@ -1416,40 +1434,6 @@ function renderMySpace(){
     });
   }
 
-  function renderSearchHistory(){
-    renderListPage("{{search}} সার্চ ইতিহাস", function(app){
-      const hist = (window.qxSearchHistory && window.qxSearchHistory.getHistory) ? window.qxSearchHistory.getHistory() : _ls("qx_search_history",[]);
-      const fav = (window.qxSearchHistory && window.qxSearchHistory.getFav) ? window.qxSearchHistory.getFav() : _ls("qx_search_fav",[]);
-      const favCard=_mk("div","ayah qx-sec-card"); favCard.appendChild(_mk("b","", "প্রিয় কোয়েরি ("+fav.length+")"));
-      if(fav.length){
-        fav.forEach(q=>{
-          const row=_mk("div","qx-row"); row.textContent=q;
-          row.onclick=function(){ if(typeof doWordSearch==="function"){ doWordSearch(q); } };
-          favCard.appendChild(row);
-        });
-      } else favCard.appendChild(_mk("div","qx-muted","কোনো প্রিয় নেই"));
-      app.appendChild(favCard);
-      const histCard=_mk("div","ayah qx-sec-card"); histCard.appendChild(_mk("b","", "সাম্প্রতিক ("+hist.length+")"));
-      if(hist.length){
-        hist.slice(0,50).forEach(item=>{
-          const q = typeof item==="object"? item.q : item;
-          const row=_mk("div","qx-row"); row.textContent=q;
-          const favBtn=_mk("button","qx-btn ghost", (fav.includes(q)? "★":"☆")); favBtn.type="button";
-          favBtn.onclick=function(e){ e.stopPropagation(); if(window.qxSearchHistory) { window.qxSearchHistory.toggleFav(q); renderSearchHistory(); } };
-          const delBtn=_mk("button","qx-btn ghost","×"); delBtn.type="button";
-          delBtn.onclick=function(e){ e.stopPropagation(); if(window.qxSearchHistory) { window.qxSearchHistory.removeHistory(q); renderSearchHistory(); } };
-          row.appendChild(favBtn); row.appendChild(delBtn);
-          row.onclick=function(){ if(window.qxSearchHistory) window.qxSearchHistory.pushHistory(q); };
-          histCard.appendChild(row);
-        });
-        const clearBtn=_mk("button","qx-btn danger","সব মুছুন"); clearBtn.type="button";
-        clearBtn.onclick=function(){ if(confirm("মুছবেন?")){ if(window.qxSearchHistory) window.qxSearchHistory.clearHistory(); else _set("qx_search_history", []); renderSearchHistory(); } };
-        histCard.appendChild(clearBtn);
-      } else histCard.appendChild(_mk("div","qx-muted","ইতিহাস খালি"));
-      app.appendChild(histCard);
-    });
-  }
-
   window.qxMySpaceOpen = function(type){
     switch(type){
       case "highlights": renderHighlights(); break;
@@ -1458,7 +1442,6 @@ function renderMySpace(){
       case "progress": renderProgress(); break;
       case "collections": renderCollections(); break;
       case "flashcards": renderFlashcards(); break;
-      case "search": renderSearchHistory(); break;
       default: if(typeof renderMySpace==="function") renderMySpace(); break;
     }
   };
@@ -2035,6 +2018,7 @@ if (!CALC_METHODS[calcMethodKey]) calcMethodKey = "karachi";
 let tzMode = lsGet("tzMode", "auto"); // "auto" or numeric offset e.g. 6, 5.5, 0
 let dstAdd = lsGet("dstAdd", 0); // 0 or 1 hour
 let prayerSubTab = "learn"; // "learn" | "times" | "qibla" | "alerts"
+let qxPrayerCfgOpen = false; // location and calculation card on the times tab
 
 /* Prayer notification and adhan settings */
 let alertCfg = lsGet("prayerAlerts", {
@@ -3331,6 +3315,27 @@ function renderPrayer(){
   hero.appendChild(snd);
   app.appendChild(hero);
 
+  // Today's times come first; location and calculation settings sit in one collapsible card below them.
+  const listHost = mk("section", "qx-pt");
+  app.appendChild(listHost);
+  const activeMethod = CALC_METHODS[calcMethodKey] || CALC_METHODS.karachi;
+  const cfgCard = mk("section", "qx-pt-cfg" + (qxPrayerCfgOpen ? " open" : ""));
+  const cfgBtn = mk("button", "qx-pt-cfg-btn"); cfgBtn.type = "button";
+  cfgBtn.setAttribute("aria-expanded", qxPrayerCfgOpen ? "true" : "false");
+  const cfgIc = mk("span", "qx-pt-cfg-ic"); cfgIc.innerHTML = qxIco("place");
+  const cfgTx = mk("span", "qx-pt-cfg-tx");
+  cfgTx.append(mk("strong", "", loc.n), mk("small", "", (asrF === 1 ? "আসর: শাফেয়ি" : "আসর: হানাফি") + " · " + activeMethod.name.split(" (")[0]));
+  const cfgGo = mk("span", "qx-pt-cfg-go"); cfgGo.innerHTML = qxIco("expand_more");
+  cfgBtn.append(cfgIc, cfgTx, cfgGo);
+  const cfgBody = mk("div", "qx-pt-cfg-body");
+  cfgBtn.onclick = () => {
+    qxPrayerCfgOpen = !qxPrayerCfgOpen;
+    cfgCard.classList.toggle("open", qxPrayerCfgOpen);
+    cfgBtn.setAttribute("aria-expanded", qxPrayerCfgOpen ? "true" : "false");
+  };
+  cfgCard.append(cfgBtn, cfgBody);
+  app.appendChild(cfgCard);
+
   // Location & Asr method row
   const row = mk("div","row2");
   const sel = document.createElement("select"); prayerSel = sel;
@@ -3360,7 +3365,7 @@ function renderPrayer(){
   as.value = String(asrF);
   as.onchange = () => { asrF = +as.value; lsSet("asr", asrF); renderPrayer(); };
   row.appendChild(sel); row.appendChild(as);
-  app.appendChild(row);
+  cfgBody.appendChild(row);
 
   // District & Thana/Upazila (Bangladesh): shown for divisional cities, Cumilla, GPS and manual entry alike.
   let pDiv = (loc.div && BD_DISTRICTS[loc.div]) ? loc.div : null, pDist = loc.dist || null;
@@ -3418,54 +3423,7 @@ function renderPrayer(){
       tSel.disabled = true;
     }
     row3.appendChild(dSel); row3.appendChild(tSel);
-    app.appendChild(row3);
-  }
-
-  // Searchable list of all 64 districts, each with its own abstract art tile.
-  const districtEntries = [];
-  Object.keys(BD_DISTRICTS || {}).forEach((dn) => {
-    (BD_DISTRICTS[dn] || []).forEach((d) => {
-      if (Array.isArray(d) && d.length >= 3) districtEntries.push({ name:d[0], lat:d[1], lng:d[2], div:dn });
-    });
-  });
-  if (districtEntries.length) {
-    const districtWrap = mk("section", "qx-district-picker");
-    const districtTitle = mk("b", "qx-district-title", "বাংলাদেশের জেলা");
-    const selectedName = loc.dist || (districtEntries.some(d => d.name === loc.n) ? loc.n : "");
-    const selectedEntry = districtEntries.find(d => d.name === selectedName);
-    const selectedCard = mk("button", "qx-district-feature");
-    selectedCard.type = "button";
-    selectedCard.setAttribute("aria-label", "জেলা পরিবর্তন করুন");
-    const featureArt = mk("span", "qx-district-feature-art");
-    featureArt.setAttribute("aria-hidden", "true");
-    const featureImg = (selectedEntry && typeof getDistrictImage === "function") ? getDistrictImage(selectedEntry.name) : "";
-    if (featureImg) featureArt.style.backgroundImage = "url('" + featureImg + "')";
-    const featureText = mk("span", "qx-district-feature-text");
-    featureText.append(mk("strong", "", selectedEntry ? selectedEntry.name : "জেলা নির্বাচন করুন"), mk("small", "", selectedEntry ? selectedEntry.div + " বিভাগ" : "আপনার জেলা নির্বাচন করতে চাপ দিন"));
-    selectedCard.append(featureArt, featureText, mk("span", "qx-district-feature-action", "{{keyboard_arrow_down}}"));
-
-    selectedCard.onclick = () => {
-      if (!window.QXPicker) return;
-      window.QXPicker.open({
-        anchor: selectedCard,
-        title: "জেলা নির্বাচন করুন",
-        ariaLabel: "বাংলাদেশের ৬৪ জেলার তালিকা",
-        selectedValue: currentDistrict(),
-        options: districtEntries.map((d) => ({
-          value: d.name,
-          label: d.name,
-          description: d.div + " বিভাগ"
-        })),
-        onSelect: (value) => {
-          const d = districtEntries.find((entry) => entry.name === value);
-          if (!d) return;
-          loc = { n:d.name, lat:Number(d.lat), lng:Number(d.lng), div:d.div, dist:d.name };
-          lsSet("loc", loc);
-          renderPrayer();
-        }
-      });
-    };
-    app.appendChild(districtWrap);
+    cfgBody.appendChild(row3);
   }
 
   // Separate GPS option, independent of the dropdown above: tapping it fills division, district and thana/upazila from the current location.
@@ -3473,7 +3431,7 @@ function renderPrayer(){
   gpsBtn.type = "button";
   const gpsNote = mk("div", "note");
   gpsBtn.onclick = () => { if (!gpsNote.parentNode) gpsBtn.insertAdjacentElement("afterend", gpsNote); useGps(gpsNote); };
-  app.appendChild(gpsBtn);
+  cfgBody.appendChild(gpsBtn);
   renderPrayerSelectReset();
 
   // Manual Location input box (hidden by default unless selected)
@@ -3514,7 +3472,7 @@ function renderPrayer(){
   };
   manualBox.appendChild(mGrid);
   manualBox.appendChild(mSave);
-  app.appendChild(manualBox);
+  cfgBody.appendChild(manualBox);
 
   // Calculation Method & Timezone / DST row
   const settingsCard = mk("div", "p3-card");
@@ -3555,24 +3513,31 @@ function renderPrayer(){
   mRow.appendChild(dstHelp);
 
   settingsCard.appendChild(mRow);
-  app.appendChild(settingsCard);
+  cfgBody.appendChild(settingsCard);
 
-  app.appendChild(mk("h3", "prayer-list-title", "আজকের নামাজের সময়"));
-  const prayerGrid = mk("div", "prayer-times-grid");
-  const mainPrayers = PRAYERS.filter(([k]) => ["fajr","dhuhr","asr","maghrib","isha"].includes(k));
-  mainPrayers.forEach(([k,l]) => {
-    const isNext = nx.today && nx.k === k;
-    const card = mk("div", "prayer-time-card " + k + (isNext ? " on" : ""));
-    card.setAttribute("aria-label", l + " : " + fmtTime(t[k]));
-    if (isNext) card.setAttribute("aria-current", "time");
-    card.appendChild(mk("b", "prayer-card-name", l));
-    card.appendChild(mk("strong", "prayer-card-time", fmtTime(t[k])));
-    if (isNext) card.appendChild(mk("span", "prayer-card-next", "পরবর্তী নামাজ"));
-    prayerGrid.appendChild(card);
+  const listHead = mk("div", "qx-pt-head");
+  listHead.append(mk("h3", "qx-pt-title", "আজকের নামাজের সময়"), mk("small", "qx-pt-date", ds));
+  listHost.appendChild(listHead);
+  const ICONS = { fajr:"clear_night", sunrise:"wb_twilight", dhuhr:"light_mode", asr:"wb_sunny", maghrib:"partly_cloudy_night", isha:"bedtime" };
+  const list = mk("div", "qx-pt-list"); list.setAttribute("role", "list");
+  PRAYERS.forEach(([k, l]) => {
+    const isSun = k === "sunrise";
+    const isNext = !isSun && nx.today && nx.k === k;
+    const passed = !isNext && !!t[k] && t[k] <= now;
+    const row = mk("div", "qx-pt-row" + (isNext ? " next" : "") + (passed ? " past" : "") + (isSun ? " minor" : ""));
+    row.setAttribute("role", "listitem");
+    row.setAttribute("aria-label", l + " : " + fmtTime(t[k]) + (isNext ? " · পরবর্তী নামাজ" : ""));
+    if (isNext) row.setAttribute("aria-current", "time");
+    const ic = mk("span", "qx-pt-ic"); ic.innerHTML = qxIco(ICONS[k]);
+    const nm = mk("span", "qx-pt-name"); nm.appendChild(mk("b", "", l));
+    if (isSun) nm.appendChild(mk("small", "", "ফজরের ওয়াক্ত শেষ"));
+    const st = mk("span", "qx-pt-st");
+    if (isNext) st.textContent = "পরবর্তী"; else if (passed) st.innerHTML = qxIco("check");
+    row.append(ic, nm, mk("strong", "qx-pt-time", fmtTime(t[k])), st);
+    list.appendChild(row);
   });
-  app.appendChild(prayerGrid);
-  app.appendChild(status);
-  const activeMethod = CALC_METHODS[calcMethodKey] || CALC_METHODS.karachi;
+  listHost.appendChild(list);
+  cfgBody.appendChild(status);
   app.appendChild(mk("div","note",`গণনা: ${activeMethod.name}, ইন্টারনেট ছাড়াই ডিভাইসে হিসাব হয়। স্থানীয় মসজিদের সময়সূচির সাথে কয়েক মিনিটের পার্থক্য হতে পারে; জামাতের সময় মসজিদের সূচিই অনুসরণ করুন।`));
 
   /* The countdown is aligned to the device clock's seconds: each tick runs exactly when the second changes, so delay does not build up.

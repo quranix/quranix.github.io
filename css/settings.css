@@ -716,6 +716,10 @@ select {
   font-weight: 500;
 }
 
+.note:empty {
+  display: none;
+}
+
 .note::before {
   content: "* ";
   font-weight: 700;
@@ -897,7 +901,7 @@ body.inside-page h1 {
   gap: 5px;
   margin-bottom: 12px;
   scrollbar-width: none;
-  padding: 3px;
+  padding: 4px;
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
   background: var(--qx-tile-bg);
@@ -1553,6 +1557,72 @@ html,body,button,input,select,textarea {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Recent and favorite searches in the search box */
+.pp-recent {
+  margin-top: 4px;
+}
+
+.pp-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 2px 6px;
+  font-size: var(--qx-fs-sm);
+  color: var(--qx-meta-color);
+}
+
+.pp-recent-clear {
+  border: 0;
+  background: none;
+  color: var(--qx-main-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pp-recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pp-recent-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--qx-border);
+  border-radius: 999px;
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+}
+
+.pp-recent-go,
+.pp-recent-ic {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pp-recent-go {
+  padding: 6px 4px 6px 12px;
+  font-size: var(--qx-fs-md);
+}
+
+.pp-recent-ic {
+  display: grid;
+  place-items: center;
+  padding: 6px 6px;
+  color: var(--qx-meta-color);
+}
+
+.pp-recent-ic:last-child {
+  padding-right: 10px;
+}
+
+.pp-recent-ic .ms {
+  font-size: 16px;
 }
 
 .pp-empty {

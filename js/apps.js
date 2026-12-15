@@ -3578,7 +3578,7 @@ function qxHandleShareTarget(){
     var introMarkup = isGlobalSearch ?
       '<div class="qx-global-search-intro"><span class="ms" aria-hidden="true">explore</span><div><b>সবকিছু এক জায়গায় খুঁজুন</b><small>কুরআন, দোয়া, হাদিস, শব্দার্থ ও Quranix-এর অন্যান্য বিষয়</small></div></div>' : '';
 
-    box.innerHTML = head((isGlobalSearch?'{{public}} ':'{{search}} ')+(isGlobalSearch?'গ্লোবাল সার্চ':'কুরআন সার্চ')) +
+    box.innerHTML = head((isGlobalSearch?'{{manage_search}} ':'{{search}} ')+(isGlobalSearch?'অ্যাপ সার্চ':'কুরআন সার্চ')) +
       introMarkup + tabsMarkup + '<div id="ppSearchBody"></div>';
 
     if(!isGlobalSearch){
@@ -3595,7 +3595,14 @@ function qxHandleShareTarget(){
       const inp = document.getElementById('ppWordInput');
       inp.focus();
       doWordSearch('');
-      inp.oninput=function(){ doWordSearch(inp.value.trim()); };
+      var recTimer=null;
+      inp.oninput=function(){
+        var v=inp.value.trim();
+        doWordSearch(v);
+        clearTimeout(recTimer);
+        // Save only after typing pauses, so partial words stay out of the history
+        if(v.length>=2) recTimer=setTimeout(function(){ if(window.qxSearchHistory) window.qxSearchHistory.pushHistory(v); }, 1500);
+      };
     } else {
       renderNumSearch(body);
     }
@@ -3942,6 +3949,53 @@ function qxHandleShareTarget(){
     }
   }
 
+  // Recent and favorite searches, shown while the search box is empty
+  function renderSearchRecents(host){
+    var api=window.qxSearchHistory; if(!api) return;
+    var hist=api.getHistory().map(function(x){ return typeof x==='object'?x.q:x; }).slice(0,12);
+    var fav=api.getFav().slice(0,12);
+    if(!hist.length && !fav.length) return;
+    var wrap=document.createElement('div'); wrap.className='pp-recent';
+    function pick(q){
+      var inp=document.getElementById('ppWordInput'); if(!inp) return;
+      inp.value=q; inp.focus(); doWordSearch(q);
+    }
+    function section(title, list, isFav){
+      if(!list.length) return;
+      var head=document.createElement('div'); head.className='pp-recent-head';
+      var t=document.createElement('b'); t.textContent=title; head.appendChild(t);
+      if(!isFav){
+        var clear=document.createElement('button'); clear.type='button'; clear.className='pp-recent-clear'; clear.textContent='সব মুছুন';
+        clear.onclick=function(){
+          if(typeof qxConfirm==='function') qxConfirm('সাম্প্রতিক খোঁজের তালিকা মুছবেন?','মুছুন',function(){ api.clearHistory(); doWordSearch(''); });
+          else { api.clearHistory(); doWordSearch(''); }
+        };
+        head.appendChild(clear);
+      }
+      wrap.appendChild(head);
+      var row=document.createElement('div'); row.className='pp-recent-list';
+      list.forEach(function(q){
+        var chip=document.createElement('span'); chip.className='pp-recent-chip';
+        var go=document.createElement('button'); go.type='button'; go.className='pp-recent-go'; go.textContent=q; go.onclick=function(){ pick(q); };
+        var star=document.createElement('button'); star.type='button'; star.className='pp-recent-ic';
+        star.setAttribute('aria-label', api.isFav(q)?'প্রিয় থেকে সরান':'প্রিয় করুন');
+        star.innerHTML=qxIco('star', api.isFav(q));
+        star.onclick=function(){ api.toggleFav(q); doWordSearch(''); };
+        chip.append(go, star);
+        if(!isFav){
+          var del=document.createElement('button'); del.type='button'; del.className='pp-recent-ic';
+          del.setAttribute('aria-label','মুছুন'); del.innerHTML=qxIco('close');
+          del.onclick=function(){ api.removeHistory(q); doWordSearch(''); };
+          chip.appendChild(del);
+        }
+        row.appendChild(chip);
+      });
+      wrap.appendChild(row);
+    }
+    section('প্রিয় খোঁজ', fav, true);
+    section('সাম্প্রতিক খোঁজ', hist, false);
+    host.appendChild(wrap);
+  }
   function doWordSearch(word){
     const resEl = document.getElementById('ppWordResults'); if(!resEl) return;
     const statusEl = document.getElementById('ppWordStatus');
@@ -3950,6 +4004,7 @@ function qxHandleShareTarget(){
         ? '<div class="pp-empty">কুরআন, দোয়া, হাদিস, শব্দার্থ বা কোনো ফিচারের নাম লিখে খুঁজুন।</div>'
         : '<div class="pp-empty">সূরার নাম, আয়াতের শব্দ বা সংখ্যা লিখলে ফলাফল এখানে দেখাবে।</div>';
       if(statusEl) statusEl.textContent='শব্দ লিখলে সার্চের মিল এখানে দেখাবে।';
+      renderSearchRecents(resEl);
       return;
     }
     var lw=normalizeQuranSearch(word);

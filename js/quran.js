@@ -3369,11 +3369,11 @@ window.qxInvalidateReaderRender = function(){
 // [HEADER-STATE] start
 /* The logo shows on the home page. On every other menu and page a back button replaces the logo and the title shows only the top-level item name.
    Home = the 'home' tab of Quran mode, excluding the reader and inner pages. The logo is hidden when the body has the qx-hdr-inner class. */
-/* On the Home and My Space pages the header search button shows a globe (public); other pages keep the search icon. */
+/* On the Home and My Space pages the header search button is the app search (manage_search); other pages keep the search icon. */
 function qxSetHeaderSearchIcon(btn, isGlobal){
   const ms = btn.querySelector(".ms");
   if (ms) ms.textContent = isGlobal ? "manage_search" : "search";
-  const label = isGlobal ? "গ্লোবাল সার্চ" : "কুরআন সার্চ";
+  const label = isGlobal ? "অ্যাপ সার্চ" : "কুরআন সার্চ";
   btn.setAttribute("aria-label", label);
   btn.title = label;
 }
