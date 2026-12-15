@@ -1,8 +1,8 @@
 {
-  "version": "v2.0.352",
+  "version": "v2.0.353",
   "changes": [
-    "Manual PWA update আগে cache হওয়া lazy assets ETag/Last-Modified দিয়ে revalidate করে।",
-    "Update button দেখানোর আগেই update manifest-এর version, schema, path, duplicate entry ও total byte size যাচাই হয়।"
+    "Manual PWA update-এর manifest version/schema validation ঠিক করা হয়েছে; version string এখন সঠিক semantic version pattern-এ যাচাই হয়।",
+    "আগে cache হওয়া lazy assets update-এর সময় conditional request-এ revalidate হয়।"
   ],
   "files": [
     {
@@ -23,7 +23,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 509594
+      "bytes": 509589
     },
     {
       "url": "./js/mushaf.js",
@@ -166,7 +166,7 @@
       "bytes": 438296
     }
   ],
-  "size_bytes": 8975779,
+  "size_bytes": 8975774,
   "manifest_version": 2,
   "platforms": {
     "browser": {
