@@ -11,7 +11,7 @@
 > - সব code/data change শেষ হওয়ার পরেই প্রয়োজনীয় Service Worker cache/version update করতে হবে।
 > - কাজ `main` branch-এ; নতুন branch নয়।
 >
-> **Baseline snapshot:** `v2.0.344` — 2026-12-15-এর বর্তমান `main` source review। সর্বশেষ HEAD `0c2cd4f`। `index.html` meta version, `sw.js` cache (`quranix-v2.0.344`) ও `update.json` version একই। ছয়টি Hadith collection-এর `meta.json` যোগফল ৩৪,৩২৯ record ও ৩৩৭ chapter; Git tree-তেও ৩৩৭টি `chapter-*.js` ফাইল পাওয়া গেছে। এই সংখ্যা metadata/tree ভিত্তিক; প্রতিটি chapter file-এর record count এখনো আলাদাভাবে গণনা হয়নি। `data/hadith/quranix-report-updated.json`-এর generated date 2026-05-13 এবং তার `totalChunks: 343` বর্তমান ৩৩৭ file-এর সঙ্গে মেলে না। পুরোনো audit-এর Arabic-empty ও schema-flag সংখ্যা এখনো পুনরায় গণনা করা হয়নি।
+> **Baseline snapshot:** `v2.0.350` — 2026-12-15। `index.html`, `sw.js`, `update.json` ও Android Gradle version একই release line-এ (Android versionCode 350)। ছয়টি Hadith collection-এর ৩৩৭টি chapter file record-level parse হয়েছে: মোট ৩৪,৩২৯ record; collection totals `meta.json` ও `chapters.json`-এর সঙ্গে মেলে। Arabic-empty ১৭৪টি, schema-flagged ৩১৩টি। PWA manifest-এ ৪০টি file; core coverage, path existence ও byte-size integrity pass। Git tree 821,033,124 bytes (783 MiB); GitHub Pages 1 GB published-site limit-এর নিচে।
 
 ---
 
@@ -41,7 +41,7 @@
 - Tracker iframe-এর `qxTrackerSource` থেকে hard-coded GitHub Pages `<base>` সরানো হয়েছে; relative font path এখন parent app origin অনুসরণ করে।
 - Android manifest-এ `android:allowBackup="true"`।
 - Root `.gitignore` যোগ হয়েছে; `node_modules`, generated `www`, Gradle/build output, IDE files, local signing artifacts ও `.env` ignore করে।
-- Git tree-র মোট tracked file size 821,033,178 bytes (783 MiB); `audio/` 679,611,525 bytes; `data/` 130,013,120 bytes। GitHub API repository size 736,894 KB। GitHub Pages published-site maximum 1 GB; বর্তমান tree-তে প্রায় 241 MiB theoretical headroom আছে।
+- Git tree-র মোট tracked file size 821,033,124 bytes (783 MiB); `audio/` 679,611,525 bytes; `data/` 130,013,120 bytes। GitHub API repository size 736,894 KB। GitHub Pages published-site maximum 1 GB; বর্তমান tree-তে প্রায় 241 MiB theoretical headroom আছে।
 
 ---
 
@@ -177,8 +177,7 @@
 ### 6.1 Static checks
 
 - [ ] সব `js/*.js`, `data/*.js` ও `sw.js` syntax check।
-- [ ] `index.html`-এর সব local asset reference resolve হয় কি না যাচাই।
-- [ ] CSS/font/icon asset path ও case-sensitivity check।
+- [ ] `index.html`-এর static HTML asset references এবং linked CSS `url()` paths resolve হয়েছে; JavaScript-generated/dynamic asset references এখনো যাচাই করতে হবে।
 - [ ] Hadith six collections-এর parse, record count, duplicate ও reference consistency check।
 
 ### 6.2 Browser/PWA runtime
