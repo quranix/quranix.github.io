@@ -179,9 +179,7 @@
 - [ ] সব `js/*.js`, `data/*.js` ও `sw.js` syntax check।
 - [ ] `index.html`-এর সব local asset reference resolve হয় কি না যাচাই।
 - [ ] CSS/font/icon asset path ও case-sensitivity check।
-- [ ] `update.json` schema, path existence ও byte-size integrity check।
 - [ ] Hadith six collections-এর parse, record count, duplicate ও reference consistency check।
-- [ ] Audio manifest-এর ১১৪টি row/file mapping পুনরায় যাচাই।
 
 ### 6.2 Browser/PWA runtime
 
@@ -207,8 +205,6 @@
 
 ### 6.4 Final release integrity
 
-- [ ] App version, `sw.js` cache version ও `update.json` version সামঞ্জস্য।
-- [ ] সব পরিবর্তিত asset update manifest-এ সঠিকভাবে অন্তর্ভুক্ত।
 - [ ] Release-এর পরে fresh install ও existing PWA update—দুই পথেই smoke test।
 - [ ] Static, Browser, PWA ও Android verification result আলাদাভাবে নিশ্চিত।
 - [ ] সব Phase-এর সব item সম্পন্ন ও যাচাইকৃত হওয়ার পরে এই tracking file delete করা।
