@@ -1474,15 +1474,7 @@ function renderMySpace(){
       app.appendChild(account);
 
       function addAction(icon, title, sub, action){
-        const button = _mk("button", "qx-row qx-profile-action");
-        button.type = "button";
-        button.appendChild(_mk("span", "ms", icon));
-        const label = _mk("span", "qx-profile-action-label");
-        label.appendChild(_mk("b", "", title));
-        label.appendChild(_mk("small", "", sub));
-        button.appendChild(label);
-        button.appendChild(_mk("span", "ms", "chevron_right"));
-        button.onclick = action;
+        const button = qxRow(icon, title, sub, action);
         app.appendChild(button);
       }
 
