@@ -1,3 +1,8 @@
+## Repository tooling (2026-12-15)
+
+* `npm run validate:update` যোগ করা হয়েছে। এটি `update.json`-এর schema, duplicate/unsafe/missing path, প্রকৃত file size, মোট byte size, Service Worker-এর সব `CORE_ASSETS` এবং app/cache/manifest version মিলিয়ে দেখে।
+* GitHub Actions workflow এখন `main`-এ সংশ্লিষ্ট file পরিবর্তন এবং pull request-এ একই validation চালাবে।
+
 ## v2.0.350 (2026-12-15)
 
 * Tracker iframe-এর `<base href="https://quranix.github.io/">` সরানো হয়েছে; relative font path এখন parent app origin অনুসরণ করবে, যাতে Capacitor/local bundle-এ remote GitHub Pages font request না হয়।

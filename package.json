@@ -6,7 +6,8 @@
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "prepare:android": "node scripts/prepare-android-web.mjs"
+    "prepare:android": "node scripts/prepare-android-web.mjs",
+    "validate:update": "node scripts/validate-update-manifest.mjs"
   },
   "repository": {
     "type": "git",
