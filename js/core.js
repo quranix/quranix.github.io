@@ -1043,7 +1043,7 @@ function qxHomeHero(){
   const resume = function(){
     if(pos && pos.t === "s") return openSurah(pos.n, pos.y, pos.ayah || null);
     if(pos && pos.t === "j") return openJuz(pos.n, pos.y);
-    if(pos && pos.t === "m" && typeof showPage === "function") return showPage(pos.n);
+    if(pos && pos.t === "m" && typeof window.qxShowMushafPage === "function") return window.qxShowMushafPage(pos.n);
     tab = "all"; renderTabs(); setMode("quran");
   };
 
@@ -1286,7 +1286,7 @@ function renderMySpace(){
         const row = typeof qxRow==="function" ? qxRow("history", label, time, function(){
           if(item.t==="s") openSurah(item.n, item.y||0, item.ayah||null);
           else if(item.t==="j" && typeof openJuz==="function") openJuz(item.n, item.y||0);
-          else if(item.t==="m" && typeof showPage==="function") showPage(item.n);
+          else if(item.t==="m" && typeof window.qxShowMushafPage==="function") window.qxShowMushafPage(item.n);
         }) : _mk("div","qx-row", label);
         list.appendChild(row);
       });
@@ -4160,7 +4160,7 @@ function renderDua(){
     try{
       if(prev.t==="s" && typeof openSurah==="function"){ openSurah(prev.n, prev.y||0, prev.ayah||null); return true; }
       if(prev.t==="j" && typeof openJuz==="function"){ openJuz(prev.n, prev.y||0); return true; }
-      if(prev.t==="m" && typeof showPage==="function"){ showPage(prev.n); if(prev.y) setTimeout(()=>window.scrollTo(0,prev.y),80); return true; }
+      if(prev.t==="m" && typeof window.qxShowMushafPage==="function"){ window.qxShowMushafPage(prev.n); if(prev.y) setTimeout(()=>window.scrollTo(0,prev.y),80); return true; }
       if(prev.t==="page" && typeof setMode==="function"){ setMode(prev.n); return true; }
     }catch(e){}
     return false;
@@ -4199,7 +4199,7 @@ function renderDua(){
     try{
       if(last.t==="s" && typeof openSurah==="function"){ openSurah(last.n, last.y||0, last.ayah||null); return true; }
       if(last.t==="j" && typeof openJuz==="function"){ openJuz(last.n, last.y||0); return true; }
-      if(last.t==="m" && typeof showPage==="function"){ showPage(last.n); if(last.y) setTimeout(()=>window.scrollTo(0,last.y),80); return true; }
+      if(last.t==="m" && typeof window.qxShowMushafPage==="function"){ window.qxShowMushafPage(last.n); if(last.y) setTimeout(()=>window.scrollTo(0,last.y),80); return true; }
     }catch(e){}
     return false;
   }
