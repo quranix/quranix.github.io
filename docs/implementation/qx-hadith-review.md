@@ -9,6 +9,39 @@
 
 ---
 
+## 0. 2026-12-15 — ছয়টি collection-এর record-level baseline পুনঃযাচাই
+
+এই তারিখে বর্তমান `main` branch-এর সব ৩৩৭টি `chapter-*.js` file-এর প্রতিটি record parse করে গণনা করা হয়েছে। Collection total `meta.json` এবং `chapters.json`—দুই জায়গার total-এর সঙ্গে মিলে।
+
+| Collection | Chapter files | Records | Arabic-empty | `text_schema_issues`-যুক্ত record |
+|---|---:|---:|---:|---:|
+| Abu Dawud | 43 | 5,274 | 0 | 0 |
+| Bukhari | 98 | 7,589 | 9 | 62 |
+| Ibn Majah | 38 | 4,343 | 5 | 10 |
+| Sahih Muslim | 57 | 7,360 | 0 | 0 |
+| Nasai | 52 | 5,765 | 86 | 112 |
+| Tirmidhi | 49 | 3,998 | 74 | 129 |
+| **মোট** | **337** | **34,329** | **174** | **313** |
+
+- Tirmidhi-র Arabic-empty record ৭৪টি; পুরোনো নথির ৭৬টি সংখ্যা বর্তমান record-level parse-এ সমর্থিত নয়।
+- পুরোনো audit-এ Bukhari schema-flagged record ৬৩ বলা হয়েছিল; বর্তমান count ৬২। ছয় collection মিলিয়ে ৩১৩টি flagged record; এটি flag থাকা record-এর সংখ্যা, প্রত্যেকটির text ভুল—এমন সিদ্ধান্ত নয়।
+- সব ৩৩৭টি chapter file-এর parsed record count chapter metadata ও collection total-এর সঙ্গে মেলে। Tirmidhi-র chapter 32, 35, 39 ও 43-এর প্রথম-line comment ভুল ছিল; প্রকৃত count ২৫, ১০, ৩৩ ও ১৩৯ অনুযায়ী সংশোধন করা হয়েছে।
+- Bukhari-র ৯৮টি `chapters.json` entry-তে `hadith_count` শূন্য ছিল; chapter file থেকে গণনা করে মোট ৭,৫৮৯ বসানো হয়েছে।
+- এই baseline audit-এ Arabic, Bengali বা English hadith text, sanad, grading বা reference পরিবর্তন করা হয়নি। Arabic-empty/flagged record-গুলোর source verification ও correction এখনো বাকি।
+
+**Data correction commits**
+- Bukhari chapter counts: [1f0084d](https://github.com/quranix/quranix.github.io/commit/1f0084deb4f965e71dbb8ba8d5c10723db4492f0)
+- Tirmidhi chapter 32: [9bb849a](https://github.com/quranix/quranix.github.io/commit/9bb849ae0b0b02c24bc7c54fa0efdd4bb02545ff)
+- Tirmidhi chapter 35: [cfe053a](https://github.com/quranix/quranix.github.io/commit/cfe053ab098bf04ff52bd4accd262882e43281ad)
+- Tirmidhi chapter 39: [5d07db7](https://github.com/quranix/quranix.github.io/commit/5d07db750dabd9dc2b84f409d629f6a7594d37c6)
+- Tirmidhi chapter 43: [d1a4130](https://github.com/quranix/quranix.github.io/commit/d1a4130e04cda59a3bced4e554161e4811609b9f)
+
+**Audit reports refreshed**
+- [JSON report](https://github.com/quranix/quranix.github.io/commit/8009629f3f0e4a7de08836bd4fd560ec2e02b481)
+- [Text report](https://github.com/quranix/quranix.github.io/commit/e617ea144e152b30e354a40dec64e728f6bc097e)
+
+---
+
 ## 1. Sahih Muslim (সহিহ মুসলিম)
 
 ### 1.1 অডিটের পরিধি ও প্রাথমিক ফল
