@@ -6011,7 +6011,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
 
   function validateUpdateManifest(manifest){
     if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) throw new Error('আপডেট তথ্যের গঠন সঠিক নয়।');
-    if (Number(manifest.manifest_version) !== 2 || typeof manifest.version !== 'string' || !/^v\\d+\\.\\d+\\.\\d+$/.test(manifest.version)) throw new Error('আপডেটের version সঠিক নয়।');
+    if (Number(manifest.manifest_version) !== 2 || typeof manifest.version !== 'string' || !/^v\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error('আপডেটের version সঠিক নয়।');
     if (!Array.isArray(manifest.files) || !manifest.files.length) throw new Error('আপডেটের file list খালি।');
     var seen = new Set();
     var sum = 0;
