@@ -4,6 +4,6 @@
  * The Android Credential Manager plugin will use this same Web client ID.
  */
 window.QX_GOOGLE_CONFIG = Object.freeze({
-  webClientId: ""
+  webClientId: "796535739085-ll58o5ji3kaeo6nbiaku9qevvavf6i7k.apps.googleusercontent.com"
 });
 /* [GOOGLE-CLOUD-CONFIG] end */

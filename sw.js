@@ -64,6 +64,8 @@ const CORE_ASSETS = [
   './data/hadith.js',
   './js/core.js',
   './js/apps.js',
+  './js/cloud-sync-config.js',
+  './js/cloud-sync.js',
   './js/mushaf.js',
   './audio/surah-audio-manifest.json'
 ];

@@ -101,23 +101,21 @@
     if(!user) await signIn();
     return new Promise((resolve,reject)=>{
       try{
-        if(!tokenClient){
-          tokenClient=window.google.accounts.oauth2.initTokenClient({
-            client_id:CLIENT_ID,
-            scope:"openid email profile "+DRIVE_SCOPE,
-            callback:async response=>{
-              if(response.error){reject(new Error(response.error_description||response.error));return;}
-              try{
-                const infoResponse=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+response.access_token}});
-                if(!infoResponse.ok) throw new Error("Google account information পাওয়া যায়নি।");
-                const info=await infoResponse.json();
-                if(user && info.email && info.email.toLowerCase()!==user.email.toLowerCase()) throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
-                user={email:info.email||user.email,name:info.name||user.name,picture:info.picture||user.picture};
-                driveToken=response.access_token; emit(); resolve(driveToken);
-              }catch(e){reject(e);}
-            }
-          });
-        }
+        tokenClient=window.google.accounts.oauth2.initTokenClient({
+          client_id:CLIENT_ID,
+          scope:"openid email profile "+DRIVE_SCOPE,
+          callback:async response=>{
+            if(response.error){reject(new Error(response.error_description||response.error));return;}
+            try{
+              const infoResponse=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+response.access_token}});
+              if(!infoResponse.ok) throw new Error("Google account information পাওয়া যায়নি।");
+              const info=await infoResponse.json();
+              if(user && info.email && info.email.toLowerCase()!==user.email.toLowerCase()) throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
+              user={email:info.email||user.email,name:info.name||user.name,picture:info.picture||user.picture};
+              driveToken=response.access_token; emit(); resolve(driveToken);
+            }catch(e){reject(e);}
+          }
+        });
         tokenClient.requestAccessToken({prompt:"",login_hint:user && user.email});
       }catch(e){reject(e);}
     });
@@ -127,8 +125,7 @@
     let response=await fetch(url,Object.assign({},options||{},{headers:Object.assign({},(options&&options.headers)||{},{Authorization:"Bearer "+driveToken})}));
     if(response.status===401){
       driveToken=null;
-      await getDriveToken();
-      response=await fetch(url,Object.assign({},options||{},{headers:Object.assign({},(options&&options.headers)||{},{Authorization:"Bearer "+driveToken})}));
+      throw new Error("Google Drive permission-এর মেয়াদ শেষ হয়েছে। আবার Drive অনুমতি দিন।");
     }
     if(!response.ok){
       let detail="";
@@ -217,12 +214,12 @@
     container.appendChild(connect);
     const upload=document.createElement("button");
     upload.type="button";upload.className="pp-btn";upload.style.marginTop="7px";upload.textContent="Cloud Backup আপলোড";
-    upload.disabled=busy || !user || !CLIENT_ID;
+    upload.disabled=busy || !user || !driveToken || !CLIENT_ID;
     upload.onclick=async()=>{try{await uploadBackup();}catch(e){toast(e.message||"Cloud Backup ব্যর্থ হয়েছে।");}render(container);};
     container.appendChild(upload);
     const restore=document.createElement("button");
     restore.type="button";restore.className="pp-btn";restore.style.marginTop="7px";restore.textContent="Cloud Backup Restore";
-    restore.disabled=busy || !user || !CLIENT_ID;
+    restore.disabled=busy || !user || !driveToken || !CLIENT_ID;
     restore.onclick=async()=>{try{await restoreBackup();}catch(e){toast(e.message||"Cloud Restore ব্যর্থ হয়েছে।");}render(container);};
     container.appendChild(restore);
     if(user){

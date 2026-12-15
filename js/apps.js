@@ -1674,7 +1674,8 @@ async function exportUserBackup(){
       })()
     }
   };
-  const text = JSON.stringify(backup, null, 2);
+  window.qxGetBackupJson = function(){ return JSON.stringify(backup, null, 2); };
+  const text = window.qxGetBackupJson();
   const fname = `quranix-backup-${todayStr()}.json`;
   const CapP = window.Capacitor && window.Capacitor.Plugins;
   if (CapP && CapP.Filesystem && CapP.Share) {
@@ -4300,6 +4301,15 @@ function qxHandleShareTarget(){
   // ---- BACKUP / SOURCE ----
   function renderBackupPopup(){
     box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর') + '<button class="pp-btn" id="ppExport">{{share}} ব্যাকআপ ডাউনলোড</button><div style="height:8px"></div><button class="pp-btn" id="ppImport" style="background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{download}} ব্যাকআপ রিস্টোর</button><input type="file" id="ppFile" accept=".json,application/json" style="display:none">';
+    var cloudWrap=document.createElement('div');
+    cloudWrap.id='qxCloudSyncControls';
+    cloudWrap.style.margin='14px 0 10px';
+    cloudWrap.style.padding='12px';
+    cloudWrap.style.border='1px solid var(--qx-border)';
+    cloudWrap.style.borderRadius='12px';
+    cloudWrap.innerHTML='<div style="font-weight:700;margin-bottom:6px">Google Account · Cloud Sync</div><div class="pp-mini" style="margin-bottom:8px">Android APK ও ওয়েবসাইটে একই Google Account ব্যবহার করে ব্যক্তিগত ডেটা ব্যাকআপ ও Restore করুন।</div>';
+    box.insertBefore(cloudWrap, document.getElementById('ppExport'));
+    if(window.QXCloudSync) window.QXCloudSync.render(cloudWrap);
     var backupNote=document.createElement('div');
     backupNote.className='pp-mini';
     backupNote.style.marginBottom='10px';
@@ -6045,6 +6055,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
       + '<ul class="qx-app-update-list" id="qxAppUpdateList"></ul>'
       + '<p class="qx-app-update-status" id="qxAppUpdateStatus" aria-live="polite"></p>'
       + '<div class="qx-app-update-actions">'
+      + '<button type="button" class="qx-app-update-later" id="qxAppUpdateCheck">আপডেট খুঁজুন</button>'
       + '<button type="button" class="qx-app-update-later" id="qxAppUpdateLater">এখন না</button>'
       + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && updateFiles(manifest).length ? '' : ' disabled') + '><span class="qx-app-update-button-content">আপডেট করুন</span></button>'
       + '</div>'
@@ -6072,6 +6083,25 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     }
     var button = document.getElementById('qxAppUpdateNow');
     if (button) button.addEventListener('click', installAppUpdate);
+    var checkButton = document.getElementById('qxAppUpdateCheck');
+    if (checkButton) checkButton.addEventListener('click', async function(){
+      checkButton.disabled = true;
+      checkButton.textContent = 'খোঁজা হচ্ছে…';
+      var status = document.getElementById('qxAppUpdateStatus');
+      if (status) status.textContent = 'সর্বশেষ আপডেট খোঁজা হচ্ছে…';
+      var registration = appUpdateState.registration;
+      if (!registration && navigator.serviceWorker) {
+        try { registration = await navigator.serviceWorker.getRegistration(); } catch(error) {}
+      }
+      var latest = await checkAppUpdate(registration);
+      openAppUpdatePopup();
+      var resultStatus = document.getElementById('qxAppUpdateStatus');
+      if (resultStatus) {
+        resultStatus.textContent = latest
+          ? (appUpdateState.available ? 'নতুন আপডেট পাওয়া গেছে। আপডেট করতে পারেন।' : 'আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন।')
+          : (appUpdateState.error || 'আপডেট খোঁজা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+      }
+    });
     var later = document.getElementById('qxAppUpdateLater');
     if (later) later.addEventListener('click', function(){ overlay.classList.remove('open'); });
   }
