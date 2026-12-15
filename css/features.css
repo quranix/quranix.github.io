@@ -5291,7 +5291,9 @@ body.inside-page .ayah {
 .trk2-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-sm); cursor:pointer; }
 .trk2-btn.primary { background:var(--qx-main-color); border-color:var(--qx-main-color); color:var(--qx-on-main); }
 .trk2-add { margin:8px 0; width:100%; }
-@media (prefers-reduced-motion:reduce) { .trk2-hero-bar i, .trk2-chk { transition:none; } }
+.trk2-prog { height:8px; margin:4px 0 6px; border-radius:var(--qx-radius-pill); background:var(--qx-border); overflow:hidden; }
+.trk2-prog i { display:block; height:100%; border-radius:inherit; background:var(--qx-main-color); transition:width .3s ease; }
+@media (prefers-reduced-motion:reduce) { .trk2-hero-bar i, .trk2-chk, .trk2-prog i { transition:none; } }
 .trk2-stats3 { grid-template-columns:repeat(3,1fr); }
 .trk2-sheet { max-height:75vh; overflow-y:auto; padding-bottom:8px; }
 .trk2-heatgrid { display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin-bottom:6px; }

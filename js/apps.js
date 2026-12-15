@@ -5128,25 +5128,32 @@ function trkPaint(root){
   // Day strip
   root.appendChild(trkBuildStrip(d,root));
 
-  // Quran + hifz status (only today: reading goal data belongs to today)
+  // Quran reading, Khatam and Hifz: three separate items (only today: reading goal data belongs to today)
   if(isToday){
     var rd=0, tg=10; try{ if(typeof goalData!=='undefined'){ if(goalData.date===td) rd=goalData.readKeys?goalData.readKeys.length:0; tg=goalData.target||10; } }catch(e){}
     var mem={}; try{ mem=JSON.parse(localStorage.getItem('quranix_hifz_mem')||'{}'); }catch(e){}
     var kh=null; try{ kh=JSON.parse(localStorage.getItem('quranix_khatam')||'null'); }catch(e){}
-    var qc=trkCard('quran','{{menu_book}}','কুরআন ও হিফজ','','');
-    var stats=document.createElement('div'); stats.className='trk2-stats';
-    stats.innerHTML='<div class="trk2-stat"><b>'+trkBn(rd)+'/'+trkBn(tg)+'</b><span>আজ পড়া আয়াত</span></div>'
-      +'<div class="trk2-stat"><b>'+trkBn(Object.keys(mem).length)+'</b><span>মুখস্থ মার্ক করা</span></div>';
-    qc.appendChild(stats);
-    var acts=document.createElement('div'); acts.className='trk2-actions';
-    var goBtn=document.createElement('button'); goBtn.type='button'; goBtn.className='trk2-btn primary'; goBtn.innerHTML='{{menu_book}} কুরআন পড়ুন';
-    goBtn.onclick=function(){ if(typeof setMode==='function') setMode('quran'); };
-    acts.appendChild(goBtn);
+    var goQuran=function(){ if(typeof setMode==='function') setMode('quran'); };
+    var mkBtn=function(html,primary,fn){ var b=document.createElement('button'); b.type='button'; b.className='trk2-btn'+(primary?' primary':''); b.innerHTML=html; b.onclick=fn; return b; };
+    var mkActs=function(){ var a=document.createElement('div'); a.className='trk2-actions'; return a; };
+
+    // 1. Quran reading
+    var readPct=tg>0?Math.min(100,Math.round(rd/tg*100)):0;
+    var qc=trkCard('quran','{{menu_book}}','কুরআন পড়া',trkBn(rd)+'/'+trkBn(tg),'আজকের লক্ষ্য '+trkBn(tg)+' আয়াত');
+    var prog=document.createElement('div'); prog.className='trk2-prog'; prog.setAttribute('role','progressbar'); prog.setAttribute('aria-valuemin','0'); prog.setAttribute('aria-valuemax','100'); prog.setAttribute('aria-valuenow',String(readPct));
+    prog.innerHTML='<i style="width:'+readPct+'%"></i>'; qc.appendChild(prog);
+    var qa=mkActs(); qa.appendChild(mkBtn('{{menu_book}} কুরআন পড়ুন',true,goQuran)); qc.appendChild(qa); root.appendChild(qc);
+
+    // 2. Khatam (placeholder layout; redesign comes in its own phase)
+    var khc=trkCard('khatam','{{calendar_month}}','খতম প্ল্যান','',(kh&&kh.days)?'প্ল্যান চলছে · '+trkBn(kh.days)+' দিনের':'কোনো প্ল্যান চালু নেই');
     if(typeof renderKhatamPopup==='function'){
-      var khBtn=document.createElement('button'); khBtn.type='button'; khBtn.className='trk2-btn'; khBtn.innerHTML='{{calendar_month}} খতম প্ল্যান'+(kh&&kh.days?' ('+trkBn(kh.days)+' দিন)':'');
-      khBtn.onclick=function(){ renderKhatamPopup(); }; acts.appendChild(khBtn);
+      var ka=mkActs(); ka.appendChild(mkBtn('{{calendar_month}} '+((kh&&kh.days)?'প্ল্যান দেখুন':'প্ল্যান শুরু করুন'),false,function(){ renderKhatamPopup(); })); khc.appendChild(ka);
     }
-    qc.appendChild(acts); root.appendChild(qc);
+    root.appendChild(khc);
+
+    // 3. Hifz (placeholder layout; redesign comes in its own phase)
+    var hfc=trkCard('hifz','{{psychology}}','হিফজ',trkBn(Object.keys(mem).length)+'টি','মুখস্থ মার্ক করা আয়াত');
+    var ha=mkActs(); ha.appendChild(mkBtn('{{menu_book}} কুরআন খুলুন',false,goQuran)); hfc.appendChild(ha); root.appendChild(hfc);
   }
 
   // Namaz
