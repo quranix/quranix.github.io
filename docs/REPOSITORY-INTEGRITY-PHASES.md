@@ -21,9 +21,9 @@
 
 ### PWA / Update
 - PWA updater fix commits `72b9307`, `abbf3b2`, `a8e0abd` ও `97b7ce4`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset manifest-এ রাখা হয়েছে; এখন ৪০টি file আছে। সর্বশেষ manifest size sum 8,975,774 bytes।
-- Manual updater এখন manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করে। Client-side manifest version/schema/path/duplicate/size validation-ও আছে।
+- Manual updater manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count না মিললে update reject করে। Client-side validator ও `npm run validate:update` schema/path/duplicate/file-size/total-size/version/core-asset coverage পরীক্ষা করে; GitHub Actions run `49609092494` সফল।
 - `LAZY_ASSETS`-এ থাকা অনুপস্থিত `images/mushaf-indopak-plain.svg.gz` reference সরানো হয়েছে; plain SVG repository-তে আছে এবং Android preparation script compressed file না পেলে plain SVG রাখে। Manual update-এ আগে cache হওয়া lazy assets ETag/Last-Modified দিয়ে revalidate হয়।
-- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.350`; Android Gradle versionCode/versionName-ও 350 / 2.0.350।
+- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.353`; Android Gradle versionCode/versionName-ও 353 / 2.0.353।
 
 ### Tafsir / Mushaf / Hadith
 - Tafsir-এর `say()` error handler থেকে undefined `ttsStopAll()` call সরানো হয়েছে; commit v2.0.348। Runtime loading/error-flow test এখনো বাকি।
