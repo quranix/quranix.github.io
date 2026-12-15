@@ -37,7 +37,7 @@
 
 ### Apps / Android / Repository
 - `js/apps.js`-এর Word-by-Word dictionary-তে পাঁচটি duplicate key ছিল; প্রতিটির সর্বশেষ কার্যকর value রেখে duplicate সরানো হয়েছে (v2.0.349)।
-- `setMode`, `openSurah`, `openJuz`, `triggerPrayerAlert` declaration-এর পরে wrapper assignment দিয়ে পুনরায় assign করা হয়েছে।
+- `setMode`, `openSurah`, `openJuz`, `triggerPrayerAlert`-এর wrapper assignment আছে; source review-এ এগুলো navigation/history ও app-badge behavior-এর intentional wrapper, immediate scope bug পাওয়া যায়নি।
 - Tracker iframe-এর embedded `qxTrackerSource`-এ production base URL `https://quranix.github.io/` আছে।
 - Android manifest-এ `android:allowBackup="true"`।
 - Root-এ `.gitignore` নেই।
@@ -139,11 +139,13 @@
 
 - [ ] Mode switch, Surah open, Juz open ও prayer alert regression test।
 
-### 4.3 Variable scope/redeclaration
+### 4.3 Variable scope/redeclaration — source review complete
 
-- [ ] `data`, `getFs`, `low`, `start`, `end`, `k`-এর reported redeclaration বর্তমান code-এ পুনরায় যাচাই।
-- [ ] প্রকৃত shadowing, accidental overwrite বা scope collision শনাক্ত।
-- [ ] কেবল বাস্তব ঝুঁকি থাকলে variable scope/name সংশোধন।
+- `data`, `low`, `start`, `end`, `k` একাধিক জায়গায় পাওয়া গেছে, কিন্তু relevant uses পৃথক function scope-এ; একই function-এ থাকা `var k` reuse-ও sequential loop accumulator হিসেবে ব্যবহৃত।
+- `parseEpub()`-এ `data` এক function scope-এ পুনর্ব্যবহৃত হলেও image entry iteration শেষ হওয়ার পরে spine entry পড়ার সময় নতুন value assign হয়; inspected flow-এ accidental overwrite পাওয়া যায়নি।
+- `getFs` identifier বর্তমান `js/apps.js` বা `js/core.js`-এ পাওয়া যায়নি।
+- **ফলাফল:** কোনো variable rename/refactor প্রয়োজন প্রমাণিত হয়নি; code unchanged। Runtime feature regression test এখনো বাকি।
+
 - [ ] সংশ্লিষ্ট feature regression test।
 
 ## Phase 5 — Android, Offline Assets & Repository Hygiene
