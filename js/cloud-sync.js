@@ -68,21 +68,34 @@
     await loadGoogle();
     return new Promise((resolve,reject)=>{
       try{
-        window.google.accounts.id.initialize({
+        const identityClient=window.google.accounts.oauth2.initTokenClient({
           client_id:CLIENT_ID,
-          callback:(response)=>{
-            const claims=decodeJwtPayload(response.credential);
-            if(!claims || !claims.sub || !claims.email){reject(new Error("Google account identity যাচাই করা যায়নি।"));return;}
-            user={email:claims.email,name:claims.name||"",picture:claims.picture||"",sub:claims.sub};
-            emit(); resolve(user);
+          scope:"openid email profile",
+          callback:async response=>{
+            if(response.error){
+              reject(new Error(response.error_description||response.error||"Google Sign-in ব্যর্থ হয়েছে।"));
+              return;
+            }
+            try{
+              const infoResponse=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{
+                headers:{Authorization:"Bearer "+response.access_token}
+              });
+              if(!infoResponse.ok) throw new Error("Google account information পাওয়া যায়নি।");
+              const info=await infoResponse.json();
+              if(!info.sub || !info.email) throw new Error("Google account identity যাচাই করা যায়নি।");
+              user={email:info.email,name:info.name||"",picture:info.picture||"",sub:info.sub};
+              emit();
+              resolve(user);
+            }catch(e){reject(e);}
           },
-          auto_select:false,
-          use_fedcm_for_prompt:true
+          error_callback:error=>{
+            const type=error && error.type;
+            if(type==="popup_failed_to_open") reject(new Error("Google Sign-in popup খোলা যায়নি। ব্রাউজারের popup permission পরীক্ষা করুন।"));
+            else if(type==="popup_closed") reject(new Error("Google Sign-in popup বন্ধ করা হয়েছে।"));
+            else reject(new Error("Google Sign-in popup চালু করা যায়নি। আবার চেষ্টা করুন।"));
+          }
         });
-        window.google.accounts.id.prompt(notification=>{
-          if(notification && notification.isNotDisplayed && notification.isNotDisplayed()) reject(new Error("Google sign-in prompt দেখানো যায়নি।"));
-          else if(notification && notification.isSkippedMoment && notification.isSkippedMoment()) reject(new Error("Google sign-in বাতিল হয়েছে।"));
-        });
+        identityClient.requestAccessToken({prompt:"select_account"});
       }catch(e){reject(e);}
     });
   }
