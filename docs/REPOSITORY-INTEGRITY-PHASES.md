@@ -111,7 +111,7 @@
 
 ### 3.4 Chapter metadata consistency
 
-- [ ] `meta.json.generatedAt` তারিখগুলোর freshness যাচাই; Ibn Majah, Muslim ও Nasai-র metadata এখনো 2026-05-13 দেখায়।
+- ছয়টি collection-এর `meta.json` ও `chapters.json`-এর chapter সংখ্যা, ID, English/Bengali title এবং record-count sum 2026-12-16-এ পুনরায় তুলনা করা হয়েছে; সবগুলো মিলে। `generatedAt` source-generation date হওয়ায় ঐতিহাসিক তারিখ হিসেবে রাখা হয়েছে; audit date দিয়ে বদলানো হয়নি। বিস্তারিত `docs/implementation/qx-hadith-review.md`-এর 0.1 অংশে।
 
 ### 3.5 Hadith audit documentation
 
