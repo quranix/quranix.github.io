@@ -1,8 +1,8 @@
 {
-  "version": "v2.0.348",
+  "version": "v2.0.349",
   "changes": [
-    "Tafsir-এর error handler থেকে undefined Text-to-Speech function call সরানো হয়েছে।",
-    "Mushaf page restore-এর জন্য public API যোগ করা হয়েছে; history ও last-reading resume এখন সেই API ব্যবহার করে।"
+    "Tafsir ও Mushaf-এর source-level restore bug সংশোধন করা হয়েছে।",
+    "Word-by-Word dictionary-র পাঁচটি duplicate key সরানো হয়েছে; প্রতিটি key-এর বর্তমান কার্যকর অর্থ অপরিবর্তিত রাখা হয়েছে।"
   ],
   "files": [
     {
@@ -23,7 +23,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 508493
+      "bytes": 508363
     },
     {
       "url": "./js/mushaf.js",
@@ -166,7 +166,7 @@
       "bytes": 438296
     }
   ],
-  "size_bytes": 8974720,
+  "size_bytes": 8974590,
   "manifest_version": 2,
   "platforms": {
     "browser": {
