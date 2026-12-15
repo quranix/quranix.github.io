@@ -1,3 +1,13 @@
+/* [GOOGLE-CLOUD-CONFIG] start
+ * Public OAuth client ID only. Never place a client secret in this file.
+ * Set the Web application client ID from the Quranix Google Cloud project.
+ * The Android Credential Manager plugin will use this same Web client ID.
+ */
+window.QX_GOOGLE_CONFIG = Object.freeze({
+  webClientId: "796535739085-ll58o5ji3kaeo6nbiaku9qevvavf6i7k.apps.googleusercontent.com"
+});
+/* [GOOGLE-CLOUD-CONFIG] end */
+
 /* Quranix Google Account / Drive sync.
  * Shared Drive appDataFolder format for web and native Android.
  * OAuth authentication and Drive authorization are deliberately separate.
@@ -394,7 +404,7 @@
       const note=document.createElement("div");note.className="pp-mini";note.style.marginTop="8px";note.textContent="Android-এর Native Java Google Auth plugin পরের ধাপে যুক্ত হবে।";container.appendChild(note);
     }
     if(!CLIENT_ID){
-      const note=document.createElement("div");note.className="pp-mini";note.style.marginTop="8px";note.textContent="Google Cloud Console থেকে Web OAuth Client ID তৈরি করে js/cloud-sync-config.js-এ বসাতে হবে। কোনো Client Secret এখানে রাখা যাবে না।";container.appendChild(note);
+      const note=document.createElement("div");note.className="pp-mini";note.style.marginTop="8px";note.textContent="Google Cloud Console থেকে Web OAuth Client ID তৈরি করে js/cloud-sync.js-এর GOOGLE-CLOUD-CONFIG অংশে বসাতে হবে। কোনো Client Secret এখানে রাখা যাবে না।";container.appendChild(note);
     }
   }
   startAutoBackupMonitor();
