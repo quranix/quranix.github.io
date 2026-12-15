@@ -11,19 +11,18 @@
 > - সব code/data change শেষ হওয়ার পরেই প্রয়োজনীয় Service Worker cache/version update করতে হবে।
 > - কাজ `main` branch-এ; নতুন branch নয়।
 >
-> **Baseline snapshot:** `v2.0.344` — পূর্ববর্তী static audit-এ পাওয়া findings। কাজ শুরুর আগে প্রতিটি finding বর্তমান `main`-এ পুনরায় যাচাই করতে হবে। পুরোনো audit-এর সংখ্যা বা সিদ্ধান্তকে যাচাই ছাড়া বর্তমান সত্য ধরা যাবে না।
+> **Baseline snapshot:** `v2.0.344` — 2026-12-15-এর বর্তমান `main` source review। সর্বশেষ HEAD `0c2cd4f`। `index.html` meta version, `sw.js` cache (`quranix-v2.0.344`) ও `update.json` version একই। ছয়টি Hadith collection-এর `meta.json` যোগফল ৩৪,৩২৯ record ও ৩৩৭ chapter; Git tree-তেও ৩৩৭টি `chapter-*.js` ফাইল পাওয়া গেছে। এই সংখ্যা metadata/tree ভিত্তিক; প্রতিটি chapter file-এর record count এখনো আলাদাভাবে গণনা হয়নি। `data/hadith/quranix-report-updated.json`-এর generated date 2026-05-13 এবং তার `totalChunks: 343` বর্তমান ৩৩৭ file-এর সঙ্গে মেলে না। পুরোনো audit-এর Arabic-empty ও schema-flag সংখ্যা এখনো পুনরায় গণনা করা হয়নি।
 
 ---
 
 ## Phase 0 — Findings Revalidation & Baseline
 
-- [ ] বর্তমান `main` HEAD, app version, Service Worker cache version ও `update.json` version মিলিয়ে নথিভুক্ত করা।
-- [ ] Hadith-এর ছয়টি collection-এর chapter/file/record count পুনরায় গণনা করে বর্তমান audit baseline তৈরি করা।
+- [ ] ছয়টি collection-এর প্রতিটি `chapter-*.js` থেকে actual record count গণনা করে `meta.json` ও `chapters.json`-এর সঙ্গে মেলানো; বর্তমানে metadata total ৩৪,৩২৯ এবং chapter file ৩৩৭টি—এটি per-record count দিয়ে এখনো প্রমাণিত নয়।
 - [ ] Arabic-empty record-এর সংখ্যা collection ও chapter অনুযায়ী পুনরায় গণনা; পুরোনো audit-এর বুখারি ৯, তিরমিযি ৭৪, নাসাঈ ৮৬, ইবনে মাজাহ ৫—মোট ১৭৪—বর্তমান data-তে সত্য কি না যাচাই।
 - [ ] `text_schema_issues`-এর বর্তমান flagged record সংখ্যা collection অনুযায়ী পুনরায় গণনা; পুরোনো সংখ্যা তিরমিযি ১২৯, নাসাঈ ১১২, বুখারি ৬৩, ইবনে মাজাহ ১০—মোট ৩১৪—মিলিয়ে দেখা।
 - [ ] Tirmidhi Arabic-empty সংখ্যা নিয়ে পুরোনো নথির ৭৬ বনাম পরবর্তী audit-এর ৭৪—কোনটি সঠিক তা record-level হিসাব দিয়ে মীমাংসা।
-- [ ] `docs/implementation/qx-hadith-review.md`-এর unresolved বিষয় ও বর্তমান Hadith data মিলিয়ে দেখা।
-- [ ] `docs/documentation/QURANIX-MASTER-DOCUMENT.md`-এর অসমাপ্ত checklist ও ৯ ডিসেম্বরের commit checklist-এর সঙ্গে বর্তমান findings মিলিয়ে দেখা; পুরোনো checklist-এর প্রতিটি item বর্তমান code-এ verify করা।
+- [ ] `docs/implementation/qx-hadith-review.md`-এর unresolved বিষয় ও বর্তমান Hadith data মিলিয়ে দেখা; বিশেষত 2026-12-08 Tirmidhi audit-এর ৭৬টি Arabic-empty বনাম পরবর্তী রিপোর্টের ৭৪টি—record-level পুনর্গণনা।
+- [ ] `docs/documentation/QURANIX-MASTER-DOCUMENT.md`-এর অসমাপ্ত checklist এবং 2026-12-09-এর `docs/implementation/reading-app-improvements.md` ও সংশ্লিষ্ট commit checklist-এর সঙ্গে বর্তমান findings মিলিয়ে দেখা; পুরোনো checklist-এর প্রতিটি item বর্তমান code-এ verify করা।
 - [ ] প্রতিটি finding-কে Confirmed Bug, Data Integrity, Code Quality, Security/Privacy অথবা Runtime-only Verification হিসেবে শ্রেণিবদ্ধ করা।
 
 ## Phase 1 — PWA Update & Cache Integrity
@@ -105,14 +104,21 @@
 
 ### 3.3 `QX_HADITH` metadata
 
-- [ ] `data/hadith.js`-এ `QX_HADITH` guard/use site এবং runtime consumer শনাক্ত।
-- [ ] Repository-wide search ও প্রাসঙ্গিক history দিয়ে definition অনুপস্থিত কি না নিশ্চিত করা।
+- [ ] `data/hadith.js` ফাইলটি repository-তে আছে; এতে `QX_HADITH`-এর guarded use আছে, কিন্তু এই ফাইলে কোনো declaration/assignment নেই—এটি বর্তমান source inspection-এ পাওয়া গেছে।
+- [ ] Repository-wide search ও script-load order/history দিয়ে global definition সত্যিই অনুপস্থিত কি না চূড়ান্তভাবে নিশ্চিত করা।
 - [ ] প্রয়োজনীয় hadith extra title/topic metadata-র প্রকৃত source খুঁজে বের করা।
 - [ ] Source পাওয়া গেলে বর্তমান data architecture-এ metadata যুক্ত করা।
 - [ ] Source না পাওয়া গেলে fabricated title/topic না দেখিয়ে safe fallback রাখা।
 - [ ] Hadith page-এ title/topic display ও missing metadata fallback পরীক্ষা।
 
-### 3.4 Hadith audit documentation
+### 3.4 Chapter metadata consistency
+
+- [ ] বর্তমান `data/hadith/bukhari/chapters.json`-এ ৯৮টি chapter entry-র `hadith_count` শূন্য; অথচ `meta.json.totalHadith` ৭,৫৮৯। প্রতিটি Bukhari chapter file থেকে count গণনা করে সঠিক chapter count বসানো এবং মোট ৭,৫৮৯-এর সঙ্গে মিলানো।
+- [ ] অন্য পাঁচটি collection-এর `chapters.json` count sum তাদের `meta.json.totalHadith`-এর সঙ্গে মেলে—এটি chapter-file record count দিয়ে পুনরায় যাচাই।
+- [ ] `meta.json.generatedAt` তারিখগুলোর freshness যাচাই; Ibn Majah, Muslim ও Nasai-র metadata এখনো 2026-05-13 দেখায়।
+- [ ] `data/hadith/quranix-report-updated.json` ও `docs/source/quranix-report-updated.txt`-এর 2026-05-13 পুরোনো chunk/record/language সংখ্যা বর্তমান repository-র সঙ্গে মিলিয়ে হালনাগাদ করা।
+
+### 3.5 Hadith audit documentation
 
 - [ ] `docs/implementation/qx-hadith-review.md`-এ প্রতিটি পরিবর্তনের date, exact record, file, before/after, source URL/page, verification status ও commit যোগ করা।
 - [ ] Collection-level provenance-কে record-level citation হিসেবে উপস্থাপন না করা।
