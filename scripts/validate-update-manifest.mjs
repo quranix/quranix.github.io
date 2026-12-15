@@ -29,7 +29,7 @@ if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
   fail("Manifest root must be a JSON object.");
 } else {
   if (manifest.manifest_version !== 2) fail("manifest_version must be 2.");
-  if (typeof manifest.version !== "string" || !/^v\\d+\\.\\d+\\.\\d+$/.test(manifest.version)) {
+  if (typeof manifest.version !== "string" || !/^v\d+\.\d+\.\d+$/.test(manifest.version)) {
     fail("version must use the vMAJOR.MINOR.PATCH format.");
   }
   if (!Array.isArray(manifest.changes) || !manifest.changes.every((item) => typeof item === "string" && item.trim())) {
@@ -46,8 +46,8 @@ if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
   }
 }
 
-const htmlVersion = html.match(/<meta\\s+name=["']qx-app-version["']\\s+content=["']([^"']+)["']/i)?.[1];
-const swVersion = sw.match(/const\\s+CACHE\\s*=\\s*["']quranix-(v\\d+\\.\\d+\\.\\d+)["']/)?.[1];
+const htmlVersion = html.match(/<meta\s+name=["']qx-app-version["']\s+content=["']([^"']+)["']/i)?.[1];
+const swVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+)["']/)?.[1];
 
 if (manifest.version && htmlVersion !== manifest.version) {
   fail(`index.html version mismatch: manifest=${manifest.version}, index=${htmlVersion || "not found"}.`);
@@ -56,7 +56,7 @@ if (manifest.version && swVersion !== manifest.version) {
   fail(`Service Worker cache version mismatch: manifest=${manifest.version}, sw=${swVersion || "not found"}.`);
 }
 
-const coreMatch = sw.match(/const\\s+CORE_ASSETS\\s*=\\s*\\[([\\s\\S]*?)\\];/);
+const coreMatch = sw.match(/const\s+CORE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
 if (!coreMatch) {
   fail("CORE_ASSETS array could not be found in sw.js.");
 }
@@ -76,7 +76,7 @@ for (const [index, file] of files.entries()) {
     continue;
   }
 
-  if (typeof file.url !== "string" || !/^\\.\\/[A-Za-z0-9._/-]+$/.test(file.url)) {
+  if (typeof file.url !== "string" || !/^\.\/[A-Za-z0-9._/-]+$/.test(file.url)) {
     fail(`${label}.url must be a safe app-relative path beginning with ./.`);
     continue;
   }
