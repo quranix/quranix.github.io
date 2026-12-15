@@ -11,7 +11,7 @@
 > - সব code/data change শেষ হওয়ার পরেই প্রয়োজনীয় Service Worker cache/version update করতে হবে।
 > - কাজ `main` branch-এ; নতুন branch নয়।
 >
-> **Baseline snapshot:** `v2.0.350` — 2026-12-15। `index.html`, `sw.js`, `update.json` ও Android Gradle version একই release line-এ (Android versionCode 350)। ছয়টি Hadith collection-এর ৩৩৭টি chapter file record-level parse হয়েছে: মোট ৩৪,৩২৯ record; collection totals `meta.json` ও `chapters.json`-এর সঙ্গে মেলে। Arabic-empty ১৭৪টি, schema-flagged ৩১৩টি। PWA manifest-এ ৪০টি file; core coverage, path existence ও byte-size integrity pass। Git tree 821,033,124 bytes (783 MiB); GitHub Pages 1 GB published-site limit-এর নিচে।
+> **Baseline snapshot:** `v2.0.352` — 2026-12-15। `index.html`, `sw.js`, `update.json` ও Android Gradle version একই release line-এ (Android versionCode 352)। ছয়টি Hadith collection-এর ৩৩৭টি chapter file record-level parse হয়েছে: মোট ৩৪,৩২৯ record; collection totals `meta.json` ও `chapters.json`-এর সঙ্গে মেলে। Arabic-empty ১৭৪টি, schema-flagged ৩১৩টি। PWA manifest-এ ৪০টি file; core coverage, path existence ও byte-size integrity pass। Git tree 821,033,124 bytes (783 MiB); GitHub Pages 1 GB published-site limit-এর নিচে।
 
 ---
 
@@ -20,9 +20,9 @@
 এখানে বর্তমান `main`-এ যাচাইকৃত অবস্থা, সংশোধিত finding এবং এখনো খোলা ঝুঁকি আলাদা করে রাখা হয়েছে।
 
 ### PWA / Update
-- PWA updater fix commits `72b9307`, `abbf3b2`, `a8e0abd` ও `97b7ce4`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset manifest-এ রাখা হয়েছে; এখন ৪০টি file আছে। সর্বশেষ manifest size sum 8,974,548 bytes।
-- Manual updater এখন manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করে।
-- `LAZY_ASSETS`-এ থাকা অনুপস্থিত `images/mushaf-indopak-plain.svg.gz` reference সরানো হয়েছে; plain SVG repository-তে আছে এবং Android preparation script compressed file না পেলে plain SVG রাখে।
+- PWA updater fix commits `72b9307`, `abbf3b2`, `a8e0abd` ও `97b7ce4`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset manifest-এ রাখা হয়েছে; এখন ৪০টি file আছে। সর্বশেষ manifest size sum 8,975,779 bytes।
+- Manual updater এখন manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করে। Client-side manifest version/schema/path/duplicate/size validation-ও আছে।
+- `LAZY_ASSETS`-এ থাকা অনুপস্থিত `images/mushaf-indopak-plain.svg.gz` reference সরানো হয়েছে; plain SVG repository-তে আছে এবং Android preparation script compressed file না পেলে plain SVG রাখে। Manual update-এ আগে cache হওয়া lazy assets ETag/Last-Modified দিয়ে revalidate হয়।
 - `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.350`; Android Gradle versionCode/versionName-ও 350 / 2.0.350।
 
 ### Tafsir / Mushaf / Hadith
@@ -54,12 +54,9 @@
 
 ### 1.1 Update manifest বনাম Service Worker asset inventory
 
-- [ ] পূর্বে cache হওয়া `LAZY_ASSETS`-এর update/refresh policy নির্ধারণ ও বাস্তবায়ন।
-- [ ] অপ্রয়োজনীয় বড় file পুনরায় download কমাতে উপযুক্ত HTTP validator (ETag/Last-Modified) ব্যবহার করা যায় কি না যাচাই; ব্যবহার করলে conditional request ও fallback পরীক্ষা।
 
 ### 1.2 File size ও manifest validation
 
-- [ ] `update.json` JSON schema, duplicate path, missing path ও invalid size-এর automated validation যোগ/চালু করা।
 
 ### 1.3 Update regression
 
