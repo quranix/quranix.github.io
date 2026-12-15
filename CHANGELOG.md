@@ -1,3 +1,7 @@
+## v2.0.349 (2026-12-15)
+
+* Word-by-Word dictionary-র পাঁচটি duplicate key সরানো হয়েছে। প্রতিটি duplicate-এর সর্বশেষ কার্যকর value রাখা হয়েছে, তাই বর্তমান lookup result বদলায়নি।
+
 ## v2.0.348 (2026-12-15)
 
 * Tafsir-এর error handler থেকে undefined `ttsStopAll()` call সরানো হয়েছে; missing-data message দেখানোর সময় আর ReferenceError হবে না।
