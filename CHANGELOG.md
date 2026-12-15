@@ -2,6 +2,57 @@
 
 নতুন ভার্সন ওপরে।
 
+## Google Cloud Sync — Setup ও বাস্তবায়ন নোট
+
+### বর্তমান ব্যবস্থা
+
+ওয়েবসাইট ও Android APK একই Google Cloud project ব্যবহার করে; তবে OAuth client registration আলাদা। দুই প্ল্যাটফর্মই সীমিত Google Drive `drive.appdata` scope ব্যবহার করে এবং Drive-এর গোপন `appDataFolder`-এ একই Quranix backup file রাখে।
+
+- ওয়েবসাইটে Google Identity Services দিয়ে Google Account sign-in।
+- Android-এ Java Credential Manager দিয়ে native sign-in।
+- Google sign-in এবং Google Drive authorization আলাদা ধাপ; Drive access ব্যবহারকারী Cloud Backup চালালে চাওয়া হয়।
+- Manual Cloud Backup upload ও Restore আছে।
+- ঐচ্ছিক Auto Cloud Backup চালু থাকলে Quranix খোলা থাকা অবস্থায় local backup-data পরিবর্তন শনাক্ত করে debounce-এর পর একই Drive file আপডেট করে; offline থাকলে online ফিরে এলে retry করে।
+- Local JSON Backup/Restore এবং offline ব্যবহার আগের মতোই থাকে।
+
+Auto Backup background sync নয়: অ্যাপ পুরোপুরি বন্ধ থাকলে আপলোড চলে না। একাধিক ডিভাইসের পরিবর্তন merge বা conflict resolution-ও করে না।
+
+### Google Cloud Console সেটআপ
+
+1. Quranix-এর জন্য একটি Google Cloud project তৈরি বা নির্বাচন করুন।
+2. **Google Drive API** enable করুন।
+3. Google Auth Platform branding ও OAuth consent screen configure করুন।
+4. **Web application** OAuth client তৈরি করুন:
+   - Authorized JavaScript origin: `https://quranix.github.io`
+   - Development origin কেবল বাস্তবে ব্যবহার করলে যোগ করুন।
+5. **Android** OAuth client তৈরি করুন:
+   - Package name: `com.dipu.quranix`
+   - যে APK পরীক্ষা বা release হবে তার signing certificate SHA-1 fingerprint যোগ করুন।
+6. Web application client ID (পাবলিক `.apps.googleusercontent.com` ID) দুই জায়গায় বসান:
+   - `js/cloud-sync.js` → `GOOGLE-CLOUD-CONFIG` block → `webClientId`
+   - `android/app/src/main/res/values/strings.xml` → `qx_google_web_client_id`
+7. OAuth consent screen-এ `https://www.googleapis.com/auth/drive.appdata` scope configure করুন এবং Google-এর প্রযোজ্য নীতি অনুযায়ী app publish/verify করুন।
+
+**OAuth client secret কখনো website, JavaScript, Android resources বা repository-তে রাখবেন না।** Web client ID পাবলিক; client secret নয়।
+
+Android Credential Manager sign-in-এ Web client ID server client ID হিসেবে ব্যবহৃত হয়। Native app identity-এর জন্য Android package/SHA-1 OAuth client registration-ও প্রয়োজন।
+
+### Storage ও Privacy
+
+- Cloud data Google Drive-এর hidden application data folder-এ থাকে; ব্যবহারকারীর দৃশ্যমান My Drive ফাইলে নয়।
+- Quranix `drive.appdata` চায়; Drive-এর সব ফাইল পড়ার access চায় না।
+- Manual upload ও Restore ব্যবহারকারীর স্পষ্ট action। Auto upload-ও Cloud Backup controls থেকে ব্যবহারকারীকে চালু করতে হয়।
+- Sign out বা offline থাকলেও local Quranix data পাওয়া যায়।
+- Downloaded audio, translations, tafsir, hadith packages, service-worker cache এবং Android DownloadManager IDs এই JSON cloud backup-এর অন্তর্ভুক্ত নয়।
+
+### সীমাবদ্ধতা ও ভবিষ্যৎ কাজ
+
+Google Drive access token স্বল্পমেয়াদি। Cloud action শুরু হলে app Google authorization flow দিয়ে নতুন token চায়। Website browser token model ব্যবহার করে; server বা long-lived refresh-token store নেই।
+
+বর্তমান Auto Backup একটি snapshot file আপডেট করে; এটি two-way sync protocol নয়। ভবিষ্যতে cross-device sync যোগ করার আগে versioned snapshot protocol, last-synced state ও conflict resolution দরকার। অন্য ডিভাইসের নতুন data নীরবে overwrite করা যাবে না।
+
+---
+
 ## v2.0.344 (2026-12-15)
 
 * ট্র্যাকার পেজে কুরআন পড়া, খতম প্ল্যান ও হিফজ এখন তিনটি আলাদা কার্ড; কুরআন পড়া কার্ডে আজকের পড়া আয়াতের প্রগ্রেস বার ও "কুরআন পড়ুন" বাটন।
