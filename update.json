@@ -1,8 +1,9 @@
 {
-  "version": "v2.0.346",
+  "version": "v2.0.347",
   "changes": [
-    "PWA manual updater: সব core asset manifest-এ আছে এবং file size mismatch হলে update reject হয়।",
-    "Bukhari-র ৯৮টি অধ্যায়ের প্রকৃত hadith_count সংশোধন করা হয়েছে।"
+    "Bukhari chapter metadata-র ৯৮টি count সংশোধন করা হয়েছে।",
+    "Tirmidhi-র চারটি chapter file header count প্রকৃত record count অনুযায়ী ঠিক করা হয়েছে।",
+    "PWA updater manifest-এ সংশোধিত Hadith metadata file অন্তর্ভুক্ত করা হয়েছে।"
   ],
   "files": [
     {
@@ -148,9 +149,25 @@
     {
       "url": "./data/hadith/bukhari/chapters.json",
       "bytes": 14407
+    },
+    {
+      "url": "./data/hadith/tirmidhi/chapter-32.js",
+      "bytes": 114164
+    },
+    {
+      "url": "./data/hadith/tirmidhi/chapter-35.js",
+      "bytes": 42736
+    },
+    {
+      "url": "./data/hadith/tirmidhi/chapter-39.js",
+      "bytes": 128372
+    },
+    {
+      "url": "./data/hadith/tirmidhi/chapter-43.js",
+      "bytes": 438296
     }
   ],
-  "size_bytes": 8250425,
+  "size_bytes": 8973993,
   "manifest_version": 2,
   "platforms": {
     "browser": {
