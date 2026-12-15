@@ -6869,6 +6869,8 @@ body.bars-hidden .qx-tfp-scroll-controls { bottom: calc(20px + env(safe-area-ins
 .qx-tfp-double-down .ms { position: absolute; font-size: 21px; line-height: 1; }
 .qx-tfp-double-down .ms:first-child { top: -3px; }
 .qx-tfp-double-down .ms:last-child { top: 6px; }
+.qx-tfp-scroll-toggle[aria-pressed="true"] .qx-tfp-double-down,
+.qx-tfp-scroll-toggle:not([aria-pressed="true"]) .qx-tfp-toggle-state { display: none; }
 .qx-tfp-scroll-toggle, .qx-tfp-scroll-tools button { display: inline-flex; align-items: center; justify-content: center; width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: 0; border: 0; outline: 0; border-radius: 50%; background: var(--qx-main-color); color: var(--qx-on-main); box-shadow: 0 3px 12px rgba(0,0,0,.18); cursor: pointer; }
 .qx-tfp-scroll-toggle .ms, .qx-tfp-scroll-tools .ms { font-size: 21px; line-height: 1; }
 .qx-tfp-scroll-tools { display: flex; align-items: center; gap: 4px; padding: 4px; border: 0; border-radius: 999px; background: var(--qx-card-bg); box-shadow: 0 3px 12px rgba(0,0,0,.16); }
