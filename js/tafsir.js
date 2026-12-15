@@ -244,11 +244,12 @@ function renderTafsirPage(){
       if (tfScrollOn && !tfScrollWrap.contains(event.target)) tfScrollWake();
     }, { passive: true, capture: true });
   });
-  tfScrollWrap.addEventListener("pointerdown", () => tfScrollWake(), { passive: true });
   tfTools.querySelector('[data-tf-scroll="slower"]').addEventListener("click", () => {
+    tfScrollWake();
     const i = tfSpeeds.indexOf(tfScrollSpeed); if(i > 0){ tfScrollSpeed = tfSpeeds[i - 1]; tfScrollSync(); }
   });
   tfTools.querySelector('[data-tf-scroll="faster"]').addEventListener("click", () => {
+    tfScrollWake();
     const i = tfSpeeds.indexOf(tfScrollSpeed); if(i < tfSpeeds.length - 1){ tfScrollSpeed = tfSpeeds[i + 1]; tfScrollSync(); }
   });
   tfTools.querySelector('[data-tf-scroll="top"]').addEventListener("click", () => {
