@@ -1182,8 +1182,8 @@ function renderMySpace(){
     statsBtn.title = "পরিসংখ্যান";
     statsBtn.innerHTML = '<span class="ms" aria-hidden="true">query_stats</span>';
     statsBtn.onclick = function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("stats"); };
-    tools.appendChild(statsBtn);
     tools.appendChild(profileBtn);
+    tools.appendChild(statsBtn);
     app.appendChild(tools);
 
     const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("myspace");
