@@ -147,10 +147,16 @@
 
 ## Phase 5 — Android, Offline Assets & Repository Hygiene
 
-### 5.1 Tracker iframe base URL
+### 5.1 Tracker iframe offline asset resolution
 
-- [ ] Android offline অবস্থায় Tracker font ও assets load হয় কি না পরীক্ষা।
-- [ ] Tracker-এর localStorage/data bridge ও existing functionality অক্ষত রাখা।
+- Source review: `index.html`-এর Tracker `iframe.srcdoc`-এ কোনো `<base href>` নেই; Tracker document-এর relative URL embedding app document-এর base URL অনুসরণ করে।
+- Tracker srcdoc-এ একমাত্র external asset reference `fonts/hind-siliguri-400.woff`; ফাইলটি repository-তে আছে। `scripts/prepare-android-web.mjs` Android bundle-এ সম্পূর্ণ `fonts/` folder কপি করে।
+- `capacitor.config.json`-এ `webDir: "www"`; preparation script `www/` তৈরি করে। Source-level path review-এ Tracker font-এর missing asset বা hard-coded web-host dependency পাওয়া যায়নি।
+- `srcdoc` same-origin context-এ চলে; Tracker-এর localStorage এবং parent-window bridge source-এ ব্যবহৃত আছে।
+- **সীমাবদ্ধতা:** Android APK-তে airplane-mode runtime test করা হয়নি; তাই offline rendering ও data persistence-কে এখনো runtime-verified বলা যাচ্ছে না।
+
+- [ ] Android offline অবস্থায় Tracker font ও assets load হয় কি না runtime পরীক্ষা।
+- [ ] Tracker-এর localStorage/data bridge ও existing functionality Android runtime-এ পরীক্ষা।
 
 ### 5.2 Android Auto Backup privacy
 
