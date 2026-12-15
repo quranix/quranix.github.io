@@ -1,14 +1,14 @@
 {
-  "version": "v2.0.344",
+  "version": "v2.0.345",
   "changes": [
-    "ট্র্যাকার পেজে কুরআন পড়া, খতম প্ল্যান ও হিফজ এখন তিনটি আলাদা কার্ড; কুরআন পড়া কার্ডে আজকের পড়া আয়াতের প্রগ্রেস বার ও \"কুরআন পড়ুন\" বাটন।",
-    "খতম প্ল্যান ও হিফজ কার্ড আপাতত সাধারণ আকারে আলাদা করা হয়েছে; দুটোর নতুন ডিজাইন পরের ধাপে আলাদাভাবে আসবে।",
-    "সার্ভিস ওয়ার্কার ক্যাশ, অ্যাপ ও update.json-এর সংস্করণ মিলানো হয়েছে এবং ফাইলের সাইজ হালনাগাদ করা হয়েছে।"
+    "ইনস্টল করা PWA-এর ম্যানুয়াল আপডেটে সব CORE_ASSETS অন্তর্ভুক্ত করা হয়েছে; Tafsir, Cloud Sync, Quran data, font ও icon পুরোনো cache থেকে আটকে থাকবে না।",
+    "Update-এর আগে manifest-এর core asset coverage যাচাই এবং download শেষে প্রতিটি ফাইলের byte size মিলিয়ে দেখা হবে; mismatch হলে নতুন cache বাতিল হবে।",
+    "update.json-এর ফাইলভিত্তিক ও মোট byte size প্রকৃত repository size অনুযায়ী হালনাগাদ করা হয়েছে।"
   ],
   "files": [
     {
       "url": "./index.html",
-      "bytes": 36843
+      "bytes": 52880
     },
     {
       "url": "./css/settings.css",
@@ -20,11 +20,11 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 239956
+      "bytes": 251706
     },
     {
       "url": "./js/apps.js",
-      "bytes": 502855
+      "bytes": 508493
     },
     {
       "url": "./js/mushaf.js",
@@ -36,7 +36,7 @@
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
-      "bytes": 25996
+      "bytes": 26588
     },
     {
       "url": "./js/quran.js",
@@ -101,9 +101,53 @@
     {
       "url": "./audio/surah-audio-manifest.json",
       "bytes": 16437
+    },
+    {
+      "url": "./fonts/islamic-icons.ttf",
+      "bytes": 71288
+    },
+    {
+      "url": "./fonts/hind-siliguri-400.woff",
+      "bytes": 60060
+    },
+    {
+      "url": "./icons/icon-192x192.png",
+      "bytes": 58255
+    },
+    {
+      "url": "./icons/favicon.ico",
+      "bytes": 16839
+    },
+    {
+      "url": "./icons/apple-touch-icon.png",
+      "bytes": 36623
+    },
+    {
+      "url": "./fonts/TiroBangla-Regular-bn.woff2",
+      "bytes": 120464
+    },
+    {
+      "url": "./fonts/TiroBangla-Italic-bn.woff2",
+      "bytes": 126048
+    },
+    {
+      "url": "./quran-data.js",
+      "bytes": 3537966
+    },
+    {
+      "url": "./data/tafsir-groups.js",
+      "bytes": 14012
+    },
+    {
+      "url": "./js/tafsir.js",
+      "bytes": 23092
+    },
+    {
+      "url": "./js/cloud-sync.js",
+      "bytes": 22513
     }
   ],
-  "size_bytes": 4120540,
+  "size_bytes": 8236018,
   "manifest_version": 2,
   "platforms": {
     "browser": {
