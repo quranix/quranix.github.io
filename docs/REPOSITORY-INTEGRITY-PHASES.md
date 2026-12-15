@@ -15,6 +15,34 @@
 
 ---
 
+## Phase 0 — বর্তমান source-verified findings (2026-12-15)
+
+নিচের বিষয়গুলো বর্তমান `main` source/tree থেকে পাওয়া; এগুলো এখনো fix করা হয়নি।
+
+### PWA / Update
+- `CORE_ASSETS`-এ ২৭টি entry, `update.json`-এ ২৪টি file। root `./` alias বাদে ১১টি core asset update manifest-এ নেই: `fonts/islamic-icons.ttf`, `fonts/hind-siliguri-400.woff`, `icons/icon-192x192.png`, `icons/favicon.ico`, `icons/apple-touch-icon.png`, `fonts/TiroBangla-Regular-bn.woff2`, `fonts/TiroBangla-Italic-bn.woff2`, `quran-data.js`, `data/tafsir-groups.js`, `js/tafsir.js`, `js/cloud-sync.js`।
+- `update.json`-এর file size mismatch: `index.html` (+16,037 bytes), `js/core.js` (+11,750), `js/apps.js` (+5,638), `fonts/material-symbols-rounded-w300.woff2` (+592)। Manifest file-size sum 4,114,841 bytes; tree-র প্রকৃত sum 4,148,858 bytes। `size_bytes`-এ 4,120,540 লেখা।
+- `LAZY_ASSETS`-এ `images/mushaf-indopak-plain.svg.gz` আছে, কিন্তু বর্তমান Git tree-তে ফাইলটি নেই।
+- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.344`।
+
+### Tafsir / Mushaf / Hadith
+- `js/tafsir.js`-এ `ttsStopAll()`-এর একটি call আছে; ওই ফাইলে definition নেই।
+- `js/mushaf.js`-এ `showPage()` IIFE-র ভিতরে declared, কিন্তু `window.showPage` বা `window.qxShowMushafPage` export নেই। `js/core.js`-এ চারটি জায়গায় global `showPage` দিয়ে Mushaf restore করার চেষ্টা আছে।
+- `data/hadith.js` ফাইলটি আছে; এতে `QX_HADITH`-এর guarded references আছে, কিন্তু declaration/assignment পাওয়া যায়নি। `index.html`-এর script order-এ আলাদা QX_HADITH data script-ও নেই।
+- `data/hadith/bukhari/chapters.json`-এ ৯৮টি entry-র সব `hadith_count` শূন্য; `meta.json.totalHadith` ৭,৫৮৯।
+- অন্য পাঁচটি collection-এর `chapters.json` count sum তাদের meta total-এর সঙ্গে মেলে। তবে chapter JS file থেকে actual record count এখনো independently গণনা হয়নি।
+- তিনটি metadata file-এর `generatedAt` পুরোনো: Ibn Majah, Muslim ও Nasai—2026-05-13। `quranix-report-updated.json`-ও 2026-05-13; সেখানে `totalChunks: 343`, কিন্তু বর্তমান tree-তে chapter JS file ৩৩৭টি।
+
+### Apps / Android / Repository
+- `js/apps.js`-এর Word-by-Word dictionary object-এ পাঁচটি duplicate key: `الذين`, `شر`, `ما`, `الناس`, `كان`।
+- `setMode`, `openSurah`, `openJuz`, `triggerPrayerAlert` declaration-এর পরে wrapper assignment দিয়ে পুনরায় assign করা হয়েছে।
+- Tracker iframe-এর embedded `qxTrackerSource`-এ production base URL `https://quranix.github.io/` আছে।
+- Android manifest-এ `android:allowBackup="true"`।
+- Root-এ `.gitignore` নেই।
+- Git tree-র মোট tracked file size 821,022,809 bytes; `audio/` 679,611,525 bytes; `data/` 130,012,520 bytes। এগুলো Git tree size, Git history/clone size নয়।
+
+---
+
 ## Phase 0 — Findings Revalidation & Baseline
 
 - [ ] ছয়টি collection-এর প্রতিটি `chapter-*.js` থেকে actual record count গণনা করে `meta.json` ও `chapters.json`-এর সঙ্গে মেলানো; বর্তমানে metadata total ৩৪,৩২৯ এবং chapter file ৩৩৭টি—এটি per-record count দিয়ে এখনো প্রমাণিত নয়।
