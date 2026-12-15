@@ -53,11 +53,11 @@ if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArr
   for (const [name, required] of Object.entries(requiredPlatforms)) {
     const platform = manifest.platforms[name];
     if (!platform || typeof platform !== "object" || Array.isArray(platform)) {
-      fail(\`platforms.\${name} must be an object.\`);
+      fail("platforms." + name + " must be an object.");
       continue;
     }
     for (const [key, value] of Object.entries(required)) {
-      if (platform[key] !== value) fail(\`platforms.\${name}.\${key} must be "\${value}".\`);
+      if (platform[key] !== value) fail("platforms." + name + "." + key + " must be \"" + value + "\".");
     }
   }
 }
