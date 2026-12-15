@@ -6009,14 +6009,28 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if (updateMenuItem) updateMenuItem.hidden = false;
   }
 
+  function validateUpdateManifest(manifest){
+    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) throw new Error('আপডেট তথ্যের গঠন সঠিক নয়।');
+    if (Number(manifest.manifest_version) !== 2 || typeof manifest.version !== 'string' || !/^v\\d+\\.\\d+\\.\\d+$/.test(manifest.version)) throw new Error('আপডেটের version সঠিক নয়।');
+    if (!Array.isArray(manifest.files) || !manifest.files.length) throw new Error('আপডেটের file list খালি।');
+    var seen = new Set();
+    var sum = 0;
+    manifest.files.forEach(function(file){
+      if (!file || typeof file.url !== 'string' || file.url.indexOf('./') !== 0 || file.url.indexOf('../') !== -1 || file.url.indexOf('?') !== -1 || file.url.indexOf('#') !== -1) throw new Error('আপডেটের file path সঠিক নয়।');
+      if (!Number.isSafeInteger(file.bytes) || file.bytes <= 0 || seen.has(file.url)) throw new Error('আপডেটের file entry সঠিক নয়: ' + file.url);
+      seen.add(file.url);
+      sum += file.bytes;
+    });
+    if (!Number.isSafeInteger(manifest.size_bytes) || manifest.size_bytes !== sum) throw new Error('আপডেটের মোট file size-এর সঙ্গে manifest মেলে না।');
+    return true;
+  }
+
   async function checkAppUpdate(registration){
     try {
       var response = await fetch('./update.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Update information unavailable');
       var manifest = await response.json();
-      if (!manifest || typeof manifest.version !== 'string' || !Array.isArray(manifest.files)) {
-        throw new Error('Invalid update information');
-      }
+      validateUpdateManifest(manifest);
       appUpdateState.currentVersion = appVersion();
       appUpdateState.manifest = manifest;
       appUpdateState.registration = registration || appUpdateState.registration;
