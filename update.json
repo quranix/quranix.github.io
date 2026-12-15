@@ -1,9 +1,8 @@
 {
-  "version": "v2.0.345",
+  "version": "v2.0.346",
   "changes": [
-    "ইনস্টল করা PWA-এর ম্যানুয়াল আপডেটে সব CORE_ASSETS অন্তর্ভুক্ত করা হয়েছে; Tafsir, Cloud Sync, Quran data, font ও icon পুরোনো cache থেকে আটকে থাকবে না।",
-    "Update-এর আগে manifest-এর core asset coverage যাচাই এবং download শেষে প্রতিটি ফাইলের byte size মিলিয়ে দেখা হবে; mismatch হলে নতুন cache বাতিল হবে।",
-    "update.json-এর ফাইলভিত্তিক ও মোট byte size প্রকৃত repository size অনুযায়ী হালনাগাদ করা হয়েছে।"
+    "PWA manual updater: সব core asset manifest-এ আছে এবং file size mismatch হলে update reject হয়।",
+    "Bukhari-র ৯৮টি অধ্যায়ের প্রকৃত hadith_count সংশোধন করা হয়েছে।"
   ],
   "files": [
     {
@@ -145,9 +144,13 @@
     {
       "url": "./js/cloud-sync.js",
       "bytes": 22513
+    },
+    {
+      "url": "./data/hadith/bukhari/chapters.json",
+      "bytes": 14407
     }
   ],
-  "size_bytes": 8236018,
+  "size_bytes": 8250425,
   "manifest_version": 2,
   "platforms": {
     "browser": {

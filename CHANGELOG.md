@@ -1,3 +1,8 @@
+## v2.0.346 (2026-12-15)
+
+* Bukhari-র ৯৮টি অধ্যায়ের `hadith_count` chapter file-এর প্রকৃত record count অনুযায়ী সংশোধন করা হয়েছে; মোট ৭,৫৮৯ অপরিবর্তিত।
+* PWA update manifest-এ সংশোধিত Bukhari chapter metadata যুক্ত করা হয়েছে।
+
 ## v2.0.345 (2026-12-15)
 
 * PWA ম্যানুয়াল আপডেটের manifest-এ সব core asset অন্তর্ভুক্ত করা হয়েছে, যাতে পুরোনো cache থেকে Tafsir, Cloud Sync, Quran data, font ও icon আটকে না থাকে।
