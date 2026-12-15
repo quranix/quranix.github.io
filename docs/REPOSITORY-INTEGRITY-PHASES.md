@@ -20,7 +20,7 @@
 এখানে বর্তমান `main`-এ যাচাইকৃত অবস্থা, সংশোধিত finding এবং এখনো খোলা ঝুঁকি আলাদা করে রাখা হয়েছে।
 
 ### PWA / Update
-- PWA updater fix commits `72b9307`, `abbf3b2`, `a8e0abd` ও `97b7ce4`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset manifest-এ রাখা হয়েছে; এখন ৪০টি file আছে। সর্বশেষ manifest size sum 8,974,590 bytes।
+- PWA updater fix commits `72b9307`, `abbf3b2`, `a8e0abd` ও `97b7ce4`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset manifest-এ রাখা হয়েছে; এখন ৪০টি file আছে। সর্বশেষ manifest size sum 8,974,548 bytes।
 - Manual updater এখন manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করে।
 - `LAZY_ASSETS`-এ থাকা অনুপস্থিত `images/mushaf-indopak-plain.svg.gz` reference সরানো হয়েছে; plain SVG repository-তে আছে এবং Android preparation script compressed file না পেলে plain SVG রাখে।
 - `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.350`; Android Gradle versionCode/versionName-ও 350 / 2.0.350।
@@ -41,7 +41,7 @@
 - Tracker iframe-এর `qxTrackerSource` থেকে hard-coded GitHub Pages `<base>` সরানো হয়েছে; relative font path এখন parent app origin অনুসরণ করে।
 - Android manifest-এ `android:allowBackup="true"`।
 - Root `.gitignore` যোগ হয়েছে; `node_modules`, generated `www`, Gradle/build output, IDE files, local signing artifacts ও `.env` ignore করে।
-- Git tree-র মোট tracked file size 821,022,809 bytes; `audio/` 679,611,525 bytes; `data/` 130,012,520 bytes। এগুলো Git tree size, Git history/clone size নয়।
+- Git tree-র মোট tracked file size 821,033,178 bytes (783 MiB); `audio/` 679,611,525 bytes; `data/` 130,013,120 bytes। GitHub API repository size 736,894 KB। GitHub Pages published-site maximum 1 GB; বর্তমান tree-তে প্রায় 241 MiB theoretical headroom আছে।
 
 ---
 
@@ -169,7 +169,7 @@
 
 ### 5.4 Repository size & ignore rules
 
-- [ ] Audio/data size ও GitHub Pages deployment limit-এর বর্তমান অবস্থা যাচাই।
+- বর্তমান tree 783 MiB; GitHub Pages-এর published-site maximum 1 GB ও source repository recommended limit 1 GB। Audio প্রায় 680 MB; বর্তমান অবস্থায় limit-এর নিচে, কিন্তু নতুন বড় audio/data যোগের আগে size monitor করতে হবে।
 - [ ] কোনো existing audio বা Hadith data user approval ছাড়া সরানো/কমপ্রেস নয়।
 
 ## Phase 6 — Full Regression & Release Verification
