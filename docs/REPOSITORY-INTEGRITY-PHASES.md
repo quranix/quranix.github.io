@@ -160,11 +160,13 @@
 
 ### 5.2 Android Auto Backup privacy
 
-- `android:allowBackup="true"` আছে; `fullBackupContent` বা `dataExtractionRules` নেই, তাই কোনো explicit include/exclude policy নির্ধারিত নয়।
-- Android-এর default Auto Backup বেশিরভাগ app data (যেমন internal files, databases, shared preferences) অন্তর্ভুক্ত করে; cache/code-cache/no-backup directories বাদ। Android 12+ target app-এ আলাদা `data-extraction-rules` দিয়ে cloud backup ও device transfer আলাদা নিয়ন্ত্রণ করা যায়।
-- Native Drive access token `MainActivity` থেকে JS-এ return হয় এবং `js/cloud-sync.js`-এ memory variable-এ থাকে; app code-এ token persistence পাওয়া যায়নি। Credential Manager credential Google-এর system service পরিচালনা করে।
-- WebView localStorage backup/restore বাস্তব device-এ পরীক্ষা হয়নি; এর অন্তর্ভুক্তি নিশ্চিত ধরে নেওয়া যাবে না।
-- **সিদ্ধান্ত:** এখনই `allowBackup` বন্ধ বা blanket exclusion যোগ করা হয়নি—এতে local user data restore অকারণে হারাতে পারে। Device restore test ও backup scope decision বাকি।
+- `android/app/src/main/AndroidManifest.xml`-এ `android:allowBackup="true"`; `fullBackupContent` ও `dataExtractionRules` নেই। `android/variables.gradle`-এ `targetSdkVersion = 37`।
+- `android/app/src/main/res/xml/`-এ `backup_rules.xml` ও `data_extraction_rules.xml` নেই। Android-এর default Auto Backup policy তাই কার্যকর; cloud backup/device transfer-এর জন্য app-নির্দিষ্ট include/exclude policy নেই।
+- `MainActivity.resolveDriveAuthorization()` access token Capacitor response-এ JS-এ ফেরত দেয়। `js/cloud-sync.js`-এ `driveToken` কেবল in-memory variable; `localStorage`/IndexedDB/file-এ token লেখার code পাওয়া যায়নি।
+- Native Google account sign-in `QuranixGoogleAuthPlugin`-এ AndroidX Credential Manager দিয়ে হয়; plugin code credential/token নিজে স্থায়ীভাবে সংরক্ষণ করে না। Credential state Google/Android credential service পরিচালনা করে।
+- `js/cloud-sync.js`-এ `qx_cloud_auto_backup_v1` নামে localStorage key-তে শুধু auto-backup on/off preference রাখা হয়; এটি OAuth token নয়।
+- WebView `localStorage`/IndexedDB এবং app-এর user data Android Auto Backup-এ বাস্তবে কীভাবে অন্তর্ভুক্ত হচ্ছে, তা device restore test ছাড়া নিশ্চিত নয়।
+- **সিদ্ধান্ত:** `allowBackup` এখনই বন্ধ করা বা blanket exclusion যোগ করা হবে না। Token persistence পাওয়া যায়নি বলে token-নির্দিষ্ট exclusion-এরও প্রমাণিত প্রয়োজন নেই; কিন্তু user data restore অক্ষত রাখার নীতি নির্ধারণ ও device test ছাড়া backup policy পরিবর্তন ঝুঁকিপূর্ণ।
 
 ### 5.3 Asset cleanup
 
