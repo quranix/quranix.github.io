@@ -1125,30 +1125,28 @@ function renderMySpace(){
   const savedCount = (function(){ try{ return (typeof saved !== "undefined" && saved && Array.isArray(saved.items)) ? saved.items.length : 0; }catch(e){ return 0; } })();
   const groups = [
     {
-      title: "আমার পড়া",
+      title: "আমার সংরক্ষণ",
       items: [
         { id:"saved", icon:"bookmark", title:"বুকমার্ক ও সংরক্ষিত", sub: savedCount? (toBn(savedCount)+" টি সংরক্ষিত আইটেম") : "বুকমার্ক, ফেভারিট ও সংরক্ষিত আইটেম", action:function(){ setMode("saved"); } },
         { id:"highlights", icon:"palette", title:"হাইলাইট", sub: highlightsCount? (toBn(highlightsCount)+" টি আয়াত হাইলাইট করা") : "রঙিন মার্ক করা আয়াত", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("highlights"); else setMode("saved"); } },
         { id:"notes", icon:"edit_note", title:"নোট", sub: notesCount? (toBn(notesCount)+" টি নোট") : "আয়াতে যোগ করা ব্যক্তিগত নোট", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("notes"); else setMode("saved"); } },
+        { id:"collections", icon:"collections_bookmark", title:"স্টাডি কালেকশন", sub:"বিষয়ভিত্তিক সংগ্রহ", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("collections"); } }
+      ]
+    },
+    {
+      title: "পাঠ ও কার্যক্রম",
+      items: [
         { id:"history", icon:"history", title:"পাঠের ইতিহাস", sub: historyCount? (toBn(historyCount)+" টি সাম্প্রতিক পাঠ") : "সাম্প্রতিক পাঠের তালিকা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("history"); } },
-        { id:"audio_resume", icon:"play_circle", title:"অডিও চালিয়ে যান", sub: audioLast? ("সূরা "+audioLast.s+" · আয়াত "+audioLast.a) : "শেষ অডিও থেকে শুরু করুন", action:function(){ if(window.qxResumeLastAudio) { if(!window.qxResumeLastAudio()) showToast("কোনো অডিও ইতিহাস নেই"); } } }
+        { id:"audio_resume", icon:"play_circle", title:"অডিও চালিয়ে যান", sub: audioLast? ("সূরা "+audioLast.s+" · আয়াত "+audioLast.a) : "শেষ অডিও থেকে শুরু করুন", action:function(){ if(window.qxResumeLastAudio) { if(!window.qxResumeLastAudio()) showToast("কোনো অডিও ইতিহাস নেই"); } } },
+        { id:"progress", icon:"query_stats", title:"পাঠের অগ্রগতি", sub:"পড়ার অগ্রগতি ও পরিসংখ্যান", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("progress"); } }
       ]
     },
     {
       title: "অধ্যয়ন ও আমল",
       items: [
-        { id:"progress", icon:"query_stats", title:"অগ্রগতি", sub:"পড়ার অগ্রগতি ও পরিসংখ্যান", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("progress"); } },
-        { id:"collections", icon:"collections_bookmark", title:"স্টাডি কালেকশন", sub:"বিষয়ভিত্তিক সংগ্রহ", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("collections"); } },
         { id:"flashcards", icon:"style", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } },
         { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"প্রতিদিনের অগ্রগতি ও হিসাব", action:function(){ setMode("tracker"); } },
         { id:"khatam", icon:"calendar_month", title:"খতম প্ল্যান", sub:"কুরআন পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); } }
-      ]
-    },
-    {
-      title: "অ্যাপ ও ডেটা",
-      items: [
-        { id:"downloads", icon:"download", title:"ডাউনলোড ম্যানেজার", sub:"অফলাইন কনটেন্ট", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("downloads"); } },
-        { id:"backup", icon:"save", title:"ব্যাকআপ ও রিস্টোর", sub:"ব্যক্তিগত ডেটা সংরক্ষণ ও পুনরুদ্ধার", action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("backup"); } }
       ]
     }
   ];
@@ -1169,18 +1167,24 @@ function renderMySpace(){
         })
       };
     });
-    app.appendChild(qxPageTools("myspace", editGroups, draw));
-
-    const strip = mk("div", "qx-ms-stats");
-    stats.forEach(function(st){
-      const chip = mk("button", "qx-ms-stat");
-      chip.type = "button";
-      chip.appendChild(mk("b", "", toBn(st.n)));
-      chip.appendChild(mk("span", "", st.label));
-      chip.onclick = st.action;
-      strip.appendChild(chip);
-    });
-    app.appendChild(strip);
+    const tools = qxPageTools("myspace", editGroups, draw);
+    const profileBtn = document.createElement("button");
+    profileBtn.type = "button";
+    profileBtn.className = "qx-tool-btn";
+    profileBtn.setAttribute("aria-label", "প্রোফাইল");
+    profileBtn.title = "প্রোফাইল";
+    profileBtn.innerHTML = '<span class="ms" aria-hidden="true">account_circle</span>';
+    profileBtn.onclick = function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("profile"); };
+    const statsBtn = document.createElement("button");
+    statsBtn.type = "button";
+    statsBtn.className = "qx-tool-btn";
+    statsBtn.setAttribute("aria-label", "বিস্তারিত পরিসংখ্যান");
+    statsBtn.title = "পরিসংখ্যান";
+    statsBtn.innerHTML = '<span class="ms" aria-hidden="true">query_stats</span>';
+    statsBtn.onclick = function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("stats"); };
+    tools.appendChild(statsBtn);
+    tools.appendChild(profileBtn);
+    app.appendChild(tools);
 
     const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("myspace");
     groups.forEach(function(group){
@@ -1434,8 +1438,32 @@ function renderMySpace(){
     });
   }
 
+  function renderMySpaceUtilityPage(title, description, icon, actionLabel, action){
+    renderListPage(title, function(app){
+      const card = _mk("div", "ayah qx-sec-card");
+      const row = _mk("div", "no");
+      row.appendChild(_mk("span", "ms", icon));
+      row.appendChild(_mk("b", "", title));
+      card.appendChild(row);
+      card.appendChild(_mk("p", "qx-muted", description));
+      if(actionLabel && typeof action === "function"){
+        const button = _mk("button", "qx-btn", actionLabel);
+        button.type = "button";
+        button.onclick = action;
+        card.appendChild(button);
+      }
+      app.appendChild(card);
+    });
+  }
+
   window.qxMySpaceOpen = function(type){
     switch(type){
+      case "profile":
+        renderMySpaceUtilityPage("প্রোফাইল", "Google অ্যাকাউন্ট, Cloud Sync ও অ্যাকাউন্ট সেটিংস পরবর্তী Phase-এ যুক্ত হবে।", "account_circle");
+        break;
+      case "stats":
+        renderProgress();
+        break;
       case "highlights": renderHighlights(); break;
       case "notes": renderNotes(); break;
       case "history": renderHistory(); break;
