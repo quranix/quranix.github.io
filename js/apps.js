@@ -1674,7 +1674,8 @@ async function exportUserBackup(){
       })()
     }
   };
-  const text = JSON.stringify(backup, null, 2);
+  window.qxGetBackupJson = function(){ return JSON.stringify(backup, null, 2); };
+  const text = window.qxGetBackupJson();
   const fname = `quranix-backup-${todayStr()}.json`;
   const CapP = window.Capacitor && window.Capacitor.Plugins;
   if (CapP && CapP.Filesystem && CapP.Share) {
@@ -4300,6 +4301,15 @@ function qxHandleShareTarget(){
   // ---- BACKUP / SOURCE ----
   function renderBackupPopup(){
     box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর') + '<button class="pp-btn" id="ppExport">{{share}} ব্যাকআপ ডাউনলোড</button><div style="height:8px"></div><button class="pp-btn" id="ppImport" style="background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{download}} ব্যাকআপ রিস্টোর</button><input type="file" id="ppFile" accept=".json,application/json" style="display:none">';
+    var cloudWrap=document.createElement('div');
+    cloudWrap.id='qxCloudSyncControls';
+    cloudWrap.style.margin='14px 0 10px';
+    cloudWrap.style.padding='12px';
+    cloudWrap.style.border='1px solid var(--qx-border)';
+    cloudWrap.style.borderRadius='12px';
+    cloudWrap.innerHTML='<div style="font-weight:700;margin-bottom:6px">Google Account · Cloud Sync</div><div class="pp-mini" style="margin-bottom:8px">Android APK ও ওয়েবসাইটে একই Google Account ব্যবহার করে ব্যক্তিগত ডেটা ব্যাকআপ ও Restore করুন।</div>';
+    box.insertBefore(cloudWrap, document.getElementById('ppExport'));
+    if(window.QXCloudSync) window.QXCloudSync.render(cloudWrap);
     var backupNote=document.createElement('div');
     backupNote.className='pp-mini';
     backupNote.style.marginBottom='10px';
