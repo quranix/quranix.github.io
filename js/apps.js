@@ -5874,16 +5874,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     if (grid) grid.classList.toggle('qx-has-update', !!appUpdateState.available);
     var updateMenuItem = document.querySelector('[data-popup="app-update"]');
     if (updateMenuItem) updateMenuItem.classList.toggle('qx-has-update', !!appUpdateState.available);
-    var standalonePwa = false;
-    try {
-      standalonePwa = !!((window.matchMedia && (
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.matchMedia('(display-mode: fullscreen)').matches ||
-        window.matchMedia('(display-mode: minimal-ui)').matches ||
-        window.matchMedia('(display-mode: window-controls-overlay)').matches
-      )) || window.navigator.standalone === true);
-    } catch(error) {}
-    if (updateMenuItem) updateMenuItem.hidden = !standalonePwa;
+    if (updateMenuItem) updateMenuItem.hidden = false;
   }
 
   async function checkAppUpdate(registration){
