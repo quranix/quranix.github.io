@@ -1,9 +1,10 @@
 {
-  "generated": "2026-05-13",
+  "generated": "2026-12-15",
   "summary": {
     "collections": 6,
     "totalHadith": 34329,
-    "totalChunks": 343
+    "totalChunks": 337,
+    "chapterFiles": 337
   },
   "collections": {
     "abudawud": {
@@ -15,7 +16,9 @@
         43
       ],
       "hasChapterZero": false,
-      "sizeMB": 15.47
+      "sizeMB": 15.47,
+      "emptyArabic": 0,
+      "schemaFlaggedRecords": 0
     },
     "bukhari": {
       "totalHadith": 7589,
@@ -26,7 +29,9 @@
         97
       ],
       "hasChapterZero": true,
-      "sizeMB": 27.87
+      "sizeMB": 27.85,
+      "emptyArabic": 9,
+      "schemaFlaggedRecords": 62
     },
     "ibnmajah": {
       "totalHadith": 4343,
@@ -37,7 +42,9 @@
         37
       ],
       "hasChapterZero": true,
-      "sizeMB": 10.91
+      "sizeMB": 10.9,
+      "emptyArabic": 5,
+      "schemaFlaggedRecords": 10
     },
     "muslim": {
       "totalHadith": 7360,
@@ -48,7 +55,9 @@
         56
       ],
       "hasChapterZero": true,
-      "sizeMB": 22.24
+      "sizeMB": 22.22,
+      "emptyArabic": 0,
+      "schemaFlaggedRecords": 0
     },
     "nasai": {
       "totalHadith": 5765,
@@ -59,7 +68,9 @@
         51
       ],
       "hasChapterZero": true,
-      "sizeMB": 15.23
+      "sizeMB": 15.22,
+      "emptyArabic": 86,
+      "schemaFlaggedRecords": 112
     },
     "tirmidhi": {
       "totalHadith": 3998,
@@ -70,19 +81,21 @@
         49
       ],
       "hasChapterZero": false,
-      "sizeMB": 15.72
+      "sizeMB": 15.67,
+      "emptyArabic": 74,
+      "schemaFlaggedRecords": 129
     }
   },
   "language": {
     "totalRecords": 34329,
     "emptyBn": 0,
     "emptyEn": 0,
-    "bnWithArabic": 2540
+    "bnWithArabic": 2540,
+    "emptyArabic": 174,
+    "schemaFlaggedRecords": 313,
+    "recordLevelAudit": "2026-12-15: all 337 chapter files parsed; each collection total matches meta.json and chapters.json. Arabic-empty and schema-flagged counts are per-record counts."
   },
   "integration": {
-    "quranJs": "renderHadith updated - 6 books top, QX bottom",
-    "hadithJs": "data/hadith.js merged QX_HADITH + ayat style card",
-    "indexHtml": "v2.0.95 script order quran.js -> data/hadith.js -> apps.js",
-    "appsJs": "no update needed"
+    "status": "Historical snapshot from 2026-05-13; not re-audited in the 2026-12-15 record-level data pass."
   }
 }
