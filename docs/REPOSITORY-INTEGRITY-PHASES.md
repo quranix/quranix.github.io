@@ -130,11 +130,13 @@
 - [ ] সংশ্লিষ্ট শব্দের lookup, diacritics stripping ও prefix fallback regression test।
 - [ ] Dictionary change-এ unrelated translation entry হারায়নি তা যাচাই।
 
-### 4.2 Function reassignment wrappers
+### 4.2 Function reassignment wrappers — source review complete
 
-- [ ] `setMode`, `openSurah`, `openJuz`, `triggerPrayerAlert` declaration ও পরবর্তী wrapper assignment-এর বর্তমান ব্যবহার যাচাই।
-- [ ] প্রতিটি wrapper-এর original function, call order, closure ও this/context dependency বোঝা।
-- [ ] Minimal safe refactor; behavior change ছাড়া অপ্রয়োজনীয় architecture rewrite নয়।
+- `setMode`-এর wrapper in-app navigation state/history update করে তারপর original `setMode` call করে।
+- `openSurah` ও `openJuz` wrapper reader history state push করে, তারপর `js/quran.js`-এর async original function call করে; original function-এ `this` dependency দেখা যায়নি।
+- `triggerPrayerAlert` wrapper original alert call-এর return value বজায় রেখে hidden app-এর badge দেখায়।
+- এগুলো deliberate feature wrappers; source inspection-এ এখনই refactor করার মতো scope/closure defect পাওয়া যায়নি। Runtime regression test এখনো বাকি।
+
 - [ ] Mode switch, Surah open, Juz open ও prayer alert regression test।
 
 ### 4.3 Variable scope/redeclaration
