@@ -262,6 +262,7 @@ self.addEventListener('message', event => {
 
       const cache = await caches.open(CACHE);
       await copyCacheEntries(previousCache, cache);
+      await syncCachedLazyAssets(cache, previousCache);
 
       const updated = new Set();
       let completedBytes = 0;
