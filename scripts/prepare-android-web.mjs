@@ -59,7 +59,7 @@ await rm(join(output, 'data', 'districts'), {
 // If a plain SVG is already present, keep it unchanged.
 for (const name of ['plain', 'star']) {
   const source = join(output, 'images', `mushaf-indopak-${name}.svg.gz`);
-  const destination = join(output, 'images', `mushaf-indopak-${name}.svg');
+  const destination = join(output, 'images', `mushaf-indopak-${name}.svg`);
 
   let hasCompressedSource = true;
 
