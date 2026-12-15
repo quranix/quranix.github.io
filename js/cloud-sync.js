@@ -117,6 +117,7 @@
       const result=await plugin.authorizeDrive();
       if(!result || !result.accessToken) throw new Error("Google Drive permission পাওয়া যায়নি।");
       driveToken=result.accessToken;
+      if(autoBackupEnabled()){ lastDataSignature=null; scheduleAutoBackup(1000); }
       if(result.email && user && result.email.toLowerCase()!==user.email.toLowerCase()) throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
       return driveToken;
     }
@@ -135,7 +136,9 @@
               const info=await infoResponse.json();
               if(user && info.email && info.email.toLowerCase()!==user.email.toLowerCase()) throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
               user={email:info.email||user.email,name:info.name||user.name,picture:info.picture||user.picture};
-              driveToken=response.access_token; emit(); resolve(driveToken);
+              driveToken=response.access_token;
+              if(autoBackupEnabled()){ lastDataSignature=null; scheduleAutoBackup(1000); }
+              emit(); resolve(driveToken);
             }catch(e){reject(e);}
           }
         });
