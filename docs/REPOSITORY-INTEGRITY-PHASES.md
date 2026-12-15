@@ -20,7 +20,7 @@
 নিচের বিষয়গুলো বর্তমান `main` source/tree থেকে পাওয়া; এগুলো এখনো fix করা হয়নি।
 
 ### PWA / Update
-- PWA update fix `72b9307`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset-এর সবগুলো `update.json`-এ যোগ করা হয়েছে; এখন ৩৫টি file আছে। File-size mismatch দূর হয়েছে; manifest sum ও repository tree-র প্রকৃত sum—দুটিই 8,236,018 bytes।
+- PWA update fix `72b9307`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset-এর সবগুলো `update.json`-এ যোগ করা হয়েছে; এখন ৩৬টি file আছে। Bukhari chapter metadata-সহ manifest-এর size sum 8,250,425 bytes।
 - Manual updater এখন manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করে।
 - `LAZY_ASSETS`-এ `images/mushaf-indopak-plain.svg.gz` আছে, কিন্তু বর্তমান Git tree-তে ফাইলটি নেই।
 - `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.344`।
@@ -29,7 +29,7 @@
 - `js/tafsir.js`-এ `ttsStopAll()`-এর একটি call আছে; ওই ফাইলে definition নেই।
 - `js/mushaf.js`-এ `showPage()` IIFE-র ভিতরে declared, কিন্তু `window.showPage` বা `window.qxShowMushafPage` export নেই। `js/core.js`-এ চারটি জায়গায় global `showPage` দিয়ে Mushaf restore করার চেষ্টা আছে।
 - `data/hadith.js` ফাইলটি আছে; এতে `QX_HADITH`-এর guarded references আছে, কিন্তু declaration/assignment পাওয়া যায়নি। `index.html`-এর script order-এ আলাদা QX_HADITH data script-ও নেই।
-- `data/hadith/bukhari/chapters.json`-এ ৯৮টি entry-র সব `hadith_count` শূন্য; `meta.json.totalHadith` ৭,৫৮৯।
+- Bukhari-র ৯৮টি chapter file record-level parse করে গোনা হয়েছে: মোট ৭,৫৮৯; প্রতিটি file header-এর count মিলে। `chapters.json`-এর সব `hadith_count` শূন্য ছিল—সেগুলো সংশোধন করে ৯৮টি count-এর যোগফল ৭,৫৮৯ করা হয়েছে (commit `1f0084d`); PWA manifest-এ ফাইলটি যোগ করা হয়েছে।
 - অন্য পাঁচটি collection-এর `chapters.json` count sum তাদের meta total-এর সঙ্গে মেলে। তবে chapter JS file থেকে actual record count এখনো independently গণনা হয়নি।
 - তিনটি metadata file-এর `generatedAt` পুরোনো: Ibn Majah, Muslim ও Nasai—2026-05-13। `quranix-report-updated.json`-ও 2026-05-13; সেখানে `totalChunks: 343`, কিন্তু বর্তমান tree-তে chapter JS file ৩৩৭টি।
 
