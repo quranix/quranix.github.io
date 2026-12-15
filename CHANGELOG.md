@@ -1,3 +1,7 @@
+## v2.0.352 (2026-12-15)
+
+* Update popup দেখানোর আগেই `update.json`-এর manifest version, schema version, file path, duplicate entry, positive byte size এবং declared total size যাচাই করা হয়। Invalid manifest হলে update available হিসেবে দেখানো হবে না; Service Worker-এর preflight validation-ও বহাল।
+
 ## v2.0.351 (2026-12-15)
 
 * Manual PWA update-এর সময় আগের cache থেকে কপি করা previously-cached lazy assets এখন `syncCachedLazyAssets()` দিয়ে ETag/Last-Modified conditional request-এ revalidate হয়। আগে cache না হওয়া lazy assets download হয় না; network failure হলে আগের cached copy থাকে।
