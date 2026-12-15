@@ -1456,10 +1456,66 @@ function renderMySpace(){
     });
   }
 
+  function renderMySpaceProfilePage(){
+    renderListPage("প্রোফাইল", function(app){
+      const account = _mk("section", "ayah qx-sec-card");
+      const accountHead = _mk("div", "no");
+      accountHead.appendChild(_mk("span", "ms", "account_circle"));
+      accountHead.appendChild(_mk("b", "", "Google Account"));
+      account.appendChild(accountHead);
+      account.appendChild(_mk("p", "qx-muted", "Google Account যুক্ত করে Cloud Sync ব্যবহার করুন। Guest Mode-এও অ্যাপের সব লোকাল ফিচার ব্যবহার করা যাবে।"));
+      const accountControls = _mk("div", "qx-profile-account-controls");
+      if(window.QXCloudSync && typeof window.QXCloudSync.renderAccount === "function"){
+        window.QXCloudSync.renderAccount(accountControls);
+      }else{
+        accountControls.appendChild(_mk("p", "qx-muted", "Cloud Sync মডিউল লোড হয়নি।"));
+      }
+      account.appendChild(accountControls);
+      app.appendChild(account);
+
+      function addAction(icon, title, sub, action){
+        const button = _mk("button", "qx-row qx-profile-action");
+        button.type = "button";
+        button.appendChild(_mk("span", "ms", icon));
+        const label = _mk("span", "qx-profile-action-label");
+        label.appendChild(_mk("b", "", title));
+        label.appendChild(_mk("small", "", sub));
+        button.appendChild(label);
+        button.appendChild(_mk("span", "ms", "chevron_right"));
+        button.onclick = action;
+        app.appendChild(button);
+      }
+
+      const backupTitle = _mk("h4", "qx-profile-section-title", "ব্যাকআপ ও ডেটা");
+      app.appendChild(backupTitle);
+      addAction("backup", "Backup & Restore", "লোকাল ব্যাকআপ তৈরি ও আগের ডেটা Restore", function(){
+        if(typeof window.openGridPopup === "function") window.openGridPopup("backup");
+        else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
+      });
+      const local = _mk("div", "ayah qx-sec-card");
+      const localHead = _mk("div", "no");
+      localHead.appendChild(_mk("span", "ms", "phone_android"));
+      localHead.appendChild(_mk("b", "", "Local Data"));
+      local.appendChild(localHead);
+      local.appendChild(_mk("p", "qx-muted", "বুকমার্ক, নোট, পাঠের ইতিহাস ও অন্যান্য ব্যক্তিগত ডেটা এই ডিভাইসে সংরক্ষিত থাকে। অফলাইনে ব্যবহার করা যায়। ডিভাইস বদলানোর আগে Backup রাখুন।"));
+      app.appendChild(local);
+
+      const settingsTitle = _mk("h4", "qx-profile-section-title", "অ্যাপ");
+      app.appendChild(settingsTitle);
+      addAction("palette", "রং ও থিম", "Light · Dark · System", function(){
+        if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("appearance");
+        else if(typeof showToast === "function") showToast("Appearance সেটিংস এখন খোলা যাচ্ছে না।");
+      });
+      addAction("info", "Quranix সম্পর্কে", "অ্যাপের পরিচিতি ও তথ্যসূত্র", function(){
+        if(typeof window.openGridPopup === "function") window.openGridPopup("about");
+      });
+    });
+  }
+
   window.qxMySpaceOpen = function(type){
     switch(type){
       case "profile":
-        renderMySpaceUtilityPage("প্রোফাইল", "Google অ্যাকাউন্ট, Cloud Sync ও অ্যাকাউন্ট সেটিংস পরবর্তী Phase-এ যুক্ত হবে।", "account_circle");
+        renderMySpaceProfilePage();
         break;
       case "stats":
         renderProgress();
