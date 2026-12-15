@@ -15,25 +15,25 @@
 
 ---
 
-## Phase 0 — বর্তমান source-verified findings (2026-12-15)
+## Phase 0 — বর্তমান source-verified baseline ও resolved findings (2026-12-15)
 
-নিচের বিষয়গুলো বর্তমান `main` source/tree থেকে পাওয়া; এগুলো এখনো fix করা হয়নি।
+এখানে বর্তমান `main`-এ যাচাইকৃত অবস্থা, সংশোধিত finding এবং এখনো খোলা ঝুঁকি আলাদা করে রাখা হয়েছে।
 
 ### PWA / Update
-- PWA update fix `72b9307`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset-এর সবগুলো `update.json`-এ যোগ করা হয়েছে; এখন ৪০টি file আছে। Bukhari ও Tirmidhi সংশোধিত chapter file-সহ manifest size sum 8,973,993 bytes।
+- PWA updater fix commits `72b9307`, `abbf3b2`, `a8e0abd` ও `97b7ce4`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset manifest-এ রাখা হয়েছে; এখন ৪০টি file আছে। সর্বশেষ manifest size sum 8,974,720 bytes।
 - Manual updater এখন manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করে।
 - `LAZY_ASSETS`-এ `images/mushaf-indopak-plain.svg.gz` আছে, কিন্তু বর্তমান Git tree-তে ফাইলটি নেই।
-- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.347`।
+- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.348`।
 
 ### Tafsir / Mushaf / Hadith
-- `js/tafsir.js`-এ `ttsStopAll()`-এর একটি call আছে; ওই ফাইলে definition নেই।
-- `js/mushaf.js`-এ `showPage()` IIFE-র ভিতরে declared, কিন্তু `window.showPage` বা `window.qxShowMushafPage` export নেই। `js/core.js`-এ চারটি জায়গায় global `showPage` দিয়ে Mushaf restore করার চেষ্টা আছে।
+- Tafsir-এর `say()` error handler থেকে undefined `ttsStopAll()` call সরানো হয়েছে; commit v2.0.348। Runtime loading/error-flow test এখনো বাকি।
+- Mushaf-এর nested `showPage()`-এর জন্য `window.qxShowMushafPage` public API যোগ করা হয়েছে এবং `js/core.js`-এর চারটি restore call নতুন API-তে নেওয়া হয়েছে; commit v2.0.348। Runtime resume/back test এখনো বাকি।
 - `data/hadith.js` ফাইলটি আছে; এতে `QX_HADITH`-এর guarded references আছে, কিন্তু declaration/assignment পাওয়া যায়নি। `index.html`-এর script order-এ আলাদা QX_HADITH data script-ও নেই।
 - Bukhari-র ৯৮টি chapter file record-level parse করে গোনা হয়েছে: মোট ৭,৫৮৯; প্রতিটি file header-এর count মিলে। `chapters.json`-এর সব `hadith_count` শূন্য ছিল—সেগুলো সংশোধন করে ৯৮টি count-এর যোগফল ৭,৫৮৯ করা হয়েছে (commit `1f0084d`); PWA manifest-এ ফাইলটি যোগ করা হয়েছে।
 - ছয়টি collection-এর ৩৩৭টি chapter file-এর record-level count যোগফল ৩৪,৩২৯; প্রতিটি collection-এর যোগফল `meta.json` ও `chapters.json` total-এর সঙ্গে মেলে। Tirmidhi-র চারটি ভুল file-header count (chapter 32, 35, 39, 43) প্রকৃত count অনুযায়ী সংশোধন করা হয়েছে (v2.0.347)।
 - Arabic-empty record: Bukhari ৯, Abu Dawud ০, Ibn Majah ৫, Muslim ০, Nasai ৮৬, Tirmidhi ৭৪—মোট ১৭৪। পুরোনো Tirmidhi ৭৬ বনাম ৭৪ অসঙ্গতি মিটেছে: বর্তমান count ৭৪।
 - `text_schema_issues`-যুক্ত record: Bukhari ৬২, Abu Dawud ০, Ibn Majah ১০, Muslim ০, Nasai ১১২, Tirmidhi ১২৯—মোট ৩১৩। পুরোনো audit-এর Bukhari ৬৩/মোট ৩১৪ বর্তমান record-level count-এ ১ বেশি ছিল।
-- তিনটি metadata file-এর `generatedAt` পুরোনো: Ibn Majah, Muslim ও Nasai—2026-05-13। `quranix-report-updated.json`-ও 2026-05-13; সেখানে `totalChunks: 343`, কিন্তু বর্তমান tree-তে chapter JS file ৩৩৭টি।
+- তিনটি metadata file-এর `generatedAt` পুরোনো: Ibn Majah, Muslim ও Nasai—2026-05-13। Report-এর record-level counts 2026-12-15-এ আপডেট হয়েছে; source/license ও integration-এর কিছু অংশ historical snapshot হিসেবে রয়ে গেছে।
 
 ### Apps / Android / Repository
 - `js/apps.js`-এর Word-by-Word dictionary object-এ পাঁচটি duplicate key: `الذين`, `شر`, `ما`, `الناس`, `كان`।
@@ -74,18 +74,11 @@
 
 ### 2.1 Tafsir: undefined `ttsStopAll()`
 
-- [ ] বর্তমান `js/tafsir.js`-এ `ttsStopAll()` call এবং পুরো repository-তে তার definition/export পুনরায় যাচাই।
-- [ ] Tafsir initialization-এ `say()` call-এর আগে undefined function call হচ্ছে কি না পরীক্ষা।
-- [ ] অপ্রাসঙ্গিক TTS call সরানো অথবা প্রকৃত TTS feature থাকলে তার valid implementation নিশ্চিত করা; শুধু guard দিয়ে প্রকৃত bug আড়াল নয়।
 - [ ] Tafsir loading state, missing data, fetch failure ও error message flow পরীক্ষা।
 - [ ] Error handler-এর ভেতরে আবার error ছুড়ে UI আটকে যাচ্ছে কি না পরীক্ষা।
 
 ### 2.2 Mushaf: Resume/Back page restoration
 
-- [ ] `js/core.js`-এর চারটি `showPage()`-নির্ভর Mushaf restore call বর্তমান code-এ পুনরায় যাচাই।
-- [ ] `js/mushaf.js`-এর IIFE-র ভেতরের `showPage()` বাইরে থেকে সত্যিই inaccessible কি না নিশ্চিত করা।
-- [ ] প্রয়োজন হলে conflict এড়াতে নির্দিষ্ট public API (যেমন `window.qxShowMushafPage`) export করা; generic global `showPage` export নয়।
-- [ ] `qxOpenMushaf` ও নতুন public page API-র parameter/initialization contract নির্ধারণ।
 - [ ] Saved Mushaf page থেকে Resume কাজ করে কি না পরীক্ষা।
 - [ ] Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
 - [ ] Madani ও Indo-Pak Mushaf—দুই layout-এ restore পরীক্ষা।
