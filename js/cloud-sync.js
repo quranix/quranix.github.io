@@ -1,0 +1,242 @@
+/* Quranix Google Account / Drive sync.
+ * Shared Drive appDataFolder format for web and native Android.
+ * OAuth authentication and Drive authorization are deliberately separate.
+ */
+(function(){
+  "use strict";
+  const CFG = window.QX_GOOGLE_CONFIG || {};
+  const CLIENT_ID = String(CFG.webClientId || "").trim();
+  const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+  const BACKUP_NAME = "quranix-cloud-backup-v1.json";
+  const GOOGLE_SCRIPT = "https://accounts.google.com/gsi/client";
+  let googleLoadPromise = null;
+  let tokenClient = null;
+  let user = null;
+  let driveToken = null;
+  let busy = false;
+
+  function isNative(){
+    try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+    catch(e){ return false; }
+  }
+  function nativePlugin(){
+    return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.QuranixGoogleAuth;
+  }
+  function toast(message){
+    if(typeof window.showToast === "function") window.showToast(message);
+    else console.info("[QX Cloud]", message);
+  }
+  function emit(){
+    window.dispatchEvent(new CustomEvent("qxcloudchange", {detail:{user:user,busy:busy,configured:!!CLIENT_ID,native:isNative()}}));
+  }
+  function decodeJwtPayload(jwt){
+    try {
+      const part=String(jwt).split(".")[1];
+      if(!part) return null;
+      const base=part.replace(/-/g,"+").replace(/_/g,"/");
+      const padded=base+"=".repeat((4-base.length%4)%4);
+      return JSON.parse(decodeURIComponent(Array.prototype.map.call(atob(padded),c=>"%"+c.charCodeAt(0).toString(16).padStart(2,"0")).join("")));
+    } catch(e){ return null; }
+  }
+  function loadGoogle(){
+    if(window.google && window.google.accounts) return Promise.resolve();
+    if(googleLoadPromise) return googleLoadPromise;
+    googleLoadPromise=new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src=GOOGLE_SCRIPT;
+      script.async=true;
+      script.defer=true;
+      script.onload=()=>window.google && window.google.accounts ? resolve() : reject(new Error("Google Identity Services unavailable"));
+      script.onerror=()=>reject(new Error("Google sign-in library could not load"));
+      document.head.appendChild(script);
+    });
+    return googleLoadPromise;
+  }
+  function requireClient(){
+    if(!CLIENT_ID) throw new Error("Google OAuth Client ID কনফিগার করা হয়নি।");
+  }
+  async function signIn(){
+    requireClient();
+    if(isNative()){
+      const plugin=nativePlugin();
+      if(!plugin || typeof plugin.signIn!=="function") throw new Error("Android Native Google Sign-in plugin এখনো যুক্ত হয়নি।");
+      const result=await plugin.signIn();
+      user={email:result.email||"",name:result.displayName||result.name||"",picture:result.profilePictureUri||""};
+      emit();
+      return user;
+    }
+    await loadGoogle();
+    return new Promise((resolve,reject)=>{
+      try{
+        window.google.accounts.id.initialize({
+          client_id:CLIENT_ID,
+          callback:(response)=>{
+            const claims=decodeJwtPayload(response.credential);
+            if(!claims || !claims.sub || !claims.email){reject(new Error("Google account identity যাচাই করা যায়নি।"));return;}
+            user={email:claims.email,name:claims.name||"",picture:claims.picture||"",sub:claims.sub};
+            emit(); resolve(user);
+          },
+          auto_select:false,
+          use_fedcm_for_prompt:true
+        });
+        window.google.accounts.id.prompt(notification=>{
+          if(notification && notification.isNotDisplayed && notification.isNotDisplayed()) reject(new Error("Google sign-in prompt দেখানো যায়নি।"));
+          else if(notification && notification.isSkippedMoment && notification.isSkippedMoment()) reject(new Error("Google sign-in বাতিল হয়েছে।"));
+        });
+      }catch(e){reject(e);}
+    });
+  }
+  async function getDriveToken(){
+    requireClient();
+    if(isNative()){
+      const plugin=nativePlugin();
+      if(!plugin || typeof plugin.authorizeDrive!=="function") throw new Error("Android Drive authorization plugin এখনো যুক্ত হয়নি।");
+      const result=await plugin.authorizeDrive();
+      if(!result || !result.accessToken) throw new Error("Google Drive permission পাওয়া যায়নি।");
+      driveToken=result.accessToken;
+      if(result.email && user && result.email.toLowerCase()!==user.email.toLowerCase()) throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
+      return driveToken;
+    }
+    await loadGoogle();
+    if(!user) await signIn();
+    return new Promise((resolve,reject)=>{
+      try{
+        if(!tokenClient){
+          tokenClient=window.google.accounts.oauth2.initTokenClient({
+            client_id:CLIENT_ID,
+            scope:"openid email profile "+DRIVE_SCOPE,
+            callback:async response=>{
+              if(response.error){reject(new Error(response.error_description||response.error));return;}
+              try{
+                const infoResponse=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+response.access_token}});
+                if(!infoResponse.ok) throw new Error("Google account information পাওয়া যায়নি।");
+                const info=await infoResponse.json();
+                if(user && info.email && info.email.toLowerCase()!==user.email.toLowerCase()) throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
+                user={email:info.email||user.email,name:info.name||user.name,picture:info.picture||user.picture};
+                driveToken=response.access_token; emit(); resolve(driveToken);
+              }catch(e){reject(e);}
+            }
+          });
+        }
+        tokenClient.requestAccessToken({prompt:"",login_hint:user && user.email});
+      }catch(e){reject(e);}
+    });
+  }
+  async function driveFetch(url,options){
+    if(!driveToken) await getDriveToken();
+    let response=await fetch(url,Object.assign({},options||{},{headers:Object.assign({},(options&&options.headers)||{},{Authorization:"Bearer "+driveToken})}));
+    if(response.status===401){
+      driveToken=null;
+      await getDriveToken();
+      response=await fetch(url,Object.assign({},options||{},{headers:Object.assign({},(options&&options.headers)||{},{Authorization:"Bearer "+driveToken})}));
+    }
+    if(!response.ok){
+      let detail="";
+      try{detail=(await response.json()).error.message||"";}catch(e){}
+      throw new Error(detail||("Google Drive error: "+response.status));
+    }
+    return response;
+  }
+  async function findBackup(){
+    const q="name = '"+BACKUP_NAME+"' and trashed = false";
+    const url="https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q="+encodeURIComponent(q)+"&pageSize=10&fields=files(id,name,modifiedTime,size)";
+    const response=await driveFetch(url);
+    const data=await response.json();
+    return (data.files||[]).sort((a,b)=>String(b.modifiedTime||"").localeCompare(String(a.modifiedTime||"")))[0]||null;
+  }
+  function getBackupText(){
+    if(typeof window.qxGetBackupJson!=="function") throw new Error("Quranix Backup module পাওয়া যায়নি।");
+    return window.qxGetBackupJson();
+  }
+  async function uploadBackup(){
+    if(busy) return;
+    busy=true;emit();
+    try{
+      const text=getBackupText();
+      const parsed=JSON.parse(text);
+      if(!parsed || parsed.app!=="Quranix" || !parsed.data) throw new Error("Local backup data invalid.");
+      const existing=await findBackup();
+      let response;
+      if(existing){
+        response=await driveFetch("https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(existing.id)+"?uploadType=media",{method:"PATCH",headers:{"Content-Type":"application/json"},body:text});
+      }else{
+        const boundary="qx_sync_"+Date.now().toString(36);
+        const metadata={name:BACKUP_NAME,mimeType:"application/json",parents:["appDataFolder"]};
+        const body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+text+"\r\n--"+boundary+"--";
+        response=await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body:body});
+      }
+      const meta=await response.json();
+      toast("Google Drive-এ Quranix Backup সংরক্ষিত হয়েছে।");
+      return meta;
+    }finally{busy=false;emit();}
+  }
+  async function restoreBackup(){
+    if(busy) return;
+    busy=true;emit();
+    try{
+      const file=await findBackup();
+      if(!file) throw new Error("Google Drive-এ Quranix Backup পাওয়া যায়নি।");
+      const response=await driveFetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(file.id)+"?alt=media");
+      const text=await response.text();
+      if(typeof window.qxSafeParseBackup!=="function" || !window.qxSafeParseBackup(text)) throw new Error("Cloud backup ফাইলটি বৈধ Quranix backup নয়।");
+      if(!window.confirm("Google Drive-এর ব্যাকআপ দিয়ে এই ডিভাইসের বর্তমান Quranix ডেটা Restore হবে। আগে বর্তমান ডেটার একটি Backup রাখুন। চালিয়ে যাবেন?")) return;
+      const fileObj=new File([text],BACKUP_NAME,{type:"application/json"});
+      await new Promise((resolve,reject)=>{
+        if(typeof window.importUserBackup!=="function"){reject(new Error("Restore module পাওয়া যায়নি।"));return;}
+        try{window.importUserBackup(fileObj,resolve);}catch(e){reject(e);}
+      });
+      toast("Google Drive Backup Restore সম্পন্ন হয়েছে।");
+    }finally{busy=false;emit();}
+  }
+  async function signOut(){
+    if(isNative()){
+      const plugin=nativePlugin();
+      if(plugin && typeof plugin.signOut==="function") await plugin.signOut();
+    }else if(driveToken && window.google && window.google.accounts && window.google.accounts.oauth2){
+      window.google.accounts.oauth2.revoke(driveToken,()=>{});
+    }
+    user=null;driveToken=null;tokenClient=null;emit();
+  }
+  function render(container){
+    if(!container) return;
+    container.innerHTML="";
+    const status=document.createElement("div");
+    status.className="pp-mini";
+    status.style.margin="8px 0";
+    status.textContent=user ? ("সংযুক্ত: "+user.email) : (CLIENT_ID ? "Google Account সংযুক্ত নয়।" : "Google OAuth Client ID সেটআপ বাকি।");
+    container.appendChild(status);
+    const sign=document.createElement("button");
+    sign.type="button";sign.className="pp-btn";sign.textContent=user?"Google Account পরিবর্তন":"Google Account দিয়ে Sign in";
+    sign.disabled=busy || !CLIENT_ID || (isNative() && !nativePlugin());
+    sign.onclick=async()=>{try{await signIn();render(container);}catch(e){toast(e.message||"Sign-in ব্যর্থ হয়েছে।");}};
+    container.appendChild(sign);
+    const connect=document.createElement("button");
+    connect.type="button";connect.className="pp-btn";connect.style.marginTop="7px";connect.textContent="Google Drive Backup / Sync অনুমতি";
+    connect.disabled=busy || !user || !CLIENT_ID;
+    connect.onclick=async()=>{try{await getDriveToken();toast("Google Drive access অনুমোদিত।");render(container);}catch(e){toast(e.message||"Drive permission পাওয়া যায়নি।");}};
+    container.appendChild(connect);
+    const upload=document.createElement("button");
+    upload.type="button";upload.className="pp-btn";upload.style.marginTop="7px";upload.textContent="Cloud Backup আপলোড";
+    upload.disabled=busy || !user || !CLIENT_ID;
+    upload.onclick=async()=>{try{await uploadBackup();}catch(e){toast(e.message||"Cloud Backup ব্যর্থ হয়েছে।");}render(container);};
+    container.appendChild(upload);
+    const restore=document.createElement("button");
+    restore.type="button";restore.className="pp-btn";restore.style.marginTop="7px";restore.textContent="Cloud Backup Restore";
+    restore.disabled=busy || !user || !CLIENT_ID;
+    restore.onclick=async()=>{try{await restoreBackup();}catch(e){toast(e.message||"Cloud Restore ব্যর্থ হয়েছে।");}render(container);};
+    container.appendChild(restore);
+    if(user){
+      const out=document.createElement("button");
+      out.type="button";out.className="pp-btn";out.style.marginTop="7px";out.style.background="var(--qx-card-bg)";out.style.color="var(--qx-text-color)";out.style.border="1px solid var(--qx-border)";out.textContent="Sign out";
+      out.disabled=busy;out.onclick=async()=>{try{await signOut();render(container);}catch(e){toast(e.message||"Sign out ব্যর্থ হয়েছে।");}};
+      container.appendChild(out);
+    }
+    if(isNative() && !nativePlugin()){
+      const note=document.createElement("div");note.className="pp-mini";note.style.marginTop="8px";note.textContent="Android-এর Native Java Google Auth plugin পরের ধাপে যুক্ত হবে।";container.appendChild(note);
+    }
+    if(!CLIENT_ID){
+      const note=document.createElement("div");note.className="pp-mini";note.style.marginTop="8px";note.textContent="Google Cloud Console থেকে Web OAuth Client ID তৈরি করে js/cloud-sync-config.js-এ বসাতে হবে। কোনো Client Secret এখানে রাখা যাবে না।";container.appendChild(note);
+    }
+  }
+  window.QXCloudSync={signIn:signIn,signOut:signOut,authorizeDrive:getDriveToken,uploadBackup:uploadBackup,restoreBackup:restoreBackup,render:render,getUser:()=>user,isConfigured:()=>!!CLIENT_ID};
+})();
