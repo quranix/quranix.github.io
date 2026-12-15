@@ -625,6 +625,14 @@
   var frame=document.createElement("iframe");frame.title="QX Tracker";frame.setAttribute("allow","clipboard-read; clipboard-write");frame.setAttribute("loading","eager");
   shell.appendChild(frame);app.replaceChildren(shell);frame.srcdoc=qxTrackerSource;
  };
+ // Route the existing Quranix Tracker entry point to the isolated experiment.
+ var qxOriginalSetMode=window.setMode;
+ if(typeof qxOriginalSetMode==="function"){
+  window.setMode=function(m){
+   qxOriginalSetMode.apply(this,arguments);
+   if(m==="tracker" && typeof window.renderTracker==="function") window.renderTracker();
+  };
+
 })();
 </script>
 <!-- [QX-TRACKER-EXPERIMENT] end -->
