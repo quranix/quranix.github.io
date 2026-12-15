@@ -22,8 +22,8 @@
 ### PWA / Update
 - PWA updater fix commits `72b9307`, `abbf3b2`, `a8e0abd` ও `97b7ce4`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset manifest-এ রাখা হয়েছে; এখন ৪০টি file আছে। সর্বশেষ manifest size sum 8,974,590 bytes।
 - Manual updater এখন manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count প্রত্যাশিত size-এর সঙ্গে না মিললে update reject করে।
-- `LAZY_ASSETS`-এ `images/mushaf-indopak-plain.svg.gz` আছে, কিন্তু বর্তমান Git tree-তে ফাইলটি নেই।
-- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.349`।
+- `LAZY_ASSETS`-এ থাকা অনুপস্থিত `images/mushaf-indopak-plain.svg.gz` reference সরানো হয়েছে; plain SVG repository-তে আছে এবং Android preparation script compressed file না পেলে plain SVG রাখে।
+- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.350`; Android Gradle versionCode/versionName-ও 350 / 2.0.350।
 
 ### Tafsir / Mushaf / Hadith
 - Tafsir-এর `say()` error handler থেকে undefined `ttsStopAll()` call সরানো হয়েছে; commit v2.0.348। Runtime loading/error-flow test এখনো বাকি।
@@ -38,9 +38,9 @@
 ### Apps / Android / Repository
 - `js/apps.js`-এর Word-by-Word dictionary-তে পাঁচটি duplicate key ছিল; প্রতিটির সর্বশেষ কার্যকর value রেখে duplicate সরানো হয়েছে (v2.0.349)।
 - `setMode`, `openSurah`, `openJuz`, `triggerPrayerAlert`-এর wrapper assignment আছে; source review-এ এগুলো navigation/history ও app-badge behavior-এর intentional wrapper, immediate scope bug পাওয়া যায়নি।
-- Tracker iframe-এর embedded `qxTrackerSource`-এ production base URL `https://quranix.github.io/` আছে।
+- Tracker iframe-এর `qxTrackerSource` থেকে hard-coded GitHub Pages `<base>` সরানো হয়েছে; relative font path এখন parent app origin অনুসরণ করে।
 - Android manifest-এ `android:allowBackup="true"`।
-- Root-এ `.gitignore` নেই।
+- Root `.gitignore` যোগ হয়েছে; `node_modules`, generated `www`, Gradle/build output, IDE files, local signing artifacts ও `.env` ignore করে।
 - Git tree-র মোট tracked file size 821,022,809 bytes; `audio/` 679,611,525 bytes; `data/` 130,012,520 bytes। এগুলো Git tree size, Git history/clone size নয়।
 
 ---
@@ -152,34 +152,23 @@
 
 ### 5.1 Tracker iframe base URL
 
-- [ ] `index.html`-এর embedded `qxTrackerSource`-এ `<base href="https://quranix.github.io/">` বর্তমানেও আছে কি না যাচাই।
-- [ ] Tracker-এর relative font, CSS, JS ও image URL inventory তৈরি।
-- [ ] Web ও Capacitor Android উভয় environment-এ asset path resolution ঠিক করা।
 - [ ] Android offline অবস্থায় Tracker font ও assets load হয় কি না পরীক্ষা।
 - [ ] Tracker-এর localStorage/data bridge ও existing functionality অক্ষত রাখা।
 
 ### 5.2 Android Auto Backup privacy
 
-- [ ] `AndroidManifest.xml`-এ `android:allowBackup="true"` বর্তমানেও আছে কি না যাচাই।
-- [ ] Android Auto Backup-এ কোন app data/preferences অন্তর্ভুক্ত হয় তা নির্ণয়।
-- [ ] Tracker data, bookmarks/saves, local preferences ও cloud-sync state-এর backup প্রয়োজনীয়তা নির্ধারণ।
-- [ ] OAuth token, authorization state বা sensitive credential backup হওয়া ঠেকাতে উপযুক্ত exclusion rule পরীক্ষা।
-- [ ] Backup policy বদলালে data loss/restore impact যাচাই।
-- [ ] User data backup অকারণে বন্ধ না করা; evidence অনুযায়ী minimal policy নির্ধারণ।
+- `android:allowBackup="true"` আছে; `fullBackupContent` বা `dataExtractionRules` নেই, তাই কোনো explicit include/exclude policy নির্ধারিত নয়।
+- Android-এর default Auto Backup বেশিরভাগ app data (যেমন internal files, databases, shared preferences) অন্তর্ভুক্ত করে; cache/code-cache/no-backup directories বাদ। Android 12+ target app-এ আলাদা `data-extraction-rules` দিয়ে cloud backup ও device transfer আলাদা নিয়ন্ত্রণ করা যায়।
+- Native Drive access token `MainActivity` থেকে JS-এ return হয় এবং `js/cloud-sync.js`-এ memory variable-এ থাকে; app code-এ token persistence পাওয়া যায়নি। Credential Manager credential Google-এর system service পরিচালনা করে।
+- WebView localStorage backup/restore বাস্তব device-এ পরীক্ষা হয়নি; এর অন্তর্ভুক্তি নিশ্চিত ধরে নেওয়া যাবে না।
+- **সিদ্ধান্ত:** এখনই `allowBackup` বন্ধ বা blanket exclusion যোগ করা হয়নি—এতে local user data restore অকারণে হারাতে পারে। Device restore test ও backup scope decision বাকি।
 
 ### 5.3 Asset cleanup
 
-- [ ] `sw.js`-এর `LAZY_ASSETS`-এ `images/mushaf-indopak-plain.svg.gz` reference বর্তমানেও আছে কি না যাচাই।
-- [ ] File web repository-তে অনুপস্থিত, কিন্তু Android preparation script generated asset তৈরি করে কি না যাচাই।
-- [ ] Web runtime-এ dead reference হলে শুধু web lazy list থেকে সরানো।
-- [ ] `scripts/prepare-android-web.mjs`-এর generated asset behavior অক্ষত রাখা।
 - [ ] Mushaf SVG duplicate/asset reference regression check।
 
 ### 5.4 Repository size & ignore rules
 
-- [ ] Repository-তে `.gitignore` অনুপস্থিত কি না যাচাই।
-- [ ] Build output, IDE metadata, OS temporary files ও local secrets-এর জন্য প্রয়োজনীয় ignore rules নির্ধারণ।
-- [ ] Existing tracked files ভুল করে untrack/delete না করা।
 - [ ] Audio/data size ও GitHub Pages deployment limit-এর বর্তমান অবস্থা যাচাই।
 - [ ] কোনো existing audio বা Hadith data user approval ছাড়া সরানো/কমপ্রেস নয়।
 
