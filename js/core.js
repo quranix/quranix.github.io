@@ -1348,9 +1348,9 @@ function renderMySpace(){
         const grid=_mk("div","qx-stats");
         grid.style.display="grid";grid.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";grid.style.gap="10px";
         items.forEach(function(item){
-          const cell=_mk("div","");
+          const cell=_mk("div","qx-ms-stat");
           cell.style.cssText="padding:13px;background:var(--qx-surface);border-radius:12px;text-align:center;min-width:0";
-          const value=_mk("b","",String(item.value));value.style.fontSize="23px";
+          const value=_mk("b","",String(item.value));
           cell.appendChild(value);cell.appendChild(_mk("div","qx-muted",item.label));grid.appendChild(cell);
         });
         parent.appendChild(grid);
@@ -1368,6 +1368,8 @@ function renderMySpace(){
 
       const weekCard=card("গত ৭ দিনের আমল");
       const chart=_mk("div","");
+      chart.setAttribute("role","img");
+      chart.setAttribute("aria-label","গত ৭ দিনের দৈনিক আমল সম্পন্নের শতকরা হার");
       chart.style.cssText="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;align-items:end;height:150px;margin-top:14px";
       const weekRows=[];
       for(let i=6;i>=0;i--){
@@ -1379,6 +1381,7 @@ function renderMySpace(){
         const col=_mk("div","");col.style.cssText="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0";
         const pct=_mk("small","",bn(row.stats.pct)+"%");pct.style.fontSize="10px";
         const track=_mk("div","");track.style.cssText="height:100px;width:100%;max-width:25px;background:var(--qx-surface);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden";
+        track.setAttribute("aria-hidden","true");
         const fill=_mk("div","");fill.style.cssText="width:100%;height:"+row.stats.pct+"%;background:var(--qx-accent,var(--qx-primary,#0f766e));border-radius:8px";
         track.appendChild(fill);col.append(pct,track);
         const label=_mk("small","",row.day);label.style.fontSize="10px";col.appendChild(label);
@@ -1554,7 +1557,7 @@ function renderMySpace(){
       accountHead.appendChild(_mk("span", "ms", "account_circle"));
       accountHead.appendChild(_mk("b", "", "Google Account"));
       account.appendChild(accountHead);
-      account.appendChild(_mk("p", "qx-muted", "Google Account যুক্ত করে Cloud Sync ব্যবহার করুন। Guest Mode-এও অ্যাপের সব লোকাল ফিচার ব্যবহার করা যাবে।"));
+      account.appendChild(_mk("p", "qx-muted", "Cloud Sync ব্যবহার করতে Google Account যুক্ত করুন। Guest Mode-এও সব লোকাল ফিচার ব্যবহার করা যাবে।"));
       const accountControls = _mk("div", "qx-profile-account-controls");
       if(window.QXCloudSync && typeof window.QXCloudSync.renderAccount === "function"){
         window.QXCloudSync.renderAccount(accountControls);
@@ -1564,34 +1567,50 @@ function renderMySpace(){
       account.appendChild(accountControls);
       app.appendChild(account);
 
-      function addAction(icon, title, sub, action){
-        const button = qxRow(icon, title, sub, action);
-        app.appendChild(button);
+      function addSection(title, rows){
+        app.appendChild(_mk("h4", "qx-gh", title));
+        const list = _mk("div", "qx-list qx-list-spaced");
+        rows.forEach(function(row){
+          list.appendChild(qxRow(row.icon, row.title, row.sub, row.action));
+        });
+        app.appendChild(list);
       }
 
-      const backupTitle = _mk("h4", "qx-profile-section-title", "ব্যাকআপ ও ডেটা");
-      app.appendChild(backupTitle);
-      addAction("backup", "Backup & Restore", "লোকাল ব্যাকআপ তৈরি ও আগের ডেটা Restore", function(){
-        if(typeof window.openGridPopup === "function") window.openGridPopup("backup");
-        else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
-      });
-      const local = _mk("div", "ayah qx-sec-card");
+      addSection("ব্যাকআপ ও ডেটা", [{
+        icon:"backup",
+        title:"Backup & Restore",
+        sub:"লোকাল ব্যাকআপ তৈরি করুন অথবা আগের ডেটা ফিরিয়ে আনুন",
+        action:function(){
+          if(typeof window.openGridPopup === "function") window.openGridPopup("backup");
+          else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
+        }
+      }]);
+
+      const local = _mk("section", "ayah qx-sec-card");
       const localHead = _mk("div", "no");
       localHead.appendChild(_mk("span", "ms", "phone_android"));
       localHead.appendChild(_mk("b", "", "Local Data"));
       local.appendChild(localHead);
-      local.appendChild(_mk("p", "qx-muted", "বুকমার্ক, নোট, পাঠের ইতিহাস ও অন্যান্য ব্যক্তিগত ডেটা এই ডিভাইসে সংরক্ষিত থাকে। অফলাইনে ব্যবহার করা যায়। ডিভাইস বদলানোর আগে Backup রাখুন।"));
+      local.appendChild(_mk("p", "qx-muted", "বুকমার্ক, নোট, পাঠের ইতিহাস ও অন্যান্য ব্যক্তিগত ডেটা এই ডিভাইসে থাকে এবং অফলাইনে ব্যবহার করা যায়। ডিভাইস বদলানোর আগে একটি Backup রাখুন।"));
       app.appendChild(local);
 
-      const settingsTitle = _mk("h4", "qx-profile-section-title", "অ্যাপ");
-      app.appendChild(settingsTitle);
-      addAction("palette", "রং ও থিম", "Light · Dark · System", function(){
-        if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("appearance");
-        else if(typeof showToast === "function") showToast("Appearance সেটিংস এখন খোলা যাচ্ছে না।");
-      });
-      addAction("info", "Quranix সম্পর্কে", "অ্যাপের পরিচিতি ও তথ্যসূত্র", function(){
-        if(typeof window.openGridPopup === "function") window.openGridPopup("about");
-      });
+      addSection("অ্যাপ", [
+        {
+          icon:"palette",
+          title:"রং ও থিম",
+          sub:"Light · Dark · System",
+          action:function(){
+            if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("appearance");
+            else if(typeof showToast === "function") showToast("Appearance সেটিংস এখন খোলা যাচ্ছে না।");
+          }
+        },
+        {
+          icon:"info",
+          title:"Quranix সম্পর্কে",
+          sub:"অ্যাপের পরিচিতি ও তথ্যসূত্র",
+          action:function(){ if(typeof window.openGridPopup === "function") window.openGridPopup("about"); }
+        }
+      ]);
     });
   }
 
