@@ -24,7 +24,7 @@ Meta files: data/hadith/<book>/meta.json
   - totalChapters, chapterRange, totalHadith, hasChapterZero, chapters[]
 
 Chapters files: data/hadith/<book>/chapters.json
-  - [{id, name_en, name_bn, totalHadith}, ...]
+  - [{id, name_en, name_bn, hadith_count}, ...]
 
 --------------------------------------------------------------------------------
 2. RECORD-LEVEL DATA INTEGRITY AUDIT - 2026-12-15
@@ -61,7 +61,7 @@ collection-level report and was not re-audited in this pass.
 --------------------------------------------------------------------------------
 Total records: 34329
 Empty Bengali: 0
-Bengali containing Arabic characters: 2540
+Bengali containing Arabic characters: 2540 (previous scan; not recalculated on 2026-12-15)
 Empty English: 0
 English containing Arabic characters: 0
 
@@ -188,7 +188,9 @@ tirmidhi: 3998 hadith, 15.72 MB -> 49 chunks (chapter-1.js to chapter-49.js)
 TOTAL: 34329 hadith, 337 chapter files total (chapter-0 included where applicable)
 
 --------------------------------------------------------------------------------
-8. INTEGRATION STATUS - QURANIX APP
+8. INTEGRATION STATUS - QURANIX APP (HISTORICAL SNAPSHOT)
+
+Note: The integration details below are from the older v2.0.95 report and were not re-audited in the 2026-12-15 pass.
 --------------------------------------------------------------------------------
 Quranix App Integration:
 - js/quran.js: renderHadith() updated - 6 books on top (ayat style), QX old below
