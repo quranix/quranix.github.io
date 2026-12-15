@@ -30,7 +30,9 @@
 - `js/mushaf.js`-এ `showPage()` IIFE-র ভিতরে declared, কিন্তু `window.showPage` বা `window.qxShowMushafPage` export নেই। `js/core.js`-এ চারটি জায়গায় global `showPage` দিয়ে Mushaf restore করার চেষ্টা আছে।
 - `data/hadith.js` ফাইলটি আছে; এতে `QX_HADITH`-এর guarded references আছে, কিন্তু declaration/assignment পাওয়া যায়নি। `index.html`-এর script order-এ আলাদা QX_HADITH data script-ও নেই।
 - Bukhari-র ৯৮টি chapter file record-level parse করে গোনা হয়েছে: মোট ৭,৫৮৯; প্রতিটি file header-এর count মিলে। `chapters.json`-এর সব `hadith_count` শূন্য ছিল—সেগুলো সংশোধন করে ৯৮টি count-এর যোগফল ৭,৫৮৯ করা হয়েছে (commit `1f0084d`); PWA manifest-এ ফাইলটি যোগ করা হয়েছে।
-- অন্য পাঁচটি collection-এর `chapters.json` count sum তাদের meta total-এর সঙ্গে মেলে। তবে chapter JS file থেকে actual record count এখনো independently গণনা হয়নি।
+- ছয়টি collection-এর ৩৩৭টি chapter file-এর record-level count যোগফল ৩৪,৩২৯; প্রতিটি collection-এর যোগফল `meta.json` ও `chapters.json` total-এর সঙ্গে মেলে। Tirmidhi-র চারটি ভুল file-header count (chapter 32, 35, 39, 43) প্রকৃত count অনুযায়ী সংশোধন করা হয়েছে (v2.0.347)।
+- Arabic-empty record: Bukhari ৯, Abu Dawud ০, Ibn Majah ৫, Muslim ০, Nasai ৮৬, Tirmidhi ৭৪—মোট ১৭৪। পুরোনো Tirmidhi ৭৬ বনাম ৭৪ অসঙ্গতি মিটেছে: বর্তমান count ৭৪।
+- `text_schema_issues`-যুক্ত record: Bukhari ৬২, Abu Dawud ০, Ibn Majah ১০, Muslim ০, Nasai ১১২, Tirmidhi ১২৯—মোট ৩১৩। পুরোনো audit-এর Bukhari ৬৩/মোট ৩১৪ বর্তমান record-level count-এ ১ বেশি ছিল।
 - তিনটি metadata file-এর `generatedAt` পুরোনো: Ibn Majah, Muslim ও Nasai—2026-05-13। `quranix-report-updated.json`-ও 2026-05-13; সেখানে `totalChunks: 343`, কিন্তু বর্তমান tree-তে chapter JS file ৩৩৭টি।
 
 ### Apps / Android / Repository
@@ -45,10 +47,6 @@
 
 ## Phase 0 — Findings Revalidation & Baseline
 
-- [ ] ছয়টি collection-এর প্রতিটি `chapter-*.js` থেকে actual record count গণনা করে `meta.json` ও `chapters.json`-এর সঙ্গে মেলানো; বর্তমানে metadata total ৩৪,৩২৯ এবং chapter file ৩৩৭টি—এটি per-record count দিয়ে এখনো প্রমাণিত নয়।
-- [ ] Arabic-empty record-এর সংখ্যা collection ও chapter অনুযায়ী পুনরায় গণনা; পুরোনো audit-এর বুখারি ৯, তিরমিযি ৭৪, নাসাঈ ৮৬, ইবনে মাজাহ ৫—মোট ১৭৪—বর্তমান data-তে সত্য কি না যাচাই।
-- [ ] `text_schema_issues`-এর বর্তমান flagged record সংখ্যা collection অনুযায়ী পুনরায় গণনা; পুরোনো সংখ্যা তিরমিযি ১২৯, নাসাঈ ১১২, বুখারি ৬৩, ইবনে মাজাহ ১০—মোট ৩১৪—মিলিয়ে দেখা।
-- [ ] Tirmidhi Arabic-empty সংখ্যা নিয়ে পুরোনো নথির ৭৬ বনাম পরবর্তী audit-এর ৭৪—কোনটি সঠিক তা record-level হিসাব দিয়ে মীমাংসা।
 - [ ] `docs/implementation/qx-hadith-review.md`-এর unresolved বিষয় ও বর্তমান Hadith data মিলিয়ে দেখা; বিশেষত 2026-12-08 Tirmidhi audit-এর ৭৬টি Arabic-empty বনাম পরবর্তী রিপোর্টের ৭৪টি—record-level পুনর্গণনা।
 - [ ] `docs/documentation/QURANIX-MASTER-DOCUMENT.md`-এর অসমাপ্ত checklist এবং 2026-12-09-এর `docs/implementation/reading-app-improvements.md` ও সংশ্লিষ্ট commit checklist-এর সঙ্গে বর্তমান findings মিলিয়ে দেখা; পুরোনো checklist-এর প্রতিটি item বর্তমান code-এ verify করা।
 - [ ] প্রতিটি finding-কে Confirmed Bug, Data Integrity, Code Quality, Security/Privacy অথবা Runtime-only Verification হিসেবে শ্রেণিবদ্ধ করা।
@@ -126,8 +124,6 @@
 
 ### 3.4 Chapter metadata consistency
 
-- [ ] বর্তমান `data/hadith/bukhari/chapters.json`-এ ৯৮টি chapter entry-র `hadith_count` শূন্য; অথচ `meta.json.totalHadith` ৭,৫৮৯। প্রতিটি Bukhari chapter file থেকে count গণনা করে সঠিক chapter count বসানো এবং মোট ৭,৫৮৯-এর সঙ্গে মিলানো।
-- [ ] অন্য পাঁচটি collection-এর `chapters.json` count sum তাদের `meta.json.totalHadith`-এর সঙ্গে মেলে—এটি chapter-file record count দিয়ে পুনরায় যাচাই।
 - [ ] `meta.json.generatedAt` তারিখগুলোর freshness যাচাই; Ibn Majah, Muslim ও Nasai-র metadata এখনো 2026-05-13 দেখায়।
 - [ ] `data/hadith/quranix-report-updated.json` ও `docs/source/quranix-report-updated.txt`-এর 2026-05-13 পুরোনো chunk/record/language সংখ্যা বর্তমান repository-র সঙ্গে মিলিয়ে হালনাগাদ করা।
 
