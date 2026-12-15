@@ -1604,8 +1604,8 @@ window.qxAppBadge = (function(){
 // [APP-BADGE: plain dot on the installed app icon (no number)] end
 
 // [BACKUP-RESTORE: export, import, reset] start
-async function exportUserBackup(){
-  const backup = {
+function qxBuildBackupData(){
+  return {
     app: "Quranix",
     version: 5,
     exportedAt: getLocalISO(),
@@ -1674,7 +1674,10 @@ async function exportUserBackup(){
       })()
     }
   };
-  window.qxGetBackupJson = function(){ return JSON.stringify(backup, null, 2); };
+}
+window.qxGetBackupJson = function(){ return JSON.stringify(qxBuildBackupData(), null, 2); };
+
+async function exportUserBackup(){
   const text = window.qxGetBackupJson();
   const fname = `quranix-backup-${todayStr()}.json`;
   const CapP = window.Capacitor && window.Capacitor.Plugins;
