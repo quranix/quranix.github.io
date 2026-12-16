@@ -1790,8 +1790,13 @@ function importUserBackup(file, onDone, onFail){
     if(d.asmaFav && typeof d.asmaFav === "object") add("quranix_asma_fav", d.asmaFav);
     if(d.asmaCount && typeof d.asmaCount === "object") add("quranix_asma_count", d.asmaCount);
     if(d.hadithDisplayOpts && typeof d.hadithDisplayOpts === "object") add("qx_hadith_display_opts", d.hadithDisplayOpts);
-    if(d.mushafLayout === "indopak15" || d.mushafLayout === "madina15") add("qx_mushaf_layout", d.mushafLayout);
-    if(Number.isInteger(d.mushafPage) && d.mushafPage >= 1 && d.mushafPage <= 610) add("qx_mushaf_page", d.mushafPage);
+    if(d.mushafLayout === "indopak15" || d.mushafLayout === "madina15") {
+      add("qx_mushaf_layout", d.mushafLayout);
+      const maxMushafPage = d.mushafLayout === "madina15" ? 604 : 610;
+      if(Number.isInteger(d.mushafPage) && d.mushafPage >= 1 && d.mushafPage <= maxMushafPage) {
+        add("qx_mushaf_page", d.mushafPage);
+      }
+    }
     if([18,24,30,36,48].includes(d.autoScrollSpeed)) add("qx_reader_auto_scroll", {enabled:false,speed:d.autoScrollSpeed});
     if(Number.isInteger(d.docFontSize) && d.docFontSize >= 12 && d.docFontSize <= 32) add("qx_doc_font_size", d.docFontSize);
 
