@@ -173,6 +173,13 @@
   - [ ] Android runtime: airplane mode/fresh app start-এ Tracker page, home card, category icons, Bengali font, CSS, Iron Will view এবং settings render পরীক্ষা।
   - **Blocker:** Android emulator/device নেই; bundled assets থাকা runtime rendering/Offline load pass প্রমাণ করে না।
 - [ ] **36.** Tracker localStorage/data bridge ও existing functionality Android runtime-এ পরীক্ষা।
+  - [x] Source review: Tracker-এর unified `qxTrackerStore` সরাসরি WebView `localStorage`-এ `quranix_tracker` রাখে; schema v2 clean/get/update, পুরোনো habits/completions/settings ও Iron Will key থেকে one-time migration আছে।
+  - [x] Source review: Tracker card config, Hifz memory ও Khatam data-ও localStorage key-এ; storage read/write failure catch করা হয়, main tracker write failure-এ Bengali toast দেখায়।
+  - [x] Native bridge review: `MainActivity`-তে Tracker-specific Preferences/storage plugin register নেই; `capacitor.config.json`-এও storage bridge নেই। Tracker-এর বর্তমান persistence path native Preferences নয়, WebView localStorage।
+  - [x] Source risk: legacy migration-এর `localStorage.getItem("iron_will_start/goal_days/theme")` access `try` block-এর বাইরে; WebView storage access পুরোপুরি unavailable/throw করলে migration call exception করতে পারে। Runtime storage-denied case পরীক্ষা দরকার।
+  - [ ] Runtime: Android device-এ namaz/roza/dhikr/habits/iron goal ও settings write → app force-stop/restart → data persistence; migration marker ও old key retention পরীক্ষা।
+  - [ ] Runtime: localStorage quota/storage unavailable simulation, clear app data বনাম app update, backup/restore এবং Tracker UI-এর existing functionality regression পরীক্ষা।
+  - **Blocker:** Android WebView/device runtime ও storage-failure injection নেই; native Preferences bridge নেই বলে WebView localStorage persistence আলাদাভাবে validate করতে হবে।
   - [x] Source review: Tracker store IIFE `window.qxTrackerStore` প্রকাশ করে; canonical key `quranix_tracker`, migration marker `quranix_tracker_migrated_v2`; read/update সব localStorage-এ।
   - [x] Source review: legacy habits/completions/settings ও Iron Will keys একবার unified schema v2-তে migrate হয়; পুরোনো keys untouched থাকে; quota/write failure হলে migration marker লেখা হয় না, পরের start-এ retry সম্ভব।
   - [x] Source review: Tracker CRUD, schedule, settings, statistics ও Iron Will একই store API ব্যবহার করে; আলাদা native data bridge implementation পাওয়া যায়নি—Android persistence WebView localStorage-এর ওপর নির্ভরশীল।
