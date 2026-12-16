@@ -870,3 +870,25 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Problem:** The Bengali field was inherited from 2868 and flagged as auto-filled, while the Arabic gives an alternate chain ending with “similar to it”.
 - **Changes:** Retained the same-matn Bengali translation because the Arabic explicitly says the alternate chain carries the same report; clarified the final sentence to identify the Qutaybah → Bakr bin Mudar → Ibn al-Had chain and updated provenance. Removed only the stale Bengali flag.
 - **Validation:** Chapter 44 remains 17 records; Tirmidhi Arabic-empty remains 58; schema-flagged 100 → 99. Six-collection totals: Arabic-empty 148; schema-flagged 279.
+
+
+## 4.56 — Tirmidhi 2953: complete the pending Bengali translation (2026-12-16)
+
+- Added Bengali from the Arabic for Abu Hurairah's report on reciting Umm al-Qur'an in prayer and the hadith qudsi explaining Al-Fatihah's division between Allah and the worshipper; retained the commentary on alternate routes. Removed only the Bengali fallback flag.
+
+## 4.57 — Tirmidhi 3011.2: restore the alternate chain (2026-12-16)
+
+- **Source:** [Sunnah.com Tirmidhi 3011 / 3283](https://sunnah.com/tirmidhi/47/63), Book 47 / Hadith 63.
+- Restored the separate Abu 'Ubaidah → Ibn Mas'ud chain and its addition about conveying greetings to the Prophet; replaced inherited Bengali/English from 3011 and removed the three stale language flags.
+
+## 4.58 — Tirmidhi 3367 and 3368: restore two distinct reports (2026-12-16)
+
+- **Sources:** [Tirmidhi 3367, Book 47 / Hadith 419](https://sunnah.com/tirmidhi/47/419) and [Tirmidhi 3367, Book 47 / Hadith 420](https://sunnah.com/tirmidhi/47/420).
+- Restored 3367 as the Uqbah bin Amir report about Surat Al-Falaq and An-Nas; restored 3368 as the Abu Hurairah report about Adam, Dawud and the lifespan he gave away. Both records had been auto-filled from 3366. Replaced Arabic/Bengali/English and cleared their stale flags.
+
+## 4.59 — Tirmidhi 3015.2: restore the alternate chain (2026-12-16)
+
+- **Source:** [Sunnah.com Tirmidhi 3015 / 3288](https://sunnah.com/tirmidhi/47/67), Book 47 / Hadith 67.
+- Restored the Fadl bin As-Sabbah → Sufyan → Ibn al-Munkadir → Jabir chain, retaining the same-matn Bengali explanation and clarifying the alternate-chain note. Removed the stale language flags.
+
+- **Cumulative validation:** Tirmidhi Arabic-empty 58 → 54; schema-flagged 99 → 86. Six-collection totals: Arabic-empty 144; schema-flagged 266. Chapter 47 still has 2953.2 unresolved; chapter 3 has 455 and 457 unresolved. No uncertain duplicate or numbering was guessed.
