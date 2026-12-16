@@ -1010,3 +1010,10 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **2787.2:** Restored the alternate Ali ibn Hujr → Isma'il ibn Ibrahim → al-Jurayri → Abu Nadrah → al-Tufawi → Abu Hurairah chain and Abu 'Eisa's note that al-Tufawi is otherwise unknown and the Isma'il route is fuller/longer. Existing Bengali was retained after cross-checking it against this alternate chain. Source: [Tuḥfat al-Aḥwadhī on Tirmidhi 2787](https://hadithunlocked.com/sharh/tirmidhi-mubarakfuri/tirmidhi%3A2787).
 - **2855.2:** Restored the Muhammad ibn Bashshar → Yahya ibn Sa'id → Sufyan → al-A'mash → Shaqiq ibn Salamah → 'Abdullah ibn Mas'ud alternate chain. Its Bengali translation had already been completed in section 4.72. Source: [Sunnah.com Tirmidhi 2855](https://sunnah.com/tirmidhi/43/130), cross-checked with the alternate-chain text reproduced in secondary hadith references.
 - **Validation:** Chapter 43 now has zero Arabic-empty records and zero schema flags. Tirmidhi Arabic-empty 37 → 35; schema-flagged 15 → 12. Six-collection totals: Arabic-empty 127 → 125; schema-flagged 195 → 192.
+
+
+## 4.75 — Corrected full Tirmidhi schema audit (2026-12-16)
+
+- A fresh chapter-file scan across all 49 Tirmidhi files found **35 Arabic-empty records and 36 schema-flagged records**. Chapters 1–16 and 33–49 are clear; the remaining flags are concentrated in chapters 18–24 (35 records) plus Tirmidhi 1904 in chapter 27 (one Bengali flag).
+- This corrects an undercount in the preceding report snapshot, which had treated chapters 18–24 as clear. The chapter-level scan is now the authoritative count; no hadith text was changed as part of this recount.
+- Six-collection totals after correction: Arabic-empty 125; schema-flagged 216. Tirmidhi: Arabic-empty 35; schema-flagged 36.
