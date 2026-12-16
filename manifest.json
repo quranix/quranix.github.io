@@ -162,6 +162,9 @@
         "text/markdown": [
           ".md",
           ".markdown"
+        ],
+        "application/epub+zip": [
+          ".epub"
         ]
       }
     }

@@ -199,6 +199,54 @@
     {
       "url": "./fonts/digitalkhatt-indopak-vf.woff2",
       "bytes": 130144
+    },
+    {
+      "url": "./css/library.css",
+      "bytes": 13420
+    },
+    {
+      "url": "./fonts/noorehuda.ttf",
+      "bytes": 187176
+    },
+    {
+      "url": "./fonts/hind-siliguri-300.woff",
+      "bytes": 53864
+    },
+    {
+      "url": "./fonts/hind-siliguri-500.woff",
+      "bytes": 59932
+    },
+    {
+      "url": "./fonts/hind-siliguri-600.woff",
+      "bytes": 59188
+    },
+    {
+      "url": "./fonts/hind-siliguri-700.woff",
+      "bytes": 54328
+    },
+    {
+      "url": "./fonts/noto-naskh-arabic.woff",
+      "bytes": 121644
+    },
+    {
+      "url": "./fonts/amiri-quran.woff2",
+      "bytes": 65408
+    },
+    {
+      "url": "./fonts/scheherazade-new.ttf",
+      "bytes": 331504
+    },
+    {
+      "url": "./fonts/noto-serif-bengali-400.woff2",
+      "bytes": 72632
+    },
+    {
+      "url": "./fonts/noto-serif-bengali-700.woff2",
+      "bytes": 86472
+    },
+    {
+      "url": "./fonts/kalpurush.woff2",
+      "bytes": 105108
     }
   ],
   "size_bytes": 10778133,

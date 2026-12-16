@@ -2660,8 +2660,8 @@ function qxHandleShareTarget(){
 }
 // [PWA-SHARE-TARGET: text shared from other apps (?share_text=...) opens global search] end
 
-// [PWA-FILE-HANDLING: PDF, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker] start
-/* With manifest.json file_handlers, "Open with -> Quranix" on a PDF, TXT, MD or audio file on a computer
+// [PWA-FILE-HANDLING: PDF, EPUB, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker] start
+/* With manifest.json file_handlers, "Open with -> Quranix" on a PDF, EPUB, TXT, MD or audio file on a computer
    delivers the file here. The file stays on the device; it is neither uploaded nor saved automatically.
    Without launchQueue (for example on a phone), window.qxPickDocFile() can pick and open a file.
    - Audio: opens in the standard player (does not auto-play; the user presses play).
@@ -2784,10 +2784,14 @@ function qxHandleShareTarget(){
   function openDocFile(file, handle, extra){
     const kind = fileKind(file);
     if (!kind) {
-      toastMsg("এই ধরনের ফাইল খোলা যাবে না। সমর্থিত: PDF, TXT, MD ও অডিও।");
+      toastMsg("এই ধরনের ফাইল খোলা যাবে না। সমর্থিত: PDF, EPUB, TXT, MD ও অডিও।");
       return Promise.resolve(false);
     }
     if (kind === "audio") { openFileViewer(file, kind); return Promise.resolve(true); }
+    if (kind === "epub" && typeof window.qxOpenEpubFile === "function") {
+      window.qxOpenEpubFile(file);
+      return Promise.resolve(true);
+    }
     return window.qxLoadDocs().then(function(doc){
       return doc.open({ file: file, handle: handle || null, kind: kind, library: (extra && extra.library) || null });
     }).then(function(){
@@ -2808,7 +2812,7 @@ function qxHandleShareTarget(){
     return new Promise(function(resolve){
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = ".pdf,.txt,.md,.markdown,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac,.weba,audio/*";
+      input.accept = ".pdf,.epub,.txt,.md,.markdown,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac,.weba,audio/*";
       input.style.display = "none";
       function done(){ input.remove(); }
       input.addEventListener("change", function(){
@@ -2832,6 +2836,7 @@ function qxHandleShareTarget(){
         description: "ডকুমেন্ট ও অডিও",
         accept: {
           "application/pdf": [".pdf"],
+          "application/epub+zip": [".epub"],
           "text/plain": [".txt"],
           "text/markdown": [".md", ".markdown"],
           "audio/*": [".mp3", ".m4a", ".aac", ".ogg", ".oga", ".wav", ".flac", ".weba"]
@@ -3145,6 +3150,13 @@ function qxHandleShareTarget(){
     function renderNoteListAudio(){ noteList.innerHTML=""; var notes=noteMap()[meta.id]||[]; if(notes.length){ var h=document.createElement("div"); h.className="qx-lib-sec-title"; h.textContent="নোট ("+notes.length+")"; noteList.appendChild(h); notes.slice().reverse().forEach(function(nt){ var card=document.createElement("div"); card.className="qx-lib-note-card"; var tx=document.createElement("div"); tx.className="qx-lib-note-text"; tx.textContent=nt.text; card.appendChild(tx); var metaRow=document.createElement("div"); metaRow.className="qx-lib-note-meta"; var date=document.createElement("small"); date.textContent=new Date(nt.at).toLocaleString(); metaRow.appendChild(date); var go=document.createElement("button"); go.className="qx-lib-note-go"; go.textContent=nt.snippet+" এ যান"; go.onclick=function(){ audio.currentTime=nt.pos; audio.play(); }; var del=document.createElement("button"); del.className="qx-lib-note-del"; del.textContent="মুছুন"; del.onclick=function(){ delNote(meta.id, nt.id); renderNoteListAudio(); }; metaRow.appendChild(go); metaRow.appendChild(del); card.appendChild(metaRow); noteList.appendChild(card); }); } }
     wrap.appendChild(playerBox); wrap.appendChild(noteBtn); wrap.appendChild(noteList); appEl.innerHTML=""; appEl.appendChild(wrap); renderNoteListAudio(); audio.addEventListener("play", function(){ updateProgress(meta.id, 0, {}); }); var obs=new MutationObserver(function(){ if(!wrap.isConnected){ URL.revokeObjectURL(url); obs.disconnect(); } }); obs.observe(document.body, {childList:true, subtree:true});
   }
+
+  // Open an externally supplied EPUB directly without silently importing it into Library storage.
+  window.qxOpenEpubFile = function(file){
+    if(!file) return false;
+    openEpubReader({ id: "external-" + uid(), name: file.name || "EPUB বই", size: file.size || 0, kind: "epub" }, file);
+    return true;
+  };
 
   window.qxOpenLibraryFile = function(id){
     var list=libList(); var meta=list.find(function(x){return x.id===id;}); if(!meta){ if(typeof showToast==="function") showToast("ফাইল পাওয়া যায়নি"); return; }
