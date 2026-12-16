@@ -17,7 +17,11 @@ repository status আলাদাভাবে যাচাই করা হয়�
 - `update.json`: `v2.0.353`, 40-file manifest
 - Android: `versionCode 353`, `versionName 2.0.353`
 - সতর্কতা: version label v2.0.353 থাকলেও `main`-এ ওই release label-এর পরেও source commits হয়েছে। তাই এই version string-কে সব পরবর্তী source edit-এর deployed/released status হিসেবে ধরা যাবে না।
-- 2026-12-16 comparison-এ `update.json`-এর byte sizes `js/core.js`, `js/apps.js` ও `js/cloud-sync.js`-এর বর্তমান source size থেকে পুরোনো পাওয়া গেছে। Release metadata/cache update এখনো করা হয়নি।
+- সর্বশেষ source/manifest comparison (2026-12-16, PWA gate commit `d4ff122`-সহ): `js/core.js` 252,565 bytes ও `js/cloud-sync.js` 23,822 bytes-এর manifest size মিলে গেছে; `js/apps.js` actual 511,119 bytes, manifest-এ 510,250 bytes—এই entry mismatch। `npm run update:sizes` ও `npm run validate:update` আবার চালানো বাকি।
+
+### Wi-Fi-only PWA update gate — 2026-12-16
+- `js/apps.js` commit `d4ff122` update check/download এবং Service Worker registration/update-কে `navigator.connection.type === 'wifi'`-এর gate-এ রেখেছে। API unsupported/unknown হলে fail-closed হয়; তাই কিছু browser-এ Wi-Fi থাকা সত্ত্বেও update বা প্রথম Service Worker registration বন্ধ থাকতে পারে।
+- Wi-Fi/mobile data/offline/unknown connection type-এ বাস্তব browser/device regression এখনো হয়নি। এই browser API-নির্ভর implementation-কে সব device-এ mobile data exclusion-এর নিশ্চয়তা বলা যাবে না।
 
 ### বর্তমান JavaScript loading order
 `index.html`-এ source order:
