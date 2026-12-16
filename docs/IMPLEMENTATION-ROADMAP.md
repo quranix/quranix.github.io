@@ -124,7 +124,6 @@
   - [ ] Runtime: reader-এর top/middle/bottom position-এ focus mode on/off, header/footer visibility, audio bar/floating controls ও ayah alignment পরীক্ষা।
   - [ ] Runtime: keyboard toggle, auto-scroll চলাকালে focus mode, manual scroll এবং orientation/viewport change-এর পর position preservation পরীক্ষা।
   - **Blocker:** live browser/mobile viewport runtime নেই; visual position stability পরীক্ষা হয়নি।
-- [ ] **21.** প্রতিটি Arabic-empty record-এর নির্দিষ্ট authoritative Arabic source শনাক্ত।
 - [ ] **22.** Source পাওয়া গেলে Arabic text ও diacritics নির্ভুলভাবে মিলিয়ে দেখা।
 - [ ] **23.** নির্ভরযোগ্য source না পেলে record unresolved রাখা; অনুমান করে text যোগ নয়।
 - [ ] **24.** Arabic text সংশোধনের পরে record count, duplicate, chapter reference ও parse validation।
