@@ -31,7 +31,6 @@
   - [x] Source fix: Settings-এর unknown-network helper text আগের confirmation-এর ভুল ইঙ্গিত না দিয়ে এখন download block হওয়ার সঠিক বার্তা দেখায়।
   - [ ] Runtime matrix: Wi-Fi ও Ethernet-এ update/download/registration; mobile data ও unknown-এ block; offline-এ fetch/download fail এবং cached app/data preservation; প্রতিটি অবস্থায় user-visible message পরীক্ষা।
   - **Blocker:** browser/device runtime ও DevTools access নেই; source matrix-কে পাঁচ অবস্থার runtime acceptance হিসেবে ধরা হয়নি।
-- [ ] **05.** Browser/OS compatibility সীমাবদ্ধতা নথিভুক্ত; API support না থাকলে সর্বত্র Wi-Fi-only guarantee করা যাবে না।
 - [ ] **06.** Fresh install থেকে update পরীক্ষা।
 - [ ] **07.** আগের version/cache থেকে current version-এ update পরীক্ষা।
 - [ ] **08.** Update চলাকালে network বিচ্ছিন্ন হলে recovery পরীক্ষা।
