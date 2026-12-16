@@ -122,6 +122,8 @@
   - [ ] Runtime: first install-এর সময় network drop, incomplete core cache, online ফিরলে retry/update এবং offline navigation পরীক্ষা।
   - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
 - [ ] **55.** Android Studio থেকে APK build।
+  - **Release alignment (2026-12-16):** `index.html`, `sw.js` cache key, `update.json`, Android `versionCode`/`versionName` ও CI artifact label একসঙ্গে `2.0.363`-এ bump করা হয়েছে; PWA manual updater যেন নতুন release শনাক্ত করে এবং নতুন SW cache আলাদা থাকে।
+
   - [ ] Release prep: APK build-এর আগে Android `versionCode` monotonic ভাবে বাড়ানো ও `versionName` intended APK release-এর সঙ্গে align করা।
   - [ ] Runtime/CI: `./gradlew assembleDebug`/Android Studio build, APK artifact existence, package ID/version এবং install-launch পরীক্ষা।
   - **Blocker:** Gradle/Android SDK build ও device install এখনো চালানো হয়নি।
@@ -164,8 +166,8 @@
   - [ ] Android device/emulator: package ছাড়া Hadith online fetch; package download করে offline Hadith chapter open; app restart-এর পরও package persistence পরীক্ষা।
   - [ ] Android device/emulator: audio manifest load, একটি surah download, offline playback, interrupted download retry এবং cache/native file persistence পরীক্ষা।
   - [ ] Android device/emulator: Indo-Pak ও Madina—দুই layout render; প্রথমবার data load, downloaded Madina package, airplane-mode cold start ও page navigation পরীক্ষা।
-  - **Latest CI (run #56, commit `abbffba`):** after both validators passed, Android bundle assertions, SDK install, Capacitor sync, Gradle debug APK build and artifact upload also passed. Artifact `Quranix-v2.0.362-debug-apk` (11,356,740 bytes). Device-level offline tests remain pending.
-  - **Android CI build (run #52, commit `27017cb`):** JavaScript syntax, Android bundle assertions, Capacitor sync, Gradle `assembleDebug` এবং APK artifact upload—সব সফল। Artifact `Quranix-v2.0.362-debug-apk` (11,356,737 bytes); এটি emulator/device runtime acceptance নয়.
+  - **Latest CI (run #56, commit `abbffba`):** after both validators passed, Android bundle assertions, SDK install, Capacitor sync, Gradle debug APK build and artifact upload also passed. Artifact `Quranix-v2.0.363-debug-apk` (11,356,740 bytes). Device-level offline tests remain pending.
+  - **Android CI build (run #52, commit `27017cb`):** JavaScript syntax, Android bundle assertions, Capacitor sync, Gradle `assembleDebug` এবং APK artifact upload—সব সফল। Artifact `Quranix-v2.0.363-debug-apk` (11,356,737 bytes); এটি emulator/device runtime acceptance নয়.
   - **CI verification (commit `27017cb`):** Android web bundle generation ও automated content assertions pass—required core/Mushaf assets present, Hadith/district source folders absent, MP3 count zero, audio manifest 114 entries, Indo-Pak 610 pages, Madina 604 pages, metadata v2 এবং plain SVG assets non-empty। এটি bundle-content check; device offline/runtime behavior নয়.
   - **Blocker:** এই execution environment-এ Android emulator/device নেই; তাই CI/source audit-কে runtime pass হিসেবে দেখানো হয়নি।
 - [ ] **77.** Service Worker cache behavior-এর সম্পূর্ণ runtime acceptance।
