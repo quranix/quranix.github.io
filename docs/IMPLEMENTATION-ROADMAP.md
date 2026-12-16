@@ -167,11 +167,7 @@
   - [x] Asset existence: Hind Siliguri 400/500/600/700, Material Symbols Rounded W300 ও Tracker script repository tree-তে উপস্থিত; shared font CSS-এ local relative URL ব্যবহার করে।
   - [ ] Runtime: Android airplane mode-এ fresh install ও app restart; Tracker home card, full tracker, calendar, statistics, icons এবং Bengali text render; WebView font request/cache miss পরীক্ষা।
   - **Blocker:** Android WebView/device offline runtime নেই; bundle/source inclusion actual font render guarantee করে না।
-  - [x] Source review: Android prepare script `css/`, `js/`, `fonts/`, `icons/` সম্পূর্ণ copy করে; Tracker JS `js/tracker.js` এবং app CSS `css/features.css`/`css/settings.css` bundle-এ থাকে।
-  - [x] Source review: `sw.js`-এর CORE_ASSETS-এ `js/tracker.js`, Material Symbols font, Islamic icon font ও Hind Siliguri core font আছে; Android bundle script-ও সংশ্লিষ্ট font directory copy করে।
-  - [x] Source review: Tracker habit icon list Material Symbols names ব্যবহার করে; Tracker-এর data store localStorage-backed, external asset fetch dependency পাওয়া যায়নি।
-  - [ ] Android runtime: airplane mode/fresh app start-এ Tracker page, home card, category icons, Bengali font, CSS, Iron Will view এবং settings render পরীক্ষা।
-  - **Blocker:** Android emulator/device নেই; bundled assets থাকা runtime rendering/Offline load pass প্রমাণ করে না।
+  - [x] Source review: Tracker habit icons Material Symbols glyph; Tracker data/UI-তে external asset fetch dependency পাওয়া যায়নি।
 - [ ] **36.** Tracker localStorage/data bridge ও existing functionality Android runtime-এ পরীক্ষা।
   - [x] Source review: Tracker-এর unified `qxTrackerStore` সরাসরি WebView `localStorage`-এ `quranix_tracker` রাখে; schema v2 clean/get/update, পুরোনো habits/completions/settings ও Iron Will key থেকে one-time migration আছে।
   - [x] Source review: Tracker card config, Hifz memory ও Khatam data-ও localStorage key-এ; storage read/write failure catch করা হয়, main tracker write failure-এ Bengali toast দেখায়।
@@ -180,11 +176,8 @@
   - [ ] Runtime: Android device-এ namaz/roza/dhikr/habits/iron goal ও settings write → app force-stop/restart → data persistence; migration marker ও old key retention পরীক্ষা।
   - [ ] Runtime: localStorage quota/storage unavailable simulation, clear app data বনাম app update, backup/restore এবং Tracker UI-এর existing functionality regression পরীক্ষা।
   - **Blocker:** Android WebView/device runtime ও storage-failure injection নেই; native Preferences bridge নেই বলে WebView localStorage persistence আলাদাভাবে validate করতে হবে।
-  - [x] Source review: Tracker store IIFE `window.qxTrackerStore` প্রকাশ করে; canonical key `quranix_tracker`, migration marker `quranix_tracker_migrated_v2`; read/update সব localStorage-এ।
-  - [x] Source review: legacy habits/completions/settings ও Iron Will keys একবার unified schema v2-তে migrate হয়; পুরোনো keys untouched থাকে; quota/write failure হলে migration marker লেখা হয় না, পরের start-এ retry সম্ভব।
-  - [x] Source review: Tracker CRUD, schedule, settings, statistics ও Iron Will একই store API ব্যবহার করে; আলাদা native data bridge implementation পাওয়া যায়নি—Android persistence WebView localStorage-এর ওপর নির্ভরশীল।
-  - [ ] Android runtime: create/edit/delete habit, daily completion, schedule, namaz/roza/dhikr, Iron Will, app force-stop/restart ও upgrade-এর পর data persistence এবং legacy migration পরীক্ষা।
-  - **Blocker:** Android device/emulator নেই; WebView localStorage persistence ও native lifecycle বাস্তবে যাচাই হয়নি।
+  - [x] Source review: legacy habits/completions/settings ও Iron Will keys unified schema v2-তে one-time migrate হয়; পুরোনো keys untouched থাকে; quota/write failure হলে migration marker লেখা হয় না, পরের start-এ retry সম্ভব।
+  - [x] Source review: Tracker CRUD, schedule, settings, statistics ও Iron Will একই store API ব্যবহার করে।
 - [ ] **37.** Android device-এ app data backup/restore; Mushaf layout/page-সহ local backup round-trip যাচাই।
   - [x] Source review: AndroidManifest-এ `android:allowBackup="true"`; custom `fullBackupContent`/`dataExtractionRules` manifest reference পাওয়া যায়নি। OS-level backup coverage আলাদা runtime/Android version-এ যাচাই প্রয়োজন।
   - [x] Source review: app-এর local JSON backup-এ Mushaf layout plain string এবং page number numeric field হিসেবে export হয়; import-এ layout string quoting এড়ানো হয় এবং layout-specific page bound enforce হয়।
