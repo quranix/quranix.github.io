@@ -18,6 +18,7 @@
 - [ ] **04.** Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা।
   - **Source fix (commit `300e568`):** Download Manager-এর `networkAllowed()` এখন network mode যাই হোক আগে offline state পরীক্ষা করে; Mobile Data mode আর offline অবস্থায় download শুরু করতে দেয় না। এটি source-level correction; runtime matrix এখনো pending.
   - [ ] Runtime addendum: active download চলাকালে Wi-Fi→offline, Wi-Fi→unknown, Wi-Fi→cellular; offline→online; unknown→Wi-Fi; Mobile/Ask/Wi-Fi settings অনুযায়ী pause/resume এবং partial package/cache integrity পরীক্ষা।
+  - **Source hardening (commit `24ee6a9`):** `runPackage()` এখন setup/network-check exception user-visible error-এ ধরে; `executeJob()`-এর storage/render setup-সহ পুরো lifecycle `try/catch/finally`-এ, ফলে quota/localStorage/render failure হলেও active job release হয়। Incomplete-state write ব্যর্থ হলেও cleanup ও UI refresh চেষ্টা হয়। Runtime fault injection pending.
   - [ ] Runtime matrix: Wi-Fi ও Ethernet-এ update/download/registration; mobile data ও unknown-এ block; offline-এ fetch/download fail এবং cached app/data preservation; প্রতিটি অবস্থায় user-visible message পরীক্ষা।
   - **Blocker:** browser/device runtime ও DevTools access নেই; source matrix-কে পাঁচ অবস্থার runtime acceptance হিসেবে ধরা হয়নি।
 - [ ] **06.** Fresh install থেকে update পরীক্ষা।
