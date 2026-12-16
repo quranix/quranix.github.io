@@ -2736,6 +2736,7 @@ setInterval(checkPrayerAlerts, 5000);
     initQuickJump();
     renderHome();
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
     qxHandleLaunchAction() || qxHandleShareTarget();
     if (!appPrefs.onboarded) {
       setTimeout(() => openHelpModal(true), 400);
