@@ -1,6 +1,7 @@
 {
   "version": "v2.0.363",
   "changes": [
+    "Google Drive access-এর আগে sign-in ও Drive account-এর email identity মিলিয়ে যাচাই করা হয়; email যাচাই করা না গেলে token গ্রহণ করা হয় না।",
     "Sign-out-এর সময় native sign-out ব্যর্থ হলেও অ্যাপের local account/token state পরিষ্কার করা হয়।",
     "Offline অবস্থায় Google Drive backup/restore চেষ্টা করলে OAuth permission prompt না খুলে সরাসরি offline message দেখায়।",
     "Download Manager-এর Mobile Data mode-এও offline অবস্থায় নতুন download শুরু হবে না।",
@@ -157,7 +158,7 @@
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 26008
+      "bytes": 26767
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -180,7 +181,7 @@
       "bytes": 428767
     }
   ],
-  "size_bytes": 9023831,
+  "size_bytes": 9024590,
   "manifest_version": 2,
   "platforms": {
     "browser": {
