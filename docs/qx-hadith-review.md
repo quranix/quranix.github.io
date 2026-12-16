@@ -1035,3 +1035,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **1637:** Restored the report that Allah admits three people to Paradise through one arrow—the maker, shooter and supplier—and the accompanying exhortation to practice archery and horsemanship. Replaced both Bengali and English text inherited from the preceding horse report.
 - **Validation:** Chapters 20 and 22 now have zero schema flags. Tirmidhi Arabic-empty 23 → 20; schema-flagged 23 → 20. Six-collection totals: Arabic-empty 113 → 110; schema-flagged 203 → 200.
 - **Sources:** [Tirmidhi 1526](https://sunnah.com/tirmidhi/20/3), [1537](https://sunnah.com/tirmidhi/20/15), [1637](https://sunnah.com/tirmidhi/22).
+
+
+## 4.78 — Tirmidhi chapter 21: restore ten reports and correct two remaining translations (2026-12-16)
+
+- **Arabic restored:** 1553 (Ibn 'Umar and the Banu Nadir palm trees), 1554 (two shares for the horse and one for the rider), 1558 ('Aishah's report about seeking aid at Badr), 1560 (Abu Musa's share at Khaibar), 1561 ('Ubadah's nafl shares), 1565 (Qabisah bin Hulb and Christian food), 1579 (a woman's pledge of protection), 1599 (the Khumus instruction to the 'Abdul-Qais delegation), 1617 (the Prophet's instructions to army commanders), and 1618 (refraining from attack when the Adhan is heard).
+- **Translation corrections:** Replaced inherited English in 1554, 1558, 1560, 1561, 1565, 1579, 1599, 1617 and 1618; corrected Bengali for 1554 and 1560. Record 1562's Abu Qatadah report was restored in Arabic and its English corrected. Record 1561.2's existing Bengali was checked and its English fallback corrected; its Arabic chain remains unresolved.
+- **Validation:** Chapter 21 has one remaining schema flag and one Arabic-empty record: 1561.2. Tirmidhi Arabic-empty 20 → 9; schema-flagged 20 → 9. Six-collection totals: Arabic-empty 110 → 99; schema-flagged 200 → 189.
+- **Sources:** [Tirmidhi chapter 21](https://sunnah.com/tirmidhi/21), including 1554, 1558, 1561, 1562, 1565, 1579, 1599, 1617 and 1618.
