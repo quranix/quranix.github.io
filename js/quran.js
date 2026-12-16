@@ -1088,9 +1088,10 @@ try{ qxUpdateSpeedBtn(); qxApplyAudioSpeed(); }catch(e){}
 // A range is a pair of positions in the CURRENT playlist. The playlist does not survive a reload,
 // so the range is not stored; an old saved range would repeat the wrong ayahs of another list.
 let qxAudioRange = null;
+let qxAudioRangePlaylist = null;
 let qxAudioRangeLoopCount = 0;
 function qxSaveAudioRange(){ try{ localStorage.removeItem("qx_audio_range"); }catch(e){} }
-function qxClearAudioRange(){ qxAudioRange=null; qxAudioRangeLoopCount=0; qxSaveAudioRange(); }
+function qxClearAudioRange(){ qxAudioRange=null; qxAudioRangePlaylist=null; qxAudioRangeLoopCount=0; qxSaveAudioRange(); qxUpdateAudioRangeControl(); }
 function qxSetAudioRange(startIdx, endIdx, repeatCount){
   if(!Array.isArray(currentPlaylist) || !currentPlaylist.length) return false;
   const s = Math.max(0, Math.min(startIdx, currentPlaylist.length-1));
@@ -1098,7 +1099,9 @@ function qxSetAudioRange(startIdx, endIdx, repeatCount){
   const lo = Math.min(s,e), hi = Math.max(s,e);
   const rc = Math.max(1, Math.min(Number(repeatCount)||1, 99));
   qxAudioRange = {start: lo, end: hi, repeat: rc};
+  qxAudioRangePlaylist = currentPlaylist;
   qxAudioRangeLoopCount = 0;
+  qxUpdateAudioRangeControl();
   qxSaveAudioRange();
   return true;
 }
@@ -1127,6 +1130,72 @@ window.qxClearAudioRange = qxClearAudioRange;
 window.qxSetAudioSpeed = qxSetAudioSpeed;
 window.qxGetLastAudio = qxGetLastAudio;
 window.qxResumeLastAudio = qxResumeLastAudio;
+
+const qxAudioRangePanel = document.getElementById("audioRangePanel");
+const qxAudioRangeForm = document.getElementById("audioRangeForm");
+const qxAudioRangeEmpty = document.getElementById("audioRangeEmpty");
+const qxAudioRangeStart = document.getElementById("audioRangeStart");
+const qxAudioRangeEnd = document.getElementById("audioRangeEnd");
+const qxAudioRangeCount = document.getElementById("audioRangeCount");
+const qxAudioRangeApply = document.getElementById("audioRangeApply");
+const qxAudioRangeClear = document.getElementById("audioRangeClear");
+function qxUpdateAudioRangeControl(){
+  if(!qxAudioRangePanel) return;
+  const active = !!qxAudioRange && qxAudioRangePlaylist === currentPlaylist;
+  qxAudioRangePanel.classList.toggle("on", active);
+  const summary = qxAudioRangePanel.querySelector("summary");
+  if(summary) summary.setAttribute("aria-label", active ? "আয়াতের অংশ পুনরাবৃত্তি চালু" : "আয়াতের অংশ পুনরাবৃত্তি সেট করুন");
+  if(qxAudioRangeClear) qxAudioRangeClear.disabled = !active;
+}
+function qxPopulateAudioRangeOptions(){
+  if(qxAudioRange && qxAudioRangePlaylist !== currentPlaylist) qxClearAudioRange();
+  const list = Array.isArray(currentPlaylist) ? currentPlaylist : [];
+  if(!list.length){
+    if(qxAudioRangeForm) qxAudioRangeForm.hidden = true;
+    if(qxAudioRangeEmpty) qxAudioRangeEmpty.hidden = false;
+    return;
+  }
+  if(qxAudioRangeEmpty) qxAudioRangeEmpty.hidden = true;
+  if(qxAudioRangeForm) qxAudioRangeForm.hidden = false;
+  [qxAudioRangeStart, qxAudioRangeEnd].forEach(select => {
+    if(!select) return;
+    select.textContent = "";
+    list.forEach((item, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      const surah = item && item.s ? (item.s.englishName || ("Surah " + item.s.number)) : "Surah";
+      option.textContent = surah + " · আয়াত " + toBn(item.no);
+      select.appendChild(option);
+    });
+  });
+  const current = Number.isInteger(currentPlayIdx) && currentPlayIdx >= 0 && currentPlayIdx < list.length ? currentPlayIdx : 0;
+  const active = qxAudioRange && qxAudioRangePlaylist === currentPlaylist;
+  if(qxAudioRangeStart) qxAudioRangeStart.value = String(active ? qxAudioRange.start : current);
+  if(qxAudioRangeEnd) qxAudioRangeEnd.value = String(active ? qxAudioRange.end : current);
+  if(qxAudioRangeCount) qxAudioRangeCount.value = String(active ? qxAudioRange.repeat : 2);
+  qxUpdateAudioRangeControl();
+}
+if(qxAudioRangePanel){
+  qxAudioRangePanel.addEventListener("toggle", () => { if(qxAudioRangePanel.open) qxPopulateAudioRangeOptions(); });
+  if(qxAudioRangeApply) qxAudioRangeApply.onclick = () => {
+    const start = Number(qxAudioRangeStart && qxAudioRangeStart.value);
+    const end = Number(qxAudioRangeEnd && qxAudioRangeEnd.value);
+    const count = Number(qxAudioRangeCount && qxAudioRangeCount.value);
+    if(!Number.isInteger(start) || !Number.isInteger(end) || !qxSetAudioRange(start, end, count)) return;
+    const first = Math.min(start, end);
+    if(typeof playAyahAtIndex === "function") playAyahAtIndex(first);
+    const status = document.getElementById("audioStatus");
+    if(status) status.textContent = "নির্বাচিত আয়াতের অংশ " + toBn(count) + " বার পুনরাবৃত্তি হবে।";
+    qxAudioRangePanel.open = false;
+  };
+  if(qxAudioRangeClear) qxAudioRangeClear.onclick = () => {
+    qxClearAudioRange();
+    const status = document.getElementById("audioStatus");
+    if(status) status.textContent = "আয়াতের অংশ পুনরাবৃত্তি বন্ধ করা হয়েছে।";
+    qxAudioRangePanel.open = false;
+  };
+  qxUpdateAudioRangeControl();
+}
 
 function pad3(n){ return String(n).padStart(3, "0"); }
 function getReciterName(id){ const f = RECITERS.find(r => r[0] === id); return f ? f[1] : RECITERS[0][1]; }

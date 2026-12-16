@@ -208,6 +208,28 @@
     <div class="audio-bottom"><span id="audioCurrentTime">০:০০</span><div class="audio-progress-top"><input id="audioSeek" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="অডিও অগ্রগতি"><div class="audio-progress-fill" id="audioProgressFill"></div></div><span id="audioDuration">০:০০</span></div>
     <!-- [AUDIO-BAR > Controls item] -->
     <div class="audio-ctrls qx-audio-ctrls-v3"><button id="audioRepeat" type="button" class="qx-side-btn" aria-label="আয়াত পুনরাবৃত্তি চালু করুন" aria-pressed="false"><span class="ms" aria-hidden="true" data-nosnippet>repeat_one</span></button><button id="audioPrev" type="button" class="qx-side-btn" aria-label="আগের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_previous</span></button><button id="audioPlayPause" type="button" class="qx-center-btn primary" aria-label="অডিও চালাও"><span class="ms" aria-hidden="true" data-nosnippet>play_arrow</span></button><button id="audioNext" type="button" class="qx-side-btn" aria-label="পরের আয়াত"><span class="ms" aria-hidden="true" data-nosnippet>skip_next</span></button><button id="audioTimerControl" type="button" class="qx-side-btn qx-audio-speed-btn" aria-label="অডিও গতি: ১ গুণ; স্লিপ টাইমারের জন্য ওপরের তীর কী চাপুন অথবা লং প্রেস করুন" title="গতি: ১×"><span class="ms" aria-hidden="true" data-nosnippet>timer</span><span class="qx-speed-label">১×</span></button></div>
+    <!-- [AUDIO-BAR > Range repeat item] -->
+    <details id="audioRangePanel" class="qx-audio-range">
+      <summary><span class="ms" aria-hidden="true" data-nosnippet>repeat</span><span>আয়াতের অংশ পুনরাবৃত্তি</span></summary>
+      <p id="audioRangeEmpty" class="qx-audio-range-empty" hidden>প্রথমে একটি সূরার আয়াতের অডিও চালু করুন।</p>
+      <div id="audioRangeForm" class="qx-audio-range-form" hidden>
+        <label>শুরু
+          <select id="audioRangeStart" aria-label="পুনরাবৃত্তির শুরুর আয়াত"></select>
+        </label>
+        <label>শেষ
+          <select id="audioRangeEnd" aria-label="পুনরাবৃত্তির শেষ আয়াত"></select>
+        </label>
+        <label>মোট বার
+          <select id="audioRangeCount" aria-label="মোট পুনরাবৃত্তির সংখ্যা">
+            <option value="2">২ বার</option><option value="3">৩ বার</option><option value="5">৫ বার</option><option value="10">১০ বার</option>
+          </select>
+        </label>
+        <div class="qx-audio-range-actions">
+          <button id="audioRangeApply" type="button" class="primary">চালু করুন</button>
+          <button id="audioRangeClear" type="button">বন্ধ করুন</button>
+        </div>
+      </div>
+    </details>
     <!-- [AUDIO-BAR > Status item] -->
     <div class="audio-status" id="audioStatus" aria-live="polite"></div>
   </div>
