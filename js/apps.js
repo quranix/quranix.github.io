@@ -5935,6 +5935,27 @@ window.openAyahCard = function(label, ar, bn){
   window.qxCheckAppUpdate = checkAppUpdate;
   window.qxOpenAppUpdate = openAppUpdatePopup;
 
+  // Recover first-time Service Worker registration when a supported Wi-Fi/Ethernet
+  // connection becomes available after the initial mobile/offline page load.
+  var qxSwRegistrationPromise = null;
+  window.qxEnsureServiceWorkerRegistration = function(){
+    if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:' || !qxIsWifiOnly()) {
+      return Promise.resolve(null);
+    }
+    if (qxSwRegistrationPromise) return qxSwRegistrationPromise;
+    qxSwRegistrationPromise = navigator.serviceWorker.getRegistration().then(function(existing){
+      return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+    }).then(function(registration){
+      appUpdateState.registration = registration;
+      return registration;
+    }).catch(function(error){
+      qxSwRegistrationPromise = null;
+      console.warn('Quranix Service Worker recovery failed', error);
+      return null;
+    });
+    return qxSwRegistrationPromise;
+  };
+
   // Existing registrations are only read here; the worker script is checked after the user taps Update.
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', function(){
