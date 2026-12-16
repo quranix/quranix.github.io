@@ -2541,7 +2541,7 @@ var QX_LAUNCH_ACTIONS = {
     tab = "all"; renderTabs(); setMode("quran");
     if (typeof last === "undefined" || !last) return;
     const n = Number(last.n);
-    if (last.t === "s" && n >= 1 && n <= 114) openSurah(n, last.y);
+    if (last.t === "s" && n >= 1 && n <= 114) openSurah(n, last.y, last.ayah || 0);
     else if (last.t === "j" && n >= 1 && n <= 30) openJuz(n, last.y);
     else if (last.t === "m" && n >= 1 && n <= 610) {
       // Mushaf position: restore its layout first (stored as a plain string), then open that page.
