@@ -11,7 +11,7 @@
 > - সব code/data change শেষ হওয়ার পরেই প্রয়োজনীয় Service Worker cache/version update করতে হবে।
 > - কাজ `main` branch-এ; নতুন branch নয়।
 >
-> **Baseline snapshot:** `v2.0.353` — source metadata snapshot 2026-12-16। `index.html`, `sw.js`, `update.json` ও Android Gradle একই release label-এ (Android versionCode 353)। `main`-এ v2.0.353 label-এর পরেও source commits আছে; তাই label-টি পরবর্তী edits-এর deployment proof নয়। ছয়টি Hadith collection-এর ৩৩৭টি chapter file record-level parse হয়েছে: মোট ৩৪,৩২৯ record; Arabic-empty ১৭৪টি, schema-flagged ৩১৩টি। 2026-12-16 metadata recheck-এ সব collection-এর chapter ID/title/count consistency pass করেছে; text-source freshness নয়। Update manifest-এ ৪০টি file; Service Worker-এ ২৭টি core ও ৩০টি lazy asset। Git tree-র tracked blob size sum 821,097,911 bytes (783.1 MiB); এটি published-site artifact size নয়।
+> **Baseline snapshot:** `v2.0.353` — source metadata snapshot 2026-12-16। `index.html`, `sw.js`, `update.json` ও Android Gradle একই release label-এ (Android versionCode 353)। `main`-এ v2.0.353 label-এর পরেও source commits আছে; তাই label-টি পরবর্তী edits-এর deployment proof নয়। ছয়টি Hadith collection-এর ৩৩৭টি chapter file record-level parse হয়েছে: মোট ৩৪,৩২৯ record; Arabic-empty ১৭৪টি, schema-flagged ৩১৩টি। 2026-12-16 metadata recheck-এ সব collection-এর chapter ID/title/count consistency pass করেছে; text-source freshness নয়। Update manifest-এ ৪০টি file; Service Worker-এ ২৭টি core ও ৩০টি lazy asset। Git tree-র tracked blob size sum প্রায় 783.1 MiB; এটি published-site artifact size নয়।
 
 ---
 
