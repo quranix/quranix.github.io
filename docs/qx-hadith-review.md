@@ -424,3 +424,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - Sources: https://daralhadith.net/hadiths/bukhari/5712 ; https://sunnah.com/bukhari/76/86 ; https://hadith.maktabahmorba.com/Sahih-Bukhari/hadith/6075 ; https://sunnah.com/bukhari/78/102 ; https://en.islamicurdubooks.com/hadith/hadith-.php?bookid=1&hadith_number=6175 ; https://daralhadith.net/hadiths/bukhari/6174
 - Result: Bukhari Arabic-empty ৫ → ০. Two records (5712, 6175) also had unrelated English text corrected and their eng issue removed. Three other records retain their Bengali/English flags; they were not cleared just because Arabic was restored.
 - Scope limitation: This is source-level correction of the five remaining Arabic-empty records plus two obvious English mismatches. It is not a complete word-by-word review of all 7,589 Bukhari records or all remaining flagged translations.
+
+
+## 4.8 — Bukhari: Bengali fallback translations replaced (2026-12-16)
+
+- A fresh raw scan of all 98 chapter files found 61 records with non-empty `text_schema_issues`; this differs by one from the previous report snapshot (60), so the old count was stale.
+- Hadith 183 (chapter 4): the Bengali field was not an empty string; it contained an English fallback prefixed `[BN অনুবাদ প্রক্রিয়াধীন]`. Replaced it with the Bengali translation published for Sahih al-Bukhari 183 by HadithBD. Removed the `TEXT_EMPTY` Bengali flag and replaced fallback provenance with the exact Bengali source.
+- Hadith 221 (chapter 4): verified the concise Bengali “অনুরূপ হাদীস” wording against HadithBD 221 and its underlying Arabic matn; replaced stale auto-fill provenance with the exact source and removed the Bengali `TEXT_EMPTY` flag. The concise wording is intentional because the source itself refers back to hadith 219.
+- Sources: https://www.hadithbd.com/hadith/bukhari/183 ; https://www.hadithbd.com/hadith/bukhari/221
+- Result: Bukhari schema-flagged records 61 → 59; six-collection total 310 → 309. Other flagged records remain open; no claim of full translation verification.
