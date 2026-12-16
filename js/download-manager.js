@@ -1513,6 +1513,21 @@
               good = false;
               break;
             }
+            var validRows = rows.every(function(row, index){
+              if (!row || typeof row !== 'object') return false;
+              if (type === 'translation') {
+                return Number(row.no) === index + 1 &&
+                  String(row.ar || '').trim().length > 0 &&
+                  String(row.bn || '').trim().length > 0;
+              }
+              return Number(row.verse_number) === index + 1 &&
+                row.verse_key === n + ':' + (index + 1) &&
+                typeof row.text === 'string';
+            });
+            if (!validRows) {
+              good = false;
+              break;
+            }
           }
         } else if (type === 'mushaf') {
           var pages = await contentGet('mushaf|' + id + '|data');
