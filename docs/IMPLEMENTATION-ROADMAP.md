@@ -106,7 +106,15 @@
   - [x] File handlers-এর PDF, MP3/M4A/AAC/OGG/WAV/FLAC/WEBM, TXT ও Markdown extension-গুলোর জন্য launchQueue consumer এবং file-picker fallback আছে; file content upload/auto-save হয় না।
   - [x] Manifest-এ EPUB handler নেই; তাই manifest-এ unsupported EPUB association যোগ করা হয়নি। Internal viewer-এর EPUB branch আলাদা।
   - [x] Manifest action dispatcher call-site ও file handler implementation যাচাই। Browser/OS launcher UI runtime পরীক্ষা আলাদা platform acceptance-এর অংশ।
-- [ ] **77.** Service Worker cache behavior runtime-এ পরীক্ষা: startup core assets precache, lazy asset প্রথম ব্যবহারে cache এবং পরবর্তী update-এ cached lazy asset revalidation।
+- [ ] **77.** Service Worker cache behavior-এর সম্পূর্ণ runtime acceptance।
+  - [x] Source review: install-এ `CORE_ASSETS` batch-এ fetch/cache; required core asset ব্যর্থ হলে নতুন cache delete করে install fail।
+  - [x] Source review: `LAZY_ASSETS` প্রথম request-এ cache-first; পরবর্তী SW install/update-এ আগের cache-এ থাকা lazy asset-ই validator (ETag/Last-Modified) দিয়ে revalidate হয়।
+  - [x] Source review: navigation query বাদ দিয়ে cache lookup হয়—PWA shortcut/share URL offline-এ cached app shell খুলতে পারে; `update.json` network-only।
+  - [x] Source review: audio manifest online revalidate করে, network fail হলে cached copy fallback; audio media ও Madina Mushaf data/font SW cache থেকে বাদ, user download path-এর নিয়ন্ত্রণে।
+  - [ ] Fresh install: core asset precache completion, offline cold start এবং required core asset fetch failure-এ install rollback পরীক্ষা।
+  - [ ] Lazy asset: প্রথমবার online load-এর পর offline reload; নতুন SW version-এ cached asset 200/304/failed revalidation path পরীক্ষা।
+  - [ ] Browser DevTools-এ cache contents, active/waiting worker, controller change এবং old cache cleanup পরীক্ষা।
+  - **Blocker:** connected browser/DevTools runtime session নেই; source review-কে runtime pass হিসেবে ধরা হয়নি।
 - [ ] **78.** Local Backup export/import round-trip, failed Restore rollback, explicit Drive authorization, opt-in Auto Backup এবং Mushaf/Tafsir offline paths-এর acceptance verification।
 - [x] **79.** Release version/notes চূড়ান্ত হলে `npm run update:sizes` চালিয়ে `update.json`-এর সব asset byte size refresh। (Git canonical blob sizes দিয়ে refresh; local npm script run হয়নি.)
 - [x] **80.** `npm run validate:update` pass নিশ্চিত করা। (v2.0.356 release commit-এর GitHub Actions run 49730026956 — success.)
