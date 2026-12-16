@@ -987,3 +987,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Changes:** Restored the correct Anas ibn Malik report that the Prophet ﷺ breathed into the drinking vessel three times, including the statement that this was more wholesome and thirst-quenching. For 1884.2, restored the distinct 'Azrah ibn Thabit → Thumamah → Anas route and its Hasan Sahih note.
 - **Sources:** [Sunnah.com Tirmidhi 1884](https://sunnah.com/tirmidhi/26/24) and [Tirmidhi 1884b](https://sunnah.com/tirmidhi/26/25).
 - **Validation:** Chapter 26 record count unchanged; both records now have Arabic, Bengali and English text and zero schema flags. Tirmidhi Arabic-empty 40 → 38; schema-flagged 31 → 29. Six-collection totals: Arabic-empty 130 → 128; schema-flagged 211 → 209.
+
+
+## 4.72 — Tirmidhi chapter 43: complete thirteen Bengali translations (2026-12-16)
+
+- **Records repaired:** 2741.2, 2741.3, 2743, 2743.2, 2743.3, 2743.4, 2780.2, 2783.2, 2811, 2811.2, 2846.2, 2855.2 and 2856.2.
+- **Changes:** Replaced inherited/pending Bengali with translations of each record's own chain and commentary. Preserved the differences between the Abu Ayyub and 'Ali routes in the sneezing reports; the different Iyas bin Salamah chains; the Usamah-only route; the alternate Ibn 'Umar chain; the Al-Bara red-garment route; and the alternate Aishah chains. Arabic and English were retained where already present.
+- **Sources:** [Sunnah.com Tirmidhi chapter 43](https://sunnah.com/tirmidhi/43), including the individual records 2741b/c, 2743b/d, 2780, 2783, 2811b, 2846b, 2855 and 2856b.
+- **Validation:** Chapter 43 record count unchanged. Thirteen Bengali TEXT_EMPTY flags cleared. Two chapter-43 records still have Arabic gaps (2787.2 and 2855.2); 2787.2 also needs Bengali verification. Tirmidhi schema-flagged 29 → 16; Arabic-empty remains 38. Six-collection schema-flagged 209 → 196; Arabic-empty remains 128.
