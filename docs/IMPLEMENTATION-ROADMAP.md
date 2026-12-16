@@ -2,9 +2,6 @@
 
 ## Pending Tasks
 
-- [x] **26.** ২৩৭টি chapter file-এর ৩১৩টি flagged record language, issue code, actual text field ও provenance অনুযায়ী triage; placeholder/fallback/auto-filled record-কে false positive না ধরে প্রকৃত missing source text থেকে পৃথক করা। Source-based correction ও final integrity scan Task #27-এ সম্পন্ন; বিস্তারিত `docs/qx-hadith-review.md` §4.4 ও §4.80।
-- [x] **27.** ছয়টি হাদিস সংকলনের flagged text source-based triage ও প্রয়োজনীয় correction সম্পন্ন; শুধু flag সরিয়ে দেওয়া বা অনুমানভিত্তিক text যোগ করা হয়নি। Phase 1–6-এর ৩৩৭টি chapter file ও ৩৪,৩২৯টি record final integrity scan-এ যাচাই: parse error, blank Arabic/Bengali/English, schema flag, within-chapter duplicate এবং chapter/reference mismatch—সব শূন্য। Tirmidhi Phase 6-এর ৪৯টি ফাইল/৩,৯৯৮টি record-এর final scan-ও pass করেছে। এটি text/structure integrity audit; অনুবাদের প্রতিটি শব্দ, sanad বা grading-এর স্বতন্ত্র authentication নয়। বিস্তারিত `docs/qx-hadith-review.md` §4.80।
-- [x] **65.** Accessibility audit-এর code-level ঘাটতি সংশোধন: custom picker-এর Arrow-key double handling ও mobile focus trap ঠিক; Tab cycle এখন শুধু বাস্তব tabbable control ধরে এবং desktop dropdown-এ focus trap করে না; picker result count/no-result screen reader live announcement; keyboard shortcuts form controls/buttons-এর keypress দখল করে না; reduced-motion preference change listener-এ পুরোনো browser fallback। Browser/assistive-technology runtime verification এখনো হয়নি—Cross-check #71-এ বাস্তব viewport ও keyboard-focus পরীক্ষা বাকি।
 
 - [ ] **62.** সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা।
 ## Cross-check List
