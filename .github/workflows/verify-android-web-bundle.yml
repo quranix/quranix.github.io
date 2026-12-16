@@ -69,6 +69,8 @@ jobs:
           node-version: 24
       - name: Install Node dependencies
         run: npm ci
+      - name: Audit production and development dependencies
+        run: npm audit --audit-level=high
       - name: Check JavaScript syntax
         shell: bash
         run: |
