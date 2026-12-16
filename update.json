@@ -1,33 +1,35 @@
 {
-  "version": "v2.0.353",
+  "version": "v2.0.354",
   "changes": [
-    "Manual PWA update-এর manifest version/schema validation ঠিক করা হয়েছে; version string এখন সঠিক semantic version pattern-এ যাচাই হয়।",
-    "আগে cache হওয়া lazy assets update-এর সময় conditional request-এ revalidate হয়।"
+    "Audio Range Repeat: playlist থেকে শুরুর ও শেষের আয়াত বেছে নির্দিষ্ট সংখ্যক বার পুনরাবৃত্তি।",
+    "কুরআন, অভিধান ও সংশ্লিষ্ট তালিকার clickable item-এ keyboard activation ও focus visibility উন্নত।",
+    "App-এর reduced-motion preference অনুযায়ী interaction animation ও scrolling নিয়ন্ত্রণ।",
+    "Ibn Majah 1928-এর Arabic matn source-verified করে পুনরুদ্ধার; Hadith audit count পুনর্মিলন।"
   ],
   "files": [
     {
       "url": "./index.html",
-      "bytes": 52838
+      "bytes": 54347
     },
     {
       "url": "./css/settings.css",
-      "bytes": 129444
+      "bytes": 129535
     },
     {
       "url": "./css/features.css",
-      "bytes": 174232
+      "bytes": 176058
     },
     {
       "url": "./js/core.js",
-      "bytes": 252565
+      "bytes": 252765
     },
     {
       "url": "./js/apps.js",
-      "bytes": 510250
+      "bytes": 512114
     },
     {
       "url": "./js/mushaf.js",
-      "bytes": 70388
+      "bytes": 70424
     },
     {
       "url": "./data/hadith.js",
@@ -39,7 +41,7 @@
     },
     {
       "url": "./js/quran.js",
-      "bytes": 204947
+      "bytes": 209505
     },
     {
       "url": "./js/download-manager.js",
@@ -143,7 +145,7 @@
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 23822
+      "bytes": 23984
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -166,7 +168,7 @@
       "bytes": 438296
     }
   ],
-  "size_bytes": 8983472,
+  "size_bytes": 8993718,
   "manifest_version": 2,
   "platforms": {
     "browser": {
