@@ -808,3 +808,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Records:** 815.2, 824, 893 and 924; each had a source Arabic text and an English fallback, but the Bengali field was marked translation-pending.
 - **Changes:** Added Bengali translations from the Arabic, preserving the chain details and At-Tirmidhi's commentary/fiqh notes where present. Arabic, English, grades and references were not changed; source provenance was recorded and only the four stale Bengali flags were removed.
 - **Validation:** Chapter 9 remains 157 records. Only hadith 945 remains flagged in this chapter. Tirmidhi schema-flagged 115 → 111; Arabic-empty remains 63. Six-collection totals: Arabic-empty 153; schema-flagged 291.
+
+
+## 4.48 — Tirmidhi 945: restore the distinct Aishah narration (2026-12-16)
+
+- **Problem:** Arabic was empty and Bengali/English were auto-filled from hadith 944, which is a different report narrated by Ibn 'Umar.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 945](https://sunnah.com/tirmidhi:945), Book 9 / Hadith 138. It identifies Aishah's report about the menstruating woman performing all Hajj rites except Tawaf.
+- **Changes:** Restored Arabic and replaced the copied Bengali/English with distinct renderings of Aishah's report and Abu 'Eisa's explanatory note. Source provenance was recorded; grades and reference retained; stale `ara`, `ben`, `eng` flags removed.
+- **Validation:** Chapter 9 now has zero Arabic-empty records and zero schema flags. Tirmidhi Arabic-empty 63 → 62; schema-flagged 111 → 110. Six-collection totals: Arabic-empty 152; schema-flagged 290.
