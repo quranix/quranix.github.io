@@ -952,3 +952,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **1420 problem:** Arabic was empty; English was truncated; Bengali had been inherited from 1419 rather than translated for this separate chain.
 - **1420 source/change:** [Sunnah.com Tirmidhi 1420](https://sunnah.com/tirmidhi/16/36), Book 16 / Hadith 36. Restored the distinct Harun ibn Ishaq → Muhammad ibn ‘Abd al-Wahhab → Sufyan chain and its matn; corrected English and prepared a chain-specific Bengali translation including Abu ‘Eisa’s grading.
 - **Validation:** Chapter 16 record count unchanged. Both records now have complete Arabic, Bengali and English fields with no schema flags. Tirmidhi Arabic-empty 48 → 46; schema-flagged 53 → 48. Six-collection totals: Arabic-empty 136; schema-flagged 228.
+
+
+## 4.68 — Tirmidhi 1424, 1424.2, 1438 and 1455: source-text repairs (2026-12-16)
+
+- **1424 and 1424.2:** Replaced pending/inherited Bengali with separate translations of ‘Aishah’s report on averting legal penalties and the Waki‘ alternate route, including the source’s distinction between the raised (marfu‘) and non-raised narration. Source: [Sunnah.com Tirmidhi 1424](https://sunnah.com/tirmidhi/17/2); cross-checked with HadithBD.
+- **1438:** Restored the missing Arabic chain and matn, and corrected the unrelated English fallback. Source: [Sunnah.com Tirmidhi 1438](https://sunnah.com/tirmidhi/17/20).
+- **1455:** Replaced the pending Bengali translation with a rendering of Ibn ‘Abbas’s report about the ruling concerning intercourse with an animal and Abu ‘Eisa’s source note. Source: [Sunnah.com Tirmidhi 1455](https://sunnah.com/tirmidhi:1455).
+- **Validation:** Chapter 17 record count unchanged. These four records now have non-empty Arabic/Bengali/English fields and zero schema flags. Tirmidhi Arabic-empty 46 → 45; schema-flagged 48 → 43. Six-collection totals: Arabic-empty 135; schema-flagged 223.
