@@ -246,7 +246,7 @@ Navigation rules:
 
 ### 4.9 Wi-Fi-only PWA update policy
 
-- Update checks, update downloads এবং Service Worker registration/update কেবল নির্ভরযোগ্যভাবে Wi-Fi শনাক্ত হলে চালানোর নীতি।
+- Update checks, update downloads এবং Service Worker registration/update কেবল নির্ভরযোগ্যভাবে Wi-Fi বা wired Ethernet শনাক্ত হলে চালানোর নীতি; mobile/cellular, offline ও unknown connection type fail-closed থাকবে।
 - Network Information API unsupported বা connection type unknown হলে fail-closed behavior ও পরিষ্কার user feedback প্রয়োজন।
 - Browser/OS API সীমাবদ্ধতার কারণে সব device-এ Wi-Fi-only behavior guarantee করা যাবে না; supported browser/device matrix দিয়ে যাচাই করতে হবে।
 
@@ -264,7 +264,7 @@ Navigation rules:
 - Download Manager ও offline package integrity
 - Offline Quran, translation, tafsir ও প্রয়োজনীয় content access
 - Backup & Restore validation
-- Hadith chapter files (`data/hadith/<book>/chapter-N.js`, `meta.json`, `chapters.json`) and district images (`data/districts/*.webp`): decide the offline strategy (for example a Download Manager package) and align the Hadith screen wording about offline use
+- Hadith chapter data ও district images Android web bundle থেকে বাদ থাকে; Hadith-এর local package-store lookup/runtime fetch এবং district image network fallback যাচাই, offline availability সম্পর্কে UI wording বাস্তব behavior-এর সঙ্গে মিলিয়ে রাখা
 - Imported data schema ও nested data validation
 - Local storage/IndexedDB failure handling
 - Permission ও sensitive local data handling
