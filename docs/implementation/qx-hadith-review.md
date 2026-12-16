@@ -127,7 +127,7 @@ Hadith chapter JS-এর মধ্যে শুধু Tirmidhi chapter 32, 35, 3
 - **আগের অবস্থা:** `text_schema_issues`-এ `TEXT_EMPTY`, language `ben`, section `41` flag ছিল।
 - **যাচাই করা অবস্থা:** একই record-এ Bengali `bn` field-এ পূর্ণ পাঠ আগে থেকেই ছিল; Arabic ও English field-ও উপস্থিত ছিল।
 - **করা পরিবর্তন:** `text_schema_issues`-কে `[]` করা হয়েছে। Arabic, Bengali, English text, sanad, reference বা grading পরিবর্তন করা হয়নি।
-- **ব্যবহৃত সোর্স:** Quranix-এর নিজস্ব `chapter-41.js` record-এর field inspection। এই নির্দিষ্ট flag অপসারণের জন্য কোনো বাহ্যিক হাদিস-ওয়েবসাইট/মুদ্রিত সংস্করণের এই audit-এ বাহ্যিক citation নেই। অতএব বাহ্যিক source verification **নথিভুক্ত নয়**।
+- **ব্যবহৃত সোর্স:** Quranix-এর নিজস্ব `chapter-41.js` record-এর field inspection। এই নির্দিষ্ট flag অপসারণের জন্য কোনো বাহ্যিক হাদিস-ওয়েবসাইট/মুদ্রিত সংস্করণের এই audit record-এ বাহ্যিক citation উল্লেখ করা হয়নি। অতএব বাহ্যিক source verification **নথিভুক্ত নয়**।
 
 ### 2.3 পূর্ববর্তী অডিটে চিহ্নিত, কিন্তু পরিবর্তন করা হয়নি
 
@@ -284,7 +284,7 @@ Tirmidhi collection-এ ১২৯টি issue-flagged record, ৭৪টি Arabi
 3. Auto-filled Bengali/English record-এ sanad ও matn আলাদা কি না মিলিয়ে দেখা; একই matn হলেও sanad আলাদা হলে পূর্ণ record duplicate নয়।
 4. `text_schema_issues`-এর false positive হলে field পরীক্ষা করে শুধু flag ঠিক করা; প্রকৃত missing text হলে source না পাওয়া পর্যন্ত unresolved রাখা।
 
-**এই পর্যায়ে দ্বিতীয় ধাপের content correction Git history করা হয়নি।** উপরের তালিকা audit inventory; কোনো অনুবাদ বা আরবি পাঠকে সংশোধিত বলে গণ্য করা যাবে না।
+**এই audit pass-এ ওই record-গুলোর content সংশোধন করা হয়নি।** উপরের তালিকা audit inventory; কোনো অনুবাদ বা আরবি পাঠকে সংশোধিত বলে গণ্য করা যাবে না।
 
 
 ## 0.1 2026-12-16 — Chapter metadata freshness recheck
