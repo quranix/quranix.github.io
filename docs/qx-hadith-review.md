@@ -719,3 +719,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Changes:** Restored the Arabic matn and supplied distinct Bengali/English renderings from the verified Arabic; updated source provenance and removed only the stale `ara` and `ben` `TEXT_EMPTY` entries. Grade metadata and reference were retained.
 - **Validation:** Chapter 2 remains 304 records; parsing passes; no within-chapter duplicate number. Post-change chapter 2 Arabic-empty = 1; schema-flagged = 3; duplicate numbers = 0.
 - **Collection-level effect:** Tirmidhi Arabic-empty 72 → 71; schema-flagged 127 → 126. Six-collection totals: Arabic-empty 162 → 161; schema-flagged 307 → 306.
+
+
+## 4.37 — Tirmidhi 1205: restore source-verified Arabic and English (2026-12-16)
+
+- **Problem:** Arabic was empty and the English field was a pending placeholder/fallback, while the Bengali field was present.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 1205](https://sunnah.com/tirmidhi:1205), Book 14 / Hadith 1. The Arabic chain and matn match the local record's narrator and in-book reference.
+- **Changes:** Restored the Arabic text and prepared an English rendering from the verified Arabic. The existing Bengali translation, grades, hadith number and reference were left unchanged. Source provenance was recorded and only the stale `ara` and `eng` schema issues were removed.
+- **Validation:** Chapter 14 remains 117 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 71 → 70; schema-flagged 126 → 125. Six-collection totals: Arabic-empty 161 → 160; schema-flagged 306 → 305.
