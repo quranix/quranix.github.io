@@ -515,5 +515,6 @@ Quranix App
 
 ### Known validation gaps
 - JavaScript syntax/static validation runtime correctness প্রমাণ করে না।
+- 2026-12-16 source/tree comparison-এ `update.json`-এর byte size `js/core.js`, `js/apps.js` ও `js/cloud-sync.js`-এর বর্তমান size-এর সঙ্গে মেলেনি; release preparation-এ manifest refresh ও `npm run validate:update` পুনরায় চালাতে হবে।
 - Browser desktop/mobile, PWA install/update/offline, Android debug/release, OAuth/Drive এবং local/cloud Backup/Restore-এর বাস্তব পরীক্ষা সম্পন্ন না হওয়া পর্যন্ত এগুলো open থাকবে।
 - পুরোনো v2.0.217 status, CSS override counts এবং marker counts বর্তমান scan নয়; নতুন scan ছাড়া এগুলোকে current finding হিসেবে ব্যবহার করা যাবে না।
