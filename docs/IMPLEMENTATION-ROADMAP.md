@@ -18,6 +18,12 @@
   - [ ] Browser/Android: Network Information API অনুপস্থিত, connection object অনুপস্থিত, type unknown, cellular, offline এবং Wi-Fi/Ethernet—প্রতিটি অবস্থায় update fetch ও audio/content download outcome এবং দৃশ্যমান message পরীক্ষা।
   - **Blocker:** connected browser/Android runtime নেই; source-level fail-closed logic-কে runtime acceptance হিসেবে ধরা হয়নি।
 - [ ] **03.** Mobile data-তে প্রথমবার PWA খোলার সময় Service Worker registration হয় না; `online` event শুধু `update.json` পরীক্ষা করে। Wi-Fi ফেরার পরে reload করে registration ও offline cache recovery পরীক্ষা।
+  - [x] Source review: প্রথম load-এ existing registration থাকলে সেটি read হয়; না থাকলে `qxIsWifiOnly()` true হলেই কেবল `sw.js` register হয়। Mobile/unknown connection-এ নতুন registration হয় না।
+  - [x] Source review: `online` event handler শুধু `qxCheckAppUpdate()` ডাকে; এটি নিজে Service Worker register বা update করে না। Wi-Fi না হলে update check `update.json` fetch না করেই return করে।
+  - [x] Source review: Wi-Fi ফেরার পর reload-এ load handler registration flow আবার চালায়; প্রথমবারের registration হলে SW install-এর `CORE_ASSETS` precache সম্পন্ন করে, পরে offline shell/cache ব্যবহার সম্ভব।
+  - [ ] Browser/PWA runtime: mobile data-তে fresh launch-এ registration/cache অনুপস্থিত নিশ্চিত; একই session-এ online event-এর পরও registration হয়নি যাচাই।
+  - [ ] Wi-Fi-তে ফিরে reload: registration/activation, core precache completion, reload-এর পর offline cold start এবং cached Quran/data access পরীক্ষা।
+  - **Blocker:** connected browser/PWA runtime ও DevTools নেই; source review থেকে বাস্তব registration, cache completion বা offline recovery pass ঘোষণা করা হয়নি।
 - [ ] **04.** Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা।
 - [ ] **05.** Browser/OS compatibility সীমাবদ্ধতা নথিভুক্ত; API support না থাকলে সর্বত্র Wi-Fi-only guarantee করা যাবে না।
 - [ ] **06.** Fresh install থেকে update পরীক্ষা।
