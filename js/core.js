@@ -115,7 +115,6 @@
       search.spellcheck = false;
       search.placeholder = "খুঁজুন...";
       search.setAttribute("aria-label", "তালিকায় খুঁজুন");
-      search.setAttribute("aria-controls", list.id);
       search.setAttribute("aria-haspopup", "listbox");
       searchWrap.append(searchIcon, search);
       panel.appendChild(searchWrap);
@@ -124,6 +123,7 @@
     const list = document.createElement("div");
     list.className = "qx-picker-list";
     list.id = id + "-list";
+    if (search) search.setAttribute("aria-controls", list.id);
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-label", settings.ariaLabel || settings.title || "অপশন");
     const resultStatus = document.createElement("div");
