@@ -123,7 +123,7 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --licenses
           set -o pipefail
-          "$SDKMANAGER" --install "platforms;android-37"
+          "$SDKMANAGER" --channel=3 --install "platforms;android-37"
       - name: Sync Capacitor Android project
         run: npx cap sync android
       - name: Build debug APK
