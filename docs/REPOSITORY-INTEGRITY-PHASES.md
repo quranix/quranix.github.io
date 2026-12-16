@@ -22,6 +22,11 @@
 
 ## Phase 1 — PWA Update & Cache Integrity
 
+### 1.1 Update manifest byte-size sync
+
+- [ ] Release version/notes নির্ধারণের পরে `update.json`-এ `js/core.js`, `js/apps.js` ও `js/cloud-sync.js`-এর actual byte size refresh করা। 2026-12-16 source/tree comparison-এ declared → actual: 251,826 → 253,114; 509,589 → 510,082; 22,513 → 23,822 bytes।
+- [ ] `npm run validate:update` pass এবং GitHub Actions validation result নিশ্চিত করা।
+
 ### 1.3 Update regression
 
 - [ ] Fresh install থেকে update test।
