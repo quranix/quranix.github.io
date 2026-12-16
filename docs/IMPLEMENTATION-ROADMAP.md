@@ -14,7 +14,7 @@
 - **Backup size consistency:** Local export ও Google Drive upload এখন 5 MiB importer limit ছাড়ালে আগে থেকেই reject করে; local import ও Cloud Restore malformed UTF-8 reject করে, Cloud download stream-এও একই size limit enforce হয় (commits `3fae0ce`, `3a70897`, `804be7e`, `d5a092b`)। Oversized/corrupt backup ও runtime failure-path test এখনো pending।
 - **Task 16:** Android JSON backup VIEW/SEND intent handoff source implementation যোগ করা হয়েছে; actual Android runtime round-trip Task 17-এ। 2026-12-17-এ shared-file ও shared-text read/write failure হলে partial cache file মুছে ফেলা, shared-text-এর UTF-8 byte size দিয়ে 2 MB limit enforce করা এবং shared-file cache filename-এ nanosecond-based unique suffix ব্যবহার করা হয়েছে (commits `0727e3a`, `0a49022`, `f9620f9`); Android runtime test এখনো বাকি।
 - **Task 05–06:** ইচ্ছাকৃতভাবে চালানো হয়নি। Source/asset কাজ শেষ হলে size update ও manifest validation একবারে হবে।
-- **Task 07 validation progress:** সর্বশেষ CI run `49878419218` (commit `f88f9a0`) নিশ্চিত করেছে: `npm ci` pass, `npm audit --audit-level=high`-এ 0 vulnerabilities, সব tracked JS syntax pass, Quran validator pass (114 surah / 6,236 aligned ayahs), theme contrast validator pass (8 presets, WCAG AA)। `npm test` কেবল `update.json`-এর stale Git blob sizes/total size-এর কারণে fail করেছে; নির্দেশ অনুযায়ী Task 05-এর আগে size update করা হয়নি, তাই Android bundle/APK build ধাপ skip হয়েছে।
+- **Task 07 validation progress:** CI run `49878419218`-এ `npm ci`, `npm audit --audit-level=high` (0 vulnerabilities), tracked JS syntax, Quran validator (114 surah / 6,236 aligned ayahs) এবং theme contrast validator (8 presets, WCAG AA) pass করেছে। পরের run `49879776756`-এ Android web bundle preparation, asset checks, Capacitor sync এবং debug APK build-ও সফল; workflow-এর শেষ `validate:update` কেবল stale `update.json` Git blob sizes/total size-এর কারণে fail করেছে। Task 05-এর আগে size update করা হয়নি। User-এর নির্দেশ অনুযায়ী পরবর্তী CI run-গুলোতে native sync/APK build বাদ দিয়ে source/static bundle checks রাখা হয়েছে; APK/device acceptance final phase-এ থাকবে।
 - **Task 07:** সর্বশেষ run `49874409760`-এ Quran/theme/syntax checks pass; full `npm test` শুধু update-manifest size mismatch-এর কারণে fail। Finalization পর্যন্ত এটি ইচ্ছাকৃতভাবে unresolved।
 
 ## P0 — Release blockers
@@ -60,7 +60,7 @@
 
 ### 6. APK build ও device verification
 
-- [ ] **18.** Clean dependency install থেকে Android bundle তৈরি, Capacitor sync, debug APK build/install/launch এবং release build/package verification করা।
+- [ ] **18.** Android debug APK install/launch এবং release build/package verification করা। Clean dependency install, Android web bundle preparation, Capacitor sync ও debug APK build CI run `49879776756`-এ সফল হয়েছে; device installation/launch এবং release package verification এখনো বাকি।
 - [ ] **19.** Android Back behavior: Quran reader, Mushaf, Library, Dialog ও Home navigation; modal close, previous screen restore এবং double-back exit পরীক্ষা।
 - [ ] **20.** Android SEND/VIEW intent end-to-end পরীক্ষা: PDF/EPUB/TXT/MD file ও shared text, cold start/already-running app, URI permission, MIME/extension fallback, unsupported/oversized file ও cleanup।
 - [ ] **21.** Android launcher long-press shortcuts-এর প্রতিটি action cold start ও already-running অবস্থায় সঠিক destination-এ যায় কি না পরীক্ষা।
@@ -127,7 +127,7 @@
 ## Dependency security follow-up — 2026-12-17
 
 - CI run `49876894817`-এ `npm ci` সফল হলেও **1 high severity vulnerability** warning দিয়েছে। Lockfile-এ `tar@7.5.24` পাওয়া গেছে, যা `@capacitor/cli@9.1.1`-এর transitive dev dependency (`tar ^7.5.3`)। 2026-12-17-এর advisory lookup-এ `tar@7.5.24`-এর জন্য নতুন high-severity advisory এবং `8.0.2+` remediation floor দেখা গেছে। তবে npm-এর পূর্ণ `npm audit --json` output CI log-এ নেই; তাই exact advisory-to-warning attribution এখনো confirm করা হয়নি।
-- [ ] **47.** `@capacitor/cli` 9.2.0 exact version-এ pin এবং lockfile-এ `tar@8.1.9` (CLI dependency range `^8.0.2`) বসানো হয়েছে; `npm audit --audit-level=high` Android verification CI-তে বাধ্যতামূলক। CI run `49878419218`-এ `npm ci` pass ও audit-এ 0 vulnerabilities নিশ্চিত। Android build যেন final `update.json` size gate-এর কারণে skip না হয়, তাই workflow-তে Quran/theme validators আগে এবং `validate:update` APK artifact upload-এর পরে চালানোর ব্যবস্থা করা হয়েছে (commit `3199f9f`); নতুন CI run-এ Android sync/APK build pass না হওয়া পর্যন্ত task open।
+- [x] **47.** `@capacitor/cli` 9.2.0 exact version-এ pin এবং lockfile-এ `tar@8.1.9` (CLI dependency range `^8.0.2`) বসানো হয়েছে; CI-তে `npm audit --audit-level=high` বাধ্যতামূলক। CI run `49878419218`-এ `npm ci` pass ও audit-এ 0 vulnerabilities নিশ্চিত; run `49879776756`-এ Capacitor Android sync ও debug APK build সফল। পরবর্তী workflow-তে APK build final verification পর্যন্ত স্থগিত (commit `59f87e7`); dependency remediation ও CLI compatibility verification সম্পন্ন।
 
 ## Source review — ইতিমধ্যে implementation পাওয়া গেছে
 
