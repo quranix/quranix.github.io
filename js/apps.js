@@ -5297,13 +5297,7 @@ window.openAyahCard = function(label, ar, bn){
         var base64=dataUrl.split(',')[1];
         if(!base64) throw new Error('ছবির ডেটা পাওয়া যায়নি');
         var saved=await capPlugins.Filesystem.writeFile({path:fileName,data:base64,directory:"CACHE"});
-        try{
-          await capPlugins.Share.share({title:label,text:'['+label+']\n'+bn+'\n— Quranix',files:[saved.uri],dialogTitle:'আয়াতের ছবি শেয়ার করুন'});
-        }finally{
-          if(typeof capPlugins.Filesystem.deleteFile==="function"){
-            try{ await capPlugins.Filesystem.deleteFile({path:fileName,directory:"CACHE"}); }catch(cleanupError){}
-          }
-        }
+        await capPlugins.Share.share({title:label,text:'['+label+']\n'+bn+'\n— Quranix',files:[saved.uri],dialogTitle:'আয়াতের ছবি শেয়ার করুন'});
         return;
       }catch(nativeShareError){
         if(nativeShareError && (nativeShareError.name==='AbortError' || /cancel/i.test(String(nativeShareError.message||nativeShareError)))) return;
