@@ -2782,6 +2782,7 @@ setInterval(checkPrayerAlerts, 5000);
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
     if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
     qxHandleLaunchAction() || qxHandleShareTarget();
+    window.qxNativeShortcutReady = true;
     if (!appPrefs.onboarded) {
       setTimeout(() => openHelpModal(true), 400);
     }
@@ -2849,8 +2850,6 @@ window.addEventListener("qxNativeShortcut", function(event){
     qxHandleLaunchAction();
   } catch(e){ console.error("Quranix Android shortcut failed:", e); }
 });
-window.qxNativeShortcutReady = true;
-
 // [PWA-SHARE-TARGET: text shared from other apps (?share_text=...) opens global search] start
 /* When the user shares to Quranix from another app, manifest.json share_target (GET) sends the text in the URL:
    ./?share_title=...&share_text=...&share_url=...
