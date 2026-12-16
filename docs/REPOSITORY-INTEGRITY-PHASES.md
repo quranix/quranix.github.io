@@ -11,13 +11,13 @@
 > - সব code/data change শেষ হওয়ার পরেই প্রয়োজনীয় Service Worker cache/version update করতে হবে।
 > - কাজ `main` branch-এ; নতুন branch নয়।
 >
-> **Baseline snapshot:** `v2.0.353` — 2026-12-15। `index.html`, `sw.js`, `update.json` ও Android Gradle version একই release line-এ (Android versionCode 353)। ছয়টি Hadith collection-এর ৩৩৭টি chapter file record-level parse হয়েছে: মোট ৩৪,৩২৯ record; collection totals `meta.json` ও `chapters.json`-এর সঙ্গে মেলে। Arabic-empty ১৭৪টি, schema-flagged ৩১৩টি। PWA manifest-এ ৪০টি file; core coverage, path existence ও byte-size integrity pass। Git tree 821,033,124 bytes (783 MiB); GitHub Pages 1 GB published-site limit-এর নিচে।
+> **Baseline snapshot:** `v2.0.353` — source metadata snapshot 2026-12-16। `index.html`, `sw.js`, `update.json` ও Android Gradle একই release label-এ (Android versionCode 353)। `main`-এ v2.0.353 label-এর পরেও source commits আছে; তাই label-টি পরবর্তী edits-এর deployment proof নয়। ছয়টি Hadith collection-এর ৩৩৭টি chapter file record-level parse হয়েছে: মোট ৩৪,৩২৯ record; Arabic-empty ১৭৪টি, schema-flagged ৩১৩টি। 2026-12-16 metadata recheck-এ সব collection-এর chapter ID/title/count consistency pass করেছে; text-source freshness নয়। Update manifest-এ ৪০টি file; Service Worker-এ ২৭টি core ও ৩০টি lazy asset। Git tree-র tracked blob size sum 821,097,911 bytes (783.1 MiB); এটি published-site artifact size নয়।
 
 ---
 
 ## Phase 0 — Findings Revalidation & Baseline
 
-- [ ] `docs/documentation/QURANIX-MASTER-DOCUMENT.md`-এর অসমাপ্ত checklist এবং 2026-12-09-এর `docs/implementation/reading-app-improvements.md` ও সংশ্লিষ্ট commit checklist-এর সঙ্গে বর্তমান findings মিলিয়ে দেখা; পুরোনো checklist-এর প্রতিটি item বর্তমান code-এ verify করা।
+- [ ] Master Document ও Reading App plan-এ থাকা বাকি ঐতিহাসিক findings বর্তমান source-এ একে একে verify করা; documentation snapshot sync সম্পন্ন হলেও এটি full code audit নয়।
 - [ ] প্রতিটি finding-কে Confirmed Bug, Data Integrity, Code Quality, Security/Privacy অথবা Runtime-only Verification হিসেবে শ্রেণিবদ্ধ করা।
 
 ## Phase 1 — PWA Update & Cache Integrity
@@ -33,14 +33,14 @@
 
 ## Phase 2 — Tafsir & Mushaf Functional Bugs
 
-### 2.1 Tafsir: undefined `ttsStopAll()`
+### 2.1 Tafsir error-state regression (source fix merged)
 
-- [ ] Tafsir loading state, missing data, fetch failure ও error message flow পরীক্ষা।
+- [ ] Tafsir loading state, missing data, fetch failure ও error message flow runtime-এ পরীক্ষা; undefined `ttsStopAll()` source call `d2fd05f`-এ সরানো হয়েছে।
 - [ ] Error handler-এর ভেতরে আবার error ছুড়ে UI আটকে যাচ্ছে কি না পরীক্ষা।
 
-### 2.2 Mushaf: Resume/Back page restoration
+### 2.2 Mushaf: Resume/Back page restoration (source API fixes merged)
 
-- [ ] Saved Mushaf page থেকে Resume কাজ করে কি না পরীক্ষা।
+- [ ] Saved Mushaf page থেকে Resume কাজ করে কি না runtime-এ পরীক্ষা; restore API/source call fixes `511dfb3` ও `86bc9a4`-এ রয়েছে।
 - [ ] Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
 - [ ] Madani ও Indo-Pak Mushaf—দুই layout-এ restore পরীক্ষা।
 - [ ] Quran surah/ayah resume flow অপরিবর্তিত আছে কি না regression test।
@@ -75,18 +75,18 @@
 
 ## Phase 4 — Apps.js Dictionary & Code Quality
 
-### 4.1 Word-by-Word dictionary duplicate keys
+### 4.1 Word-by-Word dictionary duplicate keys (source cleanup done)
 
-- [ ] সংশ্লিষ্ট শব্দের lookup, diacritics stripping ও prefix fallback regression test।
+- [ ] Duplicate-key cleanup-এর পর সংশ্লিষ্ট শব্দের lookup, diacritics stripping ও prefix fallback regression test; source cleanup commit `1f0084d`।
 - [ ] Dictionary change-এ unrelated translation entry হারায়নি তা যাচাই।
 
-### 4.2 Function reassignment wrappers
+### 4.2 Function reassignment wrappers (source audit done)
 
-- [ ] Mode switch, Surah open, Juz open ও prayer alert regression test।
+- [ ] Mode switch, Surah open, Juz open ও prayer alert regression test; audit-এ source change প্রয়োজন পাওয়া যায়নি।
 
-### 4.3 Variable scope/redeclaration
+### 4.3 Variable scope/redeclaration (source audit done)
 
-- [ ] সংশ্লিষ্ট feature regression test।
+- [ ] সংশ্লিষ্ট feature regression test; audit-এ source change প্রয়োজন পাওয়া যায়নি।
 
 ## Phase 5 — Android, Offline Assets & Repository Hygiene
 
@@ -95,9 +95,14 @@
 - [ ] Android offline অবস্থায় Tracker font ও assets load হয় কি না runtime পরীক্ষা।
 - [ ] Tracker-এর localStorage/data bridge ও existing functionality Android runtime-এ পরীক্ষা।
 
-### 5.3 Asset cleanup
+### 5.2 Android Auto Backup policy
 
-- [ ] Mushaf SVG duplicate/asset reference regression check।
+- Android `allowBackup=true` ও API 37 policy source audit করা হয়েছে; broad data exclusion যোগ করা হয়নি। Cloud Drive token memory-only, আর local auto-backup preference আলাদা localStorage key-তে। Source audit commit: `dbb88a2`।
+- [ ] Android device-এ app data backup/restore এবং OAuth/cloud backup-এর runtime behavior পরীক্ষা।
+
+### 5.3 Asset cleanup (source reference cleanup done)
+
+- [ ] Mushaf SVG asset reference এবং Android-generated plain SVG fallback-এর runtime regression check; dead SW lazy reference সরানো হয়েছে।
 
 ### 5.4 Repository size & ignore rules
 
