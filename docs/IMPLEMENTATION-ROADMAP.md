@@ -168,6 +168,7 @@
   - **CI verification (commit `27017cb`):** Android web bundle generation ও automated content assertions pass—required core/Mushaf assets present, Hadith/district source folders absent, MP3 count zero, audio manifest 114 entries, Indo-Pak 610 pages, Madina 604 pages, metadata v2 এবং plain SVG assets non-empty। এটি bundle-content check; device offline/runtime behavior নয়.
   - **Blocker:** এই execution environment-এ Android emulator/device নেই; তাই CI/source audit-কে runtime pass হিসেবে দেখানো হয়নি।
 - [ ] **77.** Service Worker cache behavior-এর সম্পূর্ণ runtime acceptance।
+  - **Source fix (commit `6c6c342`):** `refreshCachedAsset()` এখন 304/network-failure fallback-কে successful ধরে না, যদি পুরোনো asset নতুন cache-এ সত্যিই copy না হয়ে থাকে। আগে `cache.put()` failure swallow হওয়ার পরও `previous` truthy থাকায় required core asset missing থাকা সত্ত্বেও install pass করতে পারত। Runtime install-failure/rollback test এখনো pending.
   - [ ] Fresh install: core asset precache completion, offline cold start এবং required core asset fetch failure-এ install rollback পরীক্ষা।
   - [ ] Lazy asset: প্রথমবার online load-এর পর offline reload; নতুন SW version-এ cached asset 200/304/failed revalidation path পরীক্ষা।
   - [ ] Browser DevTools-এ cache contents, active/waiting worker, controller change এবং old cache cleanup পরীক্ষা।
