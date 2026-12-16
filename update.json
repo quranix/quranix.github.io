@@ -1,13 +1,13 @@
 {
-  "version": "v2.0.359",
+  "version": "v2.0.360",
   "changes": [
-    "Tracker-এর সব কোড এখন একটি ফাইলে (`js/tracker.js`); Iron Will অ্যাপের ভেতরেই চলে, আলাদা `iron-will.html` আর নেই।",
-    "আমল ট্র্যাকারে ক্যালেন্ডার, দৈনিক স্ট্রিক, পরিসংখ্যান, নতুন যোগ, Iron Will ও ট্র্যাকার সেটিংস যুক্ত।",
-    "Audio Range Repeat: playlist পরিবর্তনের পর আগের range নতুন playlist-এ প্রয়োগ হওয়া বন্ধ; stale range clear হয়।",
-    "Audio Range Repeat: playlist থেকে শুরুর ও শেষের আয়াত বেছে নির্দিষ্ট সংখ্যক বার পুনরাবৃত্তি।",
-    "কুরআন, অভিধান ও সংশ্লিষ্ট তালিকার clickable item-এ keyboard activation ও focus visibility উন্নত।",
-    "App-এর reduced-motion preference অনুযায়ী interaction animation ও scrolling নিয়ন্ত্রণ।",
-    "Ibn Majah 1928-এর Arabic matn source-verified করে পুনরুদ্ধার; Hadith audit count পুনর্মিলন।"
+    "Download Manager এখন offline, unknown ও অননুমোদিত network transition-এ চলমান download pause করে; resume-এর আগে network পুনরায় যাচাই করে।",
+    "Wi-Fi/Ethernet ফিরে এলে একই session-এ প্রথমবারের Service Worker registration recovery হয়।",
+    "Tafsir-এর empty ayah data cache না করে Retry-তে নতুন করে load করা হয়; error state ও stale request guard উন্নত।",
+    "Downloaded translation ও Tafsir package verification এখন row sequence, reference ও text integrity যাচাই করে।",
+    "Mushaf বন্ধ করলে আগের Quran reader context ফিরে আসে; Mushaf Resume position অক্ষুণ্ণ থাকে।",
+    "Reader Focus mode চালু/বন্ধে দৃশ্যমান ayah-এর viewport position ধরে রাখা হয়।",
+    "Tracker legacy storage read failure নিরাপদে handle করে; Word-by-Word Arabic diacritics ও prefix fallback উন্নত।"
   ],
   "files": [
     {
