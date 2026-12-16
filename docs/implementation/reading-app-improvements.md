@@ -1,120 +1,145 @@
-# Reading App Improvements — File-wise Implementation Plan
+# Reading App Improvements — Current Source Map & Future Plan
 
-> Scope: পরিকল্পনা ও কাজের তালিকা। এটি runtime code নয়। বিদ্যমান ফাইলেই কাজ হবে; প্রয়োজন প্রমাণিত না হলে নতুন JS/CSS ফাইল তৈরি করা হবে না। একই ফিচারের দায়িত্ব একাধিক ফাইলে পুনরাবৃত্তি করা যাবে না।
+> **Source sync:** 2026-12-16। এটি implementation plan; checklist-এ কোনো item থাকলেই সেটি current source-এ implemented বা runtime-tested—এমন নয়। Current implementation-এর সত্যতা সংশ্লিষ্ট source file থেকে যাচাই করতে হবে।
+>
+> **Project rules:** Offline-first, free core features, mobile-first, scoped changes, no duplicate logic/UI, no `!important`, no duplicate CSS override blocks, preserve `[NAME]` markers, preserve script order and readable formatting. Service Worker update সব runtime source/asset change শেষে।
 
-## 1. `js/quran.js` — Quran Reader
+## 1. Current file ownership
 
-**বর্তমান ভিত্তি:** কুরআন পাঠ, আয়াত প্রদর্শন, অনুবাদ/শব্দার্থ/তাফসির সংযোগ, বুকমার্ক/নোট, অডিও ও অটোস্ক্রল-সংক্রান্ত কাজ।
+| Area | Current source |
+|---|---|
+| Quran reader, ayah rendering, reading navigation/audio integration | `js/quran.js` |
+| Mushaf renderer, page navigation, frames/fonts | `js/mushaf.js` |
+| Tafsir page, group loading, text rendering | `js/tafsir.js` |
+| Shared navigation, Profile, detailed Stats, reading-position services | `js/core.js` |
+| Local Backup/Restore popup and import/export | `js/apps.js` |
+| Google sign-in, Drive authorization, Cloud Backup/Restore | `js/cloud-sync.js` |
+| Download queue, offline package storage and IndexedDB access | `js/download-manager.js` |
+| Reading/feature presentation | `css/features.css` |
+| Theme, typography, shared controls and base styles | `css/settings.css` |
+| Quran source data | `quran-data.js` |
+| Topics and dictionary | `data/topics-dictionary.js` |
+| Mushaf text pages | `data/mushaf-indopak-15.json`, `data/mushaf-madina-15.json` |
+| Tafsir group index | `data/tafsir-groups.js` |
+| PWA offline/update behavior | `sw.js`, `update.json`, `manifest.json` |
 
-**উন্নয়ন/নতুন কাজ**
-- Reading Mode: Normal, Focus, Mushaf ও Study; মোড বদলালে পাঠের অবস্থান অক্ষুণ্ণ রাখা।
-- Focus/Zen: পাঠের সময় অপ্রয়োজনীয় নিয়ন্ত্রণ লুকানো; সহজে ফিরিয়ে আনা।
-- Reading typography: আরবি ও অনুবাদের আলাদা font size, line-height, spacing ও content width।
-- Highlight: আয়াত বা সমর্থিত টেক্সট অংশে রঙিন মার্ক; মার্কের সঙ্গে ঐচ্ছিক নোট।
-- Bookmark: একাধিক বুকমার্ক, নাম/রং, নির্দিষ্ট আয়াতে ফিরে যাওয়া।
-- Reading history ও last position: সূরা/আয়াত/মুসহাফ পৃষ্ঠা অনুযায়ী পুনরায় শুরু।
-- ~~Mushaf pagination: পৃষ্ঠা ধরে পড়া ও দ্রুত পৃষ্ঠা পরিবর্তন; বিদ্যমান Mushaf data ব্যবহার।~~ (বিদ্যমান ১৫-লাইন ডেটা দিয়ে পৃষ্ঠা নেভিগেশন চালু)
-- Audio: playback speed, নির্দিষ্ট আয়াত-রেঞ্জ repeat, repeat count, queue/resume এবং অডিও-আয়াত sync।
-- হিফজে সহায়ক repeat workflow; আলাদা অডিও ইঞ্জিন নয়, বিদ্যমান প্লেয়ার সম্প্রসারণ।
+Full current script loading order and offline details: `docs/DEVELOPMENT Guide.md`.
 
-## 2. `js/core.js` — Shared Navigation, Search ও App Services
+## 2. Quran Reader — `js/quran.js`
 
-**বর্তমান ভিত্তি:** গ্লোবাল নেভিগেশন/সার্চ, সাধারণ অ্যাপ-স্তরের আচরণ এবং PWA-সংযুক্ত কিছু পরিষেবা।
+### Existing source responsibilities
+- Surah/Juz browsing, ayah display and reader navigation.
+- Translation, word-by-word, Tajweed, Hifz and Tafsir entry/integration.
+- Ayah bookmarks, notes, highlights and reading history.
+- Reader controls, auto-scroll and ayah audio integration.
 
-**উন্নয়ন/নতুন কাজ**
-- Unified search: বাংলা/আরবি/ইংরেজি; কুরআন, হাদিস, দোয়া ও ডিকশনারি ফল আলাদা গ্রুপে।
-- Search history, recent/favorite query এবং ফলাফলে প্রসঙ্গসহ আগের/পরের আয়াত।
-- Reading navigation history: একাধিক পূর্ববর্তী পাঠ-অবস্থানে ফিরে যাওয়া।
-- Shared reading-position ও progress service; পেজভেদে আলাদা UI নয়, একই সংরক্ষণ নিয়ম।
-- Keyboard/accessibility navigation এবং reduced-motion পছন্দের shared support।
-- ~~Tap to Toggle Controls (মুসহাফ): পৃষ্ঠায় ট্যাপ করে নিয়ন্ত্রণ লুকানো/দেখানো।~~
-- Tap to Toggle Controls (অন্যান্য পেজ): একই shared আচরণ পরে যুক্ত করতে হবে।
+### Future work / verify before implementation
+- Normal, Focus and Study reading modes; preserve exact reading position when switching.
+- Separate Arabic/translation font size, line-height, paragraph spacing and content width.
+- Improve highlight/note management and navigation to saved ayahs.
+- Reading history filters and a clear resume/continue-reading experience.
+- Audio range repeat, repeat count, queue/resume and ayah synchronization—only where current player can support it without a duplicate audio engine.
+- Keyboard, screen-reader and reduced-motion behavior.
 
-## 3. `js/apps.js` — My Space, Study, Progress ও Personal Data
+## 3. Mushaf — `js/mushaf.js`
 
-**বর্তমান ভিত্তি:** অ্যাপের বিভিন্ন অতিরিক্ত পেজ/টুল, ট্র্যাকার এবং ব্যক্তিগত ডেটা/ব্যাকআপ-সংক্রান্ত কার্যক্রম।
+Current source has a separate Mushaf renderer and page navigation, with Indo-Pak and Madina 15-line data/font paths. Keep Mushaf-specific header/footer and layout ownership inside its dedicated module; do not duplicate these controls in the normal Quran reader.
 
-**উন্নয়ন/নতুন কাজ**
-- My Space: Bookmarks, Highlights, Notes, Favorites, Reading History ও Study Collections-এর একক প্রবেশদ্বার।
-- Study Collections: ব্যবহারকারীর তৈরি বিষয়ভিত্তিক সংগ্রহে আয়াত/হাদিস/দোয়া/নোট যোগ।
-- Reading progress: দৈনিক/সাপ্তাহিক পাঠ, সূরা/পারা অগ্রগতি ও ধারাবাহিকতার সারাংশ।
-- Reading plan: দৈনিক/সাপ্তাহিক লক্ষ্য ও অগ্রগতি।
-- Flashcards ও spaced revision: আরবি শব্দ, আয়াত/অর্থ এবং হিফজ পুনরালোচনা।
-- ব্যক্তিগত ডেটার backup/restore-এ নতুন data type যুক্ত করা; schema/version validation বজায় রাখা।
-- ডেটা সংরক্ষণ IndexedDB-তে নেওয়ার প্রয়োজন হলে একবারে পরিকল্পিত migration; বিদ্যমান localStorage key ভেঙে না ফেলা।
+### Regression checks
+- Page navigation and selected page.
+- Resume/Back restores the intended Mushaf page.
+- Indo-Pak and Madina layouts both render with the correct font/frame assets.
+- Hiding/showing header and footer does not shift the Mushaf page position.
+- Offline behavior: Indo-Pak lazy cache; Madina online preview and user-downloaded IndexedDB package.
+- Small mobile viewport, tablet and desktop layout.
 
-## 4. `css/features.css` — Reading ও Feature UI
+These are test requirements; source presence alone does not establish that each runtime check has passed.
 
-- Reading Mode/Focus Mode-এর layout ও responsive আচরণ।
-- Highlight color, note indicator, bookmark state ও study collection UI।
-- Reader, audio controls এবং progress component-এর mobile/tablet/desktop layout।
-- বিদ্যমান CSS rule সম্পাদনা; অকারণে override বা duplicate rule নয়।
+## 4. Tafsir — `js/tafsir.js`
 
-## 5. `css/settings.css` — Reading Preferences
+- Dedicated Tafsir page and ayah-group index.
+- Text rendering uses text nodes/textContent rather than injecting untrusted markup.
+- Data flow: cache → local downloaded package → CDN fallback.
+- `data/tafsir-groups.js` contains grouping metadata and is loaded as needed.
+- Visual styles live in `css/features.css`; settings must use the shared saved preference.
 
-- আলাদা Arabic/translation typography controls।
-- Reading width, line-height, paragraph spacing ও focus preference।
-- Audio preferences ও reading preferences-এর পৃথক grouping।
-- Light/Dark/System theme-এর সঙ্গে contrast ও accessibility settings সামঞ্জস্য।
+### Regression checks
+- Loading, success, missing text, 404, network error and offline package paths.
+- Long Bengali/Arabic text, paragraph spacing and readable width.
+- Mobile, tablet, desktop; Light, Dark and System themes.
+- Back navigation and saved reading context.
 
-## 6. `index.html` — App Shell ও Page Structure
+## 5. Personal data, Profile and Stats
 
-- Home-এ Continue Reading, সাম্প্রতিক পাঠ ও সংক্ষিপ্ত progress summary; ব্যবহারকারী চাইলে কার্ড লুকাতে/সাজাতে পারবেন।
-- My Space এবং Reader/Library-তে প্রবেশের প্রয়োজনীয় markup।
-- Header/Footer-এ একই action পুনরাবৃত্তি নয়; page-specific দায়িত্ব বজায় রাখা।
-- EPUB বা অন্য নতুন reader যোগের আগে UI entry point ও file-import flow নির্ধারণ।
+- Profile and detailed Stats page source: `js/core.js`.
+- Local Backup/Restore popup and JSON import/export: `js/apps.js`.
+- Google account and Cloud Backup/Restore: `js/cloud-sync.js`.
+- Downloaded packages and offline data: `js/download-manager.js`.
 
-## 7. `data/` — Content ও Reference Data
+### Current source update (2026-12-16)
+Profile, Stats, Backup & Restore and Cloud Sync layouts have received source-level UI changes. JavaScript syntax checks passed after those edits; browser/mobile visual checks and full local/cloud backup round-trip tests remain open. Do not treat these changes as a released version until version/cache/manifest alignment and release validation are done.
 
-- Study/Flashcard-এর জন্য প্রয়োজনীয় শব্দার্থ বা রেফারেন্স ডেটা যাচাই করে পুনর্ব্যবহার।
-- Cross-reference ও topic link কেবল যাচাইকৃত রেফারেন্স থেকে।
-- নতুন data file কেবল বিদ্যমান data structure-এ রাখা সম্ভব না হলে; একই তথ্য JS ও JSON-এ নকল নয়।
-- তাফসির/হাদিসের মূল ডেটা অপ্রয়োজনে UI implementation-এর মধ্যে রাখা যাবে না।
+### Planned improvements
+- Clear separation of local data, account status and cloud actions.
+- Stats labels must explain exactly what is counted; do not infer reading time or ayah totals from surah-level history.
+- Backup export/import must preserve schema compatibility.
+- Restore must make it clear which data will be written and warn users to back up current data first.
+- Failed multi-key import should not leave a partial state; retain rollback/error handling.
+- Cloud sign-in and Drive authorization remain separate; auto-backup must remain opt-in.
+- Test signed-out, signed-in, Drive permission denied/expired, offline, quota/error and account-switch cases.
 
-## 8. `manifest.json` — Install Experience
+## 6. CSS and responsive UI
 
-- প্রয়োজন প্রমাণিত হলে Library/Continue Reading-এর app shortcut।
-- File handling কেবল বাস্তবায়িত ও পরীক্ষিত file type-এর জন্য।
-- অপ্রয়োজনীয় screenshot, shortcut বা capability ঘোষণা নয়।
+### `css/features.css`
+- Quran reader, Mushaf-adjacent UI, Tafsir, Tracker, Profile/Stats, dialogs and feature page components.
+- Keep existing selectors and markers; edit current rules in place.
+- Check long Bengali labels, Arabic text, small viewport overflow and keyboard focus.
 
-## 9. `sw.js` — Offline ও Cache
+### `css/settings.css`
+- Font faces, design tokens, base styles, theme and shared settings/control foundations.
+- Do not move theme/font foundation after dependent rules.
+- Maintain Light/Dark/System contrast and user font scaling.
 
-**সবশেষে পরিবর্তন করতে হবে।**
-- নতুন runtime asset/data যোগ হলে তবেই cache list/version আপডেট।
-- Offline reading, update lifecycle ও stale cache আচরণ পরীক্ষা।
-- কাজের মাঝখানে বা প্রতিটি ছোট পরিবর্তনে cache version বদলানো যাবে না।
+## 7. Data and offline policy
 
-## 10. Reader Library — ভবিষ্যৎ সম্প্রসারণ
+- Do not manually edit generated `quran-data.js`.
+- Reuse existing Quran, topics, dictionary, Mushaf and Tafsir group data; avoid duplicate data stores.
+- Hadith chapter data is stored under `data/hadith/<collection>/`; Android preparation excludes this folder and uses the existing package/runtime fetch paths. Verify offline behavior separately.
+- Audio files are not bundled in the Android APK; the audio manifest is bundled and user downloads are managed separately.
+- Indo-Pak Mushaf data/font are lazy assets; Madina data/font can be downloaded into the existing `quranix-content` IndexedDB store.
+- Any new data package must have schema/size validation, progress/error handling and a clear deletion/re-download path.
 
-- বিদ্যমান Document Viewer/Simple Editor-এ PDF, TXT ও MD পড়ার অভিজ্ঞতা সম্পূর্ণ করা।
-- EPUB Reader ও Audio Book পরবর্তী পর্যায়; আগে file import, progress, bookmark ও offline behavior-এর নকশা স্থির করা।
-- Document-specific bookmark/note একই Personal Data model ব্যবহার করবে।
-- নতুন `js/library-reader.js` বা আলাদা reader module এখনই তৈরি নয়; `js/apps.js`/বর্তমান viewer-এর দায়িত্ব ও আকার দেখে প্রয়োজন হলে পরে সিদ্ধান্ত।
+## 8. Manifest and Service Worker
 
-## Implementation Order
+- `manifest.json`: only declare shortcuts/file handlers that the app actually supports.
+- `update.json`: keep file paths, actual byte sizes, total size and release notes accurate.
+- `sw.js`: core assets must cover app startup dependencies; lazy assets should remain lazy.
+- Update cache/version only after all related runtime source and asset changes are complete.
+- Documentation-only edits do not require a Service Worker cache bump.
 
-1. Reader foundation: reading modes, typography, bookmark/highlight/note, history।
-2. Audio ও Mushaf navigation উন্নয়ন।
-3. Shared search/navigation এবং My Space।
-4. Reading progress, plan, collections ও revision tools।
-5. Document Library/EPUB এবং accessibility polish।
-6. সবশেষে `manifest.json` ও `sw.js` যাচাই/আপডেট।
+## 9. Implementation order
 
-## Acceptance Checks
+1. Complete and visually validate current Profile/Stats/Backup/Restore UI.
+2. Test local Backup/Restore round-trip and rollback/error paths.
+3. Test Google sign-in, Drive permission and Cloud Backup/Restore.
+4. Complete Mushaf Resume/Back and header/footer position regression.
+5. Complete Tafsir loading/offline/error-state regression.
+6. Review reader modes, history, typography and audio enhancements against existing source.
+7. Accessibility, responsive and performance review.
+8. Update manifest/cache/release metadata last, only if runtime files changed.
 
-- Offline অবস্থায় মূল পাঠ ও সংরক্ষিত ব্যক্তিগত ডেটা ব্যবহারযোগ্য।
-- Reload/পেজ বদলের পর পাঠের অবস্থান ও user data অক্ষুণ্ণ।
-- Backup/restore-এ নতুন data type সঠিকভাবে round-trip করে।
-- একই action Header/Footer বা একাধিক manager-এ duplicate নয়।
-- Mobile, tablet ও desktop-এ keyboard/screen-reader সহ ব্যবহারযোগ্য।
-- Cache কেবল প্রয়োজনীয় asset-এর জন্য আপডেট; অপ্রাসঙ্গিক runtime file পরিবর্তন নয়।
+## 10. Acceptance checks
 
-## Status
+- [ ] No loss of existing local data or backup compatibility.
+- [ ] Local Backup export → clean profile/import → restored data matches.
+- [ ] Failed Restore does not leave partial writes.
+- [ ] Cloud Backup/Restore works with explicit Drive authorization and account matching.
+- [ ] Auto Backup remains opt-in and handles offline recovery.
+- [ ] Mushaf Resume/Back, both layouts and page-position stability pass.
+- [ ] Tafsir success, missing-data, network-error and downloaded-offline paths pass.
+- [ ] Mobile/tablet/desktop and Light/Dark/System layouts pass.
+- [ ] Keyboard focus, ARIA labels and touch targets are usable.
+- [ ] Service Worker and Android bundle contain the correct runtime assets.
+- [ ] Static checks and real runtime tests are reported separately.
 
-**সম্পন্ন (কোডে যুক্ত; ব্রাউজার যাচাই বাকি):**
-- ~~মুসহাফে ট্যাপ করে কন্ট্রোল লুকানো/দেখানো।~~
-- ~~মুসহাফ পৃষ্ঠা ভিউপোর্টের উপলভ্য জায়গায় অনুপাত বজায় রেখে ফিট করা।~~
-- ~~মুসহাফ খোলা থাকলে মূল অ্যাপের হেডার ও ফুটার লুকানো।~~
-- ~~মুসহাফ লাইনের উল্লম্ব ক্লিপিং কমাতে line-height ও overflow সমন্বয়।~~
-
-**পরিকল্পিত:** বাকি প্রস্তাবগুলো বাস্তবায়ন ও যাচাই না হওয়া পর্যন্ত অসম্পন্ন থাকবে।
+**Status rule:** A source edit or syntax check is not a visual/runtime pass. Mark an item complete only after its stated acceptance test has actually passed.
