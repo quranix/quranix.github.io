@@ -49,6 +49,8 @@
   - [x] Source review: নতুন SW install-এ previous app cache ও manual-update marker থাকলে worker waiting অবস্থায় থাকে; user update action ছাড়া নতুন cache activate হয় না।
   - [x] Source review: update worker আগের cache entry copy করে, আগের cached lazy asset revalidate করে, manifest file fetch করে exact byte count যাচাই করে; root `index.html` ও `./` navigation response একসঙ্গে replace করে।
   - [x] Source review: সব file সফল হলে marker লিখে `skipWaiting()`; activation-এ পুরোনো app cache delete হয়, full-surah audio cache বাদ থাকে; failure-এ নতুন version cache delete হয় এবং পুরোনো active cache অক্ষত থাকে।
+  - [x] Additional source review: manual update flow আগে থেকেই `registration.waiting` worker reuse করে; waiting না থাকলে `updatefound`/installing state observe করে এবং `registration.update()` trigger করে। `controllerchange` listener worker-এ update message পাঠানোর আগেই বসে; success-এর পর controller change বা ১০ সেকেন্ড timeout শেষে reload হয়।
+  - [x] Failure-path review: worker reply না এলে ১২০ সেকেন্ডে UI promise timeout/reject হয়; worker-এর নিজস্ব update lock duplicate transaction আটকায়। এই timeout UI-side—worker fetch abort করে না; তাই slow-network retry runtime-এ আলাদা যাচাই প্রয়োজন।
   - [x] Manifest cross-check: Task #06-এ যাচাই করা current manifest-এর সব required core asset ও total byte count worker validation-এর সঙ্গে মেলে।
   - [ ] Runtime: আগের version-এর populated cache + marker → নতুন deploy → waiting worker → manual update → controllerchange/reload → নতুন version ও cached content যাচাই; lazy asset, downloaded audio cache এবং local user data অক্ষত কি না পরীক্ষা।
   - [ ] Runtime: update চলাকালে server 404/byte mismatch/connection loss → old version usable; retry → successful update; old app cache cleanup ও quota pressure পরীক্ষা।
