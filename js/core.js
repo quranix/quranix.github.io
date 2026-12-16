@@ -214,6 +214,7 @@
         if (event.key === "ArrowDown") { event.preventDefault(); setActive(0); }
         else if (event.key === "ArrowUp") { event.preventDefault(); setActive(visibleButtons().length - 1); }
         else if (event.key === "Escape") { event.preventDefault(); closePicker(true); }
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") event.stopPropagation();
       });
     }
 
@@ -234,8 +235,10 @@
       } else if (event.key === "Enter" && document.activeElement.classList.contains("qx-picker-option")) {
         event.preventDefault();
         document.activeElement.click();
-      } else if (event.key === "Tab") {
-        const focusables = Array.from(panel.querySelectorAll("button:not(:disabled), input")).filter(function (el) { return el.getClientRects().length > 0; });
+      } else if (event.key === "Tab" && isMobile) {
+        const focusables = Array.from(panel.querySelectorAll("button:not(:disabled), input")).filter(function (el) {
+          return el.tabIndex >= 0 && !el.hidden && el.getClientRects().length > 0;
+        });
         if (!focusables.length) return;
         const first = focusables[0], last = focusables[focusables.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -4236,7 +4239,7 @@ function renderDua(){
   function isReducedMotion(){ return document.documentElement.hasAttribute("data-reduced-motion") || !!(reducedMotionQuery && reducedMotionQuery.matches); }
   function bind(){
     document.addEventListener("keydown", function(e){
-      if(e.target && (e.target.tagName==="INPUT" || e.target.tagName==="TEXTAREA" || e.target.isContentEditable)) return;
+      if(e.target && (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) || e.target.isContentEditable || (e.target.closest && e.target.closest("[contenteditable='true']")))) return;
       const readerActive = document.body.classList.contains("reader-active");
       if(readerActive){
         if(e.key==="ArrowLeft" || e.key==="ArrowRight"){
@@ -4274,8 +4277,12 @@ function renderDua(){
       }
     }
     applyReducedMotion();
-    if(reducedMotionQuery && reducedMotionQuery.addEventListener){
-      reducedMotionQuery.addEventListener("change", applyReducedMotion);
+    if(reducedMotionQuery){
+      if(typeof reducedMotionQuery.addEventListener === "function"){
+        reducedMotionQuery.addEventListener("change", applyReducedMotion);
+      } else if(typeof reducedMotionQuery.addListener === "function"){
+        reducedMotionQuery.addListener(applyReducedMotion);
+      }
     }
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", bind);
