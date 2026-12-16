@@ -6479,13 +6479,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
                 if (connectionKind === "cellular") throw new Error("ডাউনলোডের জন্য Wi-Fi লাগবে। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন");
                 if (connectionKind === "none") throw new Error("ইন্টারনেট সংযোগ নেই");
                 if (connectionKind !== "wifi") {
-                  const confirmMobileData = typeof window.qxConfirmAsync === "function"
-                    ? await window.qxConfirmAsync(
-                        "Wi-Fi সংযোগ নিশ্চিত করা যাচ্ছে না। মোবাইল ডেটায় ডাউনলোড করলে ডেটা খরচ হতে পারে। চালিয়ে যাবেন?",
-                        { title: "ডাউনলোড নিশ্চিত করুন", okLabel: "ডাউনলোড করুন" }
-                      )
-                    : false;
-                  if (!confirmMobileData) throw new Error("ডাউনলোড বাতিল করা হয়েছে");
+                  throw new Error("Wi-Fi সংযোগ শনাক্ত করা যাচ্ছে না। নিরাপত্তার জন্য ডাউনলোড বন্ধ রাখা হয়েছে। নেটওয়ার্ক শনাক্তকরণ সমর্থিত Wi-Fi সংযোগে আবার চেষ্টা করুন অথবা ডাউনলোড সেটিংসে মোবাইল ডেটা স্পষ্টভাবে চালু করুন।");
                 }
               }
             }
