@@ -801,3 +801,10 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Sources:** Sunnah.com Jami' at-Tirmidhi 182 (Book 2 / Hadith 34) and 405 (Book 2 / Hadith 258); local Arabic and reference fields were retained.
 - **Changes:** Added Bengali translations from the source Arabic, including the commentary and juristic notes carried in each record. Arabic, English, grades and references were unchanged; source provenance was updated and only the stale Bengali flags removed.
 - **Validation:** Chapter 2 remains 304 records. Its remaining flagged items are 391.2 only; chapter/file and reference checks remain unchanged. Tirmidhi schema-flagged 117 → 115; Arabic-empty remains 63. Six-collection totals: Arabic-empty 153; schema-flagged 295.
+
+
+## 4.47 — Tirmidhi chapter 9: complete four pending Bengali translations (2026-12-16)
+
+- **Records:** 815.2, 824, 893 and 924; each had a source Arabic text and an English fallback, but the Bengali field was marked translation-pending.
+- **Changes:** Added Bengali translations from the Arabic, preserving the chain details and At-Tirmidhi's commentary/fiqh notes where present. Arabic, English, grades and references were not changed; source provenance was recorded and only the four stale Bengali flags were removed.
+- **Validation:** Chapter 9 remains 157 records. Only hadith 945 remains flagged in this chapter. Tirmidhi schema-flagged 115 → 111; Arabic-empty remains 63. Six-collection totals: Arabic-empty 153; schema-flagged 291.
