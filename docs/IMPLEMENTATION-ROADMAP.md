@@ -137,6 +137,11 @@
   - [ ] Runtime/data regression: 150 dictionary entries, category/search/example references এবং 114-surah Arabic/Bengali translation counts—পরিবর্তনের আগে/পরে equality যাচাই।
   - **Blocker:** পূর্ববর্তী baseline snapshot/automated data-diff নেই; runtime ও before/after equality test করা হয়নি।
 - [ ] **33.** Mode switch, Surah open, Juz open ও prayer alert behavior regression test।
+  - [x] Source review: reading mode normal/focus/study/mushaf validation ও saved mode handling আছে; non-Mushaf mode change-এর আগে scrollY ধরে requestAnimationFrame-এ restore করে।
+  - [x] Source review: Surah/Juz open render token দিয়ে stale async result আটকায়; `last` position save করে; explicit y থাকলে reader scroll restore করে; load failure-এ error message দেয়।
+  - [x] Source review: prayer alert default off; পাঁচ ওয়াক্তের config sanitize হয়; 5-second check-এ waqt শুরু হওয়ার 60-second window দেখা হয়; `lastTriggeredKey` একই দিন/ওয়াক্তে duplicate alert আটকায়।
+  - [ ] Runtime: normal/focus/study/mushaf switch, Surah/Juz open, rapid switching, saved scroll restore, prayer alert on/off, permission denied, sound mode ও duplicate suppression পরীক্ষা।
+  - **Blocker:** live browser/device, notification permission ও controlled prayer-time test environment নেই; source review runtime regression প্রমাণ করে না।
 - [ ] **34.** সংশ্লিষ্ট feature-এ variable scope/redeclaration regression test।
 - [ ] **35.** Android offline অবস্থায় Tracker font ও assets load হয় কি না পরীক্ষা।
 - [ ] **36.** Tracker localStorage/data bridge ও existing functionality Android runtime-এ পরীক্ষা।
