@@ -275,13 +275,14 @@
   - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
 - [ ] **54.** `npx cap sync android` যাচাই।
   - [x] Source review: `capacitor.config.json`-এ `appId=com.dipu.quranix`, `webDir=www`; `prepare:android` generated bundle `www/`-তে রাখে এবং Capacitor Android project উপস্থিত।
-  - [x] CI update: Android bundle workflow-এ `npm ci`, `npx cap sync android` ও debug APK build যোগ করা হয়েছে। API 37.0 SDK install pass; Capacitor CLI Node 24 চায় বলে workflow Node 22 থেকে 24 করা হয়েছে। latest run [#49787449265](https://github.com/quranix/quranix.github.io/actions/runs/49787449265) চলছে।
+  - [x] CI update: Android bundle workflow-এ `npm ci`, `npx cap sync android` ও debug APK build যোগ করা হয়েছে। API 37.0 SDK install এবং `npx cap sync android` pass; Capacitor CLI-এর Node 24 requirement মেনে workflow Node 24 করা হয়েছে। Gradle build প্রথমে `gradlew` executable না থাকায় ব্যর্থ; Git tree mode `100644` থেকে `100755` করা হয়েছে। retry [#49787687327](https://github.com/quranix/quranix.github.io/actions/runs/49787687327) চলছে।
   - [x] CI prerequisite: `npm run prepare:android` + generated bundle assertions সফল (Task #75 CI); এটি `cap sync`-এর বিকল্প নয়।
   - [ ] Runtime/CI: `npm ci` → `npm run prepare:android` → `npx cap sync android`; generated `android/app/src/main/assets/public` ও plugin registration verify।
   - **Blocker:** বর্তমান workflow `cap sync` চালায় না; এই execution-এ Android SDK/Gradle runtime চালানো হয়নি।
 - [ ] **55.** Android Studio থেকে APK build।
   - [x] Source review: Android Gradle project ও wrapper আছে; আগের `versionCode 353`/`versionName 2.0.353` web release-এর পেছনে ছিল; এখন `versionCode 361`, `versionName 2.0.361` করা হয়েছে।
   - [ ] Release prep: APK build-এর আগে Android `versionCode` monotonic ভাবে বাড়ানো ও `versionName` intended APK release-এর সঙ্গে align করা।
+  - [x] Source fix: `android/gradlew`-এর Git executable bit `100755` করা হয়েছে, যাতে Linux/macOS runner ও developer machine-এ wrapper সরাসরি চালানো যায়।
   - [ ] Runtime/CI: `./gradlew assembleDebug`/Android Studio build, APK artifact existence, package ID/version এবং install-launch পরীক্ষা।
   - **Blocker:** Gradle/Android SDK build ও device install এখনো চালানো হয়নি।
 - [ ] **56.** Tracker assets offline পরীক্ষা।
