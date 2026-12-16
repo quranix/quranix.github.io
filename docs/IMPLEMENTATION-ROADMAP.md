@@ -271,7 +271,15 @@
   - [ ] Runtime: first install-এর সময় network drop, incomplete core cache, online ফিরলে retry/update এবং offline navigation পরীক্ষা।
   - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
 - [ ] **54.** `npx cap sync android` যাচাই।
+  - [x] Source review: `capacitor.config.json`-এ `appId=com.dipu.quranix`, `webDir=www`; `prepare:android` generated bundle `www/`-তে রাখে এবং Capacitor Android project উপস্থিত।
+  - [x] CI prerequisite: `npm run prepare:android` + generated bundle assertions সফল (Task #75 CI); এটি `cap sync`-এর বিকল্প নয়।
+  - [ ] Runtime/CI: `npm ci` → `npm run prepare:android` → `npx cap sync android`; generated `android/app/src/main/assets/public` ও plugin registration verify।
+  - **Blocker:** বর্তমান workflow `cap sync` চালায় না; এই execution-এ Android SDK/Gradle runtime চালানো হয়নি।
 - [ ] **55.** Android Studio থেকে APK build।
+  - [x] Source review: Android Gradle project ও wrapper আছে; `app/build.gradle`-এ বর্তমানে `versionCode 353`, `versionName 2.0.353`, যা web release `v2.0.360`-এর চেয়ে পিছিয়ে।
+  - [ ] Release prep: APK build-এর আগে Android `versionCode` monotonic ভাবে বাড়ানো ও `versionName` intended APK release-এর সঙ্গে align করা।
+  - [ ] Runtime/CI: `./gradlew assembleDebug`/Android Studio build, APK artifact existence, package ID/version এবং install-launch পরীক্ষা।
+  - **Blocker:** Gradle/Android SDK build ও device install এখনো চালানো হয়নি।
 - [ ] **56.** Tracker assets offline পরীক্ষা।
 - [ ] **57.** Mushaf, Tafsir, Hadith ও audio runtime পরীক্ষা।
 - [ ] **58.** Android backup/restore পরীক্ষা।
