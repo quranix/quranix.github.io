@@ -87,13 +87,11 @@
   - [ ] Runtime: cached/offline package, CDN success, both CDN 404, primary 404 + fallback network error, HTTP 5xx, ayah JSON failure/empty, rapid surah switching ও retry UI পরীক্ষা।
   - **Blocker:** connected browser/network-failure simulation নেই; Tafsir-এর success/error/retry flow runtime-এ চালানো হয়নি।
 - [ ] **12.** Tafsir error handler-এর ভেতরে secondary error হয়ে UI আটকে যায় কি না পরীক্ষা।
-  - [x] Source review: Tafsir text failure handler-এ raw text আগে clear হয় এবং একই request sequence হলে error message `copyEl.textContent`-এ বসে; stale request-এর error নতুন page overwrite করে না।
-  - [x] Source review: সূচি failure handler detached root হলে UI touch করে না; connected root-এ `say()` দিয়ে verses ও copy area reset করে error দেখায়। DOM nodes render-এর সময় একবার তৈরি হয় এবং handler bind-এর আগে query করা হয়।
-  - [x] Source review: ayah load failure এখন আলাদা verses error + retry path; retry-র আগে rejected promise cache থেকে delete হয়।
-  - [x] Source review: `showText()` catch path শুধু একই sequence-এ `copyEl.textContent` লেখে; fetch rejection-এর পরে formatting/parser কাজ চালায় না। `showVerses()` catch path error/retry DOM node তৈরি করে; data loader rejection cache entry clear করে।
-  - [x] Source review: `qxTfpLoadGroups()` rejection catch `root.isConnected` guard করে; `say()` শুধু pre-created `versesEl`/`copyEl` ব্যবহার করে এবং stale/detached root-এ আর UI mutation করে না।
-  - [x] Source review: `show()` sequence token increment করে; দ্রুত Surah/part switch হলে আগের text/ayah response নতুন selection-এর UI overwrite করতে পারে না।
-  - [ ] Runtime: malformed/missing DOM node, storage/cache exception, package-store exception, CDN rejection এবং দ্রুত page switch-এর সময় error handler secondary exception ছাড়া UI recover করে কি না পরীক্ষা।
+  - [x] Source review: text fetch failure-এ `showText()` raw text clear করে এবং একই request sequence হলে pre-existing `copyEl`-এ error লেখে; stale response নতুন selection overwrite করে না।
+  - [x] Source review: group-index failure-এ catch handler connected-root guard করে; `say()` pre-created `versesEl`/`copyEl` ব্যবহার করে। Ayah failure-এ আলাদা verses error/retry node তৈরি হয়।
+  - [x] Source review: `show()` sequence token rapid Surah/part switch-এ stale async response আটকায়; rejected/empty ayah promise cache থেকে delete হয়; incomplete ayah range-ও cache invalidate করে fresh retry দেয়।
+  - [x] Source review: text catch-এর পরে parser/render চালায় না; package-store exception local fallback-এ catch হয়; CDN fallback-এর non-404 HTTP error missing-content হিসেবে ভুল দেখায় না।
+  - [ ] Runtime: malformed/missing DOM node, storage/cache exception, package-store exception, CDN rejection ও rapid page switch-এ error handler secondary exception ছাড়া UI recover করে কি না পরীক্ষা।
   - **Blocker:** browser runtime/error injection নেই; source review-এ obvious secondary throw পাওয়া যায়নি, তবে runtime recovery pass করা হয়নি।
 - [ ] **13.** Offline downloaded-package path পরীক্ষা।
   - [x] Source review: Download Manager-এর package store IndexedDB-backed content API দিয়ে translation, Tafsir, Hadith, Madina Mushaf ও audio package read করে।
