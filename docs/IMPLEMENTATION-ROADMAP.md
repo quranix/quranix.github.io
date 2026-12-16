@@ -143,6 +143,9 @@
   - [ ] Browser integration: বাস্তব FileReader/import path ও browser localStorage-এ মাঝপথের write failure, rollback, quota failure এবং rollback failure পরীক্ষা।
   - **Source + isolated runtime:** rollback-এর প্রতিটি remove/restore operation এখন error-aware; শেষে আগের সব key-এর মান মিলিয়ে যাচাই হয়। Node simulation-এ সফল import, মাঝপথে ব্যর্থতার পর পূর্বের/অনুপস্থিত key পুনরুদ্ধার, এবং rollback ব্যর্থতা শনাক্ত—তিনটি scenario পাস।
 - [ ] **70.** Signed-out, signed-in, Drive permission denied/expired, offline, quota/error ও account-switch অবস্থায় backup/restore পরীক্ষা।
+  - [ ] Runtime matrix: Guest/signed-out controls, signed-in upload/restore, denied ও expired Drive permission, offline/reconnect, Drive quota/API error, এবং account A → account B switch-এর পর পুরোনো token ব্যবহার না হওয়া যাচাই।
+  - **Source audit:** Account বদলালে web/native sign-in path-এ আগের Drive token ও backup signature invalid করা হয়; sign-out-এও token/signature/pending state clear হয়। Drive 401-এ expired permission এবং 403-এ access denial আলাদা করে দেখায়; offline ও network fetch failure-এ স্পষ্ট বার্তা দেয়।
+  - **Blocker:** বাস্তব Google OAuth/Drive account, permission revoke, quota এবং network fault injection ছাড়া end-to-end runtime acceptance বাকি।
 - [ ] **71.** Runtime accessibility acceptance — source-level fixes complete; browser runtime verification pending.
   - [ ] 320px, 360px, 375px ও tablet viewport-এ reader এবং feature pages পরীক্ষা; horizontal overflow/overlap নেই নিশ্চিত করা।
   - [ ] দীর্ঘ বাংলা label, Arabic text, picker heading/description ও mixed RTL/LTR content wrapping পরীক্ষা।
