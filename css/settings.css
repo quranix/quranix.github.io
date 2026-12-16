@@ -5708,6 +5708,8 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 }
 
 .qx-picker-heading strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 15px;
   font-weight: 650;
 }
@@ -5832,6 +5834,7 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 }
 
 .qx-picker-option-description {
+  overflow-wrap: anywhere;
   color: var(--qx-muted-color, var(--qx-c-meta));
   font-size: .82em;
 }
