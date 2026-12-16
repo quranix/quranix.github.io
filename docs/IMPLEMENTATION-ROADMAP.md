@@ -107,6 +107,11 @@
   - [ ] Runtime: দুই layout-এ মাঝের ও শেষ page backup → clean profile/device restore → app restart; layout plain string, numeric page এবং rendered page মিলিয়ে দেখা।
   - **Blocker:** browser/Android backup file import ও runtime Mushaf render session নেই; round-trip বাস্তবে যাচাই হয়নি।
 - [ ] **17.** Indo-Pak-এর 610-page ও Madina-এর 604-page boundary-তে saved page, backup restore ও Resume validation।
+  - [x] Source review: renderer-এর `showPage()` loaded layout-এর প্রকৃত `pages.length` অনুযায়ী page 1..N clamp করে; Indo-Pak/Madina data length যথাক্রমে 610/604।
+  - [x] Source review: backup import এখন layout-specific upper bound (Indo-Pak 610, Madina 604) enforce করে।
+  - [x] Source review: Resume handler generic 1–610 গ্রহণ করে; Madina layout-এ 605–610 এলে renderer 604-এ clamp করে এবং page save flow clamped page persist করে।
+  - [ ] Runtime: 1, 604, 605, 610 boundary values—দুই layout-এ direct navigation, saved page, backup export/import, Resume এবং restart পরীক্ষা; invalid page reject/clamp behavior যাচাই।
+  - **Blocker:** দুই layout-এর runtime/device test নেই; boundary round-trip বাস্তবে প্রমাণিত হয়নি।
 - [ ] **18.** Quran surah/ayah resume flow regression পরীক্ষা।
 - [ ] **19.** Header/footer show-hide করলে page position অক্ষুণ্ণ থাকে কি না পরীক্ষা।
 - [ ] **21.** প্রতিটি Arabic-empty record-এর নির্দিষ্ট authoritative Arabic source শনাক্ত।
