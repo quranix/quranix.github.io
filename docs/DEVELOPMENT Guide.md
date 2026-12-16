@@ -1,364 +1,206 @@
-# Quranix | বাংলা কুরআন — Development Guide
-
-![Version](https://img.shields.io/badge/index.html-v46-teal)
-![PWA](https://img.shields.io/badge/PWA-offline--ready-green)
-![License](https://img.shields.io/badge/code-GPL--3.0-blue)
-
-> এই গাইড ডেভেলপারদের জন্য। ব্যবহারকারীর জন্য [README.md](README.md) দেখুন।  
-> **Last Scan:** index.html v46, quran-data 3.37MB, 50 IDs, 76 CSS vars (পুরনো গাইডের স্ক্যান থেকে)  
-> ⚠️ **নোট:** সাইজ, লাইন, ফাংশন সংখ্যা ওই স্ক্যানের সময়ের। কোড বদলালে এগুলো পুরনো হতে পারে। ⚠️ চিহ্নিত জায়গা যাচাই করে নিন।
-
----
-
-## 📑 Table of Contents
-1. [Project Snapshot](#-project-snapshot)
-2. [File Size & Responsibility](#-file-size--responsibility)
-3. [Dependency Graph](#-dependency-graph)
-4. [Script Load Order](#-script-load-order)
-5. [Offline Cache (sw.js)](#-offline-cache-swjs)
-6. [HTML IDs - 50 Unique](#-html-ids---50-unique)
-7. [CSS Design Tokens - 76 Vars](#-css-design-tokens---76-vars)
-8. [Data Files Deep Dive](#-data-files-deep-dive)
-9. [Dictionary: নতুন শব্দ যোগ](#-dictionary-নতুন-শব্দ-যোগ)
-10. [Licensing Matrix](#-licensing-matrix)
-11. [Edit Rules (from index.html)](#-edit-rules-from-indexhtml)
-12. [File Change Report Template](#-file-change-report-template)
-13. [Local Run & Add New File](#-local-run--add-new-file)
-14. [Preservation Checklist](#-preservation-checklist)
-
----
-
-## 📸 Project Snapshot
-
-| Metric | Value (v46 স্ক্যান) | Source |
-| :--- | :--- | :--- |
-| **Core Version** | index.html v46 | `index.html:3` |
-| **SW Cache** | ⚠️ স্ক্যানে `quranix-v23`, সর্বশেষ commit-এ `quranix-v2.0.0` | `sw.js` |
-| **Total Files Scanned** | 14 files, ~4.2 MB | `ls -l` |
-| **Biggest File** | `quran-data.js` 3.37 MB, **1 line** | `wc -l` = 1 |
-| **JS Logic** | `quran.js` 2778 lines / 143 func, `apps.js` 4092 lines / 202 func | parser |
-| **Data** | 114 surahs meta, 101 topics (10578 ayahs), 150 words | `QX_TOPICS`, `QX_DICT150` |
-| **UI IDs** | 50 unique `id=""` | `index.html` regex |
-| **CSS Vars** | 76 `--qx-*` | `index.html` regex |
-| **Fonts** | 11 fonts (Hind 300-700, Noto Naskh, Amiri, Kalpurush, Noto Serif BN, MS, Islamic) | `@font-face` |
-| **Theme** | `#0F766E` teal, `#4CC79B` green (dark) | `manifest.json` + `:root` |
-| **Translation** | Offline: মুহিউদ্দীন খান (alquran.cloud), Online: যাকারিয়া (QuranEnc) | `README.md`, `quran-data.js` |
-
----
-
-## 📦 File Size & Responsibility
-
-### Graph: Where the bytes go
-
-```mermaid
-pie showData
-    title File Size Distribution (v46 scan)
-    "quran-data.js (3.37 MB)" : 85
-    "apps.js (276 KB)" : 6
-    "quran.js (221 KB)" : 5
-    "index.html (140 KB)" : 3
-    "topics.js + others" : 1
-```
-
-### Table: File-by-File Responsibility
-
-| File | Size | Lines | Responsibility | When to Edit |
-| :--- | :--- | :--- | :--- | :--- |
-| **`index.html`** | 140.3 KB | 5327 | Markup + All CSS (inside `<style>`), PWA meta, preload fonts, 50 IDs, 76 CSS vars, NO JS logic | মাঝে মাঝে — ID add হলে, CSS var বদলালে |
-| **`quran-data.js`** | **3.37 MB** | **1 line** | `window.QURAN = {info, meta[114], ar[114], bn[114], juz}`. Arabic + Bangla, DO NOT EDIT BY HAND | সাধারণত না — script দিয়ে fix |
-| **`js/quran.js`** | 221 KB | 2778 | মূল কাঠামো + কুরআন অংশ, 143 func, surah list, reader, search | সবসময় |
-| **`js/apps.js`** | 276 KB | 4092 | নামাজ, তাসবিহ, সেটিংস, হিফজ, তাজউইদ, PWA install, audio, download, backup | সবসময় |
-| **`data/topics.js`** | 105 KB | - | `QX_TOPICS` — 101 topics, 10578 ayah pairs (root + count from corpus.quran.com) | সাধারণত না |
-| **`data/dictionary.js`** | বেড়েছে (⚠️ নতুন মাপ নিন) | - | `QX_DICT150` + `QX_DICT150_CATS` + `QX_DICT150_PRON_NOTE` — 150 words, **৮ ঘরের সারি** (উচ্চারণ ও উদাহরণসহ), rank = position | নতুন শব্দ যোগ করলে — **শেষে** যোগ |
-| **`data/district.js`** | 28 KB | - | বিভাগ, জেলা, থানা/উপজেলা — prayer time location | সাধারণত না |
-| **`sw.js`** | 4 KB | - | Service Worker, `CACHE` ভার্সন, `ASSETS` লিস্ট, 4000ms network-first, offline cache | নতুন ফাইল যোগ করলে — ASSETS + CACHE bump |
-| **`manifest.json`** | 0.7 KB | - | PWA install info, theme `#0F766E`, 4 icons (192, 512, maskable) | rarely |
-| **`fonts/`** | ~2 MB | - | 11 fonts + `fonts/licenses/` (লাইসেন্স ফাইল) | never |
-| **`icons/`** | ~500 KB | - | favicon, apple-touch, 192/512, maskable 192/512, 512 logo | rarely |
-| **`LICENSE` / `NOTICE.md`** | 11 KB | - | LICENSE: GNU GPL v3 (অফিসিয়াল, অপরিবর্তিত)। NOTICE: অতিরিক্ত শর্ত, ব্যবহারের অনুরোধ। ⚠️ আগের স্ক্যানে LICENSE-কে Apache 2.0 পাওয়া গিয়েছিল, যাচাই করুন | docs |
-
-> **Chart: JS Function Density**
-
-```mermaid
-xychart-beta
-    title "Function Count per JS File"
-    x-axis [quran.js, apps.js]
-    y-axis "functions" 0 --> 220
-    bar [143, 202]
-```
-
----
-
-## 🔗 Dependency Graph
-
-```mermaid
-graph TD
-    A[index.html<br/>50 IDs, 76 CSS vars] --> B(quran-data.js<br/>window.QURAN)
-    B --> C(data/topics.js<br/>QX_TOPICS)
-    C --> D(data/dictionary.js<br/>QX_DICT150)
-    D --> E(data/district.js<br/>BD districts)
-    E --> F(js/quran.js<br/>core)
-    F --> G(js/apps.js<br/>apps<br/>init at end)
-    G --> H[App Ready]
-    A --> I[sw.js<br/>offline assets]
-    A --> J[manifest.json<br/>theme #0F766E]
-    A --> K[fonts/ 11 files]
-    A --> L[icons/ 6 files]
-
-    style B fill:#0F766E,stroke:#fff,color:#fff
-    style F fill:#4CC79B,stroke:#000
-    style G fill:#1F2A44,stroke:#fff,color:#fff
-```
-
-**Why this order matters:** স্ক্রিপ্টের ক্রম বদলালে অ্যাপ চালু হবে না। `apps.js` অবশ্যই সবার শেষে, কারণ এতে init কোড আছে।
-
----
-
-## ⏩ Script Load Order
-
-```mermaid
-sequenceDiagram
-    participant HTML as index.html
-    participant QD as quran-data.js (3.37MB)
-    participant TP as topics.js
-    participant DC as dictionary.js
-    participant DS as district.js
-    participant QJ as quran.js (core)
-    participant AJ as apps.js (init)
-    HTML->>QD: 1. window.QURAN = {meta, ar, bn, juz}
-    QD->>TP: 2. QX_TOPICS
-    TP->>DC: 3. QX_DICT150
-    DC->>DS: 4. districts
-    DS->>QJ: 5. core logic
-    QJ->>AJ: 6. apps + init → App Ready
-```
-
-**Real code from index.html:**
-```html
-<script src="quran-data.js"></script>
-<script src="data/topics.js"></script>
-<script src="data/dictionary.js"></script>
-<script src="data/district.js"></script>
-<script src="js/quran.js"></script>
-<script src="js/apps.js"></script>
-```
-
----
-
-## 📴 Offline Cache (sw.js)
-
-**Version:** `CACHE` নাম `sw.js`-এর ভেতরে। ⚠️ স্ক্যানে ছিল `quranix-v23`, সর্বশেষ commit-এ `quranix-v2.0.0`। এক ফরম্যাটে রাখুন এবং নতুন ফাইল যোগ করলে ভার্সন বাড়ান।
-
-**Strategy:** Network-first 4000ms, fallback to cache. `ASSETS`-এর পাথ ভুল হলে এরর আসে না, শুধু ওই ফাইল অফলাইনে পাওয়া যায় না।
-
-**ASSETS (v46 স্ক্যানের তালিকা, 27 files):**
-```
-index.html, manifest.json, quran-data.js,
-data/topics.js, data/dictionary.js, data/district.js,
-js/quran.js, js/apps.js,
-fonts/hind-siliguri-300.woff ... 700.woff (5 files),
-fonts/noto-naskh-arabic.woff,
-fonts/amiri-quran.woff2,
-fonts/kalpurush.woff2,
-fonts/noto-serif-bengali-400.woff2, 700.woff2,
-fonts/material-symbols-rounded.woff2,
-fonts/islamic-icons.ttf (45KB),
-icons/favicon.ico, apple-touch-icon.png, icon-192x192.png, icon-512x512.png,
-icon-maskable-192x192.png, icon-maskable-512x512.png
-```
-
-```mermaid
-flowchart LR
-    User --> SW[sw.js]
-    SW -->|network 4000ms| Net[(Network)]
-    Net -->|ok| Cache[(Cache Update)]
-    Net -->|fail| Cache
-    Cache --> App[index.html + JS + fonts]
-```
-
-**Add new file rule:**
-1. Add path to `ASSETS` in `sw.js`
-2. Bump `CACHE` version
-
----
-
-## 🆔 HTML IDs - 50 Unique (Column Layout)
-
-IDs extracted from `index.html` (v46 স্ক্যান):
-
-| Column 1 | Column 2 | Column 3 |
-| :--- | :--- | :--- |
-| `app` | `audioAuto` | `audioBar` |
-| `audioClose` | `audioCurrentTime` | `audioDuration` |
-| `audioNext` | `audioPlayPause` | `audioPrev` |
-| `audioReciterLabel` | `audioSeek` | `audioSpeed` |
-| `audioStatus` | `audioTitle` | `back` |
-| `controls` | `dlBar` | `dlBtn` |
-| `dlManageBtn` | `dlSub` | `dlTitle` |
-| `gDlMini` | `gHijriMini` | `gPwaMini` |
-| `gQuick` | `gridDropdown` | `gridMenu` |
-| `gridPopupBox` | `gridPopupOverlay` | `headerSearchBtn` |
-| `hifzBar` | `hifzProgress` | `jumpAyah` |
-| `jumpGo` | `jumpSurah` | `nav` |
-| `navHome` | `q` | `quickJumpBox` |
-| `readerProgress` | `readerProgressFill` | `tabs` |
-| `tajweedLegend` | `tajweedLegendClose` | `themeToggle` |
-| `title` | `transSel` | `widthToggle` |
-| `wwBar` | `wwBarClose` | — |
-
-**Most used in JS:** `q` (search), `app`, `title`, `back`, `audioBar`, `nav`, `gridPopupOverlay`
-
-**Download manager related:** `dlBar`, `dlBtn`, `dlManageBtn`, `dlSub`, `dlTitle`, `gDlMini`
-
----
-
-## 🎨 CSS Design Tokens - 76 Vars
-
-Grouped by role (from `:root`):
-
-**Palette (Raw):**
-`--qx-c-white #ffffff`, `--qx-c-offwhite #f5f5f5`, `--qx-c-ink #2b2b2b`, `--qx-c-navy #1f2a44`, `--qx-c-teal #0F766E`, `--qx-c-green #4CC79B`, `--qx-c-night #0a1625`
-
-**Roles (Light/Dark auto):**
-`--qx-bg`, `--qx-outer-bg`, `--qx-card-bg`, `--qx-text-color`, `--qx-meta-color`, `--qx-main-color` (teal→green in dark), `--qx-border`, `--qx-tile-bg`, `--qx-hover`, `--qx-shadow`
-
-**Typography:**
-`--qx-font-arabic: "Amiri Quran","Noto Naskh Arabic"`, `--qx-font: "Hind Siliguri","Noto Serif Bengali","Kalpurush"`, `--qx-fs-ar: 30px`, `--qx-fs-bn: 16px`, `--qx-scale: 1`
-
-**Layout:**
-`--qx-content-max: 720px`, `--qx-gutter: 14px`, `--qx-radius: 8px`, `--qx-pad: 20px * scale`, `--qx-z-header: 50`, `--qx-z-modal: 100`, `--qx-z-toast: 10100`
-
-**Tajweed Colors:**
-`--qx-tj-ghunnah #e67e22`, `--qx-tj-qalqalah #2563eb`, `--qx-tj-ikhfa success`, `--qx-tj-idgham #9333ea`, `--qx-tj-iqlab #db2777`, `--qx-tj-madd danger`, `--qx-tj-lam #0891b2`
-
----
-
-## 📚 Data Files Deep Dive
-
-### `quran-data.js` — 1 line, ~3.5 MB
-```js
-// DO NOT EDIT BY HAND — 3.5 MB on ONE line, editors can freeze. Use script.
-window.QURAN = {
-  info: "অনুবাদ: মুহিউদ্দীন খান · সূত্র: alquran.cloud",
-  meta: [ {n:1, name:"سُورَةُ ٱلْفَاتِحَةِ", en:"Al-Faatiha", tr:"The Opening", type:"Meccan", count:7}, ... 114 ],
-  ar: [ [ayah1, ayah2...], ... 114 surahs ],
-  bn: [ [translation...], ... ],
-  juz: [ {surah, ayah} ... 30 ]
-}
-```
-**Meccan/Medinan split:** 86 Meccan, 28 Medinan (from meta scan)
-
-### `topics.js` — 101 topics
-`QX_TOPICS = [{id, bn, en, ayahs: [[s,a],...]}, ...]` — total 10578 ayah references (⚠️ কাঠামো v46 স্ক্যান অনুযায়ী)
-
-### `dictionary.js` — 150 words
-`QX_DICT150` (৮ ঘরের সারি), `QX_DICT150_CATS` (ক্যাটাগরি), `QX_DICT150_PRON_NOTE` (উচ্চারণের ঘোষণা)। বিস্তারিত পরের সেকশনে।
-
-### `district.js`
-`BD divisions → districts → thanas` — for prayer time location picker.
-
----
-
-## 📖 Dictionary: নতুন শব্দ যোগ
-
-ফাইল: `data/dictionary.js`
-
-- নতুন শব্দ সবসময় তালিকার **শেষে** যোগ করুন। শব্দের নম্বর (rank) তালিকার অবস্থান থেকে আসে, মাঝে ঢোকালে সব নম্বর সরে যায়।
-- নতুন ক্যাটাগরি লাগলে `QX_DICT150_CATS`-এর শেষে যোগ করুন।
-- প্রতিটা সারিতে ৮টা ঘর: ক্যাটাগরি, আরবি শব্দ, বাংলা অর্থ, ধাতু, count, approx, **উচ্চারণ (৭ম)**, **উদাহরণ (৮ম)**। সব সারির দৈর্ঘ্য সমান রাখুন, কিছু না থাকলে `""` বা `[]` দিন।
-- ৪র্থ ঘর আরবি ধাতু। এটা ডিটেইল পেজ ও সার্চে ব্যবহার হয়, অন্য কিছু বসাবেন না।
-- ৮ম ঘরের প্রতিটা উদাহরণ `["সূরা:আয়াত", শব্দের অবস্থান, "corpus-এ লেখা শব্দ"]`। আয়াতের আরবি ও অনুবাদ অ্যাপ নিজেই আনে, এই ফাইলে থাকে না।
-- উচ্চারণ Quranix-এর নিজস্ব বানানরীতিতে লেখা খসড়া, কারো হুবহু অনুকরণ নয়। তাই ফাইলের `QX_DICT150_PRON_NOTE`-এর ঘোষণা তালিকার নিচে ও প্রতিটা শব্দের পেজে দেখানো হয়।
-
----
-
-## ⚖️ Licensing Matrix
-
-| Component | License | File | Status |
-| :--- | :--- | :--- | :--- |
-| **App Code** | GNU GPL v3 (README ও GitHub-এ তাই) | `LICENSE` | ⚠️ আগের স্ক্যানে `LICENSE.txt`-কে Apache 2.0 পাওয়া গিয়েছিল। ফাইল খুলে যাচাই করুন |
-| **Hind Siliguri** | SIL OFL 1.1, Indian Type Foundry 2015 | `OFL.txt`, `fonts/hind-*.woff` | ✅ |
-| **Noto Naskh Arabic** | SIL OFL 1.1, Noto Project 2022 | `OFL-NotoNaskhArabic.txt` | ✅ |
-| **Quran Arabic Text** | NOT under GPL — own terms | `quran-data.js` `ar` | Tanzil / alquran.cloud |
-| **Bangla Translation** | Offline: Muhiuddin Khan (alquran.cloud), Online: Zakariya (QuranEnc) | `quran-data.js` `bn` + online fetch | QuranEnc terms — সূত্রসহ, অপরিবর্তিত |
-| **Roots & Counts** | Quranic Arabic Corpus Morphology v0.4 | `topics.js`, `dictionary.js` | corpus.quran.com terms |
-| **NOTICE.md** | Extra conditions: modified version চিহ্নিত করা, "Quranix" নাম ব্যবহার না করা | `NOTICE.md` | ✅ must keep |
-
-```mermaid
-graph LR
-    A[Quranix App] --> B[Code: GPL v3]
-    A --> C[Fonts: OFL 1.1]
-    A --> D[Quran Text: Tanzil + alquran.cloud]
-    A --> E[Translation: Muhiuddin Khan + Zakariya]
-    A --> F[Corpus: Quranic Arabic Corpus]
-```
-
----
-
-## 📝 Edit Rules (from index.html)
-
-> **QX FILE EDIT RULES — index.html হেডার কমেন্ট:**
-
-1. **NO OVERRIDE RULE** — Do not add duplicate rules that override previous ones. Edit existing rule directly.
-2. **NO !important** — Never use !important in any CSS.
-3. **NO KEEPING OLD RULE + ADDING NEW RULE** — When changing a rule, replace old rule, do not keep old and add new.
-4. **DO NOT MINIFY OR MAKE UNREADABLE** — Keep code formatted, readable, with line breaks.
-
-**Plus:**
-- Script order must stay: `quran-data.js → topics → dictionary → district → quran.js → apps.js`
-- `apps.js` last — has init code
-- New file → add to `sw.js` ASSETS + bump CACHE
-- Dictionary new word → **END of list only**, else rank shifts
-- Dictionary সব সারির দৈর্ঘ্য সমান (৮ ঘর)
-
----
-
-## 📋 File Change Report Template
-
-Use this when you change any file:
-
-| Field | Example |
-| :--- | :--- |
-| **File Changed** | `js/quran.js` |
-| **What Changed** | Added `jumpAyah` validation, 2 lines |
-| **Why** | Fix: jump to ayah > count crashes |
-| **Version Bump** | `sw.js` `CACHE` বাড়ানো হয়েছে (logic change) |
-| **Preserved** | Design, data structure, IDs, CSS vars, script order |
-| **Tests** | 1. `python3 -m http.server 8000` → open `localhost:8000` 2. Search `q=2:255` 3. Jump surah 2 ayah 255 4. Offline test (airplane mode) 5. PWA install test |
-| **License Impact** | None — code change under same license |
-
----
-
-## 💻 Local Run & Add New File
-
-**Run locally (sw.js needs http, not file://):**
+# Quranix — Development Guide
+
+> **Source of truth:** বর্তমান `main` branch-এর source code। এই গাইডের snapshot 2026-12-16 তারিখে repository থেকে তৈরি।
+>
+> **App version:** `v2.0.353` · **Service Worker cache:** `quranix-v2.0.353` · **Android:** `versionCode 353`, `versionName 2.0.353`।
+>
+> Version label একই থাকলেও পরবর্তী source commit-এ code বদলাতে পারে। তাই শুধু version string দেখে file content বা runtime behavior নিশ্চিত করা যাবে না।
+
+## 1. Project snapshot
+
+Quranix একটি offline-first Bengali Quran web app/PWA এবং Capacitor Android wrapper। মূল লক্ষ্য: ব্যবহারকারীর জন্য বিনামূল্যের ব্যবহার, offline-capable core features এবং বিনামূল্যের hosting বজায় রাখা।
+
+| বিষয় | বর্তমান source snapshot |
+|---|---|
+| Production repository | `quranix/quranix.github.io` |
+| Production branch | `main` |
+| Live site | https://quranix.github.io/ |
+| App version in `index.html` | `v2.0.353` |
+| Service Worker cache | `quranix-v2.0.353` |
+| Android app ID | `com.dipu.quranix` |
+| Android web directory | `www` |
+| HTML IDs | 63 unique; duplicate ID পাওয়া যায়নি |
+| CSS custom properties | 123 unique `--qx-*` variables |
+| Service Worker assets | 27 core + 30 lazy |
+
+Counts and file sizes are a dated scan, not permanent constants. Re-scan after source changes.
+
+## 2. Repository structure
+
+### Root files
+
+| Path | দায়িত্ব |
+|---|---|
+| `index.html` | App shell, metadata, base markup, CSS/JS loading order এবং কিছু embedded UI/Tracker source |
+| `quran-data.js` | Arabic Quran text, Bengali translation ও surah metadata; generated large data file, হাতে edit নয় |
+| `sw.js` | Service Worker cache, install/update lifecycle, offline fetch ও notification click handling |
+| `manifest.json` | PWA install metadata, icons, shortcuts, share target ও file handlers |
+| `themes.json` | Built-in ও seasonal theme catalog |
+| `update.json` | Manual updater-এর file manifest, expected byte size ও release notes |
+| `CHANGELOG.md` | Release history |
+| `package.json` / `package-lock.json` | Capacitor ও project scripts |
+| `capacitor.config.json` | Android app ID/name ও `www` web directory |
+
+### CSS
+
+| File | দায়িত্ব |
+|---|---|
+| `css/settings.css` | Fonts, theme variables, base styles, shared reader/audio/picker foundations |
+| `css/features.css` | Feature pages, dialogs, Tracker/My Space, Hadith, Mushaf ও অন্যান্য component styling |
+
+বর্তমান CSS load order:
+1. `css/settings.css`
+2. `css/features.css`
+
+### JavaScript load order
+
+`index.html`-এর বর্তমান script order—এটি dependency order; অকারণে বদলানো যাবে না:
+
+1. `quran-data.js`
+2. `data/topics-dictionary.js`
+3. `data/district.js`
+4. `js/quran.js`
+5. `js/tafsir.js`
+6. `js/download-manager.js`
+7. `data/hadith.js`
+8. `js/core.js`
+9. `js/apps.js`
+10. `js/cloud-sync.js`
+11. `js/mushaf.js`
+
+| File | দায়িত্ব |
+|---|---|
+| `js/quran.js` | Quran reader, ayah rendering, search/reading integrations, audio-related reader behavior |
+| `js/tafsir.js` | Dedicated Tafsir page, group loading, text rendering ও offline/package lookup |
+| `js/download-manager.js` | Audio/content download queue, progress, IndexedDB package store ও downloaded content |
+| `js/core.js` | Shared navigation, search, page services, My Space Profile ও detailed Stats |
+| `js/apps.js` | Tracker ও app tools, Backup/Restore popup, local backup import/export এবং অন্যান্য app features |
+| `js/cloud-sync.js` | Google sign-in, Drive authorization, cloud backup/restore ও optional auto-backup UI |
+| `js/mushaf.js` | Indo-Pak/Madina Mushaf renderer, page navigation ও frame/font presentation |
+| `data/hadith.js` | Six-book Hadith catalog/loader ও local chapter integration |
+
+### Data and content
+
+| Path | দায়িত্ব |
+|---|---|
+| `data/topics-dictionary.js` | Quran topics ও 150-word dictionary data |
+| `data/district.js` | Bangladesh division/district/upazila/location data |
+| `data/districts/` | District/place WebP images |
+| `data/hadith.js` | Hadith UI catalog/loader |
+| `data/hadith/<collection>/` | Six collections-এর chapter JS, `meta.json`, `chapters.json` |
+| `data/mushaf-indopak-15.json` | 15-line Indo-Pak page data |
+| `data/mushaf-madina-15.json` | 15-line Madina page data |
+| `data/mushaf-meta.json` | Mushaf metadata |
+| `data/tafsir-groups.js` | Tafsir ayah-group index; Tafsir module প্রয়োজনমতো load করে |
+
+## 3. Offline and storage model
+
+### Service Worker
+
+বর্তমান source:
+- Cache: `quranix-v2.0.353`
+- Core assets: 27; install-এর সময় required assets যাচাই ও cache হয়।
+- Lazy assets: 30; প্রথম ব্যবহারে cache হতে পারে। পরবর্তী SW update-এ আগে cache হওয়া lazy asset-গুলোই conditional request দিয়ে revalidate হয়; আগে cache না হওয়া lazy asset জোর করে download হয় না।
+- Full-surah audio cache: `quranix-full-surah-audio-v1`; এটি app cache থেকে আলাদা এবং পুরোনো app cache cleanup-এ সংরক্ষিত থাকে।
+
+Service Worker-এ cache-first fetch path আছে। Manual updater আলাদা `update.json` manifest ও user-triggered installation flow ব্যবহার করে। পুরোনো গাইডের “network-first 4000ms” বর্ণনা বর্তমান implementation-এর জন্য প্রযোজ্য নয়।
+
+### Large and optional content
+
+- Core Quran data ও app shell source repository-তে থাকে।
+- Full-surah audio files APK bundle-এ থাকে না; Android bundle-এ audio manifest কপি হয়।
+- Hadith chapter dataset ও district image directory Android web bundle থেকে বাদ দেওয়া হয়; Hadith-এর জন্য local package-store lookup এবং runtime fetch path আছে।
+- Indo-Pak Mushaf data/font lazy assets হিসেবে ব্যবহৃত হয়।
+- Madina Mushaf text/font online reading-এর জন্য fetch করা যায়; Download Manager দিয়ে ব্যবহারকারী download করলে data/font `quranix-content` IndexedDB-তে রাখা হয়।
+- Tafsir text cache/package lookup-এর পর CDN fallback ব্যবহার করে; ayah group index `data/tafsir-groups.js` থেকে আসে।
+
+### Personal data and Cloud Sync
+
+- Local personal data-র একাধিক অংশ localStorage-এ এবং downloaded content IndexedDB-তে থাকে।
+- Local JSON Backup/Restore flow `js/apps.js`-এ; import করার আগে target keys snapshot নেওয়া হয় এবং write failure হলে rollback চেষ্টা করা হয়।
+- Google authentication ও Google Drive authorization আলাদা ধাপ।
+- Drive scope: `drive.appdata`; access token `js/cloud-sync.js`-এ memory-তে থাকে, persistent local storage-এ নয়।
+- Auto-backup preference key: `qx_cloud_auto_backup_v1`। Auto Backup ব্যবহারকারীর opt-in ছাড়া চালু করা যাবে না।
+- Android OAuth/native authorization ও cloud backup runtime test আলাদাভাবে করতে হবে; source inspection একা end-to-end success প্রমাণ করে না।
+
+## 4. Android bundle
+
+`scripts/prepare-android-web.mjs`:
+1. `www/` output তৈরি করে প্রয়োজনীয় root files ও asset folders কপি করে।
+2. Audio থেকে শুধু `surah-audio-manifest.json` কপি করে; audio files নয়।
+3. `data/hadith/` এবং `data/districts/` Android web bundle থেকে বাদ দেয়।
+4. Compressed Indo-Pak SVG source থাকলে plain SVG তৈরি করে compressed copy সরায়; compressed source না থাকলে আগে থেকে থাকা plain SVG রাখে।
+
+Commands:
 ```bash
-python3 -m http.server 8000
-# open http://localhost:8000
+npm run prepare:android
+npx cap sync android
 ```
 
-**Add new feature file `js/myFeature.js`:**
-1. Create file
-2. Add `<script src="js/myFeature.js"></script>` in `index.html` BEFORE `apps.js`
-3. Add `"js/myFeature.js"` to `ASSETS` in `sw.js`
-4. Bump `CACHE` in `sw.js`
-5. Test offline
+Android build-এর version values `android/app/build.gradle`-এ। Release করার আগে versionCode/versionName, `index.html`, `sw.js` ও `update.json`-এর version alignment যাচাই করতে হবে।
+
+## 5. Update manifest validation
+
+```bash
+npm run validate:update
+```
+
+Validator `update.json`-এর schema, duplicate/unsafe/missing path, actual file size, declared total size, Service Worker core asset coverage এবং app/cache/manifest version alignment পরীক্ষা করে। সংশ্লিষ্ট GitHub Actions workflow-ও validation চালায়।
+
+এটি static validation; Service Worker install, update interruption, browser offline behavior বা Android runtime test-এর বিকল্প নয়।
+
+## 6. Development rules
+
+1. কাজের আগে বর্তমান `main` branch-এর সংশ্লিষ্ট source ও dependency পড়ুন।
+2. নির্দিষ্ট কাজের বাইরে unrelated feature বা behavior বদলাবেন না।
+3. CSS-এ `!important` নয়; duplicate override block যোগ না করে existing rule edit করুন।
+4. বিদ্যমান `[NAME] start/end` markers অক্ষুণ্ণ রাখুন।
+5. CSS rule order ও JavaScript script load order অকারণে বদলাবেন না।
+6. Code minify করবেন না; formatting ও readability বজায় রাখুন।
+7. নতুন runtime asset হলে `index.html`/loader dependency, `sw.js` এবং Android preparation impact একসঙ্গে যাচাই করুন।
+8. সব source/data/style change শেষ হলে প্রয়োজন অনুযায়ী Service Worker cache/version সর্বশেষে update করুন।
+9. Backup schema ও পুরোনো user data compatibility না ভেঙে data change করুন।
+10. Permission, sensor, notification, background activity, audio বা sync ব্যবহারকারীর স্পষ্ট সম্মতি ছাড়া চালু করবেন না।
+11. এক ফাইলে এক কমিট রাখুন; কাজ `main` branch-এ করুন।
+12. Syntax/static check এবং browser/PWA/Android runtime test আলাদা করে report করুন। যে test হয়নি, সেটি pass বলা যাবে না।
+
+## 7. Validation checklist
+
+### Static
+- `node --check <file.js>` — সংশ্লিষ্ট JavaScript files।
+- `npm run validate:update` — update manifest ও core asset consistency।
+- `npm run prepare:android` — Android web bundle preparation।
+- Dynamic asset path, CSS/JS references, duplicate HTML IDs ও script order যাচাই।
+
+### Browser/PWA
+- Desktop ও mobile browser startup/navigation।
+- Console ও Network panel-এ JavaScript error, missing asset ও failed request।
+- Fresh install, existing PWA update, offline transition এবং offline cold start।
+- Manual update success/failure/retry ও old-cache recovery।
+- Backup/Restore round-trip এবং Cloud Sync authorization/restore।
+
+### Android
+- `npx cap sync android` ও APK build।
+- Offline core reading, Tracker assets, Mushaf, Tafsir, Hadith package, audio।
+- Local backup/restore, OAuth, Drive authorization ও cloud backup/restore।
+- Debug এবং Release build আলাদাভাবে পরীক্ষা।
 
 ---
 
-## ✅ Preservation Checklist
+## 8. Snapshot figures (2026-12-16)
 
-- [ ] No design override, no !important
-- [ ] Keep readable formatting
-- [ ] Keep IDs and CSS vars (JS নির্ভর করে)
-- [ ] Keep script order
-- [ ] Keep `quran-data.js` 1-line, don't open in editor
-- [ ] Dictionary: add at end only, সব সারি ৮ ঘর
-- [ ] Keep fonts and icons
-- [ ] Update `sw.js` ASSETS + CACHE if new file
-- [ ] LICENSE ফাইল GPL v3 কিনা যাচাই (README ও GitHub-এর সাথে মিল)
-- [ ] `sw.js` CACHE নামের ফরম্যাট ঠিক করা
+| File/area | Repository snapshot |
+|---|---:|
+| `index.html` | 47,599 bytes |
+| `quran-data.js` | 3,537,966 bytes |
+| `css/settings.css` | 129,444 bytes |
+| `css/features.css` | 174,232 bytes |
+| `js/quran.js` | 201,929 bytes |
+| `js/tafsir.js` | 23,078 bytes |
+| `js/download-manager.js` | 115,685 bytes |
+| `js/core.js` | 253,114 bytes |
+| `js/apps.js` | 510,082 bytes |
+| `js/cloud-sync.js` | 23,822 bytes |
+| `js/mushaf.js` | 70,388 bytes |
 
----
-
-> **Next:** `LICENSE` ফাইল যাচাই করুন, `sw.js` CACHE নামের ফরম্যাট ঠিক করুন, আর সংখ্যাগুলো (সাইজ, লাইন, ফাংশন, ID, CSS var) নতুন করে স্ক্যান করে আপডেট করুন।
+These byte counts are Git tree sizes at the snapshot date. They are not runtime download sizes or permanent specifications.
