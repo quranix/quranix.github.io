@@ -65,7 +65,7 @@
   - [x] Source review: app update availability `update.json` version বনাম app version তুলনা করে; শুধু SW cache key bump এবং app/manifest version অপরিবর্তিত থাকলে update UI available হয় না—waiting worker আটকে থাকার ঝুঁকি আছে।
   - [ ] Runtime: শুধু SW cache key bump করে app/manifest version অপরিবর্তিত রেখে worker waiting state ও UI আচরণ পরীক্ষা; তারপর version bump-সহ স্বাভাবিক release path পরীক্ষা।
   - [ ] Runtime: update-এর আগে/পরে active controller script URL, cache key, waiting/active worker ও old cache cleanup DevTools-এ যাচাই।
-  - **সতর্কতা:** release-এ SW cache key bump হলে app version ও `update.json` version-ও bump করতে হবে—এই invariant এখনো automated validation-এ enforce করা হয়নি।
+  - [x] Source review: `scripts/validate-update-manifest.mjs`-এ `update.json`, `index.html`-এর app version এবং `sw.js`-এর cache version একই না হলে validation fail করে; `npm run validate:update` দিয়ে release-এর আগে mismatch ধরা যায়।
   - **Blocker:** connected browser/DevTools runtime নেই; waiting/active worker state বাস্তবে যাচাই করা হয়নি।
 - [ ] **11.** Tafsir loading, success, missing data, fetch failure ও error message flow পরীক্ষা।
 - [ ] **12.** Tafsir error handler-এর ভেতরে secondary error হয়ে UI আটকে যায় কি না পরীক্ষা।
