@@ -16,7 +16,7 @@
     },
     {
       "url": "./css/settings.css",
-      "bytes": 129535
+      "bytes": 130034
     },
     {
       "url": "./css/features.css",
@@ -28,7 +28,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 252858
+      "bytes": 253437
     },
     {
       "url": "./js/apps.js",
@@ -40,7 +40,7 @@
     },
     {
       "url": "./data/hadith.js",
-      "bytes": 136205
+      "bytes": 136808
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
@@ -152,7 +152,7 @@
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 23984
+      "bytes": 24027
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -175,7 +175,7 @@
       "bytes": 428767
     }
   ],
-  "size_bytes": 9014866,
+  "size_bytes": 9016590,
   "manifest_version": 2,
   "platforms": {
     "browser": {
