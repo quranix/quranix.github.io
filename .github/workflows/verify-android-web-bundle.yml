@@ -6,6 +6,9 @@ on:
     paths:
       - "scripts/prepare-android-web.mjs"
       - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - "android/**"
       - "index.html"
       - "quran-data.js"
       - "manifest.json"
@@ -25,6 +28,9 @@ on:
     paths:
       - "scripts/prepare-android-web.mjs"
       - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - "android/**"
       - "index.html"
       - "quran-data.js"
       - "manifest.json"
@@ -54,6 +60,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install Node dependencies
+        run: npm ci
       - name: Prepare Android web bundle
         run: npm run prepare:android
       - name: Verify generated bundle contents
@@ -101,3 +109,23 @@ jobs:
 
           console.log('Android web bundle checks passed.');
           NODE
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android 37 platform
+        run: sdkmanager "platforms;android-37"
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Quranix-v2.0.361-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
