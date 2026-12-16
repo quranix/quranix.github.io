@@ -505,7 +505,7 @@ Service Worker-এর core assets install-এর সময় প্রয়োজন
 
 ### 3.1 Arabic-empty records
 
-- [ ] `docs/source/hadith-arabic-empty-records.tsv`-এর প্রতিটি row-এর collection, chapter, hadith number ও local index ধরে authoritative Arabic source যাচাই।
+- [ ] Hadith review-এর সংরক্ষিত scan summary অনুযায়ী Ibn Majah, chapter 9, hadith 1928 (local index 83)-এর Arabic text authoritative source দিয়ে যাচাই।
 - [ ] প্রতিটি record-এর নির্দিষ্ট authoritative Arabic source শনাক্ত করা।
 - [ ] Source পাওয়া গেলে Arabic text ও diacritics নির্ভুলভাবে মিলিয়ে দেখা।
 - [ ] নির্ভরযোগ্য source না পেলে record unresolved রাখা; অনুমান করে text যোগ নয়।
@@ -513,7 +513,7 @@ Service Worker-এর core assets install-এর সময় প্রয়োজন
 
 ### 3.2 text_schema_issues
 
-- [ ] `docs/source/hadith-schema-flagged-records.tsv`-এর প্রতিটি row-এর language, issue code, text field এবং classification পরীক্ষা।
+- [ ] বাকি schema-flagged record-গুলোর record-level তালিকা প্রয়োজন হলে source data থেকে নতুন scan তৈরি করে language, issue code, text field ও classification যাচাই; সংরক্ষিত summary একা row-level review-এর জন্য যথেষ্ট নয়।
 - [ ] False positive ও প্রকৃত missing/invalid text আলাদা করা।
 - [ ] Text ঠিক না করে flag সরানো যাবে না।
 - [ ] পরিবর্তনের পরে flagged count ও data integrity পুনরায় যাচাই।
