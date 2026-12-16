@@ -267,6 +267,10 @@
 - [ ] **60.** Fresh install ও existing PWA update—দুই পথেই smoke test।
 - [ ] **61.** Static, Browser, PWA ও Android verification আলাদাভাবে নিশ্চিত।
 - [ ] **66.** Stats-এর প্রতিটি label কী গণনা করে যাচাই; surah-level history থেকে reading time বা ayah total অনুমান করা যাবে না।
+  - [x] Source audit: মোট সম্পন্ন = সব বর্তমান habit-এর completion-date count; সক্রিয় হ্যাবিট = বর্তমান habit সংখ্যা; ট্র্যাক করা দিন = অন্তত একটি habit complete হওয়া distinct date; streak = consecutive day with any completion.
+  - [x] Source audit: সময়ের estimate কেবল `track === 'time'` habit-এর completed-day count × configured minute target; এটি actual elapsed/reading time নয়। Label-এ এই সীমাবদ্ধতা স্পষ্ট করা হয়েছে.
+  - [x] Source fix: best-day card আগে শুধু day-of-month দেখাত; এখন সম্পূর্ণ localized date এবং “সবচেয়ে বেশি হ্যাবিট সম্পন্নের দিন” label দেখায়। “মোট সম্পন্ন”, “ট্র্যাক করা দিন” ও estimate label-ও নির্দিষ্ট করা হয়েছে.
+  - [ ] Runtime: known synthetic tracker dataset দিয়ে count/date/streak/estimated-time output UI-তে মিলিয়ে দেখা; empty history, deleted habit ও year/month boundary পরীক্ষা.
 - [ ] **67.** Backup export/import schema compatibility ও round-trip যাচাই।
 - [ ] **68.** Restore-এর আগে কোন data overwrite হবে তা স্পষ্ট এবং বর্তমান data backup-এর সতর্কতা নিশ্চিত।
 - [ ] **69.** Multi-key import-এ storage write failure simulate করে বিদ্যমান rollback logic runtime-এ যাচাই।
