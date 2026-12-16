@@ -99,6 +99,7 @@
   - [x] Source review: successful update-এ `controllerchange` listener, reload এবং নতুন cache key দিয়ে app shell load হয়; activate event old app cache cleanup ও `clients.claim()` করে।
   - [x] Release metadata cross-check: `update.json`-এর ৪১টি file entry-র bytes Git tree blob size-এর সঙ্গে মেলানো ও stale ১০টি entry refresh; `size_bytes` total পুনর্গণনা। সব `CORE_ASSETS` manifest-এ আছে এবং HTML/SW/manifest version `v2.0.360` aligned।
   - [x] Release: code changes existing installed users-এর কাছে পৌঁছানোর জন্য HTML meta, SW cache key ও update manifest synchronized `v2.0.360` করা হয়েছে; release notes-এ এই batch-এর fix summary যোগ করা হয়েছে।
+  - [x] GitHub Actions run [#49784537733](https://github.com/quranix/quranix.github.io/actions/runs/49784537733) — update manifest validation success; ৪১টি asset size, required core asset coverage ও version consistency pass।
   - [ ] Runtime: current SW active → only cache key bump staging-এ → validator rejection; full synchronized version bump → waiting worker/update prompt → successful update → controller scriptURL/cache name/version ও active client controller যাচাই।
   - [ ] Runtime: browser tab খোলা/বন্ধ, multiple clients, installed PWA এবং Android WebView-এ waiting worker activation, stale controller ও reload আচরণ পরীক্ষা।
   - **Blocker:** two-version staging deployment ও browser DevTools-এর controller/cache inspection নেই; synchronized source values mismatch আটকায়, কিন্তু real lifecycle transition পরীক্ষা বাকি।
