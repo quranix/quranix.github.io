@@ -39,6 +39,7 @@ public class MainActivity extends BridgeActivity {
     private PluginCall pendingDriveAuthorizationCall;
     private String signedInEmail = "";
     private String pendingFileOpenPayload;
+    private String pendingShortcutAction;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,6 +86,14 @@ public class MainActivity extends BridgeActivity {
         String text = null;
         if (Intent.ACTION_VIEW.equals(action)) {
             uri = intent.getData();
+            if (uri != null && "quranix".equals(uri.getScheme()) && "app".equals(uri.getHost())) {
+                String requested = uri.getQueryParameter("action");
+                if (Arrays.asList("resume", "prayer", "qibla", "tasbih").contains(requested)) {
+                    pendingShortcutAction = requested;
+                    dispatchPendingShortcut(0);
+                }
+                return;
+            }
         } else if (Intent.ACTION_SEND.equals(action)) {
             if (android.os.Build.VERSION.SDK_INT >= 33) {
                 uri = intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class);
@@ -181,6 +190,27 @@ public class MainActivity extends BridgeActivity {
         if (lower.endsWith(".flac")) return "audio/flac";
         if (lower.endsWith(".weba")) return "audio/webm";
         return "application/octet-stream";
+    }
+
+    private void dispatchPendingShortcut(int attempt) {
+        if (pendingShortcutAction == null || getBridge() == null) return;
+        getBridge().getWebView().evaluateJavascript("window.qxNativeShortcutReady === true", value -> {
+            if (pendingShortcutAction == null) return;
+            if ("true".equals(value)) {
+                try {
+                    JSONObject payload = new JSONObject();
+                    payload.put("action", pendingShortcutAction);
+                    getBridge().triggerWindowJSEvent("qxNativeShortcut", payload.toString());
+                    pendingShortcutAction = null;
+                } catch (Exception error) {
+                    android.util.Log.w("Quranix", "Could not dispatch launcher shortcut", error);
+                }
+            } else if (attempt < 80) {
+                getBridge().getWebView().postDelayed(() -> dispatchPendingShortcut(attempt + 1), 250);
+            } else {
+                android.util.Log.w("Quranix", "Launcher shortcut listener did not become ready");
+            }
+        });
     }
 
     private void dispatchPendingFileOpen(int attempt) {

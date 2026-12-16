@@ -2834,6 +2834,23 @@ function qxHandleLaunchAction(){
 }
 // [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)] end
 
+// Android launcher shortcuts reuse the same allowlisted routes as PWA shortcuts.
+window.addEventListener("qxNativeShortcut", function(event){
+  let payload = event && event.detail;
+  if (typeof payload === "string") {
+    try { payload = JSON.parse(payload); } catch(e){ payload = null; }
+  }
+  const action = payload && payload.action;
+  if (!action || !Object.prototype.hasOwnProperty.call(QX_LAUNCH_ACTIONS, action)) return;
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("action", action);
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    qxHandleLaunchAction();
+  } catch(e){ console.error("Quranix Android shortcut failed:", e); }
+});
+window.qxNativeShortcutReady = true;
+
 // [PWA-SHARE-TARGET: text shared from other apps (?share_text=...) opens global search] start
 /* When the user shares to Quranix from another app, manifest.json share_target (GET) sends the text in the URL:
    ./?share_title=...&share_text=...&share_url=...
