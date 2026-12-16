@@ -300,6 +300,40 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       if(event && event.key!==AUTO_BACKUP_KEY && autoBackupEnabled()) scheduleAutoBackup(5000);
     });
   }
+  async function readBackupResponse(response){
+    const maxBytes=5*1024*1024;
+    const declared=Number(response.headers && response.headers.get("content-length"));
+    if(Number.isFinite(declared) && declared>maxBytes) throw new Error("Cloud backup ৫ MB-এর বেশি; Restore করা যাবে না।");
+    let bytes;
+    if(response.body && typeof response.body.getReader==="function"){
+      const reader=response.body.getReader();
+      const chunks=[];
+      let total=0;
+      try{
+        while(true){
+          const part=await reader.read();
+          if(part.done) break;
+          total+=part.value.byteLength;
+          if(total>maxBytes){
+            try{await reader.cancel();}catch(e){}
+            throw new Error("Cloud backup ৫ MB-এর বেশি; Restore করা যাবে না।");
+          }
+          chunks.push(part.value);
+        }
+      }catch(error){
+        try{await reader.cancel();}catch(e){}
+        throw error;
+      }
+      bytes=new Uint8Array(total);
+      let offset=0;
+      chunks.forEach(function(chunk){bytes.set(chunk,offset);offset+=chunk.byteLength;});
+    }else{
+      bytes=new Uint8Array(await response.arrayBuffer());
+      if(bytes.byteLength>maxBytes) throw new Error("Cloud backup ৫ MB-এর বেশি; Restore করা যাবে না।");
+    }
+    try{return new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
+    catch(error){throw new Error("Cloud backup-এর UTF-8 text সঠিক নয়।");}
+  }
   async function restoreBackup(){
     if(busy) return;
     busy=true;emit();
@@ -307,7 +341,7 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       const file=await findBackup();
       if(!file) throw new Error("Google Drive-এ Quranix Backup পাওয়া যায়নি।");
       const response=await driveFetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(file.id)+"?alt=media");
-      const text=await response.text();
+      const text=await readBackupResponse(response);
       if(typeof window.qxSafeParseBackup!=="function" || !window.qxSafeParseBackup(text)) throw new Error("Cloud backup ফাইলটি বৈধ Quranix backup নয়।");
       if(!window.confirm("Google Drive-এর ব্যাকআপ দিয়ে এই ডিভাইসের বর্তমান Quranix ডেটা Restore হবে। আগে বর্তমান ডেটার একটি Backup রাখুন। চালিয়ে যাবেন?")) return;
       const fileObj=new File([text],BACKUP_NAME,{type:"application/json"});
