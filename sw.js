@@ -89,13 +89,23 @@ async function cleanOldCaches() {
    A 304 response keeps the old copy; a 200 response stores the new one. */
 async function refreshCachedAsset(cache, url, required, previousCache) {
   let previous = null;
+  let usableCopyInTarget = false;
   try {
     if (previousCache) previous = await previousCache.match(url);
-    if (!previous) previous = await cache.match(url);
     if (previous && previousCache && previousCache !== cache) {
       await cache.put(url, previous.clone());
+      usableCopyInTarget = true;
+    } else if (previous) {
+      usableCopyInTarget = true;
     }
-  } catch (error) {}
+    if (!previous) {
+      previous = await cache.match(url);
+      usableCopyInTarget = !!previous;
+    }
+  } catch (error) {
+    // A source-cache read or target-cache write failure must not be treated
+    // as proof that the required asset is available in the new cache.
+  }
 
   const headers = new Headers();
   if (previous) {
@@ -110,14 +120,14 @@ async function refreshCachedAsset(cache, url, required, previousCache) {
       cache: 'no-store',
       headers: headers
     }));
-    if (response && response.status === 304) return !!previous;
+    if (response && response.status === 304) return usableCopyInTarget;
     if (response && response.ok) {
       await cache.put(url, response.clone());
       return true;
     }
   } catch (error) {}
 
-  return !!previous || !required;
+  return usableCopyInTarget || !required;
 }
 
 async function syncCachedLazyAssets(cache, previousCache) {
