@@ -130,7 +130,6 @@ public class MainActivity extends BridgeActivity {
 
         JSObject response = new JSObject();
         response.put("accessToken", accessToken);
-        response.put("email", signedInEmail);
         call.resolve(response);
     }
 }
