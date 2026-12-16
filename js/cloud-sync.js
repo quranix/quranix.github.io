@@ -81,7 +81,8 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       const plugin=nativePlugin();
       if(!plugin || typeof plugin.signIn!=="function") throw new Error("Android Native Google Sign-in plugin এখনো যুক্ত হয়নি।");
       const result=await plugin.signIn();
-      const nextUser={email:result.email||"",name:result.displayName||result.name||"",picture:result.profilePictureUri||""};
+      if(!result || typeof result.email!=="string" || !result.email.trim()) throw new Error("Google Sign-in থেকে account email যাচাই করা যায়নি। আবার চেষ্টা করুন।");
+      const nextUser={email:result.email.trim(),name:result.displayName||result.name||"",picture:result.profilePictureUri||""};
       if(user && user.email && nextUser.email && user.email.toLowerCase()!==nextUser.email.toLowerCase()){
         driveToken=null;
         lastDataSignature=null;
@@ -137,9 +138,14 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
     if(isNative()){
       const plugin=nativePlugin();
       if(!plugin || typeof plugin.authorizeDrive!=="function") throw new Error("Android Drive authorization plugin এখনো যুক্ত হয়নি।");
+      if(!user || !user.email) throw new Error("আগে Google Account দিয়ে sign-in করুন।");
       const result=await plugin.authorizeDrive();
       if(!result || !result.accessToken) throw new Error("Google Drive permission পাওয়া যায়নি।");
-      if(result.email && user && result.email.toLowerCase()!==user.email.toLowerCase()) {
+      if(typeof result.email!=="string" || !result.email.trim()) {
+        driveToken=null;
+        throw new Error("Google Drive account যাচাই করা যায়নি। একই Google Account দিয়ে আবার অনুমতি দিন।");
+      }
+      if(result.email.trim().toLowerCase()!==user.email.toLowerCase()) {
         driveToken=null;
         throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
       }
@@ -160,8 +166,9 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
               const infoResponse=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+response.access_token}});
               if(!infoResponse.ok) throw new Error("Google account information পাওয়া যায়নি।");
               const info=await infoResponse.json();
-              if(user && info.email && info.email.toLowerCase()!==user.email.toLowerCase()) throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
-              user={email:info.email||user.email,name:info.name||user.name,picture:info.picture||user.picture};
+              if(!info.email || !user || !user.email) throw new Error("Google Drive account identity যাচাই করা যায়নি। আবার sign-in করুন।");
+              if(info.email.toLowerCase()!==user.email.toLowerCase()) throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
+              user={email:info.email,name:info.name||user.name,picture:info.picture||user.picture};
               driveToken=response.access_token;
               if(autoBackupEnabled()){ lastDataSignature=null; scheduleAutoBackup(1000); }
               emit(); resolve(driveToken);
