@@ -115,7 +115,19 @@
   - [ ] Lazy asset: প্রথমবার online load-এর পর offline reload; নতুন SW version-এ cached asset 200/304/failed revalidation path পরীক্ষা।
   - [ ] Browser DevTools-এ cache contents, active/waiting worker, controller change এবং old cache cleanup পরীক্ষা।
   - **Blocker:** connected browser/DevTools runtime session নেই; source review-কে runtime pass হিসেবে ধরা হয়নি।
-- [ ] **78.** Local Backup export/import round-trip, failed Restore rollback, explicit Drive authorization, opt-in Auto Backup এবং Mushaf/Tafsir offline paths-এর acceptance verification।
+- [ ] **78.** Local Backup/Restore, Drive authorization, opt-in Auto Backup এবং Mushaf/Tafsir offline paths-এর runtime acceptance।
+  - [x] Source review: local export JSON schema version 5; Android-এ Filesystem + Share, browser-এ Blob download fallback।
+  - [x] Source review: import file 5 MB limit, JSON/app/schema validation, sensitive fields sanitization এবং import-এর আগে সব target localStorage key snapshot।
+  - [x] Source review: multi-key write ব্যর্থ হলে partial keys remove করে captured values rollback; in-memory state কেবল সব write সফল হলে update; failure callback সব early-failure path-এ আছে।
+  - [x] Source review: Restore confirmation-এ current data overwrite ও আগে backup রাখার সতর্কতা; UI-তে audio/translation/tafsir/hadith packages local backup-এ অন্তর্ভুক্ত নয় বলা আছে।
+  - [x] Source review: Google sign-in ও Drive appDataFolder authorization আলাদা; Drive token expiry/permission error handle; Auto Backup default off এবং explicit toggle ছাড়া schedule হয় না।
+  - [x] Source review: Tafsir download IndexedDB content store-এ; Mushaf Madina data/font user-triggered download-এ IndexedDB-তে; reader offline package আগে পড়ে।
+  - [ ] Browser/Android: local export → fresh profile/device-এ import → data equality round-trip; Mushaf layout/page, notes, bookmarks, Hadith progress verify।
+  - [ ] Inject localStorage read/write/quota failure; original keys exact restore, callback/toast, in-memory state ও UI completion verify।
+  - [ ] Drive: signed-out/sign-in, separate authorization grant/deny, expired token/revoke, upload/restore ও account mismatch test।
+  - [ ] Auto Backup: opt-in only, data change debounce, offline pending → online upload, disable stops future upload; account switch behavior test।
+  - [ ] Tafsir ও Madina Mushaf package download → app restart → airplane-mode open; package integrity/missing item recovery test।
+  - **Blocker:** live browser/Android storage এবং Google OAuth/Drive test account runtime access নেই; source audit-কে acceptance pass হিসেবে দেখানো হয়নি।
 - [x] **79.** Release version/notes চূড়ান্ত হলে `npm run update:sizes` চালিয়ে `update.json`-এর সব asset byte size refresh। (Git canonical blob sizes দিয়ে refresh; local npm script run হয়নি.)
 - [x] **80.** `npm run validate:update` pass নিশ্চিত করা। (v2.0.356 release commit-এর GitHub Actions run 49730026956 — success.)
 - [x] **81.** GitHub Actions validation result পরীক্ষা। (v2.0.356-এর Validate update manifest workflow completed successfully.)
