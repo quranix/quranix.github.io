@@ -53,3 +53,27 @@ AlQuran Cloud's terms say a republished translation must credit its translator, 
 ## 6. Important distinction
 
 The 2026-12-16 source audit found 114 surahs and 6,236 aligned Arabic/Bengali entries. A previous repair pass reported 19 exact-match Bengali fragment repairs and zero remaining known malformed markers. Those are structural/repair observations, not proof that the Bengali translation is complete, textually authoritative, or legally redistributable. The original 27-corruption set still requires a reproducible source-to-source comparison.
+
+
+## 7. Historical 27-entry corruption repair audit
+
+The previously referenced 27-entry repair set is recoverable from Git history:
+
+- Pre-repair snapshot: commit `a62d202e35debfba4472aa321394343186e5e491`.
+- Repair commit: `1d1294646c80e4c2c6e96e71be9a0dc7513ad7df` (message: “Repair 27 corrupted Bengali Quran ayah strings”).
+- The commit changes exactly 27 Bengali ayah strings. Comparing the parent snapshot with the repair commit reproduces the exact 27-entry set.
+- Comparing the repaired snapshot with current `main` confirms all 27 entries remain in corrected form. 23 entries are byte-for-byte unchanged from the repair commit; 4 entries have later wording/spacing refinements at 22:3, 23:68, 28:46 and 30:18. No entry has reverted to its pre-repair corrupted form.
+
+| Surah:Ayah | Surah:Ayah | Surah:Ayah |
+|---|---|---|
+| 2:230 | 3:33 | 3:125 |
+| 5:9 | 6:83 | 10:83 |
+| 11:40 | 12:76 | 13:4 |
+| 16:7 | 16:44 | 17:59 |
+| 20:59 | 20:96 | 22:3 |
+| 23:68 | 23:71 | 23:88 |
+| 24:55 | 28:40 | 28:46 |
+| 28:71 | 30:18 | 47:4 |
+| 51:34 | 52:48 | 82:19 |
+
+**Scope of this verification:** this establishes historical repair provenance and that current data retains those repairs. It does not establish that the entire Bengali translation matches a clean, licensed upstream snapshot. Task 01's full source-to-source comparison therefore remains open until exact source/version and redistribution permission are confirmed.
