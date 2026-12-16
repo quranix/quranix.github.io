@@ -462,9 +462,9 @@ Service Worker-এর core assets install-এর সময় প্রয়োজন
 
 ## Phase 0 — Findings Revalidation
 
-**01.** [ ] Current source, runtime ও data integrity review করে নতুন বা আগে থেকে অমীমাংসিত findings শনাক্ত করা।
-**02.** [ ] প্রতিটি unresolved finding-কে bug, data integrity, code quality, security/privacy অথবা runtime-only verification হিসেবে শ্রেণিবদ্ধ করা।
-**03.** [ ] পুরোনো বা অপ্রাসঙ্গিক finding pending list থেকে বাদ দেওয়া।
+**01.** [x] Current source ও data integrity static review করে নতুন বা আগে থেকে অমীমাংসিত findings শনাক্ত করা; runtime-only checks সংশ্লিষ্ট phase-এ থাকবে।
+**02.** [x] প্রতিটি unresolved finding-কে bug, data integrity, code quality, security/privacy অথবা runtime-only verification হিসেবে শ্রেণিবদ্ধ করা।
+**03.** [x] পুরোনো বা অপ্রাসঙ্গিক finding pending list থেকে বাদ দেওয়া; stale documentation references সংশোধন করা হয়েছে।
 
 ## Phase 1 — PWA Update & Cache Integrity
 
@@ -513,7 +513,7 @@ Service Worker-এর core assets install-এর সময় প্রয়োজন
 
 ### 3.2 text_schema_issues
 
-**28.** [ ] বাকি schema-flagged record-গুলোর record-level তালিকা প্রয়োজন হলে source data থেকে নতুন scan তৈরি করে language, issue code, text field ও classification যাচাই; সংরক্ষিত summary একা row-level review-এর জন্য যথেষ্ট নয়।
+**28.** [ ] পুরোনো TSV inventory-এর 314 flagged row এবং পরবর্তী source baseline-এর 313 flagged record-এর ১টি পার্থক্য reconcile করে Bukhari-র অতিরিক্ত record শনাক্ত; এরপর প্রয়োজনমতো নতুন row-level scan তৈরি করে language, issue code, text field ও classification যাচাই। সংরক্ষিত summary একা row-level review-এর জন্য যথেষ্ট নয়।
 **29.** [ ] False positive ও প্রকৃত missing/invalid text আলাদা করা।
 **30.** [ ] Text ঠিক না করে flag সরানো যাবে না।
 **31.** [ ] পরিবর্তনের পরে flagged count ও data integrity পুনরায় যাচাই।
