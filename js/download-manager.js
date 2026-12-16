@@ -781,6 +781,7 @@
   var latestNativeNetworkStatus = null;
 
   function connectionKind() {
+    if (navigator.onLine === false) return 'none';
     var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     var t = c && c.type;
     if (t === 'wifi' || t === 'ethernet') return 'wifi';
@@ -1950,7 +1951,7 @@
           var now = kind === 'wifi' ? 'বর্তমান নেটওয়ার্ক: Wi-Fi'
             : kind === 'cellular' ? 'বর্তমান নেটওয়ার্ক: মোবাইল ডেটা'
             : kind === 'none' ? 'ইন্টারনেট সংযোগ নেই'
-            : 'বর্তমান নেটওয়ার্ক শনাক্ত করা যায়নি' + (mode === 'wifi' ? ', তাই ডাউনলোডের আগে নিশ্চিত করতে বলা হবে' : '');
+            : 'বর্তমান নেটওয়ার্ক শনাক্ত করা যায়নি' + (mode === 'wifi' ? ', তাই নিরাপত্তার জন্য ডাউনলোড বন্ধ থাকবে' : '');
           netDesc.textContent = head + ' · ' + now;
         }).catch(function () {});
       }
