@@ -832,3 +832,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 2129](https://sunnah.com/tirmidhi:2129), Book 31 / Hadith 5.
 - **Changes:** Restored the Arabic matn and replaced both copied translations with distinct renderings of the correct report. Source provenance was recorded; grades and reference retained; stale `ara`, `ben`, `eng` flags removed.
 - **Validation:** Chapter 31 remains 8 records; Tirmidhi Arabic-empty 61 → 60; schema-flagged 107 → 106. Six-collection totals: Arabic-empty 150; schema-flagged 286.
+
+
+## 4.51 — Tirmidhi 2392: restore the distinct Al-Miqdam report (2026-12-16)
+
+- **Problem:** Arabic, Bengali and English were auto-filled from hadith 2391, but this record is a separate Al-Miqdam narration about expressing love for one's brother.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 2392](https://sunnah.com/tirmidhi:2392), Book 36 / Hadith 89.
+- **Changes:** Restored Arabic and prepared distinct Bengali/English renderings, including Abu 'Eisa's grading and the narrator's kunya. Source provenance was recorded; grade and reference retained; stale `ara`, `ben`, `eng` flags removed.
+- **Validation:** Chapter 36 remains 111 records; Tirmidhi Arabic-empty 60 → 59; schema-flagged 106 → 105. Six-collection totals: Arabic-empty 149; schema-flagged 285.
