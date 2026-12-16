@@ -320,6 +320,10 @@ Class breakdown:
 
 একমাত্র `REAL_MISSING` record: Ibn Majah, chapter 9, hadith 1928, local index 83; scan-এ Arabic field empty এবং Bengali/English field present। authoritative Arabic source-এর সঙ্গে মিলিয়ে না দেখা পর্যন্ত এটিকে source-verified correction বলা যাবে না।
 
+**Scan-count reconciliation note**
+
+এই consolidated TSV inventory-তে schema-flagged row ছিল 314টি (Bukhari 63, Ibn Majah 10, Nasai 112, Tirmidhi 129)। একই repository-র পরবর্তী 2026-12-15 record-level source baseline-এ `text_schema_issues`-যুক্ত record 313টি (Bukhari 62, Ibn Majah 10, Nasai 112, Tirmidhi 129) পাওয়া গেছে। দুই ফলের মধ্যে ১টি record-এর পার্থক্য এখনো reconcile করা হয়নি। তাই 314 ও 313-কে একই scan-এর সমতুল্য সংখ্যা বলা যাবে না; নতুন row-level scan করে Bukhari-র ১টি record শনাক্ত ও পার্থক্যের কারণ যাচাই করতে হবে।
+
 **ব্যাখ্যার সীমা ও পরবর্তী যাচাই**
 - 174 Arabic-empty row এবং 314 schema-flagged row আলাদা scan; একই record দুই scan-এ থাকতে পারে। যোগ করে unique issue count বলা যাবে না।
 - `LIKELY_FALSE_POSITIVE` মানে schema flag থাকা সত্ত্বেও অন্তত সংশ্লিষ্ট text field-এ content পাওয়া গেছে; পুরো record source-verified—এমন নয়।
