@@ -1347,6 +1347,26 @@ function getLocalISO(){
 // [UTILS: escape, clean data, timezone, ISO date] end
 
 // [PERMISSIONS: central device permission status + user-triggered requests] start
+// Native Capacitor plugins are optional in the web/PWA build.
+function qxNativePlugin(name){
+  try {
+    const cap = window.Capacitor;
+    if (!cap || typeof cap.isNativePlatform !== "function" || !cap.isNativePlatform()) return null;
+    return cap.Plugins && cap.Plugins[name] ? cap.Plugins[name] : null;
+  } catch(e){ return null; }
+}
+window.qxGetCurrentPosition = function(options){
+  const settings = Object.assign({ timeout: 12000, maximumAge: 600000, enableHighAccuracy: true }, options || {});
+  const nativeGeo = qxNativePlugin("Geolocation");
+  if (nativeGeo && typeof nativeGeo.getCurrentPosition === "function") {
+    return nativeGeo.getCurrentPosition(settings);
+  }
+  if (!navigator.geolocation) return Promise.reject(new Error("Geolocation unsupported"));
+  return new Promise(function(resolve, reject){
+    navigator.geolocation.getCurrentPosition(resolve, reject, settings);
+  });
+};
+
 /* Central permission management (notifications, location, compass sensor).
    Rules:
    1. status() only reads the state and never asks for permission.
@@ -1395,6 +1415,11 @@ window.qxPermissions = (function(){
         return Notification.permission === "default" ? "prompt" : Notification.permission;
       }
       if (name === "geolocation") {
+        const nativeGeo = qxNativePlugin("Geolocation");
+        if (nativeGeo && typeof nativeGeo.checkPermissions === "function") {
+          const result = await nativeGeo.checkPermissions();
+          return result.location || result.coarseLocation || "prompt";
+        }
         if (!navigator.geolocation) return "unsupported";
         if (navigator.permissions && typeof navigator.permissions.query === "function") {
           const result = await navigator.permissions.query({ name: "geolocation" });
@@ -1433,7 +1458,12 @@ window.qxPermissions = (function(){
         return answer === "default" ? "prompt" : answer;
       }
       if (name === "geolocation") {
-        // Used only to raise the permission prompt; the obtained location is not stored anywhere.
+        // Permission is requested only after the user presses the permission button.
+        const nativeGeo = qxNativePlugin("Geolocation");
+        if (nativeGeo && typeof nativeGeo.requestPermissions === "function") {
+          const result = await nativeGeo.requestPermissions();
+          return result.location || result.coarseLocation || "prompt";
+        }
         return await new Promise(function(resolve){
           navigator.geolocation.getCurrentPosition(
             function(){ resolve("granted"); },
