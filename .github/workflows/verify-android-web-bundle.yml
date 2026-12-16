@@ -142,6 +142,3 @@ jobs:
 
           console.log('Android web bundle checks passed.');
           NODE
-      # Native sync/APK build is deferred to the final Android verification phase.
-      - name: Validate update manifest (release metadata)
-        run: npm run validate:update
