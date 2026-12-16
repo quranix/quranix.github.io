@@ -17,7 +17,13 @@
   - [x] Explicit user choice ব্যতিক্রম: Settings-এ Mobile Data চালু করলে বা Ask Every Time mode-এ user confirmation দিলে সেই user-authorized path বজায় থাকে।
   - [ ] Browser/Android: Network Information API অনুপস্থিত, connection object অনুপস্থিত, type unknown, cellular, offline এবং Wi-Fi/Ethernet—প্রতিটি অবস্থায় update fetch ও audio/content download outcome এবং দৃশ্যমান message পরীক্ষা।
   - **Blocker:** connected browser/Android runtime নেই; source-level fail-closed logic-কে runtime acceptance হিসেবে ধরা হয়নি।
-- [ ] **03.** Mobile data-তে প্রথমবার PWA খোলার সময় Service Worker registration হয় না; `online` event শুধু `update.json` পরীক্ষা করে। Wi-Fi ফেরার পরে reload করে registration ও offline cache recovery পরীক্ষা।
+- [ ] **03.** Mobile data-তে প্রথমবার PWA খোলার সময় Service Worker registration হয় না; Wi-Fi ফেরার পরে registration ও offline cache recovery পরীক্ষা।
+  - [x] Source review: initial load-এ existing registration থাকলে read হয়; registration না থাকলে Wi-Fi/Ethernet ছাড়া `sw.js` register হয় না। আগের `online` handler শুধু `update.json` check করত—প্রথমবারের registration recover করত না।
+  - [x] Source fix: `qxEnsureServiceWorkerRegistration()` যোগ হয়েছে; secure context + supported Wi-Fi/Ethernet নিশ্চিত হলে existing registration reuse করে, না থাকলে `sw.js` register করে এবং app state-এ registration রাখে। In-flight promise reuse করে duplicate registration attempt কমায়; failure হলে retry-এর সুযোগ রাখে।
+  - [x] Source fix: `online` event এখন registration recovery শেষ হওয়ার পর registration update ও `update.json` check করে; unsupported/unknown/mobile network-এ helper registration করে না।
+  - [ ] Runtime: mobile data-তে প্রথমবার open → no registration/network fetch; Wi-Fi connect → online event → registration/active controller/cache install; reload ছাড়াই recovery যাচাই।
+  - [ ] Runtime: Wi-Fi connect/disconnect rapid sequence, registration failure then retry, already-installed PWA, Android WebView ও offline restart পরীক্ষা।
+  - **Blocker:** real browser/Android network transition ও Service Worker lifecycle runtime নেই; source fix deploy হয়েছে, কিন্তু offline cache recovery প্রমাণিত নয়।
   - [x] Source review: প্রথম load-এ existing registration থাকলে সেটি read হয়; না থাকলে `qxIsWifiOnly()` true হলেই কেবল `sw.js` register হয়। Mobile/unknown connection-এ নতুন registration হয় না।
   - [x] Source review: `online` event handler শুধু `qxCheckAppUpdate()` ডাকে; এটি নিজে Service Worker register বা update করে না। Wi-Fi না হলে update check `update.json` fetch না করেই return করে।
   - [x] Source review: Wi-Fi ফেরার পর reload-এ load handler registration flow আবার চালায়; প্রথমবারের registration হলে SW install-এর `CORE_ASSETS` precache সম্পন্ন করে, পরে offline shell/cache ব্যবহার সম্ভব।
