@@ -939,7 +939,7 @@ function parseLocalHadithText(text){
   return validated;
 }
 
-var __hadithRowsCache = {}, __hadithChaptersCache = {};
+var __hadithRowsCache = {}, __hadithChaptersCache = {}, __hadithViewToken = 0;
 function __hadithRowsPut(k, v){
   var ks = Object.keys(__hadithRowsCache);
   if(ks.length >= 8) delete __hadithRowsCache[ks[0]];
@@ -1013,6 +1013,7 @@ async function loadLocalHadithChapters(book){
 }
 
 function renderLocalHadithBooks(){
+  __hadithViewToken++;
   if(typeof showOther==='function') showOther('{{i_hadith}} হাদিস - কুতুবুস সিত্তাহ'); window.qxHadithView='sub';
   var appEl=document.getElementById('app');
   appEl.innerHTML='';
@@ -1036,6 +1037,7 @@ function renderLocalHadithBooks(){
 async function openLocalHadithBook(bookId){
   var book = HADITH_LOCAL_BOOKS.find(function(b){return b.id===bookId;});
   if(!book) return;
+  var viewToken = ++__hadithViewToken;
   if(typeof showOther==='function') showOther('{{i_hadith}} '+book.name); window.qxHadithView='book';
   var appEl=document.getElementById('app'); appEl.innerHTML='';
   var back=document.createElement('button'); back.className='dl-btn ghost'; back.textContent='{{chevron_left}} সব গ্রন্থ';
@@ -1043,8 +1045,10 @@ async function openLocalHadithBook(bookId){
   appEl.appendChild(back);
 
   var chapters = await loadLocalHadithChapters(bookId);
+  if(viewToken !== __hadithViewToken || window.qxHadithView !== 'book') return;
   if(!chapters.length){
     var meta = await loadLocalHadithMeta(bookId);
+    if(viewToken !== __hadithViewToken || window.qxHadithView !== 'book') return;
     if(meta && meta.chapters) chapters = hadithVisibleChapters(bookId, meta.chapters);
   }
 
@@ -1068,16 +1072,19 @@ async function openLocalHadithBook(bookId){
 
 async function openLocalHadithChapter(bookId, chapterId){
   var book = HADITH_LOCAL_BOOKS.find(function(b){return b.id===bookId;});
+  var viewToken = ++__hadithViewToken;
   if(typeof showOther==='function') showOther('{{i_hadith}} '+(book?book.name:bookId)+' - অধ্যায় '+(typeof toBn==='function'?toBn(chapterId):chapterId)); window.qxHadithView='chapter'; window.qxHadithCtx={bookId:bookId};
   var appEl=document.getElementById('app'); appEl.innerHTML='লোড হচ্ছে…';
   var loaded = await Promise.all([loadLocalHadithChapter(bookId, chapterId), loadLocalHadithChapters(bookId)]);
+  if(viewToken !== __hadithViewToken || window.qxHadithView !== 'chapter' || !window.qxHadithCtx || window.qxHadithCtx.bookId !== bookId) return;
   var hadiths = loaded[0];
-  appEl.innerHTML='';
   var chapters = loaded[1];
   if(!chapters.length){
     var meta = await loadLocalHadithMeta(bookId);
+    if(viewToken !== __hadithViewToken || window.qxHadithView !== 'chapter' || !window.qxHadithCtx || window.qxHadithCtx.bookId !== bookId) return;
     if(meta && Array.isArray(meta.chapters)) chapters = hadithVisibleChapters(bookId, meta.chapters);
   }
+  appEl.innerHTML='';
   var chapterInfo = chapters.find(function(ch){ return String(ch.id)===String(chapterId); });
   var chapterTitle = chapterInfo ? (chapterInfo.name_bn || chapterInfo.name_en || '') : '';
 
