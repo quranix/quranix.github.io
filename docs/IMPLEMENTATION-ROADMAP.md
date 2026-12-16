@@ -101,6 +101,11 @@
   - [ ] Runtime: Home/list থেকে Mushaf open ও Back; background scroll এবং `last`/Resume state প্রত্যাশামতো থাকে কি না পরীক্ষা।
   - **Blocker:** browser/Android Back runtime নেই; সম্ভাব্য `reading`/`last` state mismatch বাস্তবে reproduce করা হয়নি।
 - [ ] **16.** Madani ও Indo-Pak—দুই layout-এ restore; backup-এ Mushaf layout plain string ও page number সঠিকভাবে round-trip হয় কি না যাচাই।
+  - [x] Source review: export-এ `qx_mushaf_layout` JSON string নয়, plain `madina15`/`indopak15` string; `mushafPage` numeric field হিসেবে backup-এ যায়।
+  - [x] Source review: import-এ layout plain string হিসেবে localStorage-এ লেখা হয়; page number JSON-encoded numeric value হিসেবে restore হয়।
+  - [x] Source fix: আগে উভয় layout-এর জন্য page 1–610 গ্রহণ করা হতো; এখন Madina সর্বোচ্চ 604 এবং Indo-Pak সর্বোচ্চ 610 page অনুযায়ী restore validation হয়।
+  - [ ] Runtime: দুই layout-এ মাঝের ও শেষ page backup → clean profile/device restore → app restart; layout plain string, numeric page এবং rendered page মিলিয়ে দেখা।
+  - **Blocker:** browser/Android backup file import ও runtime Mushaf render session নেই; round-trip বাস্তবে যাচাই হয়নি।
 - [ ] **17.** Indo-Pak-এর 610-page ও Madina-এর 604-page boundary-তে saved page, backup restore ও Resume validation।
 - [ ] **18.** Quran surah/ayah resume flow regression পরীক্ষা।
 - [ ] **19.** Header/footer show-hide করলে page position অক্ষুণ্ণ থাকে কি না পরীক্ষা।
