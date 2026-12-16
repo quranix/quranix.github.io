@@ -69,15 +69,12 @@
   - [ ] Runtime: update-এর আগে/পরে downloaded package, Tafsir cache ও lazy fonts/icons অক্ষত আছে কি না; missing package/uncached asset-এ সঠিক fallback/error পরীক্ষা।
   - **Blocker:** real update + online/offline browser/Android acceptance test হয়নি; Hadith/Tafsir package prerequisite এবং Cloud Sync online-only behavior UI-তে যাচাই বাকি।
 - [ ] **10.** Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে waiting worker আটকে যায় কি না যাচাই।
-  - [x] Source review: `sw.js` cache key, `index.html` `qx-app-version` meta ও `update.json` version একই `v2.0.362`; validator mismatch হলে release reject করে।
-  - [x] Source review: manual-updater marker থাকলে নতুন SW waiting থাকে; user-triggered update message সফল হলে তবেই `skipWaiting()` হয়। Update UI-ও manifest ও app version compare করে।
-  - [x] Source review: শুধু SW cache key bump করলে app/manifest version অপরিবর্তিত থাকায় update prompt আসে না; validator bypass করলে waiting worker আটকে থাকার ঝুঁকি থাকে।
-  - [x] Source review: সফল update-এ `controllerchange`, reload, নতুন cache activation, `clients.claim()` ও old app cache cleanup হয়।
-  - [x] Release metadata: `update.json`-এর ৪১টি asset size Git blob size-এর সঙ্গে মেলানো; সব core asset manifest-এ আছে; version তিন জায়গায় synchronized `v2.0.362`।
-  - [x] Release: existing installed users-এর কাছে code changes পৌঁছাতে `index.html`, `sw.js`, `update.json` bump ও release notes publish।
-  - [x] Follow-up release `v2.0.362`: stacked Arabic prefix lookup, Mushaf backup Resume ও Hadith load-error/retry fix-সহ version metadata ও update notes synchronize; ৪১টি manifest asset size Git blob size থেকে refresh।
-  - [x] GitHub Actions [#49784537733](https://github.com/quranix/quranix.github.io/actions/runs/49784537733) — update manifest validation success।
-  - [x] GitHub Actions [#49785851987](https://github.com/quranix/quranix.github.io/actions/runs/49785851987) — `v2.0.362` manifest validation success; সব ৪১ asset size ও version consistency pass।
+  - [x] Source review: `sw.js` cache key, `index.html` `qx-app-version` meta ও `update.json` version একই `v2.0.362`; `scripts/validate-update-manifest.mjs` তিনটির version consistency enforce করে।
+  - [x] Source review: manual-updater marker থাকলে নতুন SW waiting থাকে; user-triggered update message সফল হলে তবেই `skipWaiting()` হয়; successful activation-এ `controllerchange`, reload, `clients.claim()` ও old app cache cleanup ঘটে।
+  - [x] Source risk verified: শুধু SW cache key bump করলে manifest/HTML version না বদলালে validator mismatch reject করে; CI bypass করলে UI version compare-এ update available নাও দেখাতে পারে, worker waiting-এ আটকে থাকতে পারে।
+  - [x] Release metadata: current manifest-এর ৪১টি asset size Git blob size-এর সঙ্গে মেলানো; সব ২৭টি non-root core asset manifest-এ আছে; version তিন জায়গায় synchronized।
+  - [x] CI evidence: GitHub Actions #49784537733 এবং #49785851987 update manifest validation success; latter run-এ ৪১ asset size ও version consistency pass।
+  - [x] Follow-up release `v2.0.362`: stacked Arabic prefix lookup, Mushaf backup Resume ও Hadith load-error/retry fix-সহ version metadata/update notes synchronize করা হয়েছে।
   - [ ] Runtime: only SW cache key bump staging test → validator rejection; synchronized version bump → waiting worker/update prompt → successful update; controller/cache version ও old cache cleanup যাচাই।
   - [ ] Runtime: open/closed tabs, multiple clients, installed PWA ও Android WebView-এ waiting/active worker transition পরীক্ষা।
   - **Blocker:** two-version staging ও browser DevTools runtime নেই; lifecycle acceptance pending।
