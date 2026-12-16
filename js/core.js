@@ -2829,7 +2829,16 @@ const QX_CUSTOM_REMINDER_MAX = 10;
 async function qxReminderAskNotify(){
   if (!window.qxPermissions) return;
   const state = await window.qxPermissions.request("notifications");
-  if (state === "denied" || state === "unsupported") showToast("নোটিফিকেশন বন্ধ আছে; শুধু অ্যাপের ভেতরে বার্তা আসবে");
+  if (state === "denied" || state === "unsupported") {
+    showToast("নোটিফিকেশন বন্ধ আছে; শুধু অ্যাপের ভেতরে বার্তা আসবে");
+    return;
+  }
+  if (typeof window.qxSyncReminderNotifications === "function") {
+    const scheduled = await window.qxSyncReminderNotifications();
+    if (!scheduled && window.qxHasNativeNotifications && window.qxHasNativeNotifications()) {
+      showToast("রিমাইন্ডার সংরক্ষিত; নোটিফিকেশন সময়সূচি তৈরি হয়নি");
+    }
+  }
 }
 // If the id already exists the item is replaced in place (order kept); otherwise it is appended. Returns true on success.
 function qxReminderUpsert(item){
@@ -3053,9 +3062,12 @@ function qxBuildRemindersCard(){
   card.appendChild(addRow);
 
   const note = mk("div", "note-box qx-azan-note");
+  const nativeReminderNote = typeof window.qxHasNativeNotifications === "function" && window.qxHasNativeNotifications();
   note.append(
     mk("span", "qx-azan-note-mark", "*"),
-    mk("span", "qx-azan-note-text", "অ্যাপ চালু থাকলে নির্ধারিত সময়ে রিমাইন্ডার আসবে; সময়ের ৫ মিনিটের মধ্যে অ্যাপ খুললেও আসবে। অ্যাপ বন্ধ থাকলে বা ফোন ব্রাউজারকে ঘুম পাড়ালে আসবে না।")
+    mk("span", "qx-azan-note-text", nativeReminderNote
+      ? "Android-এ নোটিফিকেশন অনুমতি দিলে নির্ধারিত রিমাইন্ডার অ্যাপ বন্ধ থাকলেও আসবে। সময় বা লোকেশন বদলালে সময়সূচি নতুন করে তৈরি হবে।"
+      : "PWA/ব্রাউজারে অ্যাপ চালু থাকলে নির্ধারিত সময়ে রিমাইন্ডার আসবে; সময়ের ৫ মিনিটের মধ্যে অ্যাপ খুললেও আসবে। অ্যাপ বন্ধ থাকলে বা ফোন ব্রাউজারকে ঘুম পাড়ালে আসবে না।")
   );
   card.appendChild(note);
   return card;
