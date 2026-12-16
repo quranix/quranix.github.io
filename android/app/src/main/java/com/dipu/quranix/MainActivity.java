@@ -158,6 +158,13 @@ public class MainActivity extends BridgeActivity {
         if (lower.endsWith(".epub")) return "application/epub+zip";
         if (lower.endsWith(".md") || lower.endsWith(".markdown")) return "text/markdown";
         if (lower.endsWith(".txt")) return "text/plain";
+        if (lower.endsWith(".mp3")) return "audio/mpeg";
+        if (lower.endsWith(".m4a")) return "audio/mp4";
+        if (lower.endsWith(".aac")) return "audio/aac";
+        if (lower.endsWith(".ogg") || lower.endsWith(".oga")) return "audio/ogg";
+        if (lower.endsWith(".wav")) return "audio/wav";
+        if (lower.endsWith(".flac")) return "audio/flac";
+        if (lower.endsWith(".weba")) return "audio/webm";
         return "application/octet-stream";
     }
 
