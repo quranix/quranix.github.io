@@ -7278,6 +7278,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   };
 
   window.qxStopFullSurahAudio = function(){
+    // A "stop after this surah" or minutes timer belongs to this playback; it must not stay armed for the next one.
+    if (currentSurah > 0 || loading) clearSleep();
     savePosition();
     loadedSurah = 0;
     writeJson(LAST_KEY, null);

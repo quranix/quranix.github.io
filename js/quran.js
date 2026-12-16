@@ -814,6 +814,13 @@ let currentPlayIdx = -1;
 let audioObj = new Audio();
 let _nextAudioObj = new Audio();
 let _nextPreloadedIdx = -1;
+// The preloaded audio belongs to reciter + surah + ayah, not only to a list position.
+let _nextPreloadedKey = '';
+function qxPreloadKey(reciter, surahNo, ayahNo){ return reciter + ':' + surahNo + ':' + ayahNo; }
+function qxPreloadKeyForIdx(idx){
+  const it = currentPlaylist[idx];
+  return it ? qxPreloadKey(qxAudioDb.reciterNow(), it.s.number, it.no) : '';
+}
 let _crossfadeTimer = null;
 let _crossfadeRaf = null;
 
@@ -852,29 +859,42 @@ function qxEnsureRoomTone(){
     qxRoomGain = gain;
   }catch(e){}
 }
+let _qxRoomSuspendTimer = null;
 function qxRoomToneFade(to, durMs){
   try{
+    // Silence: never create a context just to turn it down, and park a running one afterwards
+    // (a running context with its looping noise keeps the audio thread and battery busy).
+    if(to <= 0 && !qxRoomCtx) return;
     qxEnsureRoomTone();
     if(!qxRoomCtx || !qxRoomGain) return;
-    if(qxRoomCtx.state === 'suspended') qxRoomCtx.resume().catch(()=>{});
+    if(_qxRoomSuspendTimer){ clearTimeout(_qxRoomSuspendTimer); _qxRoomSuspendTimer = null; }
+    if(to > 0 && qxRoomCtx.state === 'suspended') qxRoomCtx.resume().catch(()=>{});
     const g = qxRoomGain.gain;
     const now = qxRoomCtx.currentTime;
     g.cancelScheduledValues(now);
     g.setValueAtTime(g.value, now);
     g.linearRampToValueAtTime(to, now + durMs/1000);
+    if(to <= 0){
+      _qxRoomSuspendTimer = setTimeout(() => {
+        _qxRoomSuspendTimer = null;
+        try{ if(qxRoomCtx && qxRoomCtx.state === 'running') qxRoomCtx.suspend().catch(()=>{}); }catch(e){}
+      }, durMs + 60);
+    }
   }catch(e){}
 }
 
 let _qxPreloadToken = 0;
 function qxPreloadNextAyah(){
   try{
-    if(!autoPlayNext && qxAudioRepeatMode !== 1) return;
+    const inRange = !!qxAudioRange && currentPlayIdx >= qxAudioRange.start && currentPlayIdx < qxAudioRange.end;
+    if(!autoPlayNext && qxAudioRepeatMode !== 1 && !inRange) return;
     const nextIdx = currentPlayIdx + 1;
     if(nextIdx < 0 || nextIdx >= currentPlaylist.length) return;
-    if(_nextPreloadedIdx === nextIdx && _nextAudioObj.src) return;
     const nextItem = currentPlaylist[nextIdx];
     if(!nextItem) return;
     const rec = qxAudioDb.reciterNow();
+    const wantKey = qxPreloadKey(rec, nextItem.s.number, nextItem.no);
+    if(_nextPreloadedIdx === nextIdx && _nextPreloadedKey === wantKey && _nextAudioObj.src) return;
     const remote = qxAudioDb.urlFor(rec, nextItem.s.number, nextItem.no);
     const token = ++_qxPreloadToken;
     const apply = (src) => {
@@ -885,6 +905,7 @@ function qxPreloadNextAyah(){
       _nextAudioObj.volume = 1;
       try{ _nextAudioObj.load(); }catch(e){}
       _nextPreloadedIdx = nextIdx;
+      _nextPreloadedKey = wantKey;
     };
     qxAudioDb.get(qxAudioDb.keyFor(rec, nextItem.s.number, nextItem.no)).then(blob => {
       if(blob){ apply(URL.createObjectURL(blob)); return; }
@@ -909,6 +930,11 @@ function qxClearHandoffTimer(){ if(_qxHandoffTimer){ clearTimeout(_qxHandoffTime
 
 function qxNextPlayableIdx(){
   if(qxAudioRepeatMode === 2) return -1;
+  // Range repeat: inside the range the next ayah is the next one of the range. After the range's last
+  // ayah nothing is handed off early, so "ended" can count the repeat, loop back or stop (never run past the end).
+  if(qxAudioRange && currentPlayIdx >= qxAudioRange.start && currentPlayIdx <= qxAudioRange.end){
+    return currentPlayIdx < qxAudioRange.end ? currentPlayIdx + 1 : -1;
+  }
   if(!autoPlayNext && qxAudioRepeatMode !== 1) return -1;
   const n = currentPlayIdx + 1;
   return n < currentPlaylist.length ? n : -1;
@@ -921,12 +947,18 @@ function qxAnnounceAyah(idx){
   if(ni){
     audioTitle.textContent = ni.s.englishName + ' · আয়াত ' + toBn(ni.no);
     highlightPlayingCard(ni.s.number, ni.no);
+    try{ qxSaveLastAudio(ni.s.number, ni.no, idx); }catch(e){}   // auto-play must also move the resume point
   }
 }
 
 function qxStartPreloadedNext(nextIdx, isEarly){
   try{
     if(_nextPreloadedIdx !== nextIdx || !_nextAudioObj.src) return false;
+    // Surah or reciter changed after preloading: this audio is stale, never play it.
+    if(_nextPreloadedKey !== qxPreloadKeyForIdx(nextIdx)){
+      _nextPreloadedIdx = -1; _nextPreloadedKey = '';
+      return false;
+    }
     const newAud = _nextAudioObj;
     if(isEarly && newAud.readyState < 2) return false;   // If the next ayah is not ready, do not switch early; the "ended" path still exists.
     const oldAud = audioObj;
@@ -945,6 +977,7 @@ function qxStartPreloadedNext(nextIdx, isEarly){
     audioObj = newAud;
     _nextAudioObj = oldAud;
     _nextPreloadedIdx = -1;
+    _nextPreloadedKey = '';
     qxClearHandoffTimer();
     qxAnnounceAyah(nextIdx);
     let released = false;
@@ -977,7 +1010,7 @@ function qxMaybeScheduleHandoff(){
     const a = audioObj;
     if(!a || a.paused || a.ended || !Number.isFinite(a.duration) || a.duration <= 0) return;
     const nextIdx = qxNextPlayableIdx();
-    if(nextIdx < 0 || _nextPreloadedIdx !== nextIdx) return;
+    if(nextIdx < 0 || _nextPreloadedIdx !== nextIdx || _nextPreloadedKey !== qxPreloadKeyForIdx(nextIdx)) return;
     const remainingMs = (a.duration - a.currentTime) * 1000 / (a.playbackRate || 1);
     if(remainingMs > 1500) return;   // Still far away; checked again on the next timeupdate.
     const delay = Math.max(0, remainingMs - qxHandoffLeadMs);
@@ -1052,9 +1085,11 @@ function qxApplyAudioSpeed(){ try{ if(typeof audioObj!=="undefined" && audioObj)
 function qxUpdateSpeedBtn(){ if(!audioSpeedBtn) return; const txt = (qxAudioSpeed===1?"1":String(qxAudioSpeed))+"×"; const bnTxt = txt.replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]).replace(".","."); audioSpeedBtn.setAttribute("data-speed", String(qxAudioSpeed)); audioSpeedBtn.setAttribute("aria-label", "গতি: "+txt); audioSpeedBtn.title = "গতি: "+txt; const lb = audioSpeedBtn.querySelector(".qx-speed-label"); if(lb) lb.textContent = bnTxt; }
 function qxSetAudioSpeed(v){ const nv = QX_AUDIO_SPEEDS.includes(v)?v:1; qxAudioSpeed = nv; qxSaveAudioSpeed(); qxApplyAudioSpeed(); qxUpdateSpeedBtn(); }
 try{ qxUpdateSpeedBtn(); qxApplyAudioSpeed(); }catch(e){}
-let qxAudioRange = (()=>{ try{ const r=JSON.parse(localStorage.getItem("qx_audio_range")||"null"); if(r && typeof r.start==="number" && typeof r.end==="number") return r; }catch(e){} return null; })();
+// A range is a pair of positions in the CURRENT playlist. The playlist does not survive a reload,
+// so the range is not stored; an old saved range would repeat the wrong ayahs of another list.
+let qxAudioRange = null;
 let qxAudioRangeLoopCount = 0;
-function qxSaveAudioRange(){ try{ localStorage.setItem("qx_audio_range", JSON.stringify(qxAudioRange||null)); }catch(e){} }
+function qxSaveAudioRange(){ try{ localStorage.removeItem("qx_audio_range"); }catch(e){} }
 function qxClearAudioRange(){ qxAudioRange=null; qxAudioRangeLoopCount=0; qxSaveAudioRange(); }
 function qxSetAudioRange(startIdx, endIdx, repeatCount){
   if(!Array.isArray(currentPlaylist) || !currentPlaylist.length) return false;
@@ -1380,6 +1415,11 @@ function highlightPlayingCard(surahNo, ayahNo, forceScroll){
   }catch(e){}
 }
 
+// Each play request gets a number. A slow IndexedDB lookup or play() promise that finishes
+// after a newer request (Next/Prev) or after Close is ignored, so old audio never starts again.
+let _qxPlayToken = 0;
+function qxIsAbortError(err){ return !!err && (err.name === 'AbortError' || err.code === 20); }
+
 function playAyahAtIndex(idx){
   if (typeof window.qxStopFullSurahAudio === "function") {
     window.qxStopFullSurahAudio();
@@ -1388,6 +1428,8 @@ function playAyahAtIndex(idx){
     stopAudio();
     return;
   }
+  const token = ++_qxPlayToken;
+  qxClearHandoffTimer();   // a pending early hand-off must not start another ayah on top of this request
   currentPlayIdx = idx;
   if(typeof window.qxActivateAyahMediaSession === 'function') window.qxActivateAyahMediaSession();
   const item = currentPlaylist[idx];
@@ -1397,6 +1439,7 @@ function playAyahAtIndex(idx){
   const remoteUrl = `https://everyayah.com/data/${currentReciter}/${pad3(item.s.number)}${pad3(item.no)}.mp3`;
   // Async offline check
   qxAudioDb.get(qxAudioDb.keyFor(rec, item.s.number, item.no)).then(blob => {
+    if(token !== _qxPlayToken) return;   // a newer request or Close came first
     if(blob){
       audioObj.src = URL.createObjectURL(blob);
     } else {
@@ -1409,19 +1452,20 @@ function playAyahAtIndex(idx){
     qxAudioBarShow();
     highlightPlayingCard(item.s.number, item.no);
     try{ qxSaveLastAudio(item.s.number, item.no, idx); }catch(e){}
-    // Ensure room tone ctx resumed on user gesture
-    qxEnsureRoomTone();
-    if(qxRoomCtx && qxRoomCtx.state === 'suspended') qxRoomCtx.resume().catch(()=>{});
     audioObj.play().then(() => {
+      if(token !== _qxPlayToken) return;
       audioPlayPause.textContent = "{{pause}}";
       audioPlayPause.setAttribute("aria-label", "অডিও বিরতি দাও");
       qxPreloadNextAyah();
-    }).catch(() => {
+    }).catch(err => {
+      // AbortError = play() was interrupted by Next/Prev/Close; it is not a network error.
+      if(token !== _qxPlayToken || qxIsAbortError(err)) return;
       showToast("অডিও লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।");
       audioPlayPause.textContent = "{{play_arrow}}";
       audioPlayPause.setAttribute("aria-label", "আবার চালাও");
     });
   }).catch(()=>{
+    if(token !== _qxPlayToken) return;
     audioObj.src = remoteUrl;
     audioObj.playbackRate = qxAudioSpeed;
     audioObj.volume = 1;
@@ -1429,12 +1473,14 @@ function playAyahAtIndex(idx){
     audioReciterLabel.textContent = getReciterName(currentReciter);
     qxAudioBarShow();
     highlightPlayingCard(item.s.number, item.no);
-    qxEnsureRoomTone();
+    try{ qxSaveLastAudio(item.s.number, item.no, idx); }catch(e){}
     audioObj.play().then(() => {
+      if(token !== _qxPlayToken) return;
       audioPlayPause.textContent = "{{pause}}";
       audioPlayPause.setAttribute("aria-label", "অডিও বিরতি দাও");
       qxPreloadNextAyah();
-    }).catch(() => {
+    }).catch(err => {
+      if(token !== _qxPlayToken || qxIsAbortError(err)) return;
       showToast("অডিও লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।");
       audioPlayPause.textContent = "{{play_arrow}}";
       audioPlayPause.setAttribute("aria-label", "আবার চালাও");
@@ -1444,12 +1490,15 @@ function playAyahAtIndex(idx){
 
 function playAyahFromList(list, targetSurah, targetAyah){
   if (window.qxAutoScroll && window.qxAutoScroll.enabled()) window.qxAutoScroll.setEnabled(false);
+  if (currentPlaylist !== list) qxClearAudioRange();   // the range belonged to the previous list
   currentPlaylist = list;
   const idx = list.findIndex(x => x.s.number === targetSurah && x.no === targetAyah);
   if (idx >= 0) playAyahAtIndex(idx);
 }
 
 function stopAudio(){
+  _qxPlayToken++;   // Close: cancel any lookup or play() still on its way
+  qxClearHandoffTimer();
   try{ audioObj.pause(); }catch(e){}
   qxSafeRevokeAudioSrc(audioObj);
   // Also revoke next preloaded if blob
@@ -1458,6 +1507,7 @@ function stopAudio(){
   try{ audioObj.src = ""; }catch(e){}
   try{ _nextAudioObj.src = ""; }catch(e){}
   _nextPreloadedIdx = -1;
+  _nextPreloadedKey = '';
   audioBar.style.display = "none";
   if(typeof window.qxCloseAudioTimerPopup === "function") window.qxCloseAudioTimerPopup();
   if(typeof window.qxCancelAudioSleepTimer === 'function') window.qxCancelAudioSleepTimer(false);
@@ -1682,7 +1732,7 @@ function qxHandleAudioEnded(){
     // Same ayah again: restart from the beginning without reloading, so there is almost no gap.
     try{
       audioObj.currentTime = 0;
-      audioObj.play().catch(() => playAyahAtIndex(currentPlayIdx));
+      audioObj.play().catch(err => { if(!qxIsAbortError(err)) playAyahAtIndex(currentPlayIdx); });
     }catch(e){ playAyahAtIndex(currentPlayIdx); }
     return;
   }

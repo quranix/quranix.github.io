@@ -1643,17 +1643,7 @@ function renderMySpace(){
     }
   };
 
-  window.qxResumeLastAudio = function(){
-    try{
-      const last = _ls("qx_last_audio", null);
-      if(!last || !Number.isFinite(last.s) || !Number.isFinite(last.a)) return false;
-      const speed = _ls("qx_audio_speed", 1);
-      if(typeof window.qxSetAudioSpeed==="function") window.qxSetAudioSpeed(speed);
-      if(typeof window.qxPlayAyah==="function"){ window.qxPlayAyah(last.s, last.a); return true; }
-      if(typeof openSurah==="function"){ openSurah(last.s, 0, last.a); setTimeout(()=>{ if(typeof window.qxPlayAyah==="function") window.qxPlayAyah(last.s, last.a); }, 800); return true; }
-    }catch(e){}
-    return false;
-  };
+  // qxResumeLastAudio lives in quran.js; the old copy here replaced it with a broken one.
 })();
 
 /* [MY-SPACE-DETAIL] end */
