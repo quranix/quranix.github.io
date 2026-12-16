@@ -94,6 +94,18 @@ Live: <https://quranix.github.io/>
 2. `data/topics-dictionary.js`
 3. `data/district.js`
 4. `js/quran.js`
+5. `js/tafsir.js`
+6. `js/download-manager.js`
+7. `data/hadith.js`
+8. `js/core.js`
+9. `js/apps.js`
+10. `js/cloud-sync.js`
+11. `js/mushaf.js`
+
+1. `quran-data.js`
+2. `data/topics-dictionary.js`
+3. `data/district.js`
+4. `js/quran.js`
 5. `js/download-manager.js`
 6. `data/hadith.js`
 7. `js/core.js`
