@@ -3,8 +3,18 @@ package com.dipu.quranix;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.IntentSender;
-
+import android.net.Uri;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResult;
@@ -30,6 +40,8 @@ public class MainActivity extends BridgeActivity {
     private ActivityResultLauncher<IntentSenderRequest> driveAuthorizationLauncher;
     private PluginCall pendingDriveAuthorizationCall;
     private String signedInEmail = "";
+    private final Handler fileIntentHandler = new Handler(Looper.getMainLooper());
+    private String pendingFileOpenPayload;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +55,125 @@ public class MainActivity extends BridgeActivity {
         );
 
         EdgeToEdge.enable(this);
+        handleIncomingFileIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIncomingFileIntent(intent);
+    }
+
+    private void handleIncomingFileIntent(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        Uri uri = null;
+        String mime = intent.getType();
+        String text = null;
+        if (Intent.ACTION_VIEW.equals(action)) {
+            uri = intent.getData();
+        } else if (Intent.ACTION_SEND.equals(action)) {
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                uri = intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class);
+            } else {
+                //noinspection deprecation
+                uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            }
+            if (uri == null) text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        } else {
+            return;
+        }
+        try {
+            File copied = text != null ? copySharedText(text) : copySharedUri(uri);
+            if (copied == null) return;
+            JSONObject payload = new JSONObject();
+            payload.put("uri", Uri.fromFile(copied).toString());
+            payload.put("name", copied.getName().replaceFirst("^qx-open-[0-9]+-", ""));
+            payload.put("type", mime == null ? getMimeFromName(copied.getName()) : mime);
+            payload.put("size", copied.length());
+            pendingFileOpenPayload = payload.toString();
+            dispatchPendingFileOpen(0);
+        } catch (Exception error) {
+            android.util.Log.w("Quranix", "Could not open shared file", error);
+        }
+    }
+
+    private File copySharedText(String text) throws Exception {
+        if (text.length() > 2_000_000) return null;
+        File target = new File(getCacheDir(), "qx-open-" + System.currentTimeMillis() + "-shared.txt");
+        try (FileOutputStream output = new FileOutputStream(target)) {
+            output.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        return target;
+    }
+
+    private File copySharedUri(Uri uri) throws Exception {
+        if (uri == null) return null;
+        String name = "shared-file";
+        long declaredSize = -1;
+        try (Cursor cursor = getContentResolver().query(uri,
+                new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
+                if (nameIndex >= 0 && !cursor.isNull(nameIndex)) name = cursor.getString(nameIndex);
+                if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) declaredSize = cursor.getLong(sizeIndex);
+            }
+        } catch (Exception ignored) {}
+        name = name.replaceAll("[^A-Za-z0-9._-]", "_");
+        String mime = getContentResolver().getType(uri);
+        String ext = name.contains(".") ? name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT) : "";
+        if (ext.isEmpty()) {
+            if ("application/pdf".equals(mime)) ext = "pdf";
+            else if ("application/epub+zip".equals(mime)) ext = "epub";
+            else if ("text/plain".equals(mime)) ext = "txt";
+            else if ("text/markdown".equals(mime) || "text/x-markdown".equals(mime)) ext = "md";
+        }
+        if (!java.util.Arrays.asList("pdf","epub","txt","md","markdown","mp3","m4a","aac","ogg","oga","wav","flac","weba").contains(ext)) return null;
+        if (declaredSize > 100L * 1024L * 1024L) return null;
+        File target = new File(getCacheDir(), "qx-open-" + System.currentTimeMillis() + "-" + name);
+        try (InputStream input = getContentResolver().openInputStream(uri);
+             FileOutputStream output = new FileOutputStream(target)) {
+            if (input == null) return null;
+            byte[] buffer = new byte[8192];
+            long total = 0;
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                total += read;
+                if (total > 100L * 1024L * 1024L) {
+                    output.close();
+                    target.delete();
+                    return null;
+                }
+                output.write(buffer, 0, read);
+            }
+        }
+        return target;
+    }
+
+    private String getMimeFromName(String name) {
+        String lower = name.toLowerCase(java.util.Locale.ROOT);
+        if (lower.endsWith(".pdf")) return "application/pdf";
+        if (lower.endsWith(".epub")) return "application/epub+zip";
+        if (lower.endsWith(".md") || lower.endsWith(".markdown")) return "text/markdown";
+        if (lower.endsWith(".txt")) return "text/plain";
+        return "application/octet-stream";
+    }
+
+    private void dispatchPendingFileOpen(int attempt) {
+        if (pendingFileOpenPayload == null || getBridge() == null) return;
+        getBridge().getWebView().evaluateJavascript("window.qxNativeFileOpenReady === true", value -> {
+            if (pendingFileOpenPayload == null) return;
+            if ("true".equals(value)) {
+                getBridge().triggerWindowJSEvent("qxNativeFileOpen", "window", pendingFileOpenPayload);
+                pendingFileOpenPayload = null;
+            } else if (attempt < 80) {
+                getBridge().getWebView().postDelayed(() -> dispatchPendingFileOpen(attempt + 1), 250);
+            } else {
+                android.util.Log.w("Quranix", "File open listener did not become ready");
+            }
+        });
     }
 
     public void setSignedInUser(String email) {
