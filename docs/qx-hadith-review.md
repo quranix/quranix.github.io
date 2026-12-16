@@ -509,3 +509,15 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Problem:** Bengali field was an English fallback prefixed `[BN অনুবাদ প্রক্রিয়াধীন]`.
 - **Source check and correction:** Replaced it with the Bengali text published for the matching Arabic matn in HadithBD's Tawheed Publication entry 2828: Anas reports that Abu Talha did not fast during the Prophet's lifetime because of jihad, but after the Prophet's death he was not seen leaving fast except on Eid al-Fitr and Eid al-Adha. Source: https://www.hadithbd.com/hadith/bukhari/2828
 - **Validation:** Updated `bn_source` and removed only the stale Bengali `TEXT_EMPTY` issue. Arabic, English, sanad, grades, numbering and references were not changed.
+
+
+## 4.17 — Bukhari Chapters 61–63: seven Bengali fallback/variant-chain corrections (2026-12-16)
+
+- **3562 (Chapter 61):** Replaced the English fallback with the Bengali rendering of Abu Sa'id al-Khudri's report that the Prophet ﷺ was more modest than a veiled virgin. Source: https://www.hadithbd.com/hadith/bukhari/3562
+- **3562.2 (Chapter 61):** The Arabic is a second route of the same report with an additional clause that the Prophet's dislike of something could be seen on his face. Replaced an unrelated auto-filled Bengali report with this concise variant translation. Source: https://www.hadithbd.com/hadith/bukhari/3562
+- **3756 (Chapter 62):** Replaced the English fallback with the Bengali translation of Ibn ‘Abbas's report that the Prophet ﷺ embraced him and prayed that Allah teach him wisdom. Source: https://www.hadithbd.com/hadith/bukhari/3756
+- **3756.2 (Chapter 62):** Replaced unrelated auto-filled Bengali text with the variant wording “teach him the Book,” the parallel route through Khalid, and al-Bukhari's gloss explaining “wisdom.” Source: https://www.hadithbd.com/hadith/bukhari/3756
+- **3820 (Chapter 63):** Replaced the English fallback with the Bengali rendering of Gabriel's message to Khadijah (ra), including the greeting from her Lord and the glad tidings of a house in Paradise. Source: https://www.hadithbd.com/hadith/bukhari/3820
+- **3840 (Chapter 63):** Replaced the English fallback with the Bengali translation of Ibn ‘Abbas's brief report quoting his father in the pre-Islamic period. Source: https://www.hadithbd.com/hadith/bukhari/3840
+- **3846 (Chapter 63):** Replaced the English fallback with the Bengali translation of ‘Aishah's report about the Battle of Bu‘ath preceding the Prophet's migration to Madinah and its role in the Ansar's acceptance of Islam. Source: https://www.hadithbd.com/hadith/bukhari/3846
+- **Validation:** Updated `bn_source` on all seven records and removed only their stale Bengali `TEXT_EMPTY` issues. Arabic, English, sanad, grades, numbering and references were not changed.
