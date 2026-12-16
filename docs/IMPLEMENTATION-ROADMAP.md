@@ -130,6 +130,7 @@
 - [ ] **59.** Debug/Release build-এ OAuth ও Cloud Backup regression পরীক্ষা।
 - [ ] **60.** Fresh install ও existing PWA update—দুই পথেই smoke test।
 - [ ] **61.** Static, Browser, PWA ও Android verification আলাদাভাবে নিশ্চিত।
+  - **CI static check:** commit `27017cb`-এর Android workflow-তে tracked `.js`/`.mjs` syntax check সফল; ESM file-গুলো module mode-এ parse করা হয়েছে। Browser/PWA/device runtime verification আলাদা pending.
 - [ ] **66.** Stats-এর প্রতিটি label কী গণনা করে যাচাই; surah-level history থেকে reading time বা ayah total অনুমান করা যাবে না।
   - [ ] Runtime: known synthetic tracker dataset দিয়ে count/date/streak/estimated-time output UI-তে মিলিয়ে দেখা; empty history, deleted habit ও year/month boundary পরীক্ষা.
 - [ ] **67.** Backup export/import schema compatibility ও round-trip যাচাই।
@@ -160,6 +161,7 @@
   - [ ] Android device/emulator: package ছাড়া Hadith online fetch; package download করে offline Hadith chapter open; app restart-এর পরও package persistence পরীক্ষা।
   - [ ] Android device/emulator: audio manifest load, একটি surah download, offline playback, interrupted download retry এবং cache/native file persistence পরীক্ষা।
   - [ ] Android device/emulator: Indo-Pak ও Madina—দুই layout render; প্রথমবার data load, downloaded Madina package, airplane-mode cold start ও page navigation পরীক্ষা।
+  - **CI verification (commit `27017cb`):** Android web bundle generation ও automated content assertions pass—required core/Mushaf assets present, Hadith/district source folders absent, MP3 count zero, audio manifest 114 entries, Indo-Pak 610 pages, Madina 604 pages, metadata v2 এবং plain SVG assets non-empty। এটি bundle-content check; device offline/runtime behavior নয়.
   - **Blocker:** এই execution environment-এ Android emulator/device নেই; তাই CI/source audit-কে runtime pass হিসেবে দেখানো হয়নি।
 - [ ] **77.** Service Worker cache behavior-এর সম্পূর্ণ runtime acceptance।
   - [ ] Fresh install: core asset precache completion, offline cold start এবং required core asset fetch failure-এ install rollback পরীক্ষা।
