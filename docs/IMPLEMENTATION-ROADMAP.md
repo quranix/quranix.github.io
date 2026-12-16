@@ -127,7 +127,7 @@
 ## Dependency security follow-up — 2026-12-17
 
 - CI run `49876894817`-এ `npm ci` সফল হলেও **1 high severity vulnerability** warning দিয়েছে। Lockfile-এ `tar@7.5.24` পাওয়া গেছে, যা `@capacitor/cli@9.1.1`-এর transitive dev dependency (`tar ^7.5.3`)। 2026-12-17-এর advisory lookup-এ `tar@7.5.24`-এর জন্য নতুন high-severity advisory এবং `8.0.2+` remediation floor দেখা গেছে। তবে npm-এর পূর্ণ `npm audit --json` output CI log-এ নেই; তাই exact advisory-to-warning attribution এখনো confirm করা হয়নি।
-- [ ] **47.** `@capacitor/cli` 9.2.0 exact version-এ pin এবং lockfile-এ `tar@8.1.9` (CLI dependency range `^8.0.2`) বসানো হয়েছে; `npm audit --audit-level=high` Android verification CI-তে বাধ্যতামূলক। প্রথম CI attempt package.json/lockfile-এর intermediate mismatch-এ ব্যর্থ হয়েছিল; synchronized tree-এর CI run `49878419218`-এ `npm ci` pass ও audit-এ 0 vulnerabilities নিশ্চিত। তবে `npm test` intentional stale `update.json` size mismatch-এ থেমেছে বলে Android CLI sync/APK build ধাপ skip হয়েছে; Android compatibility/build pass না হওয়া পর্যন্ত task open।
+- [ ] **47.** `@capacitor/cli` 9.2.0 exact version-এ pin এবং lockfile-এ `tar@8.1.9` (CLI dependency range `^8.0.2`) বসানো হয়েছে; `npm audit --audit-level=high` Android verification CI-তে বাধ্যতামূলক। CI run `49878419218`-এ `npm ci` pass ও audit-এ 0 vulnerabilities নিশ্চিত। Android build যেন final `update.json` size gate-এর কারণে skip না হয়, তাই workflow-তে Quran/theme validators আগে এবং `validate:update` APK artifact upload-এর পরে চালানোর ব্যবস্থা করা হয়েছে (commit `3199f9f`); নতুন CI run-এ Android sync/APK build pass না হওয়া পর্যন্ত task open।
 
 ## Source review — ইতিমধ্যে implementation পাওয়া গেছে
 
