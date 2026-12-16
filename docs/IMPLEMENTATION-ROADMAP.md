@@ -221,6 +221,7 @@
   - [x] Source review: AndroidManifest-এ `android:allowBackup="true"`; custom `fullBackupContent`/`dataExtractionRules` manifest reference পাওয়া যায়নি। OS-level backup coverage আলাদা runtime/Android version-এ যাচাই প্রয়োজন।
   - [x] Source review: app-এর local JSON backup-এ Mushaf layout plain string এবং page number numeric field হিসেবে export হয়; import-এ layout string quoting এড়ানো হয় এবং layout-specific page bound enforce হয়।
   - [x] Source fix: backup export-এও layout অনুযায়ী page bound validate হয়; Madina 1–604, Indo-Pak 1–610-এর বাইরে/invalid saved page হলে নিরাপদ default page 1 export হয়।
+  - [x] Source fix: backup-এ Mushaf `last` record আগে import allowlist-এ ছিল না; এখন validated layout/page-সহ `{t:"m",n,m}` last position restore হয়, ফলে backup import-এর পর Home Resume card-ও সঠিক Mushaf page/layout দেখায়।
   - [ ] Android runtime: local export file create/share, app data clear/reinstall বা দ্বিতীয় device-এ import, Mushaf layout/page, notes/bookmarks/progress ও অন্যান্য supported keys round-trip equality পরীক্ষা।
   - [ ] Android OS backup: Google/Android backup enabled/disabled, device restore ও WebView localStorage restoration আচরণ পৃথকভাবে পরীক্ষা।
   - **Blocker:** Android device/emulator ও system backup account নেই; native backup এবং app-level export/import কোনোটিই runtime-এ যাচাই হয়নি।
