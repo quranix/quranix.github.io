@@ -88,6 +88,11 @@
   - **সীমাবদ্ধতা:** `verifyPackages()`-এর Mushaf validation কেবল Madina 604-page path দেখে; Indo-Pak package path এই validator-এ নেই।
   - **Blocker:** browser/Android IndexedDB, Cache Storage ও native storage runtime access নেই; offline package persistence/recovery পরীক্ষা হয়নি।
 - [ ] **14.** Saved Mushaf page থেকে Resume পরীক্ষা।
+  - [x] Source review: Mushaf page navigation `qx_mushaf_page` localStorage-এ page number রাখে এবং `last` record-এ `{t:"m", n, m:layout}` save করে।
+  - [x] Source review: PWA `?action=resume` handler `last.t === "m"` হলে 1–610 boundary validate করে, saved layout string restore করে এবং `qxShowMushafPage(n)` ডাকে।
+  - [x] Source review: Mushaf layout load শেষে saved page number পড়ে `showPage(savedPage)` চালায়; page change হলে position আবার save হয়।
+  - [ ] Runtime: দুই layout-এ মাঝের/শেষ page-এ গিয়ে app close/reopen, Home/Resume shortcut ও reload—সব ক্ষেত্রে একই page ও layout restore পরীক্ষা।
+  - **Blocker:** PWA install/runtime session নেই; saved page থেকে Resume বাস্তবে যাচাই করা হয়নি।
 - [ ] **15.** Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
 - [ ] **16.** Madani ও Indo-Pak—দুই layout-এ restore; backup-এ Mushaf layout plain string ও page number সঠিকভাবে round-trip হয় কি না যাচাই।
 - [ ] **17.** Indo-Pak-এর 610-page ও Madina-এর 604-page boundary-তে saved page, backup restore ও Resume validation।
