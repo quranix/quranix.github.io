@@ -1,6 +1,8 @@
 {
   "version": "v2.0.363",
   "changes": [
+    "Sign-out-এর সময় native sign-out ব্যর্থ হলেও অ্যাপের local account/token state পরিষ্কার করা হয়।",
+    "Offline অবস্থায় Google Drive backup/restore চেষ্টা করলে OAuth permission prompt না খুলে সরাসরি offline message দেখায়।",
     "Download Manager-এর Mobile Data mode-এও offline অবস্থায় নতুন download শুরু হবে না।",
     "Service Worker update-এর সময় core asset নতুন cache-এ নিশ্চিতভাবে না থাকলে update install ব্যর্থ হবে; অসম্পূর্ণ cache-কে সফল ধরা হবে না।",
     "Download Manager offline, unknown ও অননুমোদিত network transition-এ চলমান download pause করে; resume-এর আগে network পুনরায় যাচাই করে।",
