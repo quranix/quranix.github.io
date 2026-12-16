@@ -1367,6 +1367,91 @@ window.qxGetCurrentPosition = function(options){
   });
 };
 
+/* Native scheduled prayer alerts. Permission is requested only from the Prayer Alerts Save button. */
+window.qxRequestNotificationPermission = async function(){
+  const nativeNotifications = qxNativePlugin("LocalNotifications");
+  if (nativeNotifications && typeof nativeNotifications.requestPermissions === "function") {
+    const current = typeof nativeNotifications.checkPermissions === "function"
+      ? await nativeNotifications.checkPermissions() : { display:"prompt" };
+    const result = current.display === "granted" ? current : await nativeNotifications.requestPermissions();
+    return result.display === "granted" ? "granted" : (result.display || "denied");
+  }
+  if (!("Notification" in window)) return "unsupported";
+  if (Notification.permission === "default") return await Notification.requestPermission();
+  return Notification.permission;
+};
+
+window.qxHasNativeNotifications = function(){
+  return !!qxNativePlugin("LocalNotifications");
+};
+
+window.qxSyncPrayerNotifications = async function(){
+  const plugin = qxNativePlugin("LocalNotifications");
+  if (!plugin || typeof plugin.schedule !== "function" || typeof plugin.cancel !== "function") return false;
+  const firstId = 120000, count = 300;
+  try {
+    if (!alertCfg || !alertCfg.enabled) {
+      await plugin.cancel({ notifications:Array.from({length:count},(_,i)=>({id:firstId+i})) });
+      return true;
+    }
+    const permission = typeof plugin.checkPermissions === "function"
+      ? await plugin.checkPermissions() : { display:"prompt" };
+    if (!permission || permission.display !== "granted") return false;
+    if (!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lng))) return false;
+    if (typeof calcDay !== "function") return false;
+    if (typeof plugin.createChannel === "function") {
+      try {
+        await plugin.createChannel({
+          id:"qx-prayer-alerts",
+          name:"নামাজের অ্যালার্ট",
+          description:"নির্বাচিত নামাজের সময়ের নোটিফিকেশন",
+          importance:4,
+          visibility:1
+        });
+      } catch(channelError){}
+    }
+    const prayers = [
+      ["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],
+      ["maghrib","মাগরিব"],["isha","এশা"]
+    ];
+    const now = new Date();
+    const notifications = [];
+    for (let day=0; day<30; day++) {
+      const date = new Date(now.getFullYear(),now.getMonth(),now.getDate()+day,12,0,0,0);
+      const times = calcDay(date,loc.lat,loc.lng,asrF);
+      prayers.forEach(function(item,index){
+        const key=item[0], label=item[1], at=times[key];
+        if (alertCfg.prayers && alertCfg.prayers[key] === false) return;
+        if (!(at instanceof Date) || !Number.isFinite(at.getTime()) || at.getTime() <= now.getTime()+5000) return;
+        notifications.push({
+          id:firstId+day*10+index,
+          title:"Quranix · "+label+" নামাজের সময়",
+          body:(loc.n || "আপনার অবস্থান")+" — "+label+" নামাজের ওয়াক্ত শুরু হয়েছে।",
+          schedule:{ at:at, allowWhileIdle:true },
+          channelId:"qx-prayer-alerts",
+          extra:{ url:"./?action=prayer", prayer:key }
+        });
+      });
+    }
+    await plugin.cancel({ notifications:Array.from({length:count},(_,i)=>({id:firstId+i})) });
+    if (notifications.length) await plugin.schedule({ notifications:notifications });
+    return true;
+  } catch(error) {
+    console.warn("Quranix native prayer notification scheduling failed",error);
+    return false;
+  }
+};
+
+(function(){
+  const plugin=qxNativePlugin("LocalNotifications");
+  if(!plugin || typeof plugin.addListener!=="function" || window.__qxLocalNotificationListener) return;
+  window.__qxLocalNotificationListener=true;
+  plugin.addListener("localNotificationActionPerformed",function(event){
+    const target=event && event.notification && event.notification.extra && event.notification.extra.url;
+    if(target) window.location.href=target;
+  });
+})();
+
 /* Central permission management (notifications, location, compass sensor).
    Rules:
    1. status() only reads the state and never asks for permission.
@@ -1411,6 +1496,12 @@ window.qxPermissions = (function(){
   async function status(name){
     try {
       if (name === "notifications") {
+        const nativeNotifications = qxNativePlugin("LocalNotifications");
+        if (nativeNotifications && typeof nativeNotifications.checkPermissions === "function") {
+          const result = await nativeNotifications.checkPermissions();
+          return result.display === "granted" ? "granted" :
+            (result.display === "denied" ? "denied" : "prompt");
+        }
         if (!("Notification" in window)) return "unsupported";
         return Notification.permission === "default" ? "prompt" : Notification.permission;
       }
@@ -1454,8 +1545,7 @@ window.qxPermissions = (function(){
     if (current !== "prompt") return current;
     try {
       if (name === "notifications") {
-        const answer = await Notification.requestPermission();
-        return answer === "default" ? "prompt" : answer;
+        return await window.qxRequestNotificationPermission();
       }
       if (name === "geolocation") {
         // Permission is requested only after the user presses the permission button.
