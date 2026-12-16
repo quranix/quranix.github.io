@@ -320,8 +320,12 @@ self.addEventListener('message', event => {
           while (true) {
             const part = await reader.read();
             if (part.done) break;
-            chunks.push(part.value);
             fileBytes += part.value.byteLength;
+            if (fileBytes > expectedBytes) {
+              try { await reader.cancel(); } catch (cancelError) {}
+              throw new Error('Downloaded file exceeds manifest size: ' + path);
+            }
+            chunks.push(part.value);
             if (reply) reply.postMessage({
               type: 'progress',
               loaded: completedBytes + (expectedBytes > 0 ? Math.min(fileBytes, expectedBytes) : fileBytes),
