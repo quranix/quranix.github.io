@@ -1,5 +1,5 @@
 {
-  "version": "v2.0.354",
+  "version": "v2.0.355",
   "changes": [
     "Audio Range Repeat: playlist থেকে শুরুর ও শেষের আয়াত বেছে নির্দিষ্ট সংখ্যক বার পুনরাবৃত্তি।",
     "কুরআন, অভিধান ও সংশ্লিষ্ট তালিকার clickable item-এ keyboard activation ও focus visibility উন্নত।",
