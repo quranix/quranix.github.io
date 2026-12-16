@@ -19,7 +19,7 @@ Quranix একটি offline-first Bengali Quran web app/PWA এবং Capacitor
 | Service Worker cache | `quranix-v2.0.353` |
 | Android app ID | `com.dipu.quranix` |
 | Android web directory | `www` |
-| HTML IDs | 63 unique; duplicate ID পাওয়া যায়নি |
+| ID attributes in `index.html` source scan | 63 unique strings; scan-এ duplicate পাওয়া যায়নি (embedded Tracker HTML-সহ) |
 | CSS custom properties | 123 unique `--qx-*` variables |
 | Service Worker assets | 27 core + 30 lazy |
 
