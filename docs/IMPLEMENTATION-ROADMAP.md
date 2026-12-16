@@ -154,6 +154,7 @@
 - [ ] **70.** Signed-out, signed-in, Drive permission denied/expired, offline, quota/error ও account-switch অবস্থায় backup/restore পরীক্ষা।
   - [ ] Runtime matrix: Guest/signed-out controls, signed-in upload/restore, denied ও expired Drive permission, offline/reconnect, Drive quota/API error, এবং account A → account B switch-এর পর পুরোনো token ব্যবহার না হওয়া যাচাই।
   - **Source fixes (commit `0f70954`):** offline state এখন `getDriveToken()`/OAuth-এর আগেই পরীক্ষা হয়; network check token request-এর পরও পুনরায় চলে। Native sign-out ব্যর্থ হলেও `finally` block local user/token/signature state clear করে, pending auto-backup timer cancel করে এবং UI update emit করে। Browser/Drive runtime verification pending.
+  - **Identity hardening (commit `f2bbeb4`):** Native sign-in-এ email না এলে account session গ্রহণ করা হয় না; Native ও Web Drive authorization-এ sign-in account এবং Drive account-এর verified email match বাধ্যতামূলক। Email অনুপস্থিত/mismatch হলে Drive token গ্রহণ করা হয় না।
   - **Source audit:** Account বদলালে web/native sign-in path-এ আগের Drive token ও backup signature invalid করা হয়; sign-out-এও token/signature/pending state clear হয়। Drive 401-এ expired permission এবং 403-এ access denial আলাদা করে দেখায়; offline ও network fetch failure-এ স্পষ্ট বার্তা দেয়।
   - **Blocker:** বাস্তব Google OAuth/Drive account, permission revoke, quota এবং network fault injection ছাড়া end-to-end runtime acceptance বাকি।
 - [ ] **71.** Runtime accessibility acceptance — source-level fixes complete; browser runtime verification pending.
