@@ -691,3 +691,13 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Field checks:** Arabic-empty 0; Bengali-empty 0; English-empty 0; records with non-empty `text_schema_issues` 0.
 - **Structural checks:** Duplicate `hadithnumber` within the same chapter file 0; mismatch between `reference.chapter` and record `chapter` 0; record `chapter` mismatch against its file's chapter number 0.
 - **Result:** Sunan Ibn Majah Phase 5 final chapter-file integrity scan passes these checks. This is a structural/text-field integrity scan, not a word-by-word translation, sanad or grading authentication. Jami' at-Tirmidhi scan remains open.
+
+
+## 4.34 — Phase 6/6: Jami' at-Tirmidhi final chapter-file integrity scan — remediation required (2026-12-16)
+
+- **Scope:** All 49 files, `data/hadith/tirmidhi/chapter-1.js` through `chapter-49.js`; every exported `hadiths` array was fetched and parsed.
+- **Coverage/count:** 49/49 chapter files parsed; 3,998 parsed records, matching `meta.json` (`totalHadith: 3998`) and the sum of `chapters.json` chapter counts (3,998).
+- **Field checks:** Arabic-empty 74; Bengali-empty literal/blank field 0; English-empty literal/blank field 0. The zero Bengali/English blank-field counts do not mean complete translations: pending-translation placeholders occur and are caught by schema flags.
+- **Schema:** 129 records have non-empty `text_schema_issues`; the scan includes `TEXT_EMPTY` issues for Arabic and/or Bengali/English language fields. The flagged records are not cleared by this scan and require source-based triage.
+- **Structural checks:** Duplicate `hadithnumber` within the same chapter file 0; mismatch between `reference.chapter` and record `chapter` 0; record `chapter` mismatch against its file's chapter number 0; parse errors 0.
+- **Result:** Phase 6 scan is executed but **does not pass** due to 74 Arabic-empty records and 129 schema-flagged records. Do not remove flags or insert guessed text. Resolve each against authoritative source material, distinguish unavailable source text from missing translations, then rerun the full scan. Therefore, the six-collection integrity programme is not complete.
