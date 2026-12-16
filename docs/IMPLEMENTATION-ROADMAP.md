@@ -144,6 +144,11 @@
   - **Blocker:** live browser/device, notification permission ও controlled prayer-time test environment নেই; source review runtime regression প্রমাণ করে না।
 - [ ] **34.** সংশ্লিষ্ট feature-এ variable scope/redeclaration regression test।
 - [ ] **35.** Android offline অবস্থায় Tracker font ও assets load হয় কি না পরীক্ষা।
+  - [x] Source review: Android prepare script `css/`, `js/`, `fonts/`, `icons/` সম্পূর্ণ copy করে; Tracker JS `js/tracker.js` এবং app CSS `css/features.css`/`css/settings.css` bundle-এ থাকে।
+  - [x] Source review: `sw.js`-এর CORE_ASSETS-এ `js/tracker.js`, Material Symbols font, Islamic icon font ও Hind Siliguri core font আছে; Android bundle script-ও সংশ্লিষ্ট font directory copy করে।
+  - [x] Source review: Tracker habit icon list Material Symbols names ব্যবহার করে; Tracker-এর data store localStorage-backed, external asset fetch dependency পাওয়া যায়নি।
+  - [ ] Android runtime: airplane mode/fresh app start-এ Tracker page, home card, category icons, Bengali font, CSS, Iron Will view এবং settings render পরীক্ষা।
+  - **Blocker:** Android emulator/device নেই; bundled assets থাকা runtime rendering/Offline load pass প্রমাণ করে না।
 - [ ] **36.** Tracker localStorage/data bridge ও existing functionality Android runtime-এ পরীক্ষা।
 - [ ] **37.** Android device-এ app data backup/restore; Mushaf layout/page-সহ local backup round-trip যাচাই।
 - [ ] **38.** Invalid/oversized backup, read failure ও storage write failure-এ Restore failure callback, rollback ও UI completion পরীক্ষা।
