@@ -1011,6 +1011,8 @@ function safeHtmlAllowIcons(str){
 
 /* Backup validation and cleanup */
 const QX_BACKUP_MAX_BYTES = 5 * 1024 * 1024;
+// Version 5 is the current export schema; older/legacy backups remain importable.
+const QX_BACKUP_SCHEMA_VERSION = 5;
 /* tzMode: "auto" or a number from -12 to 14. Stored as a string, like a select value ("6", "5.5") */
 function qxNormTz(v){
   if (v === "auto") return "auto";
@@ -1550,7 +1552,7 @@ function qxBuildBackupData(){
   const mushafPage = Number.isInteger(savedMushafPage) && savedMushafPage >= 1 && savedMushafPage <= mushafMaxPage ? savedMushafPage : 1;
   return {
     app: "Quranix",
-    version: 5,
+    version: QX_BACKUP_SCHEMA_VERSION,
     exportedAt: getLocalISO(),
     exportedAtUTC: new Date().toISOString(),
     tz: (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''),
@@ -1674,6 +1676,9 @@ function qxSafeParseBackup(raw){
   try{
     const parsed = JSON.parse(raw);
     if(!parsed || parsed.app !== "Quranix" || !parsed.data || typeof parsed.data !== "object" || Array.isArray(parsed.data)) return null;
+    // Missing version is accepted for legacy exports; reject malformed and newer schemas
+    // rather than silently restoring fields with semantics this app does not understand.
+    if(parsed.version !== undefined && (!Number.isInteger(parsed.version) || parsed.version < 1 || parsed.version > QX_BACKUP_SCHEMA_VERSION)) return null;
     const d = parsed.data;
     if ((d.saved !== undefined || d.bm !== undefined) && !qxSavedFromBackup(d)) return null;
     if(d.bm !== undefined && !Array.isArray(d.bm)) return null;
