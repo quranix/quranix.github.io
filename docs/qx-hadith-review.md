@@ -603,3 +603,16 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **1234 (Chapter 13):** Replaced a duplicated full Bengali matn with the concise variant-chain note: ‘Amr ibn Sawad narrated a similar report from Abu Hurairah from the Messenger of Allah ﷺ. Source: https://www.hadithbd.com/hadith/nasai/1234
 - **1294 (Chapter 13):** Replaced the English fallback with the Bengali translation of the report on sending salah upon the Prophet ﷺ, including the chain-specific wording and al-Nasa'i's note that part of the narration may have been omitted in one transmission. Source: https://www.hadithbd.com/hadith/nasai/1294
 - **Validation:** Updated provenance on all ten records; restored Arabic and English for #125; removed only the corresponding stale `TEXT_EMPTY` flags. Grades and references were not changed.
+
+
+## 4.26 — Nasai Chapters 20, 22, 24, 25 and 27: twelve Bengali fallback corrections (2026-12-16)
+
+- **1752 (Chapter 20):** Replaced the English fallback with the Bengali translation of the Witr recitation and post-salam tasbih report, including al-Nasa'i's narrator-preference note and the variant wording from Jarir ibn Hazim. Source: https://www.hadithbd.com/hadith/nasai/1752
+- **2203 (Chapter 22):** Replaced the English fallback with the Bengali translation of Abu Hurairah's report that fasting Ramadan with faith and seeking reward expiates previous sins. Source: https://www.hadithbd.com/hadith/nasai/2203
+- **2246 (Chapter 22):** Replaced the English fallback with the Bengali translation of Abu Hurairah's report about fasting one day in Allah's cause and the distance from the Fire. Source: https://www.hadithbd.com/hadith/nasai/2246
+- **2295 (Chapter 22):** Replaced duplicated full Bengali text with the concise note that Sulaiman ibn Yasar transmits Hamzah ibn ‘Amr's similar report in mursal form. Source: https://www.hadithbd.com/hadith/nasai/2295
+- **2821.2 (Chapter 24):** Replaced the English fallback with the Bengali translation of Ibn ‘Abbas reminding Zayd ibn Arqam about the game meat offered to the Prophet ﷺ while he was in ihram and refused. Source: https://www.hadithbd.com/hadith/nasai/2821
+- **3170 (Chapter 25):** Replaced the English fallback with the Bengali translation of ‘Uthman's report that a day in Allah's cause is better than a thousand days elsewhere. Source: https://www.hadithbd.com/hadith/nasai/3170
+- **3533, 3533.2 and 3533.3 (Chapter 27):** Replaced English fallbacks with Bengali translations of the three reports narrated by Zainab bint Abi Salama: Umm Habibah's report after Abu Sufyan's death; Zainab bint Jahsh's report after her brother's death; and Umm Salamah's report about a widow's mourning and pre-Islamic practices. Sources: https://www.hadithbd.com/hadith/nasai/3533
+- **3558, 3559 and 3560 (Chapter 27):** Replaced English fallbacks with Bengali translations of the three distinct reports about Ibn ‘Umar divorcing his wife during menstruation, the instruction to take her back, and the report that the Prophet ﷺ divorced Hafsah and then took her back. Sources: https://www.hadithbd.com/hadith/nasai/3558 ; https://www.hadithbd.com/hadith/nasai/3559 ; https://www.hadithbd.com/hadith/nasai/3560
+- **Validation:** Updated `bn_source` on all twelve records and removed only their stale Bengali `TEXT_EMPTY` issues. Arabic, English, sanad, grades and references were not changed.
