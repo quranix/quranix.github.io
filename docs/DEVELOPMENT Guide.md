@@ -105,7 +105,7 @@ Counts and file sizes are a dated scan, not permanent constants. Re-scan after s
 
 Service Worker-এ cache-first fetch path আছে। Manual updater আলাদা `update.json` manifest ও user-triggered installation flow ব্যবহার করে। পুরোনো গাইডের “network-first 4000ms” বর্ণনা বর্তমান implementation-এর জন্য প্রযোজ্য নয়।
 
-2026-12-16 (`d4ff122`): `js/apps.js` update check, download এবং নতুন Service Worker registration/update-কে `navigator.connection.type === 'wifi'` gate-এর অধীন করেছে। API unsupported/unknown হলে gate fail-closed করে; তাই কিছু browser-এ Wi-Fi থাকা সত্ত্বেও update/প্রথম registration নাও হতে পারে। Wi-Fi/mobile-data/unknown/offline device regression এখনো বাকি। এই detection-কে সব browser/OS-এ mobile data exclusion-এর নিশ্চয়তা হিসেবে ধরা যাবে না।
+PWA update check, update download এবং নতুন Service Worker registration/update Wi-Fi detection gate-এর অধীন। এটি `navigator.connection.type === 'wifi'`-এর ওপর নির্ভরশীল; API unsupported/unknown হলে gate fail-closed করে। তাই কিছু browser-এ Wi-Fi থাকা সত্ত্বেও update/প্রথম registration নাও হতে পারে। এই detection-কে সব browser/OS-এ mobile data exclusion-এর নিশ্চয়তা হিসেবে ধরা যাবে না।
 
 ### Large and optional content
 
@@ -149,7 +149,7 @@ npm run validate:update
 
 Validator `update.json`-এর schema, duplicate/unsafe/missing path, actual file size, declared total size, Service Worker core asset coverage এবং app/cache/manifest version alignment পরীক্ষা করে। সংশ্লিষ্ট GitHub Actions workflow-ও validation চালায়।
 
-2026-12-16-এর সর্বশেষ `main` source comparison (`d4ff122`-সহ): `js/core.js` 252,565 bytes এবং `js/cloud-sync.js` 23,822 bytes—দুটিরই `update.json` entry মিলে গেছে। `js/apps.js`-এর declared size 510,250 bytes, actual 511,119 bytes; এই একটি entry mismatch। `npm run update:sizes` ও `npm run validate:update` সর্বশেষ Wi-Fi gate commit-এর আগে pass করেছিল; তাই এখন size updater ও validator আবার চালাতে হবে। Release version/cache bump এই documentation update-এর অংশ নয়।
+Source বা asset file পরিবর্তনের পরে, release metadata চূড়ান্ত করার একদম শেষ ধাপে `npm run update:sizes` চালিয়ে manifest size refresh করতে হবে; এরপর `npm run validate:update` চালিয়ে schema, path, byte size, total size ও version alignment যাচাই করতে হবে। Pending কাজের ক্রম docs/REPOSITORY-INTEGRITY-PHASES.md-এ রাখা হয়।
 
 এটি static validation; Service Worker install, update interruption, browser offline behavior বা Android runtime test-এর বিকল্প নয়।
 
