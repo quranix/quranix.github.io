@@ -82,8 +82,10 @@ jobs:
               node --check "$file"
             fi
           done < <(git ls-files -z '*.js' '*.mjs')
-      - name: Run full project validators
-        run: npm test
+      - name: Validate Quran data and theme contrast
+        run: |
+          node scripts/validate-quran-data.mjs
+          node scripts/validate-theme-contrast.mjs
       - name: Prepare Android web bundle
         run: npm run prepare:android
       - name: Verify generated bundle contents
@@ -166,3 +168,5 @@ jobs:
           name: Quranix-v2.0.365-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - name: Validate update manifest (release metadata)
+        run: npm run validate:update
