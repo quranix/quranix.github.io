@@ -61,6 +61,12 @@
   - **সীমাবদ্ধতা:** manifest-এ কিছু Hadith chunk থাকা মানে সব collection/chapter update bundle-এ থাকা নয়; full data coverage আলাদা করে runtime/manifest audit-এ যাচাই করতে হবে।
   - **Blocker:** connected browser/DevTools runtime নেই; update-এর পর feature-level ও offline regression চালানো হয়নি।
 - [ ] **10.** Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে waiting worker আটকে যায় কি না যাচাই।
+  - [x] Source review: নতুন SW-এর install event-এ আগের cache-এ manual-updater marker থাকলে install handler ইচ্ছাকৃতভাবে `skipWaiting()` না ডেকে worker-কে waiting অবস্থায় রাখে; user-confirmed update message সফল হলে তবেই `skipWaiting()` হয়।
+  - [x] Source review: app update availability `update.json` version বনাম app version তুলনা করে; শুধু SW cache key bump এবং app/manifest version অপরিবর্তিত থাকলে update UI available হয় না—waiting worker আটকে থাকার ঝুঁকি আছে।
+  - [ ] Runtime: শুধু SW cache key bump করে app/manifest version অপরিবর্তিত রেখে worker waiting state ও UI আচরণ পরীক্ষা; তারপর version bump-সহ স্বাভাবিক release path পরীক্ষা।
+  - [ ] Runtime: update-এর আগে/পরে active controller script URL, cache key, waiting/active worker ও old cache cleanup DevTools-এ যাচাই।
+  - **সতর্কতা:** release-এ SW cache key bump হলে app version ও `update.json` version-ও bump করতে হবে—এই invariant এখনো automated validation-এ enforce করা হয়নি।
+  - **Blocker:** connected browser/DevTools runtime নেই; waiting/active worker state বাস্তবে যাচাই করা হয়নি।
 - [ ] **11.** Tafsir loading, success, missing data, fetch failure ও error message flow পরীক্ষা।
 - [ ] **12.** Tafsir error handler-এর ভেতরে secondary error হয়ে UI আটকে যায় কি না পরীক্ষা।
 - [ ] **13.** Offline downloaded-package path পরীক্ষা।
