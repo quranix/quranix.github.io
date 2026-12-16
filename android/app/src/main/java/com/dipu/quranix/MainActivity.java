@@ -52,7 +52,22 @@ public class MainActivity extends BridgeActivity {
         );
 
         EdgeToEdge.enable(this);
+        cleanupOldIncomingFiles();
         handleIncomingFileIntent(getIntent());
+    }
+
+    // Shared documents are copied into private cache storage for WebView access.
+    // Remove stale copies on the next launch so repeated large imports cannot fill the cache.
+    private void cleanupOldIncomingFiles() {
+        File[] cached = getCacheDir().listFiles();
+        if (cached == null) return;
+        long cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L;
+        for (File file : cached) {
+            if (file.isFile() && file.getName().startsWith("qx-open-") && file.lastModified() < cutoff) {
+                //noinspection ResultOfMethodCallIgnored
+                file.delete();
+            }
+        }
     }
 
     @Override
