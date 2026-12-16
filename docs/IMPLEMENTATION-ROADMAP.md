@@ -175,6 +175,11 @@
   - [ ] Runtime: web/Android sign-in, Drive grant/deny, expired/revoked token, account mismatch, upload, missing backup, invalid backup, restore failure ও sign-out পরীক্ষা।
   - **Blocker:** Google OAuth test account ও Android plugin runtime নেই; token/permission/restore failure scenario বাস্তবে পরীক্ষা হয়নি।
 - [ ] **40.** Mushaf SVG reference ও Android-generated plain SVG fallback runtime regression পরীক্ষা।
+  - [x] Source review: Mushaf renderer Madina-এর `mushaf-madina-plain.svg`/`rosette.svg` এবং Indo-Pak-এর `mushaf-indopak-plain.svg`/`star.svg` relative path-এ fetch করে।
+  - [x] Source review: Android prepare script `.svg.gz` থাকলে decompress করে matching `.svg` তৈরি ও compressed copy remove করে; compressed source না থাকলে existing plain SVG required হিসেবে verify করে।
+  - [x] Source review: `sw.js` LAZY_ASSETS-এ Mushaf-এর four frame SVG reference আছে; Android bundle-এ images directory copy হয়।
+  - [ ] Android runtime: generated `www/images/`-এ চারটি SVG presence, MIME/load success, airplane-mode-এ Indo-Pak/Madina frame render এবং missing/corrupt compressed/plain source failure behavior পরীক্ষা।
+  - **Blocker:** Android generated bundle/device render runtime নেই; source path matching runtime render নিশ্চিত করে না।
 - [ ] **41.** Audio বা Hadith data user approval ছাড়া remove/compress করা হয়নি—পরিবর্তন review-এ নিশ্চিত করা।
 - [ ] **42.** বড় asset যোগের আগে repository এবং published-site size limit বিবেচনা করা হয়েছে কি না যাচাই।
 - [ ] **43.** JavaScript-generated/dynamic asset references resolve হয় কি না পরীক্ষা।
