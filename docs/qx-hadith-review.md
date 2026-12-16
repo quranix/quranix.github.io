@@ -580,3 +580,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **4945.2 (Chapter 65):** Replaced the English fallback with a Bengali rendering of the additional chain: Abu ‘Abd al-Rahman al-Sulami narrates from ‘Ali (ra) that they were sitting with the Prophet ﷺ, who then mentioned the preceding report. Source: https://www.hadithbd.com/hadith/bukhari/4945
 - **5441.2 (Chapter 70):** Replaced the English fallback with a Bengali translation of Abu Hurairah's report that the Prophet ﷺ distributed dates among them; his share was five, four good and one dry/hard hashafa, which proved hardest for his teeth. Matn cross-checked against Sunnah.com Bukhari 5441b. Source: https://sunnah.com/bukhari:5441b
 - **Validation:** Updated `bn_source` and removed only the stale Bengali `TEXT_EMPTY` issue on both records. Arabic, English, sanad, grades, numbering and references were not changed.
+
+
+## 4.24 — Bukhari 3906: long Bengali fallback replaced (2026-12-16)
+
+- **Record:** Chapter 63, hadith 3906.
+- **Problem:** The Bengali field was a pending-translation fallback, while the English field contained the long report of Suraqa ibn Ju‘shum followed by ‘Urwah's account of the Prophet's arrival in Madinah.
+- **Correction:** Replaced the fallback with a Bengali translation of the complete Arabic matn, covering Suraqa's encounter, the security document, the meeting with al-Zubayr's caravan, the welcome at Madinah, the stay at Banu ‘Amr ibn ‘Awf, the establishment of Quba mosque and the purchase/building of the Prophet's Mosque site. Translation was cross-checked against HadithBD and Sunnah.com. Sources: https://www.hadithbd.com/hadith/bukhari/3906 ; https://sunnah.com/bukhari/63/131
+- **Validation:** Updated `bn_source` and removed the stale Bengali `TEXT_EMPTY` issue. Arabic, English, sanad, grades, numbering and references were not changed.
+- **Phase note:** The chapter-by-chapter flagged-record scan and corrections across Bukhari are now complete; a final full-repository integrity scan is still required before marking the entire six-collection review complete.
