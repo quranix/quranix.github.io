@@ -63,7 +63,7 @@ public class MainActivity extends BridgeActivity {
         if (cached == null) return;
         long cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L;
         for (File file : cached) {
-            if (file.isFile() && file.getName().startsWith("qx-open-") && file.lastModified() < cutoff) {
+            if (file.isFile() && (file.getName().startsWith("qx-open-") || file.getName().startsWith("quranix-backup-")) && file.lastModified() < cutoff) {
                 //noinspection ResultOfMethodCallIgnored
                 file.delete();
             }

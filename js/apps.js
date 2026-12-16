@@ -1854,10 +1854,6 @@ async function exportUserBackup(){
       return;
     } catch(e) {
       if (/cancel/i.test(String((e && e.message) || e))) return;
-    } finally {
-      if (saved && typeof CapP.Filesystem.deleteFile === "function") {
-        try { await CapP.Filesystem.deleteFile({ path: fname, directory: "CACHE" }); } catch(cleanupError) {}
-      }
     }
   }
   const blob = new Blob([text], { type: "application/json" });
