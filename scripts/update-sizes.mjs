@@ -77,7 +77,7 @@ for (const file of manifest.files) {
 
     const size = gitBlobSize(relativePath, absolutePath);
     if (file.bytes !== size) {
-      console.log(\`  \${file.url}: \${file.bytes} -> \${size}\`);
+      console.log(`  ${file.url}: ${file.bytes} -> ${size}`);
       file.bytes = size;
       changed++;
     }
@@ -94,7 +94,7 @@ if (problems.length) {
 }
 
 if (manifest.size_bytes !== total) {
-  console.log(\`  size_bytes: \${manifest.size_bytes} -> \${total}\`);
+  console.log(`  size_bytes: ${manifest.size_bytes} -> ${total}`);
   manifest.size_bytes = total;
   changed++;
 }
@@ -107,5 +107,5 @@ if (!changed) {
   let out = JSON.stringify(manifest, null, 2).replace(/\n/g, eol);
   if (endsWithNewline) out += eol;
   await writeFile(manifestPath, out, "utf8");
-  console.log(\`✓ update.json updated (\${changed} value(s)) using canonical Git blob sizes. Now run: npm run validate:update\`);
+  console.log(`✓ update.json updated (${changed} value(s)) using canonical Git blob sizes. Now run: npm run validate:update`);
 }
