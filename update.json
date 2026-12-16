@@ -24,7 +24,7 @@
     },
     {
       "url": "./js/tracker.js",
-      "bytes": 60670
+      "bytes": 60765
     },
     {
       "url": "./js/core.js",
@@ -32,11 +32,11 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 484417
+      "bytes": 486763
     },
     {
       "url": "./js/mushaf.js",
-      "bytes": 70424
+      "bytes": 70916
     },
     {
       "url": "./data/hadith.js",
@@ -48,11 +48,11 @@
     },
     {
       "url": "./js/quran.js",
-      "bytes": 209679
+      "bytes": 210132
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 117656
+      "bytes": 119365
     },
     {
       "url": "./data/topics-dictionary.js",
@@ -148,7 +148,7 @@
     },
     {
       "url": "./js/tafsir.js",
-      "bytes": 23078
+      "bytes": 23929
     },
     {
       "url": "./js/cloud-sync.js",
@@ -175,7 +175,7 @@
       "bytes": 428767
     }
   ],
-  "size_bytes": 9008920,
+  "size_bytes": 9014866,
   "manifest_version": 2,
   "platforms": {
     "browser": {
