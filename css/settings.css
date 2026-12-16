@@ -5776,6 +5776,12 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
   font: inherit;
 }
 
+.qx-picker-search:focus-within {
+  outline: 2px solid var(--qx-main-color, var(--qx-c-teal));
+  outline-offset: 2px;
+  border-color: var(--qx-main-color, var(--qx-c-teal));
+}
+
 .qx-picker-list {
   flex: 1 1 auto;
   min-height: 0;
