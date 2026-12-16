@@ -70,7 +70,7 @@ public class MainActivity extends BridgeActivity {
         AuthorizationRequest request = AuthorizationRequest.builder()
                 .setRequestedScopes(Arrays.asList(
                         new Scope("https://www.googleapis.com/auth/drive.appdata"),
-                        new Scope("email")
+                        new Scope("https://www.googleapis.com/auth/userinfo.email")
                 ))
                 .build();
 
