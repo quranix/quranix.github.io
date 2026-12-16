@@ -2683,7 +2683,10 @@ function renderAlertsView(){
   }
   const alertNote = mk("div", "note-box qx-azan-note");
   const noteMark = mk("span", "qx-azan-note-mark", "*");
-  const noteText = mk("span", "qx-azan-note-text", "অ্যাপ খোলা থাকা অবস্থায় এবং স্ক্রিন সক্রিয় থাকলে অ্যালার্ট কাজ করবে। তবে অ্যাপ ব্যাকগ্রাউন্ডে থাকলে বা ডিভাইসের স্ক্রিন বন্ধ থাকলে ব্রাউজারের সীমাবদ্ধতার কারণে অ্যালার্ট নাও পাওয়া যেতে পারে।");
+  const nativePrayerAlerts = typeof window.qxHasNativeNotifications === "function" && window.qxHasNativeNotifications();
+  const noteText = mk("span", "qx-azan-note-text", nativePrayerAlerts
+    ? "Android-এ নোটিফিকেশন অনুমতি দিলে পরবর্তী ৩০ দিনের নির্বাচিত নামাজের অ্যালার্ট অ্যাপ বন্ধ থাকলেও নির্ধারিত হবে। সময় বা লোকেশন বদলালে সময়সূচি আপডেট হবে।"
+    : "ব্রাউজার/PWA-তে অ্যাপ খোলা থাকা অবস্থায় অ্যালার্ট কাজ করে। অ্যাপ বন্ধ বা ফোন ঘুমিয়ে থাকলে ব্রাউজারের সীমাবদ্ধতায় অ্যালার্ট নাও আসতে পারে।");
   alertNote.append(noteMark, noteText);
   settings.appendChild(alertNote);
   const saveBtn = mk("button", "qx-azan-save-btn", "✓ সেটিংস সংরক্ষণ করুন");
