@@ -701,3 +701,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Schema:** 129 records have non-empty `text_schema_issues`; the scan includes `TEXT_EMPTY` issues for Arabic and/or Bengali/English language fields. The flagged records are not cleared by this scan and require source-based triage.
 - **Structural checks:** Duplicate `hadithnumber` within the same chapter file 0; mismatch between `reference.chapter` and record `chapter` 0; record `chapter` mismatch against its file's chapter number 0; parse errors 0.
 - **Result:** Phase 6 scan is executed but **does not pass** due to 74 Arabic-empty records and 129 schema-flagged records. Do not remove flags or insert guessed text. Resolve each against authoritative source material, distinguish unavailable source text from missing translations, then rerun the full scan. Therefore, the six-collection integrity programme is not complete.
+
+
+## 4.35 — Tirmidhi 1208 and 1209: restore distinct source texts (2026-12-16)
+
+- **Problem found:** In `data/hadith/tirmidhi/chapter-14.js`, records 1208 and 1209 had empty Arabic fields and Bengali/English text auto-filled from the preceding hadith chain. Their local in-book references were Book 14 / Hadith 5 and Book 14 / Hadith 7, but the reused text did not match the corresponding Sunnah.com records.
+- **Source verification:** [Jami' at-Tirmidhi 1208](https://sunnah.com/tirmidhi:1208), Book 14 / Hadith 5; [Jami' at-Tirmidhi 1209](https://sunnah.com/tirmidhi:1209), Book 14 / Hadith 7. Both source pages provide the matching Arabic matn, chain and explanatory note.
+- **Changes:** Restored the Arabic text for each distinct report; replaced the copied Bengali and English text with separate translations based on the source-verified Arabic; recorded the source provenance; removed only the stale `TEXT_EMPTY` entries for `ara`, `ben` and `eng` on these two records. Grades, references, hadith numbers and other metadata were retained.
+- **Post-change validation:** Chapter 14 still has 117 records; JSON parsing passes; no within-chapter duplicate hadith number, record/file chapter mismatch or `reference.chapter` mismatch. Chapter 14 Arabic-empty count fell from 8 to 6 and schema-flagged count from 9 to 7.
+- **Collection-level effect:** Tirmidhi Arabic-empty 74 → 72; schema-flagged records 129 → 127. Across all six collections, Arabic-empty 164 → 162 and schema-flagged 309 → 307. The remaining Tirmidhi records are still unresolved; this does not complete the six-collection remediation.
