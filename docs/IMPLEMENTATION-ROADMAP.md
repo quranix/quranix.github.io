@@ -1,6 +1,6 @@
 # Quranix — Implementation Roadmap & Structure Map
 
-> **Purpose:** এই ডকুমেন্টে Quranix-এর পরবর্তী UI, navigation, settings, PWA ও offline উন্নয়নের পরিকল্পনা এবং কোন অংশ কোথায় থাকবে তার কাঠামোগত মানচিত্র রাখা হয়েছে। এটি পরিকল্পনা; এখানে তালিকাভুক্ত কোনো কাজ সম্পন্ন হয়েছে—এমন দাবি নয়।
+> **Purpose:** এই ডকুমেন্টে Quranix-এর UI, navigation, settings, PWA ও offline কাজের পরিকল্পনা, source implementation status এবং কাঠামোগত মানচিত্র রাখা হয়েছে। `merged/source implemented` মানেই browser/device runtime validation সম্পন্ন—এমন নয়; প্রতিটি phase-এর status ও completion condition আলাদা করে পড়তে হবে।
 
 ## Project-wide rules
 
@@ -251,6 +251,11 @@ Navigation rules:
 - Local data handling
 - Backup/restore safety
 - Device/browser compatibility
+
+### 4.9 Wi-Fi-only PWA update gate
+- `js/apps.js`-এ update check/download এবং Service Worker registration/update flow-তে Wi-Fi gate যোগ হয়েছে; commit `d4ff122` (`Restrict PWA updates to Wi-Fi`, 2026-12-16)।
+- Detection বর্তমানে `navigator.connection.type === 'wifi'`-এর ওপর নির্ভরশীল। API unsupported বা connection type অজানা হলে gate fail-closed করে; ফলে কিছু browser-এ Wi-Fi থাকা সত্ত্বেও update ও প্রথম Service Worker registration বন্ধ থাকতে পারে।
+- **Runtime validation pending:** target browser/device-এ Wi-Fi, mobile data, offline ও unknown connection type পরীক্ষা; mobile data-তে প্রথমবার install/launch এবং পরে Wi-Fi-তে recovery-ও যাচাই করতে হবে। Browser/OS API নির্ভরযোগ্য connection type না দিলে সব device-এ Wi-Fi-only behavior guarantee করা যাবে না।
 
 **Phase 4 completion condition:** supported device/browser-এ integration নির্ভরযোগ্যভাবে কাজ করবে; unsupported feature-এর graceful fallback থাকবে।
 
