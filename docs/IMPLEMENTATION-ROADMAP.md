@@ -168,6 +168,12 @@
   - [ ] Runtime fault injection: >5 MB, malformed JSON, invalid schema, FileReader error, localStorage getItem/setItem throw ও quota exceeded; callback exactly-once, rollback equality, UI close/progress verify।
   - **Blocker:** browser/Android runtime এবং storage fault-injection harness নেই; rollback ও callback execution বাস্তবে পরীক্ষা হয়নি।
 - [ ] **39.** OAuth/Cloud Backup runtime behavior ও token/permission handling পরীক্ষা; Cloud Restore failure হলে pending UI promise আটকে থাকে কি না যাচাই।
+  - [x] Source review: Web GIS sign-in ও Drive appDataFolder OAuth scope আলাদা; Android native plugin authorization path আলাদা; sign-in account বনাম Drive account email mismatch reject হয়।
+  - [x] Source review: Drive 401 response cached token clear করে explicit reauthorization error দেয়; upload/restore error catch/finally-তে UI busy state release হয়।
+  - [x] Source fix: Android authorization path-এ account mismatch check-এর আগে access token global `driveToken`-এ রাখা হচ্ছিল; এখন mismatch হলে token clear করে throw হয়, valid account match-এর পরেই token cache হয়।
+  - [x] Source review: Cloud Restore import callback success/failure-কে Promise resolve/reject করে; `finally` busy state clear করে, তাই import failure-এ pending promise থাকার source path পাওয়া যায়নি।
+  - [ ] Runtime: web/Android sign-in, Drive grant/deny, expired/revoked token, account mismatch, upload, missing backup, invalid backup, restore failure ও sign-out পরীক্ষা।
+  - **Blocker:** Google OAuth test account ও Android plugin runtime নেই; token/permission/restore failure scenario বাস্তবে পরীক্ষা হয়নি।
 - [ ] **40.** Mushaf SVG reference ও Android-generated plain SVG fallback runtime regression পরীক্ষা।
 - [ ] **41.** Audio বা Hadith data user approval ছাড়া remove/compress করা হয়নি—পরিবর্তন review-এ নিশ্চিত করা।
 - [ ] **42.** বড় asset যোগের আগে repository এবং published-site size limit বিবেচনা করা হয়েছে কি না যাচাই।
