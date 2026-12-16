@@ -433,3 +433,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - Hadith 221 (chapter 4): verified the concise Bengali “অনুরূপ হাদীস” wording against HadithBD 221 and its underlying Arabic matn; replaced stale auto-fill provenance with the exact source and removed the Bengali `TEXT_EMPTY` flag. The concise wording is intentional because the source itself refers back to hadith 219.
 - Sources: https://www.hadithbd.com/hadith/bukhari/183 ; https://www.hadithbd.com/hadith/bukhari/221
 - Result: Bukhari schema-flagged records 61 → 59; six-collection total 310 → 309. Other flagged records remain open; no claim of full translation verification.
+
+
+## 4.9 — Bukhari 402.2: secondary-chain Bengali fallback corrected (2026-12-16)
+
+- **Record:** Chapter 8, hadith 402.2 (reference Book 8, Hadith 54).
+- **Problem:** The Bengali field duplicated the preceding hadith's full matn and carried `bn_source: Auto-filled from previous hadith #402`. This record's Arabic is a secondary isnad ending `بِهَذَا` (“with this / likewise”); it does not introduce a new matn.
+- **Source check:** HadithBD's Sahih al-Bukhari 402 page presents the secondary chain with the same narration; independent indexed translation at Kuran-index explicitly renders the variant as “Narrated Anas: as above.” Sources: https://www.hadithbd.com/hadith/bukhari/402 ; https://www.kuran-index.com/en/hadith/bukhari/402
+- **Correction:** Bengali text changed to `অনুরূপ।`; provenance now identifies the HadithBD record and its secondary-chain context. Removed the Bengali `TEXT_EMPTY` flag. Arabic, English, sanad, grading, chapter/reference and hadith numbering were not changed.
+- **Result:** Bukhari schema-flagged records 59 → 58; six-collection total 309 → 308. This is a record-level source correction, not completion of Bukhari's remaining flagged translations.
