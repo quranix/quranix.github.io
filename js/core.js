@@ -2429,6 +2429,7 @@ function useGps(status){
       loc.n = (place.thana || place.dist || place.div) + " (GPS)";
     }
     lsSet("loc", loc); renderPrayer();
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
   }).catch(() => {
     if (status) status.textContent = "লোকেশন পাওয়া যায়নি। অনুমতি দিন বা ম্যানুয়াল লোকেশন ব্যবহার করুন।";
     renderPrayerSelectReset();
@@ -2668,9 +2669,10 @@ function renderAlertsView(){
   testBtn.type = "button"; testBtn.onclick = () => { playAdhanTone(draft.sound === "silent" ? "adhan" : draft.sound); };
   settings.appendChild(testBtn);
   // Tell the user in advance what happens when notifications are unavailable or blocked (sound and in-app message still work).
-  const notifyIssue = !("Notification" in window)
+  const nativeNotifications = typeof window.qxHasNativeNotifications === "function" && window.qxHasNativeNotifications();
+  const notifyIssue = !nativeNotifications && !("Notification" in window)
     ? "এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই। অ্যালার্টে শুধু শব্দ ও বার্তা আসবে।"
-    : (Notification.permission === "denied"
+    : (!nativeNotifications && Notification.permission === "denied"
       ? "নোটিফিকেশনের অনুমতি বন্ধ আছে। অ্যালার্টে শুধু শব্দ ও বার্তা আসবে। ব্রাউজারের সাইট সেটিংস থেকে অনুমতি চালু করুন।"
       : "");
   if (notifyIssue) {
@@ -2688,15 +2690,30 @@ function renderAlertsView(){
   saveBtn.onclick = async () => {
     draft.sound = soundSelect.value;
     let permissionDenied = false;
-    if (draft.enabled && "Notification" in window && Notification.permission === "default") {
-      try { permissionDenied = (await Notification.requestPermission()) === "denied"; } catch(e) { permissionDenied = true; }
-    } else if (draft.enabled && "Notification" in window && Notification.permission === "denied") permissionDenied = true;
+    if (draft.enabled) {
+      try {
+        if (typeof window.qxRequestNotificationPermission === "function") {
+          const permission = await window.qxRequestNotificationPermission();
+          permissionDenied = permission !== "granted";
+        } else if ("Notification" in window && Notification.permission === "default") {
+          permissionDenied = (await Notification.requestPermission()) !== "granted";
+        } else if ("Notification" in window && Notification.permission === "denied") permissionDenied = true;
+      } catch(e) { permissionDenied = true; }
+    }
     alertCfg.enabled = draft.enabled;
     alertCfg.sound = draft.sound;
     alertCfg.prayers = Object.assign({}, draft.prayers);
     lsSet("prayerAlerts", alertCfg);
+    let scheduled = true;
+    if (typeof window.qxSyncPrayerNotifications === "function") {
+      scheduled = await window.qxSyncPrayerNotifications();
+    }
     status.textContent = alertCfg.enabled ? "অ্যালার্ট চালু" : "অ্যালার্ট বন্ধ";
-    showToast(permissionDenied ? "সেটিংস সংরক্ষিত; তবে নোটিফিকেশন অনুমতি বন্ধ" : "আজান অ্যালার্টের সেটিংস সংরক্ষণ হয়েছে");
+    showToast(permissionDenied
+      ? "সেটিংস সংরক্ষিত; তবে নোটিফিকেশন অনুমতি বন্ধ"
+      : (!scheduled && alertCfg.enabled
+        ? "সেটিংস সংরক্ষিত; ডিভাইসের নোটিফিকেশন অনুমতি বা সময়সূচি যাচাই করুন"
+        : "আজান অ্যালার্টের সেটিংস সংরক্ষণ হয়েছে"));
   };
   settings.appendChild(saveBtn); app.appendChild(settings);
   // Reminders (suhoor, iftar, Quran, dua, dhikr) are in the [REMINDERS] block below; they save as soon as a switch or time changes.
