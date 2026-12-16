@@ -1837,12 +1837,24 @@ function importUserBackup(file, onDone, onFail){
       // qx_mushaf_layout is stored as a plain string by mushaf.js, so it must not be JSON-quoted.
       entries.forEach(([key, value]) => localStorage.setItem(key, key === "qx_mushaf_layout" ? String(value) : JSON.stringify(value)));
     }catch(e){
-      // All old values are known; remove the partial import, then restore snapshots.
-      entries.forEach(([key]) => { try{ localStorage.removeItem(key); }catch(rollbackError){} });
-      previousValues.forEach((value, key) => {
-        if(value !== null){ try{ localStorage.setItem(key, value); }catch(rollbackError){} }
+      // All old values are known; remove the partial import, then restore and verify snapshots.
+      let rollbackComplete = true;
+      entries.forEach(([key]) => {
+        try{ localStorage.removeItem(key); }catch(rollbackError){ rollbackComplete = false; }
       });
-      if(e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED")){
+      previousValues.forEach((value, key) => {
+        if(value !== null){
+          try{ localStorage.setItem(key, value); }catch(rollbackError){ rollbackComplete = false; }
+        }
+      });
+      previousValues.forEach((value, key) => {
+        try{
+          if(localStorage.getItem(key) !== value) rollbackComplete = false;
+        }catch(rollbackError){ rollbackComplete = false; }
+      });
+      if(!rollbackComplete){
+        window.qxShowAlert("রিস্টোর ব্যর্থ হয়েছে এবং আগের সব ডেটা পুরোপুরি ফিরিয়ে আনা যায়নি। এই ডিভাইসে আর কোনো পরিবর্তন না করে আগে থাকা/ডাউনলোড করা ব্যাকআপ থেকে ডেটা পুনরুদ্ধার করুন।");
+      }else if(e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED")){
         window.qxShowAlert("স্টোরেজ পূর্ণ — ব্যাকআপ রিস্টোর করা যায়নি। কিছু ডাটা/অফলাইন প্যাকেজ মুছে আবার চেষ্টা করুন।");
       }else{
         showToast("ব্যাকআপ রিস্টোর করা যায়নি। স্টোরেজ অনুমতি পরীক্ষা করুন।");
