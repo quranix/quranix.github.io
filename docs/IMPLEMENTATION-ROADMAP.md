@@ -172,6 +172,7 @@
   - [x] Source review: Quran ayah word span-এ click করলে Quran.com API cache lookup হয়; API missing/English meaning হলে local Bengali fallback dictionary ব্যবহৃত হয়; Hadith/Dua text-এ feature প্রয়োগ হয় না।
   - [x] Source fix: diacritics stripping আগে U+064B–0652 ও কয়েকটি mark বাদ দিত; এখন U+064B–065F এবং Quranic annotation marks U+06D6–06ED-ও normalize করে, dagger alif/wasla/tatweel handling বজায় থাকে।
   - [x] Source fix: prefix fallback comment-এ `من` ছিল কিন্তু implementation-এ ছিল না; এখন `من` prefix removal candidate যোগ হয়েছে।
+  - [x] Source fix: fallback আগে একবারে শুধু একটি prefix সরাত; এখন `و/ف/ب/ل`, `ال`, `من` এবং `لل` assimilation-এর bounded candidate search করে, কেবল dictionary-তে exact match পেলেই meaning ফেরায়।
   - [ ] Runtime regression: harakat/annotation marks-সহ একই শব্দ, wasla/alif normalization, `ال`/`وال`/`و`/`ف`/`ب`/`ل`/`من` prefix variants, API cache hit/miss, English API meaning ও missing-word fallback পরীক্ষা।
   - [x] Duplicate checklist consolidation: একই Word-by-Word dictionary regression-এর Task #49 এই task-এর সঙ্গে merge করা হয়েছে; আলাদা duplicate entry রাখা হয়নি।
   - [x] Task #32 closeout: pre-change baseline-এর সঙ্গে `QX_DICT150`-এর ১৫০টি entry এবং category array exact match; Word-by-Word helper change `js/apps.js`-এ সীমাবদ্ধ, `quran-data.js`/dictionary data untouched।
