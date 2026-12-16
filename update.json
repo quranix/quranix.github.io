@@ -33,7 +33,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 487371
+      "bytes": 487454
     },
     {
       "url": "./js/mushaf.js",
@@ -149,7 +149,7 @@
     },
     {
       "url": "./js/tafsir.js",
-      "bytes": 23929
+      "bytes": 24475
     },
     {
       "url": "./js/cloud-sync.js",
@@ -176,7 +176,7 @@
       "bytes": 428767
     }
   ],
-  "size_bytes": 9018690,
+  "size_bytes": 9019319,
   "manifest_version": 2,
   "platforms": {
     "browser": {
