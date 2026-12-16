@@ -41,7 +41,7 @@
     },
     {
       "url": "./data/hadith.js",
-      "bytes": 136808
+      "bytes": 138300
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
@@ -176,7 +176,7 @@
       "bytes": 428767
     }
   ],
-  "size_bytes": 9016774,
+  "size_bytes": 9018266,
   "manifest_version": 2,
   "platforms": {
     "browser": {
