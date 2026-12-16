@@ -899,3 +899,15 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Records:** 3604 and variants 3604.02–3604.1 (ten records total).
 - **Changes:** Added Bengali translations from each record's Arabic for the supplications seeking refuge, evening protection, gratitude, answered prayer, asking Allah for needs, good opinion of Allah, and related narrations. Preserved each record's own chain and grading note; no Arabic, English, grade or reference fields were altered. Removed the ten stale Bengali fallback flags.
 - **Validation:** Chapter 48 remains 244 records and now has zero schema flags. Tirmidhi Arabic-empty remains 54; schema-flagged 86 → 76. Six-collection totals: Arabic-empty 144; schema-flagged 256.
+
+
+## 4.61 — Tirmidhi 3717, 3758, 3759 and 3799: restore four distinct source records (2026-12-16)
+
+- **Sources:** [3717, Book 49 / Hadith 113](https://sunnah.com/tirmidhi/49/113); [3758, Book 49 / Hadith 155](https://sunnah.com/tirmidhi/49/155); [3759, Book 49 / Hadith 157](https://sunnah.com/tirmidhi/49/157); [3799, Book 49 / Hadith 198](https://sunnah.com/tirmidhi:3799).
+- **Changes:** Restored the distinct Arabic/English text for 3717 (Ansar recognizing hypocrisy by hatred of Ali), 3758 (Al-'Abbas' complaint and the Prophet's response), 3759 (Ibn 'Abbas' report that Al-'Abbas is from the Prophet and he is from Al-'Abbas), and 3799 (Aishah's report about Ammar choosing the more rightly guided of two matters). Existing Bengali where present was retained.
+- **Validation:** The four records now have no schema flags; Tirmidhi Arabic-empty 54 → 50 and schema-flagged 76 → 65.
+
+## 4.62 — Tirmidhi chapter 49: complete four Bengali translations (2026-12-16)
+
+- **Records:** 3729, 3730, 3875 and 3949. Added Bengali from their Arabic matn and commentary, retaining the individual chains and grades. Removed the four stale Bengali fallback flags.
+- **Validation:** Chapter 49 now has zero Arabic-empty records and zero schema flags. Tirmidhi schema-flagged 65 → 61. Six-collection totals: Arabic-empty 140; schema-flagged 241.
