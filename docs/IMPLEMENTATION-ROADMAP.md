@@ -125,6 +125,11 @@
   - [ ] Runtime: keyboard toggle, auto-scroll চলাকালে focus mode, manual scroll এবং orientation/viewport change-এর পর position preservation পরীক্ষা।
   - **Blocker:** live browser/mobile viewport runtime নেই; visual position stability পরীক্ষা হয়নি।
 - [ ] **31.** Word-by-Word lookup, diacritics stripping ও prefix fallback regression test।
+  - [x] Source review: Quran ayah word span-এ click করলে Quran.com API cache lookup হয়; API missing/English meaning হলে local Bengali fallback dictionary ব্যবহৃত হয়; Hadith/Dua text-এ feature প্রয়োগ হয় না।
+  - [x] Source fix: diacritics stripping আগে U+064B–0652 ও কয়েকটি mark বাদ দিত; এখন U+064B–065F এবং Quranic annotation marks U+06D6–06ED-ও normalize করে, dagger alif/wasla/tatweel handling বজায় থাকে।
+  - [x] Source fix: prefix fallback comment-এ `من` ছিল কিন্তু implementation-এ ছিল না; এখন `من` prefix removal candidate যোগ হয়েছে।
+  - [ ] Runtime regression: harakat/annotation marks-সহ একই শব্দ, wasla/alif normalization, `ال`/`وال`/`و`/`ف`/`ب`/`ل`/`من` prefix variants, API cache hit/miss, English API meaning ও missing-word fallback পরীক্ষা।
+  - **Blocker:** live Quran reader interaction ও API/cache runtime test করা হয়নি; source changes-কে regression pass বলা হয়নি।
 - [ ] **32.** Dictionary পরিবর্তনে unrelated translation entry হারায়নি তা পরীক্ষা।
 - [ ] **33.** Mode switch, Surah open, Juz open ও prayer alert behavior regression test।
 - [ ] **34.** সংশ্লিষ্ট feature-এ variable scope/redeclaration regression test।
