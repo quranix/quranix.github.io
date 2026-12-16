@@ -119,6 +119,11 @@
   - [ ] Runtime: Surah home Resume, PWA shortcut Resume, ayah target, manual scroll position, Juz Resume এবং app restart regression পরীক্ষা।
   - **Blocker:** installed PWA/browser runtime নেই; Resume flow বাস্তবে চালানো হয়নি।
 - [ ] **19.** Header/footer show-hide করলে page position অক্ষুণ্ণ থাকে কি না পরীক্ষা।
+  - [x] Source review: Reader Focus toggle শুধু `qx-reader-focus` body class বদলায়; CSS-এ reader header ও `#nav` hide হয়, reader content DOM reorder বা replace হয় না।
+  - [x] Source review: toggle handler-এ `scrollTo()`/reader rerender নেই; app-এর reader bottom padding স্থির থাকে, ফলে source অনুযায়ী scroll offset সরাসরি reset হওয়ার কথা নয়।
+  - [ ] Runtime: reader-এর top/middle/bottom position-এ focus mode on/off, header/footer visibility, audio bar/floating controls ও ayah alignment পরীক্ষা।
+  - [ ] Runtime: keyboard toggle, auto-scroll চলাকালে focus mode, manual scroll এবং orientation/viewport change-এর পর position preservation পরীক্ষা।
+  - **Blocker:** live browser/mobile viewport runtime নেই; visual position stability পরীক্ষা হয়নি।
 - [ ] **21.** প্রতিটি Arabic-empty record-এর নির্দিষ্ট authoritative Arabic source শনাক্ত।
 - [ ] **22.** Source পাওয়া গেলে Arabic text ও diacritics নির্ভুলভাবে মিলিয়ে দেখা।
 - [ ] **23.** নির্ভরযোগ্য source না পেলে record unresolved রাখা; অনুমান করে text যোগ নয়।
