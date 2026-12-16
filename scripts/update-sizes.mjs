@@ -49,7 +49,7 @@ let changed = 0;
 const problems = [];
 
 for (const file of manifest.files) {
-  if (!file || typeof file.url !== "string" || !/^\\.\\/[A-Za-z0-9._/-]+$/.test(file.url)) {
+  if (!file || typeof file.url !== "string" || !/^\.\/[A-Za-z0-9._/-]+$/.test(file.url)) {
     problems.push("Unsafe or invalid url: " + (file && file.url));
     continue;
   }
@@ -77,7 +77,7 @@ for (const file of manifest.files) {
 
     const size = gitBlobSize(relativePath, absolutePath);
     if (file.bytes !== size) {
-      console.log(`  ${file.url}: ${file.bytes} -> ${size}`);
+      console.log(\`  \${file.url}: \${file.bytes} -> \${size}\`);
       file.bytes = size;
       changed++;
     }
@@ -94,7 +94,7 @@ if (problems.length) {
 }
 
 if (manifest.size_bytes !== total) {
-  console.log(`  size_bytes: ${manifest.size_bytes} -> ${total}`);
+  console.log(\`  size_bytes: \${manifest.size_bytes} -> \${total}\`);
   manifest.size_bytes = total;
   changed++;
 }
@@ -102,10 +102,10 @@ if (manifest.size_bytes !== total) {
 if (!changed) {
   console.log("update.json is already up to date with Git blob sizes.");
 } else {
-  const eol = raw.includes("\\r\\n") ? "\\r\\n" : "\\n";
-  const endsWithNewline = /\\r?\\n$/.test(raw);
-  let out = JSON.stringify(manifest, null, 2).replace(/\\n/g, eol);
+  const eol = raw.includes("\r\n") ? "\r\n" : "\n";
+  const endsWithNewline = /\r?\n$/.test(raw);
+  let out = JSON.stringify(manifest, null, 2).replace(/\n/g, eol);
   if (endsWithNewline) out += eol;
   await writeFile(manifestPath, out, "utf8");
-  console.log(`✓ update.json updated (${changed} value(s)) using canonical Git blob sizes. Now run: npm run validate:update`);
+  console.log(\`✓ update.json updated (\${changed} value(s)) using canonical Git blob sizes. Now run: npm run validate:update\`);
 }
