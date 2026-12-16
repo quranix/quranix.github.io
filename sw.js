@@ -41,6 +41,7 @@ const LAZY_ASSETS = [
 const CORE_ASSETS = [
   './',
   './index.html',
+  './habits-tracker.html',
   './manifest.json',
   './themes.json',
   './css/settings.css',
