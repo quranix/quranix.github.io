@@ -13,7 +13,7 @@
 
 ## Phase 0 — Findings Revalidation
 
-- [ ] Master Document ও Reading App plan-এ থাকা এখনও প্রাসঙ্গিক findings বর্তমান source-এ যাচাই করা।
+- [ ] Current source, runtime ও data integrity review করে নতুন বা আগে থেকে অমীমাংসিত findings শনাক্ত করা।
 - [ ] প্রতিটি unresolved finding-কে bug, data integrity, code quality, security/privacy অথবা runtime-only verification হিসেবে শ্রেণিবদ্ধ করা।
 - [ ] পুরোনো বা অপ্রাসঙ্গিক finding pending list থেকে বাদ দেওয়া।
 
