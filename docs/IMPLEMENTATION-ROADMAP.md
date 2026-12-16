@@ -180,6 +180,11 @@
   - [ ] Android runtime: generated `www/images/`-এ চারটি SVG presence, MIME/load success, airplane-mode-এ Indo-Pak/Madina frame render এবং missing/corrupt compressed/plain source failure behavior পরীক্ষা।
   - **Blocker:** Android generated bundle/device render runtime নেই; source path matching runtime render নিশ্চিত করে না।
 - [ ] **43.** JavaScript-generated/dynamic asset references resolve হয় কি না পরীক্ষা।
+  - [x] Source review: Mushaf data/meta/frame paths relative `./data`, `./images`, `./fonts`; Android prepare script সংশ্লিষ্ট directories copy করে।
+  - [x] Source review: PDF.js dynamic `import(new URL(..., PDFJS_DIR))` থেকে `libs/pdf.min.mjs`, worker ও `wasm/` assets resolve করে; Android bundle-এ `libs/` directory copy হয়।
+  - [x] Source review: audio URLs manifest-derived; Hadith chapter/meta/chapters URL dynamic হলেও Android bundle-এ chapter directory বাদ—local package বা online fetch path প্রত্যাশিত। Tafsir CDN URL edition slug/surah/ayah থেকে তৈরি হয়।
+  - [ ] Runtime: Android/PWA deployed base path-এ dynamically generated Mushaf SVG, PDF module/worker/WASM, audio manifest/media, Hadith chapter, Tafsir CDN ও theme image references Network panel-এ 404/failed request ছাড়া resolve হয় কি না পরীক্ষা।
+  - **Blocker:** live deployed browser/Android Network panel নেই; source path review runtime URL resolution নিশ্চিত করে না।
 - [ ] **44.** Desktop browser startup, navigation ও console errors পরীক্ষা।
 - [ ] **45.** Mobile browser responsive layout ও navigation পরীক্ষা।
 - [ ] **46.** Tafsir success, loading, missing-data ও network-error states পরীক্ষা।
