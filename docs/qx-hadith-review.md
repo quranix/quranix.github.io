@@ -737,3 +737,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 1225](https://sunnah.com/tirmidhi:1225), Book 14 / Hadith 24. Its narrator, matn and in-book reference match the local record.
 - **Changes:** Restored the Arabic matn and replaced the copied English text with a distinct rendering from the verified Arabic. The existing Bengali translation, grades, hadith number and reference were retained. Source provenance was recorded and only stale `ara` and `eng` schema issues were removed.
 - **Validation:** Chapter 14 remains 117 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 70 → 69; schema-flagged 125 → 124. Six-collection totals: Arabic-empty 160 → 159; schema-flagged 305 → 304.
+
+
+## 4.39 — Tirmidhi 1255: restore source-verified Arabic and correct copied English (2026-12-16)
+
+- **Problem:** Arabic was empty and English had been auto-filled from hadith 1254, but the local Bengali text and reference identify the necklace report narrated by Fadalah bin 'Ubaid.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 1255](https://sunnah.com/tirmidhi:1255), Book 14 / Hadith 55. The narrator, Arabic matn and in-book reference match the local record.
+- **Changes:** Restored the Arabic matn and replaced the copied English with a distinct rendering from the verified Arabic. Bengali, grades, numbering and reference were retained; source provenance was recorded and stale `ara`/ `eng` flags removed.
+- **Validation:** Chapter 14 remains 117 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 69 → 68; schema-flagged 124 → 123. Six-collection totals: Arabic-empty 159 → 158; schema-flagged 304 → 303.
