@@ -54,7 +54,8 @@ Live: <https://quranix.github.io/>
 | `js/core.js` | Core UI: picker, navigation, dialog, grid/More menu, search ও app mode |
 | `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান, tracker ও অন্যান্য feature page |
 | `js/cloud-sync.js` | Google Account sign-in, Google Drive authorization, manual ও optional automatic Cloud Backup/Restore; `GOOGLE-CLOUD-CONFIG` block-এ public Web OAuth client ID থাকে |
-| `js/tafsir.js` | Tafsir page: আলাদা পেজ, group loading ও text rendering |\n| `js/mushaf.js` | Mushaf reader: আলাদা renderer ও নিজস্ব style |
+| `js/tafsir.js` | Tafsir page: আলাদা পেজ, group loading ও text rendering |
+| `js/mushaf.js` | Mushaf reader: আলাদা renderer ও নিজস্ব style |
 | `js/doqx.js` | Document viewer (PDF, TXT, Markdown) ও TXT/Markdown editor; `index.html`-এ নেই, `js/apps.js` দরকারমতো লোড করে |
 
 ### `data/`
@@ -97,7 +98,8 @@ Live: <https://quranix.github.io/>
 6. `data/hadith.js`
 7. `js/core.js`
 8. `js/apps.js`
-9. `js/tafsir.js`\n10. `js/mushaf.js`
+9. `js/tafsir.js`
+10. `js/mushaf.js`
 
 `js/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `js/apps.js` (`qxLoadDocs`) এটি লোড করে।
 
