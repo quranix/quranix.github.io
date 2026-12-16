@@ -147,6 +147,8 @@ npm run validate:update
 
 Validator `update.json`-এর schema, duplicate/unsafe/missing path, actual file size, declared total size, Service Worker core asset coverage এবং app/cache/manifest version alignment পরীক্ষা করে। সংশ্লিষ্ট GitHub Actions workflow-ও validation চালায়।
 
+2026-12-16 source comparison-এ `update.json`-এর declared byte size তিনটি বর্তমান file-এর সঙ্গে মেলেনি: `js/core.js` 251,826 → 253,114 bytes; `js/apps.js` 509,589 → 510,082 bytes; `js/cloud-sync.js` 22,513 → 23,822 bytes। এগুলো source edits-এর পর manifest refresh না হওয়ার mismatch। Release-এর আগে version/release decision নিয়ে manifest size update করে `npm run validate:update` pass করাতে হবে।
+
 এটি static validation; Service Worker install, update interruption, browser offline behavior বা Android runtime test-এর বিকল্প নয়।
 
 ## 6. Development rules
