@@ -188,6 +188,7 @@
 - [ ] **38.** Invalid/oversized backup, read failure ও storage write failure-এ Restore failure callback, rollback ও UI completion পরীক্ষা।
   - [x] Source review: import 5 MB limit, FileReader error/invalid JSON/schema early-failure path-এ `onFail` ডাকে; successful path-এ `onDone` আলাদা করে চালায়।
   - [x] Source review: write-এর আগে সব target localStorage key snapshot; write failure-এ partial keys remove করে captured values ফিরিয়ে দেয়; quota error ও generic storage error-এর পৃথক message আছে।
+  - [x] Source fix: FileReader constructor failure, `readAsText()` synchronous throw এবং read abort—আগে callback ছাড়াই বেরিয়ে যেতে পারত; এখন পৃথক user message-সহ `onFail` path-এ যায়।
   - [x] Source review: in-memory state update সব storage write সফল হওয়ার পরই হয়; Mushaf layout key plain string হিসেবে restore হয়।
   - [ ] Runtime fault injection: >5 MB, malformed JSON, invalid schema, FileReader error, localStorage getItem/setItem throw ও quota exceeded; callback exactly-once, rollback equality, UI close/progress verify।
   - **Blocker:** browser/Android runtime এবং storage fault-injection harness নেই; rollback ও callback execution বাস্তবে পরীক্ষা হয়নি।
