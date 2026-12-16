@@ -52,7 +52,7 @@
 - `QURANIX-MASTER-DOCUMENT.md`: স্থায়ী project rules, architecture, development setup, build ও validation reference।
 - `IMPLEMENTATION-ROADMAP.md`: UI/navigation/settings specification, implementation structure map এবং একমাত্র pending work checklist (Part D)।
 - `qx-hadith-review.md`: Hadith audit evidence, source references ও record-level review summary।
-- `source/`: source/provenance references এবং machine-generated audit inventories (`hadith-*.tsv`)।
+- `source/`: source ও provenance reference; অস্থায়ী scan output repository-তে স্থায়ীভাবে রাখা হয় না।
 - Git commit history: completed source changes-এর ইতিহাস; আলাদা duplicate changelog/task register নয়।
 
 ---
@@ -63,11 +63,9 @@
 
 ### Service Worker
 
-বর্তমান source:
-- Cache: `quranix-v2.0.353`
-- Core assets: 27; install-এর সময় required assets যাচাই ও cache হয়।
-- Lazy assets: 30; প্রথম ব্যবহারে cache হতে পারে। পরবর্তী SW update-এ আগে cache হওয়া lazy asset-গুলোই conditional request দিয়ে revalidate হয়; আগে cache না হওয়া lazy asset জোর করে download হয় না।
-- Full-surah audio cache: `quranix-full-surah-audio-v1`; এটি app cache থেকে আলাদা এবং পুরোনো app cache cleanup-এ সংরক্ষিত থাকে।
+Service Worker-এর release-specific cache key `sw.js`-এ নির্ধারিত। `CORE_ASSETS` install-এর সময় required asset হিসেবে cache হয়; `LAZY_ASSETS` প্রথম ব্যবহারে cache হতে পারে। পরবর্তী SW update-এ আগে cache হওয়া lazy asset-গুলোই conditional request দিয়ে revalidate হয়; আগে cache না হওয়া lazy asset জোর করে download হয় না।
+
+Full-surah audio-এর cache app cache থেকে আলাদা (`quranix-full-surah-audio-v1`) এবং পুরোনো app cache cleanup-এ সংরক্ষিত থাকে।
 
 Service Worker-এ cache-first fetch path আছে। Manual updater আলাদা `update.json` manifest ও user-triggered installation flow ব্যবহার করে। পুরোনো গাইডের “network-first 4000ms” বর্ণনা বর্তমান implementation-এর জন্য প্রযোজ্য নয়।
 
