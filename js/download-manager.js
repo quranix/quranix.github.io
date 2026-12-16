@@ -507,9 +507,30 @@
         if (normalized.some(function (item, index) { return item.number !== index + 1; })) {
           throw new Error('সূরা অডিওর তালিকায় ১১৪টি সূরার ক্রম সঠিক নয়');
         }
+        try {
+          localStorage.setItem('qx_full_surah_audio_manifest', JSON.stringify(normalized));
+        } catch (error) {}
         return normalized;
       })
       .catch(function (error) {
+        try {
+          var cached = JSON.parse(localStorage.getItem('qx_full_surah_audio_manifest') || 'null');
+          if (Array.isArray(cached) && cached.length === 114) {
+            var cachedSeen = {};
+            var fallback = cached.map(function (item) {
+              var number = Number(item && item.number);
+              var file = String(item && item.file || '').trim();
+              if (!Number.isInteger(number) || number < 1 || number > 114 || !file || cachedSeen[number]) {
+                throw new Error('Cached audio manifest is invalid');
+              }
+              cachedSeen[number] = true;
+              return { number: number, file: file, bytes: Number(item && item.bytes) || 0 };
+            }).sort(function (a, b) { return a.number - b.number; });
+            if (fallback.every(function (item, index) { return item.number === index + 1; })) {
+              return fallback;
+            }
+          }
+        } catch (cacheError) {}
         fullAudioManifestPromise = null;
         throw error;
       });
