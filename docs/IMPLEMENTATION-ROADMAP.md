@@ -12,8 +12,8 @@
 - **Task 04:** Structural validator আছে এবং আগের audit-এ 114 surah/6,236 aligned entries ও Arabic comparison-এ 0 mismatch নথিভুক্ত। Bengali authoritative snapshot comparison এখনো বাকি; task open।
 - **Task 16:** Android JSON backup VIEW/SEND intent handoff source implementation যোগ করা হয়েছে; actual Android runtime round-trip Task 17-এ। 2026-12-17-এ shared-file ও shared-text read/write failure হলে partial cache file মুছে ফেলা এবং shared-text-এর UTF-8 byte size দিয়ে 2 MB limit enforce করা হয়েছে (commits `0727e3a`, `0a49022`); Android runtime test এখনো বাকি।
 - **Task 05–06:** ইচ্ছাকৃতভাবে চালানো হয়নি। Source/asset কাজ শেষ হলে size update ও manifest validation একবারে হবে।
-- **Task 07 validation progress:** GitHub Actions run `49860997497`-এ dependency install ও সব tracked JS syntax checks pass করেছে। Quran structural validator pass (114 surah / 6,236 aligned ayahs), theme contrast validator pass (8 presets, WCAG AA); update-manifest validator fail করেছে কারণ আগের finalization-এর পর `index.html`, `js/core.js`, `js/apps.js`, `manifest.json`, `quran-data.js`, `css/library.css`-এর Git blob size এবং total size stale। নির্দেশ অনুযায়ী Task 05-এর আগে size আপডেট করা হয়নি; তাই এই CI run-এ Android bundle/APK build ধাপগুলো skip হয়েছে।
-- **Task 07:** Quran/theme/syntax checks pass; full `npm test` এখনো fail, কারণ update-manifest size mismatch finalization পর্যন্ত unresolved।
+- **Task 07 validation progress:** GitHub Actions run `49874409760` (commit `0a49022`) একই ফল নিশ্চিত করেছে: dependency install ও সব tracked JS syntax checks pass; Quran structural validator pass (114 surah / 6,236 aligned ayahs), theme contrast validator pass (8 presets, WCAG AA)। `npm test` শুধু update-manifest validator-এ fail করেছে—`index.html`, `js/core.js`, `js/apps.js`, `manifest.json`, `quran-data.js`, `css/library.css`-এর Git blob size এবং total size stale। নির্দেশ অনুযায়ী Task 05-এর আগে size আপডেট করা হয়নি; তাই Android bundle/APK build ধাপগুলো skip হয়েছে।
+- **Task 07:** সর্বশেষ run `49874409760`-এ Quran/theme/syntax checks pass; full `npm test` শুধু update-manifest size mismatch-এর কারণে fail। Finalization পর্যন্ত এটি ইচ্ছাকৃতভাবে unresolved।
 
 ## P0 — Release blockers
 
