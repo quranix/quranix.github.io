@@ -1,6 +1,7 @@
 {
   "version": "v2.0.363",
   "changes": [
+    "Download Manager-এ download শুরু/refresh/storage error হলেও active job আটকে থাকে না; incomplete state save ব্যর্থ হলেও job release হয় এবং error দেখায়।",
     "Google Drive access-এর আগে sign-in ও Drive account-এর email identity মিলিয়ে যাচাই করা হয়; email যাচাই করা না গেলে token গ্রহণ করা হয় না।",
     "Sign-out-এর সময় native sign-out ব্যর্থ হলেও অ্যাপের local account/token state পরিষ্কার করা হয়।",
     "Offline অবস্থায় Google Drive backup/restore চেষ্টা করলে OAuth permission prompt না খুলে সরাসরি offline message দেখায়।",
@@ -58,7 +59,7 @@
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 119234
+      "bytes": 119782
     },
     {
       "url": "./data/topics-dictionary.js",
@@ -181,7 +182,7 @@
       "bytes": 428767
     }
   ],
-  "size_bytes": 9024981,
+  "size_bytes": 9025529,
   "manifest_version": 2,
   "platforms": {
     "browser": {
