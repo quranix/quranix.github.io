@@ -27,14 +27,38 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="content" />
                 <data android:scheme="file" />
-                <data android:mimeType="application/pdf" />\n                <data android:mimeType="application/epub+zip" />\n                <data android:mimeType="text/plain" />\n                <data android:mimeType="text/markdown" />\n                <data android:mimeType="text/x-markdown" />\n                <data android:mimeType="audio/mpeg" />\n                <data android:mimeType="audio/mp4" />\n                <data android:mimeType="audio/aac" />\n                <data android:mimeType="audio/ogg" />\n                <data android:mimeType="audio/wav" />\n                <data android:mimeType="audio/flac" />\n                <data android:mimeType="audio/webm" />\n
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/epub+zip" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/markdown" />
+                <data android:mimeType="text/x-markdown" />
+                <data android:mimeType="audio/mpeg" />
+                <data android:mimeType="audio/mp4" />
+                <data android:mimeType="audio/aac" />
+                <data android:mimeType="audio/ogg" />
+                <data android:mimeType="audio/wav" />
+                <data android:mimeType="audio/flac" />
+                <data android:mimeType="audio/webm" />
+
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" />
                 <data android:scheme="file" />
-                <data android:mimeType="application/pdf" />\n                <data android:mimeType="application/epub+zip" />\n                <data android:mimeType="text/plain" />\n                <data android:mimeType="text/markdown" />\n                <data android:mimeType="text/x-markdown" />\n                <data android:mimeType="audio/mpeg" />\n                <data android:mimeType="audio/mp4" />\n                <data android:mimeType="audio/aac" />\n                <data android:mimeType="audio/ogg" />\n                <data android:mimeType="audio/wav" />\n                <data android:mimeType="audio/flac" />\n                <data android:mimeType="audio/webm" />\n
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/epub+zip" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/markdown" />
+                <data android:mimeType="text/x-markdown" />
+                <data android:mimeType="audio/mpeg" />
+                <data android:mimeType="audio/mp4" />
+                <data android:mimeType="audio/aac" />
+                <data android:mimeType="audio/ogg" />
+                <data android:mimeType="audio/wav" />
+                <data android:mimeType="audio/flac" />
+                <data android:mimeType="audio/webm" />
+
             </intent-filter>
 
         </activity>
