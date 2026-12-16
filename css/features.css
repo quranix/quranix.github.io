@@ -7124,3 +7124,17 @@ body.bars-hidden .qx-tfp-scroll-controls { bottom: calc(20px + env(safe-area-ins
 /* Surah number badge */
 .qx-full-audio-page .qx-fa-num {width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;background:var(--qx-main-soft);color:var(--qx-main-color);font-size:14px;font-weight:700;line-height:1;}
 .qx-full-audio-page .qx-fa-row.current .qx-fa-num {background:var(--qx-main-color);color:var(--qx-on-main);}
+
+/* [REDUCED-MOTION-USER-PREFERENCE] start
+ * Apply the in-app reduced-motion preference as well as the OS preference.
+ * Keep state changes immediate and disable decorative motion.
+ */
+html.qx-reduced-motion,
+html.qx-reduced-motion * ,
+html.qx-reduced-motion *::before,
+html.qx-reduced-motion *::after {
+  scroll-behavior: auto;
+  animation: none;
+  transition: none;
+}
+/* [REDUCED-MOTION-USER-PREFERENCE] end */
