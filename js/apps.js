@@ -1819,12 +1819,19 @@ async function exportUserBackup(){
   const fname = `quranix-backup-${todayStr()}.json`;
   const CapP = window.Capacitor && window.Capacitor.Plugins;
   if (CapP && CapP.Filesystem && CapP.Share) {
+    let saved = null;
     try {
-      const r = await CapP.Filesystem.writeFile({ path: fname, data: text, directory: "CACHE", encoding: "utf8" });
-      await CapP.Share.share({ title: fname, url: r.uri });
+      saved = await CapP.Filesystem.writeFile({ path: fname, data: text, directory: "CACHE", encoding: "utf8" });
+      await CapP.Share.share({ title: fname, files: [saved.uri], dialogTitle: "Quranix ব্যাকআপ সংরক্ষণ করুন" });
       showToast("ব্যাকআপ ফাইল তৈরি হয়েছে");
       return;
-    } catch(e) { if (/cancel/i.test(String((e && e.message) || e))) return; }
+    } catch(e) {
+      if (/cancel/i.test(String((e && e.message) || e))) return;
+    } finally {
+      if (saved && typeof CapP.Filesystem.deleteFile === "function") {
+        try { await CapP.Filesystem.deleteFile({ path: fname, directory: "CACHE" }); } catch(cleanupError) {}
+      }
+    }
   }
   const blob = new Blob([text], { type: "application/json" });
   const url = URL.createObjectURL(blob);
