@@ -460,3 +460,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source check:** HadithBD's Tawheed Publication entry 6074 explicitly groups the narration as 6073–6074–6075 and provides the same Bengali and English matn found in Quranix 6074. Source: https://www.hadithbd.com/hadith/bukhari/6074
 - **Correction:** Kept the matching Bengali/English wording, replaced both auto-fill provenance markers with the exact grouped source, and removed the two stale TEXT_EMPTY flags. Arabic, sanad, grades, numbering and references were not changed.
 - **Result:** Bukhari schema-flagged records 56 → 55; six-collection total 306 → 305. Other flagged records remain open.
+
+
+## 4.12 — Bukhari 6174: unrelated English fallback replaced (2026-12-16)
+
+- **Record:** Chapter 0, hadith 6174.
+- **Problem:** The English field began with the separate Ibn Sayyad encounter narration from hadith 6173 and appended the later garden episode; its provenance explicitly said it was auto-filled from 6173. This did not match the concise Arabic matn and Bengali translation in record 6174.
+- **Source check:** HadithBD's Tawheed Publication entry 6174 gives the same garden episode as the Arabic and Bengali text: the Prophet ﷺ and Ubayy ibn Ka'b visit Ibn Sayyad's garden; Ibn Sayyad's mother calls out, causing him to stop murmuring. Source: https://www.hadithbd.com/hadith/bukhari/6174
+- **Correction:** Replaced the unrelated/combined English fallback with an English rendering of the source-matched 6174 matn; updated en_source and removed the stale English TEXT_EMPTY issue. Arabic and Bengali, sanad, grades, numbering and references were not changed.
+- **Result:** Bukhari schema-flagged records 55 → 54; six-collection total 305 → 304 (subject to a fresh full-repository scan).
