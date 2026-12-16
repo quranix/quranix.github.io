@@ -9,29 +9,12 @@ let qxUpdateInProgress = false;
 const LAZY_ASSETS = [
   './images/mushaf-madina-plain.svg',
   './images/mushaf-madina-rosette.svg',
-  './fonts/noorehuda.ttf',
-  './fonts/hind-siliguri-300.woff',
-  './fonts/hind-siliguri-500.woff',
-  './fonts/hind-siliguri-600.woff',
-  './fonts/hind-siliguri-700.woff',
-  './fonts/noto-naskh-arabic.woff',
-  './fonts/amiri-quran.woff2',
-  './fonts/scheherazade-new.ttf',
-  './fonts/noto-serif-bengali-400.woff2',
-  './fonts/noto-serif-bengali-700.woff2',
-  './fonts/kalpurush.woff2',
   './icons/icon-32x32.png',
   './icons/icon-48x48.png',
   './icons/icon-180x180.png',
   './icons/icon-maskable-192x192.png',
   './icons/icon-maskable-512x512.png',
   './icons/icon-512x512.png',
-  './js/doqx.js',
-  './libs/pdf.min.mjs',
-  './libs/pdf.worker.min.mjs',
-  './libs/wasm/jbig2.wasm',
-  './libs/wasm/openjpeg.wasm',
-  './libs/wasm/qcms_bg.wasm'
 ];
 
 // Precached when the service worker installs.
@@ -46,6 +29,17 @@ const CORE_ASSETS = [
   './fonts/material-symbols-rounded-w300.woff2',
   './fonts/islamic-icons.ttf',
   './fonts/hind-siliguri-400.woff',
+  './fonts/noorehuda.ttf',
+  './fonts/hind-siliguri-300.woff',
+  './fonts/hind-siliguri-500.woff',
+  './fonts/hind-siliguri-600.woff',
+  './fonts/hind-siliguri-700.woff',
+  './fonts/noto-naskh-arabic.woff',
+  './fonts/amiri-quran.woff2',
+  './fonts/scheherazade-new.ttf',
+  './fonts/noto-serif-bengali-400.woff2',
+  './fonts/noto-serif-bengali-700.woff2',
+  './fonts/kalpurush.woff2',
   './icons/icon-192x192.png',
   './icons/favicon.ico',
   './icons/apple-touch-icon.png',
@@ -69,6 +63,12 @@ const CORE_ASSETS = [
   './js/apps.js',
   './js/cloud-sync.js',
   './js/mushaf.js',
+  './js/doqx.js',
+  './libs/pdf.min.mjs',
+  './libs/pdf.worker.min.mjs',
+  './libs/wasm/jbig2.wasm',
+  './libs/wasm/openjpeg.wasm',
+  './libs/wasm/qcms_bg.wasm'
   './audio/surah-audio-manifest.json'
 ];
 
