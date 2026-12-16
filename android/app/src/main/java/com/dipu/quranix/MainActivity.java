@@ -166,7 +166,7 @@ public class MainActivity extends BridgeActivity {
         getBridge().getWebView().evaluateJavascript("window.qxNativeFileOpenReady === true", value -> {
             if (pendingFileOpenPayload == null) return;
             if ("true".equals(value)) {
-                getBridge().triggerWindowJSEvent("qxNativeFileOpen", "window", pendingFileOpenPayload);
+                getBridge().triggerWindowJSEvent("qxNativeFileOpen", pendingFileOpenPayload);
                 pendingFileOpenPayload = null;
             } else if (attempt < 80) {
                 getBridge().getWebView().postDelayed(() -> dispatchPendingFileOpen(attempt + 1), 250);
