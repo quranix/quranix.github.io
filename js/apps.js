@@ -1538,6 +1538,10 @@ window.qxAppBadge = (function(){
 
 // [BACKUP-RESTORE: export, import, reset] start
 function qxBuildBackupData(){
+  const mushafLayout = String(localStorage.getItem("qx_mushaf_layout") || "").replace(/^"|"$/g, "") === "madina15" ? "madina15" : "indopak15";
+  const mushafMaxPage = mushafLayout === "madina15" ? 604 : 610;
+  const savedMushafPage = parseInt(localStorage.getItem("qx_mushaf_page"), 10);
+  const mushafPage = Number.isInteger(savedMushafPage) && savedMushafPage >= 1 && savedMushafPage <= mushafMaxPage ? savedMushafPage : 1;
   return {
     app: "Quranix",
     version: 5,
@@ -1594,8 +1598,8 @@ function qxBuildBackupData(){
       asmaFav: lsGet("quranix_asma_fav", {}),
       asmaCount: lsGet("quranix_asma_count", {}),
       hadithDisplayOpts: lsGet("qx_hadith_display_opts", {ar:true,bn:true,en:true}),
-      mushafLayout: String(localStorage.getItem("qx_mushaf_layout") || "").replace(/^"|"$/g, "") === "madina15" ? "madina15" : "indopak15",
-      mushafPage: parseInt(localStorage.getItem("qx_mushaf_page"), 10) || 1,
+      mushafLayout: mushafLayout,
+       mushafPage: mushafPage,
       autoScrollSpeed: (function(){
         const saved = lsGet("qx_reader_auto_scroll", {});
         const speed = Number(saved && saved.speed);
