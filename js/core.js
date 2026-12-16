@@ -1125,7 +1125,6 @@ function renderMySpace(){
   const highlightsCount = (function(){ try{ const h=_ls("highlights",{}); return Object.keys(h).length; }catch(e){ return 0; } })();
   const notesCount = (function(){ try{ const n=_ls("notes",{}); return Object.keys(n).length; }catch(e){ return 0; } })();
   const historyCount = (function(){ try{ const rh=_ls("readingHistory",[]); return Array.isArray(rh)?rh.length:0; }catch(e){ return 0; } })();
-  const audioLast = (function(){ try{ return JSON.parse(localStorage.getItem("qx_last_audio")||"null"); }catch(e){ return null; } })();
   const savedCount = (function(){ try{ return (typeof saved !== "undefined" && saved && Array.isArray(saved.items)) ? saved.items.length : 0; }catch(e){ return 0; } })();
   const groups = [
     {
@@ -1141,7 +1140,6 @@ function renderMySpace(){
       title: "পাঠ ও কার্যক্রম",
       items: [
         { id:"history", icon:"history", title:"পাঠের ইতিহাস", sub: historyCount? (toBn(historyCount)+" টি সাম্প্রতিক পাঠ") : "সাম্প্রতিক পাঠের তালিকা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("history"); } },
-        { id:"audio_resume", icon:"play_circle", title:"অডিও চালিয়ে যান", sub: audioLast? ("সূরা "+audioLast.s+" · আয়াত "+audioLast.a) : "শেষ অডিও থেকে শুরু করুন", action:function(){ if(window.qxResumeLastAudio) { if(!window.qxResumeLastAudio()) showToast("কোনো অডিও ইতিহাস নেই"); } } },
         { id:"progress", icon:"query_stats", title:"পাঠের অগ্রগতি", sub:"পড়ার অগ্রগতি ও পরিসংখ্যান", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("progress"); } }
       ]
     },

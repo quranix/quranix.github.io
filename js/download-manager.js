@@ -507,9 +507,30 @@
         if (normalized.some(function (item, index) { return item.number !== index + 1; })) {
           throw new Error('সূরা অডিওর তালিকায় ১১৪টি সূরার ক্রম সঠিক নয়');
         }
+        try {
+          localStorage.setItem('qx_full_surah_audio_manifest', JSON.stringify(normalized));
+        } catch (error) {}
         return normalized;
       })
       .catch(function (error) {
+        try {
+          var cached = JSON.parse(localStorage.getItem('qx_full_surah_audio_manifest') || 'null');
+          if (Array.isArray(cached) && cached.length === 114) {
+            var cachedSeen = {};
+            var fallback = cached.map(function (item) {
+              var number = Number(item && item.number);
+              var file = String(item && item.file || '').trim();
+              if (!Number.isInteger(number) || number < 1 || number > 114 || !file || cachedSeen[number]) {
+                throw new Error('Cached audio manifest is invalid');
+              }
+              cachedSeen[number] = true;
+              return { number: number, file: file, bytes: Number(item && item.bytes) || 0 };
+            }).sort(function (a, b) { return a.number - b.number; });
+            if (fallback.every(function (item, index) { return item.number === index + 1; })) {
+              return fallback;
+            }
+          }
+        } catch (cacheError) {}
         fullAudioManifestPromise = null;
         throw error;
       });
@@ -574,7 +595,8 @@
         number: Number(number),
         url: fullAudioUrl(file),
         fileName: file,
-        allowMetered: meteredAllowed()
+        allowMetered: meteredAllowed(),
+        expectedBytes: item.bytes
       });
     }
 
@@ -600,8 +622,11 @@
         chunks.push(part.value);
         job.received += part.value.byteLength;
       }
-      if (job.total && !response.headers.get('content-encoding') && job.received < job.total) {
-        throw new Error('ডাউনলোড অসম্পূর্ণ হয়েছে, আবার চেষ্টা করুন');
+      if (job.total && !response.headers.get('content-encoding') && job.received !== job.total) {
+        throw new Error('ডাউনলোডের আকার সার্ভারের তথ্যের সঙ্গে মেলেনি; আবার চেষ্টা করুন');
+      }
+      if (item.bytes > 0 && job.received !== item.bytes) {
+        throw new Error('অডিও ফাইলের আকার manifest-এর সঙ্গে মেলেনি; অসম্পূর্ণ বা পরিবর্তিত ফাইল সংরক্ষণ করা হয়নি');
       }
 
       var cache = await caches.open(FULL_AUDIO_CACHE);
@@ -916,14 +941,14 @@
   async function networkAllowed() {
     keepStorage();
     var mode = networkMode();
-    if (mode === 'mobile') return true;
     var kind = await getConnectionKind();
+    if (kind === 'none') {
+      toast('ইন্টারনেট সংযোগ নেই');
+      return false;
+    }
+    if (mode === 'mobile') return true;
     if (mode === 'ask') {
       askMeteredApproved = false;
-      if (kind === 'none') {
-        toast('ইন্টারনেট সংযোগ নেই');
-        return false;
-      }
       if (kind === 'wifi') return true;
       var approved = await askDownloadNetwork(kind);
       if (!approved) return false;
@@ -933,10 +958,6 @@
     if (kind === 'wifi') return true;
     if (kind === 'cellular') {
       toast('ডাউনলোডের জন্য Wi-Fi লাগবে। মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
-      return false;
-    }
-    if (kind === 'none') {
-      toast('ইন্টারনেট সংযোগ নেই');
       return false;
     }
     toast('Wi-Fi সংযোগ শনাক্ত করা যাচ্ছে না। নিরাপত্তার জন্য ডাউনলোড বন্ধ রাখা হয়েছে। নেটওয়ার্ক শনাক্তকরণ সমর্থিত Wi-Fi সংযোগে আবার চেষ্টা করুন অথবা ডাউনলোড সেটিংসে মোবাইল ডেটা স্পষ্টভাবে নির্বাচন করুন।');
@@ -1316,6 +1337,9 @@
     try {
       job = await prepareJob(type, id, label);
       if (job) activeJob = job;
+    } catch (error) {
+      toast('ডাউনলোড শুরু করা যায়নি: ' + (error && error.message ? error.message : 'অজানা সমস্যা'));
+      return;
     } finally {
       startingJob = false;
     }
@@ -1371,19 +1395,20 @@
   async function executeJob(job) {
     var type = job.type;
     var id = job.id;
-    updatePackageRecord(job.key, {
-      type: type,
-      id: String(id),
-      label: job.label,
-      status: 'downloading',
-      done: 0,
-      total: job.total,
-      updated: new Date().toISOString()
-    });
-
-    await renderDownloadsPopup('refresh');
 
     try {
+      updatePackageRecord(job.key, {
+        type: type,
+        id: String(id),
+        label: job.label,
+        status: 'downloading',
+        done: 0,
+        total: job.total,
+        updated: new Date().toISOString()
+      });
+
+      await renderDownloadsPopup('refresh');
+
       if (type === 'translation') await downloadTranslation(id, job);
       if (type === 'tafsir') await downloadTafsir(id, job);
       if (type === 'audio') await downloadAudio(id, job);
@@ -1391,7 +1416,6 @@
 
       if (job.cancelled) throw new Error('cancelled');
 
-      job.finished = true;
       updatePackageRecord(job.key, {
         type: type,
         id: String(id),
@@ -1404,24 +1428,32 @@
       });
       toast(job.label + ' ডাউনলোড সম্পন্ন হয়েছে');
     } catch (error) {
-      job.finished = true;
       var cancelled = job.cancelled || error.message === 'cancelled' ||
         error.name === 'AbortError';
 
-      updatePackageRecord(job.key, {
-        status: cancelled ? 'paused' : 'incomplete',
-        done: job.done,
-        total: job.total,
-        bytes: job.bytes,
-        updated: new Date().toISOString()
-      });
+      try {
+        updatePackageRecord(job.key, {
+          status: cancelled ? 'paused' : 'incomplete',
+          done: job.done,
+          total: job.total,
+          bytes: job.bytes,
+          updated: new Date().toISOString()
+        });
+      } catch (storageError) {
+        console.warn('[QX Download Manager] Could not save incomplete package state:', storageError);
+      }
 
       toast(cancelled ? 'ডাউনলোড থামানো হয়েছে' :
         'ডাউনলোড সম্পূর্ণ হয়নি: ' + (error.message || 'অজানা সমস্যা'));
+    } finally {
+      job.finished = true;
+      if (activeJob === job) activeJob = null;
+      try {
+        await renderDownloadsPopup('refresh');
+      } catch (renderError) {
+        console.warn('[QX Download Manager] Could not refresh download list:', renderError);
+      }
     }
-
-    activeJob = null;
-    await renderDownloadsPopup('refresh');
   }
 
   function jobBusy() {

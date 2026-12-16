@@ -24,7 +24,7 @@ import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.Identity;
 import com.google.android.gms.common.api.Scope;
 
-import java.util.Collections;
+import java.util.Arrays;
 
 public class MainActivity extends BridgeActivity {
     private ActivityResultLauncher<IntentSenderRequest> driveAuthorizationLauncher;
@@ -67,8 +67,9 @@ public class MainActivity extends BridgeActivity {
 
         pendingDriveAuthorizationCall = call;
         AuthorizationRequest request = AuthorizationRequest.builder()
-                .setRequestedScopes(Collections.singletonList(
-                        new Scope("https://www.googleapis.com/auth/drive.appdata")
+                .setRequestedScopes(Arrays.asList(
+                        new Scope("https://www.googleapis.com/auth/drive.appdata"),
+                        new Scope("https://www.googleapis.com/auth/userinfo.email")
                 ))
                 .build();
 
@@ -128,7 +129,6 @@ public class MainActivity extends BridgeActivity {
 
         JSObject response = new JSObject();
         response.put("accessToken", accessToken);
-        response.put("email", signedInEmail);
         call.resolve(response);
     }
 }

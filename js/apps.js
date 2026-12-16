@@ -6687,11 +6687,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   "use strict";
 
   const CACHE_NAME = "quranix-full-surah-audio-v1";
-  const MANIFEST_URL = "audio/surah-audio-manifest.json";
   const audio = new Audio();
   audio.preload = "auto";
-  let manifestPromise = null;
-  let manifestRows = [];
   let currentSurah = 0;
   let objectUrl = null;
   let requestToken = 0;
@@ -6844,39 +6841,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (typeof window.qxUpdateFullSurahAudioPage === "function") window.qxUpdateFullSurahAudioPage();
   }
 
-  function loadManifest(){
-    if (manifestPromise) return manifestPromise;
-    manifestPromise = fetch(MANIFEST_URL, { cache: "no-store" })
-      .then(response => {
-        if (!response.ok) throw new Error("Manifest HTTP " + response.status);
-        return response.json();
-      })
-      .then(rows => {
-        if (!Array.isArray(rows) || rows.length !== 114) {
-          throw new Error("Manifest must contain 114 surahs");
-        }
-        manifestRows = rows
-          .map(item => ({ number: Number(item.number), file: String(item.file || "") }))
-          .filter(item => item.number >= 1 && item.number <= 114 && item.file)
-          .sort((a,b) => a.number - b.number);
-        if (manifestRows.length !== 114) throw new Error("Manifest entries are incomplete");
-        try { localStorage.setItem("qx_full_surah_audio_manifest", JSON.stringify(manifestRows)); } catch(e) {}
-        return manifestRows;
-      })
-      .catch(error => {
-        try {
-          const saved = JSON.parse(localStorage.getItem("qx_full_surah_audio_manifest") || "null");
-          if (Array.isArray(saved) && saved.length === 114) {
-            manifestRows = saved;
-            return manifestRows;
-          }
-        } catch(e) {}
-        manifestPromise = null;
-        throw error;
-      });
-    return manifestPromise;
-  }
-
   async function playFromCache(url, token){
     if (!window.caches || token !== requestToken) return false;
     try {
@@ -6900,7 +6864,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (cacheFallbackTried || token !== requestToken) return false;
     cacheFallbackTried = true;
     try {
-      const rows = await loadManifest();
+      const rows = await window.qxSurahAudioDownloads.manifest();
       if (token !== requestToken) return false;
       const item = rows.find(row => row.number === number);
       if (item && await playFromCache(audioUrl(item.file), token)) return true;
@@ -6927,7 +6891,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     syncButtons();
 
     try {
-      const rows = await loadManifest();
+      const rows = await window.qxSurahAudioDownloads.manifest();
       if (token !== requestToken) return;
       const item = rows.find(row => row.number === number);
       if (!item) throw new Error("Surah audio not found in manifest");
@@ -6995,7 +6959,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     if (currentSurah === number && audio.src) {
       if (audio.paused) {
         try { await audio.play(); } catch(e) {
-          const rows = await loadManifest().catch(() => []);
+          const rows = await window.qxSurahAudioDownloads.manifest().catch(() => []);
           const item = rows.find(row => row.number === number);
           if (item) await playFromCache(audioUrl(item.file), requestToken);
         }
@@ -7120,7 +7084,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   });
 
   // Prepare the manifest before the page opens so play starts quickly when the button is pressed.
-  loadManifest().catch(() => {});
+  window.qxSurahAudioDownloads.manifest().catch(() => {});
 })();
 // [FULL-SURAH-AUDIO-PLAYER] end
 

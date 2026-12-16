@@ -16,7 +16,10 @@
   - [ ] Runtime: Wi-Fi connect/disconnect rapid sequence, registration failure then retry, already-installed PWA, Android WebView ও offline restart পরীক্ষা।
   - **Blocker:** real browser/Android network transition ও Service Worker lifecycle runtime নেই; source fix deploy হয়েছে, কিন্তু offline cache recovery প্রমাণিত নয়।
 - [ ] **04.** Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা।
+  - **Source fix (commit `300e568`):** Download Manager-এর `networkAllowed()` এখন network mode যাই হোক আগে offline state পরীক্ষা করে; Mobile Data mode আর offline অবস্থায় download শুরু করতে দেয় না। এটি source-level correction; runtime matrix এখনো pending.
   - [ ] Runtime addendum: active download চলাকালে Wi-Fi→offline, Wi-Fi→unknown, Wi-Fi→cellular; offline→online; unknown→Wi-Fi; Mobile/Ask/Wi-Fi settings অনুযায়ী pause/resume এবং partial package/cache integrity পরীক্ষা।
+  - **Source hardening (commit `24ee6a9`):** `runPackage()` এখন setup/network-check exception user-visible error-এ ধরে; `executeJob()`-এর storage/render setup-সহ পুরো lifecycle `try/catch/finally`-এ, ফলে quota/localStorage/render failure হলেও active job release হয়। Incomplete-state write ব্যর্থ হলেও cleanup ও UI refresh চেষ্টা হয়। Runtime fault injection pending.
+  - **Full-surah audio integrity (commits `68a3d48`, `917a5a9`):** Browser download এখন manifest-এর expected byte count-এর সঙ্গে received bytes exact match না হলে Cache Storage-এ file রাখে না। Android DownloadManager-এ expected size persist হয়; completed public file-এর actual size expected এবং DownloadManager-reported size—দুটির সঙ্গে না মিললে সেটি complete/playable হিসেবে দেখায় না। Native enqueue URL path-কে exact manifest filename-এর সঙ্গেও bind করে। Browser/Android corrupted-response runtime tests pending.
   - [ ] Runtime matrix: Wi-Fi ও Ethernet-এ update/download/registration; mobile data ও unknown-এ block; offline-এ fetch/download fail এবং cached app/data preservation; প্রতিটি অবস্থায় user-visible message পরীক্ষা।
   - **Blocker:** browser/device runtime ও DevTools access নেই; source matrix-কে পাঁচ অবস্থার runtime acceptance হিসেবে ধরা হয়নি।
 - [ ] **06.** Fresh install থেকে update পরীক্ষা।
@@ -121,9 +124,16 @@
   - [ ] Runtime: first install-এর সময় network drop, incomplete core cache, online ফিরলে retry/update এবং offline navigation পরীক্ষা।
   - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
 - [ ] **55.** Android Studio থেকে APK build।
-  - [ ] Release prep: APK build-এর আগে Android `versionCode` monotonic ভাবে বাড়ানো ও `versionName` intended APK release-এর সঙ্গে align করা।
-  - [ ] Runtime/CI: `./gradlew assembleDebug`/Android Studio build, APK artifact existence, package ID/version এবং install-launch পরীক্ষা।
-  - **Blocker:** Gradle/Android SDK build ও device install এখনো চালানো হয়নি।
+  - **Release alignment (2026-12-16):** `index.html`, `sw.js` cache key, `update.json`, Android `versionCode`/`versionName` ও CI artifact label একসঙ্গে `2.0.365`-এ bump করা হয়েছে; PWA manual updater যেন নতুন release শনাক্ত করে এবং নতুন SW cache আলাদা থাকে.
+  - **Release 2.0.365 (commits `c59407b`, `e3580ba`, `fd6d907`, `5eb9349`, `ba2da58`):** full-surah audio integrity guard যোগ হওয়ায় PWA meta, SW cache, Android versionCode/name, CI artifact label ও update manifest একসঙ্গে `2.0.365` করা হয়েছে; `update.json` file byte count ও total recalculated. CI pending.
+  - **Follow-up release alignment (2026-12-16):** 2.0.363 ইতিমধ্যে deploy/update channel-এ যাওয়ার পর Cloud Sync ও Download Manager-এর নতুন fixes যোগ হওয়ায় একই version-এ আটকে না রেখে PWA/SW/Android version একসঙ্গে `2.0.365` করা হয়েছে; আগের 2.0.363 artifact history হিসেবে রাখা হয়েছে.
+  - **Previous 2.0.363 CI build passed (run `49798144727`, commit `24ee6a9`):** JavaScript syntax, Quran/theme validators, Android bundle assertions, SDK setup, Capacitor sync, Gradle `assembleDebug` ও artifact upload সফল। Artifact `Quranix-v2.0.363-debug-apk` (11,357,309 bytes; SHA-256 `aecc0b7c8b673c225c8bbb444d3e3d96e330eca9a2f155158f74ea4da39fb8a4`).
+  - **Latest CI build passed (run `49798689834`, commit `f464faf`):** JavaScript syntax, Quran/theme validators, Android bundle assertions, SDK setup, Capacitor sync, Gradle `assembleDebug` ও artifact upload সফল। Artifact `Quranix-v2.0.364-debug-apk` (11,357,324 bytes; SHA-256 `9319b2d15841df617353558adf3043317fa6772f06f805688e9549fe8d3903ab`).
+  - **Local test command (commit `2129a75`):** `npm test` now runs all three validators—Quran structure, theme contrast and update manifest/Android release alignment—so the same release consistency checks can run locally.
+  - **Validator strengthened (commits `f2c5f31`, `fecf496`):** `validate:update` এখন manifest version-এর সঙ্গে Android `versionName`, positive `versionCode` এবং CI APK artifact label-ও মিলিয়ে দেখে; PWA/SW/Android release drift ধরা পড়বে। CI run `49798960860` (`fecf496`) passed.
+  - [ ] Runtime: APK install-launch, package ID/version on device এবং PWA upgrade/install পরীক্ষা।
+  - **Android CI integration (commit `6480e90`, run `49799342496`, attempt 2):** `npm test`-এর তিন validator, JavaScript syntax, bundle assertions, Android SDK setup, Capacitor sync, Gradle `assembleDebug` ও APK artifact upload—সব pass করেছে. Maven Central HTTP 429-এর পর job rerun করে build সফল হয়েছে.
+  - **Blocker:** CI APK build প্রমাণিত; device install-launch ও Android Studio local build এখনো pending.
 - [ ] **56.** Tracker assets offline পরীক্ষা।
 - [ ] **57.** Mushaf, Tafsir, Hadith ও audio runtime পরীক্ষা।
 - [ ] **58.** Android backup/restore পরীক্ষা।
@@ -145,6 +155,8 @@
   - **Source + isolated runtime:** rollback-এর প্রতিটি remove/restore operation এখন error-aware; শেষে আগের সব key-এর মান মিলিয়ে যাচাই হয়। Node simulation-এ সফল import, মাঝপথে ব্যর্থতার পর পূর্বের/অনুপস্থিত key পুনরুদ্ধার, এবং rollback ব্যর্থতা শনাক্ত—তিনটি scenario পাস।
 - [ ] **70.** Signed-out, signed-in, Drive permission denied/expired, offline, quota/error ও account-switch অবস্থায় backup/restore পরীক্ষা।
   - [ ] Runtime matrix: Guest/signed-out controls, signed-in upload/restore, denied ও expired Drive permission, offline/reconnect, Drive quota/API error, এবং account A → account B switch-এর পর পুরোনো token ব্যবহার না হওয়া যাচাই।
+  - **Source fixes (commit `0f70954`):** offline state এখন `getDriveToken()`/OAuth-এর আগেই পরীক্ষা হয়; network check token request-এর পরও পুনরায় চলে। Native sign-out ব্যর্থ হলেও `finally` block local user/token/signature state clear করে, pending auto-backup timer cancel করে এবং UI update emit করে। Browser/Drive runtime verification pending.
+  - **Identity hardening (commits `f2bbeb4`, `c77f8b6`, `afe11ff`, `8040a60`):** Native sign-in-এ email না এলে session গ্রহণ করা হয় না; Native Drive authorization-এ `userinfo.email` scope চেয়ে actual Drive access token দিয়ে Google userinfo endpoint যাচাই করা হয়; Web ও Native—দুই path-এই sign-in email-এর সঙ্গে Drive token-এর email match বাধ্যতামূলক। Email অনুপস্থিত/mismatch হলে token গ্রহণ করা হয় না.
   - **Source audit:** Account বদলালে web/native sign-in path-এ আগের Drive token ও backup signature invalid করা হয়; sign-out-এও token/signature/pending state clear হয়। Drive 401-এ expired permission এবং 403-এ access denial আলাদা করে দেখায়; offline ও network fetch failure-এ স্পষ্ট বার্তা দেয়।
   - **Blocker:** বাস্তব Google OAuth/Drive account, permission revoke, quota এবং network fault injection ছাড়া end-to-end runtime acceptance বাকি।
 - [ ] **71.** Runtime accessibility acceptance — source-level fixes complete; browser runtime verification pending.
@@ -156,7 +168,7 @@
   - **Blocker:** এই কাজের session-এ connected browser extension/originating browser context পাওয়া যায়নি; তাই live viewport, keyboard-only ও screen-reader ফলাফল অনুমান করে pass mark করা হয়নি।
 - [ ] **72.** Light/Dark/System theme contrast এবং user font scaling-এর runtime পরীক্ষা।
   - **Preset calculation (2026-12-16):** আটটি built-in theme-এ WCAG contrast হিসাব পুনরায় চালানো হয়েছে। text/background সর্বনিম্ন 8.48:1, text/card সর্বনিম্ন 7.77:1, accent/card সর্বনিম্ন 4.68:1—তিন pair-ই 4.5:1 AA threshold পাস। এটি JSON token calculation; rendered component/font scaling নয়.
-  - **Automated preset audit added (commit `a9c670d`, CI integration `10272c9`):** `scripts/validate-theme-contrast.mjs` checks each built-in theme's text/background, text/card and accent/card contrast against WCAG AA 4.5:1. CI run #56 (`abbffba`) passed; `npm test` now runs both structural validators locally. This does not test rendered components or font scaling.
+  - **Automated preset audit added (commit `a9c670d`, CI integration `10272c9`):** `scripts/validate-theme-contrast.mjs` checks each built-in theme's text/background, text/card and accent/card contrast against WCAG AA 4.5:1. CI run #56 (`abbffba`) passed; `npm test` now runs Quran structure, theme contrast and update-manifest/release alignment validators locally. This does not test rendered components or font scaling.
   - [ ] Browser runtime-এ Light/Dark/System switch, high-contrast rendering এবং settings/reader/feature pages-এ font scaling ও clipping পরীক্ষা।
   - **সীমাবদ্ধতা:** এটি token/preset-এর static contrast audit; সব UI component-এর rendered contrast, image theme, focus/disabled states এবং বাস্তব font scaling layout acceptance নয়।
 - [ ] **75.** Android bundle exclusion ও Hadith/Audio/Mushaf online-offline behavior সম্পূর্ণ runtime acceptance।
@@ -168,6 +180,7 @@
   - **CI verification (commit `27017cb`):** Android web bundle generation ও automated content assertions pass—required core/Mushaf assets present, Hadith/district source folders absent, MP3 count zero, audio manifest 114 entries, Indo-Pak 610 pages, Madina 604 pages, metadata v2 এবং plain SVG assets non-empty। এটি bundle-content check; device offline/runtime behavior নয়.
   - **Blocker:** এই execution environment-এ Android emulator/device নেই; তাই CI/source audit-কে runtime pass হিসেবে দেখানো হয়নি।
 - [ ] **77.** Service Worker cache behavior-এর সম্পূর্ণ runtime acceptance।
+  - **Source fix (commit `6c6c342`):** `refreshCachedAsset()` এখন 304/network-failure fallback-কে successful ধরে না, যদি পুরোনো asset নতুন cache-এ সত্যিই copy না হয়ে থাকে। আগে `cache.put()` failure swallow হওয়ার পরও `previous` truthy থাকায় required core asset missing থাকা সত্ত্বেও install pass করতে পারত। Runtime install-failure/rollback test এখনো pending.
   - [ ] Fresh install: core asset precache completion, offline cold start এবং required core asset fetch failure-এ install rollback পরীক্ষা।
   - [ ] Lazy asset: প্রথমবার online load-এর পর offline reload; নতুন SW version-এ cached asset 200/304/failed revalidation path পরীক্ষা।
   - [ ] Browser DevTools-এ cache contents, active/waiting worker, controller change এবং old cache cleanup পরীক্ষা।

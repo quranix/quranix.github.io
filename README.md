@@ -80,7 +80,7 @@ Quranix-এর default network policy Wi-Fi-only এবং unknown network-এ f
 | `data/hadith/` | ছয় গ্রন্থের হাদিসের chunk ফাইল (প্রতি গ্রন্থের আলাদা ফোল্ডার) |
 | `data/tafsir-groups.js` | তাফসিরের আয়াত-গুচ্ছের সূচি (তাফসিরের লেখা নেই, শুধু কোন আয়াত একসাথে) |
 | `data/mushaf-*.json` | মুসহাফের পেজ-লাইন ডেটা ও meta |
-| `data/districts/` | জেলার ছবি; কোন জেলার কোন ছবি তা `data/district.js`-এ ঠিক করা |
+| `data/districts/` | জেলার WebP ছবি; কোন জেলার কোন ছবি তা `data/district.js`-এ ঠিক করা; ব্রাউজারে প্রয়োজনমতো lazy-load হয়, Android bundle-এ থাকে না |
 
 ### Assets ও docs
 
