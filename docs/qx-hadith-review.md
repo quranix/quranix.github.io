@@ -892,3 +892,10 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - Restored the Fadl bin As-Sabbah → Sufyan → Ibn al-Munkadir → Jabir chain, retaining the same-matn Bengali explanation and clarifying the alternate-chain note. Removed the stale language flags.
 
 - **Cumulative validation:** Tirmidhi Arabic-empty 58 → 54; schema-flagged 99 → 86. Six-collection totals: Arabic-empty 144; schema-flagged 266. Chapter 47 still has 2953.2 unresolved; chapter 3 has 455 and 457 unresolved. No uncertain duplicate or numbering was guessed.
+
+
+## 4.60 — Tirmidhi chapter 48: complete ten Bengali translations (2026-12-16)
+
+- **Records:** 3604 and variants 3604.02–3604.1 (ten records total).
+- **Changes:** Added Bengali translations from each record's Arabic for the supplications seeking refuge, evening protection, gratitude, answered prayer, asking Allah for needs, good opinion of Allah, and related narrations. Preserved each record's own chain and grading note; no Arabic, English, grade or reference fields were altered. Removed the ten stale Bengali fallback flags.
+- **Validation:** Chapter 48 remains 244 records and now has zero schema flags. Tirmidhi Arabic-empty remains 54; schema-flagged 86 → 76. Six-collection totals: Arabic-empty 144; schema-flagged 256.
