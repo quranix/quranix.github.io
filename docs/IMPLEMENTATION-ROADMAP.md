@@ -124,11 +124,6 @@
 - [ ] **R10. Accessibility/theme:** keyboard/focus, contrast, Light/Dark/System এবং font scaling।
 
 
-## Dependency security follow-up — 2026-12-17
-
-- CI run `49876894817`-এ `npm ci` সফল হলেও **1 high severity vulnerability** warning দিয়েছে। Lockfile-এ `tar@7.5.24` পাওয়া গেছে, যা `@capacitor/cli@9.1.1`-এর transitive dev dependency (`tar ^7.5.3`)। 2026-12-17-এর advisory lookup-এ `tar@7.5.24`-এর জন্য নতুন high-severity advisory এবং `8.0.2+` remediation floor দেখা গেছে। তবে npm-এর পূর্ণ `npm audit --json` output CI log-এ নেই; তাই exact advisory-to-warning attribution এখনো confirm করা হয়নি।
-- [x] **47.** `@capacitor/cli` 9.2.0 exact version-এ pin এবং lockfile-এ `tar@8.1.9` (CLI dependency range `^8.0.2`) বসানো হয়েছে; CI-তে `npm audit --audit-level=high` বাধ্যতামূলক। CI run `49878419218`-এ `npm ci` pass ও audit-এ 0 vulnerabilities নিশ্চিত; run `49879776756`-এ Capacitor Android sync ও debug APK build সফল। পরবর্তী workflow-তে APK build final verification পর্যন্ত স্থগিত (commit `59f87e7`); dependency remediation ও CLI compatibility verification সম্পন্ন।
-
 ## Source review — ইতিমধ্যে implementation পাওয়া গেছে
 
 নিচের কাজগুলো implementation backlog থেকে বাদ দেওয়া হয়েছে; এগুলোকে নতুন করে implement করার task হিসেবে পুনরায় যোগ করা যাবে না। সংশ্লিষ্ট runtime acceptance উপরের checklist-এ আছে।
