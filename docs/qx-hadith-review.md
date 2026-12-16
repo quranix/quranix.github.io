@@ -451,3 +451,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source check:** HadithBD's Tawheed Publication entries 5710 and 5711 present the same Bengali and English matn for the grouped narration 5709–5711. The Arabic matn in both Quranix records matches that report. Source: https://www.hadithbd.com/hadith/bukhari/5710 and https://www.hadithbd.com/hadith/bukhari/5711
 - **Correction:** Replaced both fallback Bengali/English fields with the source-matched text; updated bn_source/en_source; removed the four stale TEXT_EMPTY language flags across the two records. Arabic, sanad, grades, numbering and references were not changed.
 - **Result:** Bukhari schema-flagged records 58 → 56; six-collection total 308 → 306. Other flags remain open; this is not completion of Bukhari Phase 2.
+
+
+## 4.11 — Bukhari 6074: grouped Bengali/English matn provenance verified (2026-12-16)
+
+- **Record:** Chapter 0, hadith 6074.
+- **Problem:** Bengali and English fields were auto-filled from the preceding record, so their provenance was not reliable even though the displayed matn appeared to match.
+- **Source check:** HadithBD's Tawheed Publication entry 6074 explicitly groups the narration as 6073–6074–6075 and provides the same Bengali and English matn found in Quranix 6074. Source: https://www.hadithbd.com/hadith/bukhari/6074
+- **Correction:** Kept the matching Bengali/English wording, replaced both auto-fill provenance markers with the exact grouped source, and removed the two stale TEXT_EMPTY flags. Arabic, sanad, grades, numbering and references were not changed.
+- **Result:** Bukhari schema-flagged records 56 → 55; six-collection total 306 → 305. Other flagged records remain open.
