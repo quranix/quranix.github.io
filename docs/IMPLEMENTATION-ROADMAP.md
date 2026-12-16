@@ -35,19 +35,14 @@
   - [ ] Runtime matrix: Wi-Fi ও Ethernet-এ update/download/registration; mobile data ও unknown-এ block; offline-এ fetch/download fail এবং cached app/data preservation; প্রতিটি অবস্থায় user-visible message পরীক্ষা।
   - **Blocker:** browser/device runtime ও DevTools access নেই; source matrix-কে পাঁচ অবস্থার runtime acceptance হিসেবে ধরা হয়নি।
 - [ ] **06.** Fresh install থেকে update পরীক্ষা।
-  - [x] Source review: নতুন origin-এ previous app cache/`UPDATE_SYSTEM_MARKER` না থাকলে SW install `CORE_ASSETS` batch-এ network থেকে fetch করে; required core asset ব্যর্থ হলে নতুন cache delete করে install fail হয়, সব সফল হলে marker লিখে `skipWaiting()` করে।
-  - [x] Source review: fresh install-এ `index.html` meta version ও `update.json` version compare হয়; একই version হলে `available=false`, নতুন version হলে PWA/Android-এ manual update prompt এবং normal browser-এ automatic update path চালু হয়।
-  - [x] Source review: update manifest-এ path, duplicate, byte size ও total size validate হয়; SW আবার scope/origin, core asset coverage ও actual downloaded bytes যাচাই করে।
-  - [x] Source review: update transaction আগের cache copy করে নতুন cache-এ staged update তৈরি করে; failure হলে নতুন cache delete করে, পুরোনো cache activate থাকা পর্যন্ত current app cache হিসেবে থাকে।
-  - [ ] Runtime: cleared site data/fresh profile → online install → SW install/activate/controller → all core assets cached → app reload/offline cold start; same-version manifest-এ false update এবং higher-version manifest-এ correct update prompt পরীক্ষা।
+  - [x] Source review: নতুন origin-এ previous app cache/marker না থাকলে Service Worker `CORE_ASSETS` batch করে precache করে; required asset ব্যর্থ হলে নতুন cache delete করে install fail, সব সফল হলে marker লিখে `skipWaiting()` করে।
+  - [x] Source review: install-এর পর app `index.html` version ও `update.json` version compare করে; same version-এ update নেই, higher version-এ PWA manual prompt ও normal browser auto-update path।
+  - [x] Manifest cross-check: ২৮টি `CORE_ASSETS` entry-র মধ্যে root `./` বাদে বাকি ২৭টিই ৪১-entry update manifest-এ আছে; declared `size_bytes` ও file bytes sum দুটোই 9,018,690; HTML ও manifest version দুটোই `v2.0.362`।
+  - [x] Source review: update worker path/origin/scope, core asset coverage, duplicate URL ও expected byte count validate করে; নতুন cache staged হয়, failure-এ staged cache delete হয়।
+  - [ ] Runtime: cleared site data/fresh profile → online install → SW install/activate/controller → core assets cached → app reload/offline cold start; same-version manifest-এ false update এবং higher-version manifest-এ correct update prompt পরীক্ষা।
   - [ ] Runtime: install-এর সময় core asset 404/network failure, quota/storage failure ও first-load network loss; partial cache cleanup এবং retry/fresh install recovery পরীক্ষা।
-  - **Blocker:** fresh browser profile/site-data reset, network interception ও offline cold-start runtime test করা হয়নি; source review install/update success প্রমাণ করে না।
-  - [x] Source review: fresh registration-এ Service Worker প্রথম install-এ `CORE_ASSETS` precache করে, marker লেখে এবং `skipWaiting()` ডাকে; required asset ব্যর্থ হলে নতুন cache delete করে install fail করে।
-  - [x] Source review: app load-এ Wi-Fi/Ethernet শনাক্ত হলে registration-এর পর `update.json` check হয়; সাধারণ browser-এ available update auto-install, installed PWA-তে manual update flow।
-  - [x] Version check: বর্তমান `index.html` app version ও `update.json` manifest version দুটোই `v2.0.362`; বর্তমান production snapshot-এ fresh install-এর পর নতুন version দেখানোর কথা নয়।
-  - [ ] Runtime: clean browser profile-এ fresh install, SW install/activate, সব required core cache, app restart এবং offline cold start পরীক্ষা।
-  - [ ] পুরোনো staged app version থেকে current manifest-এ update available detection, browser auto-update/PWA manual update, controller change ও post-update offline launch পরীক্ষা।
-  - **Blocker:** connected browser/DevTools runtime নেই; current app/manifest version একই হওয়ায় বাস্তব update path যাচাই করতে আলাদা পুরোনো-version staging-ও প্রয়োজন।
+  - [ ] Runtime: পুরোনো staged app version থেকে current manifest-এ browser auto-update/PWA manual update, controller change ও post-update offline launch পরীক্ষা।
+  - **Blocker:** fresh browser profile/site-data reset, network interception ও offline cold-start runtime test করা হয়নি; current HTML/manifest version একই হওয়ায় higher-version update path যাচাই করতে আলাদা পুরোনো-version staging প্রয়োজন।
 - [ ] **07.** আগের version/cache থেকে current version-এ update পরীক্ষা।
   - [x] Source review: নতুন SW install-এর সময় previous app cache খুঁজে `UPDATE_SYSTEM_MARKER` থাকলে নতুন SW-কে waiting অবস্থায় রাখে; user update action না দেওয়া পর্যন্ত নতুন app cache activate করে না।
   - [x] Source review: update message এলে previous cache-এর সব entry নতুন version cache-এ copy হয়; আগের lazy assets-ও revalidate হয়; manifest-এর সব file নতুন করে fetch ও exact byte count যাচাই করে store হয়।
