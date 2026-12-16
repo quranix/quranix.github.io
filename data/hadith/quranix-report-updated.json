@@ -82,8 +82,8 @@
       ],
       "hasChapterZero": false,
       "sizeMB": 15.67,
-      "emptyArabic": 74,
-      "schemaFlaggedRecords": 129
+      "emptyArabic": 72,
+      "schemaFlaggedRecords": 127
     }
   },
   "language": {
@@ -91,9 +91,9 @@
     "emptyBn": 0,
     "emptyEn": 0,
     "bnWithArabic": 2540,
-    "emptyArabic": 164,
-    "schemaFlaggedRecords": 309,
-    "recordLevelAudit": "2026-12-16: before Phase 2, all 63 Bukhari schema-flagged records from the prior 314-row TSV were rechecked in their current chapter files. Ibn Majah 1928 (the sole REAL_MISSING row) was source-verified and its Arabic text restored; current schema-flagged total is 313. 2026-12-16: Bukhari hadith 5710, 5711, 5774 and 6174 Arabic fields source-restored; hadith 5774 Bengali/English text corrected against HadithBD. Bukhari Arabic-empty=5, schema-flagged=62; collection totals updated. 2026-12-16: Bukhari remaining Arabic-empty records 5712, 5775, 6074, 6075 and 6175 source-restored; English mismatch corrected for 5712 and 6175. Bukhari Arabic-empty=0, schema-flagged=60; six-collection totals Arabic-empty=164, schema-flagged=310. 2026-12-16: raw scan of all 98 Bukhari chapter files found 61 records with non-empty text_schema_issues (one more than the previous report snapshot of 60); after source-verifying and correcting Bengali for records 183 and 221, count is 59. Six-collection flagged total: 309."
+    "emptyArabic": 162,
+    "schemaFlaggedRecords": 307,
+    "recordLevelAudit": "2026-12-16: before Phase 2, all 63 Bukhari schema-flagged records from the prior 314-row TSV were rechecked in their current chapter files. Ibn Majah 1928 (the sole REAL_MISSING row) was source-verified and its Arabic text restored; current schema-flagged total is 313. 2026-12-16: Bukhari hadith 5710, 5711, 5774 and 6174 Arabic fields source-restored; hadith 5774 Bengali/English text corrected against HadithBD. Bukhari Arabic-empty=5, schema-flagged=62; collection totals updated. 2026-12-16: Bukhari remaining Arabic-empty records 5712, 5775, 6074, 6075 and 6175 source-restored; English mismatch corrected for 5712 and 6175. Bukhari Arabic-empty=0, schema-flagged=60; six-collection totals Arabic-empty=164, schema-flagged=310. 2026-12-16: raw scan of all 98 Bukhari chapter files found 61 records with non-empty text_schema_issues (one more than the previous report snapshot of 60); after source-verifying and correcting Bengali for records 183 and 221, count is 59. Six-collection flagged total: 309. 2026-12-16: Tirmidhi 1208 and 1209 were source-verified against Sunnah.com (Book 14, Hadith 5 and 7); restored their distinct Arabic matn and corrected Bengali/English text that had been auto-filled from the preceding hadith. Tirmidhi Arabic-empty=72, schema-flagged=127; six-collection totals Arabic-empty=162, schema-flagged=307."
   },
   "integration": {
     "status": "Historical snapshot from 2026-05-13; not re-audited in the 2026-12-15 record-level data pass."
