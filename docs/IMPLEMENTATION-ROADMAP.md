@@ -194,6 +194,7 @@
 - [ ] **83.** Quran data-এর reproducible source ও generation workflow পুনরুদ্ধার।
   - **CI validator fix:** প্রথম CI execution-এ assignment regex-এর escaping error ধরা পড়ে; `8392f62`-এ escaping ঠিক করা এবং `abbffba`-এ comment false-match এড়াতে assignment line anchor করা হয়েছে। CI run #56-এ Quran ও theme validator—দুটিই pass করেছে.
   - **Repeatable structural validator added (commit `ce61ba3`, CI integration `2202d6d`):** `scripts/validate-quran-data.mjs` parses the embedded payload and checks 114 ordered surahs, metadata alignment, non-empty Arabic/Bengali ayahs and 6,236 total ayahs. CI run #56 (`abbffba`) passed; `npm test` and `npm run validate:quran` are available. Source edition/provenance and redistribution permission remain unverified.
+  - **Text anomaly scan (2026-12-16):** Bengali array-তে embedded `?####;` artifact-সহ ১৭টি ayah entry পাওয়া গেছে। এটি আগের রিপোর্ট করা ২৭টি location-এর সঙ্গে এখনো মেলেনি; upstream edition/snapshot যাচাই না করে কোনো অনুবাদ অনুমান করে বদলানো হয়নি।
   - [ ] Exact upstream edition IDs, Arabic script edition, response schema ও source snapshot timestamp/hash যাচাই; বর্তমান bundled Arabic/Bengali text-এর সঙ্গে verse-by-verse comparison।
   - [ ] মুহিউদ্দীন খান translation-এর redistribution/offline bundling-এর উপযুক্ত permission/license নিশ্চিত; শুধু API availability-কে redistribution license ধরা যাবে না।
   - [ ] Provenance + license + immutable source snapshot স্থাপন; তারপর deterministic generator/validator (114 surah, 6,236 ayah alignment, metadata) তৈরি।
