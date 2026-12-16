@@ -150,6 +150,13 @@
   - [ ] Runtime: normal/focus/study/mushaf switch, Surah/Juz open, rapid switching, saved scroll restore, prayer alert on/off, permission denied, sound mode ও duplicate suppression পরীক্ষা।
   - **Blocker:** live browser/device, notification permission ও controlled prayer-time test environment নেই; source review runtime regression প্রমাণ করে না।
 - [ ] **34.** সংশ্লিষ্ট feature-এ variable scope/redeclaration regression test।
+  - [x] Source scan: `index.html`-এর ১১টি classic script/data file-এর top-level `const`/`let`/`class` declaration পর্যালোচনা; ১২৫টি declaration-এর মধ্যে cross-file duplicate lexical name পাওয়া যায়নি।
+  - [x] Source review: `js/apps.js`-এর mode/navigation wrapper `openSurah` ও `openJuz`-কে reassign করে; সংশ্লিষ্ট original function binding `js/quran.js`-এ function declaration, lexical `const`/`let` redeclaration নয়।
+  - [x] Source review: Word-by-Word module IIFE-তে `ON`, `DICT`, `stripDiacritics`, `fetchWords` ও sheet state encapsulated; `window`-এ কেবল intended API (`wwOn`, `quranixFetchWords`, `renderAyahArabic`, `toggleWordMode`) প্রকাশ করে।
+  - [x] Source review: `js/apps.js`-এর feature IIFE ও event callback-গুলোর local `let`/`const` global script scope-এ leak করে না; top-level duplicate lexical declaration পাওয়া যায়নি।
+  - [ ] Runtime/parser: production script load order-এ clean browser profile খুলে SyntaxError/Identifier already declared console error, Word-by-Word toggle, Surah/Juz open ও prayer alert initialization পরীক্ষা।
+  - **সীমাবদ্ধতা:** declaration scan static source pattern; এটি পূর্ণ JavaScript parser বা browser execution নয় এবং nested block-এর সব shadowing/temporal-dead-zone issue প্রমাণ/অপ্রমাণ করে না।
+  - **Blocker:** connected browser console/runtime নেই; script parse ও feature interaction acceptance pending।
   - [x] Source review: এই audit pass-এ নতুন `const`/`let` declarations Tafsir loader/view handler, Mushaf backup restore block ও Android Drive authorization function-এর local/block scope-এ সীমাবদ্ধ; নতুন top-level lexical binding যোগ হয়নি।
   - [ ] Full JS parse/syntax check ও browser startup-এ duplicate lexical declaration/ReferenceError console regression পরীক্ষা।
   - **Blocker:** connected browser/Node test runner নেই; manual scope review JavaScript parser/runtime verification-এর বিকল্প নয়।
