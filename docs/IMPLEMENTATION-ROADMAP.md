@@ -78,6 +78,7 @@
   - [ ] Keyboard-only: Tab/Shift+Tab focus order, visible focus, picker open/close, Arrow Up/Down, Enter, Escape এবং focus restoration পরীক্ষা।
   - [ ] Screen reader: picker label, selected option, result count/no-result live announcement এবং dialog/sheet navigation পরীক্ষা।
   - [x] Source review: picker search ARIA initialization-order bug সংশোধন; search field visible focus ring; দীর্ঘ picker heading/description wrapping; global focus-visible ও Mushaf control focus styling যাচাই।
+  - [x] Isolated Chromium fixture (320/360/375/768px): long Bangla/Arabic + unbroken token wrapping, no horizontal overflow, search/option keyboard focus visibility, Tab order ও RTL direction pass; এটি production page-এর পূর্ণ runtime acceptance নয়।
   - [ ] বাস্তব browser + NVDA/VoiceOver/TalkBack-এ acceptance evidence নথিভুক্ত।
   - **Blocker:** এই কাজের session-এ connected browser extension/originating browser context পাওয়া যায়নি; তাই live viewport, keyboard-only ও screen-reader ফলাফল অনুমান করে pass mark করা হয়নি।
 **72.** [ ] Light/Dark/System theme contrast এবং user font scaling পরীক্ষা।
