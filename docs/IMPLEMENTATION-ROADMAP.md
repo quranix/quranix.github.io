@@ -94,6 +94,12 @@
   - [ ] Runtime: দুই layout-এ মাঝের/শেষ page-এ গিয়ে app close/reopen, Home/Resume shortcut ও reload—সব ক্ষেত্রে একই page ও layout restore পরীক্ষা।
   - **Blocker:** PWA install/runtime session নেই; saved page থেকে Resume বাস্তবে যাচাই করা হয়নি।
 - [ ] **15.** Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
+  - [x] Source review: `.qx-mushaf-overlay` app back-navigation overlay selector-এ আছে; popstate-এ `qxCloseMushaf()` ডেকে overlay সরানো হয়, body overflow আগের মানে ফেরে।
+  - [x] Source review: Mushaf page navigation internal viewport-এ `scrollTop = 0` করে; underlying document window scroll সরাসরি পরিবর্তন করে না।
+  - [x] Source risk: Mushaf `showPage()` global `reading` ও `last`-কে Mushaf record দিয়ে overwrite করে; `closeMushaf()` সেগুলো restore করে না। Back-এর পর background page visually থাকলেও Quran reader state/scroll-save interaction পরীক্ষা জরুরি।
+  - [ ] Runtime: Quran reader-এর নির্দিষ্ট ayah/scroll position থেকে Mushaf open → page change → Android/browser Back; previous Quran page/ayah/scroll, reader controls ও next Back behavior যাচাই।
+  - [ ] Runtime: Home/list থেকে Mushaf open ও Back; background scroll এবং `last`/Resume state প্রত্যাশামতো থাকে কি না পরীক্ষা।
+  - **Blocker:** browser/Android Back runtime নেই; সম্ভাব্য `reading`/`last` state mismatch বাস্তবে reproduce করা হয়নি।
 - [ ] **16.** Madani ও Indo-Pak—দুই layout-এ restore; backup-এ Mushaf layout plain string ও page number সঠিকভাবে round-trip হয় কি না যাচাই।
 - [ ] **17.** Indo-Pak-এর 610-page ও Madina-এর 604-page boundary-তে saved page, backup restore ও Resume validation।
 - [ ] **18.** Quran surah/ayah resume flow regression পরীক্ষা।
