@@ -1696,7 +1696,8 @@ function qxSafeParseBackup(raw){
     if(d.asmaCount !== undefined){ d.asmaCount = qxCleanAsmaBackupMap(d.asmaCount, true); if(!d.asmaCount) return null; }
     if(d.hadithDisplayOpts !== undefined){ d.hadithDisplayOpts = qxCleanHadithDisplayBackup(d.hadithDisplayOpts); if(!d.hadithDisplayOpts) return null; }
     if(d.mushafLayout !== undefined && d.mushafLayout !== "indopak15" && d.mushafLayout !== "madina15") return null;
-    if(d.mushafPage !== undefined && (!Number.isInteger(d.mushafPage) || d.mushafPage < 1 || d.mushafPage > 610)) return null;
+    const mushafPageLimit = d.mushafLayout === "madina15" ? 604 : 610;
+    if(d.mushafPage !== undefined && (!Number.isInteger(d.mushafPage) || d.mushafPage < 1 || d.mushafPage > mushafPageLimit)) return null;
     if(d.autoScrollSpeed !== undefined && ![18,24,30,36,48].includes(d.autoScrollSpeed)) return null;
     if(d.docFontSize !== undefined && d.docFontSize !== null && (!Number.isInteger(d.docFontSize) || d.docFontSize < 12 || d.docFontSize > 32)) return null;
     if(d.notes !== undefined) d.notes = qxCleanNotes(d.notes);
