@@ -93,7 +93,7 @@
     "bnWithArabic": 2540,
     "emptyArabic": 169,
     "schemaFlaggedRecords": 312,
-    "recordLevelAudit": "2026-12-16: all 63 Bukhari schema-flagged records from the prior 314-row TSV were rechecked in their current chapter files and remain flagged. Ibn Majah 1928 (the sole REAL_MISSING row) was source-verified and its Arabic text restored; current schema-flagged total is 313. 2026-12-16: Bukhari hadith 5710, 5711, 5774 and 6174 Arabic fields source-restored; hadith 5774 Bengali/English text corrected against HadithBD. Bukhari Arabic-empty=5, schema-flagged=62; collection totals updated."
+    "recordLevelAudit": "2026-12-16: before Phase 2, all 63 Bukhari schema-flagged records from the prior 314-row TSV were rechecked in their current chapter files. Ibn Majah 1928 (the sole REAL_MISSING row) was source-verified and its Arabic text restored; current schema-flagged total is 313. 2026-12-16: Bukhari hadith 5710, 5711, 5774 and 6174 Arabic fields source-restored; hadith 5774 Bengali/English text corrected against HadithBD. Bukhari Arabic-empty=5, schema-flagged=62; collection totals updated."
   },
   "integration": {
     "status": "Historical snapshot from 2026-05-13; not re-audited in the 2026-12-15 record-level data pass."
