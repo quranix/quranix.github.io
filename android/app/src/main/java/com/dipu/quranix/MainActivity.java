@@ -149,12 +149,13 @@ public class MainActivity extends BridgeActivity {
         String mime = getContentResolver().getType(uri);
         String ext = name.contains(".") ? name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT) : "";
         if (ext.isEmpty()) {
-            if ("application/pdf".equals(mime)) ext = "pdf";
+            if ("application/json".equals(mime) || "text/json".equals(mime)) ext = "json";
+            else if ("application/pdf".equals(mime)) ext = "pdf";
             else if ("application/epub+zip".equals(mime)) ext = "epub";
             else if ("text/plain".equals(mime)) ext = "txt";
             else if ("text/markdown".equals(mime) || "text/x-markdown".equals(mime)) ext = "md";
         }
-        if (!java.util.Arrays.asList("pdf","epub","txt","md","markdown","mp3","m4a","aac","ogg","oga","wav","flac","weba").contains(ext)) return null;
+        if (!java.util.Arrays.asList("pdf","epub","txt","md","markdown","json","mp3","m4a","aac","ogg","oga","wav","flac","weba").contains(ext)) return null;
         if (declaredSize > 100L * 1024L * 1024L) return null;
         File target = new File(getCacheDir(), "qx-open-" + System.currentTimeMillis() + "-" + name);
         try (InputStream input = getContentResolver().openInputStream(uri);
@@ -178,6 +179,7 @@ public class MainActivity extends BridgeActivity {
 
     private String getMimeFromName(String name) {
         String lower = name.toLowerCase(java.util.Locale.ROOT);
+        if (lower.endsWith(".json")) return "application/json";
         if (lower.endsWith(".pdf")) return "application/pdf";
         if (lower.endsWith(".epub")) return "application/epub+zip";
         if (lower.endsWith(".md") || lower.endsWith(".markdown")) return "text/markdown";

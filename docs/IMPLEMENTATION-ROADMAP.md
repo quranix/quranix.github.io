@@ -4,11 +4,23 @@
 
 এই তালিকাটি বর্তমান `main` branch-এর source review করে আপডেট করা হয়েছে। Source-এ implementation পাওয়া গেলে সেটি implementation backlog থেকে বাদ দেওয়া হয়েছে; কিন্তু বাস্তব browser/device-এ চালিয়ে প্রমাণ না পাওয়া পর্যন্ত সংশ্লিষ্ট runtime verification আলাদা checklist-এ রাখা হয়েছে।
 
+## Progress update — 2026-12-16
+
+- **Task 01:** আগের repair pass-এর progress নোট আগের মতোই আছে। ১৯টি exact-match fragment repair হয়েছে; original ২৭টির full authoritative comparison এখনো বাকি।
+- **Task 02:** `docs/source/QURAN-DATA-PROVENANCE.md` যোগ করা হয়েছে। Current embedded attribution, likely edition identifiers, upstream terms ও redistribution blocker নথিভুক্ত। Bengali translation-এর public repo/APK redistribution permission এখনো প্রমাণিত নয়; task open।
+- **Task 03:** Reproducible generator এখনো তৈরি হয়নি। Source snapshots ও redistribution clearance নিশ্চিত না করে generator দিয়ে live API থেকে কুরআনের অনুবাদ পুনরায় bundle করা হবে না।
+- **Task 04:** Structural validator আছে এবং আগের audit-এ 114 surah/6,236 aligned entries ও Arabic comparison-এ 0 mismatch নথিভুক্ত। Bengali authoritative snapshot comparison এখনো বাকি; task open।
+- **Task 16:** Android JSON backup VIEW/SEND intent handoff source implementation যোগ করা হয়েছে; actual Android runtime round-trip Task 17-এ।
+- **Task 05–06:** ইচ্ছাকৃতভাবে চালানো হয়নি। Source/asset কাজ শেষ হলে size update ও manifest validation একবারে হবে।
+- **Task 07 validation progress:** GitHub Actions run `49860997497`-এ dependency install ও সব tracked JS syntax checks pass করেছে। Quran structural validator pass (114 surah / 6,236 aligned ayahs), theme contrast validator pass (8 presets, WCAG AA); update-manifest validator fail করেছে কারণ আগের finalization-এর পর `index.html`, `js/core.js`, `js/apps.js`, `manifest.json`, `quran-data.js`, `css/library.css`-এর Git blob size এবং total size stale। নির্দেশ অনুযায়ী Task 05-এর আগে size আপডেট করা হয়নি; তাই এই CI run-এ Android bundle/APK build ধাপগুলো skip হয়েছে।
+- **Task 07:** Quran/theme/syntax checks pass; full `npm test` এখনো fail, কারণ update-manifest size mismatch finalization পর্যন্ত unresolved।
+
 ## P0 — Release blockers
 
 ### 1. Quran data integrity ও provenance
 
 - [ ] **01.** `quran-data.js`-এর পূর্বে চিহ্নিত ২৭টি নষ্ট অক্ষর মূল authoritative source-এর সঙ্গে মিলিয়ে শনাক্ত ও সংশোধন করা। হাতে অনুমান করে text replace নয়।
+  - **Progress (2026-12-16):** ১৯টি exact-match corrupt Bengali translation fragment ১৯টি ayah entry থেকে repair করা হয়েছে (commit `e8a8461`)। ৪৬-entry public `bn.bengali` repair table-এর মধ্যে ১৯টি বর্তমান broken string-এর সঙ্গে মিলে সংশোধিত; ২৪টি entry আগেই clean/updated ছিল; ৩টি entry current text-এর সঙ্গে মেলেনি, তাই untouched। Structural check: 114 surah / 6,236 Arabic-Bengali ayah aligned; Arabic `quran-uthmani` comparison-এ 0 mismatch; known malformed marker scan-এ 0 remaining। **তবে আগের ২৭টির হিসাব বর্তমান source থেকে পুনরুৎপাদন করা যায়নি এবং Bengali translation-এর clean authoritative snapshot-এর সঙ্গে পূর্ণ comparison এখনো বাকি—তাই task pending।**
 - [ ] **02.** Arabic edition, বাংলা অনুবাদের নির্দিষ্ট উৎস/version, attribution, provenance এবং redistribution license-এর লিখিত প্রমাণ সংরক্ষণ করা। বর্তমান payload-এ মুহিউদ্দীন খান ও alquran.cloud attribution আছে; এটি একা edition/version ও redistribution permission প্রমাণ করে না।
 - [ ] **03.** Quran data-এর reproducible generation workflow তৈরি/পুনরুদ্ধার করা: নির্দিষ্ট source snapshot, transformation script, deterministic output এবং source-to-output validation।
 - [ ] **04.** Generation workflow থেকে তৈরি data-এর surah/ayah alignment, Arabic ও Bengali text integrity এবং মোট ৬,২৩৬ আয়াত যাচাই করা। Structural validator একা অনুবাদের পাঠ-শুদ্ধতা বা ২৭টি corruption যাচাই করে না।
@@ -41,7 +53,7 @@
 
 ### 5. Native backup file import/export
 
-- [ ] **16.** Android-এ native backup export-এর পাশাপাশি Files/Document picker বা supported Android intent দিয়ে backup JSON import-এর পূর্ণ file integration নিশ্চিত করা। বর্তমান native share/export path আছে; Android-এর JSON import handoff end-to-end প্রমাণিত নয়।
+- [x] **16.** Android-এ native backup export-এর পাশাপাশি JSON backup import-এর file integration source-এ সম্পন্ন: Android VIEW/SEND-এ `application/json` গ্রহণ, native bridge-এ `.json` allowlist/MIME detection এবং JS-এ confirmation dialog দেখিয়ে `importUserBackup()` চালানো হয়। Runtime round-trip এখনো Task 17-এ বাকি।
 - [ ] **17.** Native backup export → share/save → app restart/নতুন install → import → supported data equality round-trip পরীক্ষা; permission, cancellation, invalid file ও read/write failure-ও অন্তর্ভুক্ত।
 
 ### 6. APK build ও device verification

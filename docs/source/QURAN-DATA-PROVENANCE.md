@@ -1,0 +1,55 @@
+# Quran data provenance and redistribution review
+
+**Review date:** 2026-12-16  
+**Repository file:** `quran-data.js`  
+**Payload attribution currently embedded:** `অনুবাদ: মুহিউদ্দীন খান (Muhiuddin Khan) · সূত্র: alquran.cloud`
+
+This note records what can be established from the current payload and the upstream publishers' public terms. It does not claim legal clearance.
+
+## 1. Current payload and editions
+
+The current `quran-data.js` is a single `window.QURAN` JSON payload with 114 surah metadata entries, Arabic text arrays, Bengali text arrays and the attribution string above.
+
+The embedded attribution identifies the Bengali translator and the immediate API/source service, but does not identify:
+- the exact Arabic edition identifier/version;
+- the precise upstream file/snapshot or retrieval date;
+- the Bengali translation edition revision or its source file hash;
+- the rights holder's written permission for redistributing the Bengali translation inside a public GitHub repository and downloadable app.
+
+AlQuran Cloud's public credits page lists Muhiuddin Khan among Bengali translators. Its API documentation identifies `quran-uthmani` as the default Arabic edition and documents edition-based endpoints. These facts make `quran-uthmani` and `bn.bengali` plausible identifiers for the present dataset, but the embedded payload does not prove that both exact identifiers were used to generate this file. Do not silently promote that inference to verified provenance.
+
+## 2. Arabic text: upstream terms
+
+AlQuran Cloud's Terms and Conditions state that Quran text may be used, stored and shown, must be kept exactly with its diacritics and spelling, and should credit its source when republished. The same terms say translations remain copyright of their translators and that AlQuran Cloud does not provide express written authorization for specific use cases.
+
+Tanzil's Quran text license separately permits verbatim copying/distribution and use in websites/apps, requires source attribution and a link to Tanzil, and prohibits changing the text. This license applies only if the exact Arabic payload is confirmed to be the Tanzil text covered by that license. The current app attribution alone does not establish this.
+
+## 3. Bengali translation: redistribution blocker
+
+Tanzil lists the Bengali translation by Muhiuddin Khan. Tanzil's translation terms say translations are for non-commercial purposes only; other use requires permission from the translator or publisher. The terms also say redistribution of the listed translations on another website is not allowed unless direct permission is granted by the Tanzil Project.
+
+AlQuran Cloud's terms say a republished translation must credit its translator, but also state that translations remain copyright of translators and that AlQuran Cloud does not grant express written authorization for a specific use case. Attribution alone is therefore not evidence of redistribution permission.
+
+**Decision:** Quranix is intended to be free and non-commercial, but the Bengali text is committed to a public repository and bundled into a distributable app. Non-commercial use alone does not resolve Tanzil's separate redistribution restriction. Until written permission or a clearly applicable license is obtained from the relevant rights holder/publisher (and the exact source chain is confirmed), do not claim that Bengali redistribution is cleared. Task 02 remains open.
+
+## 4. Required evidence before closing provenance task
+
+- [ ] Confirm the exact Arabic edition identifier and upstream source snapshot used for the current Arabic array.
+- [ ] Confirm whether the Bengali array is exactly Tanzil `bn.bengali`, AlQuran Cloud's mirror, or another source; record edition/revision and retrieval date.
+- [ ] Obtain written permission covering public repository hosting, downloadable PWA/APK distribution, offline storage and any modifications/corrections needed for corrupted characters; or replace the Bengali data with an edition carrying compatible redistribution terms.
+- [ ] Preserve permission/license text, source URLs, retrieval timestamps and cryptographic hashes of the unmodified upstream snapshots.
+- [ ] Ensure required attribution and source links appear in the app and in the distributed data notices.
+- [ ] Only then mark provenance and redistribution as verified.
+
+## 5. Public source references
+
+- AlQuran Cloud API documentation: https://alquran.cloud/api
+- AlQuran Cloud credits: https://alquran.cloud/credits
+- AlQuran Cloud terms and conditions: https://alquran.cloud/terms-and-conditions
+- Tanzil translation catalogue and terms: https://tanzil.net/trans/
+- Tanzil Quran text license: https://tanzil.net/docs/Text_License
+- Tanzil Bengali translation change log: https://tanzil.net/trans/log/bn.bengali
+
+## 6. Important distinction
+
+The 2026-12-16 source audit found 114 surahs and 6,236 aligned Arabic/Bengali entries. A previous repair pass reported 19 exact-match Bengali fragment repairs and zero remaining known malformed markers. Those are structural/repair observations, not proof that the Bengali translation is complete, textually authoritative, or legally redistributable. The original 27-corruption set still requires a reproducible source-to-source comparison.
