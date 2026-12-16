@@ -105,6 +105,7 @@
   - [x] Source review: Mushaf page navigation `qx_mushaf_page` localStorage-এ page number রাখে এবং `last` record-এ `{t:"m", n, m:layout}` save করে।
   - [x] Source review: PWA `?action=resume` handler `last.t === "m"` হলে 1–610 boundary validate করে, saved layout string restore করে এবং `qxShowMushafPage(n)` ডাকে।
   - [x] Source review: Mushaf layout load শেষে saved page number পড়ে `showPage(savedPage)` চালায়; page change হলে position আবার save হয়।
+  - [x] Source review: `showPage()` page range active layout-এর `pages.length` অনুযায়ী clamp করে; loaded page render হওয়ার পরেই page, layout ও `last` resume record persist হয়। `qxShowMushafPage()` overlay বন্ধ থাকলে Mushaf open করে saved layout/page থেকে load শুরু করে।
   - [ ] Runtime: দুই layout-এ মাঝের/শেষ page-এ গিয়ে app close/reopen, Home/Resume shortcut ও reload—সব ক্ষেত্রে একই page ও layout restore পরীক্ষা।
   - **Blocker:** PWA install/runtime session নেই; saved page থেকে Resume বাস্তবে যাচাই করা হয়নি।
 - [ ] **15.** Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
