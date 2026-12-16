@@ -2678,6 +2678,7 @@ setInterval(checkPrayerAlerts, 5000);
     surahs = await loadSurahList();
     initQuickJump();
     renderHome();
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
     qxHandleLaunchAction() || qxHandleShareTarget();
     if (!appPrefs.onboarded) {
       setTimeout(() => openHelpModal(true), 400);
