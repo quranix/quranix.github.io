@@ -651,3 +651,13 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Field checks:** Arabic-empty 0; Bengali-empty 0; English-empty 0; records with non-empty `text_schema_issues` 0.
 - **Structural checks:** Duplicate `hadithnumber` within the same chapter file 0; mismatch between `reference.chapter` and record `chapter` 0; parse errors 0.
 - **Result:** Abu Dawud Phase 1 final chapter-file scan passes these checks. This does not claim word-by-word translation, sanad or grading verification, and it does not replace cross-collection duplicate/reference checks. The six-collection final integrity task remains open until the other five collections receive the same scan.
+
+
+## 4.30 — Phase 2/6: Bukhari final chapter-file integrity scan (2026-12-16)
+
+- **Scope:** All 98 files, `data/hadith/bukhari/chapter-0.js` through `chapter-97.js`; every exported `hadiths` array was fetched and parsed.
+- **Coverage:** 98/98 chapter files parsed successfully; no malformed chapter-array/JSON payload was encountered.
+- **Field checks:** Arabic-empty 0; Bengali-empty 0; English-empty 0; records with non-empty `text_schema_issues` 0.
+- **Structural checks:** Duplicate `hadithnumber` within the same chapter file 0; mismatch between `reference.chapter` and record `chapter` 0.
+- **Metadata cross-check:** 98 chapter files and 7,589 records agree with `meta.json` and the sum of `chapters.json` chapter counts.
+- **Result:** Bukhari Phase 2 final chapter-file integrity scan passes these checks. This is a structural/text-field integrity scan, not a word-by-word translation, sanad or grading authentication. Cross-collection duplicate/reference checks and the remaining four collection scans are still required.
