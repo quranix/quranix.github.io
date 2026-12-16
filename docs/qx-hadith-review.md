@@ -710,3 +710,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Changes:** Restored the Arabic text for each distinct report; replaced the copied Bengali and English text with separate translations based on the source-verified Arabic; recorded the source provenance; removed only the stale `TEXT_EMPTY` entries for `ara`, `ben` and `eng` on these two records. Grades, references, hadith numbers and other metadata were retained.
 - **Post-change validation:** Chapter 14 still has 117 records; JSON parsing passes; no within-chapter duplicate hadith number, record/file chapter mismatch or `reference.chapter` mismatch. Chapter 14 Arabic-empty count fell from 8 to 6 and schema-flagged count from 9 to 7.
 - **Collection-level effect:** Tirmidhi Arabic-empty 74 → 72; schema-flagged records 129 → 127. Across all six collections, Arabic-empty 164 → 162 and schema-flagged 309 → 307. The remaining Tirmidhi records are still unresolved; this does not complete the six-collection remediation.
+
+
+## 4.36 — Tirmidhi 391: restore correct report instead of auto-filled duplicate (2026-12-16)
+
+- **Problem found:** Local Tirmidhi 391 had empty Arabic and its Bengali/English fields were auto-filled from hadith 390. Sunnah.com identifies 391 as a different report: Abdullah bin Buhainah's narration about the two prostrations for the missed sitting in Zuhr prayer.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 391](https://sunnah.com/tirmidhi:391), Book 2 / Hadith 243. The source page's Arabic matn, narrator and in-book reference match the local record's reference.
+- **Changes:** Restored the Arabic matn and supplied distinct Bengali/English renderings from the verified Arabic; updated source provenance and removed only the stale `ara` and `ben` `TEXT_EMPTY` entries. Grade metadata and reference were retained.
+- **Validation:** Chapter 2 remains 304 records; parsing passes; no within-chapter duplicate number. Post-change chapter 2 Arabic-empty = 1; schema-flagged = 3; duplicate numbers = 0.
+- **Collection-level effect:** Tirmidhi Arabic-empty 72 → 71; schema-flagged 127 → 126. Six-collection totals: Arabic-empty 162 → 161; schema-flagged 307 → 306.
