@@ -151,6 +151,9 @@
   function readRaw(key){
     try { var s = localStorage.getItem(key); return s == null ? null : JSON.parse(s); } catch (e) { return null; }
   }
+  function readLegacyValue(key){
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
 
   /* One-time import of the old standalone habit tracker data into the unified schema.
      Old completions were {date:[habitId,...]} - they become per-habit days maps. Old keys stay untouched. */
@@ -189,13 +192,13 @@
       cur.settings.haptics = s.haptics;
       cur.settings.celebration = s.celebration;
     }
-    var start = Number(localStorage.getItem("iron_will_start"));
+    var start = Number(readLegacyValue("iron_will_start"));
     if (Number.isFinite(start) && start > 0 && !cur.iron.start) cur.iron.start = start;
     var lapses = readRaw("iron_will_lapses");
     if (Array.isArray(lapses) && !cur.iron.lapses.length) cur.iron.lapses = cleanIron({ lapses: lapses }).lapses;
-    var goal = toInt(localStorage.getItem("iron_will_goal_days"), 1, 3650, 0);
+    var goal = toInt(readLegacyValue("iron_will_goal_days"), 1, 3650, 0);
     if (goal) cur.iron.goalDays = goal;
-    var theme = localStorage.getItem("iron_will_theme");
+    var theme = readLegacyValue("iron_will_theme");
     if (theme) cur.iron.theme = cleanIron({ theme: theme }).theme;
     var out = clean(cur);
     try {
