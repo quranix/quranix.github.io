@@ -21,6 +21,10 @@
       "bytes": 176058
     },
     {
+      "url": "./js/tracker-store.js",
+      "bytes": 10606
+    },
+    {
       "url": "./js/core.js",
       "bytes": 252765
     },

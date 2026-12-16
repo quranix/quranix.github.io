@@ -41,7 +41,6 @@ const LAZY_ASSETS = [
 const CORE_ASSETS = [
   './',
   './index.html',
-  './habits-tracker.html',
   './manifest.json',
   './themes.json',
   './css/settings.css',
@@ -62,6 +61,7 @@ const CORE_ASSETS = [
   './js/tafsir.js',
   './js/download-manager.js',
   './data/hadith.js',
+  './js/tracker-store.js',
   './js/core.js',
   './js/apps.js',
   './js/cloud-sync.js',

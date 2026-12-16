@@ -1333,8 +1333,9 @@ function renderMySpace(){
       const dayStat=function(key){
         const p=prayers.filter(function(x){return !!(namaz[key]||{})[x[0]];}).length;
         const z=adhkar.filter(function(x){return !!(dhikr[key]||{})[x[0]];}).length;
-        const h=habits.filter(function(x){return !!(x.days||{})[key];}).length;
-        const total=prayers.length+adhkar.length+1+habits.length;
+        const S=window.qxTrackerStore, due=habits.filter(function(x){return !S||S.isDue(x,key);});
+        const h=due.filter(function(x){return !!(x.days||{})[key];}).length;
+        const total=prayers.length+adhkar.length+1+due.length;
         const done=p+z+(roza[key]?1:0)+h;
         return {p:p,z:z,h:h,done:done,total:total,pct:total?Math.round(done/total*100):0};
       };

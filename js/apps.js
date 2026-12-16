@@ -1337,6 +1337,7 @@ function qxCleanReaderMode(src){
 
 function qxCleanTracker(source){
   if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  if(window.qxTrackerStore) return window.qxTrackerStore.clean(source);
   function validDateKey(key){
     if(typeof key!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
     const parts=key.split("-").map(Number), year=parts[0], month=parts[1], day=parts[2];
@@ -5052,6 +5053,7 @@ window.openAyahCard = function(label, ar, bn){
 function trkToday(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function trkLoad(){
   var empty={namaz:{},roza:{},dhikr:{},habits:[]};
+  if(window.qxTrackerStore){ try{ return window.qxTrackerStore.get(); }catch(e){ return empty; } }
   try{
     var d=JSON.parse(localStorage.getItem('quranix_tracker')||'null');
     if(!d || typeof d!=='object' || Array.isArray(d)) return empty;
@@ -5064,6 +5066,7 @@ function trkLoad(){
   }catch(e){ return empty; }
 }
 function trkSave(d){
+  if(window.qxTrackerStore){ return window.qxTrackerStore.update(function(x){ x.namaz=d.namaz; x.roza=d.roza; x.dhikr=d.dhikr; x.habits=d.habits; }); }
   try{ localStorage.setItem('quranix_tracker', JSON.stringify(d)); return true; }
   catch(e){ if(typeof showToast==='function') showToast('ডিভাইসের স্টোরেজ পূর্ণ — ট্র্যাকার সংরক্ষণ হয়নি'); return false; }
 }
