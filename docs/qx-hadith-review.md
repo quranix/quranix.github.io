@@ -442,3 +442,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source check:** HadithBD's Sahih al-Bukhari 402 page presents the secondary chain with the same narration; independent indexed translation at Kuran-index explicitly renders the variant as “Narrated Anas: as above.” Sources: https://www.hadithbd.com/hadith/bukhari/402 ; https://www.kuran-index.com/en/hadith/bukhari/402
 - **Correction:** Bengali text changed to `অনুরূপ।`; provenance now identifies the HadithBD record and its secondary-chain context. Removed the Bengali `TEXT_EMPTY` flag. Arabic, English, sanad, grading, chapter/reference and hadith numbering were not changed.
 - **Result:** Bukhari schema-flagged records 59 → 58; six-collection total 309 → 308. This is a record-level source correction, not completion of Bukhari's remaining flagged translations.
+
+
+## 4.10 — Bukhari 5710–5711: repeated-matn fallback verified (2026-12-16)
+
+- **Records:** Chapter 0, hadith 5710 and 5711.
+- **Problem:** Both records carried Bengali/English text auto-filled from earlier records, including an unrelated continuation about forced medicine in the mouth. Their Arabic matn is the concise report that Abu Bakr kissed the Prophet ﷺ after his death.
+- **Source check:** HadithBD's Tawheed Publication entries 5710 and 5711 present the same Bengali and English matn for the grouped narration 5709–5711. The Arabic matn in both Quranix records matches that report. Source: https://www.hadithbd.com/hadith/bukhari/5710 and https://www.hadithbd.com/hadith/bukhari/5711
+- **Correction:** Replaced both fallback Bengali/English fields with the source-matched text; updated bn_source/en_source; removed the four stale TEXT_EMPTY language flags across the two records. Arabic, sanad, grades, numbering and references were not changed.
+- **Result:** Bukhari schema-flagged records 58 → 56; six-collection total 308 → 306. Other flags remain open; this is not completion of Bukhari Phase 2.
