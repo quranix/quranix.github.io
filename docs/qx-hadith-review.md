@@ -479,3 +479,14 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **875:** The Bengali field was an English fallback. Replaced it with the Bengali rendering published for the matching Arabic matn in HadithBD's Tawheed Publication entry 875. Source: https://www.hadithbd.com/hadith/bukhari/875
 - **Validation:** All three records retain their Arabic, English, sanad/grade metadata, numbering and references. Updated `bn_source` for each and removed only the corresponding stale Bengali `TEXT_EMPTY` issue. Chapter 10 flagged records 3 → 0.
 - **Scope:** This corrects these three records only; other chapters still require source-level review.
+
+
+## 4.14 — Bukhari Chapters 19, 21, 22, 23 and 30: seven Bengali fallback/secondary-chain fixes (2026-12-16)
+
+- **1132.2 (Chapter 19):** The Arabic is the additional report from al-Ash'ath that the Prophet ﷺ would rise for prayer on hearing a cock crow. Replaced the English fallback in Bengali with the matching Bengali rendering from HadithBD 1132. Source: https://www.hadithbd.com/hadith/bukhari/1132
+- **1199.2 (Chapter 21):** The Arabic is a secondary chain from ‘Abdullah ending with `نَحْوَهُ` (“similarly”). The Bengali field had been auto-filled with the full preceding narration. Replaced it with `অনুরূপ বর্ণনা।`, matching the secondary-report structure on HadithBD 1199. Source: https://www.hadithbd.com/hadith/bukhari/1199
+- **1228.2 (Chapter 22):** Replaced the English fallback with the Bengali rendering of Salama ibn ‘Alqama's question to Muhammad ibn Sirin about tashahhud after the prostrations of forgetfulness; source-checked against HadithBD 1228. Source: https://www.hadithbd.com/hadith/bukhari/1228
+- **1246 (Chapter 23):** Replaced the English fallback with the Bengali translation of the report about Zayd, Ja'far and ‘Abdullah ibn Rawahah being martyred while carrying the flag, and Khalid ibn al-Walid subsequently leading to victory. Source: https://www.hadithbd.com/hadith/bukhari/1246
+- **1390.2 and 1390.3 (Chapter 23):** Replaced English fallbacks with the two source-matched Bengali reports: Sufyan al-Tammar's description of the Prophet's grave, and ‘Urwa's clarification that the foot exposed during repairs was ‘Umar's, not the Prophet's. Both are separately represented in HadithBD 1390. Source: https://www.hadithbd.com/hadith/bukhari/1390
+- **1956 (Chapter 30):** Replaced the English fallback with the Bengali translation of the travel/fasting report about preparing sawiq after sunset and the onset of night. Source: https://www.hadithbd.com/hadith/bukhari/1956
+- **Validation:** Updated Bengali provenance on all seven records and removed only their stale Bengali `TEXT_EMPTY` issues. Arabic, English, sanad, grades, numbering and references were not changed. Across the five scanned chapters, these seven flagged records are now cleared.
