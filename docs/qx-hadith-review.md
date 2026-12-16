@@ -531,3 +531,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **6895.2 (Chapter 87):** Replaced the auto-filled Bengali text with Ibn ‘Abbas's short secondary report: he heard the Prophet ﷺ say the same as the preceding report about the blood-money equality of the little finger and thumb. Source: https://www.hadithbd.com/hadith/bukhari/6895
 - **6908.2 (Chapter 87):** Replaced unrelated auto-filled Bengali text with ‘Urwah's report that al-Mughirah ibn Shu‘bah related ‘Umar's consultation with the Companions about a woman's miscarriage. Source: https://www.hadithbd.com/hadith/bukhari/6908
 - **Validation:** Updated `bn_source` and removed only the stale Bengali `TEXT_EMPTY` issues on these five records. Arabic, English, sanad, grades, numbering and references were not changed.
+
+
+## 4.19 — Bukhari 7050: Bengali fallback replaced (2026-12-16)
+
+- **Record:** Chapter 92, hadith 7050.
+- **Problem:** Bengali field was an English fallback prefixed `[BN অনুবাদ প্রক্রিয়াধীন]`.
+- **Source check and correction:** Replaced it with the Bengali rendering of the matching Arabic matn published by HadithBD's Tawheed Publication entry 7050. The text includes Sahl ibn Sa'd's report about the Prophet ﷺ preceding the Ummah at the Hawd and Abu Sa'id's additional wording about people who changed matters after him. Source: https://www.hadithbd.com/hadith/bukhari/7050
+- **Validation:** Updated `bn_source` and removed only the stale Bengali `TEXT_EMPTY` issue. Arabic, English, sanad, grades, numbering and references were not changed.
