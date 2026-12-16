@@ -1,5 +1,6 @@
 const CACHE = 'quranix-v2.0.365';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
+const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
 let qxUpdateInProgress = false;
@@ -184,6 +185,7 @@ self.addEventListener('install', event => {
       }
       await syncCachedLazyAssets(cache, previousCache);
       await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
+      await cache.put(UPDATE_APPROVED_MARKER, new Response('1'));
       await self.skipWaiting();
     } catch (error) {
       await caches.delete(CACHE);
@@ -193,14 +195,25 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    cleanOldCaches().then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const updateApproved = await cache.match(UPDATE_APPROVED_MARKER);
+    // A waiting worker may activate merely because the user closed the app.
+    // Keep the previous offline cache until the in-app Update action succeeds.
+    if (updateApproved) await cleanOldCaches();
+    await self.clients.claim();
+  })());
 });
 
 async function cacheFirst(request, cacheRequest) {
   const cache = await caches.open(CACHE);
-  const cached = await cache.match(cacheRequest);
+  let cached = await cache.match(cacheRequest);
+  if (!cached) {
+    // If the new worker auto-activated before the user approved its update,
+    // continue serving the previous app cache without sacrificing offline use.
+    const previous = await previousAppCache();
+    if (previous) cached = await previous.match(cacheRequest);
+  }
   if (cached) return cached;
   try {
     const response = await fetch(request);
@@ -341,7 +354,9 @@ self.addEventListener('message', event => {
       }
 
       await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
-      await self.skipWaiting();
+      await cache.put(UPDATE_APPROVED_MARKER, new Response('1'));
+      if (self.state === 'activated') await cleanOldCaches();
+      else await self.skipWaiting();
       if (reply) reply.postMessage({ ok: true, count: updated.size });
     } catch (error) {
       await caches.delete(CACHE);
