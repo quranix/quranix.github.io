@@ -1,6 +1,7 @@
 {
-  "version": "v2.0.355",
+  "version": "v2.0.356",
   "changes": [
+    "Audio Range Repeat: playlist পরিবর্তনের পর আগের range নতুন playlist-এ প্রয়োগ হওয়া বন্ধ; stale range clear হয়।",
     "Audio Range Repeat: playlist থেকে শুরুর ও শেষের আয়াত বেছে নির্দিষ্ট সংখ্যক বার পুনরাবৃত্তি।",
     "কুরআন, অভিধান ও সংশ্লিষ্ট তালিকার clickable item-এ keyboard activation ও focus visibility উন্নত।",
     "App-এর reduced-motion preference অনুযায়ী interaction animation ও scrolling নিয়ন্ত্রণ।",
@@ -41,7 +42,7 @@
     },
     {
       "url": "./js/quran.js",
-      "bytes": 209505
+      "bytes": 209679
     },
     {
       "url": "./js/download-manager.js",
@@ -168,7 +169,7 @@
       "bytes": 438296
     }
   ],
-  "size_bytes": 8993718,
+  "size_bytes": 8993892,
   "manifest_version": 2,
   "platforms": {
     "browser": {
