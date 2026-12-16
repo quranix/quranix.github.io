@@ -87,7 +87,12 @@
   - [x] Source review: System theme media-query change listener, saved Light/Dark/System restore, high-contrast toggle এবং Small/Medium/Lite UI scale (1.04/1.12/1.20) ও Bengali font-size preference wiring পাওয়া গেছে।
   - [ ] Browser runtime-এ Light/Dark/System switch, high-contrast rendering এবং settings/reader/feature pages-এ font scaling ও clipping পরীক্ষা।
   - **সীমাবদ্ধতা:** এটি token/preset-এর static contrast audit; সব UI component-এর rendered contrast, image theme, focus/disabled states এবং বাস্তব font scaling layout acceptance নয়।
-**74.** [ ] বিদ্যমান Quran, topics, dictionary, Mushaf ও Tafsir data store পুনর্ব্যবহার; duplicate data store তৈরি হয়নি নিশ্চিত করা।
+**74.** [x] বিদ্যমান Quran, topics, dictionary, Mushaf ও Tafsir data store পুনর্ব্যবহার; duplicate data store তৈরি হয়নি নিশ্চিত করা।
+  - [x] `index.html`-এ `quran-data.js` একবার load; `js/quran.js`-এর reader, Juz ও dictionary example একই `window.QURAN` ব্যবহার করে—আলাদা Quran text store নেই।
+  - [x] `data/topics-dictionary.js` একবার load; `QX_TOPICS` ও `QX_DICT150`-এর data সেখানেই, `js/quran.js` শুধু UI/lookup logic চালায়। Dictionary example-এ পূর্ণ Arabic/Bangla ayah কপি না করে `window.QURAN`-এর reference ব্যবহার করা হয়।
+  - [x] Mushaf-এর দুই layout-এর page text তাদের নিজস্ব Indo-Pak/Madina JSON-এ; shared ayah-based metadata এক `data/mushaf-meta.json`-এ। এগুলো আলাদা layout source, duplicate canonical Quran store নয়; loader প্রয়োজনমতো fetch করে।
+  - [x] Tafsir-এর ayah-group index `data/tafsir-groups.js`-এ একবার lazy-load হয়; এতে tafsir text নেই। Tafsir text cache/offline package/CDN path দিয়ে আসে—আলাদা bundled tafsir text copy পাওয়া যায়নি।
+  - [x] Repository tree, HTML script loading এবং সংশ্লিষ্ট consumer code source-audit-এ duplicate data bundle বা duplicate store পাওয়া যায়নি। Runtime/network trace এই source audit-এর অংশ নয়।
 **75.** [ ] Android bundle exclusion ও online/offline behavior runtime-এ পরীক্ষা: Hadith remote fetch, audio manifest/download এবং Mushaf downloaded package।
 **76.** [ ] `manifest.json`-এ শুধু বাস্তবে supported shortcuts/file handlers আছে কি না যাচাই।
 **77.** [ ] Service Worker cache behavior runtime-এ পরীক্ষা: startup core assets precache, lazy asset প্রথম ব্যবহারে cache এবং পরবর্তী update-এ cached lazy asset revalidation।
