@@ -68,7 +68,7 @@ const CORE_ASSETS = [
   './libs/pdf.worker.min.mjs',
   './libs/wasm/jbig2.wasm',
   './libs/wasm/openjpeg.wasm',
-  './libs/wasm/qcms_bg.wasm'
+  './libs/wasm/qcms_bg.wasm',
   './audio/surah-audio-manifest.json'
 ];
 
