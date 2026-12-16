@@ -1959,6 +1959,8 @@ function qxSafeParseBackup(raw){
 }
 window.qxSafeParseBackup = qxSafeParseBackup;
 
+window.importUserBackup = importUserBackup;
+
 function importUserBackup(file, onDone, onFail){
   // onFail is called on every path where nothing was restored, so callers awaiting onDone never hang.
   const fail = () => { if(onFail) onFail(); };
@@ -3066,6 +3068,21 @@ function qxHandleShareTarget(){
         type: payload.type || blob.type || "application/octet-stream",
         lastModified: Date.now()
       });
+      const isBackup = /\\.json$/i.test(file.name) ||
+        /^(application\\/json|text\\/json)$/i.test(file.type);
+      if (isBackup) {
+        if (typeof window.importUserBackup !== "function" || typeof window.qxShowConfirm !== "function") {
+          toastMsg("ব্যাকআপ ফাইলটি পাওয়া গেছে, কিন্তু Restore dialog প্রস্তুত নয়। অ্যাপের Backup থেকে Restore ব্যবহার করুন।");
+          return false;
+        }
+        window.qxShowConfirm(
+          "এই JSON ফাইলটি Quranix backup হিসেবে যাচাই করে Restore করা হবে। ব্যাকআপে থাকা সংশ্লিষ্ট ডেটা বর্তমান ডেটার জায়গায় বসতে পারে। Restore-এর আগে বর্তমান ডেটার আলাদা Backup রাখুন।",
+          function(){ window.importUserBackup(file); },
+          null,
+          { title:"ব্যাকআপ Restore করবেন?", okLabel:"Restore", danger:true }
+        );
+        return true;
+      }
       return openDocFile(file, null);
     }).catch(function(error){
       console.warn("Quranix Android file open failed", error);
