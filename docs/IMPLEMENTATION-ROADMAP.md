@@ -162,6 +162,11 @@
   - [ ] Android OS backup: Google/Android backup enabled/disabled, device restore ও WebView localStorage restoration আচরণ পৃথকভাবে পরীক্ষা।
   - **Blocker:** Android device/emulator ও system backup account নেই; native backup এবং app-level export/import কোনোটিই runtime-এ যাচাই হয়নি।
 - [ ] **38.** Invalid/oversized backup, read failure ও storage write failure-এ Restore failure callback, rollback ও UI completion পরীক্ষা।
+  - [x] Source review: import 5 MB limit, FileReader error/invalid JSON/schema early-failure path-এ `onFail` ডাকে; successful path-এ `onDone` আলাদা করে চালায়।
+  - [x] Source review: write-এর আগে সব target localStorage key snapshot; write failure-এ partial keys remove করে captured values ফিরিয়ে দেয়; quota error ও generic storage error-এর পৃথক message আছে।
+  - [x] Source review: in-memory state update সব storage write সফল হওয়ার পরই হয়; Mushaf layout key plain string হিসেবে restore হয়।
+  - [ ] Runtime fault injection: >5 MB, malformed JSON, invalid schema, FileReader error, localStorage getItem/setItem throw ও quota exceeded; callback exactly-once, rollback equality, UI close/progress verify।
+  - **Blocker:** browser/Android runtime এবং storage fault-injection harness নেই; rollback ও callback execution বাস্তবে পরীক্ষা হয়নি।
 - [ ] **39.** OAuth/Cloud Backup runtime behavior ও token/permission handling পরীক্ষা; Cloud Restore failure হলে pending UI promise আটকে থাকে কি না যাচাই।
 - [ ] **40.** Mushaf SVG reference ও Android-generated plain SVG fallback runtime regression পরীক্ষা।
 - [ ] **41.** Audio বা Hadith data user approval ছাড়া remove/compress করা হয়নি—পরিবর্তন review-এ নিশ্চিত করা।
