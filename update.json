@@ -25,7 +25,7 @@
     },
     {
       "url": "./js/tracker.js",
-      "bytes": 60765
+      "bytes": 60872
     },
     {
       "url": "./js/core.js",
@@ -33,7 +33,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 487454
+      "bytes": 490009
     },
     {
       "url": "./js/mushaf.js",
@@ -53,7 +53,7 @@
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 119365
+      "bytes": 119234
     },
     {
       "url": "./data/topics-dictionary.js",
@@ -153,7 +153,7 @@
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 24027
+      "bytes": 25618
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -176,7 +176,7 @@
       "bytes": 428767
     }
   ],
-  "size_bytes": 9019319,
+  "size_bytes": 9023441,
   "manifest_version": 2,
   "platforms": {
     "browser": {
