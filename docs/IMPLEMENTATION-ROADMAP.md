@@ -87,7 +87,12 @@
   - [x] Source review: System theme media-query change listener, saved Light/Dark/System restore, high-contrast toggle এবং Small/Medium/Lite UI scale (1.04/1.12/1.20) ও Bengali font-size preference wiring পাওয়া গেছে।
   - [ ] Browser runtime-এ Light/Dark/System switch, high-contrast rendering এবং settings/reader/feature pages-এ font scaling ও clipping পরীক্ষা।
   - **সীমাবদ্ধতা:** এটি token/preset-এর static contrast audit; সব UI component-এর rendered contrast, image theme, focus/disabled states এবং বাস্তব font scaling layout acceptance নয়।
-**73.** [ ] Generated `quran-data.js` হাতে edit না করে source/generation workflow অক্ষুণ্ণ আছে কি না যাচাই।
+**83.** [ ] Quran data-এর reproducible source ও generation workflow পুনরুদ্ধার।
+  - [x] Audit complete: root-এর `quran-data.js`-এ DO NOT EDIT BY HAND নির্দেশ আছে; কিন্তু repository tree-তে Quran source input বা generator script নেই, `package.json`-এ generation command নেই, এবং একমাত্র CI workflow update manifest validation করে।
+  - [x] Git history-তে বর্তমান `quran-data.js` restore commit-এ নতুন file হিসেবে যোগ হয়েছে; একই commit-এ source/generator যোগ হয়নি।
+  - [ ] নির্ভরযোগ্য মূল Arabic ও মুহিউদ্দীন খান বাংলা অনুবাদের উৎস/লাইসেন্স ও exact source snapshot শনাক্ত করে versioned source format স্থাপন।
+  - [ ] deterministic generator + validation command তৈরি; 114 surah, ayah count, Arabic/Bengali alignment এবং metadata যাচাই।
+  - [ ] generator output বর্তমান `quran-data.js`-এর সঙ্গে byte-for-byte বা documented semantic comparison করে তবেই workflow merge; মূল bundle হাতে edit নয়।
 **74.** [ ] বিদ্যমান Quran, topics, dictionary, Mushaf ও Tafsir data store পুনর্ব্যবহার; duplicate data store তৈরি হয়নি নিশ্চিত করা।
 **75.** [ ] Android bundle exclusion ও online/offline behavior runtime-এ পরীক্ষা: Hadith remote fetch, audio manifest/download এবং Mushaf downloaded package।
 **76.** [ ] `manifest.json`-এ শুধু বাস্তবে supported shortcuts/file handlers আছে কি না যাচাই।
