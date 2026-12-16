@@ -2660,8 +2660,8 @@ function qxHandleShareTarget(){
 }
 // [PWA-SHARE-TARGET: text shared from other apps (?share_text=...) opens global search] end
 
-// [PWA-FILE-HANDLING: PDF, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker] start
-/* With manifest.json file_handlers, "Open with -> Quranix" on a PDF, TXT, MD or audio file on a computer
+// [PWA-FILE-HANDLING: PDF, EPUB, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker] start
+/* With manifest.json file_handlers, "Open with -> Quranix" on a PDF, EPUB, TXT, MD or audio file on a computer
    delivers the file here. The file stays on the device; it is neither uploaded nor saved automatically.
    Without launchQueue (for example on a phone), window.qxPickDocFile() can pick and open a file.
    - Audio: opens in the standard player (does not auto-play; the user presses play).
@@ -2784,7 +2784,7 @@ function qxHandleShareTarget(){
   function openDocFile(file, handle, extra){
     const kind = fileKind(file);
     if (!kind) {
-      toastMsg("এই ধরনের ফাইল খোলা যাবে না। সমর্থিত: PDF, TXT, MD ও অডিও।");
+      toastMsg("এই ধরনের ফাইল খোলা যাবে না। সমর্থিত: PDF, EPUB, TXT, MD ও অডিও।");
       return Promise.resolve(false);
     }
     if (kind === "audio") { openFileViewer(file, kind); return Promise.resolve(true); }
@@ -2808,7 +2808,7 @@ function qxHandleShareTarget(){
     return new Promise(function(resolve){
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = ".pdf,.txt,.md,.markdown,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac,.weba,audio/*";
+      input.accept = ".pdf,.epub,.txt,.md,.markdown,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac,.weba,audio/*";
       input.style.display = "none";
       function done(){ input.remove(); }
       input.addEventListener("change", function(){
@@ -2832,6 +2832,7 @@ function qxHandleShareTarget(){
         description: "ডকুমেন্ট ও অডিও",
         accept: {
           "application/pdf": [".pdf"],
+          "application/epub+zip": [".epub"],
           "text/plain": [".txt"],
           "text/markdown": [".md", ".markdown"],
           "audio/*": [".mp3", ".m4a", ".aac", ".ogg", ".oga", ".wav", ".flac", ".weba"]
