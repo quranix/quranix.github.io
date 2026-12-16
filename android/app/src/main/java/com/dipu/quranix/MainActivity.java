@@ -160,19 +160,27 @@ public class MainActivity extends BridgeActivity {
         File target = new File(getCacheDir(), "qx-open-" + System.currentTimeMillis() + "-" + name);
         try (InputStream input = getContentResolver().openInputStream(uri);
              FileOutputStream output = new FileOutputStream(target)) {
-            if (input == null) return null;
+            if (input == null) {
+                target.delete();
+                return null;
+            }
             byte[] buffer = new byte[8192];
             long total = 0;
             int read;
             while ((read = input.read(buffer)) != -1) {
                 total += read;
                 if (total > 100L * 1024L * 1024L) {
-                    output.close();
                     target.delete();
                     return null;
                 }
                 output.write(buffer, 0, read);
             }
+            output.flush();
+        } catch (Exception error) {
+            // Never leave a truncated shared file behind after a provider/read/write failure.
+            //noinspection ResultOfMethodCallIgnored
+            target.delete();
+            throw error;
         }
         return target;
     }
