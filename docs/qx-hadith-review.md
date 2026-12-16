@@ -855,3 +855,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **2302.2:** The Arabic is an alternate chain and explanatory note to 2302; the previous Bengali field was auto-filled from the main narration. Replaced it with a translation of the alternate chain and commentary, retaining the Arabic and English fields.
 - **2350:** Arabic was present but Bengali was marked translation-pending. Added Bengali from the Arabic, including the second-chain note, Abu 'Eisa's grading and the narrator identification.
 - **Validation:** Chapter 35 and 36 record counts unchanged; both records now have no schema flags. Tirmidhi Arabic-empty remains 59; schema-flagged 104 → 102. Six-collection totals: Arabic-empty 149; schema-flagged 282.
+
+
+## 4.54 — Tirmidhi 391.2: restore the alternate chain and commentary (2026-12-16)
+
+- **Problem:** Arabic and Bengali were auto-filled from preceding records 390/391, and English was also inherited from the wrong narration. The local reference points to Book 2 / Hadith 244.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 391](https://sunnah.com/tirmidhi/2/244), Book 2 / Hadith 244. This is the separate chain from Abu Hurairah and As-Sa'ib Al-Qari, followed by Abu 'Eisa's commentary on the timing of the prostrations of forgetfulness.
+- **Changes:** Restored the Arabic chain and commentary; replaced both inherited translations with distinct Bengali/English renderings; recorded source provenance and removed the stale language flags.
+- **Validation:** Chapter 2 remains 304 records; its only remaining flagged record is resolved, leaving zero schema flags in the chapter. Tirmidhi Arabic-empty 59 → 58; schema-flagged 102 → 100. Six-collection totals: Arabic-empty 148; schema-flagged 280.
