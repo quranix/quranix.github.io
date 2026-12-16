@@ -76,8 +76,6 @@ These are test requirements; source presence alone does not establish that each 
 - Google account and Cloud Backup/Restore: `js/cloud-sync.js`.
 - Downloaded packages and offline data: `js/download-manager.js`.
 
-### Design and reliability requirements
-
 ### Planned improvements
 - Clear separation of local data, account status and cloud actions.
 - Stats labels must explain exactly what is counted; do not infer reading time or ayah totals from surah-level history.
@@ -116,16 +114,6 @@ These are test requirements; source presence alone does not establish that each 
 - Update cache/version only after all related runtime source and asset changes are complete.
 - Documentation-only edits do not require a Service Worker cache bump.
 
-## 9. Implementation order
-
-1. Complete and visually validate current Profile/Stats/Backup/Restore UI.
-2. Test local Backup/Restore round-trip and rollback/error paths.
-3. Test Google sign-in, Drive permission and Cloud Backup/Restore.
-4. Complete Mushaf Resume/Back and header/footer position regression.
-5. Complete Tafsir loading/offline/error-state regression.
-6. Review reader modes, history, typography and audio enhancements against existing source.
-7. Accessibility, responsive and performance review.
-8. Update manifest/cache/release metadata last, only if runtime files changed.
 
 ## 10. Acceptance requirements
 
