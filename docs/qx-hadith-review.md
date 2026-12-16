@@ -375,8 +375,16 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 
 - সব ২৩৭টি সংশ্লিষ্ট chapter file থেকে ৩১৩টি flagged record শনাক্ত ও field-presence/provenance অনুযায়ী triage করা হয়েছে। Aggregate count report-এর সঙ্গে মিলে।
 - পুরোনো `LIKELY_FALSE_POSITIVE(text present)` শ্রেণি প্রত্যাহার: non-empty field fallback, auto-fill বা placeholder হতে পারে; এটি source text উপস্থিত থাকার প্রমাণ নয়।
-- Nasai 3857–3938 (chapter-0, local index 0–81) প্রকৃত missing-text block: Arabic empty; Bengali/English placeholder; source marker `Missing - Needs manual fill`। Sunnah.com-এ এগুলো Book 35b-তে রয়েছে: https://sunnah.com/nasai/35b
-- এই block-এর বর্তমান local reference (chapter 0 / hadith 0) source-এর Book 35b / Hadith 1–82 numbering-এর সঙ্গে মেলে না। Chapter mapping/schema না ঠিক করে শুধু matn copy করা যাবে না।
+- Nasai 3857–3938-এর ৮২টি record Chapter 36 (`The Book of Agriculture`)-এ স্থানান্তরিত; chapter-0 mapping আর প্রযোজ্য নয়।
 - মোট Arabic-empty 173; উপরোক্ত 82 বাদে আরও 91টি Arabic-empty record আলাদা source verification চায়।
 - অন্য flagged record-এ fallback/auto-filled text থাকলেও original source language অনুপস্থিত থাকতে পারে। তাই `text_schema_issues` flag রাখা হয়েছে; কোনো flag কেবল non-empty display text দেখে সরানো হয়নি।
 - **সীমা:** এই triage metadata ও text-field status যাচাই; ৩১৩টি record-এর প্রতিটি matn/translation authoritative source-এর সঙ্গে মিলিয়ে দেখা সম্পন্ন হয়নি। সেই কাজ Pending Task #27-এ থাকবে।
+
+### 4.5 — Nasai 3857–3938: Arabic ও Bengali text restoration
+
+- **Coverage:** Chapter 36 (`The Book of Agriculture` / Sunnah.com Book 35b), ৮২টি record; hadith number 3857–3938।
+- **Source:** [Kafelanetwork Hadith API — Al-Nasai Chapter 34](https://github.com/kafelanetwork/hadith-api/blob/main/Al-Nasai/Chapter/34.json)। API-র chapter label স্থানীয় chapter numbering থেকে আলাদা; তাই `hadith_id` দিয়ে record matching করা হয়েছে, chapter label দিয়ে নয়। সব ৮২টি ID স্থানীয় `hadithnumber`-এর সঙ্গে এক-একভাবে মিলে।
+- **করা পরিবর্তন:** ৮২টি record-এর Arabic (`ar`) ও Bengali (`bn`) field পূরণ; `ar_source` ও `bn_source` provenance যোগ; Bengali `TEXT_EMPTY` issue সরানো।
+- **অপরিবর্তিত:** Hadith number, Arabic number, internal chapter/reference, grades এবং অন্যান্য metadata অপরিবর্তিত। Source API-র grade label স্থানীয় grading-এর সঙ্গে একরকম নয়; তাই grading import করা হয়নি।
+- **এখনো বাকি:** ৮২টির মধ্যে ৭টি English text আগে থেকেই Sunnah.com source থেকে পাওয়া ছিল; বাকি ৭৫টির English translation অনুপস্থিত। Placeholder-কে অনুবাদ হিসেবে দেখানো হয়নি; `eng` issue রাখা হয়েছে।
+- **Validation:** Source record ৮২; unique ID ৮২; missing/extra ID শূন্য; Arabic empty শূন্য; Bengali empty শূন্য; remaining issues: eng=75.
