@@ -100,10 +100,10 @@ if (manifest.version && swVersion !== manifest.version) {
   fail(`Service Worker cache version mismatch: manifest=${manifest.version}, sw=${swVersion || "not found"}.`);
 }
 
-const androidVersionName = androidGradle.match(/versionName\\s+["']([^"']+)["']/)?.[1];
-const androidVersionCodeText = androidGradle.match(/versionCode\\s+(\\d+)/)?.[1];
+const androidVersionName = androidGradle.match(/versionName\s+["']([^"']+)["']/)?.[1];
+const androidVersionCodeText = androidGradle.match(/versionCode\s+(\d+)/)?.[1];
 const androidVersionCode = Number(androidVersionCodeText);
-const artifactName = androidWorkflow.match(/name:\\s*Quranix-(v\\d+\\.\\d+\\.\\d+)-debug-apk/)?.[1];
+const artifactName = androidWorkflow.match(/name:\s*Quranix-(v\d+\.\d+\.\d+)-debug-apk/)?.[1];
 
 if (manifest.version && androidVersionName !== manifest.version.slice(1)) {
   fail(`Android versionName mismatch: manifest=${manifest.version.slice(1)}, build.gradle=${androidVersionName || "not found"}.`);
