@@ -28,8 +28,8 @@ Live: <https://quranix.github.io/>
 | `update.json` | Manual update-এর তথ্য: ভার্সন, পরিবর্তনের তালিকা ও ফাইলের আকার |
 | `CHANGELOG.md` | সব ভার্সনের পরিবর্তনের ইতিহাস। নতুন লাইন `update.json` ও এই ফাইল দুটোতেই ওপরে বসবে; `update.json`-এ শুধু সর্বশেষ ৫টা থাকবে |
 | `quran-data.js` | আরবি কুরআন ও বাংলা অনুবাদের মূল ডেটা (একটাই লাইনে, হাতে এডিট করা হয় না) |
-| `hadith-arabic-empty-records.tsv` | হাদিস ডেটার empty Arabic field scan inventory; source verification বাকি |
-| `hadith-schema-flagged-records.tsv` | হাদিস schema-flagged record scan inventory; manual review-এর তালিকা |
+| `docs/source/hadith-arabic-empty-records.tsv` | হাদিস ডেটার empty Arabic field scan inventory; source verification বাকি |
+| `docs/source/hadith-schema-flagged-records.tsv` | হাদিস schema-flagged record scan inventory; manual review-এর তালিকা |
 | `package.json`, `package-lock.json` | Capacitor (Android) বিল্ডের dependency; `npm run prepare:android` চালালে `www/` বান্ডিল তৈরি হয় |
 | `capacitor.config.json` | Capacitor-এর app id (`com.dipu.quranix`) ও web ফোল্ডার (`www`) |
 
@@ -81,7 +81,7 @@ Live: <https://quranix.github.io/>
 | `libs/` | PDF.js (offline); `js/doqx.js` প্রথমবার PDF খোলার সময় `import()` করে। প্রতিটি অংশের license ফাইল সাথেই আছে |
 | `fonts/` | Font ও icon-font ফাইল |
 | `icons/` | Favicon ও PWA icon |
-| `docs/` | প্রকল্পের নথি, মুসহাফের উৎস ও font license (`docs/licence/`); pending task-এর একমাত্র তালিকা `REPOSITORY-INTEGRITY-PHASES.md`, স্থায়ী নিয়ম ও architecture `QURANIX-MASTER-DOCUMENT.md`, development/build নির্দেশিকা `DEVELOPMENT Guide.md` |
+| `docs/` | প্রকল্পের নথি, মুসহাফের উৎস ও font license (`docs/licence/`); স্থায়ী নিয়ম, architecture ও development/build নির্দেশিকা `QURANIX-MASTER-DOCUMENT.md`, implementation roadmap ও একমাত্র pending checklist `IMPLEMENTATION-ROADMAP.md` |
 
 ## Loading Order
 
