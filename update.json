@@ -1,6 +1,7 @@
 {
   "version": "v2.0.365",
   "changes": [
+    "সূরার অডিও ফাইলনাম ও বাংলা শিরোনামের বানান সংশোধন করা হয়েছে; manifest-এর সব ১১৪টি ফাইল যাচাই করা হয়েছে।",
     "ইন্দোপাক মুসহাফের ডেটা, metadata, frame ও font প্রথম install থেকেই precache হয়; প্রথমবার অফলাইনেও খোলা যাবে।",
     "পূর্ণ সূরার অডিও সংরক্ষণের আগে manifest-এ ঘোষিত byte size মিলিয়ে দেখা হয়; অসম্পূর্ণ বা পরিবর্তিত ফাইল প্রত্যাখ্যান করা হয়।",
     "Download Manager-এ download শুরু/refresh/storage error হলেও active job আটকে থাকে না; incomplete state save ব্যর্থ হলেও job release হয় এবং error দেখায়।",
