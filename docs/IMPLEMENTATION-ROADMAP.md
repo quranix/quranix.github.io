@@ -3,7 +3,7 @@
 ## Pending Tasks
 
 **26.** [x] ২৩৭টি chapter file-এর ৩১৩টি flagged record language, issue code, actual text field ও provenance অনুযায়ী triage; placeholder/fallback/auto-filled record-কে false positive না ধরে প্রকৃত missing source text থেকে পৃথক করা। (বিস্তারিত `docs/qx-hadith-review.md` §4.4; source-level verification #27-এ বাকি।)
-**27.** [ ] যাচাইয়ে প্রকৃত ভুল পাওয়া গেলে authoritative source অনুসারে text সংশোধন; শুধু flag সরিয়ে দেওয়া যাবে না। Bukhari 402.2, 5710–5711 ও 6174-এর fallback/ভুল translation সংশোধিত এবং 6074-এর grouped matn provenance যাচাই; Bukhari 690.2, 774.2 ও 875-এর Bengali fallback/provenance-ও সংশোধিত; বাকি flagged record-গুলোর source-level verification চলমান (বিস্তারিত `docs/qx-hadith-review.md` §4.9–4.13)।
+**27.** [ ] যাচাইয়ে প্রকৃত ভুল পাওয়া গেলে authoritative source অনুসারে text সংশোধন; শুধু flag সরিয়ে দেওয়া যাবে না। Bukhari 402.2, 5710–5711 ও 6174-এর fallback/ভুল translation সংশোধিত এবং 6074-এর grouped matn provenance যাচাই; Bukhari 690.2, 774.2, 875, 1132.2, 1199.2, 1228.2, 1246, 1390.2–1390.3 ও 1956-এর Bengali fallback/secondary-chain provenance সংশোধিত; বাকি flagged record-গুলোর source-level verification চলমান (বিস্তারিত `docs/qx-hadith-review.md` §4.9–4.14)।
 **65.** [ ] Accessibility audit-এ পাওয়া keyboard navigation, screen-reader ও reduced-motion ঘাটতি সংশোধন।
 
 **62.** [ ] সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা।
