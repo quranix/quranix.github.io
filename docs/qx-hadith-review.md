@@ -642,3 +642,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **3930.2 (Chapter 36):** Replaced the English fallback with the Bengali translation of ‘Imran ibn Husain's additional report that the earth cast out a man and the Prophet ﷺ explained the sanctity of the declaration of faith. Source: https://www.hadithbd.com/hadith/ibn-majah/3930
 - **4089.2 (Chapter 36):** Replaced the duplicated full Bengali matn with the additional chain's distinct wording: eighty banners, each with twelve thousand troops. Source: https://www.hadithbd.com/hadith/ibn-majah/4089
 - **Validation:** Restored Arabic and English where missing, updated Bengali text/provenance on all nine records, and removed only their corresponding stale `TEXT_EMPTY` issues. The chapter-by-chapter scan found no other flagged records in Ibn Majah.
+
+
+## 4.29 — Phase 1/6: Abu Dawud final chapter-file integrity scan (2026-12-16)
+
+- **Scope:** All 43 files, `data/hadith/abudawud/chapter-1.js` through `chapter-43.js`; every file was fetched and its exported `hadiths` array parsed as JSON.
+- **Record count:** 5,274 parsed records; this matches both `meta.json` (`totalHadith: 5274`) and the 43-entry `chapters.json` total (5,274).
+- **Field checks:** Arabic-empty 0; Bengali-empty 0; English-empty 0; records with non-empty `text_schema_issues` 0.
+- **Structural checks:** Duplicate `hadithnumber` within the same chapter file 0; mismatch between `reference.chapter` and record `chapter` 0; parse errors 0.
+- **Result:** Abu Dawud Phase 1 final chapter-file scan passes these checks. This does not claim word-by-word translation, sanad or grading verification, and it does not replace cross-collection duplicate/reference checks. The six-collection final integrity task remains open until the other five collections receive the same scan.
