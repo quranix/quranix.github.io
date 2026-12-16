@@ -1105,31 +1105,16 @@ function qxSetAudioRange(startIdx, endIdx, repeatCount){
   qxSaveAudioRange();
   return true;
 }
-let qxLastAudio = (()=>{ try{ return JSON.parse(localStorage.getItem("qx_last_audio")||"null"); }catch(e){ return null; } })();
 function qxSaveLastAudio(surahNo, ayahNo, idx){
   try{
-    qxLastAudio = {s:surahNo, a:ayahNo, idx:idx, at:Date.now()};
-    localStorage.setItem("qx_last_audio", JSON.stringify(qxLastAudio));
+    localStorage.setItem("qx_last_audio", JSON.stringify({
+      s: surahNo, a: ayahNo, idx: idx, at: Date.now()
+    }));
   }catch(e){}
-}
-function qxGetLastAudio(){ return qxLastAudio; }
-function qxResumeLastAudio(){
-  try{
-    const la = qxGetLastAudio();
-    if(!la || !la.s || !la.a) return false;
-    if(typeof openSurah === 'function'){
-      openSurah(la.s, 0, la.a);
-      setTimeout(()=>{ try{ if(Array.isArray(currentPlaylist) && currentPlaylist.length){ const idx = currentPlaylist.findIndex(x=>x.s.number===la.s && x.no===la.a); if(idx>=0) playAyahAtIndex(idx); } }catch(e){} }, 600);
-      return true;
-    }
-  }catch(e){}
-  return false;
 }
 window.qxSetAudioRange = qxSetAudioRange;
 window.qxClearAudioRange = qxClearAudioRange;
 window.qxSetAudioSpeed = qxSetAudioSpeed;
-window.qxGetLastAudio = qxGetLastAudio;
-window.qxResumeLastAudio = qxResumeLastAudio;
 
 const qxAudioRangePanel = document.getElementById("audioRangePanel");
 const qxAudioRangeForm = document.getElementById("audioRangeForm");
