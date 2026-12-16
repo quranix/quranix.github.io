@@ -1312,6 +1312,9 @@
     try {
       job = await prepareJob(type, id, label);
       if (job) activeJob = job;
+    } catch (error) {
+      toast('ডাউনলোড শুরু করা যায়নি: ' + (error && error.message ? error.message : 'অজানা সমস্যা'));
+      return;
     } finally {
       startingJob = false;
     }
@@ -1367,19 +1370,20 @@
   async function executeJob(job) {
     var type = job.type;
     var id = job.id;
-    updatePackageRecord(job.key, {
-      type: type,
-      id: String(id),
-      label: job.label,
-      status: 'downloading',
-      done: 0,
-      total: job.total,
-      updated: new Date().toISOString()
-    });
-
-    await renderDownloadsPopup('refresh');
 
     try {
+      updatePackageRecord(job.key, {
+        type: type,
+        id: String(id),
+        label: job.label,
+        status: 'downloading',
+        done: 0,
+        total: job.total,
+        updated: new Date().toISOString()
+      });
+
+      await renderDownloadsPopup('refresh');
+
       if (type === 'translation') await downloadTranslation(id, job);
       if (type === 'tafsir') await downloadTafsir(id, job);
       if (type === 'audio') await downloadAudio(id, job);
@@ -1387,7 +1391,6 @@
 
       if (job.cancelled) throw new Error('cancelled');
 
-      job.finished = true;
       updatePackageRecord(job.key, {
         type: type,
         id: String(id),
@@ -1400,24 +1403,32 @@
       });
       toast(job.label + ' ডাউনলোড সম্পন্ন হয়েছে');
     } catch (error) {
-      job.finished = true;
       var cancelled = job.cancelled || error.message === 'cancelled' ||
         error.name === 'AbortError';
 
-      updatePackageRecord(job.key, {
-        status: cancelled ? 'paused' : 'incomplete',
-        done: job.done,
-        total: job.total,
-        bytes: job.bytes,
-        updated: new Date().toISOString()
-      });
+      try {
+        updatePackageRecord(job.key, {
+          status: cancelled ? 'paused' : 'incomplete',
+          done: job.done,
+          total: job.total,
+          bytes: job.bytes,
+          updated: new Date().toISOString()
+        });
+      } catch (storageError) {
+        console.warn('[QX Download Manager] Could not save incomplete package state:', storageError);
+      }
 
       toast(cancelled ? 'ডাউনলোড থামানো হয়েছে' :
         'ডাউনলোড সম্পূর্ণ হয়নি: ' + (error.message || 'অজানা সমস্যা'));
+    } finally {
+      job.finished = true;
+      if (activeJob === job) activeJob = null;
+      try {
+        await renderDownloadsPopup('refresh');
+      } catch (renderError) {
+        console.warn('[QX Download Manager] Could not refresh download list:', renderError);
+      }
     }
-
-    activeJob = null;
-    await renderDownloadsPopup('refresh');
   }
 
   function jobBusy() {
