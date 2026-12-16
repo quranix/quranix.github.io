@@ -1,6 +1,6 @@
 # Reading App Improvements — Current Source Map & Future Plan
 
-> **Source sync:** 2026-12-16। এটি implementation plan; checklist-এ কোনো item থাকলেই সেটি current source-এ implemented বা runtime-tested—এমন নয়। Current implementation-এর সত্যতা সংশ্লিষ্ট source file থেকে যাচাই করতে হবে।
+> **Purpose:** এটি Reading App-এর source map, design constraints ও ভবিষ্যৎ উন্নয়নের specification। Pending task tracking-এর একমাত্র স্থান docs/REPOSITORY-INTEGRITY-PHASES.md।
 >
 > **Project rules:** Offline-first, free core features, mobile-first, scoped changes, no duplicate logic/UI, no `!important`, no duplicate CSS override blocks, preserve `[NAME]` markers, preserve script order and readable formatting. Service Worker update সব runtime source/asset change শেষে।
 
@@ -76,8 +76,7 @@ These are test requirements; source presence alone does not establish that each 
 - Google account and Cloud Backup/Restore: `js/cloud-sync.js`.
 - Downloaded packages and offline data: `js/download-manager.js`.
 
-### Current source update (2026-12-16)
-Profile, Stats, Backup & Restore and Cloud Sync layouts have received source-level UI changes. JavaScript syntax checks passed after those edits; browser/mobile visual checks and full local/cloud backup round-trip tests remain open. Do not treat these changes as a released version until version/cache/manifest alignment and release validation are done.
+### Design and reliability requirements
 
 ### Planned improvements
 - Clear separation of local data, account status and cloud actions.
@@ -128,18 +127,6 @@ Profile, Stats, Backup & Restore and Cloud Sync layouts have received source-lev
 7. Accessibility, responsive and performance review.
 8. Update manifest/cache/release metadata last, only if runtime files changed.
 
-## 10. Acceptance checks
+## 10. Acceptance requirements
 
-- [ ] No loss of existing local data or backup compatibility.
-- [ ] Local Backup export → clean profile/import → restored data matches.
-- [ ] Failed Restore does not leave partial writes.
-- [ ] Cloud Backup/Restore works with explicit Drive authorization and account matching.
-- [ ] Auto Backup remains opt-in and handles offline recovery.
-- [ ] Mushaf Resume/Back, both layouts and page-position stability pass.
-- [ ] Tafsir success, missing-data, network-error and downloaded-offline paths pass.
-- [ ] Mobile/tablet/desktop and Light/Dark/System layouts pass.
-- [ ] Keyboard focus, ARIA labels and touch targets are usable.
-- [ ] Service Worker and Android bundle contain the correct runtime assets.
-- [ ] Static checks and real runtime tests are reported separately.
-
-**Status rule:** A source edit or syntax check is not a visual/runtime pass. Mark an item complete only after its stated acceptance test has actually passed.
+Reading App-এর পরিবর্তনে local data ও backup compatibility অক্ষুণ্ণ থাকতে হবে। Local Backup export/import round-trip, failed Restore rollback, Cloud Backup/Restore with explicit Drive authorization, opt-in Auto Backup, Mushaf Resume/Back, Tafsir success/error/offline paths, responsive layouts, themes, keyboard/ARIA behavior এবং Service Worker/Android asset integrity বাস্তব environment-এ যাচাই করতে হবে। Source edit বা syntax check-কে visual/runtime validation হিসেবে গণ্য করা যাবে না.
