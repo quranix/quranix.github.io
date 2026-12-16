@@ -810,18 +810,22 @@
   function handleNetworkChange(status) {
     latestNativeNetworkStatus = status || latestNativeNetworkStatus;
     var kind = networkKindFromStatus(status);
-    if (kind === 'cellular' && !meteredAllowed() && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
+    var networkRestricted = kind === 'none' || (!meteredAllowed() && kind !== 'wifi');
+    if (networkRestricted && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
       stopWebSurahDownloads();
-      toast('মোবাইল ডেটায় যাওয়ায় সূরার অডিও ডাউনলোড বন্ধ করা হয়েছে');
+      toast(kind === 'none'
+        ? 'ইন্টারনেট বিচ্ছিন্ন হওয়ায় সূরার অডিও ডাউনলোড বন্ধ করা হয়েছে'
+        : 'অনুমোদিত নেটওয়ার্ক না থাকায় সূরার অডিও ডাউনলোড বন্ধ করা হয়েছে');
     }
     var job = activeJob;
-    if (!job || job.finished || job.paused) return;
-    if (meteredAllowed() || kind !== 'cellular') return;
+    if (!job || job.finished || job.paused || !networkRestricted) return;
     job.paused = true;
     job.pausedByNet = true;
-    setProgress(job, 'বিরতিতে আছে · মোবাইল ডেটায় চলে গেছে');
+    setProgress(job, kind === 'none' ? 'বিরতিতে আছে · ইন্টারনেট সংযোগ নেই' : 'বিরতিতে আছে · অনুমোদিত নেটওয়ার্ক নেই');
     syncPauseButton();
-    toast('মোবাইল ডেটায় যাওয়ায় ডাউনলোড বিরতিতে রাখা হয়েছে');
+    toast(kind === 'none'
+      ? 'ইন্টারনেট বিচ্ছিন্ন হওয়ায় ডাউনলোড বিরতিতে রাখা হয়েছে'
+      : 'অনুমোদিত নেটওয়ার্ক না থাকায় ডাউনলোড বিরতিতে রাখা হয়েছে');
   }
 
   (function watchConnection() {
@@ -830,15 +834,24 @@
       native.addListener('networkStatusChange', handleNetworkChange).catch(function () {});
     }
     var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    function currentBrowserNetworkStatus() {
+      return {
+        connected: navigator.onLine !== false,
+        type: c && (c.type === 'wifi' || c.type === 'ethernet') ? c.type
+          : c && c.type === 'cellular' ? 'cellular' : 'unknown'
+      };
+    }
     if (c && c.addEventListener) {
       c.addEventListener('change', function () {
-        handleNetworkChange({
-          connected: navigator.onLine,
-          type: c.type === 'wifi' || c.type === 'ethernet' ? c.type
-            : c.type === 'cellular' ? 'cellular' : 'unknown'
-        });
+        handleNetworkChange(currentBrowserNetworkStatus());
       });
     }
+    window.addEventListener('offline', function(){
+      handleNetworkChange({ connected: false, type: 'unknown' });
+    });
+    window.addEventListener('online', function(){
+      handleNetworkChange(currentBrowserNetworkStatus());
+    });
   })();
 
   function askChoice(titleText, noteText, noLabel, yesLabel) {
@@ -2418,9 +2431,14 @@
       pauseBtn.textContent = activeJob.paused ? 'চালিয়ে যান' : 'বিরতি';
       pauseBtn.onclick = async function () {
         if (activeJob.paused) {
-          if (!meteredAllowed() && await getConnectionKind() === 'cellular') {
+          var resumeKind = await getConnectionKind();
+          if (resumeKind === 'none') {
+            toast('ইন্টারনেট সংযোগ না থাকায় ডাউনলোড চালানো যাচ্ছে না');
+            return;
+          }
+          if (!meteredAllowed() && resumeKind !== 'wifi') {
             if (networkMode() === 'ask') {
-              if (!(await askDownloadNetwork('cellular'))) return;
+              if (!(await askDownloadNetwork(resumeKind))) return;
               askMeteredApproved = true;
             } else {
               toast('Wi-Fi ছাড়া চালিয়ে যাওয়া যাবে না। ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
