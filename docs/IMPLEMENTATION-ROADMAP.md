@@ -130,7 +130,7 @@
   - **Local test command (commit `2129a75`):** `npm test` now runs all three validators—Quran structure, theme contrast and update manifest/Android release alignment—so the same release consistency checks can run locally.
   - **Validator strengthened (commits `f2c5f31`, `fecf496`):** `validate:update` এখন manifest version-এর সঙ্গে Android `versionName`, positive `versionCode` এবং CI APK artifact label-ও মিলিয়ে দেখে; PWA/SW/Android release drift ধরা পড়বে। CI run `49798960860` (`fecf496`) passed.
   - [ ] Runtime: APK install-launch, package ID/version on device এবং PWA upgrade/install পরীক্ষা।
-  - **Android CI integration (commit `6480e90`):** Android bundle workflow এখন APK build-এর আগে `npm test` চালায়—Quran structure, theme contrast এবং update manifest/Android version alignment তিনটিই একই job-এ pass না করলে APK build হবে না। `update.json` ও validator workflow path-ও CI trigger-এ যুক্ত। CI run pending.
+  - **Android CI integration (commit `6480e90`, run `49799342496`):** Android workflow-তে `npm test` একই job-এ Quran structure, theme contrast এবং update manifest/Android version alignment—তিনটি validator-ই pass করেছে; JavaScript syntax ও Android bundle assertions-ও pass. SDK install সম্পন্ন হলে Gradle APK rebuild/upload হবে.
   - **Blocker:** CI APK build প্রমাণিত; device install-launch ও Android Studio local build এখনো pending.
 - [ ] **56.** Tracker assets offline পরীক্ষা।
 - [ ] **57.** Mushaf, Tafsir, Hadith ও audio runtime পরীক্ষা।
