@@ -156,7 +156,7 @@
   - **Blocker:** এই কাজের session-এ connected browser extension/originating browser context পাওয়া যায়নি; তাই live viewport, keyboard-only ও screen-reader ফলাফল অনুমান করে pass mark করা হয়নি।
 - [ ] **72.** Light/Dark/System theme contrast এবং user font scaling-এর runtime পরীক্ষা।
   - **Preset calculation (2026-12-16):** আটটি built-in theme-এ WCAG contrast হিসাব পুনরায় চালানো হয়েছে। text/background সর্বনিম্ন 8.48:1, text/card সর্বনিম্ন 7.77:1, accent/card সর্বনিম্ন 4.68:1—তিন pair-ই 4.5:1 AA threshold পাস। এটি JSON token calculation; rendered component/font scaling নয়.
-  - **Automated preset audit added (commit `a9c670d`, CI integration `10272c9`):** `scripts/validate-theme-contrast.mjs` checks each built-in theme's text/background, text/card and accent/card contrast against WCAG AA 4.5:1. New CI execution pending; this does not test rendered components or font scaling.
+  - **Automated preset audit added (commit `a9c670d`, CI integration `10272c9`):** `scripts/validate-theme-contrast.mjs` checks each built-in theme's text/background, text/card and accent/card contrast against WCAG AA 4.5:1. CI run #56 (`abbffba`) passed; this does not test rendered components or font scaling.
   - [ ] Browser runtime-এ Light/Dark/System switch, high-contrast rendering এবং settings/reader/feature pages-এ font scaling ও clipping পরীক্ষা।
   - **সীমাবদ্ধতা:** এটি token/preset-এর static contrast audit; সব UI component-এর rendered contrast, image theme, focus/disabled states এবং বাস্তব font scaling layout acceptance নয়।
 - [ ] **75.** Android bundle exclusion ও Hadith/Audio/Mushaf online-offline behavior সম্পূর্ণ runtime acceptance।
@@ -179,8 +179,8 @@
   - [ ] Tafsir ও Madina Mushaf package download → app restart → airplane-mode open; package integrity/missing item recovery test।
   - **Blocker:** live browser/Android storage এবং Google OAuth/Drive test account runtime access নেই; source audit-কে acceptance pass হিসেবে দেখানো হয়নি।
 - [ ] **83.** Quran data-এর reproducible source ও generation workflow পুনরুদ্ধার।
-  - **CI validator fix:** প্রথম CI execution-এ assignment regex-এর escaping error ধরা পড়ে; `8392f62`-এ regex ঠিক করা হয়েছে। Run #55-এ পুনরায় Quran + theme validator চালানো হচ্ছে; সফলতার আগে pass বলা হচ্ছে না.
-  - **Repeatable structural validator added (commit `ce61ba3`, CI integration `2202d6d`):** `scripts/validate-quran-data.mjs` parses the embedded payload and checks 114 ordered surahs, metadata alignment, non-empty Arabic/Bengali ayahs and 6,236 total ayahs. New CI execution pending; source edition/provenance and redistribution permission remain unverified.
+  - **CI validator fix:** প্রথম CI execution-এ assignment regex-এর escaping error ধরা পড়ে; `8392f62`-এ escaping ঠিক করা এবং `abbffba`-এ comment false-match এড়াতে assignment line anchor করা হয়েছে। CI run #56-এ Quran ও theme validator—দুটিই pass করেছে.
+  - **Repeatable structural validator added (commit `ce61ba3`, CI integration `2202d6d`):** `scripts/validate-quran-data.mjs` parses the embedded payload and checks 114 ordered surahs, metadata alignment, non-empty Arabic/Bengali ayahs and 6,236 total ayahs. CI run #56 (`abbffba`) passed; source edition/provenance and redistribution permission remain unverified.
   - [ ] Exact upstream edition IDs, Arabic script edition, response schema ও source snapshot timestamp/hash যাচাই; বর্তমান bundled Arabic/Bengali text-এর সঙ্গে verse-by-verse comparison।
   - [ ] মুহিউদ্দীন খান translation-এর redistribution/offline bundling-এর উপযুক্ত permission/license নিশ্চিত; শুধু API availability-কে redistribution license ধরা যাবে না।
   - [ ] Provenance + license + immutable source snapshot স্থাপন; তারপর deterministic generator/validator (114 surah, 6,236 ayah alignment, metadata) তৈরি।
