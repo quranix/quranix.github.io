@@ -147,15 +147,15 @@ for (const [index, file] of files.entries()) {
   try {
     const info = await stat(absolutePath);
     if (!info.isFile()) {
-      fail(\`Manifest path is not a file: \${file.url}.\`);
+      fail(`Manifest path is not a file: ${file.url}.`);
     } else {
       const actualSize = gitBlobSize(relativePath, absolutePath);
       if (actualSize !== file.bytes) {
-        fail(\`Git blob size mismatch for \${file.url}: manifest=\${file.bytes}, actual=\${actualSize}.\`);
+        fail(`Git blob size mismatch for ${file.url}: manifest=${file.bytes}, actual=${actualSize}.`);
       }
     }
   } catch (error) {
-    fail(\`Manifest file is missing or its Git blob size could not be read: \${file.url} (\${error.message}).\`);
+    fail(`Manifest file is missing or its Git blob size could not be read: ${file.url} (${error.message}).`);
   }
 }
 
