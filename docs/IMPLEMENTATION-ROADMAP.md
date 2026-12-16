@@ -272,6 +272,12 @@
   - [x] Source fix: best-day card আগে শুধু day-of-month দেখাত; এখন সম্পূর্ণ localized date এবং “সবচেয়ে বেশি হ্যাবিট সম্পন্নের দিন” label দেখায়। “মোট সম্পন্ন”, “ট্র্যাক করা দিন” ও estimate label-ও নির্দিষ্ট করা হয়েছে.
   - [ ] Runtime: known synthetic tracker dataset দিয়ে count/date/streak/estimated-time output UI-তে মিলিয়ে দেখা; empty history, deleted habit ও year/month boundary পরীক্ষা.
 - [ ] **67.** Backup export/import schema compatibility ও round-trip যাচাই।
+  - [x] Source audit: export envelope-এ `app: "Quranix"`, schema `version: 5`, export timestamp/timezone metadata এবং structured `data` payload আছে; payload-এর export/import field mapping পর্যালোচনা।
+  - [x] Source fix: schema version literal-এর বদলে `QX_BACKUP_SCHEMA_VERSION` constant; import-এ legacy version field অনুপস্থিত থাকলে backward compatibility, supported integer version 1–5 গ্রহণ এবং malformed/0/negative/future version reject।
+  - [x] Source review: JSON/app/data shape, 5 MB limit, per-field sanitization, Mushaf page/layout, Hadith/Tracker/Library/reading progress ও preferences-এর import mapping যাচাই; timestamp/timezone metadata ইচ্ছাকৃতভাবে informational।
+  - [ ] Runtime round-trip: representative populated profile export → JSON parse/schema inspection → clean profile-এ import → সব supported localStorage value ও in-memory state export-এর সঙ্গে তুলনা।
+  - [ ] Compatibility runtime: legacy version-less এবং v1–v4 fixture import; v5 import; malformed version, unsupported future version, invalid JSON ও >5 MB file reject; original data unchanged নিশ্চিত।
+  - **Blocker:** connected browser runtime/storage fixture নেই; source audit ও schema guard pass, কিন্তু actual export/import round-trip এবং legacy fixture execution হয়নি।
 - [ ] **68.** Restore-এর আগে কোন data overwrite হবে তা স্পষ্ট এবং বর্তমান data backup-এর সতর্কতা নিশ্চিত।
 - [ ] **69.** Multi-key import-এ storage write failure simulate করে বিদ্যমান rollback logic runtime-এ যাচাই।
 - [ ] **70.** Signed-out, signed-in, Drive permission denied/expired, offline, quota/error ও account-switch অবস্থায় backup/restore পরীক্ষা।
