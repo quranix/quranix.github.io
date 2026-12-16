@@ -47,7 +47,15 @@ function qxTfpRange(g){ return g[0] === g[1] ? "আয়াত " + need().toBn(
 
 function qxTfpAyahs(surah){
   const k = need().currentEdition + ":" + surah;
-  if (!qxTfpAyahCache[k]) qxTfpAyahCache[k] = need().loadSurahAyahs(surah).catch(e => { delete qxTfpAyahCache[k]; throw e; });
+  if (!qxTfpAyahCache[k]) {
+    qxTfpAyahCache[k] = need().loadSurahAyahs(surah).then(rows => {
+      if (!Array.isArray(rows) || !rows.length) throw new Error("Tafsir ayah data is empty");
+      return rows;
+    }).catch(error => {
+      delete qxTfpAyahCache[k];
+      throw error;
+    });
+  }
   return qxTfpAyahCache[k];
 }
 
