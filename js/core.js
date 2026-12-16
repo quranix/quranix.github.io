@@ -3574,6 +3574,7 @@ function renderPrayer(){
     const c = CITIES[+v]; loc = { n:c[0], lat:c[1], lng:c[2] };
     if (BD_DISTRICTS[c[0]]) loc.div = c[0];
     lsSet("loc", loc); renderPrayer();
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
   };
   const as = document.createElement("select");
   as.setAttribute("aria-label", "আসরের হিসাব পদ্ধতি নির্বাচন");
@@ -3604,6 +3605,7 @@ function renderPrayer(){
       if (!dn) return;
       const cc = CITIES.find(c => c[0] === dn);
       if (cc) { loc = { n: cc[0], lat: cc[1], lng: cc[2], div: dn }; lsSet("loc", loc); renderPrayer(); }
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
     };
     row3.appendChild(divSel);
     const dSel = document.createElement("select");
@@ -3618,6 +3620,7 @@ function renderPrayer(){
         if (dSel.value === "") loc = { n: divC[0], lat: divC[1], lng: divC[2], div: pDiv };
         else { const d = dists[+dSel.value]; loc = { n: d[0], lat: d[1], lng: d[2], div: pDiv, dist: d[0] }; }
         lsSet("loc", loc); renderPrayer();
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
       };
     } else {
       addOpt(dSel, "", "জেলা: আগে বিভাগ বাছুন");
@@ -3633,6 +3636,7 @@ function renderPrayer(){
         if (tSel.value === "") loc = { n: dd0[0], lat: dd0[1], lng: dd0[2], div: pDiv, dist: pDist };
         else { const t = ths[+tSel.value]; loc = { n: t[0], lat: t[1], lng: t[2], div: pDiv, dist: pDist, thana: t[0] }; }
         lsSet("loc", loc); renderPrayer();
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
       };
     } else {
       addOpt(tSel, "", pDist ? "থানা/উপজেলা: তথ্য নেই" : "থানা/উপজেলা: আগে জেলা বাছুন");
@@ -3683,6 +3687,7 @@ function renderPrayer(){
     }
     loc = { n: nm, lat: la, lng: ln, manual: true };
     lsSet("loc", loc);
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
     renderPrayer();
     showToast("ম্যানুয়াল লোকেশন সংরক্ষিত হয়েছে");
   };
