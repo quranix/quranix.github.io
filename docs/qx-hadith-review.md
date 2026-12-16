@@ -501,3 +501,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **2245 (Chapter 35):** Replaced the auto-filled full text with the specific variant-chain notes: wheat and barley; an additional mention of oil; and another version mentioning wheat, barley and dried grapes. Source: https://www.hadithbd.com/hadith/bukhari/2245
 - **2437.2 (Chapter 45):** Replaced the English fallback with the Bengali rendering of Salama's additional report: on meeting Suwaid ibn Ghafala later in Mecca, he could not recall whether the lost-property announcement period was one year or three. Source: https://www.hadithbd.com/hadith/bukhari/2437
 - **Validation:** Updated `bn_source` on all six records and removed only their stale Bengali `TEXT_EMPTY` issues. Arabic, English, sanad, grades, numbering and references were not changed.
+
+
+## 4.16 — Bukhari 2828: Bengali fallback replaced (2026-12-16)
+
+- **Record:** Chapter 56, hadith 2828.
+- **Problem:** Bengali field was an English fallback prefixed `[BN অনুবাদ প্রক্রিয়াধীন]`.
+- **Source check and correction:** Replaced it with the Bengali text published for the matching Arabic matn in HadithBD's Tawheed Publication entry 2828: Anas reports that Abu Talha did not fast during the Prophet's lifetime because of jihad, but after the Prophet's death he was not seen leaving fast except on Eid al-Fitr and Eid al-Adha. Source: https://www.hadithbd.com/hadith/bukhari/2828
+- **Validation:** Updated `bn_source` and removed only the stale Bengali `TEXT_EMPTY` issue. Arabic, English, sanad, grades, numbering and references were not changed.
