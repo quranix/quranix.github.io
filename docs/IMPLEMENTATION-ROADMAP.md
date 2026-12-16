@@ -112,6 +112,7 @@
   - [x] Source review: `.qx-mushaf-overlay` app back-navigation overlay selector-এ আছে; popstate-এ `qxCloseMushaf()` ডেকে overlay সরানো হয়, body overflow আগের মানে ফেরে।
   - [x] Source review: Mushaf page navigation internal viewport-এ `scrollTop = 0` করে; underlying document window scroll সরাসরি পরিবর্তন করে না।
   - [x] Source fix: Mushaf overlay open-এর সময় underlying `reading` snapshot রাখা হয়; close/Back-এ সেটি restore হয়। Mushaf-এর persistent `last` record অপরিবর্তিত থাকে, তাই Resume এখনো সর্বশেষ Mushaf page-এ যায়; reader context restore হওয়ায় scroll save/reader controls-ও আগের context পায়।
+  - [x] Source review: close path overlay remove, key listener/ResizeObserver cleanup, body overflow restore এবং Quran auto-scroll restart করে; `reading` snapshot restore করার সময় `last` record overwrite করে না।
   - [ ] Runtime: Quran reader-এর নির্দিষ্ট ayah/scroll position থেকে Mushaf open → page change → Android/browser Back; previous Quran page/ayah/scroll, reader controls ও next Back behavior যাচাই।
   - [ ] Runtime: Home/list থেকে Mushaf open ও Back; background scroll এবং `last`/Resume state প্রত্যাশামতো থাকে কি না পরীক্ষা।
   - **Blocker:** browser/Android Back runtime নেই; সম্ভাব্য `reading`/`last` state mismatch বাস্তবে reproduce করা হয়নি।
