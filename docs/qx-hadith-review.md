@@ -573,3 +573,10 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **5470.2 (Chapter 71):** Replaced the duplicated full Bengali text with the concise secondary-chain note that Ibn al-Muthanna narrated the same report from Anas through Ibn ‘Awn. Source: https://www.hadithbd.com/hadith/bukhari/5470
 - **5471 (Chapter 71):** Replaced the English fallback with a Bengali rendering of Salman ibn ‘Amir's report about ‘aqiqah and the related transmission variants. Source: https://www.hadithbd.com/hadith/bukhari/5471
 - **Validation:** Updated `bn_source` on all nine records and removed only their stale Bengali `TEXT_EMPTY` issues. Arabic, English, sanad, grades, numbering and references were not changed.
+
+
+## 4.23 — Bukhari Chapters 65 and 70: two additional Bengali fallback corrections (2026-12-16)
+
+- **4945.2 (Chapter 65):** Replaced the English fallback with a Bengali rendering of the additional chain: Abu ‘Abd al-Rahman al-Sulami narrates from ‘Ali (ra) that they were sitting with the Prophet ﷺ, who then mentioned the preceding report. Source: https://www.hadithbd.com/hadith/bukhari/4945
+- **5441.2 (Chapter 70):** Replaced the English fallback with a Bengali translation of Abu Hurairah's report that the Prophet ﷺ distributed dates among them; his share was five, four good and one dry/hard hashafa, which proved hardest for his teeth. Matn cross-checked against Sunnah.com Bukhari 5441b. Source: https://sunnah.com/bukhari:5441b
+- **Validation:** Updated `bn_source` and removed only the stale Bengali `TEXT_EMPTY` issue on both records. Arabic, English, sanad, grades, numbering and references were not changed.
