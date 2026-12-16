@@ -777,3 +777,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 1365](https://sunnah.com/tirmidhi/15), Book 15 / Hadith 45 and its alternate chain. The source lists the two Samurah chains and the same matn.
 - **Changes:** Restored both source-listed Arabic chains and replaced the copied English with a rendering of the correct report and At-Tirmidhi's chain note. Existing Bengali text, grade, number and reference were retained; source provenance was recorded and stale `ara`/ `eng` flags removed.
 - **Validation:** Chapter 15 remains 64 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 65 → 64; schema-flagged 120 → 119. Six-collection totals: Arabic-empty 155 → 154; schema-flagged 300 → 299.
+
+
+## 4.44 — Tirmidhi 1301: restore the missing Al-'Araya report (2026-12-16)
+
+- **Problem:** Arabic, Bengali and English were all blank/placeholders or auto-filled from hadith 1300; this report has a distinct Abu Hurairah matn about the sale of Al-'Araya below five Wasq.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 1301](https://sunnah.com/tirmidhi:1301), Book 14 / Hadith 103. Narrator, matn and in-book reference match the local record.
+- **Changes:** Restored Arabic and prepared Bengali/English renderings from the verified source. Source provenance was recorded; grades and reference retained; stale `ara`, `ben`, and `eng` flags removed.
+- **Validation:** Chapter 14 remains 117 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 64 → 63; schema-flagged 119 → 118. Six-collection totals: Arabic-empty 154 → 153; schema-flagged 299 → 298.
