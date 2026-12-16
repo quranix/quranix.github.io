@@ -148,7 +148,7 @@
     },
     {
       "url": "./quran-data.js",
-      "bytes": 3537631
+      "bytes": 3537630
     },
     {
       "url": "./data/tafsir-groups.js",
@@ -183,7 +183,7 @@
       "bytes": 428767
     }
   ],
-  "size_bytes": 9024309,
+  "size_bytes": 9024308,
   "manifest_version": 2,
   "platforms": {
     "browser": {
