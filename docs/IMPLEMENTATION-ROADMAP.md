@@ -16,6 +16,7 @@
   - [ ] Runtime: Wi-Fi connect/disconnect rapid sequence, registration failure then retry, already-installed PWA, Android WebView ও offline restart পরীক্ষা।
   - **Blocker:** real browser/Android network transition ও Service Worker lifecycle runtime নেই; source fix deploy হয়েছে, কিন্তু offline cache recovery প্রমাণিত নয়।
 - [ ] **04.** Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা।
+  - **Source fix (commit `300e568`):** Download Manager-এর `networkAllowed()` এখন network mode যাই হোক আগে offline state পরীক্ষা করে; Mobile Data mode আর offline অবস্থায় download শুরু করতে দেয় না। এটি source-level correction; runtime matrix এখনো pending.
   - [ ] Runtime addendum: active download চলাকালে Wi-Fi→offline, Wi-Fi→unknown, Wi-Fi→cellular; offline→online; unknown→Wi-Fi; Mobile/Ask/Wi-Fi settings অনুযায়ী pause/resume এবং partial package/cache integrity পরীক্ষা।
   - [ ] Runtime matrix: Wi-Fi ও Ethernet-এ update/download/registration; mobile data ও unknown-এ block; offline-এ fetch/download fail এবং cached app/data preservation; প্রতিটি অবস্থায় user-visible message পরীক্ষা।
   - **Blocker:** browser/device runtime ও DevTools access নেই; source matrix-কে পাঁচ অবস্থার runtime acceptance হিসেবে ধরা হয়নি।
