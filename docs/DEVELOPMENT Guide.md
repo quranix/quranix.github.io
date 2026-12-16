@@ -105,6 +105,8 @@ Counts and file sizes are a dated scan, not permanent constants. Re-scan after s
 
 Service Worker-এ cache-first fetch path আছে। Manual updater আলাদা `update.json` manifest ও user-triggered installation flow ব্যবহার করে। পুরোনো গাইডের “network-first 4000ms” বর্ণনা বর্তমান implementation-এর জন্য প্রযোজ্য নয়।
 
+2026-12-16 (`d4ff122`): `js/apps.js` update check, download এবং নতুন Service Worker registration/update-কে `navigator.connection.type === 'wifi'` gate-এর অধীন করেছে। API unsupported/unknown হলে gate fail-closed করে; তাই কিছু browser-এ Wi-Fi থাকা সত্ত্বেও update/প্রথম registration নাও হতে পারে। Wi-Fi/mobile-data/unknown/offline device regression এখনো বাকি। এই detection-কে সব browser/OS-এ mobile data exclusion-এর নিশ্চয়তা হিসেবে ধরা যাবে না।
+
 ### Large and optional content
 
 - Core Quran data ও app shell source repository-তে থাকে।
@@ -147,7 +149,7 @@ npm run validate:update
 
 Validator `update.json`-এর schema, duplicate/unsafe/missing path, actual file size, declared total size, Service Worker core asset coverage এবং app/cache/manifest version alignment পরীক্ষা করে। সংশ্লিষ্ট GitHub Actions workflow-ও validation চালায়।
 
-2026-12-16 source comparison-এ `update.json`-এর declared byte size তিনটি বর্তমান file-এর সঙ্গে মেলেনি: `js/core.js` 251,826 → 253,114 bytes; `js/apps.js` 509,589 → 510,082 bytes; `js/cloud-sync.js` 22,513 → 23,822 bytes। এগুলো source edits-এর পর manifest refresh না হওয়ার mismatch। Release-এর আগে version/release decision নিয়ে manifest size update করে `npm run validate:update` pass করাতে হবে।
+2026-12-16-এর সর্বশেষ `main` source comparison (`d4ff122`-সহ): `js/core.js` 252,565 bytes এবং `js/cloud-sync.js` 23,822 bytes—দুটিরই `update.json` entry মিলে গেছে। `js/apps.js`-এর declared size 510,250 bytes, actual 511,119 bytes; এই একটি entry mismatch। `npm run update:sizes` ও `npm run validate:update` সর্বশেষ Wi-Fi gate commit-এর আগে pass করেছিল; তাই এখন size updater ও validator আবার চালাতে হবে। Release version/cache bump এই documentation update-এর অংশ নয়।
 
 এটি static validation; Service Worker install, update interruption, browser offline behavior বা Android runtime test-এর বিকল্প নয়।
 
