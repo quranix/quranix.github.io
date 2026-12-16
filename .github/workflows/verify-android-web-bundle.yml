@@ -1,0 +1,103 @@
+name: Verify Android web bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/prepare-android-web.mjs"
+      - "package.json"
+      - "index.html"
+      - "quran-data.js"
+      - "manifest.json"
+      - "sw.js"
+      - "themes.json"
+      - "css/**"
+      - "js/**"
+      - "data/**"
+      - "fonts/**"
+      - "icons/**"
+      - "images/**"
+      - "libs/**"
+      - "audio/surah-audio-manifest.json"
+      - ".github/workflows/verify-android-web-bundle.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/prepare-android-web.mjs"
+      - "package.json"
+      - "index.html"
+      - "quran-data.js"
+      - "manifest.json"
+      - "sw.js"
+      - "themes.json"
+      - "css/**"
+      - "js/**"
+      - "data/**"
+      - "fonts/**"
+      - "icons/**"
+      - "images/**"
+      - "libs/**"
+      - "audio/surah-audio-manifest.json"
+      - ".github/workflows/verify-android-web-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-and-inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare Android web bundle
+        run: npm run prepare:android
+      - name: Verify generated bundle contents
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+          import { join } from 'node:path';
+
+          const root = 'www';
+          const mustExist = [
+            'index.html', 'quran-data.js', 'manifest.json', 'sw.js', 'themes.json',
+            'audio/surah-audio-manifest.json',
+            'data/mushaf-indopak-15.json', 'data/mushaf-madina-15.json',
+            'data/mushaf-meta.json',
+            'images/mushaf-indopak-plain.svg', 'images/mushaf-indopak-star.svg',
+            'images/mushaf-madina-plain.svg', 'images/mushaf-madina-rosette.svg'
+          ];
+          for (const file of mustExist) {
+            assert.ok(existsSync(join(root, file)), `Missing Android bundle asset: ${file}`);
+          }
+
+          assert.ok(!existsSync(join(root, 'data/hadith')), 'Hadith source data must not be bundled');
+          assert.ok(!existsSync(join(root, 'data/districts')), 'District data must not be bundled');
+
+          const manifest = JSON.parse(readFileSync(join(root, 'audio/surah-audio-manifest.json'), 'utf8'));
+          assert.ok(Array.isArray(manifest) && manifest.length === 114, 'Audio manifest must contain 114 surahs');
+          const audioFiles = readdirSync(join(root, 'audio'), { recursive: true })
+            .filter(name => /\\.mp3$/i.test(String(name)));
+          assert.equal(audioFiles.length, 0, 'Audio MP3 files must not be bundled');
+
+          const indoPak = JSON.parse(readFileSync(join(root, 'data/mushaf-indopak-15.json'), 'utf8'));
+          const madina = JSON.parse(readFileSync(join(root, 'data/mushaf-madina-15.json'), 'utf8'));
+          const meta = JSON.parse(readFileSync(join(root, 'data/mushaf-meta.json'), 'utf8'));
+          assert.equal(indoPak.length, 610, 'Indo-Pak Mushaf must contain 610 pages');
+          assert.equal(madina.length, 604, 'Madina Mushaf must contain 604 pages');
+          assert.equal(meta.version, 2, 'Mushaf metadata version must be 2');
+
+          for (const name of ['plain', 'star']) {
+            assert.ok(!existsSync(join(root, `images/mushaf-indopak-${name}.svg.gz`)),
+              `Compressed Indo-Pak ${name} frame should not remain in bundle`);
+            assert.ok(statSync(join(root, `images/mushaf-indopak-${name}.svg`)).size > 0,
+              `Indo-Pak ${name} SVG must not be empty`);
+          }
+
+          console.log('Android web bundle checks passed.');
+          NODE
