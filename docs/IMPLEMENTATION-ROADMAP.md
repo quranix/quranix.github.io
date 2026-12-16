@@ -133,6 +133,15 @@
 - [x] **81.** GitHub Actions validation result পরীক্ষা। (v2.0.356-এর Validate update manifest workflow completed successfully.)
 - [x] **82.** Manifest-এর file count, paths, individual sizes ও total download size বর্তমান release-এর সঙ্গে মেলে কি না যাচাই। (৪০টি path, ২৬টি core asset, individual byte size ও total size যাচাই।)
 - [ ] **83.** Quran data-এর reproducible source ও generation workflow পুনরুদ্ধার।
+  - [x] Audit: root-এর `quran-data.js`-এ DO NOT EDIT BY HAND নির্দেশ; repository-তে source snapshot/generator নেই; `package.json`-এ generation command নেই।
+  - [x] Git history: বর্তমান data restore commit-এ bundle নতুন file হিসেবে যোগ হয়েছে; source/generator সঙ্গে ছিল না।
+  - [x] Bundle attribution: `quran-data.js`-এর `info` field-এ মুহিউদ্দীন খান ও AlQuran Cloud উল্লেখ; README-ও offline translation source হিসেবে AlQuran Cloud উল্লেখ করে।
+  - [x] AlQuran Cloud-এর বর্তমান Terms-এ Quran text সংরক্ষণ/প্রদর্শনের অনুমতি ও source credit চাওয়া হয়েছে; translations-এর copyright translator-এর থাকে এবং republish করলে translator credit দিতে হয়।
+  - [ ] Exact upstream edition IDs, Arabic script edition, response schema ও source snapshot timestamp/hash যাচাই; বর্তমান bundled Arabic/Bengali text-এর সঙ্গে verse-by-verse comparison।
+  - [ ] মুহিউদ্দীন খান translation-এর redistribution/offline bundling-এর উপযুক্ত permission/license নিশ্চিত; শুধু API availability-কে redistribution license ধরা যাবে না।
+  - [ ] Provenance + license + immutable source snapshot স্থাপন; তারপর deterministic generator/validator (114 surah, 6,236 ayah alignment, metadata) তৈরি।
+  - [ ] Generated output বর্তমান `quran-data.js`-এর সঙ্গে documented semantic comparison pass করিয়ে তবেই workflow merge; মূল bundle হাতে edit নয়।
+  - **Blocker:** API terms translation copyright translator-এর বলে; মুহিউদ্দীন খান অনুবাদের offline redistribution-এর নির্দিষ্ট license/permission এখনো নিশ্চিত নয়।
   - [x] Audit complete: root-এর `quran-data.js`-এ DO NOT EDIT BY HAND নির্দেশ আছে; কিন্তু repository tree-তে Quran source input বা generator script নেই, `package.json`-এ generation command নেই, এবং একমাত্র CI workflow update manifest validation করে।
   - [x] Git history-তে বর্তমান `quran-data.js` restore commit-এ নতুন file হিসেবে যোগ হয়েছে; একই commit-এ source/generator যোগ হয়নি।
   - [ ] নির্ভরযোগ্য মূল Arabic ও মুহিউদ্দীন খান বাংলা অনুবাদের উৎস/লাইসেন্স ও exact source snapshot শনাক্ত করে versioned source format স্থাপন।
