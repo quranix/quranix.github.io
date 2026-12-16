@@ -935,3 +935,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Sources:** [Sunnah.com Jami` at-Tirmidhi 529](https://sunnah.com/tirmidhi/4/42) and [HadithBD Tirmidhi 529](https://www.hadithbd.com/hadith/tirmidhi/529). Both confirm the Hushaym → Yazid ibn Abi Ziyad route and Abu ‘Eisa’s narrator comparison.
 - **Changes:** Replaced the inherited full matn with a chain-specific Bengali rendering of the alternate route and the source commentary. Arabic, English, grades and references were retained; provenance was recorded and the stale Bengali flag removed.
 - **Validation:** Chapter 4 remains 42 records; record 529 now has no schema flags. Tirmidhi schema-flagged 58 → 57; Arabic-empty remains 48. Six-collection totals: Arabic-empty 138; schema-flagged 237.
+
+
+## 4.66 — Tirmidhi 971, 1114.2, 1185 and 1185.2: complete four Bengali translations (2026-12-16)
+
+- **971:** Replaced the unrelated inherited Khabab narration with the correct alternate Anas route and Abu ‘Eisa’s Hasan Sahih grading. Source: [Sunnah.com Tirmidhi 971](https://sunnah.com/tirmidhi:971).
+- **1114.2:** Translated the Abu al-‘Ajfa → ‘Umar report on avoiding excessive dowries, including Abu ‘Eisa’s narrator identification and the explanation that one uqiyah equals forty dirhams. Source: [Sunnah.com Tirmidhi 1114b](https://sunnah.com/tirmidhi:1114b); cross-checked against Hadith Explorer 1114.2.
+- **1185 and 1185.2:** Added separate Bengali translations for the Rubayyi‘ bint Mu‘awwidh report and the Ibn ‘Abbas report about the wife of Thabit ibn Qays. Preserved the source’s distinction between the one-menstruation report and the juristic disagreement over the waiting period after khul‘. Sources: [Tirmidhi 1185](https://sunnah.com/tirmidhi:1185) and [Tirmidhi 1185b](https://sunnah.com/tirmidhi:1185b).
+- **Validation:** Chapters 10, 11 and 13 retain their record counts; all four records now have non-empty Bengali text and zero schema flags. Tirmidhi schema-flagged 57 → 53; Arabic-empty remains 48. Six-collection totals: Arabic-empty 138; schema-flagged 233.
