@@ -271,7 +271,7 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       const fileObj=new File([text],BACKUP_NAME,{type:"application/json"});
       await new Promise((resolve,reject)=>{
         if(typeof window.importUserBackup!=="function"){reject(new Error("Restore module পাওয়া যায়নি।"));return;}
-        try{window.importUserBackup(fileObj,resolve);}catch(e){reject(e);}
+        try{window.importUserBackup(fileObj,resolve,function(){reject(new Error("Restore সম্পন্ন হয়নি। বর্তমান ডেটা অপরিবর্তিত আছে।"));});}catch(e){reject(e);}
       });
       lastDataSignature=getDataSignature();
       autoBackupPending=false;

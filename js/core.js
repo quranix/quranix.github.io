@@ -1306,7 +1306,7 @@ function renderMySpace(){
       stats.innerHTML = "<div style='display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center'><div style='padding:12px;background:var(--qx-surface);border-radius:12px'><b style='font-size:24px'>"+prog.readSurahs+"</b><br><small>সূরা পড়া</small></div><div style='padding:12px;background:var(--qx-surface);border-radius:12px'><b style='font-size:24px'>"+prog.percent+"%</b><br><small>অগ্রগতি</small></div></div>";
       card.appendChild(stats);
       if(prog.last){
-        const lastInfo=_mk("div","qx-muted","শেষ: "+ (prog.last.t==="s"? "সূরা "+prog.last.n : "পারা "+prog.last.n));
+        const lastInfo=_mk("div","qx-muted","শেষ: "+ (prog.last.t==="s"? "সূরা "+prog.last.n : prog.last.t==="m"? "মুসহাফ পৃষ্ঠা "+prog.last.n : "পারা "+prog.last.n));
         card.appendChild(lastInfo);
         const resumeBtn=_mk("button","qx-btn","চালিয়ে যান"); resumeBtn.type="button";
         resumeBtn.onclick=function(){ if(svc && svc.resume && !svc.resume()) { if(typeof showToast==="function") showToast("শেষ অবস্থান পাওয়া যায়নি"); } };
@@ -1369,7 +1369,7 @@ function renderMySpace(){
       qProgressFill.style.cssText="height:100%;width:"+Math.max(0,Math.min(100,Number(reading.percent)||0))+"%;border-radius:999px;background:var(--qx-main-color)";
       qProgress.appendChild(qProgressFill);
       qCard.appendChild(qProgress);
-      if(reading.last) qCard.appendChild(_mk("div","qx-muted","সর্বশেষ অবস্থান: "+(reading.last.t==="s"?"সূরা ":"পারা ")+reading.last.n));
+      if(reading.last) qCard.appendChild(_mk("div","qx-muted","সর্বশেষ অবস্থান: "+(reading.last.t==="s"?"সূরা ":reading.last.t==="m"?"মুসহাফ পৃষ্ঠা ":"পারা ")+reading.last.n));
       qCard.appendChild(_mk("p","qx-muted","এই হিসাবটি পাঠের ইতিহাসে থাকা স্বতন্ত্র সূরার ভিত্তিতে; আয়াতসংখ্যা বা পড়ার সময় এখানে গণনা করা হয় না।"));
 
       const todayKey=dayKey(today),todayStats=dayStat(todayKey);
