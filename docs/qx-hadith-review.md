@@ -753,3 +753,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 1258](https://sunnah.com/tirmidhi:1258), Book 14 / Hadith 59. Narrator, matn and reference match the local record.
 - **Changes:** Restored the Arabic text and replaced both copied translations with separate Bengali and English renderings from the verified Arabic. Updated source provenance and removed only this record's stale `ara`, `ben`, and `eng` flags. Grade metadata and reference were retained.
 - **Validation:** Chapter 14 remains 117 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 68 → 67; schema-flagged 123 → 122. Six-collection totals: Arabic-empty 158 → 157; schema-flagged 303 → 302.
+
+
+## 4.41 — Tirmidhi 1317: replace auto-filled text with the correct sourced narration (2026-12-16)
+
+- **Problem:** Arabic was empty and Bengali/English had been auto-filled from hadith 1316. The record's reference identifies a distinct Abu Hurairah report about a creditor demanding repayment.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 1317](https://sunnah.com/tirmidhi:1317), Book 14 / Hadith 120. The Arabic chain, matn and in-book reference match the local record.
+- **Changes:** Restored the Arabic matn and replaced both auto-filled translations with separate Bengali and English renderings from the verified Arabic. Source provenance was recorded; grades and reference were retained; stale `ara`, `ben` and `eng` flags were removed.
+- **Validation:** Chapter 14 remains 117 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 67 → 66; schema-flagged 122 → 121. Six-collection totals: Arabic-empty 157 → 156; schema-flagged 302 → 301.
