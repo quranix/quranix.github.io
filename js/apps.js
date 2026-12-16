@@ -4391,6 +4391,11 @@ function qxHandleShareTarget(){
   }
   function shareApp(){
     var data={ title:'Quranix | বাংলা কুরআন', text:'Quranix: বাংলা অনুবাদসহ কুরআন পড়ার অ্যাপ।', url:shareUrl() };
+    var capPlugins = window.Capacitor && window.Capacitor.Plugins;
+    if(capPlugins && capPlugins.Share && typeof capPlugins.Share.share === "function"){
+      capPlugins.Share.share({ title:data.title, text:data.text, url:data.url, dialogTitle:"Quranix শেয়ার করুন" }).catch(function(){});
+      return;
+    }
     if(navigator.share){ navigator.share(data).catch(function(){}); return; }
     var done=function(){ toast('লিংক কপি হয়েছে'); };
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -5042,6 +5047,32 @@ window.openAyahCard = function(label, ar, bn){
   box.querySelector('#acShare').onclick=async function(){
     var blob=await toBlob();
     if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; }
+    var capPlugins=window.Capacitor && window.Capacitor.Plugins;
+    if(capPlugins && capPlugins.Filesystem && capPlugins.Share &&
+       typeof capPlugins.Filesystem.writeFile==="function" && typeof capPlugins.Share.share==="function"){
+      var fileName='quranix-ayah-'+Date.now()+'.png';
+      try{
+        var dataUrl=await new Promise(function(resolve,reject){
+          var reader=new FileReader();
+          reader.onload=function(){ resolve(String(reader.result||'')); };
+          reader.onerror=function(){ reject(reader.error||new Error('ছবি পড়া যায়নি')); };
+          reader.readAsDataURL(blob);
+        });
+        var base64=dataUrl.split(',')[1];
+        if(!base64) throw new Error('ছবির ডেটা পাওয়া যায়নি');
+        var saved=await capPlugins.Filesystem.writeFile({path:fileName,data:base64,directory:"CACHE"});
+        try{
+          await capPlugins.Share.share({title:label,text:'['+label+']\\n'+bn+'\\n— Quranix',files:[saved.uri],dialogTitle:'আয়াতের ছবি শেয়ার করুন'});
+        }finally{
+          if(typeof capPlugins.Filesystem.deleteFile==="function"){
+            try{ await capPlugins.Filesystem.deleteFile({path:fileName,directory:"CACHE"}); }catch(cleanupError){}
+          }
+        }
+        return;
+      }catch(nativeShareError){
+        if(nativeShareError && (nativeShareError.name==='AbortError' || /cancel/i.test(String(nativeShareError.message||nativeShareError)))) return;
+      }
+    }
     var file=new File([blob], 'quranix-ayah.png', {type:'image/png'});
     if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
       try{
