@@ -21,6 +21,21 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/pdf" />\n                <data android:mimeType="application/epub+zip" />\n                <data android:mimeType="text/plain" />\n                <data android:mimeType="text/markdown" />\n                <data android:mimeType="text/x-markdown" />\n                <data android:mimeType="audio/mpeg" />\n                <data android:mimeType="audio/mp4" />\n                <data android:mimeType="audio/aac" />\n                <data android:mimeType="audio/ogg" />\n                <data android:mimeType="audio/wav" />\n                <data android:mimeType="audio/flac" />\n                <data android:mimeType="audio/webm" />\n
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/pdf" />\n                <data android:mimeType="application/epub+zip" />\n                <data android:mimeType="text/plain" />\n                <data android:mimeType="text/markdown" />\n                <data android:mimeType="text/x-markdown" />\n                <data android:mimeType="audio/mpeg" />\n                <data android:mimeType="audio/mp4" />\n                <data android:mimeType="audio/aac" />\n                <data android:mimeType="audio/ogg" />\n                <data android:mimeType="audio/wav" />\n                <data android:mimeType="audio/flac" />\n                <data android:mimeType="audio/webm" />\n
+            </intent-filter>
 
         </activity>
 
