@@ -863,3 +863,10 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 391](https://sunnah.com/tirmidhi/2/244), Book 2 / Hadith 244. This is the separate chain from Abu Hurairah and As-Sa'ib Al-Qari, followed by Abu 'Eisa's commentary on the timing of the prostrations of forgetfulness.
 - **Changes:** Restored the Arabic chain and commentary; replaced both inherited translations with distinct Bengali/English renderings; recorded source provenance and removed the stale language flags.
 - **Validation:** Chapter 2 remains 304 records; its only remaining flagged record is resolved, leaving zero schema flags in the chapter. Tirmidhi Arabic-empty 59 → 58; schema-flagged 102 → 100. Six-collection totals: Arabic-empty 148; schema-flagged 280.
+
+
+## 4.55 — Tirmidhi 2868.2: validate inherited Bengali for an alternate chain (2026-12-16)
+
+- **Problem:** The Bengali field was inherited from 2868 and flagged as auto-filled, while the Arabic gives an alternate chain ending with “similar to it”.
+- **Changes:** Retained the same-matn Bengali translation because the Arabic explicitly says the alternate chain carries the same report; clarified the final sentence to identify the Qutaybah → Bakr bin Mudar → Ibn al-Had chain and updated provenance. Removed only the stale Bengali flag.
+- **Validation:** Chapter 44 remains 17 records; Tirmidhi Arabic-empty remains 58; schema-flagged 100 → 99. Six-collection totals: Arabic-empty 148; schema-flagged 279.
