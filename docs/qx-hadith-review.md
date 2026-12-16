@@ -1003,3 +1003,10 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Changes:** Restored the second chain: Ishaq ibn Mansur → 'Abdur-Rahman ibn Mahdi → Sufyan Ath-Thawri → Hisham ibn Hassan → Al-Hasan. Corrected English to the statement that they hoped a night's fever would atone for shortcomings caused by sins. Retained the existing Bengali after checking it against this chain.
 - **Source:** [Sunnah.com Jami` at-Tirmidhi 2088](https://sunnah.com/tirmidhi/28/54), which contains both the Abu Hurairah report and the separate Al-Hasan statement.
 - **Validation:** Chapter 28 count unchanged; record 2089 now has all three language fields and zero schema flags. Tirmidhi Arabic-empty 38 → 37; schema-flagged 16 → 15. Six-collection totals: Arabic-empty 128 → 127; schema-flagged 196 → 195.
+
+
+## 4.74 — Tirmidhi 2787.2 and 2855.2: restore the remaining chapter-43 Arabic chains (2026-12-16)
+
+- **2787.2:** Restored the alternate Ali ibn Hujr → Isma'il ibn Ibrahim → al-Jurayri → Abu Nadrah → al-Tufawi → Abu Hurairah chain and Abu 'Eisa's note that al-Tufawi is otherwise unknown and the Isma'il route is fuller/longer. Existing Bengali was retained after cross-checking it against this alternate chain. Source: [Tuḥfat al-Aḥwadhī on Tirmidhi 2787](https://hadithunlocked.com/sharh/tirmidhi-mubarakfuri/tirmidhi%3A2787).
+- **2855.2:** Restored the Muhammad ibn Bashshar → Yahya ibn Sa'id → Sufyan → al-A'mash → Shaqiq ibn Salamah → 'Abdullah ibn Mas'ud alternate chain. Its Bengali translation had already been completed in section 4.72. Source: [Sunnah.com Tirmidhi 2855](https://sunnah.com/tirmidhi/43/130), cross-checked with the alternate-chain text reproduced in secondary hadith references.
+- **Validation:** Chapter 43 now has zero Arabic-empty records and zero schema flags. Tirmidhi Arabic-empty 37 → 35; schema-flagged 15 → 12. Six-collection totals: Arabic-empty 127 → 125; schema-flagged 195 → 192.
