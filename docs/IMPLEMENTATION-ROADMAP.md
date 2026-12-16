@@ -4,7 +4,6 @@
 
 **26.** [ ] Flagged Hadith record-গুলো language, issue code, text field ও classification অনুযায়ী আলাদা করে review; false positive ও প্রকৃত missing/invalid text পৃথক করা।
 **27.** [ ] যাচাইয়ে প্রকৃত ভুল পাওয়া গেলে authoritative source অনুসারে text সংশোধন; শুধু flag সরিয়ে দেওয়া যাবে না।
-**64.** [ ] Audio Range Repeat-এর ব্যবহারযোগ্য UI/call-site যোগ করা। Engine (`qxSetAudioRange`) আছে; UI অনুপস্থিত।
 **65.** [ ] Accessibility audit-এ পাওয়া keyboard navigation, screen-reader ও reduced-motion ঘাটতি সংশোধন।
 
 **62.** [ ] সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা।
@@ -29,7 +28,7 @@
 **17.** [ ] Indo-Pak-এর 610-page ও Madina-এর 604-page boundary-তে saved page, backup restore ও Resume validation।
 **18.** [ ] Quran surah/ayah resume flow regression পরীক্ষা।
 **19.** [ ] Header/footer show-hide করলে page position অক্ষুণ্ণ থাকে কি না পরীক্ষা।
-**20.** [ ] Ibn Majah, chapter 9, hadith 1928 (local index 83)-এর Arabic text authoritative source দিয়ে যাচাই।
+**20.** [x] Ibn Majah, chapter 9, hadith 1928 (local index 83)-এর Arabic text authoritative source দিয়ে যাচাই। (Arabic source verified and record corrected.)
 **21.** [ ] প্রতিটি Arabic-empty record-এর নির্দিষ্ট authoritative Arabic source শনাক্ত।
 **22.** [ ] Source পাওয়া গেলে Arabic text ও diacritics নির্ভুলভাবে মিলিয়ে দেখা।
 **23.** [ ] নির্ভরযোগ্য source না পেলে record unresolved রাখা; অনুমান করে text যোগ নয়।

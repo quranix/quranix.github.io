@@ -4232,7 +4232,7 @@ function renderDua(){
  * =========================================================================== */
 (function(){
   const reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  function isReducedMotion(){ return !!(reducedMotionQuery && reducedMotionQuery.matches); }
+  function isReducedMotion(){ return document.documentElement.hasAttribute("data-reduced-motion") || !!(reducedMotionQuery && reducedMotionQuery.matches); }
   function bind(){
     document.addEventListener("keydown", function(e){
       if(e.target && (e.target.tagName==="INPUT" || e.target.tagName==="TEXTAREA" || e.target.isContentEditable)) return;
