@@ -1,6 +1,7 @@
 {
-  "version": "v2.0.358",
+  "version": "v2.0.359",
   "changes": [
+    "Tracker-এর সব কোড এখন একটি ফাইলে (`js/tracker.js`); Iron Will অ্যাপের ভেতরেই চলে, আলাদা `iron-will.html` আর নেই।",
     "আমল ট্র্যাকারে ক্যালেন্ডার, দৈনিক স্ট্রিক, পরিসংখ্যান, নতুন যোগ, Iron Will ও ট্র্যাকার সেটিংস যুক্ত।",
     "Audio Range Repeat: playlist পরিবর্তনের পর আগের range নতুন playlist-এ প্রয়োগ হওয়া বন্ধ; stale range clear হয়।",
     "Audio Range Repeat: playlist থেকে শুরুর ও শেষের আয়াত বেছে নির্দিষ্ট সংখ্যক বার পুনরাবৃত্তি।",
@@ -11,7 +12,7 @@
   "files": [
     {
       "url": "./index.html",
-      "bytes": 39145
+      "bytes": 39139
     },
     {
       "url": "./css/settings.css",
@@ -19,15 +20,11 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 181485
+      "bytes": 185064
     },
     {
-      "url": "./js/tracker-store.js",
-      "bytes": 12946
-    },
-    {
-      "url": "./iron-will.html",
-      "bytes": 218249
+      "url": "./js/tracker.js",
+      "bytes": 60670
     },
     {
       "url": "./js/core.js",
@@ -35,7 +32,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 524693
+      "bytes": 484417
     },
     {
       "url": "./js/mushaf.js",
@@ -175,10 +172,10 @@
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-43.js",
-      "bytes": 438296
+      "bytes": 428767
     }
   ],
-  "size_bytes": 9225677,
+  "size_bytes": 9008920,
   "manifest_version": 2,
   "platforms": {
     "browser": {

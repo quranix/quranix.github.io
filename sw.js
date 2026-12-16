@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.358';
+const CACHE = 'quranix-v2.0.359';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
@@ -61,8 +61,7 @@ const CORE_ASSETS = [
   './js/tafsir.js',
   './js/download-manager.js',
   './data/hadith.js',
-  './js/tracker-store.js',
-  './iron-will.html',
+  './js/tracker.js',
   './js/core.js',
   './js/apps.js',
   './js/cloud-sync.js',

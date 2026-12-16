@@ -26,7 +26,6 @@ Live: <https://quranix.github.io/>
 | `manifest.json` | PWA নাম, display সেটিংস ও install metadata |
 | `themes.json` | Built-in ও seasonal theme catalog |
 | `update.json` | Manual update-এর তথ্য: ভার্সন, পরিবর্তনের তালিকা ও ফাইলের আকার |
-| `CHANGELOG.md` | সব ভার্সনের পরিবর্তনের ইতিহাস। নতুন লাইন `update.json` ও এই ফাইল দুটোতেই ওপরে বসবে; `update.json`-এ শুধু সর্বশেষ ৫টা থাকবে |
 | `quran-data.js` | আরবি কুরআন ও বাংলা অনুবাদের মূল ডেটা (একটাই লাইনে, হাতে এডিট করা হয় না) |
 | `package.json`, `package-lock.json` | Capacitor (Android) বিল্ডের dependency; `npm run prepare:android` চালালে `www/` বান্ডিল তৈরি হয় |
 | `capacitor.config.json` | Capacitor-এর app id (`com.dipu.quranix`) ও web ফোল্ডার (`www`) |
@@ -52,7 +51,8 @@ Live: <https://quranix.github.io/>
 | `js/quran.js` | Quran UI layer: home, সূরা/পারা তালিকা, reader, ayah card, audio, ৯৯ নাম, নোট, বুকমার্ক, topics ও dictionary |
 | `js/download-manager.js` | Download Manager-এর UI ও logic |
 | `js/core.js` | Core UI: picker, navigation, dialog, grid/More menu, search ও app mode |
-| `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান, tracker ও অন্যান্য feature page |
+| `js/tracker.js` | Tracker-এর সবকিছু: data store (`window.qxTrackerStore`, `localStorage["quranix_tracker"]`, schema v2), UI, home card, পরিসংখ্যান, Iron Will ও backup validator |
+| `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান ও অন্যান্য feature page |
 | `js/cloud-sync.js` | Google Account sign-in, Google Drive authorization, manual ও optional automatic Cloud Backup/Restore; `GOOGLE-CLOUD-CONFIG` block-এ public Web OAuth client ID থাকে |
 | `js/tafsir.js` | Tafsir page: আলাদা পেজ, group loading ও text rendering |
 | `js/mushaf.js` | Mushaf reader: আলাদা renderer ও নিজস্ব style |
@@ -97,10 +97,11 @@ Live: <https://quranix.github.io/>
 5. `js/tafsir.js`
 6. `js/download-manager.js`
 7. `data/hadith.js`
-8. `js/core.js`
-9. `js/apps.js`
-10. `js/cloud-sync.js`
-11. `js/mushaf.js`
+8. `js/tracker.js`
+9. `js/core.js`
+10. `js/apps.js`
+11. `js/cloud-sync.js`
+12. `js/mushaf.js`
 
 `js/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `js/apps.js` (`qxLoadDocs`) এটি লোড করে।
 
