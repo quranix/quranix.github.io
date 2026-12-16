@@ -130,7 +130,6 @@
   - [x] Source fix: prefix fallback comment-এ `من` ছিল কিন্তু implementation-এ ছিল না; এখন `من` prefix removal candidate যোগ হয়েছে।
   - [ ] Runtime regression: harakat/annotation marks-সহ একই শব্দ, wasla/alif normalization, `ال`/`وال`/`و`/`ف`/`ب`/`ل`/`من` prefix variants, API cache hit/miss, English API meaning ও missing-word fallback পরীক্ষা।
   - **Blocker:** live Quran reader interaction ও API/cache runtime test করা হয়নি; source changes-কে regression pass বলা হয়নি।
-- [ ] **32.** Dictionary পরিবর্তনে unrelated translation entry হারায়নি তা পরীক্ষা।
   - [x] Source review: `QX_DICT150`/category/source/meaning-source data শুধু `data/topics-dictionary.js`-এ; `js/quran.js`-এ dictionary UI আলাদা এবং read-onlyভাবে data consume করে।
   - [x] Source review: dictionary ayah examples-এর Arabic/Bengali text `LOCAL` Quran data থেকে read-only নেয়; dictionary search/detail flow Quran translation array mutate করে না।
   - [x] Change-scope check: Task #31-এর Word-by-Word normalization change শুধু `js/apps.js`-এর lookup helper-এ; dictionary data ও `quran-data.js` পরিবর্তিত হয়নি।
