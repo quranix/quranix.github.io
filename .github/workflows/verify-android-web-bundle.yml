@@ -94,6 +94,15 @@ jobs:
           const root = 'www';
           const mustExist = [
             'index.html', 'quran-data.js', 'manifest.json', 'sw.js', 'themes.json',
+            'css/library.css', 'js/doqx.js',
+            'libs/pdf.min.mjs', 'libs/pdf.worker.min.mjs',
+            'libs/wasm/jbig2.wasm', 'libs/wasm/openjpeg.wasm', 'libs/wasm/qcms_bg.wasm',
+            'fonts/noorehuda.ttf', 'fonts/hind-siliguri-300.woff',
+            'fonts/hind-siliguri-500.woff', 'fonts/hind-siliguri-600.woff',
+            'fonts/hind-siliguri-700.woff', 'fonts/noto-naskh-arabic.woff',
+            'fonts/amiri-quran.woff2', 'fonts/scheherazade-new.ttf',
+            'fonts/noto-serif-bengali-400.woff2', 'fonts/noto-serif-bengali-700.woff2',
+            'fonts/kalpurush.woff2',
             'audio/surah-audio-manifest.json',
             'data/mushaf-indopak-15.json', 'data/mushaf-madina-15.json',
             'data/mushaf-meta.json',
