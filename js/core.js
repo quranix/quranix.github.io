@@ -2409,9 +2409,15 @@ function gpsNearestPlace(lat, lng){
   return (best && best.km <= 150) ? best : null;
 }
 function useGps(status){
-  if (!navigator.geolocation) { if (status) status.textContent = "এই ডিভাইসে লোকেশন সাপোর্ট নেই। তালিকা থেকে শহর বেছে নিন।"; return; }
+  if (typeof window.qxGetCurrentPosition !== "function" && !navigator.geolocation) {
+    if (status) status.textContent = "এই ডিভাইসে লোকেশন সাপোর্ট নেই। তালিকা থেকে শহর বেছে নিন.";
+    return;
+  }
   if (status) status.textContent = "লোকেশন খোঁজা হচ্ছে…";
-  navigator.geolocation.getCurrentPosition(p => {
+  const getPosition = typeof window.qxGetCurrentPosition === "function"
+    ? window.qxGetCurrentPosition({ timeout:12000, maximumAge:600000, enableHighAccuracy:true })
+    : new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{ timeout:12000, maximumAge:600000 }));
+  getPosition.then(p => {
     const lat = Number(p.coords.latitude.toFixed(4)), lng = Number(p.coords.longitude.toFixed(4));
     loc = { n:"আপনার অবস্থান (GPS)", lat:lat, lng:lng, gps:true };
     // In Bangladesh the division, district and thana/upazila fields fill in automatically; prayer times are still calculated from the real GPS position.
@@ -2423,7 +2429,12 @@ function useGps(status){
       loc.n = (place.thana || place.dist || place.div) + " (GPS)";
     }
     lsSet("loc", loc); renderPrayer();
-  }, () => { if (status) status.textContent = "লোকেশন পাওয়া যায়নি। অনুমতি দিন বা ম্যানুয়াল লোকেশন ব্যবহার করুন।"; renderPrayerSelectReset(); }, { timeout:12000 });
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
+  }).catch(() => {
+    if (status) status.textContent = "লোকেশন পাওয়া যায়নি। অনুমতি দিন বা ম্যানুয়াল লোকেশন ব্যবহার করুন।";
+    renderPrayerSelectReset();
+  });
 }
 let prayerSel = null;
 function renderPrayerSelectReset(){
@@ -2659,9 +2670,10 @@ function renderAlertsView(){
   testBtn.type = "button"; testBtn.onclick = () => { playAdhanTone(draft.sound === "silent" ? "adhan" : draft.sound); };
   settings.appendChild(testBtn);
   // Tell the user in advance what happens when notifications are unavailable or blocked (sound and in-app message still work).
-  const notifyIssue = !("Notification" in window)
+  const nativeNotifications = typeof window.qxHasNativeNotifications === "function" && window.qxHasNativeNotifications();
+  const notifyIssue = !nativeNotifications && !("Notification" in window)
     ? "এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই। অ্যালার্টে শুধু শব্দ ও বার্তা আসবে।"
-    : (Notification.permission === "denied"
+    : (!nativeNotifications && Notification.permission === "denied"
       ? "নোটিফিকেশনের অনুমতি বন্ধ আছে। অ্যালার্টে শুধু শব্দ ও বার্তা আসবে। ব্রাউজারের সাইট সেটিংস থেকে অনুমতি চালু করুন।"
       : "");
   if (notifyIssue) {
@@ -2671,7 +2683,10 @@ function renderAlertsView(){
   }
   const alertNote = mk("div", "note-box qx-azan-note");
   const noteMark = mk("span", "qx-azan-note-mark", "*");
-  const noteText = mk("span", "qx-azan-note-text", "অ্যাপ খোলা থাকা অবস্থায় এবং স্ক্রিন সক্রিয় থাকলে অ্যালার্ট কাজ করবে। তবে অ্যাপ ব্যাকগ্রাউন্ডে থাকলে বা ডিভাইসের স্ক্রিন বন্ধ থাকলে ব্রাউজারের সীমাবদ্ধতার কারণে অ্যালার্ট নাও পাওয়া যেতে পারে।");
+  const nativePrayerAlerts = typeof window.qxHasNativeNotifications === "function" && window.qxHasNativeNotifications();
+  const noteText = mk("span", "qx-azan-note-text", nativePrayerAlerts
+    ? "Android-এ Notifications ও Alarms & reminders অনুমতি দিলে পরবর্তী ৩০ দিনের নির্বাচিত নামাজের অ্যালার্ট অ্যাপ বন্ধ থাকলেও নির্ধারিত সময়ে আসবে। সময়, লোকেশন বা হিসাব পদ্ধতি বদলালে সময়সূচি আপডেট হবে; exact-alarm অনুমতি না থাকলে অ্যালার্ট দেরিতে আসতে পারে।"
+    : "ব্রাউজার/PWA-তে অ্যাপ খোলা থাকা অবস্থায় অ্যালার্ট কাজ করে। অ্যাপ বন্ধ বা ফোন ঘুমিয়ে থাকলে ব্রাউজারের সীমাবদ্ধতায় অ্যালার্ট নাও আসতে পারে।");
   alertNote.append(noteMark, noteText);
   settings.appendChild(alertNote);
   const saveBtn = mk("button", "qx-azan-save-btn", "✓ সেটিংস সংরক্ষণ করুন");
@@ -2679,15 +2694,37 @@ function renderAlertsView(){
   saveBtn.onclick = async () => {
     draft.sound = soundSelect.value;
     let permissionDenied = false;
-    if (draft.enabled && "Notification" in window && Notification.permission === "default") {
-      try { permissionDenied = (await Notification.requestPermission()) === "denied"; } catch(e) { permissionDenied = true; }
-    } else if (draft.enabled && "Notification" in window && Notification.permission === "denied") permissionDenied = true;
+    let exactPermissionDenied = false;
+    if (draft.enabled) {
+      try {
+        if (typeof window.qxRequestNotificationPermission === "function") {
+          const permission = await window.qxRequestNotificationPermission();
+          permissionDenied = permission !== "granted";
+        } else if ("Notification" in window && Notification.permission === "default") {
+          permissionDenied = (await Notification.requestPermission()) !== "granted";
+        } else if ("Notification" in window && Notification.permission === "denied") permissionDenied = true;
+        if (!permissionDenied && typeof window.qxHasNativeNotifications === "function" &&
+            window.qxHasNativeNotifications() && typeof window.qxRequestExactNotificationPermission === "function") {
+          exactPermissionDenied = !(await window.qxRequestExactNotificationPermission());
+        }
+      } catch(e) { permissionDenied = true; }
+    }
     alertCfg.enabled = draft.enabled;
     alertCfg.sound = draft.sound;
     alertCfg.prayers = Object.assign({}, draft.prayers);
     lsSet("prayerAlerts", alertCfg);
+    let scheduled = true;
+    if (typeof window.qxSyncPrayerNotifications === "function") {
+      scheduled = await window.qxSyncPrayerNotifications();
+    }
     status.textContent = alertCfg.enabled ? "অ্যালার্ট চালু" : "অ্যালার্ট বন্ধ";
-    showToast(permissionDenied ? "সেটিংস সংরক্ষিত; তবে নোটিফিকেশন অনুমতি বন্ধ" : "আজান অ্যালার্টের সেটিংস সংরক্ষণ হয়েছে");
+    showToast(permissionDenied
+      ? "সেটিংস সংরক্ষিত; তবে নোটিফিকেশন অনুমতি বন্ধ"
+      : (exactPermissionDenied
+        ? "সেটিংস সংরক্ষিত; সঠিক সময়ের অ্যালার্টের জন্য Android-এর Alarms & reminders অনুমতি দিন। আপাতত অ্যালার্ট দেরিতে আসতে পারে।"
+        : (!scheduled && alertCfg.enabled
+          ? "সেটিংস সংরক্ষিত; ডিভাইসের নোটিফিকেশন অনুমতি বা সময়সূচি যাচাই করুন"
+          : "আজান অ্যালার্টের সেটিংস সংরক্ষণ হয়েছে")));
   };
   settings.appendChild(saveBtn); app.appendChild(settings);
   // Reminders (suhoor, iftar, Quran, dua, dhikr) are in the [REMINDERS] block below; they save as soon as a switch or time changes.
@@ -2803,7 +2840,16 @@ const QX_CUSTOM_REMINDER_MAX = 10;
 async function qxReminderAskNotify(){
   if (!window.qxPermissions) return;
   const state = await window.qxPermissions.request("notifications");
-  if (state === "denied" || state === "unsupported") showToast("নোটিফিকেশন বন্ধ আছে; শুধু অ্যাপের ভেতরে বার্তা আসবে");
+  if (state === "denied" || state === "unsupported") {
+    showToast("নোটিফিকেশন বন্ধ আছে; শুধু অ্যাপের ভেতরে বার্তা আসবে");
+    return;
+  }
+  if (typeof window.qxSyncReminderNotifications === "function") {
+    const scheduled = await window.qxSyncReminderNotifications();
+    if (!scheduled && window.qxHasNativeNotifications && window.qxHasNativeNotifications()) {
+      showToast("রিমাইন্ডার সংরক্ষিত; নোটিফিকেশন সময়সূচি তৈরি হয়নি");
+    }
+  }
 }
 // If the id already exists the item is replaced in place (order kept); otherwise it is appended. Returns true on success.
 function qxReminderUpsert(item){
@@ -3027,9 +3073,12 @@ function qxBuildRemindersCard(){
   card.appendChild(addRow);
 
   const note = mk("div", "note-box qx-azan-note");
+  const nativeReminderNote = typeof window.qxHasNativeNotifications === "function" && window.qxHasNativeNotifications();
   note.append(
     mk("span", "qx-azan-note-mark", "*"),
-    mk("span", "qx-azan-note-text", "অ্যাপ চালু থাকলে নির্ধারিত সময়ে রিমাইন্ডার আসবে; সময়ের ৫ মিনিটের মধ্যে অ্যাপ খুললেও আসবে। অ্যাপ বন্ধ থাকলে বা ফোন ব্রাউজারকে ঘুম পাড়ালে আসবে না।")
+    mk("span", "qx-azan-note-text", nativeReminderNote
+      ? "Android-এ নোটিফিকেশন অনুমতি দিলে নির্ধারিত রিমাইন্ডার অ্যাপ বন্ধ থাকলেও আসবে। সময় বা লোকেশন বদলালে সময়সূচি নতুন করে তৈরি হবে।"
+      : "PWA/ব্রাউজারে অ্যাপ চালু থাকলে নির্ধারিত সময়ে রিমাইন্ডার আসবে; সময়ের ৫ মিনিটের মধ্যে অ্যাপ খুললেও আসবে। অ্যাপ বন্ধ থাকলে বা ফোন ব্রাউজারকে ঘুম পাড়ালে আসবে না।")
   );
   card.appendChild(note);
   return card;
@@ -3548,12 +3597,14 @@ function renderPrayer(){
     const c = CITIES[+v]; loc = { n:c[0], lat:c[1], lng:c[2] };
     if (BD_DISTRICTS[c[0]]) loc.div = c[0];
     lsSet("loc", loc); renderPrayer();
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
   };
   const as = document.createElement("select");
   as.setAttribute("aria-label", "আসরের হিসাব পদ্ধতি নির্বাচন");
   addOpt(as, 2, "আসর: হানাফি"); addOpt(as, 1, "আসর: শাফেয়ি");
   as.value = String(asrF);
-  as.onchange = () => { asrF = +as.value; lsSet("asr", asrF); renderPrayer(); };
+  as.onchange = () => { asrF = +as.value; lsSet("asr", asrF); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   row.appendChild(sel); row.appendChild(as);
   cfgBody.appendChild(row);
 
@@ -3578,6 +3629,8 @@ function renderPrayer(){
       if (!dn) return;
       const cc = CITIES.find(c => c[0] === dn);
       if (cc) { loc = { n: cc[0], lat: cc[1], lng: cc[2], div: dn }; lsSet("loc", loc); renderPrayer(); }
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
     };
     row3.appendChild(divSel);
     const dSel = document.createElement("select");
@@ -3592,6 +3645,8 @@ function renderPrayer(){
         if (dSel.value === "") loc = { n: divC[0], lat: divC[1], lng: divC[2], div: pDiv };
         else { const d = dists[+dSel.value]; loc = { n: d[0], lat: d[1], lng: d[2], div: pDiv, dist: d[0] }; }
         lsSet("loc", loc); renderPrayer();
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
       };
     } else {
       addOpt(dSel, "", "জেলা: আগে বিভাগ বাছুন");
@@ -3607,6 +3662,8 @@ function renderPrayer(){
         if (tSel.value === "") loc = { n: dd0[0], lat: dd0[1], lng: dd0[2], div: pDiv, dist: pDist };
         else { const t = ths[+tSel.value]; loc = { n: t[0], lat: t[1], lng: t[2], div: pDiv, dist: pDist, thana: t[0] }; }
         lsSet("loc", loc); renderPrayer();
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
       };
     } else {
       addOpt(tSel, "", pDist ? "থানা/উপজেলা: তথ্য নেই" : "থানা/উপজেলা: আগে জেলা বাছুন");
@@ -3657,6 +3714,8 @@ function renderPrayer(){
     }
     loc = { n: nm, lat: la, lng: ln, manual: true };
     lsSet("loc", loc);
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
     renderPrayer();
     showToast("ম্যানুয়াল লোকেশন সংরক্ষিত হয়েছে");
   };
@@ -3675,7 +3734,7 @@ function renderPrayer(){
   const mSel = document.createElement("select");
   Object.entries(CALC_METHODS).forEach(([k, v]) => addOpt(mSel, k, v.name));
   mSel.value = calcMethodKey;
-  mSel.onchange = () => { calcMethodKey = mSel.value; lsSet("calcMethod", calcMethodKey); renderPrayer(); };
+  mSel.onchange = () => { calcMethodKey = mSel.value; lsSet("calcMethod", calcMethodKey); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   mLabel.appendChild(mSel);
   mRow.appendChild(mLabel);
 
@@ -3685,7 +3744,7 @@ function renderPrayer(){
   addOpt(tzSel, "auto", `অটো (UTC${-new Date().getTimezoneOffset()/60 >= 0 ? "+" : ""}${-new Date().getTimezoneOffset()/60})`);
   [-8,-5,-4,0,1,2,3,3.5,4,5,5.5,6,6.5,7,8,9,10].forEach(z => addOpt(tzSel, String(z), `UTC${z >= 0 ? "+" : ""}${z}`));
   tzSel.value = String(tzMode);
-  tzSel.onchange = () => { tzMode = tzSel.value; lsSet("tzMode", tzMode); renderPrayer(); };
+  tzSel.onchange = () => { tzMode = tzSel.value; lsSet("tzMode", tzMode); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   tzLabel.appendChild(tzSel);
   mRow.appendChild(tzLabel);
 
@@ -3695,7 +3754,7 @@ function renderPrayer(){
   addOpt(dstSel, "0", "বন্ধ (০ ঘণ্টা)");
   addOpt(dstSel, "1", "চালু (+১ ঘণ্টা)");
   dstSel.value = String(dstAdd);
-  dstSel.onchange = () => { dstAdd = Number(dstSel.value); lsSet("dstAdd", dstAdd); renderPrayer(); };
+  dstSel.onchange = () => { dstAdd = Number(dstSel.value); lsSet("dstAdd", dstAdd); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   dstLabel.appendChild(dstSel);
   const dstHelp = mk("small", "note", "ডে-লাইট সেভিংস হলো কিছু দেশে গ্রীষ্মকালে ঘড়ি ১ ঘণ্টা এগিয়ে রাখার নিয়ম। এতে সূর্যাস্তের পরের সময়সূচি বদলাতে পারে। বাংলাদেশে সাধারণত এটি বন্ধ রাখুন; অটো টাইমজোনে এই সেটিং প্রযোজ্য নয়।");
   dstHelp.style.cssText = "display:block;grid-column:1/-1;margin-top:4px;line-height:1.5";

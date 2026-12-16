@@ -1347,6 +1347,206 @@ function getLocalISO(){
 // [UTILS: escape, clean data, timezone, ISO date] end
 
 // [PERMISSIONS: central device permission status + user-triggered requests] start
+// Native Capacitor plugins are optional in the web/PWA build.
+function qxNativePlugin(name){
+  try {
+    const cap = window.Capacitor;
+    if (!cap || typeof cap.isNativePlatform !== "function" || !cap.isNativePlatform()) return null;
+    return cap.Plugins && cap.Plugins[name] ? cap.Plugins[name] : null;
+  } catch(e){ return null; }
+}
+window.qxGetCurrentPosition = function(options){
+  const settings = Object.assign({ timeout: 12000, maximumAge: 600000, enableHighAccuracy: true }, options || {});
+  const nativeGeo = qxNativePlugin("Geolocation");
+  if (nativeGeo && typeof nativeGeo.getCurrentPosition === "function") {
+    return nativeGeo.getCurrentPosition(settings);
+  }
+  if (!navigator.geolocation) return Promise.reject(new Error("Geolocation unsupported"));
+  return new Promise(function(resolve, reject){
+    navigator.geolocation.getCurrentPosition(resolve, reject, settings);
+  });
+};
+
+/* Native scheduled prayer alerts. Permission is requested only from the Prayer Alerts Save button. */
+window.qxRequestNotificationPermission = async function(){
+  const nativeNotifications = qxNativePlugin("LocalNotifications");
+  if (nativeNotifications && typeof nativeNotifications.requestPermissions === "function") {
+    const current = typeof nativeNotifications.checkPermissions === "function"
+      ? await nativeNotifications.checkPermissions() : { display:"prompt" };
+    const result = current.display === "granted" ? current : await nativeNotifications.requestPermissions();
+    return result.display === "granted" ? "granted" : (result.display || "denied");
+  }
+  if (!("Notification" in window)) return "unsupported";
+  if (Notification.permission === "default") return await Notification.requestPermission();
+  return Notification.permission;
+};
+
+// Exact alarms are checked silently on launch and requested only from the user's Save action.
+window.qxCheckExactNotificationPermission = async function(){
+  const plugin = qxNativePlugin("LocalNotifications");
+  if (!plugin || typeof plugin.checkExactNotificationSetting !== "function") return true;
+  try {
+    const result = await plugin.checkExactNotificationSetting();
+    return !!result && result.exact_alarm === "granted";
+  } catch(e){ return false; }
+};
+window.qxRequestExactNotificationPermission = async function(){
+  const plugin = qxNativePlugin("LocalNotifications");
+  if (!plugin || typeof plugin.checkExactNotificationSetting !== "function" ||
+      typeof plugin.changeExactNotificationSetting !== "function") return true;
+  try {
+    const current = await plugin.checkExactNotificationSetting();
+    if (current && current.exact_alarm === "granted") return true;
+    const result = await plugin.changeExactNotificationSetting();
+    return !!result && result.exact_alarm === "granted";
+  } catch(e){ return false; }
+};
+
+window.qxHasNativeNotifications = function(){
+  return !!qxNativePlugin("LocalNotifications");
+};
+
+window.qxSyncPrayerNotifications = async function(){
+  const plugin = qxNativePlugin("LocalNotifications");
+  if (!plugin || typeof plugin.schedule !== "function" || typeof plugin.cancel !== "function") return false;
+  const firstId = 120000, count = 300;
+  try {
+    if (!alertCfg || !alertCfg.enabled) {
+      await plugin.cancel({ notifications:Array.from({length:count},(_,i)=>({id:firstId+i})) });
+      return true;
+    }
+    const permission = typeof plugin.checkPermissions === "function"
+      ? await plugin.checkPermissions() : { display:"prompt" };
+    if (!permission || permission.display !== "granted") return false;
+    if (!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lng))) return false;
+    if (typeof calcDay !== "function") return false;
+    const exactAllowed = typeof plugin.checkExactNotificationSetting === "function"
+      ? await window.qxCheckExactNotificationPermission() : true;
+    if (typeof plugin.createChannel === "function") {
+      try {
+        await plugin.createChannel({
+          id:"qx-prayer-alerts",
+          name:"নামাজের অ্যালার্ট",
+          description:"নির্বাচিত নামাজের সময়ের নোটিফিকেশন",
+          importance:4,
+          visibility:1
+        });
+      } catch(channelError){}
+    }
+    const prayers = [
+      ["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],
+      ["maghrib","মাগরিব"],["isha","এশা"]
+    ];
+    const now = new Date();
+    const notifications = [];
+    for (let day=0; day<30; day++) {
+      const date = new Date(now.getFullYear(),now.getMonth(),now.getDate()+day,12,0,0,0);
+      const times = calcDay(date,loc.lat,loc.lng,asrF);
+      prayers.forEach(function(item,index){
+        const key=item[0], label=item[1], at=times[key];
+        if (alertCfg.prayers && alertCfg.prayers[key] === false) return;
+        if (!(at instanceof Date) || !Number.isFinite(at.getTime()) || at.getTime() <= now.getTime()+5000) return;
+        notifications.push({
+          id:firstId+day*10+index,
+          title:"Quranix · "+label+" নামাজের সময়",
+          body:(loc.n || "আপনার অবস্থান")+" — "+label+" নামাজের ওয়াক্ত শুরু হয়েছে।",
+          schedule:{ at:at, allowWhileIdle:true },
+          isExactNotification: exactAllowed,
+          channelId:"qx-prayer-alerts",
+          extra:{ url:"./?action=prayer", prayer:key }
+        });
+      });
+    }
+    await plugin.cancel({ notifications:Array.from({length:count},(_,i)=>({id:firstId+i})) });
+    if (notifications.length) await plugin.schedule({ notifications:notifications });
+    return true;
+  } catch(error) {
+    console.warn("Quranix native prayer notification scheduling failed",error);
+    return false;
+  }
+};
+
+window.qxSyncReminderNotifications = async function(){
+  const plugin=qxNativePlugin("LocalNotifications");
+  if(!plugin || typeof plugin.schedule!=="function" || typeof plugin.cancel!=="function" || !window.qxReminders) return false;
+  const firstId=130000, count=1500;
+  try{
+    const items=window.qxReminders.get().items.filter(function(item){return item.on===true;});
+    if(!items.length){
+      await plugin.cancel({notifications:Array.from({length:count},(_,i)=>({id:firstId+i}))});
+      return true;
+    }
+    const permission=typeof plugin.checkPermissions==="function" ? await plugin.checkPermissions() : {display:"prompt"};
+    if(!permission || permission.display!=="granted") return false;
+    if(!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lng))) return false;
+    const exactAllowed = typeof plugin.checkExactNotificationSetting === "function"
+      ? await window.qxCheckExactNotificationPermission() : true;
+    if(typeof plugin.createChannel==="function"){
+      try{
+        await plugin.createChannel({
+          id:"qx-prayer-alerts",
+          name:"Quranix রিমাইন্ডার",
+          description:"নামাজ ও দৈনিক রিমাইন্ডার",
+          importance:4,
+          visibility:1
+        });
+      }catch(channelError){}
+    }
+    const notifications=[];
+    const actions={suhoor:"./?action=prayer",iftar:"./?action=prayer",quran:"./?action=resume",dua:"./?action=dua",dhikr:"./?action=tasbih",custom:"./"};
+    const now=new Date();
+    for(let day=0;day<30;day++){
+      const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+day,12,0,0,0);
+      const prayerTimes=items.some(function(item){return !!item.rel;}) && typeof calcDay==="function"
+        ? calcDay(date,loc.lat,loc.lng,asrF) : null;
+      items.forEach(function(item,index){
+        let at;
+        if(item.rel && prayerTimes && prayerTimes[item.rel] instanceof Date){
+          at=new Date(prayerTimes[item.rel].getTime()+(Number(item.offset)||0)*60000);
+        }else{
+          const parts=String(item.time||"").split(":").map(Number);
+          if(parts.length!==2 || !Number.isInteger(parts[0]) || !Number.isInteger(parts[1])) return;
+          at=new Date(date.getFullYear(),date.getMonth(),date.getDate(),parts[0],parts[1],0,0);
+        }
+        if(!Number.isFinite(at.getTime()) || at.getTime()<=now.getTime()+5000) return;
+        const label=item.label || "রিমাইন্ডার";
+        let body="আপনার রিমাইন্ডারের সময় হয়েছে।";
+        if(item.type==="suhoor") body="সেহরির সময় হয়েছে।";
+        else if(item.type==="iftar") body="ইফতারের সময় হয়েছে।";
+        else if(item.type==="quran") body="আজকের কুরআন তিলাওয়াতের সময় হয়েছে।";
+        else if(item.type==="dua") body="দোয়া পড়ার সময় হয়েছে।";
+        else if(item.type==="dhikr") body="জিকির ও তাসবিহের সময় হয়েছে।";
+        notifications.push({
+          id:firstId+day*50+index,
+          title:"Quranix · "+label,
+          body:body,
+          schedule:{at:at,allowWhileIdle:true},
+          isExactNotification:exactAllowed,
+          channelId:"qx-prayer-alerts",
+          extra:{url:actions[item.type]||"./"}
+        });
+      });
+    }
+    await plugin.cancel({notifications:Array.from({length:count},(_,i)=>({id:firstId+i}))});
+    if(notifications.length) await plugin.schedule({notifications:notifications});
+    return true;
+  }catch(error){
+    console.warn("Quranix native reminder scheduling failed",error);
+    return false;
+  }
+};
+
+
+(function(){
+  const plugin=qxNativePlugin("LocalNotifications");
+  if(!plugin || typeof plugin.addListener!=="function" || window.__qxLocalNotificationListener) return;
+  window.__qxLocalNotificationListener=true;
+  plugin.addListener("localNotificationActionPerformed",function(event){
+    const target=event && event.notification && event.notification.extra && event.notification.extra.url;
+    if(target) window.location.href=target;
+  });
+})();
+
 /* Central permission management (notifications, location, compass sensor).
    Rules:
    1. status() only reads the state and never asks for permission.
@@ -1391,10 +1591,21 @@ window.qxPermissions = (function(){
   async function status(name){
     try {
       if (name === "notifications") {
+        const nativeNotifications = qxNativePlugin("LocalNotifications");
+        if (nativeNotifications && typeof nativeNotifications.checkPermissions === "function") {
+          const result = await nativeNotifications.checkPermissions();
+          return result.display === "granted" ? "granted" :
+            (result.display === "denied" ? "denied" : "prompt");
+        }
         if (!("Notification" in window)) return "unsupported";
         return Notification.permission === "default" ? "prompt" : Notification.permission;
       }
       if (name === "geolocation") {
+        const nativeGeo = qxNativePlugin("Geolocation");
+        if (nativeGeo && typeof nativeGeo.checkPermissions === "function") {
+          const result = await nativeGeo.checkPermissions();
+          return result.location || result.coarseLocation || "prompt";
+        }
         if (!navigator.geolocation) return "unsupported";
         if (navigator.permissions && typeof navigator.permissions.query === "function") {
           const result = await navigator.permissions.query({ name: "geolocation" });
@@ -1429,11 +1640,15 @@ window.qxPermissions = (function(){
     if (current !== "prompt") return current;
     try {
       if (name === "notifications") {
-        const answer = await Notification.requestPermission();
-        return answer === "default" ? "prompt" : answer;
+        return await window.qxRequestNotificationPermission();
       }
       if (name === "geolocation") {
-        // Used only to raise the permission prompt; the obtained location is not stored anywhere.
+        // Permission is requested only after the user presses the permission button.
+        const nativeGeo = qxNativePlugin("Geolocation");
+        if (nativeGeo && typeof nativeGeo.requestPermissions === "function") {
+          const result = await nativeGeo.requestPermissions();
+          return result.location || result.coarseLocation || "prompt";
+        }
         return await new Promise(function(resolve){
           navigator.geolocation.getCurrentPosition(
             function(){ resolve("granted"); },
@@ -1498,7 +1713,11 @@ window.qxReminders = {
   set: function(value){
     const clean = qxCleanReminders(value);
     if (!clean) return false;
-    try { localStorage.setItem(QX_REMINDER_KEY, JSON.stringify(clean)); return true; } catch(e){ return false; }
+    try {
+      localStorage.setItem(QX_REMINDER_KEY, JSON.stringify(clean));
+      if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
+      return true;
+    } catch(e){ return false; }
   }
 };
 // [REMINDER-STORE: reminder list saved in one localStorage key] end
@@ -1628,11 +1847,13 @@ async function exportUserBackup(){
   const CapP = window.Capacitor && window.Capacitor.Plugins;
   if (CapP && CapP.Filesystem && CapP.Share) {
     try {
-      const r = await CapP.Filesystem.writeFile({ path: fname, data: text, directory: "CACHE", encoding: "utf8" });
-      await CapP.Share.share({ title: fname, url: r.uri });
+      const saved = await CapP.Filesystem.writeFile({ path: fname, data: text, directory: "CACHE", encoding: "utf8" });
+      await CapP.Share.share({ title: fname, files: [saved.uri], dialogTitle: "Quranix ব্যাকআপ সংরক্ষণ করুন" });
       showToast("ব্যাকআপ ফাইল তৈরি হয়েছে");
       return;
-    } catch(e) { if (/cancel/i.test(String((e && e.message) || e))) return; }
+    } catch(e) {
+      if (/cancel/i.test(String((e && e.message) || e))) return;
+    }
   }
   const blob = new Blob([text], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -2558,7 +2779,10 @@ setInterval(checkPrayerAlerts, 5000);
     surahs = await loadSurahList();
     initQuickJump();
     renderHome();
+    if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
     qxHandleLaunchAction() || qxHandleShareTarget();
+    window.qxNativeShortcutReady = true;
     if (!appPrefs.onboarded) {
       setTimeout(() => openHelpModal(true), 400);
     }
@@ -2611,6 +2835,21 @@ function qxHandleLaunchAction(){
 }
 // [PWA-SHORTCUTS: launch action from manifest shortcuts (?action=...)] end
 
+// Android launcher shortcuts reuse the same allowlisted routes as PWA shortcuts.
+window.addEventListener("qxNativeShortcut", function(event){
+  let payload = event && event.detail;
+  if (typeof payload === "string") {
+    try { payload = JSON.parse(payload); } catch(e){ payload = null; }
+  }
+  const action = payload && payload.action;
+  if (!action || !Object.prototype.hasOwnProperty.call(QX_LAUNCH_ACTIONS, action)) return;
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("action", action);
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    qxHandleLaunchAction();
+  } catch(e){ console.error("Quranix Android shortcut failed:", e); }
+});
 // [PWA-SHARE-TARGET: text shared from other apps (?share_text=...) opens global search] start
 /* When the user shares to Quranix from another app, manifest.json share_target (GET) sends the text in the URL:
    ./?share_title=...&share_text=...&share_url=...
@@ -2807,6 +3046,33 @@ function qxHandleShareTarget(){
     });
   }
   window.qxOpenDocFile = openDocFile;
+
+  window.addEventListener("qxNativeFileOpen", function(event){
+    let payload = event && event.detail;
+    if (typeof payload === "string") {
+      try { payload = JSON.parse(payload); } catch(e){ payload = null; }
+    }
+    if (!payload || typeof payload.uri !== "string") return;
+    const cap = window.Capacitor;
+    if (!cap || typeof cap.convertFileSrc !== "function") {
+      toastMsg("শেয়ার করা ফাইলটি খোলা যায়নি।");
+      return;
+    }
+    fetch(cap.convertFileSrc(payload.uri)).then(function(response){
+      if (!response.ok) throw new Error("ফাইল পড়া যায়নি");
+      return response.blob();
+    }).then(function(blob){
+      const file = new File([blob], payload.name || "shared-file", {
+        type: payload.type || blob.type || "application/octet-stream",
+        lastModified: Date.now()
+      });
+      return openDocFile(file, null);
+    }).catch(function(error){
+      console.warn("Quranix Android file open failed", error);
+      toastMsg("শেয়ার করা ফাইলটি খোলা যায়নি।");
+    });
+  });
+  window.qxNativeFileOpenReady = true;
 
   function pickWithInput(){
     return new Promise(function(resolve){
@@ -4361,6 +4627,11 @@ function qxHandleShareTarget(){
   }
   function shareApp(){
     var data={ title:'Quranix | বাংলা কুরআন', text:'Quranix: বাংলা অনুবাদসহ কুরআন পড়ার অ্যাপ।', url:shareUrl() };
+    var capPlugins = window.Capacitor && window.Capacitor.Plugins;
+    if(capPlugins && capPlugins.Share && typeof capPlugins.Share.share === "function"){
+      capPlugins.Share.share({ title:data.title, text:data.text, url:data.url, dialogTitle:"Quranix শেয়ার করুন" }).catch(function(){});
+      return;
+    }
     if(navigator.share){ navigator.share(data).catch(function(){}); return; }
     var done=function(){ toast('লিংক কপি হয়েছে'); };
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -5012,6 +5283,26 @@ window.openAyahCard = function(label, ar, bn){
   box.querySelector('#acShare').onclick=async function(){
     var blob=await toBlob();
     if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; }
+    var capPlugins=window.Capacitor && window.Capacitor.Plugins;
+    if(capPlugins && capPlugins.Filesystem && capPlugins.Share &&
+       typeof capPlugins.Filesystem.writeFile==="function" && typeof capPlugins.Share.share==="function"){
+      var fileName='quranix-ayah-'+Date.now()+'.png';
+      try{
+        var dataUrl=await new Promise(function(resolve,reject){
+          var reader=new FileReader();
+          reader.onload=function(){ resolve(String(reader.result||'')); };
+          reader.onerror=function(){ reject(reader.error||new Error('ছবি পড়া যায়নি')); };
+          reader.readAsDataURL(blob);
+        });
+        var base64=dataUrl.split(',')[1];
+        if(!base64) throw new Error('ছবির ডেটা পাওয়া যায়নি');
+        var saved=await capPlugins.Filesystem.writeFile({path:fileName,data:base64,directory:"CACHE"});
+        await capPlugins.Share.share({title:label,text:'['+label+']\n'+bn+'\n— Quranix',files:[saved.uri],dialogTitle:'আয়াতের ছবি শেয়ার করুন'});
+        return;
+      }catch(nativeShareError){
+        if(nativeShareError && (nativeShareError.name==='AbortError' || /cancel/i.test(String(nativeShareError.message||nativeShareError)))) return;
+      }
+    }
     var file=new File([blob], 'quranix-ayah.png', {type:'image/png'});
     if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
       try{
