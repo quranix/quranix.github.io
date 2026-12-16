@@ -295,3 +295,29 @@ Tirmidhi collection-এ ১২৯টি issue-flagged record, ৭৪টি Arabi
 | Tirmidhi | 2026-12-08 | 49 | 3,998 | Pass |
 
 `generatedAt`-কে source metadata তৈরির তারিখ হিসেবে অক্ষুণ্ণ রাখা হয়েছে; 2026-12-16-এর audit date দিয়ে এটি প্রতিস্থাপন করা হয়নি, কারণ বর্তমান যাচাই metadata-র মূল source regeneration নয়। এই audit কেবল বর্তমান repository-র chapter mapping ও count consistency নিশ্চিত করে; মূল source-এর সর্বশেষ সংস্করণে content freshness নিশ্চিত করে না।
+
+
+## 0.2 2026-12-16 — Consolidated record-level scan files
+
+বর্তমান `main` branch-এ দুটি machine-generated TSV inventory রাখা হয়েছে। এগুলো record শনাক্ত ও manual review queue তৈরির সহায়ক; authoritative source verification বা text correction-এর প্রমাণ নয়।
+
+| File | Record rows (header বাদে) | Collection-wise rows / classification |
+|---|---:|---|
+| `hadith-arabic-empty-records.tsv` | 174 | Bukhari 9, Ibn Majah 5, Nasai 86, Tirmidhi 74 |
+| `hadith-schema-flagged-records.tsv` | 314 | Bukhari 63, Ibn Majah 10, Nasai 112, Tirmidhi 129 |
+
+Schema-flagged inventory-এর class breakdown:
+- `MIXED`: 173
+- `LIKELY_FALSE_POSITIVE(text present)`: 140
+- `REAL_MISSING`: 1
+
+একমাত্র `REAL_MISSING` শ্রেণির row: Ibn Majah, chapter 9, hadith 1928, local index 83; scan-এ Arabic field empty এবং Bengali/English field present। এটিও নির্দিষ্ট authoritative Arabic source দিয়ে মিলিয়ে না দেখা পর্যন্ত source-verified correction নয়।
+
+**ব্যাখ্যার সীমা**
+- 174 Arabic-empty row এবং 314 schema-flagged row আলাদা inventory; একই record দুই ফাইলে থাকতে পারে। এগুলো যোগ করে unique issue count বলা যাবে না।
+- `LIKELY_FALSE_POSITIVE` মানে scan-এর schema flag থাকা সত্ত্বেও সংশ্লিষ্ট text field-এ content পাওয়া গেছে; এর অর্থ পুরো hadith record source-verified—এমন নয়।
+- `MIXED` শ্রেণিতে এক বা একাধিক language field empty হতে পারে; প্রতিটি language আলাদা করে পরীক্ষা করতে হবে।
+- TSV-র `collection`, `chapter`, `hadith_number` ও `local_index` দিয়ে source record খুঁজতে হবে। Text, sanad, grading বা reference কেবল authoritative record-level source মিলিয়ে পরিবর্তন করা যাবে।
+- নতুন scan তৈরি হলে তার scan date, script/criteria এবং row count নথিভুক্ত করতে হবে; পুরোনো TSV-কে নীরবে overwrite করে audit trail হারানো যাবে না।
+
+এই inventory-গুলোর record-level verification ও প্রয়োজনীয় correction-এর pending কাজ একমাত্র `docs/REPOSITORY-INTEGRITY-PHASES.md`-এ থাকবে।
