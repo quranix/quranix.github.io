@@ -1843,6 +1843,10 @@ window.qxGetBackupJson = function(){ return JSON.stringify(qxBuildBackupData(), 
 
 async function exportUserBackup(){
   const text = window.qxGetBackupJson();
+  if(new Blob([text]).size > QX_BACKUP_MAX_BYTES){
+    showToast("ব্যাকআপ ৫ MB-এর বেশি। অপ্রয়োজনীয় নোট/ডেটা কমিয়ে আবার Export করুন।");
+    return;
+  }
   const fname = `quranix-backup-${todayStr()}.json`;
   const CapP = window.Capacitor && window.Capacitor.Plugins;
   if (CapP && CapP.Filesystem && CapP.Share) {
