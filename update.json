@@ -7,31 +7,31 @@
   "files": [
     {
       "url": "./index.html",
-      "bytes": 53483
+      "bytes": 52838
     },
     {
       "url": "./css/settings.css",
-      "bytes": 135331
+      "bytes": 129444
     },
     {
       "url": "./css/features.css",
-      "bytes": 181282
+      "bytes": 174232
     },
     {
       "url": "./js/core.js",
-      "bytes": 256887
+      "bytes": 252565
     },
     {
       "url": "./js/apps.js",
-      "bytes": 518167
+      "bytes": 510250
     },
     {
       "url": "./js/mushaf.js",
-      "bytes": 71468
+      "bytes": 70388
     },
     {
       "url": "./data/hadith.js",
-      "bytes": 137324
+      "bytes": 136205
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
@@ -39,39 +39,39 @@
     },
     {
       "url": "./js/quran.js",
-      "bytes": 208674
+      "bytes": 204947
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 120263
+      "bytes": 117656
     },
     {
       "url": "./data/topics-dictionary.js",
-      "bytes": 125862
+      "bytes": 125488
     },
     {
       "url": "./data/district.js",
-      "bytes": 33916
+      "bytes": 33748
     },
     {
       "url": "./themes.json",
-      "bytes": 3501
+      "bytes": 3383
     },
     {
       "url": "./manifest.json",
-      "bytes": 3521
+      "bytes": 3353
     },
     {
       "url": "./js/doqx.js",
-      "bytes": 95324
+      "bytes": 93087
     },
     {
       "url": "./libs/pdf.min.mjs",
-      "bytes": 474311
+      "bytes": 474284
     },
     {
       "url": "./libs/pdf.worker.min.mjs",
-      "bytes": 1271942
+      "bytes": 1271915
     },
     {
       "url": "./libs/wasm/jbig2.wasm",
@@ -87,19 +87,19 @@
     },
     {
       "url": "./data/hadith/muslim/chapters.json",
-      "bytes": 7793
+      "bytes": 7450
     },
     {
       "url": "./data/hadith/muslim/meta.json",
-      "bytes": 7180
+      "bytes": 6884
     },
     {
       "url": "./images/mushaf-indopak-star.svg",
-      "bytes": 24948
+      "bytes": 24823
     },
     {
       "url": "./audio/surah-audio-manifest.json",
-      "bytes": 17009
+      "bytes": 16437
     },
     {
       "url": "./fonts/islamic-icons.ttf",
@@ -131,42 +131,42 @@
     },
     {
       "url": "./quran-data.js",
-      "bytes": 3537967
+      "bytes": 3537966
     },
     {
       "url": "./data/tafsir-groups.js",
-      "bytes": 14017
+      "bytes": 14012
     },
     {
       "url": "./js/tafsir.js",
-      "bytes": 23492
+      "bytes": 23078
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 24312
+      "bytes": 23822
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
-      "bytes": 14997
+      "bytes": 14407
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-32.js",
-      "bytes": 114194
+      "bytes": 114164
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-35.js",
-      "bytes": 42751
+      "bytes": 42736
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-39.js",
-      "bytes": 128410
+      "bytes": 128372
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-43.js",
-      "bytes": 438440
+      "bytes": 438296
     }
   ],
-  "size_bytes": 9024008,
+  "size_bytes": 8983472,
   "manifest_version": 2,
   "platforms": {
     "browser": {
