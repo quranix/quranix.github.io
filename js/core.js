@@ -115,6 +115,8 @@
       search.spellcheck = false;
       search.placeholder = "খুঁজুন...";
       search.setAttribute("aria-label", "তালিকায় খুঁজুন");
+      search.setAttribute("aria-controls", list.id);
+      search.setAttribute("aria-haspopup", "listbox");
       searchWrap.append(searchIcon, search);
       panel.appendChild(searchWrap);
     }
@@ -124,8 +126,13 @@
     list.id = id + "-list";
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-label", settings.ariaLabel || settings.title || "অপশন");
+    const resultStatus = document.createElement("div");
+    resultStatus.className = "qx-picker-status";
+    resultStatus.setAttribute("role", "status");
+    resultStatus.setAttribute("aria-live", "polite");
+    resultStatus.setAttribute("aria-atomic", "true");
     anchor.setAttribute("aria-controls", panel.id);
-    panel.appendChild(list);
+    panel.append(list, resultStatus);
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
     anchor.setAttribute("aria-expanded", "true");
@@ -192,15 +199,9 @@
         button.hidden = !!query && !button.dataset.search.includes(query);
       });
       const visible = visibleButtons();
-      const empty = list.querySelector(".qx-picker-empty");
-      if (!visible.length && !empty) {
-        const message = document.createElement("p");
-        message.className = "qx-picker-empty";
-        message.textContent = "কোনো ফলাফল পাওয়া যায়নি";
-        list.appendChild(message);
-      } else if (visible.length && empty) {
-        empty.remove();
-      }
+      resultStatus.textContent = visible.length
+        ? visible.length + "টি অপশন পাওয়া গেছে"
+        : "কোনো ফলাফল পাওয়া যায়নি";
       activeIndex = visible.length ? 0 : -1;
       visible.forEach(function (button, index) {
         button.classList.toggle("is-active", index === activeIndex);
