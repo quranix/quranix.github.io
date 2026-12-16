@@ -995,3 +995,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Changes:** Replaced inherited/pending Bengali with translations of each record's own chain and commentary. Preserved the differences between the Abu Ayyub and 'Ali routes in the sneezing reports; the different Iyas bin Salamah chains; the Usamah-only route; the alternate Ibn 'Umar chain; the Al-Bara red-garment route; and the alternate Aishah chains. Arabic and English were retained where already present.
 - **Sources:** [Sunnah.com Tirmidhi chapter 43](https://sunnah.com/tirmidhi/43), including the individual records 2741b/c, 2743b/d, 2780, 2783, 2811b, 2846b, 2855 and 2856b.
 - **Validation:** Chapter 43 record count unchanged. Thirteen Bengali TEXT_EMPTY flags cleared. Two chapter-43 records still have Arabic gaps (2787.2 and 2855.2); 2787.2 also needs Bengali verification. Tirmidhi schema-flagged 29 → 16; Arabic-empty remains 38. Six-collection schema-flagged 209 → 196; Arabic-empty remains 128.
+
+
+## 4.73 — Tirmidhi 2089: restore the separate Al-Hasan mawquf chain (2026-12-16)
+
+- **Problem:** Local record 2089 had empty Arabic and its English repeated the full Abu Hurairah narration from record 2088, while its Bengali correctly represented only the second, mawquf statement from Al-Hasan.
+- **Changes:** Restored the second chain: Ishaq ibn Mansur → 'Abdur-Rahman ibn Mahdi → Sufyan Ath-Thawri → Hisham ibn Hassan → Al-Hasan. Corrected English to the statement that they hoped a night's fever would atone for shortcomings caused by sins. Retained the existing Bengali after checking it against this chain.
+- **Source:** [Sunnah.com Jami` at-Tirmidhi 2088](https://sunnah.com/tirmidhi/28/54), which contains both the Abu Hurairah report and the separate Al-Hasan statement.
+- **Validation:** Chapter 28 count unchanged; record 2089 now has all three language fields and zero schema flags. Tirmidhi Arabic-empty 38 → 37; schema-flagged 16 → 15. Six-collection totals: Arabic-empty 128 → 127; schema-flagged 196 → 195.
