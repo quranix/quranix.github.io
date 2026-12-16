@@ -127,6 +127,7 @@
   - [x] Source review: Quran translation loader local downloaded chapter আগে পড়ে; Tafsir loader memory cache → downloaded package → CDN; Hadith loader downloaded local chapter/meta আগে পড়ে, তারপর bundled/online fallback flow ব্যবহার করে।
   - [x] Source review: Madina Mushaf downloaded 604-page data ও font পেলে local copy ব্যবহার করে; Indo-Pak 610-page data core asset/SW cache থেকে আসে। Audio downloaded-file path আলাদা cache/native storage-এ।
   - [x] Source review: package verification translation/Tafsir-এর 114 surah ayah count, Madina page count/font size ও audio ayah coverage যাচাই করে; incomplete record চিহ্নিত করে।
+  - [x] Source fix: verification আগে translation/Tafsir-এ শুধু row count দেখত; এখন translation-এর sequential `no` + Arabic/Bengali text এবং Tafsir-এর sequential `verse_number`, matching `verse_key` ও string text-ও যাচাই করে। একই count রেখে malformed/empty translation বা malformed Tafsir row থাকলে package incomplete চিহ্নিত হবে।
   - [ ] Runtime: প্রতিটি package download-এর পর app restart/airplane mode-এ translation, Tafsir, Hadith, Madina Mushaf ও audio open/play; missing/corrupt package fallback ও retry পরীক্ষা।
   - **সীমাবদ্ধতা:** `verifyPackages()`-এর Mushaf validation কেবল Madina 604-page path দেখে; Indo-Pak package path এই validator-এ নেই।
   - **Blocker:** browser/Android IndexedDB, Cache Storage ও native storage runtime access নেই; offline package persistence/recovery পরীক্ষা হয়নি।
