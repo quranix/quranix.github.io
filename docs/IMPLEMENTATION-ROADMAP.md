@@ -278,6 +278,7 @@
   - [x] CI: Node 24 + Android 17 API 37.0 SDK setup, `npm ci`, `prepare:android`, generated bundle assertions ও `npx cap sync android` pass — run [#49787687327](https://github.com/quranix/quranix.github.io/actions/runs/49787687327)।
   - [ ] Release prep: APK build-এর আগে Android `versionCode` monotonic ভাবে বাড়ানো ও `versionName` intended APK release-এর সঙ্গে align করা।
   - [x] Source fix: `android/gradlew`-এর Git executable bit `100755` করা হয়েছে, যাতে Linux/macOS runner ও developer machine-এ wrapper সরাসরি চালানো যায়।
+  - [x] CI: `npx cap sync android` + `./gradlew assembleDebug` সফল — run [#49787687327](https://github.com/quranix/quranix.github.io/actions/runs/49787687327); debug APK artifact `Quranix-v2.0.361-debug-apk`, 11,354,528 bytes, artifact ID `16993754533`।
   - [ ] Runtime/CI: `./gradlew assembleDebug`/Android Studio build, APK artifact existence, package ID/version এবং install-launch পরীক্ষা।
   - **Blocker:** Gradle/Android SDK build ও device install এখনো চালানো হয়নি।
 - [ ] **56.** Tracker assets offline পরীক্ষা।
