@@ -1,12 +1,13 @@
 {
-  "version": "v2.0.360",
+  "version": "v2.0.361",
   "changes": [
-    "Download Manager এখন offline, unknown ও অননুমোদিত network transition-এ চলমান download pause করে; resume-এর আগে network পুনরায় যাচাই করে।",
+    "Download Manager offline, unknown ও অননুমোদিত network transition-এ চলমান download pause করে; resume-এর আগে network পুনরায় যাচাই করে।",
     "Wi-Fi/Ethernet ফিরে এলে একই session-এ প্রথমবারের Service Worker registration recovery হয়।",
-    "Tafsir-এর empty ayah data cache না করে Retry-তে নতুন করে load করা হয়; error state ও stale request guard উন্নত।",
-    "Downloaded translation ও Tafsir package verification এখন row sequence, reference ও text integrity যাচাই করে।",
-    "Mushaf বন্ধ করলে আগের Quran reader context ফিরে আসে; Mushaf Resume position অক্ষুণ্ণ থাকে।",
+    "Tafsir empty ayah data cache না করে Retry-তে নতুন করে load করে; stale request ও error state handle করে।",
+    "Downloaded translation/Tafsir package verification row sequence, reference ও text integrity যাচাই করে।",
+    "Mushaf বন্ধ করলে আগের Quran reader context restore হয়; backup import-এ Mushaf last page/layout ও Resume position ফিরে আসে।",
     "Reader Focus mode চালু/বন্ধে দৃশ্যমান ayah-এর viewport position ধরে রাখা হয়।",
+    "Hadith chapter বা chapter-list load ব্যর্থ হলে 'হাদিস নেই' না দেখিয়ে স্পষ্ট error ও Retry action দেখায়।",
     "Tracker legacy storage read failure নিরাপদে handle করে; Word-by-Word Arabic diacritics ও prefix fallback উন্নত।"
   ],
   "files": [
