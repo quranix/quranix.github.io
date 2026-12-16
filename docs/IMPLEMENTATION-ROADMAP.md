@@ -47,6 +47,12 @@
   - [ ] Failure injection: update file fetch/size mismatch/network drop হলে new cache rollback, old app remains usable, retry success পরীক্ষা।
   - **Blocker:** connected browser/DevTools নেই; পুরোনো populated cache ও controlled update failure-সহ বাস্তব runtime scenario চালানো যায়নি।
 - [ ] **08.** Update চলাকালে network বিচ্ছিন্ন হলে recovery পরীক্ষা।
+  - [x] Source review: update file fetch ব্যর্থ/response non-OK হলে SW update handler error path-এ যায়; নতুন cache delete করে failure response পাঠায়।
+  - [x] Source review: partial download-ও cache rollback-এর আওতায়; client error status দেখায়, retry button সক্রিয় করে এবং reload করে না।
+  - [x] Source review: নতুন worker সফলভাবে marker লিখে `skipWaiting()` না করা পর্যন্ত activation হয় না; ফলে ব্যর্থ update-এ পুরোনো active worker/cache থাকার কথা।
+  - [ ] Runtime failure injection: update file download-এর মাঝখানে network বিচ্ছিন্ন; partial cache delete, old version usable, UI error/retry এবং network ফেরার পর retry success পরীক্ষা।
+  - [ ] Runtime: network বিচ্ছিন্ন থাকা অবস্থায় app reload/offline navigation এবং recovery শেষে version/controller/cache consistency পরীক্ষা।
+  - **Blocker:** connected browser/DevTools ও controllable network throttling নেই; source rollback logic runtime-এ যাচাই করা যায়নি।
 - [ ] **09.** Update-এর পর Quran data, Tafsir, Hadith, Cloud Sync, font ও icon load পরীক্ষা।
 - [ ] **10.** Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে waiting worker আটকে যায় কি না যাচাই।
 - [ ] **11.** Tafsir loading, success, missing data, fetch failure ও error message flow পরীক্ষা।
