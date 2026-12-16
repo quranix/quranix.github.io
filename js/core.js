@@ -2409,9 +2409,15 @@ function gpsNearestPlace(lat, lng){
   return (best && best.km <= 150) ? best : null;
 }
 function useGps(status){
-  if (!navigator.geolocation) { if (status) status.textContent = "এই ডিভাইসে লোকেশন সাপোর্ট নেই। তালিকা থেকে শহর বেছে নিন।"; return; }
+  if (typeof window.qxGetCurrentPosition !== "function" && !navigator.geolocation) {
+    if (status) status.textContent = "এই ডিভাইসে লোকেশন সাপোর্ট নেই। তালিকা থেকে শহর বেছে নিন.";
+    return;
+  }
   if (status) status.textContent = "লোকেশন খোঁজা হচ্ছে…";
-  navigator.geolocation.getCurrentPosition(p => {
+  const getPosition = typeof window.qxGetCurrentPosition === "function"
+    ? window.qxGetCurrentPosition({ timeout:12000, maximumAge:600000, enableHighAccuracy:true })
+    : new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{ timeout:12000, maximumAge:600000 }));
+  getPosition.then(p => {
     const lat = Number(p.coords.latitude.toFixed(4)), lng = Number(p.coords.longitude.toFixed(4));
     loc = { n:"আপনার অবস্থান (GPS)", lat:lat, lng:lng, gps:true };
     // In Bangladesh the division, district and thana/upazila fields fill in automatically; prayer times are still calculated from the real GPS position.
@@ -2423,7 +2429,10 @@ function useGps(status){
       loc.n = (place.thana || place.dist || place.div) + " (GPS)";
     }
     lsSet("loc", loc); renderPrayer();
-  }, () => { if (status) status.textContent = "লোকেশন পাওয়া যায়নি। অনুমতি দিন বা ম্যানুয়াল লোকেশন ব্যবহার করুন।"; renderPrayerSelectReset(); }, { timeout:12000 });
+  }).catch(() => {
+    if (status) status.textContent = "লোকেশন পাওয়া যায়নি। অনুমতি দিন বা ম্যানুয়াল লোকেশন ব্যবহার করুন।";
+    renderPrayerSelectReset();
+  });
 }
 let prayerSel = null;
 function renderPrayerSelectReset(){
