@@ -1026,3 +1026,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Chapter 27:** Also completed the Bengali translation of 1904 (the maternal aunt is equivalent to the mother).
 - **Validation:** Chapters 18 and 19 now have zero schema flags. Tirmidhi Arabic-empty 35 → 23; schema-flagged 36 → 23. Six-collection totals: Arabic-empty 125 → 113; schema-flagged 216 → 203.
 - **Sources:** [Tirmidhi chapter 18](https://sunnah.com/tirmidhi/18), [Tirmidhi chapter 19](https://sunnah.com/tirmidhi/19), and the individual source entries 1496–1498, 1500, 1515 and 1522.
+
+
+## 4.77 — Tirmidhi chapters 20 and 22: restore three missing Arabic texts (2026-12-16)
+
+- **1526:** Restored the Aishah report: whoever vows to obey Allah should obey Him, and whoever vows to disobey Him must not do so. Corrected the English fallback that repeated the preceding hadith; retained the Bengali translation after verification against the alternate chain and Abu 'Eisa's note.
+- **1537:** Restored the Anas report about an elderly man who vowed to walk, and corrected English that had described a woman walking to the Ka'bah. The Prophet ﷺ ordered the man to ride.
+- **1637:** Restored the report that Allah admits three people to Paradise through one arrow—the maker, shooter and supplier—and the accompanying exhortation to practice archery and horsemanship. Replaced both Bengali and English text inherited from the preceding horse report.
+- **Validation:** Chapters 20 and 22 now have zero schema flags. Tirmidhi Arabic-empty 23 → 20; schema-flagged 23 → 20. Six-collection totals: Arabic-empty 113 → 110; schema-flagged 203 → 200.
+- **Sources:** [Tirmidhi 1526](https://sunnah.com/tirmidhi/20/3), [1537](https://sunnah.com/tirmidhi/20/15), [1637](https://sunnah.com/tirmidhi/22).
