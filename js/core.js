@@ -3597,7 +3597,7 @@ function renderPrayer(){
   as.setAttribute("aria-label", "আসরের হিসাব পদ্ধতি নির্বাচন");
   addOpt(as, 2, "আসর: হানাফি"); addOpt(as, 1, "আসর: শাফেয়ি");
   as.value = String(asrF);
-  as.onchange = () => { asrF = +as.value; lsSet("asr", asrF); renderPrayer(); };
+  as.onchange = () => { asrF = +as.value; lsSet("asr", asrF); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   row.appendChild(sel); row.appendChild(as);
   cfgBody.appendChild(row);
 
@@ -3727,7 +3727,7 @@ function renderPrayer(){
   const mSel = document.createElement("select");
   Object.entries(CALC_METHODS).forEach(([k, v]) => addOpt(mSel, k, v.name));
   mSel.value = calcMethodKey;
-  mSel.onchange = () => { calcMethodKey = mSel.value; lsSet("calcMethod", calcMethodKey); renderPrayer(); };
+  mSel.onchange = () => { calcMethodKey = mSel.value; lsSet("calcMethod", calcMethodKey); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   mLabel.appendChild(mSel);
   mRow.appendChild(mLabel);
 
@@ -3737,7 +3737,7 @@ function renderPrayer(){
   addOpt(tzSel, "auto", `অটো (UTC${-new Date().getTimezoneOffset()/60 >= 0 ? "+" : ""}${-new Date().getTimezoneOffset()/60})`);
   [-8,-5,-4,0,1,2,3,3.5,4,5,5.5,6,6.5,7,8,9,10].forEach(z => addOpt(tzSel, String(z), `UTC${z >= 0 ? "+" : ""}${z}`));
   tzSel.value = String(tzMode);
-  tzSel.onchange = () => { tzMode = tzSel.value; lsSet("tzMode", tzMode); renderPrayer(); };
+  tzSel.onchange = () => { tzMode = tzSel.value; lsSet("tzMode", tzMode); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   tzLabel.appendChild(tzSel);
   mRow.appendChild(tzLabel);
 
@@ -3747,7 +3747,7 @@ function renderPrayer(){
   addOpt(dstSel, "0", "বন্ধ (০ ঘণ্টা)");
   addOpt(dstSel, "1", "চালু (+১ ঘণ্টা)");
   dstSel.value = String(dstAdd);
-  dstSel.onchange = () => { dstAdd = Number(dstSel.value); lsSet("dstAdd", dstAdd); renderPrayer(); };
+  dstSel.onchange = () => { dstAdd = Number(dstSel.value); lsSet("dstAdd", dstAdd); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   dstLabel.appendChild(dstSel);
   const dstHelp = mk("small", "note", "ডে-লাইট সেভিংস হলো কিছু দেশে গ্রীষ্মকালে ঘড়ি ১ ঘণ্টা এগিয়ে রাখার নিয়ম। এতে সূর্যাস্তের পরের সময়সূচি বদলাতে পারে। বাংলাদেশে সাধারণত এটি বন্ধ রাখুন; অটো টাইমজোনে এই সেটিং প্রযোজ্য নয়।");
   dstHelp.style.cssText = "display:block;grid-column:1/-1;margin-top:4px;line-height:1.5";
