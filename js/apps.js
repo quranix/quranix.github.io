@@ -1445,7 +1445,7 @@ window.qxSyncPrayerNotifications = async function(){
 window.qxSyncReminderNotifications = async function(){
   const plugin=qxNativePlugin("LocalNotifications");
   if(!plugin || typeof plugin.schedule!=="function" || typeof plugin.cancel!=="function" || !window.qxReminders) return false;
-  const firstId=130000, count=600;
+  const firstId=130000, count=1500;
   try{
     const items=window.qxReminders.get().items.filter(function(item){return item.on===true;});
     if(!items.length){
@@ -1491,7 +1491,7 @@ window.qxSyncReminderNotifications = async function(){
         else if(item.type==="dua") body="দোয়া পড়ার সময় হয়েছে।";
         else if(item.type==="dhikr") body="জিকির ও তাসবিহের সময় হয়েছে।";
         notifications.push({
-          id:firstId+day*20+index,
+          id:firstId+day*50+index,
           title:"Quranix · "+label,
           body:body,
           schedule:{at:at,allowWhileIdle:true},
