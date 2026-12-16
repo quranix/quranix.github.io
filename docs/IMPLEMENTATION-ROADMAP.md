@@ -2,10 +2,14 @@
 
 ## Pending Tasks
 
+- [ ] **01.** Supported target browsers-এ Wi-Fi detection runtime পরীক্ষা।
+  - [x] Source review: `qxIsWifiOnly()` কেবল `navigator.connection`/vendor-prefixed connection-এর `type === 'wifi'` বা `'ethernet'` হলে true; API/property না থাকলে false — update check, registration ও download fail-closed।
+  - [x] README-তে supported browser/version matrix পাওয়া যায়নি; তাই target browser set এখনো নির্দিষ্ট নয়।
+  - [ ] বাস্তব supported browser/device-এ Wi-Fi ও Ethernet detection, mobile data/offline/unknown fail-closed behavior যাচাই।
+  - **Blocker:** connected browser context নেই; Browser tab access-ও originating browser context চেয়েছে। বাস্তব browser test করা যায়নি।
 - [ ] **62.** সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা।
 ## Cross-check List
 
-- [ ] **01.** Supported target browsers-এ Wi-Fi detection পরীক্ষা।
 - [ ] **02.** Network Information API unsupported/unknown হলে update check ও download fail-closed behavior এবং user-facing message পরীক্ষা।
 - [ ] **03.** Mobile data-তে প্রথমবার PWA খোলার সময় Service Worker registration হয় না; `online` event শুধু `update.json` পরীক্ষা করে। Wi-Fi ফেরার পরে reload করে registration ও offline cache recovery পরীক্ষা।
 - [ ] **04.** Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা।
@@ -24,7 +28,6 @@
 - [ ] **17.** Indo-Pak-এর 610-page ও Madina-এর 604-page boundary-তে saved page, backup restore ও Resume validation।
 - [ ] **18.** Quran surah/ayah resume flow regression পরীক্ষা।
 - [ ] **19.** Header/footer show-hide করলে page position অক্ষুণ্ণ থাকে কি না পরীক্ষা।
-- [x] **20.** Ibn Majah, chapter 9, hadith 1928 (local index 83)-এর Arabic text authoritative source দিয়ে যাচাই। (Arabic source verified and record corrected.)
 - [ ] **21.** প্রতিটি Arabic-empty record-এর নির্দিষ্ট authoritative Arabic source শনাক্ত।
 - [ ] **22.** Source পাওয়া গেলে Arabic text ও diacritics নির্ভুলভাবে মিলিয়ে দেখা।
 - [ ] **23.** নির্ভরযোগ্য source না পেলে record unresolved রাখা; অনুমান করে text যোগ নয়।
@@ -83,12 +86,6 @@
   - [x] Source review: System theme media-query change listener, saved Light/Dark/System restore, high-contrast toggle এবং Small/Medium/Lite UI scale (1.04/1.12/1.20) ও Bengali font-size preference wiring পাওয়া গেছে।
   - [ ] Browser runtime-এ Light/Dark/System switch, high-contrast rendering এবং settings/reader/feature pages-এ font scaling ও clipping পরীক্ষা।
   - **সীমাবদ্ধতা:** এটি token/preset-এর static contrast audit; সব UI component-এর rendered contrast, image theme, focus/disabled states এবং বাস্তব font scaling layout acceptance নয়।
-- [x] **74.** বিদ্যমান Quran, topics, dictionary, Mushaf ও Tafsir data store পুনর্ব্যবহার; duplicate data store তৈরি হয়নি নিশ্চিত করা।
-  - [x] `index.html`-এ `quran-data.js` একবার load; `js/quran.js`-এর reader, Juz ও dictionary example একই `window.QURAN` ব্যবহার করে—আলাদা Quran text store নেই।
-  - [x] `data/topics-dictionary.js` একবার load; `QX_TOPICS` ও `QX_DICT150`-এর data সেখানেই, `js/quran.js` শুধু UI/lookup logic চালায়। Dictionary example-এ পূর্ণ Arabic/Bangla ayah কপি না করে `window.QURAN`-এর reference ব্যবহার করা হয়।
-  - [x] Mushaf-এর দুই layout-এর page text তাদের নিজস্ব Indo-Pak/Madina JSON-এ; shared ayah-based metadata এক `data/mushaf-meta.json`-এ। এগুলো আলাদা layout source, duplicate canonical Quran store নয়; loader প্রয়োজনমতো fetch করে।
-  - [x] Tafsir-এর ayah-group index `data/tafsir-groups.js`-এ একবার lazy-load হয়; এতে tafsir text নেই। Tafsir text cache/offline package/CDN path দিয়ে আসে—আলাদা bundled tafsir text copy পাওয়া যায়নি।
-  - [x] Repository tree, HTML script loading এবং সংশ্লিষ্ট consumer code source-audit-এ duplicate data bundle বা duplicate store পাওয়া যায়নি। Runtime/network trace এই source audit-এর অংশ নয়।
 - [ ] **75.** Android bundle exclusion ও Hadith/Audio/Mushaf online-offline behavior সম্পূর্ণ runtime acceptance।
   - [x] `npm run prepare:android`-এর source review: প্রয়োজনীয় web assets কপি; `data/hadith/` ও `data/districts/` বাদ; audio থেকে শুধু manifest কপি, MP3 নয়।
   - [x] Hadith loader review: প্রথমে local downloaded-package store; package না থাকলে `data/hadith/<collection>/chapter-N.js` fetch। Bundle-এ chapter নেই—তাই package ছাড়া online access লাগে।
@@ -100,12 +97,6 @@
   - [ ] Android device/emulator: audio manifest load, একটি surah download, offline playback, interrupted download retry এবং cache/native file persistence পরীক্ষা।
   - [ ] Android device/emulator: Indo-Pak ও Madina—দুই layout render; প্রথমবার data load, downloaded Madina package, airplane-mode cold start ও page navigation পরীক্ষা।
   - **Blocker:** এই execution environment-এ Android emulator/device নেই; তাই CI/source audit-কে runtime pass হিসেবে দেখানো হয়নি।
-- [x] **76.** `manifest.json`-এর shortcuts ও file handlers source-level যাচাই।
-  - [x] আটটি shortcut—Quran, Resume, Prayer, Tasbih, Qibla, Dua, Hadith ও Library—সবগুলোর `?action=` handler `js/apps.js`-এ আছে; অচেনা action নীরবে উপেক্ষা হয়।
-  - [x] Share Target-এর GET parameters `qxHandleShareTarget()` দিয়ে global search-এ যায়; URL থেকে share parameters মুছে ফেলা হয়।
-  - [x] File handlers-এর PDF, MP3/M4A/AAC/OGG/WAV/FLAC/WEBM, TXT ও Markdown extension-গুলোর জন্য launchQueue consumer এবং file-picker fallback আছে; file content upload/auto-save হয় না।
-  - [x] Manifest-এ EPUB handler নেই; তাই manifest-এ unsupported EPUB association যোগ করা হয়নি। Internal viewer-এর EPUB branch আলাদা।
-  - [x] Manifest action dispatcher call-site ও file handler implementation যাচাই। Browser/OS launcher UI runtime পরীক্ষা আলাদা platform acceptance-এর অংশ।
 - [ ] **77.** Service Worker cache behavior-এর সম্পূর্ণ runtime acceptance।
   - [x] Source review: install-এ `CORE_ASSETS` batch-এ fetch/cache; required core asset ব্যর্থ হলে নতুন cache delete করে install fail।
   - [x] Source review: `LAZY_ASSETS` প্রথম request-এ cache-first; পরবর্তী SW install/update-এ আগের cache-এ থাকা lazy asset-ই validator (ETag/Last-Modified) দিয়ে revalidate হয়।
@@ -128,10 +119,6 @@
   - [ ] Auto Backup: opt-in only, data change debounce, offline pending → online upload, disable stops future upload; account switch behavior test।
   - [ ] Tafsir ও Madina Mushaf package download → app restart → airplane-mode open; package integrity/missing item recovery test।
   - **Blocker:** live browser/Android storage এবং Google OAuth/Drive test account runtime access নেই; source audit-কে acceptance pass হিসেবে দেখানো হয়নি।
-- [x] **79.** Release version/notes চূড়ান্ত হলে `npm run update:sizes` চালিয়ে `update.json`-এর সব asset byte size refresh। (Git canonical blob sizes দিয়ে refresh; local npm script run হয়নি.)
-- [x] **80.** `npm run validate:update` pass নিশ্চিত করা। (v2.0.356 release commit-এর GitHub Actions run 49730026956 — success.)
-- [x] **81.** GitHub Actions validation result পরীক্ষা। (v2.0.356-এর Validate update manifest workflow completed successfully.)
-- [x] **82.** Manifest-এর file count, paths, individual sizes ও total download size বর্তমান release-এর সঙ্গে মেলে কি না যাচাই। (৪০টি path, ২৬টি core asset, individual byte size ও total size যাচাই।)
 - [ ] **83.** Quran data-এর reproducible source ও generation workflow পুনরুদ্ধার।
   - [x] Audit: root-এর `quran-data.js`-এ DO NOT EDIT BY HAND নির্দেশ; repository-তে source snapshot/generator নেই; `package.json`-এ generation command নেই।
   - [x] Git history: বর্তমান data restore commit-এ bundle নতুন file হিসেবে যোগ হয়েছে; source/generator সঙ্গে ছিল না।
