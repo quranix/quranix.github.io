@@ -1017,3 +1017,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - A fresh chapter-file scan across all 49 Tirmidhi files found **35 Arabic-empty records and 36 schema-flagged records**. Chapters 1–16 and 33–49 are clear; the remaining flags are concentrated in chapters 18–24 (35 records) plus Tirmidhi 1904 in chapter 27 (one Bengali flag).
 - This corrects an undercount in the preceding report snapshot, which had treated chapters 18–24 as clear. The chapter-level scan is now the authoritative count; no hadith text was changed as part of this recount.
 - Six-collection totals after correction: Arabic-empty 125; schema-flagged 216. Tirmidhi: Arabic-empty 35; schema-flagged 36.
+
+
+## 4.76 — Tirmidhi chapters 18–19: correct twelve mismatched records (2026-12-16)
+
+- **Chapter 18:** Repaired 1465, 1471, 1477, 1480, 1484, 1491 and 1492. Several records had Bengali/English text copied from unrelated narrations as well as missing Arabic. Correct reports now cover the oath involving al-Lat/al-'Uzza and gambling, the Prophet's three-day stay after victory, prohibition of predatory animals, cutting from a living animal, warning household snakes, prohibition of separating mother and child, and the Badr captives' ransom decision.
+- **Chapter 19:** Repaired 1497, 1498, 1500, 1515 and 1522. Replaced inherited ram-description text with the correct al-Bara route; restored 'Ali's report on defective ears in sacrificial animals; corrected the Uqbah bin 'Amir young-goat report; replaced the unrelated newborn Adhan text with Salman bin 'Amir's 'Aqiqah report; and corrected the English fallback for Samurah's seventh-day 'Aqiqah narration.
+- **Chapter 27:** Also completed the Bengali translation of 1904 (the maternal aunt is equivalent to the mother).
+- **Validation:** Chapters 18 and 19 now have zero schema flags. Tirmidhi Arabic-empty 35 → 23; schema-flagged 36 → 23. Six-collection totals: Arabic-empty 125 → 113; schema-flagged 216 → 203.
+- **Sources:** [Tirmidhi chapter 18](https://sunnah.com/tirmidhi/18), [Tirmidhi chapter 19](https://sunnah.com/tirmidhi/19), and the individual source entries 1496–1498, 1500, 1515 and 1522.
