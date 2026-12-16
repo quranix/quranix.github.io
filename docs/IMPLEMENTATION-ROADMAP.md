@@ -25,6 +25,12 @@
   - [ ] Wi-Fi-তে ফিরে reload: registration/activation, core precache completion, reload-এর পর offline cold start এবং cached Quran/data access পরীক্ষা।
   - **Blocker:** connected browser/PWA runtime ও DevTools নেই; source review থেকে বাস্তব registration, cache completion বা offline recovery pass ঘোষণা করা হয়নি।
 - [ ] **04.** Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা।
+  - [x] Source matrix: Wi-Fi/Ethernet-এ update manifest check ও নতুন SW registration অনুমোদিত; mobile/offline/unknown-এ update fetch ও নতুন registration block হয়।
+  - [x] Source matrix: Download Manager-এ Wi-Fi/Ethernet অনুমোদিত; cellular default Wi-Fi mode-এ block, explicit Mobile Data/Ask mode user choice অনুযায়ী; unknown default Wi-Fi mode-এ fail-closed।
+  - [x] Source fix: browser `navigator.onLine === false` হলে Network Information API-তে stale `type: wifi` থাকলেও download network state এখন offline/none হিসেবে block হয়।
+  - [x] Source fix: Settings-এর unknown-network helper text আগের confirmation-এর ভুল ইঙ্গিত না দিয়ে এখন download block হওয়ার সঠিক বার্তা দেখায়।
+  - [ ] Runtime matrix: Wi-Fi ও Ethernet-এ update/download/registration; mobile data ও unknown-এ block; offline-এ fetch/download fail এবং cached app/data preservation; প্রতিটি অবস্থায় user-visible message পরীক্ষা।
+  - **Blocker:** browser/device runtime ও DevTools access নেই; source matrix-কে পাঁচ অবস্থার runtime acceptance হিসেবে ধরা হয়নি।
 - [ ] **05.** Browser/OS compatibility সীমাবদ্ধতা নথিভুক্ত; API support না থাকলে সর্বত্র Wi-Fi-only guarantee করা যাবে না।
 - [ ] **06.** Fresh install থেকে update পরীক্ষা।
 - [ ] **07.** আগের version/cache থেকে current version-এ update পরীক্ষা।
