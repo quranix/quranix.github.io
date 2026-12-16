@@ -2430,6 +2430,7 @@ function useGps(status){
     }
     lsSet("loc", loc); renderPrayer();
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
   }).catch(() => {
     if (status) status.textContent = "লোকেশন পাওয়া যায়নি। অনুমতি দিন বা ম্যানুয়াল লোকেশন ব্যবহার করুন।";
     renderPrayerSelectReset();
@@ -3587,6 +3588,7 @@ function renderPrayer(){
     if (BD_DISTRICTS[c[0]]) loc.div = c[0];
     lsSet("loc", loc); renderPrayer();
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
   };
   const as = document.createElement("select");
   as.setAttribute("aria-label", "আসরের হিসাব পদ্ধতি নির্বাচন");
@@ -3618,6 +3620,7 @@ function renderPrayer(){
       const cc = CITIES.find(c => c[0] === dn);
       if (cc) { loc = { n: cc[0], lat: cc[1], lng: cc[2], div: dn }; lsSet("loc", loc); renderPrayer(); }
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
     };
     row3.appendChild(divSel);
     const dSel = document.createElement("select");
@@ -3633,6 +3636,7 @@ function renderPrayer(){
         else { const d = dists[+dSel.value]; loc = { n: d[0], lat: d[1], lng: d[2], div: pDiv, dist: d[0] }; }
         lsSet("loc", loc); renderPrayer();
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
       };
     } else {
       addOpt(dSel, "", "জেলা: আগে বিভাগ বাছুন");
@@ -3649,6 +3653,7 @@ function renderPrayer(){
         else { const t = ths[+tSel.value]; loc = { n: t[0], lat: t[1], lng: t[2], div: pDiv, dist: pDist, thana: t[0] }; }
         lsSet("loc", loc); renderPrayer();
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
       };
     } else {
       addOpt(tSel, "", pDist ? "থানা/উপজেলা: তথ্য নেই" : "থানা/উপজেলা: আগে জেলা বাছুন");
@@ -3700,6 +3705,7 @@ function renderPrayer(){
     loc = { n: nm, lat: la, lng: ln, manual: true };
     lsSet("loc", loc);
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
+    if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
     renderPrayer();
     showToast("ম্যানুয়াল লোকেশন সংরক্ষিত হয়েছে");
   };
