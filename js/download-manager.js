@@ -574,7 +574,8 @@
         number: Number(number),
         url: fullAudioUrl(file),
         fileName: file,
-        allowMetered: meteredAllowed()
+        allowMetered: meteredAllowed(),
+        expectedBytes: item.bytes
       });
     }
 
@@ -600,8 +601,11 @@
         chunks.push(part.value);
         job.received += part.value.byteLength;
       }
-      if (job.total && !response.headers.get('content-encoding') && job.received < job.total) {
-        throw new Error('ডাউনলোড অসম্পূর্ণ হয়েছে, আবার চেষ্টা করুন');
+      if (job.total && !response.headers.get('content-encoding') && job.received !== job.total) {
+        throw new Error('ডাউনলোডের আকার সার্ভারের তথ্যের সঙ্গে মেলেনি; আবার চেষ্টা করুন');
+      }
+      if (item.bytes > 0 && job.received !== item.bytes) {
+        throw new Error('অডিও ফাইলের আকার manifest-এর সঙ্গে মেলেনি; অসম্পূর্ণ বা পরিবর্তিত ফাইল সংরক্ষণ করা হয়নি');
       }
 
       var cache = await caches.open(FULL_AUDIO_CACHE);
