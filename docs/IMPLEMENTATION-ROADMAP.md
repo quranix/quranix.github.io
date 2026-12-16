@@ -99,7 +99,7 @@
   - [x] Source audit: audio manifest bundle-এ থাকে; MP3 থাকে না। Audio download আলাদা IndexedDB/Cache Storage বা native download path-এ হয়।
   - [x] Source audit: Indo-Pak (610 pages) ও Madina (604 pages) JSON, shared metadata এবং উভয় Mushaf-এর SVG frame Android bundle-এ কপি হয়। Madina page data local package-এ থাকলে সেটি অগ্রাধিকার পায়; না থাকলে bundled JSON fetch করে।
   - [x] `.github/workflows/verify-android-web-bundle.yml` যোগ: `npm run prepare:android` চালিয়ে Hadith/district exclusion, 114-surah audio manifest, MP3 absence, দুই Mushaf JSON page count, metadata ও SVG assets CI-তে যাচাই।
-  - [ ] GitHub Actions run সফল হওয়া নিশ্চিত; generated `www/` inspection checks pass।
+  - [x] GitHub Actions run #1 (`49776777643`) সফল; `npm run prepare:android` এবং generated `www/`-এর Hadith/district exclusion, manifest, MP3 absence, দুই Mushaf JSON/page count, metadata ও SVG checks pass।
   - [ ] Android runtime-এ package ছাড়া/সহ Hadith online-offline fetch; audio manifest ও download/cache/native playback; দুই Mushaf rendering এবং offline behavior যাচাই।
   - **সীমাবদ্ধতা:** CI bundle-content verification Android emulator/device runtime acceptance-এর বিকল্প নয়।
 - [ ] **76.** `manifest.json`-এ শুধু বাস্তবে supported shortcuts/file handlers আছে কি না যাচাই।
