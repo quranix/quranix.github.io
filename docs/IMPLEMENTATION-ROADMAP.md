@@ -131,6 +131,11 @@
   - [ ] Runtime regression: harakat/annotation marks-সহ একই শব্দ, wasla/alif normalization, `ال`/`وال`/`و`/`ف`/`ب`/`ل`/`من` prefix variants, API cache hit/miss, English API meaning ও missing-word fallback পরীক্ষা।
   - **Blocker:** live Quran reader interaction ও API/cache runtime test করা হয়নি; source changes-কে regression pass বলা হয়নি।
 - [ ] **32.** Dictionary পরিবর্তনে unrelated translation entry হারায়নি তা পরীক্ষা।
+  - [x] Source review: `QX_DICT150`/category/source/meaning-source data শুধু `data/topics-dictionary.js`-এ; `js/quran.js`-এ dictionary UI আলাদা এবং read-onlyভাবে data consume করে।
+  - [x] Source review: dictionary ayah examples-এর Arabic/Bengali text `LOCAL` Quran data থেকে read-only নেয়; dictionary search/detail flow Quran translation array mutate করে না।
+  - [x] Change-scope check: Task #31-এর Word-by-Word normalization change শুধু `js/apps.js`-এর lookup helper-এ; dictionary data ও `quran-data.js` পরিবর্তিত হয়নি।
+  - [ ] Runtime/data regression: 150 dictionary entries, category/search/example references এবং 114-surah Arabic/Bengali translation counts—পরিবর্তনের আগে/পরে equality যাচাই।
+  - **Blocker:** পূর্ববর্তী baseline snapshot/automated data-diff নেই; runtime ও before/after equality test করা হয়নি।
 - [ ] **33.** Mode switch, Surah open, Juz open ও prayer alert behavior regression test।
 - [ ] **34.** সংশ্লিষ্ট feature-এ variable scope/redeclaration regression test।
 - [ ] **35.** Android offline অবস্থায় Tracker font ও assets load হয় কি না পরীক্ষা।
