@@ -141,11 +141,17 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       if(!user || !user.email) throw new Error("আগে Google Account দিয়ে sign-in করুন।");
       const result=await plugin.authorizeDrive();
       if(!result || !result.accessToken) throw new Error("Google Drive permission পাওয়া যায়নি।");
-      if(typeof result.email!=="string" || !result.email.trim()) {
-        driveToken=null;
-        throw new Error("Google Drive account যাচাই করা যায়নি। একই Google Account দিয়ে আবার অনুমতি দিন।");
+      let identityResponse;
+      try{
+        identityResponse=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{
+          headers:{Authorization:"Bearer "+result.accessToken}
+        });
+      }catch(error){
+        throw new Error("Google Drive account যাচাই করা যাচ্ছে না। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।");
       }
-      if(result.email.trim().toLowerCase()!==user.email.toLowerCase()) {
+      if(!identityResponse.ok) throw new Error("Google Drive account যাচাই করা যায়নি। email permission আবার দিন।");
+      const identity=await identityResponse.json();
+      if(!identity.email || identity.email.toLowerCase()!==user.email.toLowerCase()) {
         driveToken=null;
         throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
       }
