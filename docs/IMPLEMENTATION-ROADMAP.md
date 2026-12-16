@@ -150,6 +150,9 @@
   - [ ] Runtime: normal/focus/study/mushaf switch, Surah/Juz open, rapid switching, saved scroll restore, prayer alert on/off, permission denied, sound mode ও duplicate suppression পরীক্ষা।
   - **Blocker:** live browser/device, notification permission ও controlled prayer-time test environment নেই; source review runtime regression প্রমাণ করে না।
 - [ ] **34.** সংশ্লিষ্ট feature-এ variable scope/redeclaration regression test।
+  - [x] Source review: এই audit pass-এ নতুন `const`/`let` declarations Tafsir loader/view handler, Mushaf backup restore block ও Android Drive authorization function-এর local/block scope-এ সীমাবদ্ধ; নতুন top-level lexical binding যোগ হয়নি।
+  - [ ] Full JS parse/syntax check ও browser startup-এ duplicate lexical declaration/ReferenceError console regression পরীক্ষা।
+  - **Blocker:** connected browser/Node test runner নেই; manual scope review JavaScript parser/runtime verification-এর বিকল্প নয়।
 - [ ] **35.** Android offline অবস্থায় Tracker font ও assets load হয় কি না পরীক্ষা।
   - [x] Source review: Android prepare script `css/`, `js/`, `fonts/`, `icons/` সম্পূর্ণ copy করে; Tracker JS `js/tracker.js` এবং app CSS `css/features.css`/`css/settings.css` bundle-এ থাকে।
   - [x] Source review: `sw.js`-এর CORE_ASSETS-এ `js/tracker.js`, Material Symbols font, Islamic icon font ও Hind Siliguri core font আছে; Android bundle script-ও সংশ্লিষ্ট font directory copy করে।
