@@ -278,13 +278,7 @@ Tirmidhi collection-এ ১২৯টি issue-flagged record, ৭৪টি Arabi
 | 48 | 3604, 3604.02, 3604.03, 3604.04, 3604.05, 3604.06, 3604.07, 3604.08, 3604.09, 3604.1 |
 | 49 | 3717, 3729, 3730, 3758, 3759, 3799, 3875, 3949 |
 
-**পরবর্তী যাচাইয়ের অগ্রাধিকার**
-1. ফাঁকা Arabic field-গুলোর নির্দিষ্ট হাদিস-উৎস থেকে মূল আরবি উদ্ধার।
-2. Bengali fallback record-এ বাংলা পাঠ আসলে ইংরেজির অনুবাদ/placeholder কি না যাচাই।
-3. Auto-filled Bengali/English record-এ sanad ও matn আলাদা কি না মিলিয়ে দেখা; একই matn হলেও sanad আলাদা হলে পূর্ণ record duplicate নয়।
-4. `text_schema_issues`-এর false positive হলে field পরীক্ষা করে শুধু flag ঠিক করা; প্রকৃত missing text হলে source না পাওয়া পর্যন্ত unresolved রাখা।
-
-**এই audit pass-এ ওই record-গুলোর content সংশোধন করা হয়নি।** উপরের তালিকা audit inventory; কোনো অনুবাদ বা আরবি পাঠকে সংশোধিত বলে গণ্য করা যাবে না।
+**Unresolved audit inventory:** উপরের তালিকায় issue-flagged record-এর hadith number সংরক্ষিত আছে। Arabic-empty field, Bengali fallback/pending marker, auto-filled translation এবং schema flag আলাদা data-quality শ্রেণি। কোনো অনুবাদ বা আরবি পাঠকে নির্দিষ্ট authoritative source ছাড়া সংশোধিত বলে গণ্য করা যাবে না। এই record-গুলোর করণীয় pending list-এ থাকবে.
 
 
 ## 0.1 2026-12-16 — Chapter metadata freshness recheck
