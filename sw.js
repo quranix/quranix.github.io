@@ -41,6 +41,7 @@ const CORE_ASSETS = [
   './themes.json',
   './css/settings.css',
   './css/features.css',
+  './css/library.css',
   './fonts/material-symbols-rounded-w300.woff2',
   './fonts/islamic-icons.ttf',
   './fonts/hind-siliguri-400.woff',
