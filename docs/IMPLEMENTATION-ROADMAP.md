@@ -78,6 +78,14 @@
   - [ ] Runtime: network বিচ্ছিন্ন থাকা অবস্থায় app reload/offline navigation এবং recovery শেষে version/controller/cache consistency পরীক্ষা। failure/retry UI, পুনরায় update চালালে সফল completion এবং duplicate/partial cache না থাকার বিষয়ও যাচাই।
   - **Blocker:** connected browser/DevTools ও controllable network throttling নেই; source rollback logic runtime-এ যাচাই করা যায়নি।
 - [ ] **09.** Update-এর পর Quran data, Tafsir, Hadith, Cloud Sync, font ও icon load পরীক্ষা।
+  - [x] Source review: Quran data (`quran-data.js`), Tafsir group index/module, Hadith module, Cloud Sync module, primary Bengali/Arabic fonts এবং app icons `CORE_ASSETS`-এ; update manifest validator-এ সব core asset অন্তর্ভুক্ত থাকা বাধ্যতামূলক।
+  - [x] Source review: Tafsir text-এর read order local cache → downloaded offline package → external CDN; CDN unavailable হলে cache/package ছাড়া Tafsir text পাওয়া যাবে না।
+  - [x] Source review: six-book Hadith corpus app shell-এ bundled নয়; Hadith loader downloaded local package path ব্যবহার করে, তাই package download ছাড়া offline full collection availability ধরে নেওয়া যাবে না।
+  - [x] Source review: Cloud Sync JavaScript app shell-এ cache হয়, কিন্তু Google Identity/Drive API ও OAuth script external network নির্ভর; offline-এ local Quranix features চালু থাকলেও cloud sign-in/backup/restore সম্ভব নয়।
+  - [x] Source review: secondary Arabic/Bengali fonts ও extra icons `LAZY_ASSETS`; নতুন install-এ প্রথম ব্যবহারের সময় cache-first, update-এ আগের cached lazy asset revalidate/copy হয়। সব lazy font/icon fresh install-এ আগেই cache হয় না।
+  - [ ] Runtime: update শেষে online ও airplane mode-এ Quran/translation, downloaded Tafsir, Hadith package, Cloud Sync offline messaging, primary/secondary font fallback, Material/Islamic icons ও app icon render পরীক্ষা।
+  - [ ] Runtime: update-এর পর previously downloaded package, Tafsir cache ও lazy fonts/icons অক্ষত আছে কি না; missing package/uncached asset-এ সঠিক fallback/error পরীক্ষা।
+  - **Blocker:** real update + online/offline browser/Android acceptance test হয়নি; Cloud Sync-এর online-only behavior ও Hadith/Tafsir package prerequisite UI-তে যাচাই বাকি।
   - [x] Source review: বর্তমান `update.json`-এ `quran-data.js`, Tafsir JS/group index, Hadith loader ও একাধিক Hadith data chunk, `js/cloud-sync.js`, font এবং icon asset আছে।
   - [x] Source review: update manifest validation file path/size ও required core asset membership যাচাই করে; SW successful update-এ downloaded response cache-এ রাখে।
   - [ ] Runtime: update-এর আগে/পরে Quran Arabic/translation, Tafsir, Hadith chapters/details, Cloud Sync UI, Bengali/Arabic fonts এবং PWA icons load/render regression পরীক্ষা।
