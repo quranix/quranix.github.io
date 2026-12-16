@@ -83,6 +83,7 @@
   - [x] Source fix: primary CDN 404-এর পর fallback CDN request network/HTTP failure হলে সেটি আর missing-tafsir হিসেবে ভুলভাবে দেখায় না; প্রকৃত fetch error হিসেবে UI-তে যায়।
   - [x] Source fix: ayah-row load ব্যর্থ বা empty হলে আগে blank verses area থাকত; এখন দৃশ্যমান error ও retry button আছে। Rejected promise cache থেকেও সরানো হয়, তাই retry নতুন request করতে পারে।
   - [x] Source fix: `loadSurahAyahs()` empty array resolve করলেও আগে সেটি cache হয়ে থাকত; retry একই empty result পেত। এখন non-array/empty result-কে failure ধরে promise cache থেকে সরানো হয়, retry fresh load করতে পারে।
+  - [x] Source fix: Tafsir group-এর expected ayah range থেকে কোনো row missing থাকলে আগে বিদ্যমান row-গুলো আংশিক render হতো। এখন পুরো range completeness যাচাই করে incomplete group-এর cache invalid করে, স্পষ্ট error ও fresh retry দেখায়।
   - [ ] Runtime: cached/offline package, CDN success, both CDN 404, primary 404 + fallback network error, HTTP 5xx, ayah JSON failure/empty, rapid surah switching ও retry UI পরীক্ষা।
   - **Blocker:** connected browser/network-failure simulation নেই; Tafsir-এর success/error/retry flow runtime-এ চালানো হয়নি।
 - [ ] **12.** Tafsir error handler-এর ভেতরে secondary error হয়ে UI আটকে যায় কি না পরীক্ষা।
