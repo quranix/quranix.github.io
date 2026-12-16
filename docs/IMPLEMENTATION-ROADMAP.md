@@ -97,6 +97,7 @@
   - [x] Source review: existing manual-updater marker থাকলে নতুন SW install handler ইচ্ছাকৃতভাবে `skipWaiting()` করে না; worker waiting থাকে এবং user-triggered update message সফল হলে তবেই `skipWaiting()` করে।
   - [x] Source review: app update UI manifest version-এর সঙ্গে current HTML meta version compare করে; manifest version সমান হলে update available নয়। ফলে শুধু `sw.js` cache key bump করলে validator mismatch আটকাবে, কিন্তু validator bypass করে deploy করলে waiting worker update prompt ছাড়াই আটকে থাকতে পারে।
   - [x] Source review: successful update-এ `controllerchange` listener, reload এবং নতুন cache key দিয়ে app shell load হয়; activate event old app cache cleanup ও `clients.claim()` করে।
+  - [x] Release metadata cross-check: `update.json`-এর ৪১টি file entry-র bytes Git tree blob size-এর সঙ্গে মেলানো ও stale ১০টি entry refresh; `size_bytes` total পুনর্গণনা। সব `CORE_ASSETS` manifest-এ আছে এবং HTML/SW/manifest version `v2.0.359` aligned।
   - [ ] Runtime: current SW active → only cache key bump staging-এ → validator rejection; full synchronized version bump → waiting worker/update prompt → successful update → controller scriptURL/cache name/version ও active client controller যাচাই।
   - [ ] Runtime: browser tab খোলা/বন্ধ, multiple clients, installed PWA এবং Android WebView-এ waiting worker activation, stale controller ও reload আচরণ পরীক্ষা।
   - **Blocker:** two-version staging deployment ও browser DevTools-এর controller/cache inspection নেই; synchronized source values mismatch আটকায়, কিন্তু real lifecycle transition পরীক্ষা বাকি।
