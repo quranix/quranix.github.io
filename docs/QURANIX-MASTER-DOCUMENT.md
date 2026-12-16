@@ -16,7 +16,7 @@
 - Permission বা background activity ব্যবহারকারীর স্পষ্ট অনুমতি ছাড়া চালু করা যাবে না।
 - Source/data/style/asset change শেষ হওয়ার পরে Service Worker cache/version update করতে হবে।
 - Static/syntax check ও বাস্তব browser/device runtime test আলাদা; test না হলে pass দাবি করা যাবে না।
-- পৃথক ফাইলের পরিবর্তন পৃথক commit-এ রাখতে হবে।
+- একই logical task-এর সম্পর্কিত file changes batch করে একটি commit করতে হবে; unrelated কাজ আলাদা commit হবে।
 
 ## 2. Repository
 
@@ -119,7 +119,7 @@ Source বা asset file পরিবর্তনের পরে, release metad
 
 ## Development workflow rules
 
-1. কাজের আগে বর্তমান `main` branch-এর সংশ্লিষ্ট source ও dependency পড়ুন।
+1. কাজের আগে বর্তমান `main` branch-এর সব সংশ্লিষ্ট source, dependency ও documentation audit করুন; edit-এর আগে সম্পূর্ণ scope ও implementation plan নির্ধারণ করুন।
 2. নির্দিষ্ট কাজের বাইরে unrelated feature বা behavior বদলাবেন না।
 3. CSS-এ `!important` নয়; duplicate override block যোগ না করে existing rule edit করুন।
 4. বিদ্যমান `[NAME] start/end` markers অক্ষুণ্ণ রাখুন।
@@ -129,7 +129,7 @@ Source বা asset file পরিবর্তনের পরে, release metad
 8. সব source/data/style change শেষ হলে প্রয়োজন অনুযায়ী Service Worker cache/version সর্বশেষে update করুন।
 9. Backup schema ও পুরোনো user data compatibility না ভেঙে data change করুন।
 10. Permission, sensor, notification, background activity, audio বা sync ব্যবহারকারীর স্পষ্ট সম্মতি ছাড়া চালু করবেন না।
-11. এক ফাইলে এক কমিট রাখুন; কাজ `main` branch-এ করুন।
+11. একই logical task-এর সম্পর্কিত file changes এক batch-এ implement ও verify করে একটি commit করুন; unrelated changes এক commit-এ মেশাবেন না।
 12. Syntax/static check এবং browser/PWA/Android runtime test আলাদা করে report করুন। যে test হয়নি, সেটি pass বলা যাবে না।
 
 ## Validation checklist
