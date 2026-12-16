@@ -127,7 +127,7 @@
 ## Dependency security follow-up — 2026-12-17
 
 - CI run `49876894817`-এ `npm ci` সফল হলেও **1 high severity vulnerability** warning দিয়েছে। Lockfile-এ `tar@7.5.24` পাওয়া গেছে, যা `@capacitor/cli@9.1.1`-এর transitive dev dependency (`tar ^7.5.3`)। 2026-12-17-এর advisory lookup-এ `tar@7.5.24`-এর জন্য নতুন high-severity advisory এবং `8.0.2+` remediation floor দেখা গেছে। তবে npm-এর পূর্ণ `npm audit --json` output CI log-এ নেই; তাই exact advisory-to-warning attribution এখনো confirm করা হয়নি।
-- [ ] **47.** Full npm audit report সংগ্রহ করে vulnerable dependency ও advisory নিশ্চিত করা; তারপর `@capacitor/cli@9.2.0`-এ upgrade বিবেচনা করা—এই release-এ upstream `tar` dependency `^8.0.2` করা হয়েছে। Package lock regenerate করে `npm ci`, Android CLI/build compatibility ও audit পুনরায় যাচাই। CLI upgrade-এ অপ্রত্যাশিত incompatibility থাকলে তবেই reviewed override বিবেচনা; major override blindly apply নয়।
+- [ ] **47.** `@capacitor/cli` 9.2.0-এ upgrade এবং lockfile-এ `tar@8.1.7` বসানো হয়েছে (CLI 9.2.0 upstream dependency `tar ^8.0.2`; commits `ff2c3b2`, `4693a6a`)। CI-তে `npm ci`, lockfile consistency, `npm audit`-এর vulnerability count এবং Android CLI/build compatibility যাচাই বাকি; CI outcome না পাওয়া পর্যন্ত security task complete নয়।
 
 ## Source review — ইতিমধ্যে implementation পাওয়া গেছে
 
