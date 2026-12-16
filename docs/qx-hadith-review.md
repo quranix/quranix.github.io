@@ -769,3 +769,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 1322](https://sunnah.com/tirmidhi:1322), Book 15 / Hadith 1. The source page provides the Arabic matn, narrator and explanatory note; the in-book reference matches the local record.
 - **Changes:** Restored the Arabic text and prepared Bengali/English renderings from it, including Abu 'Eisa's note that the report is Gharib and its chain is disconnected in his view. Grades, numbering and reference were retained. Source provenance was recorded and the three `TEXT_EMPTY` issues were removed.
 - **Validation:** Chapter 15 remains 64 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 66 → 65; schema-flagged 121 → 120. Six-collection totals: Arabic-empty 156 → 155; schema-flagged 301 → 300.
+
+
+## 4.43 — Tirmidhi 1365: restore the missing Samurah report text (2026-12-16)
+
+- **Problem:** Arabic was empty and English had been auto-filled from the preceding hadith 1364. The existing Bengali text identifies the distinct Samurah report about a person who owns a close relative whom marriage to him is forbidden.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 1365](https://sunnah.com/tirmidhi/15), Book 15 / Hadith 45 and its alternate chain. The source lists the two Samurah chains and the same matn.
+- **Changes:** Restored both source-listed Arabic chains and replaced the copied English with a rendering of the correct report and At-Tirmidhi's chain note. Existing Bengali text, grade, number and reference were retained; source provenance was recorded and stale `ara`/ `eng` flags removed.
+- **Validation:** Chapter 15 remains 64 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 65 → 64; schema-flagged 120 → 119. Six-collection totals: Arabic-empty 155 → 154; schema-flagged 300 → 299.
