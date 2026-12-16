@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "scripts/prepare-android-web.mjs"
+      - "scripts/validate-quran-data.mjs"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
@@ -27,6 +28,7 @@ on:
     branches: [main]
     paths:
       - "scripts/prepare-android-web.mjs"
+      - "scripts/validate-quran-data.mjs"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
@@ -73,6 +75,8 @@ jobs:
               node --check "$file"
             fi
           done < <(git ls-files -z '*.js' '*.mjs')
+      - name: Validate Quran data structure
+        run: node scripts/validate-quran-data.mjs
       - name: Prepare Android web bundle
         run: npm run prepare:android
       - name: Verify generated bundle contents
