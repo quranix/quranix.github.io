@@ -10,6 +10,8 @@ This note records what can be established from the current payload and the upstr
 
 The current `quran-data.js` is a single `window.QURAN` JSON payload with 114 surah metadata entries, Arabic text arrays, Bengali text arrays and the attribution string above.
 
+Git history shows the current single-file data payload was first added to this repository in commit `673668770f4ffb6c2242c2946412c98d0145ef4a` on 2026-11-17. That initial repository snapshot already contains the same attribution string; the commit does not preserve an upstream source file, edition identifier, retrieval record or license grant.
+
 The embedded attribution identifies the Bengali translator and the immediate API/source service, but does not identify:
 - the exact Arabic edition identifier/version;
 - the precise upstream file/snapshot or retrieval date;
