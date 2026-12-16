@@ -2694,6 +2694,7 @@ function renderAlertsView(){
   saveBtn.onclick = async () => {
     draft.sound = soundSelect.value;
     let permissionDenied = false;
+    let exactPermissionDenied = false;
     if (draft.enabled) {
       try {
         if (typeof window.qxRequestNotificationPermission === "function") {
@@ -2702,6 +2703,10 @@ function renderAlertsView(){
         } else if ("Notification" in window && Notification.permission === "default") {
           permissionDenied = (await Notification.requestPermission()) !== "granted";
         } else if ("Notification" in window && Notification.permission === "denied") permissionDenied = true;
+        if (!permissionDenied && typeof window.qxHasNativeNotifications === "function" &&
+            window.qxHasNativeNotifications() && typeof window.qxRequestExactNotificationPermission === "function") {
+          exactPermissionDenied = !(await window.qxRequestExactNotificationPermission());
+        }
       } catch(e) { permissionDenied = true; }
     }
     alertCfg.enabled = draft.enabled;
@@ -2715,9 +2720,11 @@ function renderAlertsView(){
     status.textContent = alertCfg.enabled ? "অ্যালার্ট চালু" : "অ্যালার্ট বন্ধ";
     showToast(permissionDenied
       ? "সেটিংস সংরক্ষিত; তবে নোটিফিকেশন অনুমতি বন্ধ"
-      : (!scheduled && alertCfg.enabled
-        ? "সেটিংস সংরক্ষিত; ডিভাইসের নোটিফিকেশন অনুমতি বা সময়সূচি যাচাই করুন"
-        : "আজান অ্যালার্টের সেটিংস সংরক্ষণ হয়েছে"));
+      : (exactPermissionDenied
+        ? "সেটিংস সংরক্ষিত; সঠিক সময়ের অ্যালার্টের জন্য Android-এর Alarms & reminders অনুমতি দিন। আপাতত অ্যালার্ট দেরিতে আসতে পারে।"
+        : (!scheduled && alertCfg.enabled
+          ? "সেটিংস সংরক্ষিত; ডিভাইসের নোটিফিকেশন অনুমতি বা সময়সূচি যাচাই করুন"
+          : "আজান অ্যালার্টের সেটিংস সংরক্ষণ হয়েছে"));
   };
   settings.appendChild(saveBtn); app.appendChild(settings);
   // Reminders (suhoor, iftar, Quran, dua, dhikr) are in the [REMINDERS] block below; they save as soon as a switch or time changes.
