@@ -163,7 +163,7 @@ public class MainActivity extends BridgeActivity {
         }
         if (!java.util.Arrays.asList("pdf","epub","txt","md","markdown","json","mp3","m4a","aac","ogg","oga","wav","flac","weba").contains(ext)) return null;
         if (declaredSize > 100L * 1024L * 1024L) return null;
-        File target = new File(getCacheDir(), "qx-open-" + System.currentTimeMillis() + "-" + name);
+        File target = new File(getCacheDir(), "qx-open-" + System.nanoTime() + "-" + name);
         try (InputStream input = getContentResolver().openInputStream(uri);
              FileOutputStream output = new FileOutputStream(target)) {
             if (input == null) {
