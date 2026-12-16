@@ -410,3 +410,17 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Sources:** https://www.hadithbd.com/hadith/bukhari/5710 ; https://www.hadithbd.com/hadith/bukhari/5774 ; https://daralhadith.net/hadiths/bukhari/6174
 - **Post-correction count:** Bukhari Arabic-empty ৯ → ৫; schema-flagged ৬৩ → ৬২। ছয় collection মিলিয়ে Arabic-empty ১৭৩ → ১৬৯ এবং schema-flagged ৩১৩ → ৩১২।
 - **সীমা:** এটি Bukhari collection-এর পূর্ণ word-by-word verification নয়। বাকি পাঁচটি Arabic-empty record এবং বাকি ৬২টি flagged record-এর source verification বাকি; তাই Phase 2 সম্পূর্ণ ঘোষণা করা হয়নি।
+
+
+## 4.7 — Bukhari: remaining Arabic gaps and mismatched translations (2026-12-16)
+
+- Source matching was done by matn, not blindly by local hadithnumber. Quranix's local IDs differ from the reference numbering on some external editions; each source was matched against the existing Bengali/English matn before restoration.
+- 5712 (chapter 76): Arabic restored from Dar al-Hadith 5712; English field previously contained the unrelated truffles narration (Bukhari 5708), so replaced with the medicine narration matching the Bengali matn. Arabic/English source markers added.
+- 5775 (chapter 76): Arabic restored from Sunnah.com 5772; existing Bengali and English both match the Ibn Umar narration about omens in three things. Their existing flags retained for separate review.
+- 6074 (chapter 0): Arabic restored from Maktabah As-Sunnah 6075; existing Bengali/English are the Aisha–Ibn al-Zubayr vow narration. Their existing flags retained.
+- 6075 (chapter 78): Arabic restored from Sunnah.com 6072; existing Bengali/English are the Anas narration about a Medinan slave-woman taking the Prophet's hand. Their existing flags retained.
+- 6175 (chapter 78): Arabic restored from Islamic Urdu Books 6175; English previously contained the unrelated Ibn Abbas “Ad-Dukh” exchange, so replaced with the Dajjal-sermon text matching the Bengali matn. Arabic/English source markers added.
+- 6174 (chapter 0): Previous Arabic restoration is confirmed against Dar al-Hadith 6174; it is the Ibn Umar/Ubayy ibn Ka'b garden narration. Its English issue remains because the field combines more than one narration.
+- Sources: https://daralhadith.net/hadiths/bukhari/5712 ; https://sunnah.com/bukhari/76/86 ; https://hadith.maktabahmorba.com/Sahih-Bukhari/hadith/6075 ; https://sunnah.com/bukhari/78/102 ; https://en.islamicurdubooks.com/hadith/hadith-.php?bookid=1&hadith_number=6175 ; https://daralhadith.net/hadiths/bukhari/6174
+- Result: Bukhari Arabic-empty ৫ → ০. Two records (5712, 6175) also had unrelated English text corrected and their eng issue removed. Three other records retain their Bengali/English flags; they were not cleared just because Arabic was restored.
+- Scope limitation: This is source-level correction of the five remaining Arabic-empty records plus two obvious English mismatches. It is not a complete word-by-word review of all 7,589 Bukhari records or all remaining flagged translations.
