@@ -466,6 +466,7 @@ window.qxHadithBack = function(){
 /* ===== [UTIL: Search + Back] end ===== */
 // [PAGE: Hadith] start
 function renderHadith(){
+  __hadithViewToken++;
   if(typeof showOther==='function') showOther('{{i_hadith}} হাদিস প্যাকেজ'); window.qxHadithView='main';
   const appEl = document.getElementById('app');
 
