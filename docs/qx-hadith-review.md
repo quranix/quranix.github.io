@@ -388,3 +388,13 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **অপরিবর্তিত:** Hadith number, Arabic number, internal chapter/reference, grades এবং অন্যান্য metadata অপরিবর্তিত। Source API-র grade label স্থানীয় grading-এর সঙ্গে একরকম নয়; তাই grading import করা হয়নি।
 - **এখনো বাকি:** ৮২টির মধ্যে ৭টি English text আগে থেকেই Sunnah.com source থেকে পাওয়া ছিল; বাকি ৭৫টির English translation অনুপস্থিত। Placeholder-কে অনুবাদ হিসেবে দেখানো হয়নি; `eng` issue রাখা হয়েছে।
 - **Validation:** Source record ৮২; unique ID ৮২; missing/extra ID শূন্য; Arabic empty শূন্য; Bengali empty শূন্য; remaining issues: eng=75.
+
+## 4. Phase 1/6 — Sunan Abu Dawud (2026-12-16)
+
+- **Scope:** ৪৩টি chapter file, ৫,২৭৪টি record; current report-এর collection-level integrity figures পুনঃপরীক্ষা।
+- **Baseline:** Arabic-empty ০; text_schema_issues-যুক্ত record ০। Hadith 4552-এর false-positive flag আগে থেকেই অপসারিত ছিল; record text অপরিবর্তিত।
+- **Hadith 285:** Arabic ও Bengali পাঠ HadithBD-এর Islamic Foundation edition-এর নির্দিষ্ট record-এর সঙ্গে মিলিয়ে দেখা হয়েছে। bn_source-এ নির্দিষ্ট source reference যোগ করা হয়েছে। Bengali text পরিবর্তন করা হয়নি। Source: https://www.hadithbd.com/hadith/link/?id=16708
+- **Hadith 300:** সংক্ষিপ্ত Bengali matn ও পরবর্তী Abu Dawud commentary HadithBD-এর Al-Albani Academy record-এর সঙ্গে মিলিয়ে দেখা হয়েছে। bn_source-এ নির্দিষ্ট source reference যোগ করা হয়েছে। Bengali text পরিবর্তন করা হয়নি। Source: https://www.hadithbd.com/hadith/abu-dawud/300
+- **Hadith 285-এর grading:** Quranix-এ একাধিক grader-এর ভিন্ন/স্বতন্ত্র মূল্যায়ন রাখা হয়েছে; HadithBD page-এর grade এককভাবে বসিয়ে অন্য grading মুছে ফেলা হয়নি।
+- **যাচাইয়ের সীমা:** এই phase-এ collection-wide blank/flag scan এবং audit note-এ আগে চিহ্নিত দুই record-এর source-level review হয়েছে। ৫,২৭৪টি record-এর প্রতিটি শব্দের অনুবাদ/সনদ আলাদা করে সম্পূর্ণ proofread করা হয়নি; তাই সেটিকে দাবি করা হচ্ছে না।
+- **ফল:** Abu Dawud-এর identified data-quality issue-গুলোর মধ্যে 285 ও 300-এর Bengali source provenance নথিভুক্ত; কোনো hadith text, sanad, grade বা reference পরিবর্তন করা হয়নি।
