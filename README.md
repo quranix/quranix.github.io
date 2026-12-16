@@ -15,6 +15,18 @@ Live: <https://quranix.github.io/>
 * Dictionary, Topics, Download Manager ও Backup/Restore
 * Google Account sign-in ও ঐচ্ছিক Cloud Backup/Restore; Google Drive-এর সীমিত `drive.appdata` scope ব্যবহার করে
 
+## Network & Browser Compatibility
+
+Quranix-এর default network policy Wi-Fi-only এবং unknown network-এ fail-closed। তবে browser থেকে Wi-Fi/Ethernet শনাক্ত করার জন্য ব্যবহৃত Network Information API সর্বত্র সমর্থিত নয়; MDN এটিকে limited-availability API হিসেবে চিহ্নিত করেছে। তাই সব browser/OS-এ Wi-Fi-only আচরণ নিশ্চিত করা সম্ভব নয়।
+
+- `navigator.connection` / Network Information API না থাকলে বা `type` অজানা হলে default Wi-Fi mode-এ নতুন Service Worker registration, update check ও download অনুমোদিত হয় না। এতে কিছু browser-এ PWA offline cache প্রথমবার তৈরি নাও হতে পারে এবং update/download বন্ধ থাকতে পারে।
+- API যেখানে আছে, সেখানেও browser/OS-এর দেওয়া connection type-ই ব্যবহার করা হয়; এটি hardware-level বা সর্বাবস্থায় নির্ভুল Wi-Fi শনাক্তকরণের নিশ্চয়তা নয়।
+- `navigator.onLine === false` হলে download offline হিসেবে block হয়। কিন্তু `true` মানেই Internet reachable—এমন নিশ্চয়তা নেই; এটি browser/OS-এর network heuristic।
+- Download Settings-এ ব্যবহারকারী স্পষ্টভাবে Mobile Data বা Ask Every Time নির্বাচন করলে সেই অনুমোদিত download path আলাদা। Default setting Wi-Fi-only-ই থাকে।
+- Supported browser/version-এর নির্দিষ্ট তালিকা এখনো স্থির করা হয়নি; তাই কোনো browser-কে Wi-Fi detection-compatible বলে guarantee করা হচ্ছে না। বাস্তব device/browser acceptance test ছাড়া compatibility pass ঘোষণা করা যাবে না।
+
+প্রযুক্তিগত সীমাবদ্ধতা: [MDN — Network Information API](https://developer.mozilla.org/en-US/docs/Web/API/Network_Information_API), [MDN — Navigator.connection](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/connection), [MDN — Navigator.onLine](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine)।
+
 ## File Map
 
 ### Root
@@ -26,7 +38,6 @@ Live: <https://quranix.github.io/>
 | `manifest.json` | PWA নাম, display সেটিংস ও install metadata |
 | `themes.json` | Built-in ও seasonal theme catalog |
 | `update.json` | Manual update-এর তথ্য: ভার্সন, পরিবর্তনের তালিকা ও ফাইলের আকার |
-| `CHANGELOG.md` | সব ভার্সনের পরিবর্তনের ইতিহাস। নতুন লাইন `update.json` ও এই ফাইল দুটোতেই ওপরে বসবে; `update.json`-এ শুধু সর্বশেষ ৫টা থাকবে |
 | `quran-data.js` | আরবি কুরআন ও বাংলা অনুবাদের মূল ডেটা (একটাই লাইনে, হাতে এডিট করা হয় না) |
 | `package.json`, `package-lock.json` | Capacitor (Android) বিল্ডের dependency; `npm run prepare:android` চালালে `www/` বান্ডিল তৈরি হয় |
 | `capacitor.config.json` | Capacitor-এর app id (`com.dipu.quranix`) ও web ফোল্ডার (`www`) |
@@ -52,7 +63,8 @@ Live: <https://quranix.github.io/>
 | `js/quran.js` | Quran UI layer: home, সূরা/পারা তালিকা, reader, ayah card, audio, ৯৯ নাম, নোট, বুকমার্ক, topics ও dictionary |
 | `js/download-manager.js` | Download Manager-এর UI ও logic |
 | `js/core.js` | Core UI: picker, navigation, dialog, grid/More menu, search ও app mode |
-| `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান, tracker ও অন্যান্য feature page |
+| `js/tracker.js` | Tracker-এর সবকিছু: data store (`window.qxTrackerStore`, `localStorage["quranix_tracker"]`, schema v2), UI, home card, পরিসংখ্যান, Iron Will ও backup validator |
+| `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান ও অন্যান্য feature page |
 | `js/cloud-sync.js` | Google Account sign-in, Google Drive authorization, manual ও optional automatic Cloud Backup/Restore; `GOOGLE-CLOUD-CONFIG` block-এ public Web OAuth client ID থাকে |
 | `js/tafsir.js` | Tafsir page: আলাদা পেজ, group loading ও text rendering |
 | `js/mushaf.js` | Mushaf reader: আলাদা renderer ও নিজস্ব style |
@@ -97,10 +109,11 @@ Live: <https://quranix.github.io/>
 5. `js/tafsir.js`
 6. `js/download-manager.js`
 7. `data/hadith.js`
-8. `js/core.js`
-9. `js/apps.js`
-10. `js/cloud-sync.js`
-11. `js/mushaf.js`
+8. `js/tracker.js`
+9. `js/core.js`
+10. `js/apps.js`
+11. `js/cloud-sync.js`
+12. `js/mushaf.js`
 
 `js/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `js/apps.js` (`qxLoadDocs`) এটি লোড করে।
 

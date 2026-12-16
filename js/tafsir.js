@@ -47,7 +47,15 @@ function qxTfpRange(g){ return g[0] === g[1] ? "আয়াত " + need().toBn(
 
 function qxTfpAyahs(surah){
   const k = need().currentEdition + ":" + surah;
-  if (!qxTfpAyahCache[k]) qxTfpAyahCache[k] = need().loadSurahAyahs(surah).catch(e => { delete qxTfpAyahCache[k]; throw e; });
+  if (!qxTfpAyahCache[k]) {
+    qxTfpAyahCache[k] = need().loadSurahAyahs(surah).then(rows => {
+      if (!Array.isArray(rows) || !rows.length) throw new Error("Tafsir ayah data is empty");
+      return rows;
+    }).catch(error => {
+      delete qxTfpAyahCache[k];
+      throw error;
+    });
+  }
   return qxTfpAyahCache[k];
 }
 
@@ -62,7 +70,9 @@ async function qxTfpFetchText(id, surah, ayah){
   if (!slug) throw new Error("Unknown tafsir edition");
   let r = await fetch(`${need().TAFSIR_CDN}${slug}/${surah}/${ayah}.json`);
   if (r.status === 404) {
-    try { const r2 = await fetch(`${need().TAFSIR_CDN_MAIN}${slug}/${surah}/${ayah}.json`); if (r2.ok) r = r2; } catch(e) {}
+    const r2 = await fetch(`${need().TAFSIR_CDN_MAIN}${slug}/${surah}/${ayah}.json`);
+    if (r2.ok) r = r2;
+    else if (r2.status !== 404) throw new Error("Tafsir API HTTP " + r2.status);
   }
   if (r.status === 404) return "";
   if (!r.ok) throw new Error("Tafsir API HTTP " + r.status);
@@ -314,7 +324,18 @@ function renderTafsirPage(){
     try { rows = await qxTfpAyahs(qxTfp.s); } catch(e) { rows = null; }
     if (my !== seq || !root.isConnected) return;
     versesEl.replaceChildren();
-    if (!rows) return;
+    if (!Array.isArray(rows) || !rows.length) {
+      const error = document.createElement("p");
+      error.className = "qx-tfp-error";
+      error.textContent = "আয়াতের তথ্য লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "qx-btn ghost";
+      retry.textContent = "আবার চেষ্টা করুন";
+      retry.onclick = () => showVerses(g, my);
+      versesEl.append(error, retry);
+      return;
+    }
     const total = g[1] - g[0] + 1, LIMIT = 3;
     const extra = [];
     for (let n = g[0]; n <= g[1]; n++) {

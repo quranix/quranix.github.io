@@ -1,6 +1,8 @@
 {
-  "version": "v2.0.356",
+  "version": "v2.0.359",
   "changes": [
+    "Tracker-এর সব কোড এখন একটি ফাইলে (`js/tracker.js`); Iron Will অ্যাপের ভেতরেই চলে, আলাদা `iron-will.html` আর নেই।",
+    "আমল ট্র্যাকারে ক্যালেন্ডার, দৈনিক স্ট্রিক, পরিসংখ্যান, নতুন যোগ, Iron Will ও ট্র্যাকার সেটিংস যুক্ত।",
     "Audio Range Repeat: playlist পরিবর্তনের পর আগের range নতুন playlist-এ প্রয়োগ হওয়া বন্ধ; stale range clear হয়।",
     "Audio Range Repeat: playlist থেকে শুরুর ও শেষের আয়াত বেছে নির্দিষ্ট সংখ্যক বার পুনরাবৃত্তি।",
     "কুরআন, অভিধান ও সংশ্লিষ্ট তালিকার clickable item-এ keyboard activation ও focus visibility উন্নত।",
@@ -10,31 +12,35 @@
   "files": [
     {
       "url": "./index.html",
-      "bytes": 54347
+      "bytes": 39139
     },
     {
       "url": "./css/settings.css",
-      "bytes": 129535
+      "bytes": 130034
     },
     {
       "url": "./css/features.css",
-      "bytes": 176058
+      "bytes": 185064
+    },
+    {
+      "url": "./js/tracker.js",
+      "bytes": 60765
     },
     {
       "url": "./js/core.js",
-      "bytes": 252765
+      "bytes": 253437
     },
     {
       "url": "./js/apps.js",
-      "bytes": 512114
+      "bytes": 486763
     },
     {
       "url": "./js/mushaf.js",
-      "bytes": 70424
+      "bytes": 70916
     },
     {
       "url": "./data/hadith.js",
-      "bytes": 136205
+      "bytes": 136808
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
@@ -42,11 +48,11 @@
     },
     {
       "url": "./js/quran.js",
-      "bytes": 209679
+      "bytes": 210132
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 117656
+      "bytes": 119365
     },
     {
       "url": "./data/topics-dictionary.js",
@@ -142,11 +148,11 @@
     },
     {
       "url": "./js/tafsir.js",
-      "bytes": 23078
+      "bytes": 23929
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 23984
+      "bytes": 24027
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -158,7 +164,7 @@
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-35.js",
-      "bytes": 42736
+      "bytes": 40429
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-39.js",
@@ -166,10 +172,10 @@
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-43.js",
-      "bytes": 438296
+      "bytes": 428767
     }
   ],
-  "size_bytes": 8993892,
+  "size_bytes": 9016590,
   "manifest_version": 2,
   "platforms": {
     "browser": {

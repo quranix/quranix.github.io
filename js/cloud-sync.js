@@ -126,9 +126,12 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       if(!plugin || typeof plugin.authorizeDrive!=="function") throw new Error("Android Drive authorization plugin এখনো যুক্ত হয়নি।");
       const result=await plugin.authorizeDrive();
       if(!result || !result.accessToken) throw new Error("Google Drive permission পাওয়া যায়নি।");
+      if(result.email && user && result.email.toLowerCase()!==user.email.toLowerCase()) {
+        driveToken=null;
+        throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
+      }
       driveToken=result.accessToken;
       if(autoBackupEnabled()){ lastDataSignature=null; scheduleAutoBackup(1000); }
-      if(result.email && user && result.email.toLowerCase()!==user.email.toLowerCase()) throw new Error("Sign-in account এবং Drive account আলাদা। একই Google Account নির্বাচন করুন।");
       return driveToken;
     }
     await loadGoogle();

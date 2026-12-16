@@ -2,85 +2,349 @@
 
 ## Pending Tasks
 
-**26.** [x] ২৩৭টি chapter file-এর ৩১৩টি flagged record language, issue code, actual text field ও provenance অনুযায়ী triage; placeholder/fallback/auto-filled record-কে false positive না ধরে প্রকৃত missing source text থেকে পৃথক করা। (বিস্তারিত `docs/qx-hadith-review.md` §4.4; source-level verification #27-এ বাকি।)
-**27.** [ ] যাচাইয়ে প্রকৃত ভুল পাওয়া গেলে authoritative source অনুসারে text সংশোধন; শুধু flag সরিয়ে দেওয়া যাবে না।
-**65.** [ ] Accessibility audit-এ পাওয়া keyboard navigation, screen-reader ও reduced-motion ঘাটতি সংশোধন।
-
-**62.** [ ] সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা।
+- [ ] **01.** Supported target browsers-এ Wi-Fi detection runtime পরীক্ষা।
+  - [x] Source review: `qxIsWifiOnly()` কেবল `navigator.connection`/vendor-prefixed connection-এর `type === 'wifi'` বা `'ethernet'` হলে true; API/property না থাকলে false — update check, registration ও download fail-closed।
+  - [x] README-তে supported browser/version matrix পাওয়া যায়নি; তাই target browser set এখনো নির্দিষ্ট নয়।
+  - [ ] বাস্তব supported browser/device-এ Wi-Fi ও Ethernet detection, mobile data/offline/unknown fail-closed behavior যাচাই।
+  - **Blocker:** connected browser context নেই; Browser tab access-ও originating browser context চেয়েছে। বাস্তব browser test করা যায়নি।
+- [ ] **62.** সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা।
 ## Cross-check List
 
-**01.** [ ] Supported target browsers-এ Wi-Fi detection পরীক্ষা।
-**02.** [ ] Network Information API unsupported/unknown হলে update check ও download fail-closed behavior এবং user-facing message পরীক্ষা।
-**03.** [ ] Mobile data-তে প্রথমবার PWA খোলার সময় Service Worker registration হয় না; `online` event শুধু `update.json` পরীক্ষা করে। Wi-Fi ফেরার পরে reload করে registration ও offline cache recovery পরীক্ষা।
-**04.** [ ] Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা।
-**05.** [ ] Browser/OS compatibility সীমাবদ্ধতা নথিভুক্ত; API support না থাকলে সর্বত্র Wi-Fi-only guarantee করা যাবে না।
-**06.** [ ] Fresh install থেকে update পরীক্ষা।
-**07.** [ ] আগের version/cache থেকে current version-এ update পরীক্ষা।
-**08.** [ ] Update চলাকালে network বিচ্ছিন্ন হলে recovery পরীক্ষা।
-**09.** [ ] Update-এর পর Quran data, Tafsir, Hadith, Cloud Sync, font ও icon load পরীক্ষা।
-**10.** [ ] Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে waiting worker আটকে যায় কি না যাচাই।
-**11.** [ ] Tafsir loading, success, missing data, fetch failure ও error message flow পরীক্ষা।
-**12.** [ ] Tafsir error handler-এর ভেতরে secondary error হয়ে UI আটকে যায় কি না পরীক্ষা।
-**13.** [ ] Offline downloaded-package path পরীক্ষা।
-**14.** [ ] Saved Mushaf page থেকে Resume পরীক্ষা।
-**15.** [ ] Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
-**16.** [ ] Madani ও Indo-Pak—দুই layout-এ restore; backup-এ Mushaf layout plain string ও page number সঠিকভাবে round-trip হয় কি না যাচাই।
-**17.** [ ] Indo-Pak-এর 610-page ও Madina-এর 604-page boundary-তে saved page, backup restore ও Resume validation।
-**18.** [ ] Quran surah/ayah resume flow regression পরীক্ষা।
-**19.** [ ] Header/footer show-hide করলে page position অক্ষুণ্ণ থাকে কি না পরীক্ষা।
-**20.** [x] Ibn Majah, chapter 9, hadith 1928 (local index 83)-এর Arabic text authoritative source দিয়ে যাচাই। (Arabic source verified and record corrected.)
-**21.** [ ] প্রতিটি Arabic-empty record-এর নির্দিষ্ট authoritative Arabic source শনাক্ত।
-**22.** [ ] Source পাওয়া গেলে Arabic text ও diacritics নির্ভুলভাবে মিলিয়ে দেখা।
-**23.** [ ] নির্ভরযোগ্য source না পেলে record unresolved রাখা; অনুমান করে text যোগ নয়।
-**24.** [ ] Arabic text সংশোধনের পরে record count, duplicate, chapter reference ও parse validation।
-**28.** [ ] Hadith পরিবর্তনের পরে flagged count ও data integrity পুনরায় যাচাই।
-**29.** [ ] ছয়টি collection-এর chapter count, record count, duplicate ও reference consistency পুনরায় যাচাই।
-**30.** [ ] Metadata consistency-কে source freshness বা hadith text verification হিসেবে গণ্য না করা।
-**31.** [ ] Word-by-Word lookup, diacritics stripping ও prefix fallback regression test।
-**32.** [ ] Dictionary পরিবর্তনে unrelated translation entry হারায়নি তা পরীক্ষা।
-**33.** [ ] Mode switch, Surah open, Juz open ও prayer alert behavior regression test।
-**34.** [ ] সংশ্লিষ্ট feature-এ variable scope/redeclaration regression test।
-**35.** [ ] Android offline অবস্থায় Tracker font ও assets load হয় কি না পরীক্ষা।
-**36.** [ ] Tracker localStorage/data bridge ও existing functionality Android runtime-এ পরীক্ষা।
-**37.** [ ] Android device-এ app data backup/restore; Mushaf layout/page-সহ local backup round-trip যাচাই।
-**38.** [ ] Invalid/oversized backup, read failure ও storage write failure-এ Restore failure callback, rollback ও UI completion পরীক্ষা।
-**39.** [ ] OAuth/Cloud Backup runtime behavior ও token/permission handling পরীক্ষা; Cloud Restore failure হলে pending UI promise আটকে থাকে কি না যাচাই।
-**40.** [ ] Mushaf SVG reference ও Android-generated plain SVG fallback runtime regression পরীক্ষা।
-**41.** [ ] Audio বা Hadith data user approval ছাড়া remove/compress করা হয়নি—পরিবর্তন review-এ নিশ্চিত করা।
-**42.** [ ] বড় asset যোগের আগে repository এবং published-site size limit বিবেচনা করা হয়েছে কি না যাচাই।
-**43.** [ ] JavaScript-generated/dynamic asset references resolve হয় কি না পরীক্ষা।
-**44.** [ ] Desktop browser startup, navigation ও console errors পরীক্ষা।
-**45.** [ ] Mobile browser responsive layout ও navigation পরীক্ষা।
-**46.** [ ] Tafsir success, loading, missing-data ও network-error states পরীক্ষা।
-**47.** [ ] Mushaf Resume/Back ও page-position restoration পরীক্ষা।
-**48.** [ ] Hadith search, chapter navigation ও detail display পরীক্ষা।
-**49.** [ ] Word-by-Word dictionary regression পরীক্ষা।
-**50.** [ ] Online-to-offline transition ও offline cold start পরীক্ষা।
-**51.** [ ] পুরোনো installed PWA থেকে update পরীক্ষা।
-**52.** [ ] Update failure/retry/recovery পরীক্ষা।
-**53.** [ ] `npm run prepare:android` চালিয়ে generated bundle যাচাই।
-**54.** [ ] `npx cap sync android` যাচাই।
-**55.** [ ] Android Studio থেকে APK build।
-**56.** [ ] Tracker assets offline পরীক্ষা।
-**57.** [ ] Mushaf, Tafsir, Hadith ও audio runtime পরীক্ষা।
-**58.** [ ] Android backup/restore পরীক্ষা।
-**59.** [ ] Debug/Release build-এ OAuth ও Cloud Backup regression পরীক্ষা।
-**60.** [ ] Fresh install ও existing PWA update—দুই পথেই smoke test।
-**61.** [ ] Static, Browser, PWA ও Android verification আলাদাভাবে নিশ্চিত।
-**66.** [ ] Stats-এর প্রতিটি label কী গণনা করে যাচাই; surah-level history থেকে reading time বা ayah total অনুমান করা যাবে না।
-**67.** [ ] Backup export/import schema compatibility ও round-trip যাচাই।
-**68.** [ ] Restore-এর আগে কোন data overwrite হবে তা স্পষ্ট এবং বর্তমান data backup-এর সতর্কতা নিশ্চিত।
-**69.** [ ] Multi-key import-এ storage write failure simulate করে বিদ্যমান rollback logic runtime-এ যাচাই।
-**70.** [ ] Signed-out, signed-in, Drive permission denied/expired, offline, quota/error ও account-switch অবস্থায় backup/restore পরীক্ষা।
-**71.** [ ] দীর্ঘ বাংলা label, Arabic text, ছোট viewport overflow এবং keyboard focus—reader ও feature page-গুলোতে পরীক্ষা।
-**72.** [ ] Light/Dark/System theme contrast এবং user font scaling পরীক্ষা।
-**73.** [ ] Generated `quran-data.js` হাতে edit না করে source/generation workflow অক্ষুণ্ণ আছে কি না যাচাই।
-**74.** [ ] বিদ্যমান Quran, topics, dictionary, Mushaf ও Tafsir data store পুনর্ব্যবহার; duplicate data store তৈরি হয়নি নিশ্চিত করা।
-**75.** [ ] Android bundle exclusion ও online/offline behavior runtime-এ পরীক্ষা: Hadith remote fetch, audio manifest/download এবং Mushaf downloaded package।
-**76.** [ ] `manifest.json`-এ শুধু বাস্তবে supported shortcuts/file handlers আছে কি না যাচাই।
-**77.** [ ] Service Worker cache behavior runtime-এ পরীক্ষা: startup core assets precache, lazy asset প্রথম ব্যবহারে cache এবং পরবর্তী update-এ cached lazy asset revalidation।
-**78.** [ ] Local Backup export/import round-trip, failed Restore rollback, explicit Drive authorization, opt-in Auto Backup এবং Mushaf/Tafsir offline paths-এর acceptance verification।
-**79.** [x] Release version/notes চূড়ান্ত হলে `npm run update:sizes` চালিয়ে `update.json`-এর সব asset byte size refresh। (Git canonical blob sizes দিয়ে refresh; local npm script run হয়নি.)
-**80.** [x] `npm run validate:update` pass নিশ্চিত করা। (v2.0.356 release commit-এর GitHub Actions run 49730026956 — success.)
-**81.** [x] GitHub Actions validation result পরীক্ষা। (v2.0.356-এর Validate update manifest workflow completed successfully.)
-**82.** [x] Manifest-এর file count, paths, individual sizes ও total download size বর্তমান release-এর সঙ্গে মেলে কি না যাচাই। (৪০টি path, ২৬টি core asset, individual byte size ও total size যাচাই।)
+- [ ] **02.** Network Information API unsupported/unknown হলে update check ও download fail-closed behavior-এর runtime পরীক্ষা।
+  - [x] Source review: update check-এ Wi-Fi/Ethernet ছাড়া API unsupported, unknown বা cellular—সব অবস্থায় manifest fetch হয় না; UI-তে Wi-Fi প্রয়োজন বার্তা দেখায়।
+  - [x] Source review: Download Manager-এর default Wi-Fi mode-এ unknown network এখন আর confirmation দিয়ে download শুরু করে না; স্পষ্ট error/toast দেখিয়ে block করে।
+  - [x] Source review: Audio download-এর fallback path-এও unknown network আর confirmation দিয়ে bypass করতে পারে না; স্পষ্ট error দেখিয়ে block করে।
+  - [x] Explicit user choice ব্যতিক্রম: Settings-এ Mobile Data চালু করলে বা Ask Every Time mode-এ user confirmation দিলে সেই user-authorized path বজায় থাকে।
+  - [ ] Browser/Android: Network Information API অনুপস্থিত, connection object অনুপস্থিত, type unknown, cellular, offline এবং Wi-Fi/Ethernet—প্রতিটি অবস্থায় update fetch ও audio/content download outcome এবং দৃশ্যমান message পরীক্ষা।
+  - **Blocker:** connected browser/Android runtime নেই; source-level fail-closed logic-কে runtime acceptance হিসেবে ধরা হয়নি।
+- [ ] **03.** Mobile data-তে প্রথমবার PWA খোলার সময় Service Worker registration হয় না; Wi-Fi ফেরার পরে registration ও offline cache recovery পরীক্ষা।
+  - [x] Source review: initial load-এ existing registration থাকলে read হয়; registration না থাকলে Wi-Fi/Ethernet ছাড়া `sw.js` register হয় না। আগের `online` handler শুধু `update.json` check করত—প্রথমবারের registration recover করত না।
+  - [x] Source fix: `qxEnsureServiceWorkerRegistration()` যোগ হয়েছে; secure context + supported Wi-Fi/Ethernet নিশ্চিত হলে existing registration reuse করে, না থাকলে `sw.js` register করে এবং app state-এ registration রাখে। In-flight promise reuse করে duplicate registration attempt কমায়; failure হলে retry-এর সুযোগ রাখে।
+  - [x] Source fix: `online` event এখন registration recovery শেষ হওয়ার পর registration update ও `update.json` check করে; unsupported/unknown/mobile network-এ helper registration করে না।
+  - [ ] Runtime: mobile data-তে প্রথমবার open → no registration/network fetch; Wi-Fi connect → online event → registration/active controller/cache install; reload ছাড়াই recovery যাচাই।
+  - [ ] Runtime: Wi-Fi connect/disconnect rapid sequence, registration failure then retry, already-installed PWA, Android WebView ও offline restart পরীক্ষা।
+  - **Blocker:** real browser/Android network transition ও Service Worker lifecycle runtime নেই; source fix deploy হয়েছে, কিন্তু offline cache recovery প্রমাণিত নয়।
+- [ ] **04.** Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা।
+  - [x] Source matrix: Wi-Fi/Ethernet-এ update manifest check ও নতুন SW registration অনুমোদিত; mobile/offline/unknown-এ update fetch ও নতুন registration block হয়।
+  - [x] Source matrix: Download Manager-এ Wi-Fi/Ethernet অনুমোদিত; cellular default Wi-Fi mode-এ block, explicit Mobile Data/Ask mode user choice অনুযায়ী; unknown default Wi-Fi mode-এ fail-closed।
+  - [x] Source fix: browser `navigator.onLine === false` হলে Network Information API-তে stale `type: wifi` থাকলেও download network state এখন offline/none হিসেবে block হয়।
+  - [x] Source fix: Settings-এর unknown-network helper text আগের confirmation-এর ভুল ইঙ্গিত না দিয়ে এখন download block হওয়ার সঠিক বার্তা দেখায়।
+  - [x] Source fix: Download Manager আগে active job শুধু cellular-এ গেলে pause করত; এখন browser `offline`/`online` event-ও network state refresh করে এবং offline/unknown/unauthorized metered network-এ active job pause করে।
+  - [x] Source fix: paused job resume করার সময় আগে শুধু cellular guard ছিল; এখন no-internet হলে resume block, আর Ask mode-এ unknown/cellular network-এর জন্য explicit consent লাগে।
+  - [ ] Runtime addendum: active download চলাকালে Wi-Fi→offline, Wi-Fi→unknown, Wi-Fi→cellular; offline→online; unknown→Wi-Fi; Mobile/Ask/Wi-Fi settings অনুযায়ী pause/resume এবং partial package/cache integrity পরীক্ষা।
+  - [ ] Runtime matrix: Wi-Fi ও Ethernet-এ update/download/registration; mobile data ও unknown-এ block; offline-এ fetch/download fail এবং cached app/data preservation; প্রতিটি অবস্থায় user-visible message পরীক্ষা।
+  - **Blocker:** browser/device runtime ও DevTools access নেই; source matrix-কে পাঁচ অবস্থার runtime acceptance হিসেবে ধরা হয়নি।
+- [ ] **06.** Fresh install থেকে update পরীক্ষা।
+  - [x] Source review: নতুন origin-এ previous app cache/`UPDATE_SYSTEM_MARKER` না থাকলে SW install `CORE_ASSETS` batch-এ network থেকে fetch করে; required core asset ব্যর্থ হলে নতুন cache delete করে install fail হয়, সব সফল হলে marker লিখে `skipWaiting()` করে।
+  - [x] Source review: fresh install-এ `index.html` meta version ও `update.json` version compare হয়; একই version হলে `available=false`, নতুন version হলে PWA/Android-এ manual update prompt এবং normal browser-এ automatic update path চালু হয়।
+  - [x] Source review: update manifest-এ path, duplicate, byte size ও total size validate হয়; SW আবার scope/origin, core asset coverage ও actual downloaded bytes যাচাই করে।
+  - [x] Source review: update transaction আগের cache copy করে নতুন cache-এ staged update তৈরি করে; failure হলে নতুন cache delete করে, পুরোনো cache activate থাকা পর্যন্ত current app cache হিসেবে থাকে।
+  - [ ] Runtime: cleared site data/fresh profile → online install → SW install/activate/controller → all core assets cached → app reload/offline cold start; same-version manifest-এ false update এবং higher-version manifest-এ correct update prompt পরীক্ষা।
+  - [ ] Runtime: install-এর সময় core asset 404/network failure, quota/storage failure ও first-load network loss; partial cache cleanup এবং retry/fresh install recovery পরীক্ষা।
+  - **Blocker:** fresh browser profile/site-data reset, network interception ও offline cold-start runtime test করা হয়নি; source review install/update success প্রমাণ করে না।
+  - [x] Source review: fresh registration-এ Service Worker প্রথম install-এ `CORE_ASSETS` precache করে, marker লেখে এবং `skipWaiting()` ডাকে; required asset ব্যর্থ হলে নতুন cache delete করে install fail করে।
+  - [x] Source review: app load-এ Wi-Fi/Ethernet শনাক্ত হলে registration-এর পর `update.json` check হয়; সাধারণ browser-এ available update auto-install, installed PWA-তে manual update flow।
+  - [x] Version check: বর্তমান `index.html` app version ও `update.json` manifest version দুটোই `v2.0.359`; বর্তমান production snapshot-এ fresh install-এর পর নতুন version দেখানোর কথা নয়।
+  - [ ] Runtime: clean browser profile-এ fresh install, SW install/activate, সব required core cache, app restart এবং offline cold start পরীক্ষা।
+  - [ ] পুরোনো staged app version থেকে current manifest-এ update available detection, browser auto-update/PWA manual update, controller change ও post-update offline launch পরীক্ষা।
+  - **Blocker:** connected browser/DevTools runtime নেই; current app/manifest version একই হওয়ায় বাস্তব update path যাচাই করতে আলাদা পুরোনো-version staging-ও প্রয়োজন।
+- [ ] **07.** আগের version/cache থেকে current version-এ update পরীক্ষা।
+  - [x] Source review: নতুন SW install-এর সময় previous app cache খুঁজে `UPDATE_SYSTEM_MARKER` থাকলে নতুন SW-কে waiting অবস্থায় রাখে; user update action না দেওয়া পর্যন্ত নতুন app cache activate করে না।
+  - [x] Source review: update message এলে previous cache-এর সব entry নতুন version cache-এ copy হয়; আগের lazy assets-ও revalidate হয়; manifest-এর সব file নতুন করে fetch ও exact byte count যাচাই করে store হয়।
+  - [x] Source review: root `index.html` response update হলে `./` navigation cache-ও একই response দিয়ে replace হয়; marker write ও `skipWaiting()` কেবল সব file সফল হওয়ার পরে।
+  - [x] Source review: সফল activation-এ `cleanOldCaches()` পুরোনো `quranix-*` app cache মুছে, কিন্তু full-surah audio cache বাদ দেয়; ব্যর্থ update-এ staging cache delete হয় এবং waiting worker পুরোনো active cache replace করে না।
+  - [ ] Runtime: আগের version-এর populated cache + marker → নতুন deploy → waiting worker → manual update → controllerchange/reload → নতুন version ও cached content যাচাই; পুরোনো lazy asset, downloaded audio cache এবং local user data অক্ষত কি না পরীক্ষা।
+  - [ ] Runtime: update চলাকালে server 404/byte mismatch/connection loss → old version usable; retry → successful update; old app cache cleanup ও quota pressure পরীক্ষা।
+  - **Blocker:** real two-version deployment, Cache Storage inspection ও Service Worker lifecycle runtime test হয়নি; source-level cache-copy flow-কে successful migration বলা যাচ্ছে না।
+  - [x] Source review: manual updater পুরোনো registration-এর waiting/installing worker শনাক্ত করে; প্রয়োজন হলে `registration.update()` চালায় এবং worker ready না হলে timeout/error দেয়।
+  - [x] Source review: update worker পুরোনো app cache-এর entry নতুন cache-এ copy করে; আগে cached lazy asset revalidate করে; manifest-এ সব required core asset আছে কি না যাচাই করে।
+  - [x] Source review: প্রতিটি update file-এর URL scope, duplicate ও expected byte size validate হয়; সব file সফল হলে marker লিখে `skipWaiting()`; activation-এ পুরোনো app cache cleanup হয়।
+  - [x] Source review: update ব্যর্থ হলে নতুন cache delete হয়; পুরোনো active worker/cache activation না হওয়া পর্যন্ত অক্ষত থাকে—runtime failure recovery এখনো প্রমাণিত নয়।
+  - [ ] Runtime: আগের deployed version-এর populated cache-সহ PWA/browser খুলে current version update; old cache copy, changed/unchanged files, lazy asset retention, controller change, reload ও offline regression পরীক্ষা। পুরোনো installed PWA/Android WebView থেকে launch ও manual/automatic update UX-ও একই run-এ যাচাই।
+  - [ ] Failure injection: update file fetch/size mismatch/network drop হলে new cache rollback, old app remains usable, retry success পরীক্ষা।
+  - **Blocker:** connected browser/DevTools নেই; পুরোনো populated cache ও controlled update failure-সহ বাস্তব runtime scenario চালানো যায়নি।
+- [ ] **08.** Update চলাকালে network বিচ্ছিন্ন হলে recovery পরীক্ষা।
+  - [x] Source review: update install loop-এর প্রতিটি file `fetch(no-store)`; network error বা non-OK response catch path-এ যায়, staging `CACHE` delete হয় এবং MessagePort-এ `{ok:false,error}` পাঠায়।
+  - [x] Source review: UI failure response-এ progress button আবার enable হয়, progress reset হয় এবং retry label দেখায়; পুরোনো active controller/cache untouched থাকে।
+  - [x] Source review: failed update-এর waiting worker-এ `registration.waiting` থাকলে retry flow সেটিকেই reuse করে; worker message handler আবার manifest file list fetch করতে পারে।
+  - [x] Source risk: UI MessageChannel response-এর জন্য ১২০ সেকেন্ড timeout আছে; timeout হলে UI retry দেখালেও SW-এর চলমান fetch নিজে abort হয় না। Retry/late reply overlap বাস্তবে পরীক্ষা দরকার।
+  - [ ] Runtime: update-এর মাঝখানে airplane mode/network loss, server 5xx/404, timeout; old app reload/offline use; Wi-Fi ফেরার পর retry; no duplicate/partial cache ও final controller/version যাচাই।
+  - [ ] Runtime: ১২০ সেকেন্ডের বেশি সময় নেওয়া file/slow network-এ UI timeout বনাম SW completion; timeout-এর পরে retry দিলে overlapping update বা stale progress হয় কি না পরীক্ষা।
+  - **Blocker:** controlled network throttling/disconnect এবং Cache Storage runtime inspection নেই; recovery ও old-version safety live-এ প্রমাণিত নয়।
+  - [x] Source review: update file fetch ব্যর্থ/response non-OK হলে SW update handler error path-এ যায়; নতুন cache delete করে failure response পাঠায়।
+  - [x] Source review: partial download-ও cache rollback-এর আওতায়; client error status দেখায়, retry button সক্রিয় করে এবং reload করে না।
+  - [x] Source review: নতুন worker সফলভাবে marker লিখে `skipWaiting()` না করা পর্যন্ত activation হয় না; ফলে ব্যর্থ update-এ পুরোনো active worker/cache থাকার কথা।
+  - [ ] Runtime failure injection: update file download-এর মাঝখানে network বিচ্ছিন্ন; partial cache delete, old version usable, UI error/retry এবং network ফেরার পর retry success পরীক্ষা।
+  - [ ] Runtime: network বিচ্ছিন্ন থাকা অবস্থায় app reload/offline navigation এবং recovery শেষে version/controller/cache consistency পরীক্ষা। failure/retry UI, পুনরায় update চালালে সফল completion এবং duplicate/partial cache না থাকার বিষয়ও যাচাই।
+  - **Blocker:** connected browser/DevTools ও controllable network throttling নেই; source rollback logic runtime-এ যাচাই করা যায়নি।
+- [ ] **09.** Update-এর পর Quran data, Tafsir, Hadith, Cloud Sync, font ও icon load পরীক্ষা।
+  - [x] Source review: Quran data (`quran-data.js`), Tafsir group index/module, Hadith module, Cloud Sync module, primary Bengali/Arabic fonts এবং app icons `CORE_ASSETS`-এ; update manifest validator-এ সব core asset অন্তর্ভুক্ত থাকা বাধ্যতামূলক।
+  - [x] Source review: Tafsir text-এর read order local cache → downloaded offline package → external CDN; CDN unavailable হলে cache/package ছাড়া Tafsir text পাওয়া যাবে না।
+  - [x] Source review: six-book Hadith corpus app shell-এ bundled নয়; Hadith loader downloaded local package path ব্যবহার করে, তাই package download ছাড়া offline full collection availability ধরে নেওয়া যাবে না।
+  - [x] Source review: Cloud Sync JavaScript app shell-এ cache হয়, কিন্তু Google Identity/Drive API ও OAuth script external network নির্ভর; offline-এ local Quranix features চালু থাকলেও cloud sign-in/backup/restore সম্ভব নয়।
+  - [x] Source review: secondary Arabic/Bengali fonts ও extra icons `LAZY_ASSETS`; নতুন install-এ প্রথম ব্যবহারের সময় cache-first, update-এ আগের cached lazy asset revalidate/copy হয়। সব lazy font/icon fresh install-এ আগেই cache হয় না।
+  - [ ] Runtime: update শেষে online ও airplane mode-এ Quran/translation, downloaded Tafsir, Hadith package, Cloud Sync offline messaging, primary/secondary font fallback, Material/Islamic icons ও app icon render পরীক্ষা।
+  - [ ] Runtime: update-এর পর previously downloaded package, Tafsir cache ও lazy fonts/icons অক্ষত আছে কি না; missing package/uncached asset-এ সঠিক fallback/error পরীক্ষা।
+  - **Blocker:** real update + online/offline browser/Android acceptance test হয়নি; Cloud Sync-এর online-only behavior ও Hadith/Tafsir package prerequisite UI-তে যাচাই বাকি।
+  - [x] Source review: বর্তমান `update.json`-এ `quran-data.js`, Tafsir JS/group index, Hadith loader ও একাধিক Hadith data chunk, `js/cloud-sync.js`, font এবং icon asset আছে।
+  - [x] Source review: update manifest validation file path/size ও required core asset membership যাচাই করে; SW successful update-এ downloaded response cache-এ রাখে।
+  - [ ] Runtime: update-এর আগে/পরে Quran Arabic/translation, Tafsir, Hadith chapters/details, Cloud Sync UI, Bengali/Arabic fonts এবং PWA icons load/render regression পরীক্ষা।
+  - [ ] Offline runtime: update শেষে app restart ও offline cold start করে Quran/Tafsir/Hadith এবং bundled fonts/icons cached availability যাচাই।
+  - **সীমাবদ্ধতা:** manifest-এ কিছু Hadith chunk থাকা মানে সব collection/chapter update bundle-এ থাকা নয়; full data coverage আলাদা করে runtime/manifest audit-এ যাচাই করতে হবে।
+  - **Blocker:** connected browser/DevTools runtime নেই; update-এর পর feature-level ও offline regression চালানো হয়নি।
+- [ ] **10.** Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে waiting worker আটকে যায় কি না যাচাই।
+  - [x] Source review: `sw.js` cache key, `index.html` `qx-app-version` meta ও `update.json` version বর্তমানে একই `v2.0.359`; `validate:update` তিনটির mismatch হলে validation fail করে।
+  - [x] Source review: existing manual-updater marker থাকলে নতুন SW install handler ইচ্ছাকৃতভাবে `skipWaiting()` করে না; worker waiting থাকে এবং user-triggered update message সফল হলে তবেই `skipWaiting()` করে।
+  - [x] Source review: app update UI manifest version-এর সঙ্গে current HTML meta version compare করে; manifest version সমান হলে update available নয়। ফলে শুধু `sw.js` cache key bump করলে validator mismatch আটকাবে, কিন্তু validator bypass করে deploy করলে waiting worker update prompt ছাড়াই আটকে থাকতে পারে।
+  - [x] Source review: successful update-এ `controllerchange` listener, reload এবং নতুন cache key দিয়ে app shell load হয়; activate event old app cache cleanup ও `clients.claim()` করে।
+  - [x] Release metadata cross-check: `update.json`-এর ৪১টি file entry-র bytes Git tree blob size-এর সঙ্গে মেলানো ও stale ১০টি entry refresh; `size_bytes` total পুনর্গণনা। সব `CORE_ASSETS` manifest-এ আছে এবং HTML/SW/manifest version `v2.0.359` aligned।
+  - [ ] Runtime: current SW active → only cache key bump staging-এ → validator rejection; full synchronized version bump → waiting worker/update prompt → successful update → controller scriptURL/cache name/version ও active client controller যাচাই।
+  - [ ] Runtime: browser tab খোলা/বন্ধ, multiple clients, installed PWA এবং Android WebView-এ waiting worker activation, stale controller ও reload আচরণ পরীক্ষা।
+  - **Blocker:** two-version staging deployment ও browser DevTools-এর controller/cache inspection নেই; synchronized source values mismatch আটকায়, কিন্তু real lifecycle transition পরীক্ষা বাকি।
+  - [x] Source review: নতুন SW-এর install event-এ আগের cache-এ manual-updater marker থাকলে install handler ইচ্ছাকৃতভাবে `skipWaiting()` না ডেকে worker-কে waiting অবস্থায় রাখে; user-confirmed update message সফল হলে তবেই `skipWaiting()` হয়।
+  - [x] Source review: app update availability `update.json` version বনাম app version তুলনা করে; শুধু SW cache key bump এবং app/manifest version অপরিবর্তিত থাকলে update UI available হয় না—waiting worker আটকে থাকার ঝুঁকি আছে।
+  - [ ] Runtime: শুধু SW cache key bump করে app/manifest version অপরিবর্তিত রেখে worker waiting state ও UI আচরণ পরীক্ষা; তারপর version bump-সহ স্বাভাবিক release path পরীক্ষা।
+  - [ ] Runtime: update-এর আগে/পরে active controller script URL, cache key, waiting/active worker ও old cache cleanup DevTools-এ যাচাই।
+  - [x] Source review: `scripts/validate-update-manifest.mjs`-এ `update.json`, `index.html`-এর app version এবং `sw.js`-এর cache version একই না হলে validation fail করে; `npm run validate:update` দিয়ে release-এর আগে mismatch ধরা যায়।
+  - **Blocker:** connected browser/DevTools runtime নেই; waiting/active worker state বাস্তবে যাচাই করা হয়নি।
+- [ ] **11.** Tafsir loading, success, missing data, fetch failure ও error message flow পরীক্ষা।
+  - [x] Source review: সূচি loading/error, text loading/success, 404 missing-content এবং HTTP/fetch failure-এর পৃথক state আছে; offline package/cache/CDN fallback order যাচাই।
+  - [x] Source fix: primary CDN 404-এর পর fallback CDN request network/HTTP failure হলে সেটি আর missing-tafsir হিসেবে ভুলভাবে দেখায় না; প্রকৃত fetch error হিসেবে UI-তে যায়।
+  - [x] Source fix: ayah-row load ব্যর্থ বা empty হলে আগে blank verses area থাকত; এখন দৃশ্যমান error ও retry button আছে। Rejected promise cache থেকেও সরানো হয়, তাই retry নতুন request করতে পারে।
+  - [x] Source fix: `loadSurahAyahs()` empty array resolve করলেও আগে সেটি cache হয়ে থাকত; retry একই empty result পেত। এখন non-array/empty result-কে failure ধরে promise cache থেকে সরানো হয়, retry fresh load করতে পারে।
+  - [ ] Runtime: cached/offline package, CDN success, both CDN 404, primary 404 + fallback network error, HTTP 5xx, ayah JSON failure/empty, rapid surah switching ও retry UI পরীক্ষা।
+  - **Blocker:** connected browser/network-failure simulation নেই; Tafsir-এর success/error/retry flow runtime-এ চালানো হয়নি।
+- [ ] **12.** Tafsir error handler-এর ভেতরে secondary error হয়ে UI আটকে যায় কি না পরীক্ষা।
+  - [x] Source review: Tafsir text failure handler-এ raw text আগে clear হয় এবং একই request sequence হলে error message `copyEl.textContent`-এ বসে; stale request-এর error নতুন page overwrite করে না।
+  - [x] Source review: সূচি failure handler detached root হলে UI touch করে না; connected root-এ `say()` দিয়ে verses ও copy area reset করে error দেখায়। DOM nodes render-এর সময় একবার তৈরি হয় এবং handler bind-এর আগে query করা হয়।
+  - [x] Source review: ayah load failure এখন আলাদা verses error + retry path; retry-র আগে rejected promise cache থেকে delete হয়।
+  - [x] Source review: `showText()` catch path শুধু একই sequence-এ `copyEl.textContent` লেখে; fetch rejection-এর পরে formatting/parser কাজ চালায় না। `showVerses()` catch path error/retry DOM node তৈরি করে; data loader rejection cache entry clear করে।
+  - [x] Source review: `qxTfpLoadGroups()` rejection catch `root.isConnected` guard করে; `say()` শুধু pre-created `versesEl`/`copyEl` ব্যবহার করে এবং stale/detached root-এ আর UI mutation করে না।
+  - [x] Source review: `show()` sequence token increment করে; দ্রুত Surah/part switch হলে আগের text/ayah response নতুন selection-এর UI overwrite করতে পারে না।
+  - [ ] Runtime: malformed/missing DOM node, storage/cache exception, package-store exception, CDN rejection এবং দ্রুত page switch-এর সময় error handler secondary exception ছাড়া UI recover করে কি না পরীক্ষা।
+  - **Blocker:** browser runtime/error injection নেই; source review-এ obvious secondary throw পাওয়া যায়নি, তবে runtime recovery pass করা হয়নি।
+- [ ] **13.** Offline downloaded-package path পরীক্ষা।
+  - [x] Source review: Download Manager-এর package store IndexedDB-backed content API দিয়ে translation, Tafsir, Hadith, Madina Mushaf ও audio package read করে।
+  - [x] Source review: Quran translation loader local downloaded chapter আগে পড়ে; Tafsir loader memory cache → downloaded package → CDN; Hadith loader downloaded local chapter/meta আগে পড়ে, তারপর bundled/online fallback flow ব্যবহার করে।
+  - [x] Source review: Madina Mushaf downloaded 604-page data ও font পেলে local copy ব্যবহার করে; Indo-Pak 610-page data core asset/SW cache থেকে আসে। Audio downloaded-file path আলাদা cache/native storage-এ।
+  - [x] Source review: package verification translation/Tafsir-এর 114 surah ayah count, Madina page count/font size ও audio ayah coverage যাচাই করে; incomplete record চিহ্নিত করে।
+  - [x] Source fix: verification আগে translation/Tafsir-এ শুধু row count দেখত; এখন translation-এর sequential `no` + Arabic/Bengali text এবং Tafsir-এর sequential `verse_number`, matching `verse_key` ও string text-ও যাচাই করে। একই count রেখে malformed/empty translation বা malformed Tafsir row থাকলে package incomplete চিহ্নিত হবে।
+  - [ ] Runtime: প্রতিটি package download-এর পর app restart/airplane mode-এ translation, Tafsir, Hadith, Madina Mushaf ও audio open/play; missing/corrupt package fallback ও retry পরীক্ষা।
+  - **সীমাবদ্ধতা:** `verifyPackages()`-এর Mushaf validation কেবল Madina 604-page path দেখে; Indo-Pak package path এই validator-এ নেই।
+  - **Blocker:** browser/Android IndexedDB, Cache Storage ও native storage runtime access নেই; offline package persistence/recovery পরীক্ষা হয়নি।
+- [ ] **14.** Saved Mushaf page থেকে Resume পরীক্ষা।
+  - [x] Source review: Mushaf page navigation `qx_mushaf_page` localStorage-এ page number রাখে এবং `last` record-এ `{t:"m", n, m:layout}` save করে।
+  - [x] Source review: PWA `?action=resume` handler `last.t === "m"` হলে 1–610 boundary validate করে, saved layout string restore করে এবং `qxShowMushafPage(n)` ডাকে।
+  - [x] Source review: Mushaf layout load শেষে saved page number পড়ে `showPage(savedPage)` চালায়; page change হলে position আবার save হয়।
+  - [ ] Runtime: দুই layout-এ মাঝের/শেষ page-এ গিয়ে app close/reopen, Home/Resume shortcut ও reload—সব ক্ষেত্রে একই page ও layout restore পরীক্ষা।
+  - **Blocker:** PWA install/runtime session নেই; saved page থেকে Resume বাস্তবে যাচাই করা হয়নি।
+- [ ] **15.** Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
+  - [x] Source review: `.qx-mushaf-overlay` app back-navigation overlay selector-এ আছে; popstate-এ `qxCloseMushaf()` ডেকে overlay সরানো হয়, body overflow আগের মানে ফেরে।
+  - [x] Source review: Mushaf page navigation internal viewport-এ `scrollTop = 0` করে; underlying document window scroll সরাসরি পরিবর্তন করে না।
+  - [x] Source fix: Mushaf overlay open-এর সময় underlying `reading` snapshot রাখা হয়; close/Back-এ সেটি restore হয়। Mushaf-এর persistent `last` record অপরিবর্তিত থাকে, তাই Resume এখনো সর্বশেষ Mushaf page-এ যায়; reader context restore হওয়ায় scroll save/reader controls-ও আগের context পায়।
+  - [ ] Runtime: Quran reader-এর নির্দিষ্ট ayah/scroll position থেকে Mushaf open → page change → Android/browser Back; previous Quran page/ayah/scroll, reader controls ও next Back behavior যাচাই।
+  - [ ] Runtime: Home/list থেকে Mushaf open ও Back; background scroll এবং `last`/Resume state প্রত্যাশামতো থাকে কি না পরীক্ষা।
+  - **Blocker:** browser/Android Back runtime নেই; সম্ভাব্য `reading`/`last` state mismatch বাস্তবে reproduce করা হয়নি।
+- [ ] **16.** Madani ও Indo-Pak—দুই layout-এ restore; backup-এ Mushaf layout plain string ও page number সঠিকভাবে round-trip হয় কি না যাচাই।
+  - [x] Source review: export-এ `qx_mushaf_layout` JSON string নয়, plain `madina15`/`indopak15` string; `mushafPage` numeric field হিসেবে backup-এ যায়।
+  - [x] Source review: import-এ layout plain string হিসেবে localStorage-এ লেখা হয়; page number JSON-encoded numeric value হিসেবে restore হয়।
+  - [x] Source fix: আগে উভয় layout-এর জন্য page 1–610 গ্রহণ করা হতো; এখন Madina সর্বোচ্চ 604 এবং Indo-Pak সর্বোচ্চ 610 page অনুযায়ী restore validation হয়।
+  - [ ] Runtime: দুই layout-এ মাঝের ও শেষ page backup → clean profile/device restore → app restart; layout plain string, numeric page এবং rendered page মিলিয়ে দেখা।
+  - **Blocker:** browser/Android backup file import ও runtime Mushaf render session নেই; round-trip বাস্তবে যাচাই হয়নি।
+- [ ] **17.** Indo-Pak-এর 610-page ও Madina-এর 604-page boundary-তে saved page, backup restore ও Resume validation।
+  - [x] Source review: renderer-এর `showPage()` loaded layout-এর প্রকৃত `pages.length` অনুযায়ী page 1..N clamp করে; Indo-Pak/Madina data length যথাক্রমে 610/604।
+  - [x] Source review: backup import এখন layout-specific upper bound (Indo-Pak 610, Madina 604) enforce করে।
+  - [x] Source review: Resume handler generic 1–610 গ্রহণ করে; Madina layout-এ 605–610 এলে renderer 604-এ clamp করে এবং page save flow clamped page persist করে।
+  - [ ] Runtime: 1, 604, 605, 610 boundary values—দুই layout-এ direct navigation, saved page, backup export/import, Resume এবং restart পরীক্ষা; invalid page reject/clamp behavior যাচাই।
+  - **Blocker:** দুই layout-এর runtime/device test নেই; boundary round-trip বাস্তবে প্রমাণিত হয়নি।
+- [ ] **18.** Quran surah/ayah resume flow regression পরীক্ষা।
+  - [x] Source review: home Resume card Surah record-এর `last.y` ও `last.ayah` দুটোই `openSurah()`-এ পাঠায়; reader targetAyah অনুযায়ী resume/scroll logic চালায়।
+  - [x] Source fix: PWA `?action=resume` shortcut আগে শুধু `last.y` পাঠাত, ayah-level target হারাত; এখন `last.ayah || 0`-ও পাঠায়।
+  - [x] Source review: Juz Resume `last.n` ও `last.y` restore করে; invalid Surah/Juz number shortcut handler-এ reject হয়।
+  - [ ] Runtime: Surah home Resume, PWA shortcut Resume, ayah target, manual scroll position, Juz Resume এবং app restart regression পরীক্ষা।
+  - **Blocker:** installed PWA/browser runtime নেই; Resume flow বাস্তবে চালানো হয়নি।
+- [ ] **19.** Header/footer show-hide করলে page position অক্ষুণ্ণ থাকে কি না পরীক্ষা।
+  - [x] Source review: Reader Focus toggle শুধু `qx-reader-focus` body class বদলায়; CSS-এ reader header ও `#nav` hide হয়, reader content DOM reorder বা replace হয় না।
+  - [x] Source review: focus class toggle-এ reader rerender নেই; তবে header/nav `display:none` হওয়ায় content-এর viewport offset বদলাতে পারে—শুধু scrollY অপরিবর্তিত থাকা visual position preservation নিশ্চিত করে না।
+  - [x] Source fix: shared `qxSetReaderFocus()` এখন visible ayah-এর viewport top আগে/পরে মেপে layout shift-এর delta scroll position-এ compensate করে; focus button, reading-mode setter এবং manual-scroll-এ focus exit একই helper ব্যবহার করে।
+  - [ ] Runtime: reader-এর top/middle/bottom position-এ focus mode on/off, header/footer visibility, audio bar/floating controls ও ayah alignment পরীক্ষা।
+  - [ ] Runtime: keyboard toggle, auto-scroll চলাকালে focus mode, manual scroll এবং orientation/viewport change-এর পর position preservation পরীক্ষা।
+  - **Blocker:** live browser/mobile viewport runtime নেই; visual position stability পরীক্ষা হয়নি।
+- [ ] **31.** Word-by-Word lookup, diacritics stripping ও prefix fallback regression test।
+  - [x] Source review: Quran ayah word span-এ click করলে Quran.com API cache lookup হয়; API missing/English meaning হলে local Bengali fallback dictionary ব্যবহৃত হয়; Hadith/Dua text-এ feature প্রয়োগ হয় না।
+  - [x] Source fix: diacritics stripping আগে U+064B–0652 ও কয়েকটি mark বাদ দিত; এখন U+064B–065F এবং Quranic annotation marks U+06D6–06ED-ও normalize করে, dagger alif/wasla/tatweel handling বজায় থাকে।
+  - [x] Source fix: prefix fallback comment-এ `من` ছিল কিন্তু implementation-এ ছিল না; এখন `من` prefix removal candidate যোগ হয়েছে।
+  - [ ] Runtime regression: harakat/annotation marks-সহ একই শব্দ, wasla/alif normalization, `ال`/`وال`/`و`/`ف`/`ب`/`ل`/`من` prefix variants, API cache hit/miss, English API meaning ও missing-word fallback পরীক্ষা।
+  - [x] Duplicate checklist consolidation: একই Word-by-Word dictionary regression-এর Task #49 এই task-এর সঙ্গে merge করা হয়েছে; আলাদা duplicate entry রাখা হয়নি।
+  - [x] Task #32 closeout: pre-change baseline-এর সঙ্গে `QX_DICT150`-এর ১৫০টি entry এবং category array exact match; Word-by-Word helper change `js/apps.js`-এ সীমাবদ্ধ, `quran-data.js`/dictionary data untouched।
+  - [ ] Runtime scope (merged #49): feature on/off, Surah/Juz navigation, ayah re-render, previous/next word, API cache hit/miss, Bengali fallback, missing word এবং Hadith/Dua exclusion পরীক্ষা।
+  - **Blocker:** live Quran reader interaction ও API/cache runtime test করা হয়নি; source changes-কে regression pass বলা হয়নি।
+- [ ] **33.** Mode switch, Surah open, Juz open ও prayer alert behavior regression test।
+  - [x] Source review: Quran grid/list mode `qxListView` localStorage-এ persist হয়; নতুন Surah/topic/dictionary list render-এ saved mode apply হয়, live toggle সব `.surah-grid`-এ class ও accessible label/pressed state update করে।
+  - [x] Source review: Surah ও Juz open wrapper একবার reader history entry push করে; reader load-এ render token stale async result আটকায়, Surah target ayah এবং explicit scroll restore আলাদা পথে handle হয়।
+  - [x] Source review: app mode switch `setMode()`-এ history state manage হয়; Quran-এ ফিরলে mode/reader history entries pop হয়। Reading-mode setter scroll position capture করে; app init পুরোনো non-normal mode reset করে, তাই পুরোনো saved focus/mushaf mode-এ আটকে থাকে না।
+  - [x] Source review: prayer alerts enabled + per-prayer flags + calculated local prayer time মিললে 5-second interval-এ check হয়; sunrise বাদ, `lastTriggeredKey` একই দিনে একই prayer দ্বিতীয়বার ring আটকায়; sound/toast/notification আলাদা trigger path-এ।
+  - [ ] Runtime: grid↔list switch, Quran tabs↔Surah/Juz, rapid Surah/Juz switching, reader Back, saved scroll/ayah restore এবং app restart পরীক্ষা।
+  - [ ] Runtime: prayer alert enabled/disabled, individual prayer toggle, sound modes, permission denied/granted, foreground/background, app resume এবং একই prayer duplicate suppression পরীক্ষা।
+  - **সীমাবদ্ধতা:** alert check-এ prayer time পেরোনোর পর 60 সেকেন্ডের window আছে; দীর্ঘ background timer throttling-এ alert miss হতে পারে—বাস্তব device test-এ যাচাই দরকার।
+  - **Blocker:** browser/Android runtime ও notification permission test নেই; source review-কে regression pass ধরা হয়নি।
+  - [x] Source review: reading mode normal/focus/study/mushaf validation ও saved mode handling আছে; non-Mushaf mode change-এর আগে scrollY ধরে requestAnimationFrame-এ restore করে।
+  - [x] Source review: Surah/Juz open render token দিয়ে stale async result আটকায়; `last` position save করে; explicit y থাকলে reader scroll restore করে; load failure-এ error message দেয়।
+  - [x] Source review: prayer alert default off; পাঁচ ওয়াক্তের config sanitize হয়; 5-second check-এ waqt শুরু হওয়ার 60-second window দেখা হয়; `lastTriggeredKey` একই দিন/ওয়াক্তে duplicate alert আটকায়।
+  - [ ] Runtime: normal/focus/study/mushaf switch, Surah/Juz open, rapid switching, saved scroll restore, prayer alert on/off, permission denied, sound mode ও duplicate suppression পরীক্ষা।
+  - **Blocker:** live browser/device, notification permission ও controlled prayer-time test environment নেই; source review runtime regression প্রমাণ করে না।
+- [ ] **34.** সংশ্লিষ্ট feature-এ variable scope/redeclaration regression test।
+  - [x] Source scan: `index.html`-এর ১১টি classic script/data file-এর top-level `const`/`let`/`class` declaration পর্যালোচনা; ১২৫টি declaration-এর মধ্যে cross-file duplicate lexical name পাওয়া যায়নি।
+  - [x] Source review: `js/apps.js`-এর mode/navigation wrapper `openSurah` ও `openJuz`-কে reassign করে; সংশ্লিষ্ট original function binding `js/quran.js`-এ function declaration, lexical `const`/`let` redeclaration নয়।
+  - [x] Source review: Word-by-Word module IIFE-তে `ON`, `DICT`, `stripDiacritics`, `fetchWords` ও sheet state encapsulated; `window`-এ কেবল intended API (`wwOn`, `quranixFetchWords`, `renderAyahArabic`, `toggleWordMode`) প্রকাশ করে।
+  - [x] Source review: `js/apps.js`-এর feature IIFE ও event callback-গুলোর local `let`/`const` global script scope-এ leak করে না; top-level duplicate lexical declaration পাওয়া যায়নি।
+  - [ ] Runtime/parser: production script load order-এ clean browser profile খুলে SyntaxError/Identifier already declared console error, Word-by-Word toggle, Surah/Juz open ও prayer alert initialization পরীক্ষা।
+  - **সীমাবদ্ধতা:** declaration scan static source pattern; এটি পূর্ণ JavaScript parser বা browser execution নয় এবং nested block-এর সব shadowing/temporal-dead-zone issue প্রমাণ/অপ্রমাণ করে না।
+  - **Blocker:** connected browser console/runtime নেই; script parse ও feature interaction acceptance pending।
+  - [x] Source review: এই audit pass-এ নতুন `const`/`let` declarations Tafsir loader/view handler, Mushaf backup restore block ও Android Drive authorization function-এর local/block scope-এ সীমাবদ্ধ; নতুন top-level lexical binding যোগ হয়নি।
+  - [ ] Full JS parse/syntax check ও browser startup-এ duplicate lexical declaration/ReferenceError console regression পরীক্ষা।
+  - **Blocker:** connected browser/Node test runner নেই; manual scope review JavaScript parser/runtime verification-এর বিকল্প নয়।
+- [ ] **35.** Android offline অবস্থায় Tracker font ও assets load হয় কি না পরীক্ষা।
+  - [x] Source review: `prepare-android-web.mjs` পুরো `css/`, `js/`, `data/`, `fonts/`, `icons/`, `images/`, `libs/` folder copy করে; Tracker script ও styles Android `www/` bundle-এ অন্তর্ভুক্ত হওয়ার কথা।
+  - [x] Source review: `index.html`-এ `css/settings.css`/`css/features.css` এবং `js/tracker.js` load order আছে; `sw.js` CORE_ASSETS-এ Tracker script, styles এবং Material Symbols font আছে।
+  - [x] Asset existence: Hind Siliguri 400/500/600/700, Material Symbols Rounded W300 ও Tracker script repository tree-তে উপস্থিত; shared font CSS-এ local relative URL ব্যবহার করে।
+  - [ ] Runtime: Android airplane mode-এ fresh install ও app restart; Tracker home card, full tracker, calendar, statistics, icons এবং Bengali text render; WebView font request/cache miss পরীক্ষা।
+  - **Blocker:** Android WebView/device offline runtime নেই; bundle/source inclusion actual font render guarantee করে না।
+  - [x] Source review: Tracker habit icons Material Symbols glyph; Tracker data/UI-তে external asset fetch dependency পাওয়া যায়নি।
+- [ ] **36.** Tracker localStorage/data bridge ও existing functionality Android runtime-এ পরীক্ষা।
+  - [x] Source review: Tracker-এর unified `qxTrackerStore` সরাসরি WebView `localStorage`-এ `quranix_tracker` রাখে; schema v2 clean/get/update, পুরোনো habits/completions/settings ও Iron Will key থেকে one-time migration আছে।
+  - [x] Source review: Tracker card config, Hifz memory ও Khatam data-ও localStorage key-এ; storage read/write failure catch করা হয়, main tracker write failure-এ Bengali toast দেখায়।
+  - [x] Native bridge review: `MainActivity`-তে Tracker-specific Preferences/storage plugin register নেই; `capacitor.config.json`-এও storage bridge নেই। Tracker-এর বর্তমান persistence path native Preferences নয়, WebView localStorage।
+  - [x] Source fix: legacy migration-এর `iron_will_start`, `iron_will_goal_days`, `iron_will_theme` read আগে `try`-এর বাইরে ছিল; এখন guarded `readLegacyValue()` helper ব্যবহার করে storage access exception হলে নিরাপদে null ফেরায়।
+  - [ ] Runtime: Android device-এ namaz/roza/dhikr/habits/iron goal ও settings write → app force-stop/restart → data persistence; migration marker ও old key retention পরীক্ষা।
+  - [ ] Runtime: localStorage quota/storage unavailable simulation, clear app data বনাম app update, backup/restore এবং Tracker UI-এর existing functionality regression পরীক্ষা।
+  - **Blocker:** Android WebView/device runtime ও storage-failure injection নেই; native Preferences bridge নেই বলে WebView localStorage persistence আলাদাভাবে validate করতে হবে।
+  - [x] Source review: legacy habits/completions/settings ও Iron Will keys unified schema v2-তে one-time migrate হয়; পুরোনো keys untouched থাকে; quota/write failure হলে migration marker লেখা হয় না, পরের start-এ retry সম্ভব।
+  - [x] Source review: Tracker CRUD, schedule, settings, statistics ও Iron Will একই store API ব্যবহার করে।
+- [ ] **37.** Android device-এ app data backup/restore; Mushaf layout/page-সহ local backup round-trip যাচাই।
+  - [x] Source review: AndroidManifest-এ `android:allowBackup="true"`; custom `fullBackupContent`/`dataExtractionRules` manifest reference পাওয়া যায়নি। OS-level backup coverage আলাদা runtime/Android version-এ যাচাই প্রয়োজন।
+  - [x] Source review: app-এর local JSON backup-এ Mushaf layout plain string এবং page number numeric field হিসেবে export হয়; import-এ layout string quoting এড়ানো হয় এবং layout-specific page bound enforce হয়।
+  - [x] Source fix: backup export-এও layout অনুযায়ী page bound validate হয়; Madina 1–604, Indo-Pak 1–610-এর বাইরে/invalid saved page হলে নিরাপদ default page 1 export হয়।
+  - [ ] Android runtime: local export file create/share, app data clear/reinstall বা দ্বিতীয় device-এ import, Mushaf layout/page, notes/bookmarks/progress ও অন্যান্য supported keys round-trip equality পরীক্ষা।
+  - [ ] Android OS backup: Google/Android backup enabled/disabled, device restore ও WebView localStorage restoration আচরণ পৃথকভাবে পরীক্ষা।
+  - **Blocker:** Android device/emulator ও system backup account নেই; native backup এবং app-level export/import কোনোটিই runtime-এ যাচাই হয়নি।
+- [ ] **38.** Invalid/oversized backup, read failure ও storage write failure-এ Restore failure callback, rollback ও UI completion পরীক্ষা।
+  - [x] Source review: import 5 MB limit, FileReader error/invalid JSON/schema early-failure path-এ `onFail` ডাকে; successful path-এ `onDone` আলাদা করে চালায়।
+  - [x] Source review: write-এর আগে সব target localStorage key snapshot; write failure-এ partial keys remove করে captured values ফিরিয়ে দেয়; quota error ও generic storage error-এর পৃথক message আছে।
+  - [x] Source fix: FileReader constructor failure, `readAsText()` synchronous throw এবং read abort—আগে callback ছাড়াই বেরিয়ে যেতে পারত; এখন পৃথক user message-সহ `onFail` path-এ যায়।
+  - [x] Source review: in-memory state update সব storage write সফল হওয়ার পরই হয়; Mushaf layout key plain string হিসেবে restore হয়।
+  - [ ] Runtime fault injection: >5 MB, malformed JSON, invalid schema, FileReader error, localStorage getItem/setItem throw ও quota exceeded; callback exactly-once, rollback equality, UI close/progress verify।
+  - **Blocker:** browser/Android runtime এবং storage fault-injection harness নেই; rollback ও callback execution বাস্তবে পরীক্ষা হয়নি।
+- [ ] **39.** OAuth/Cloud Backup runtime behavior ও token/permission handling পরীক্ষা; Cloud Restore failure হলে pending UI promise আটকে থাকে কি না যাচাই।
+  - [x] Source review: Web GIS sign-in ও Drive appDataFolder OAuth scope আলাদা; Android native plugin authorization path আলাদা; sign-in account বনাম Drive account email mismatch reject হয়।
+  - [x] Source review: Drive 401 response cached token clear করে explicit reauthorization error দেয়; upload/restore error catch/finally-তে UI busy state release হয়।
+  - [x] Source fix: Android authorization path-এ account mismatch check-এর আগে access token global `driveToken`-এ রাখা হচ্ছিল; এখন mismatch হলে token clear করে throw হয়, valid account match-এর পরেই token cache হয়।
+  - [x] Source review: Cloud Restore import callback success/failure-কে Promise resolve/reject করে; `finally` busy state clear করে, তাই import failure-এ pending promise থাকার source path পাওয়া যায়নি।
+  - [ ] Runtime: web/Android sign-in, Drive grant/deny, expired/revoked token, account mismatch, upload, missing backup, invalid backup, restore failure ও sign-out পরীক্ষা।
+  - **Blocker:** Google OAuth test account ও Android plugin runtime নেই; token/permission/restore failure scenario বাস্তবে পরীক্ষা হয়নি।
+- [ ] **40.** Mushaf SVG reference ও Android-generated plain SVG fallback runtime regression পরীক্ষা।
+  - [x] Source review: Mushaf renderer Madina-এর `mushaf-madina-plain.svg`/`rosette.svg` এবং Indo-Pak-এর `mushaf-indopak-plain.svg`/`star.svg` relative path-এ fetch করে।
+  - [x] Source review: Android prepare script `.svg.gz` থাকলে decompress করে matching `.svg` তৈরি ও compressed copy remove করে; compressed source না থাকলে existing plain SVG required হিসেবে verify করে।
+  - [x] Source review: `sw.js` LAZY_ASSETS-এ Mushaf-এর four frame SVG reference আছে; Android bundle-এ images directory copy হয়।
+  - [ ] Android runtime: generated `www/images/`-এ চারটি SVG presence, MIME/load success, airplane-mode-এ Indo-Pak/Madina frame render এবং missing/corrupt compressed/plain source failure behavior পরীক্ষা।
+  - **Blocker:** Android generated bundle/device render runtime নেই; source path matching runtime render নিশ্চিত করে না।
+- [ ] **43.** JavaScript-generated/dynamic asset references resolve হয় কি না পরীক্ষা।
+  - [x] Source review: Mushaf data/meta/frame paths relative `./data`, `./images`, `./fonts`; Android prepare script সংশ্লিষ্ট directories copy করে।
+  - [x] Source review: PDF.js dynamic `import(new URL(..., PDFJS_DIR))` থেকে `libs/pdf.min.mjs`, worker ও `wasm/` assets resolve করে; Android bundle-এ `libs/` directory copy হয়।
+  - [x] Source review: audio URLs manifest-derived; Hadith chapter/meta/chapters URL dynamic হলেও Android bundle-এ chapter directory বাদ—local package বা online fetch path প্রত্যাশিত। Tafsir CDN URL edition slug/surah/ayah থেকে তৈরি হয়।
+  - [ ] Runtime: Android/PWA deployed base path-এ dynamically generated Mushaf SVG, PDF module/worker/WASM, audio manifest/media, Hadith chapter, Tafsir CDN ও theme image references Network panel-এ 404/failed request ছাড়া resolve হয় কি না পরীক্ষা।
+  - **Blocker:** live deployed browser/Android Network panel নেই; source path review runtime URL resolution নিশ্চিত করে না।
+- [ ] **44.** Desktop browser startup, navigation ও console errors পরীক্ষা।
+- [ ] **45.** Mobile browser responsive layout ও navigation পরীক্ষা।
+- [ ] **46.** Tafsir success, loading, missing-data ও network-error states পরীক্ষা।
+- [ ] **47.** Mushaf Resume/Back ও page-position restoration পরীক্ষা।
+- [ ] **48.** Hadith search, chapter navigation ও detail display পরীক্ষা।
+  - [x] Source review: search QX Hadith-এর Arabic/Bengali/source/title, ছয় গ্রন্থের নাম ও chapter name খোঁজে; results escape করে render হয় এবং chapter metadata asynchronous load শেষে বর্তমান query-তে render হয়।
+  - [x] Source review: chapter data load path local package → bundled chapter JSON-like JS parse (execute নয়) ব্যবহার করে; metadata/schema, chapter ID range ও hadith row fields validate হয়; list 20-card pagination/IntersectionObserver ব্যবহার করে।
+  - [x] Source fix: book/chapter navigation async load চলাকালে user অন্য page বা chapter-এ গেলে পুরোনো Promise resolve হয়ে নতুন page overwrite করতে পারত; এখন view token দিয়ে stale book/chapter render বাতিল হয় এবং main Hadith/book-list navigation pending load invalidate করে।
+  - [ ] Runtime: six books search, Arabic/Bengali/source/title search, chapter name search, empty/no-result, offline package, bundled fallback, rapid book/chapter switching, Back ও detail card/bookmark/read actions পরীক্ষা।
+  - **Blocker:** browser/Android Hadith runtime ও offline package dataset নেই; race fix-কে runtime regression pass বলা হয়নি।
+  - [x] Source review: chapter reader title/reference, Arabic/Bengali/English, narrator/grade, bookmark/read/memorize/copy/share controls এবং previous/next detail navigation wiring আছে।
+- [ ] **50.** Online-to-offline transition ও offline cold start পরীক্ষা।
+  - [x] Source review: same-origin GET asset/navigation request cache-first; cached response থাকলে offline/online উভয় অবস্থায় cache থেকে serve হয়; cache miss-এ network fetch, failure-এ HTTP 503।
+  - [x] Source review: fresh SW install-এ required CORE_ASSETS batch-এ precache হয়; required asset ব্যর্থ হলে নতুন cache delete ও install fail; activation-এর পর clients claim হয়।
+  - [x] Source review: navigation query (`?action`, share target) cache key থেকে বাদ যায়; audio media ও Madina Mushaf JSON/font SW fetch cache থেকে intentionally excluded—explicit download/storage path প্রয়োজন।
+  - [ ] Runtime: online page load → airplane mode → internal navigation, Quran/Tafsir/Hadith/Tracker/fonts/icons, reload ও app cold start; cache hit/miss এবং 503 আচরণ পরীক্ষা।
+  - [ ] Runtime: first install-এর সময় network drop, incomplete core cache, online ফিরলে retry/update এবং offline navigation পরীক্ষা।
+  - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
+- [ ] **54.** `npx cap sync android` যাচাই।
+- [ ] **55.** Android Studio থেকে APK build।
+- [ ] **56.** Tracker assets offline পরীক্ষা।
+- [ ] **57.** Mushaf, Tafsir, Hadith ও audio runtime পরীক্ষা।
+- [ ] **58.** Android backup/restore পরীক্ষা।
+- [ ] **59.** Debug/Release build-এ OAuth ও Cloud Backup regression পরীক্ষা।
+- [ ] **60.** Fresh install ও existing PWA update—দুই পথেই smoke test।
+- [ ] **61.** Static, Browser, PWA ও Android verification আলাদাভাবে নিশ্চিত।
+- [ ] **66.** Stats-এর প্রতিটি label কী গণনা করে যাচাই; surah-level history থেকে reading time বা ayah total অনুমান করা যাবে না।
+- [ ] **67.** Backup export/import schema compatibility ও round-trip যাচাই।
+- [ ] **68.** Restore-এর আগে কোন data overwrite হবে তা স্পষ্ট এবং বর্তমান data backup-এর সতর্কতা নিশ্চিত।
+- [ ] **69.** Multi-key import-এ storage write failure simulate করে বিদ্যমান rollback logic runtime-এ যাচাই।
+- [ ] **70.** Signed-out, signed-in, Drive permission denied/expired, offline, quota/error ও account-switch অবস্থায় backup/restore পরীক্ষা।
+- [ ] **71.** Runtime accessibility acceptance — source-level fixes complete; browser runtime verification pending.
+  - [ ] 320px, 360px, 375px ও tablet viewport-এ reader এবং feature pages পরীক্ষা; horizontal overflow/overlap নেই নিশ্চিত করা।
+  - [ ] দীর্ঘ বাংলা label, Arabic text, picker heading/description ও mixed RTL/LTR content wrapping পরীক্ষা।
+  - [ ] Keyboard-only: Tab/Shift+Tab focus order, visible focus, picker open/close, Arrow Up/Down, Enter, Escape এবং focus restoration পরীক্ষা।
+  - [ ] Screen reader: picker label, selected option, result count/no-result live announcement এবং dialog/sheet navigation পরীক্ষা।
+  - [x] Source review: picker search ARIA initialization-order bug সংশোধন; search field visible focus ring; দীর্ঘ picker heading/description wrapping; global focus-visible ও Mushaf control focus styling যাচাই।
+  - [x] Isolated Chromium fixture (320/360/375/768px): long Bangla/Arabic + unbroken token wrapping, no horizontal overflow, search/option keyboard focus visibility, Tab order ও RTL direction pass; এটি production page-এর পূর্ণ runtime acceptance নয়।
+  - [ ] বাস্তব browser + NVDA/VoiceOver/TalkBack-এ acceptance evidence নথিভুক্ত।
+  - **Blocker:** এই কাজের session-এ connected browser extension/originating browser context পাওয়া যায়নি; তাই live viewport, keyboard-only ও screen-reader ফলাফল অনুমান করে pass mark করা হয়নি।
+- [ ] **72.** Light/Dark/System theme contrast এবং user font scaling-এর runtime পরীক্ষা।
+  - [x] Source-level WCAG contrast calculation: light primary/meta 14.16:1 / 7.81:1; dark primary/meta 15.75:1 / 7.85:1; high-contrast light 21:1 / 12.63:1; high-contrast dark 17.17:1 / 13.63:1 — সবই normal text-এর 4.5:1 threshold-এর ওপরে।
+  - [x] themes.json-এর ৮টি home preset-এ text/background ও accent/card contrast পরীক্ষা; text contrast 7.77:1–16.47:1 এবং accent contrast 4.68:1–9.03:1 — sampled foreground/background pair pass।
+  - [x] Source review: System theme media-query change listener, saved Light/Dark/System restore, high-contrast toggle এবং Small/Medium/Lite UI scale (1.04/1.12/1.20) ও Bengali font-size preference wiring পাওয়া গেছে।
+  - [ ] Browser runtime-এ Light/Dark/System switch, high-contrast rendering এবং settings/reader/feature pages-এ font scaling ও clipping পরীক্ষা।
+  - **সীমাবদ্ধতা:** এটি token/preset-এর static contrast audit; সব UI component-এর rendered contrast, image theme, focus/disabled states এবং বাস্তব font scaling layout acceptance নয়।
+- [ ] **75.** Android bundle exclusion ও Hadith/Audio/Mushaf online-offline behavior সম্পূর্ণ runtime acceptance।
+  - [x] `npm run prepare:android`-এর source review: প্রয়োজনীয় web assets কপি; `data/hadith/` ও `data/districts/` বাদ; audio থেকে শুধু manifest কপি, MP3 নয়।
+  - [x] Hadith loader review: প্রথমে local downloaded-package store; package না থাকলে `data/hadith/<collection>/chapter-N.js` fetch। Bundle-এ chapter নেই—তাই package ছাড়া online access লাগে।
+  - [x] Audio loader review: manifest bundled; MP3 bundled নয়। User download-এর পর Cache Storage/IndexedDB বা native download path ব্যবহৃত হয়।
+  - [x] Mushaf source review: Indo-Pak 610-page ও Madina 604-page JSON, metadata এবং SVG frame bundle-এ আছে; Madina downloaded package থাকলে সেটি অগ্রাধিকার পায়।
+  - [x] CI workflow `.github/workflows/verify-android-web-bundle.yml` generated `www/`-তে Hadith/district exclusion, 114-surah manifest, MP3 absence, Mushaf page counts/metadata/SVG যাচাই করে।
+  - [x] GitHub Actions run [#49776777643](https://github.com/quranix/quranix.github.io/actions/runs/49776777643) — completed/success; `npm run prepare:android` ও bundle-content assertions pass।
+  - [ ] Android device/emulator: package ছাড়া Hadith online fetch; package download করে offline Hadith chapter open; app restart-এর পরও package persistence পরীক্ষা।
+  - [ ] Android device/emulator: audio manifest load, একটি surah download, offline playback, interrupted download retry এবং cache/native file persistence পরীক্ষা।
+  - [ ] Android device/emulator: Indo-Pak ও Madina—দুই layout render; প্রথমবার data load, downloaded Madina package, airplane-mode cold start ও page navigation পরীক্ষা।
+  - **Blocker:** এই execution environment-এ Android emulator/device নেই; তাই CI/source audit-কে runtime pass হিসেবে দেখানো হয়নি।
+- [ ] **77.** Service Worker cache behavior-এর সম্পূর্ণ runtime acceptance।
+  - [x] Source review: install-এ `CORE_ASSETS` batch-এ fetch/cache; required core asset ব্যর্থ হলে নতুন cache delete করে install fail।
+  - [x] Source review: `LAZY_ASSETS` প্রথম request-এ cache-first; পরবর্তী SW install/update-এ আগের cache-এ থাকা lazy asset-ই validator (ETag/Last-Modified) দিয়ে revalidate হয়।
+  - [x] Source review: navigation query বাদ দিয়ে cache lookup হয়—PWA shortcut/share URL offline-এ cached app shell খুলতে পারে; `update.json` network-only।
+  - [x] Source review: audio manifest online revalidate করে, network fail হলে cached copy fallback; audio media ও Madina Mushaf data/font SW cache থেকে বাদ, user download path-এর নিয়ন্ত্রণে।
+  - [ ] Fresh install: core asset precache completion, offline cold start এবং required core asset fetch failure-এ install rollback পরীক্ষা।
+  - [ ] Lazy asset: প্রথমবার online load-এর পর offline reload; নতুন SW version-এ cached asset 200/304/failed revalidation path পরীক্ষা।
+  - [ ] Browser DevTools-এ cache contents, active/waiting worker, controller change এবং old cache cleanup পরীক্ষা।
+  - **Blocker:** connected browser/DevTools runtime session নেই; source review-কে runtime pass হিসেবে ধরা হয়নি।
+- [ ] **78.** Local Backup/Restore, Drive authorization, opt-in Auto Backup এবং Mushaf/Tafsir offline paths-এর runtime acceptance।
+  - [x] Source review: local export JSON schema version 5; Android-এ Filesystem + Share, browser-এ Blob download fallback।
+  - [x] Source review: import file 5 MB limit, JSON/app/schema validation, sensitive fields sanitization এবং import-এর আগে সব target localStorage key snapshot।
+  - [x] Source review: multi-key write ব্যর্থ হলে partial keys remove করে captured values rollback; in-memory state কেবল সব write সফল হলে update; failure callback সব early-failure path-এ আছে।
+  - [x] Source review: Restore confirmation-এ current data overwrite ও আগে backup রাখার সতর্কতা; UI-তে audio/translation/tafsir/hadith packages local backup-এ অন্তর্ভুক্ত নয় বলা আছে।
+  - [x] Source review: Google sign-in ও Drive appDataFolder authorization আলাদা; Drive token expiry/permission error handle; Auto Backup default off এবং explicit toggle ছাড়া schedule হয় না।
+  - [x] Source review: Tafsir download IndexedDB content store-এ; Mushaf Madina data/font user-triggered download-এ IndexedDB-তে; reader offline package আগে পড়ে।
+  - [ ] Browser/Android: local export → fresh profile/device-এ import → data equality round-trip; Mushaf layout/page, notes, bookmarks, Hadith progress verify।
+  - [ ] Inject localStorage read/write/quota failure; original keys exact restore, callback/toast, in-memory state ও UI completion verify।
+  - [ ] Drive: signed-out/sign-in, separate authorization grant/deny, expired token/revoke, upload/restore ও account mismatch test।
+  - [ ] Auto Backup: opt-in only, data change debounce, offline pending → online upload, disable stops future upload; account switch behavior test।
+  - [ ] Tafsir ও Madina Mushaf package download → app restart → airplane-mode open; package integrity/missing item recovery test।
+  - **Blocker:** live browser/Android storage এবং Google OAuth/Drive test account runtime access নেই; source audit-কে acceptance pass হিসেবে দেখানো হয়নি।
+- [ ] **83.** Quran data-এর reproducible source ও generation workflow পুনরুদ্ধার।
+  - [x] Audit: root-এর `quran-data.js`-এ DO NOT EDIT BY HAND নির্দেশ; repository-তে source snapshot/generator নেই; `package.json`-এ generation command নেই।
+  - [x] Git history: বর্তমান data restore commit-এ bundle নতুন file হিসেবে যোগ হয়েছে; source/generator সঙ্গে ছিল না।
+  - [x] Bundle attribution: `quran-data.js`-এর `info` field-এ মুহিউদ্দীন খান ও AlQuran Cloud উল্লেখ; README-ও offline translation source হিসেবে AlQuran Cloud উল্লেখ করে।
+  - [x] AlQuran Cloud-এর বর্তমান Terms-এ Quran text সংরক্ষণ/প্রদর্শনের অনুমতি ও source credit চাওয়া হয়েছে; translations-এর copyright translator-এর থাকে এবং republish করলে translator credit দিতে হয়।
+  - [ ] Exact upstream edition IDs, Arabic script edition, response schema ও source snapshot timestamp/hash যাচাই; বর্তমান bundled Arabic/Bengali text-এর সঙ্গে verse-by-verse comparison।
+  - [ ] মুহিউদ্দীন খান translation-এর redistribution/offline bundling-এর উপযুক্ত permission/license নিশ্চিত; শুধু API availability-কে redistribution license ধরা যাবে না।
+  - [ ] Provenance + license + immutable source snapshot স্থাপন; তারপর deterministic generator/validator (114 surah, 6,236 ayah alignment, metadata) তৈরি।
+  - [ ] Generated output বর্তমান `quran-data.js`-এর সঙ্গে documented semantic comparison pass করিয়ে তবেই workflow merge; মূল bundle হাতে edit নয়।
+  - **Blocker:** API terms translation copyright translator-এর বলে; মুহিউদ্দীন খান অনুবাদের offline redistribution-এর নির্দিষ্ট license/permission এখনো নিশ্চিত নয়।
+  - [x] Audit complete: root-এর `quran-data.js`-এ DO NOT EDIT BY HAND নির্দেশ আছে; কিন্তু repository tree-তে Quran source input বা generator script নেই, `package.json`-এ generation command নেই, এবং একমাত্র CI workflow update manifest validation করে।
+  - [x] Git history-তে বর্তমান `quran-data.js` restore commit-এ নতুন file হিসেবে যোগ হয়েছে; একই commit-এ source/generator যোগ হয়নি।
+  - [ ] নির্ভরযোগ্য মূল Arabic ও মুহিউদ্দীন খান বাংলা অনুবাদের উৎস/লাইসেন্স ও exact source snapshot শনাক্ত করে versioned source format স্থাপন।
+  - [ ] deterministic generator + validation command তৈরি; 114 surah, ayah count, Arabic/Bengali alignment এবং metadata যাচাই।
+  - [ ] generator output বর্তমান `quran-data.js`-এর সঙ্গে byte-for-byte বা documented semantic comparison করে তবেই workflow merge; মূল bundle হাতে edit নয়।

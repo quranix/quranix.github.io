@@ -1316,13 +1316,23 @@ function qxStartAutoScroll() {
   qxAutoScrollFrame = requestAnimationFrame(qxAutoScrollTick);
 }
 
+function qxSetReaderFocus(enabled){
+  const anchor = document.querySelector("#app > .ayah") || document.querySelector("#app .ayah");
+  const beforeTop = anchor ? anchor.getBoundingClientRect().top : null;
+  document.body.classList.toggle("qx-reader-focus", !!enabled);
+  if(anchor && anchor.isConnected && Number.isFinite(beforeTop)){
+    const delta = anchor.getBoundingClientRect().top - beforeTop;
+    if(Number.isFinite(delta) && Math.abs(delta) > 0.5) window.scrollBy(0, delta);
+  }
+}
+
 function qxStopAutoScrollByUser() {
   if (!qxAutoScrollEnabled) return;
   qxAutoScrollEnabled = false;
   qxStopAutoScrollFrame();
   qxSaveAutoScroll();
   // When the user scrolls manually, focus mode also turns off so the header and footer are visible again.
-  document.body.classList.remove("qx-reader-focus");
+  qxSetReaderFocus(false);
   document.dispatchEvent(new CustomEvent("qx-auto-scroll-change"));
 }
 
@@ -1425,7 +1435,7 @@ window.addEventListener("scroll", () => {
     sync();
   });
   focus.addEventListener("click", function(){
-    document.body.classList.toggle("qx-reader-focus");
+    qxSetReaderFocus(!document.body.classList.contains("qx-reader-focus"));
     sync();
   });
   home.addEventListener("click", function(){
@@ -3532,7 +3542,7 @@ function qxSyncHeader(){
   function applyMode(mode){
     document.body.classList.remove("qx-mode-normal","qx-mode-focus","qx-mode-study","qx-mode-mushaf");
     document.body.classList.add("qx-mode-" + mode);
-    document.body.classList.toggle("qx-reader-focus", mode === "focus");
+    qxSetReaderFocus(mode === "focus");
     document.body.setAttribute("data-reading-mode", mode);
   }
   function setMode(mode){

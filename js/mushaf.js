@@ -604,6 +604,9 @@
     let loadSequence = 0;
     let mushafResizeObserver = null;
     const previousBodyOverflow = document.body.style.overflow;
+    // The Mushaf updates the global last position, but must not replace an
+    // already-open Quran reader\x27s in-memory reading context when the overlay closes.
+    const previousReading = typeof reading !== "undefined" ? reading : null;
 
     function closeMushaf(){
       loadSequence++;
@@ -613,6 +616,9 @@
       document.removeEventListener("keydown",onMushafKeyDown);
       document.body.classList.remove("qx-mushaf-open");
       if(document.body.style.overflow === "hidden") document.body.style.overflow = previousBodyOverflow;
+      // Keep the Mushaf page in persistent last for Resume, while restoring
+      // the underlying Quran reader context for scroll saving and reader controls.
+      try { if (typeof reading !== "undefined") reading = previousReading; } catch(e) {}
       qxStartAutoScroll();
       if(window.qxCloseMushaf === closeMushaf) delete window.qxCloseMushaf;
     }

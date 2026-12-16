@@ -5708,6 +5708,8 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 }
 
 .qx-picker-heading strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 15px;
   font-weight: 650;
 }
@@ -5776,12 +5778,31 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
   font: inherit;
 }
 
+.qx-picker-search:focus-within {
+  outline: 2px solid var(--qx-main-color, var(--qx-c-teal));
+  outline-offset: 2px;
+  border-color: var(--qx-main-color, var(--qx-c-teal));
+}
+
 .qx-picker-list {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+
+/* Visually hidden live region for picker result announcements. */
+.qx-picker-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .qx-picker-option {
@@ -5813,6 +5834,7 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 }
 
 .qx-picker-option-description {
+  overflow-wrap: anywhere;
   color: var(--qx-muted-color, var(--qx-c-meta));
   font-size: .82em;
 }

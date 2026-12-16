@@ -115,6 +115,7 @@
       search.spellcheck = false;
       search.placeholder = "খুঁজুন...";
       search.setAttribute("aria-label", "তালিকায় খুঁজুন");
+      search.setAttribute("aria-haspopup", "listbox");
       searchWrap.append(searchIcon, search);
       panel.appendChild(searchWrap);
     }
@@ -122,10 +123,16 @@
     const list = document.createElement("div");
     list.className = "qx-picker-list";
     list.id = id + "-list";
+    if (search) search.setAttribute("aria-controls", list.id);
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-label", settings.ariaLabel || settings.title || "অপশন");
+    const resultStatus = document.createElement("div");
+    resultStatus.className = "qx-picker-status";
+    resultStatus.setAttribute("role", "status");
+    resultStatus.setAttribute("aria-live", "polite");
+    resultStatus.setAttribute("aria-atomic", "true");
     anchor.setAttribute("aria-controls", panel.id);
-    panel.appendChild(list);
+    panel.append(list, resultStatus);
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
     anchor.setAttribute("aria-expanded", "true");
@@ -192,15 +199,9 @@
         button.hidden = !!query && !button.dataset.search.includes(query);
       });
       const visible = visibleButtons();
-      const empty = list.querySelector(".qx-picker-empty");
-      if (!visible.length && !empty) {
-        const message = document.createElement("p");
-        message.className = "qx-picker-empty";
-        message.textContent = "কোনো ফলাফল পাওয়া যায়নি";
-        list.appendChild(message);
-      } else if (visible.length && empty) {
-        empty.remove();
-      }
+      resultStatus.textContent = visible.length
+        ? visible.length + "টি অপশন পাওয়া গেছে"
+        : "কোনো ফলাফল পাওয়া যায়নি";
       activeIndex = visible.length ? 0 : -1;
       visible.forEach(function (button, index) {
         button.classList.toggle("is-active", index === activeIndex);
@@ -214,6 +215,7 @@
         if (event.key === "ArrowDown") { event.preventDefault(); setActive(0); }
         else if (event.key === "ArrowUp") { event.preventDefault(); setActive(visibleButtons().length - 1); }
         else if (event.key === "Escape") { event.preventDefault(); closePicker(true); }
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") event.stopPropagation();
       });
     }
 
@@ -234,8 +236,10 @@
       } else if (event.key === "Enter" && document.activeElement.classList.contains("qx-picker-option")) {
         event.preventDefault();
         document.activeElement.click();
-      } else if (event.key === "Tab") {
-        const focusables = Array.from(panel.querySelectorAll("button:not(:disabled), input")).filter(function (el) { return el.getClientRects().length > 0; });
+      } else if (event.key === "Tab" && isMobile) {
+        const focusables = Array.from(panel.querySelectorAll("button:not(:disabled), input")).filter(function (el) {
+          return el.tabIndex >= 0 && !el.hidden && el.getClientRects().length > 0;
+        });
         if (!focusables.length) return;
         const first = focusables[0], last = focusables[focusables.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -1333,8 +1337,9 @@ function renderMySpace(){
       const dayStat=function(key){
         const p=prayers.filter(function(x){return !!(namaz[key]||{})[x[0]];}).length;
         const z=adhkar.filter(function(x){return !!(dhikr[key]||{})[x[0]];}).length;
-        const h=habits.filter(function(x){return !!(x.days||{})[key];}).length;
-        const total=prayers.length+adhkar.length+1+habits.length;
+        const S=window.qxTrackerStore, due=habits.filter(function(x){return !S||S.isDue(x,key);});
+        const h=due.filter(function(x){return !!(x.days||{})[key];}).length;
+        const total=prayers.length+adhkar.length+1+due.length;
         const done=p+z+(roza[key]?1:0)+h;
         return {p:p,z:z,h:h,done:done,total:total,pct:total?Math.round(done/total*100):0};
       };
@@ -4235,7 +4240,7 @@ function renderDua(){
   function isReducedMotion(){ return document.documentElement.hasAttribute("data-reduced-motion") || !!(reducedMotionQuery && reducedMotionQuery.matches); }
   function bind(){
     document.addEventListener("keydown", function(e){
-      if(e.target && (e.target.tagName==="INPUT" || e.target.tagName==="TEXTAREA" || e.target.isContentEditable)) return;
+      if(e.target && (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) || e.target.isContentEditable || (e.target.closest && e.target.closest("[contenteditable='true']")))) return;
       const readerActive = document.body.classList.contains("reader-active");
       if(readerActive){
         if(e.key==="ArrowLeft" || e.key==="ArrowRight"){
@@ -4273,8 +4278,12 @@ function renderDua(){
       }
     }
     applyReducedMotion();
-    if(reducedMotionQuery && reducedMotionQuery.addEventListener){
-      reducedMotionQuery.addEventListener("change", applyReducedMotion);
+    if(reducedMotionQuery){
+      if(typeof reducedMotionQuery.addEventListener === "function"){
+        reducedMotionQuery.addEventListener("change", applyReducedMotion);
+      } else if(typeof reducedMotionQuery.addListener === "function"){
+        reducedMotionQuery.addListener(applyReducedMotion);
+      }
     }
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", bind);
