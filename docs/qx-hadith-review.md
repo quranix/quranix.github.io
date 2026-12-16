@@ -911,3 +911,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 
 - **Records:** 3729, 3730, 3875 and 3949. Added Bengali from their Arabic matn and commentary, retaining the individual chains and grades. Removed the four stale Bengali fallback flags.
 - **Validation:** Chapter 49 now has zero Arabic-empty records and zero schema flags. Tirmidhi schema-flagged 65 → 61. Six-collection totals: Arabic-empty 140; schema-flagged 241.
+
+
+## 4.63 — Tirmidhi 455 and 457: restore the Abu Hurairah Witr report (2026-12-16)
+
+- **Problem:** Both records had empty Arabic fields and Bengali/English text inherited from the preceding Ali narration (Tirmidhi 454); their three `TEXT_EMPTY` flags were stale consequences of the missing Arabic and fallback translations.
+- **Sources:** [HadithBD Sunan at-Tirmidhi 455](https://www.hadithbd.com/hadith/tirmidhi/455), which provides the full Arabic, Bengali text and commentary; [Sunnah.com Jami` at-Tirmidhi 457](https://sunnah.com/tirmidhi:457), Book 3 / Hadith 4, which independently confirms the Arabic matn, Abu Hurairah narration and commentary. The two numbering systems identify the same in-book report.
+- **Changes:** Restored the full Arabic matn and commentary for both local records; replaced the copied Ali narration with a source-based Bengali translation and English rendering. Kept each local hadith number, reference, grades and chapter metadata unchanged; recorded source provenance and cleared only the three stale language flags on each record.
+- **Validation:** Chapter 3 remains 36 records. Records 455 and 457 now have non-empty Arabic/Bengali/English fields and zero schema flags. Tirmidhi Arabic-empty 50 → 48; schema-flagged 61 → 59. Six-collection totals: Arabic-empty 138; schema-flagged 239. This is a source-text repair, not a claim that the two local IDs are separate matn variants.
