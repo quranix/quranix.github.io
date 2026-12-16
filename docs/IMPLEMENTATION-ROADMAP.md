@@ -81,7 +81,12 @@
   - [x] Isolated Chromium fixture (320/360/375/768px): long Bangla/Arabic + unbroken token wrapping, no horizontal overflow, search/option keyboard focus visibility, Tab order ও RTL direction pass; এটি production page-এর পূর্ণ runtime acceptance নয়।
   - [ ] বাস্তব browser + NVDA/VoiceOver/TalkBack-এ acceptance evidence নথিভুক্ত।
   - **Blocker:** এই কাজের session-এ connected browser extension/originating browser context পাওয়া যায়নি; তাই live viewport, keyboard-only ও screen-reader ফলাফল অনুমান করে pass mark করা হয়নি।
-**72.** [ ] Light/Dark/System theme contrast এবং user font scaling পরীক্ষা।
+**72.** [ ] Light/Dark/System theme contrast এবং user font scaling-এর runtime পরীক্ষা।
+  - [x] Source-level WCAG contrast calculation: light primary/meta 14.16:1 / 7.81:1; dark primary/meta 15.75:1 / 7.85:1; high-contrast light 21:1 / 12.63:1; high-contrast dark 17.17:1 / 13.63:1 — সবই normal text-এর 4.5:1 threshold-এর ওপরে।
+  - [x] themes.json-এর ৮টি home preset-এ text/background ও accent/card contrast পরীক্ষা; text contrast 7.77:1–16.47:1 এবং accent contrast 4.68:1–9.03:1 — sampled foreground/background pair pass।
+  - [x] Source review: System theme media-query change listener, saved Light/Dark/System restore, high-contrast toggle এবং Small/Medium/Lite UI scale (1.04/1.12/1.20) ও Bengali font-size preference wiring পাওয়া গেছে।
+  - [ ] Browser runtime-এ Light/Dark/System switch, high-contrast rendering এবং settings/reader/feature pages-এ font scaling ও clipping পরীক্ষা।
+  - **সীমাবদ্ধতা:** এটি token/preset-এর static contrast audit; সব UI component-এর rendered contrast, image theme, focus/disabled states এবং বাস্তব font scaling layout acceptance নয়।
 **73.** [ ] Generated `quran-data.js` হাতে edit না করে source/generation workflow অক্ষুণ্ণ আছে কি না যাচাই।
 **74.** [ ] বিদ্যমান Quran, topics, dictionary, Mushaf ও Tafsir data store পুনর্ব্যবহার; duplicate data store তৈরি হয়নি নিশ্চিত করা।
 **75.** [ ] Android bundle exclusion ও online/offline behavior runtime-এ পরীক্ষা: Hadith remote fetch, audio manifest/download এবং Mushaf downloaded package।
