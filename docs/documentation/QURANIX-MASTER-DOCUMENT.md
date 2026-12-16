@@ -17,6 +17,7 @@ repository status আলাদাভাবে যাচাই করা হয়�
 - `update.json`: `v2.0.353`, 40-file manifest
 - Android: `versionCode 353`, `versionName 2.0.353`
 - সতর্কতা: version label v2.0.353 থাকলেও `main`-এ ওই release label-এর পরেও source commits হয়েছে। তাই এই version string-কে সব পরবর্তী source edit-এর deployed/released status হিসেবে ধরা যাবে না।
+- 2026-12-16 comparison-এ `update.json`-এর byte sizes `js/core.js`, `js/apps.js` ও `js/cloud-sync.js`-এর বর্তমান source size থেকে পুরোনো পাওয়া গেছে। Release metadata/cache update এখনো করা হয়নি।
 
 ### বর্তমান JavaScript loading order
 `index.html`-এ source order:
