@@ -101,6 +101,7 @@
   - [x] Release: existing installed users-এর কাছে code changes পৌঁছাতে `index.html`, `sw.js`, `update.json` bump ও release notes publish।
   - [x] Follow-up release `v2.0.361`: Mushaf backup Resume ও Hadith load-error/retry fix-সহ version metadata ও update notes synchronize; ৪১টি manifest asset size Git blob size থেকে refresh।
   - [x] GitHub Actions [#49784537733](https://github.com/quranix/quranix.github.io/actions/runs/49784537733) — update manifest validation success।
+  - [x] GitHub Actions [#49785851987](https://github.com/quranix/quranix.github.io/actions/runs/49785851987) — `v2.0.361` manifest validation success; সব ৪১ asset size ও version consistency pass।
   - [ ] Runtime: only SW cache key bump staging test → validator rejection; synchronized version bump → waiting worker/update prompt → successful update; controller/cache version ও old cache cleanup যাচাই।
   - [ ] Runtime: open/closed tabs, multiple clients, installed PWA ও Android WebView-এ waiting/active worker transition পরীক্ষা।
   - **Blocker:** two-version staging ও browser DevTools runtime নেই; lifecycle acceptance pending।
@@ -316,6 +317,7 @@
   - [x] GitHub Actions run [#49776777643](https://github.com/quranix/quranix.github.io/actions/runs/49776777643) — completed/success; `npm run prepare:android` ও bundle-content assertions pass।
   - [x] Release `v2.0.361`-এর পর GitHub Actions run [#49784528496](https://github.com/quranix/quranix.github.io/actions/runs/49784528496) — completed/success; latest `index.html`/`sw.js` version-সহ Android web bundle prepare ও assertions pass।
   - [x] Hadith load-error/retry change-এর পর GitHub Actions run [#49785330618](https://github.com/quranix/quranix.github.io/actions/runs/49785330618) — completed/success; Hadith source bundle-এ ঢোকেনি এবং Android web bundle assertions pass।
+  - [x] `v2.0.361` release-এর পর GitHub Actions run [#49785818032](https://github.com/quranix/quranix.github.io/actions/runs/49785818032) — Android web bundle preparation ও generated asset assertions pass।
   - [ ] Android device/emulator: package ছাড়া Hadith online fetch; package download করে offline Hadith chapter open; app restart-এর পরও package persistence পরীক্ষা।
   - [ ] Android device/emulator: audio manifest load, একটি surah download, offline playback, interrupted download retry এবং cache/native file persistence পরীক্ষা।
   - [ ] Android device/emulator: Indo-Pak ও Madina—দুই layout render; প্রথমবার data load, downloaded Madina package, airplane-mode cold start ও page navigation পরীক্ষা।
