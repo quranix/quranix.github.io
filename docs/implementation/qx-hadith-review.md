@@ -1,9 +1,9 @@
 # Quranix Hadith Data Audit & Source Evidence
 
- > এই নথিতে ছয়টি হাদিস-গ্রন্থের data integrity audit, নির্দিষ্ট source evidence এবং unresolved record-সংক্রান্ত তথ্য রাখা হবে। Git source change history history source পরিবর্তনের ইতিহাস হিসেবে ব্যবহৃত হবে; এখানে source change history ID বা পরিবর্তনের log রাখা হবে না। সোর্স-নির্দিষ্ট প্রমাণ না থাকলে তা স্পষ্টভাবে **অজানা/নথিভুক্ত নয়** বলা হবে; সাধারণ collection-level source list-কে কোনো নির্দিষ্ট হাদিসের প্রমাণ হিসেবে দেখানো হবে না।
+> এই নথিতে ছয়টি হাদিস-গ্রন্থের data integrity audit, নির্দিষ্ট source evidence এবং unresolved record-সংক্রান্ত তথ্য রাখা হবে। Git commit history source পরিবর্তনের ইতিহাস হিসেবে ব্যবহৃত হবে; এখানে commit ID বা পরিবর্তনের log রাখা হবে না। সোর্স-নির্দিষ্ট প্রমাণ না থাকলে তা স্পষ্টভাবে **অজানা/নথিভুক্ত নয়** বলা হবে; সাধারণ collection-level source list-কে কোনো নির্দিষ্ট হাদিসের প্রমাণ হিসেবে দেখানো হবে না।
 
 - **Repository:** https://github.com/quranix/quranix.github.io
-- **Log created:** 2026-12-08
+- **Audit baseline started:** 2026-12-08
 - **Coverage started:** Sahih Muslim এবং Sunan Abu Dawud
 - **Status:** প্রাথমিক রেকর্ড; নিচে উল্লেখিত অমীমাংসিত বিষয়গুলো পরবর্তী যাচাইয়ের অপেক্ষায়।
 
