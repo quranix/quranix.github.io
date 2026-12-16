@@ -207,7 +207,6 @@
 - [ ] **50.** Online-to-offline transition ও offline cold start পরীক্ষা।
 - [ ] **51.** পুরোনো installed PWA থেকে update পরীক্ষা।
 - [ ] **52.** Update failure/retry/recovery পরীক্ষা।
-- [ ] **53.** `npm run prepare:android` চালিয়ে generated bundle যাচাই।
 - [ ] **54.** `npx cap sync android` যাচাই।
 - [ ] **55.** Android Studio থেকে APK build।
 - [ ] **56.** Tracker assets offline পরীক্ষা।
