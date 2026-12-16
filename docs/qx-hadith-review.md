@@ -398,3 +398,15 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Hadith 285-এর grading:** Quranix-এ একাধিক grader-এর ভিন্ন/স্বতন্ত্র মূল্যায়ন রাখা হয়েছে; HadithBD page-এর grade এককভাবে বসিয়ে অন্য grading মুছে ফেলা হয়নি।
 - **যাচাইয়ের সীমা:** এই phase-এ collection-wide blank/flag scan এবং audit note-এ আগে চিহ্নিত দুই record-এর source-level review হয়েছে। ৫,২৭৪টি record-এর প্রতিটি শব্দের অনুবাদ/সনদ আলাদা করে সম্পূর্ণ proofread করা হয়নি; তাই সেটিকে দাবি করা হচ্ছে না।
 - **ফল:** Abu Dawud-এর identified data-quality issue-গুলোর মধ্যে 285 ও 300-এর Bengali source provenance নথিভুক্ত; কোনো hadith text, sanad, grade বা reference পরিবর্তন করা হয়নি।
+
+
+## 4.6 — Bukhari: source-verified corrections (2026-12-16)
+
+- **Scope:** Chapter 0-এর চারটি Arabic-empty record source-checked; hadith 5710, 5711, 5774 ও 6174।
+- **5710 ও 5711:** HadithBD Tawheed Publication-এর নির্দিষ্ট record-এ 5709–5711 একই মূল বর্ণনার অন্তর্ভুক্ত বলে Arabic matn মিলিয়ে ar পূরণ; ar_source যোগ। Bengali/English text ও তাদের provenance/flags অপরিবর্তিত, কারণ পৃথক record-এ পূর্ণ অনুবাদ-সামঞ্জস্য নিশ্চিত করা হয়নি।
+- **5774:** HadithBD-এর নির্দিষ্ট 5774 page-এ Arabic, Bengali ও English পাঠ মিলিয়ে দেখা হয়। আগের Bengali/English field-এ 5773-এর দীর্ঘ বর্ণনা auto-filled ছিল; তা 5774-এর স্বতন্ত্র “রোগাক্রান্ত উটকে সুস্থ উটের সঙ্গে মেশানো নয়” বর্ণনা দিয়ে প্রতিস্থাপন করা হয়েছে। তিন ভাষার source marker যোগ এবং এই record-এর schema issue সরানো হয়েছে।
+- **6174:** Dar al-Hadith-এর নির্দিষ্ট 6174 record-এর সঙ্গে Arabic matn মিলিয়ে ar পূরণ ও ar_source যোগ। Bengali field অপরিবর্তিত; English field auto-filled/combined হওয়ায় তার eng flag রাখা হয়েছে।
+- **পরিবর্তিত:** কেবল hadith 5710, 5711, 5774 ও 6174-এর text/provenance/issue metadata। Chapter/reference mapping, record count, grades ও sanad metadata অপরিবর্তিত।
+- **Sources:** https://www.hadithbd.com/hadith/bukhari/5710 ; https://www.hadithbd.com/hadith/bukhari/5774 ; https://daralhadith.net/hadiths/bukhari/6174
+- **Post-correction count:** Bukhari Arabic-empty ৯ → ৫; schema-flagged ৬৩ → ৬২। ছয় collection মিলিয়ে Arabic-empty ১৭৩ → ১৬৯ এবং schema-flagged ৩১৩ → ৩১২।
+- **সীমা:** এটি Bukhari collection-এর পূর্ণ word-by-word verification নয়। বাকি পাঁচটি Arabic-empty record এবং বাকি ৬২টি flagged record-এর source verification বাকি; তাই Phase 2 সম্পূর্ণ ঘোষণা করা হয়নি।
