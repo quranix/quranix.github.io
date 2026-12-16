@@ -964,7 +964,7 @@ async function loadLocalHadithChapter(book, chapterId){
     return __hadithRowsPut(book+':'+chapter, parseLocalHadithText(await res.text()));
   }catch(e){
     console.error('[hadith] load failed', book, chapter, e);
-    return [];
+    throw e;
   }
 }
 
@@ -1052,6 +1052,14 @@ async function openLocalHadithBook(bookId){
     if(viewToken !== __hadithViewToken || window.qxHadithView !== 'book') return;
     if(meta && meta.chapters) chapters = hadithVisibleChapters(bookId, meta.chapters);
   }
+  if(!chapters.length){
+    var unavailable=document.createElement('div'); unavailable.className='note';
+    unavailable.textContent='অধ্যায়ের তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ দিন অথবা হাদিস প্যাকেজ ডাউনলোড করুন।';
+    var retry=document.createElement('button'); retry.type='button'; retry.className='dl-btn ghost';
+    retry.textContent='আবার চেষ্টা করুন'; retry.onclick=function(){ openLocalHadithBook(bookId); };
+    appEl.append(unavailable,retry);
+    return;
+  }
 
   var list=document.createElement('div'); list.style.marginTop='12px';
   chapters.forEach(function(ch){
@@ -1076,7 +1084,19 @@ async function openLocalHadithChapter(bookId, chapterId){
   var viewToken = ++__hadithViewToken;
   if(typeof showOther==='function') showOther('{{i_hadith}} '+(book?book.name:bookId)+' - অধ্যায় '+(typeof toBn==='function'?toBn(chapterId):chapterId)); window.qxHadithView='chapter'; window.qxHadithCtx={bookId:bookId};
   var appEl=document.getElementById('app'); appEl.innerHTML='লোড হচ্ছে…';
-  var loaded = await Promise.all([loadLocalHadithChapter(bookId, chapterId), loadLocalHadithChapters(bookId)]);
+  var loaded;
+  try{
+    loaded = await Promise.all([loadLocalHadithChapter(bookId, chapterId), loadLocalHadithChapters(bookId)]);
+  }catch(error){
+    if(viewToken !== __hadithViewToken || window.qxHadithView !== 'chapter' || !window.qxHadithCtx || window.qxHadithCtx.bookId !== bookId) return;
+    appEl.replaceChildren();
+    var unavailable=document.createElement('div'); unavailable.className='note';
+    unavailable.textContent='এই অধ্যায়ের হাদিস লোড করা যায়নি। ইন্টারনেট সংযোগ দিন অথবা হাদিস প্যাকেজ ডাউনলোড করুন।';
+    var retry=document.createElement('button'); retry.type='button'; retry.className='dl-btn ghost';
+    retry.textContent='আবার চেষ্টা করুন'; retry.onclick=function(){ openLocalHadithChapter(bookId,chapterId); };
+    appEl.append(unavailable,retry);
+    return;
+  }
   if(viewToken !== __hadithViewToken || window.qxHadithView !== 'chapter' || !window.qxHadithCtx || window.qxHadithCtx.bookId !== bookId) return;
   var hadiths = loaded[0];
   var chapters = loaded[1];

@@ -1129,8 +1129,14 @@ function qxCleanGestures(source){
   return out;
 }
 function qxCleanLast(source){
-  if(!source || typeof source!=="object" || Array.isArray(source) ||
-     !["s","j"].includes(source.t) || !Number.isInteger(source.n)) return undefined;
+  if(!source || typeof source!=="object" || Array.isArray(source) || !Number.isInteger(source.n)) return undefined;
+  if(source.t==="m"){
+    if(source.m!=="indopak15" && source.m!=="madina15") return undefined;
+    const max=source.m==="madina15"?604:610;
+    if(source.n<1 || source.n>max) return undefined;
+    return {t:"m",n:source.n,m:source.m};
+  }
+  if(source.t!=="s" && source.t!=="j") return undefined;
   const max=source.t==="s"?114:30;
   if(source.n<1 || source.n>max) return undefined;
   return {t:source.t,n:source.n};
@@ -1696,6 +1702,7 @@ function qxSafeParseBackup(raw){
     if(d.notes !== undefined) d.notes = qxCleanNotes(d.notes);
     if(d.highlights !== undefined) d.highlights = qxCleanHighlights(d.highlights);
     if(d.readingHistory !== undefined) d.readingHistory = qxCleanReadingHistory(d.readingHistory);
+    if(d.last !== undefined) d.last = qxCleanLast(d.last) || null;
     if(d.reading !== undefined) d.reading = qxCleanLast(d.reading) || d.reading;
     if(d.qx_last_audio !== undefined) d.qx_last_audio = qxCleanAudioLast(d.qx_last_audio);
     if(d.qx_audio_speed !== undefined && (!Number.isFinite(d.qx_audio_speed) || d.qx_audio_speed < 0.25 || d.qx_audio_speed > 2)) d.qx_audio_speed = undefined;
@@ -1754,7 +1761,7 @@ function importUserBackup(file, onDone, onFail){
     const add = (key, value) => entries.push([key, value]);
 
     { const sv = qxSavedFromBackup(d); if(sv) add("saved", sv); }
-    if(d.last && (d.last.t === "s" || d.last.t === "j") && Number.isFinite(d.last.n)) add("last", d.last);
+    if(d.last) add("last", d.last);
     if(d.reading && typeof d.reading === "object") add("reading", d.reading);
     if(d.notes && typeof d.notes === "object" && !Array.isArray(d.notes)) add("notes", d.notes);
     if(d.highlights && typeof d.highlights === "object") add("highlights", d.highlights);
@@ -1843,7 +1850,7 @@ function importUserBackup(file, onDone, onFail){
       window.quranixHifz.setMem(d.hifzMem);
     }
     { const sv = qxSavedFromBackup(d); if(sv) saved = sv; }
-    if(d.last && (d.last.t === "s" || d.last.t === "j") && Number.isFinite(d.last.n)) last = d.last;
+    if(d.last) last = d.last;
     if(d.notes && typeof d.notes === "object" && !Array.isArray(d.notes)) ayahNotes = d.notes;
     if(d.goal && Array.isArray(d.goal.readKeys)) goalData = d.goal;
     if(d.tasbih && d.tasbih.c && typeof d.tasbih.c === "object") ts = d.tasbih;

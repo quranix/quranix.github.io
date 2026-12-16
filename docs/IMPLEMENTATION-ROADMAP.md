@@ -44,7 +44,7 @@
   - **Blocker:** fresh browser profile/site-data reset, network interception ও offline cold-start runtime test করা হয়নি; source review install/update success প্রমাণ করে না।
   - [x] Source review: fresh registration-এ Service Worker প্রথম install-এ `CORE_ASSETS` precache করে, marker লেখে এবং `skipWaiting()` ডাকে; required asset ব্যর্থ হলে নতুন cache delete করে install fail করে।
   - [x] Source review: app load-এ Wi-Fi/Ethernet শনাক্ত হলে registration-এর পর `update.json` check হয়; সাধারণ browser-এ available update auto-install, installed PWA-তে manual update flow।
-  - [x] Version check: বর্তমান `index.html` app version ও `update.json` manifest version দুটোই `v2.0.359`; বর্তমান production snapshot-এ fresh install-এর পর নতুন version দেখানোর কথা নয়।
+  - [x] Version check: বর্তমান `index.html` app version ও `update.json` manifest version দুটোই `v2.0.361`; বর্তমান production snapshot-এ fresh install-এর পর নতুন version দেখানোর কথা নয়।
   - [ ] Runtime: clean browser profile-এ fresh install, SW install/activate, সব required core cache, app restart এবং offline cold start পরীক্ষা।
   - [ ] পুরোনো staged app version থেকে current manifest-এ update available detection, browser auto-update/PWA manual update, controller change ও post-update offline launch পরীক্ষা।
   - **Blocker:** connected browser/DevTools runtime নেই; current app/manifest version একই হওয়ায় বাস্তব update path যাচাই করতে আলাদা পুরোনো-version staging-ও প্রয়োজন।
@@ -93,20 +93,18 @@
   - **সীমাবদ্ধতা:** manifest-এ কিছু Hadith chunk থাকা মানে সব collection/chapter update bundle-এ থাকা নয়; full data coverage আলাদা করে runtime/manifest audit-এ যাচাই করতে হবে।
   - **Blocker:** connected browser/DevTools runtime নেই; update-এর পর feature-level ও offline regression চালানো হয়নি।
 - [ ] **10.** Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে waiting worker আটকে যায় কি না যাচাই।
-  - [x] Source review: `sw.js` cache key, `index.html` `qx-app-version` meta ও `update.json` version বর্তমানে একই `v2.0.359`; `validate:update` তিনটির mismatch হলে validation fail করে।
-  - [x] Source review: existing manual-updater marker থাকলে নতুন SW install handler ইচ্ছাকৃতভাবে `skipWaiting()` করে না; worker waiting থাকে এবং user-triggered update message সফল হলে তবেই `skipWaiting()` করে।
-  - [x] Source review: app update UI manifest version-এর সঙ্গে current HTML meta version compare করে; manifest version সমান হলে update available নয়। ফলে শুধু `sw.js` cache key bump করলে validator mismatch আটকাবে, কিন্তু validator bypass করে deploy করলে waiting worker update prompt ছাড়াই আটকে থাকতে পারে।
-  - [x] Source review: successful update-এ `controllerchange` listener, reload এবং নতুন cache key দিয়ে app shell load হয়; activate event old app cache cleanup ও `clients.claim()` করে।
-  - [x] Release metadata cross-check: `update.json`-এর ৪১টি file entry-র bytes Git tree blob size-এর সঙ্গে মেলানো ও stale ১০টি entry refresh; `size_bytes` total পুনর্গণনা। সব `CORE_ASSETS` manifest-এ আছে এবং HTML/SW/manifest version `v2.0.359` aligned।
-  - [ ] Runtime: current SW active → only cache key bump staging-এ → validator rejection; full synchronized version bump → waiting worker/update prompt → successful update → controller scriptURL/cache name/version ও active client controller যাচাই।
-  - [ ] Runtime: browser tab খোলা/বন্ধ, multiple clients, installed PWA এবং Android WebView-এ waiting worker activation, stale controller ও reload আচরণ পরীক্ষা।
-  - **Blocker:** two-version staging deployment ও browser DevTools-এর controller/cache inspection নেই; synchronized source values mismatch আটকায়, কিন্তু real lifecycle transition পরীক্ষা বাকি।
-  - [x] Source review: নতুন SW-এর install event-এ আগের cache-এ manual-updater marker থাকলে install handler ইচ্ছাকৃতভাবে `skipWaiting()` না ডেকে worker-কে waiting অবস্থায় রাখে; user-confirmed update message সফল হলে তবেই `skipWaiting()` হয়।
-  - [x] Source review: app update availability `update.json` version বনাম app version তুলনা করে; শুধু SW cache key bump এবং app/manifest version অপরিবর্তিত থাকলে update UI available হয় না—waiting worker আটকে থাকার ঝুঁকি আছে।
-  - [ ] Runtime: শুধু SW cache key bump করে app/manifest version অপরিবর্তিত রেখে worker waiting state ও UI আচরণ পরীক্ষা; তারপর version bump-সহ স্বাভাবিক release path পরীক্ষা।
-  - [ ] Runtime: update-এর আগে/পরে active controller script URL, cache key, waiting/active worker ও old cache cleanup DevTools-এ যাচাই।
-  - [x] Source review: `scripts/validate-update-manifest.mjs`-এ `update.json`, `index.html`-এর app version এবং `sw.js`-এর cache version একই না হলে validation fail করে; `npm run validate:update` দিয়ে release-এর আগে mismatch ধরা যায়।
-  - **Blocker:** connected browser/DevTools runtime নেই; waiting/active worker state বাস্তবে যাচাই করা হয়নি।
+  - [x] Source review: `sw.js` cache key, `index.html` `qx-app-version` meta ও `update.json` version একই `v2.0.361`; validator mismatch হলে release reject করে।
+  - [x] Source review: manual-updater marker থাকলে নতুন SW waiting থাকে; user-triggered update message সফল হলে তবেই `skipWaiting()` হয়। Update UI-ও manifest ও app version compare করে।
+  - [x] Source review: শুধু SW cache key bump করলে app/manifest version অপরিবর্তিত থাকায় update prompt আসে না; validator bypass করলে waiting worker আটকে থাকার ঝুঁকি থাকে।
+  - [x] Source review: সফল update-এ `controllerchange`, reload, নতুন cache activation, `clients.claim()` ও old app cache cleanup হয়।
+  - [x] Release metadata: `update.json`-এর ৪১টি asset size Git blob size-এর সঙ্গে মেলানো; সব core asset manifest-এ আছে; version তিন জায়গায় synchronized `v2.0.361`।
+  - [x] Release: existing installed users-এর কাছে code changes পৌঁছাতে `index.html`, `sw.js`, `update.json` bump ও release notes publish।
+  - [x] Follow-up release `v2.0.361`: Mushaf backup Resume ও Hadith load-error/retry fix-সহ version metadata ও update notes synchronize; ৪১টি manifest asset size Git blob size থেকে refresh।
+  - [x] GitHub Actions [#49784537733](https://github.com/quranix/quranix.github.io/actions/runs/49784537733) — update manifest validation success।
+  - [x] GitHub Actions [#49785851987](https://github.com/quranix/quranix.github.io/actions/runs/49785851987) — `v2.0.361` manifest validation success; সব ৪১ asset size ও version consistency pass।
+  - [ ] Runtime: only SW cache key bump staging test → validator rejection; synchronized version bump → waiting worker/update prompt → successful update; controller/cache version ও old cache cleanup যাচাই।
+  - [ ] Runtime: open/closed tabs, multiple clients, installed PWA ও Android WebView-এ waiting/active worker transition পরীক্ষা।
+  - **Blocker:** two-version staging ও browser DevTools runtime নেই; lifecycle acceptance pending।
 - [ ] **11.** Tafsir loading, success, missing data, fetch failure ও error message flow পরীক্ষা।
   - [x] Source review: সূচি loading/error, text loading/success, 404 missing-content এবং HTTP/fetch failure-এর পৃথক state আছে; offline package/cache/CDN fallback order যাচাই।
   - [x] Source fix: primary CDN 404-এর পর fallback CDN request network/HTTP failure হলে সেটি আর missing-tafsir হিসেবে ভুলভাবে দেখায় না; প্রকৃত fetch error হিসেবে UI-তে যায়।
@@ -225,6 +223,7 @@
   - [x] Source review: AndroidManifest-এ `android:allowBackup="true"`; custom `fullBackupContent`/`dataExtractionRules` manifest reference পাওয়া যায়নি। OS-level backup coverage আলাদা runtime/Android version-এ যাচাই প্রয়োজন।
   - [x] Source review: app-এর local JSON backup-এ Mushaf layout plain string এবং page number numeric field হিসেবে export হয়; import-এ layout string quoting এড়ানো হয় এবং layout-specific page bound enforce হয়।
   - [x] Source fix: backup export-এও layout অনুযায়ী page bound validate হয়; Madina 1–604, Indo-Pak 1–610-এর বাইরে/invalid saved page হলে নিরাপদ default page 1 export হয়।
+  - [x] Source fix: backup-এ Mushaf `last` record আগে import allowlist-এ ছিল না; এখন validated layout/page-সহ `{t:"m",n,m}` last position restore হয়, ফলে backup import-এর পর Home Resume card-ও সঠিক Mushaf page/layout দেখায়।
   - [ ] Android runtime: local export file create/share, app data clear/reinstall বা দ্বিতীয় device-এ import, Mushaf layout/page, notes/bookmarks/progress ও অন্যান্য supported keys round-trip equality পরীক্ষা।
   - [ ] Android OS backup: Google/Android backup enabled/disabled, device restore ও WebView localStorage restoration আচরণ পৃথকভাবে পরীক্ষা।
   - **Blocker:** Android device/emulator ও system backup account নেই; native backup এবং app-level export/import কোনোটিই runtime-এ যাচাই হয়নি।
@@ -265,6 +264,7 @@
   - [ ] Runtime: six books search, Arabic/Bengali/source/title search, chapter name search, empty/no-result, offline package, bundled fallback, rapid book/chapter switching, Back ও detail card/bookmark/read actions পরীক্ষা।
   - **Blocker:** browser/Android Hadith runtime ও offline package dataset নেই; race fix-কে runtime regression pass বলা হয়নি।
   - [x] Source review: chapter reader title/reference, Arabic/Bengali/English, narrator/grade, bookmark/read/memorize/copy/share controls এবং previous/next detail navigation wiring আছে।
+  - [x] Source fix: chapter fetch/package failure আগে empty array হয়ে 'এই অধ্যায়ে কোনো হাদিস নেই' দেখাত; এখন failure পৃথক error state ও Retry action দেখায়। Chapter list unavailable হলেও empty list না দেখিয়ে connection/package guidance ও retry দেখায়।
 - [ ] **50.** Online-to-offline transition ও offline cold start পরীক্ষা।
   - [x] Source review: same-origin GET asset/navigation request cache-first; cached response থাকলে offline/online উভয় অবস্থায় cache থেকে serve হয়; cache miss-এ network fetch, failure-এ HTTP 503।
   - [x] Source review: fresh SW install-এ required CORE_ASSETS batch-এ precache হয়; required asset ব্যর্থ হলে নতুন cache delete ও install fail; activation-এর পর clients claim হয়।
@@ -273,7 +273,15 @@
   - [ ] Runtime: first install-এর সময় network drop, incomplete core cache, online ফিরলে retry/update এবং offline navigation পরীক্ষা।
   - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
 - [ ] **54.** `npx cap sync android` যাচাই।
+  - [x] Source review: `capacitor.config.json`-এ `appId=com.dipu.quranix`, `webDir=www`; `prepare:android` generated bundle `www/`-তে রাখে এবং Capacitor Android project উপস্থিত।
+  - [x] CI prerequisite: `npm run prepare:android` + generated bundle assertions সফল (Task #75 CI); এটি `cap sync`-এর বিকল্প নয়।
+  - [ ] Runtime/CI: `npm ci` → `npm run prepare:android` → `npx cap sync android`; generated `android/app/src/main/assets/public` ও plugin registration verify।
+  - **Blocker:** বর্তমান workflow `cap sync` চালায় না; এই execution-এ Android SDK/Gradle runtime চালানো হয়নি।
 - [ ] **55.** Android Studio থেকে APK build।
+  - [x] Source review: Android Gradle project ও wrapper আছে; `app/build.gradle`-এ বর্তমানে `versionCode 353`, `versionName 2.0.353`, যা web release `v2.0.361`-এর চেয়ে পিছিয়ে।
+  - [ ] Release prep: APK build-এর আগে Android `versionCode` monotonic ভাবে বাড়ানো ও `versionName` intended APK release-এর সঙ্গে align করা।
+  - [ ] Runtime/CI: `./gradlew assembleDebug`/Android Studio build, APK artifact existence, package ID/version এবং install-launch পরীক্ষা।
+  - **Blocker:** Gradle/Android SDK build ও device install এখনো চালানো হয়নি।
 - [ ] **56.** Tracker assets offline পরীক্ষা।
 - [ ] **57.** Mushaf, Tafsir, Hadith ও audio runtime পরীক্ষা।
 - [ ] **58.** Android backup/restore পরীক্ষা।
@@ -307,6 +315,9 @@
   - [x] Mushaf source review: Indo-Pak 610-page ও Madina 604-page JSON, metadata এবং SVG frame bundle-এ আছে; Madina downloaded package থাকলে সেটি অগ্রাধিকার পায়।
   - [x] CI workflow `.github/workflows/verify-android-web-bundle.yml` generated `www/`-তে Hadith/district exclusion, 114-surah manifest, MP3 absence, Mushaf page counts/metadata/SVG যাচাই করে।
   - [x] GitHub Actions run [#49776777643](https://github.com/quranix/quranix.github.io/actions/runs/49776777643) — completed/success; `npm run prepare:android` ও bundle-content assertions pass।
+  - [x] Release `v2.0.361`-এর পর GitHub Actions run [#49784528496](https://github.com/quranix/quranix.github.io/actions/runs/49784528496) — completed/success; latest `index.html`/`sw.js` version-সহ Android web bundle prepare ও assertions pass।
+  - [x] Hadith load-error/retry change-এর পর GitHub Actions run [#49785330618](https://github.com/quranix/quranix.github.io/actions/runs/49785330618) — completed/success; Hadith source bundle-এ ঢোকেনি এবং Android web bundle assertions pass।
+  - [x] `v2.0.361` release-এর পর GitHub Actions run [#49785818032](https://github.com/quranix/quranix.github.io/actions/runs/49785818032) — Android web bundle preparation ও generated asset assertions pass।
   - [ ] Android device/emulator: package ছাড়া Hadith online fetch; package download করে offline Hadith chapter open; app restart-এর পরও package persistence পরীক্ষা।
   - [ ] Android device/emulator: audio manifest load, একটি surah download, offline playback, interrupted download retry এবং cache/native file persistence পরীক্ষা।
   - [ ] Android device/emulator: Indo-Pak ও Madina—দুই layout render; প্রথমবার data load, downloaded Madina package, airplane-mode cold start ও page navigation পরীক্ষা।
