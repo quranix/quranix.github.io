@@ -1777,7 +1777,10 @@ try{ qxInitAudioHide(); }catch(e){}
 /* "ended" is listened to on both audio elements (the main one and the preload/crossfade one), so after a swap the new main element also auto-plays. */
 function qxHandleAudioEnded(){
   // [AUDIO: range repeat]
-  if(typeof qxAudioRange!=="undefined" && qxAudioRange && currentPlayIdx >= 0){
+  if(typeof qxAudioRange!=="undefined" && qxAudioRange && qxAudioRangePlaylist !== currentPlaylist){
+    qxClearAudioRange();
+  }
+  if(typeof qxAudioRange!=="undefined" && qxAudioRange && qxAudioRangePlaylist === currentPlaylist && currentPlayIdx >= 0){
     const {start, end, repeat} = qxAudioRange;
     if(currentPlayIdx >= start && currentPlayIdx <= end){
       if(currentPlayIdx < end){
