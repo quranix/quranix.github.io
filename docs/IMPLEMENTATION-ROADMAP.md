@@ -2,19 +2,6 @@
 
 > **Purpose:** এই ডকুমেন্টে Quranix-এর UI/navigation/settings specification, feature architecture, source structure map এবং বর্তমান pending work checklist রাখা হয়েছে। Part A–C স্থায়ী specification/reference; Part D একমাত্র actionable pending list। Git commit history-ই source পরিবর্তনের ইতিহাস।
 
-## Project-wide rules
-
-1. **Offline-first:** মূল ব্যবহারযোগ্যতা ইন্টারনেট ছাড়াই বজায় রাখতে হবে।
-2. **Free:** ব্যবহারকারীর জন্য সব মূল ফিচার বিনামূল্যে থাকবে; hosting-ও বিনামূল্যে রাখার লক্ষ্য বজায় থাকবে।
-3. **Existing source first:** কোনো ফিচার সম্পাদনার আগে বর্তমান source file, function, selector, event ও data flow পর্যালোচনা করতে হবে।
-4. **No duplicate UI or logic:** একই setting, navigation entry, function বা CSS selector অপ্রয়োজনে একাধিক জায়গায় রাখা যাবে না।
-5. **Mobile-first:** ফোনে ব্যবহারকে অগ্রাধিকার দিয়ে responsive layout তৈরি করতে হবে।
-6. **Scoped changes:** নির্দিষ্ট কাজের বাইরে অপ্রয়োজনীয় redesign বা behavior change করা যাবে না।
-7. **Service Worker last:** সব source, data, style ও asset পরিবর্তন শেষ হলে sw.js-এর cache/asset list সর্বশেষে হালনাগাদ করতে হবে।
-8. **Validate honestly:** syntax/static checks এবং বাস্তব browser/device tests আলাদা করে নথিভুক্ত করতে হবে; যে পরীক্ষা হয়নি, সেটি হয়েছে বলা যাবে না।
-
----
-
 # Part A — Implementation Phases
 
 ## Phase 1 — Navigation & Page Structure
