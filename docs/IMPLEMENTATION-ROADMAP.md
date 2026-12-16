@@ -275,7 +275,7 @@
   - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
 - [ ] **54.** `npx cap sync android` যাচাই।
   - [x] Source review: `capacitor.config.json`-এ `appId=com.dipu.quranix`, `webDir=www`; `prepare:android` generated bundle `www/`-তে রাখে এবং Capacitor Android project উপস্থিত।
-  - [x] CI update: Android bundle workflow-এ `npm ci`, `npx cap sync android` ও debug APK build যোগ করা হয়েছে। SDK setup/PATH ও license pipe issues ঠিক; API 37 package identifier `android-37` নয়, preview package `android-37.0` হওয়ায় install command সংশোধন করা হয়েছে। এখন `--channel=3`-এ platform `37.0` + build-tools `37.0.0` install; run [#49787274994](https://github.com/quranix/quranix.github.io/actions/runs/49787274994) queued।
+  - [x] CI update: Android bundle workflow-এ `npm ci`, `npx cap sync android` ও debug APK build যোগ করা হয়েছে। API 37.0 SDK install pass; Capacitor CLI Node 24 চায় বলে workflow Node 22 থেকে 24 করা হয়েছে। latest run [#49787449265](https://github.com/quranix/quranix.github.io/actions/runs/49787449265) চলছে।
   - [x] CI prerequisite: `npm run prepare:android` + generated bundle assertions সফল (Task #75 CI); এটি `cap sync`-এর বিকল্প নয়।
   - [ ] Runtime/CI: `npm ci` → `npm run prepare:android` → `npx cap sync android`; generated `android/app/src/main/assets/public` ও plugin registration verify।
   - **Blocker:** বর্তমান workflow `cap sync` চালায় না; এই execution-এ Android SDK/Gradle runtime চালানো হয়নি।
