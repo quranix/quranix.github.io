@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/prepare-android-web.mjs"
       - "scripts/validate-quran-data.mjs"
+      - "scripts/validate-theme-contrast.mjs"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
@@ -29,6 +30,7 @@ on:
     paths:
       - "scripts/prepare-android-web.mjs"
       - "scripts/validate-quran-data.mjs"
+      - "scripts/validate-theme-contrast.mjs"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
@@ -77,6 +79,8 @@ jobs:
           done < <(git ls-files -z '*.js' '*.mjs')
       - name: Validate Quran data structure
         run: node scripts/validate-quran-data.mjs
+      - name: Validate theme contrast
+        run: node scripts/validate-theme-contrast.mjs
       - name: Prepare Android web bundle
         run: npm run prepare:android
       - name: Verify generated bundle contents
