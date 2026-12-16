@@ -3068,8 +3068,8 @@ function qxHandleShareTarget(){
         type: payload.type || blob.type || "application/octet-stream",
         lastModified: Date.now()
       });
-      const isBackup = /\\.json$/i.test(file.name) ||
-        /^(application\\/json|text\\/json)$/i.test(file.type);
+      const isBackup = /\.json$/i.test(file.name) ||
+        /^(application\/json|text\/json)$/i.test(file.type);
       if (isBackup) {
         if (typeof window.importUserBackup !== "function" || typeof window.qxShowConfirm !== "function") {
           toastMsg("ব্যাকআপ ফাইলটি পাওয়া গেছে, কিন্তু Restore dialog প্রস্তুত নয়। অ্যাপের Backup থেকে Restore ব্যবহার করুন।");
