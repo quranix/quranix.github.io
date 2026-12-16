@@ -44,20 +44,13 @@
   - [ ] Runtime: পুরোনো staged app version থেকে current manifest-এ browser auto-update/PWA manual update, controller change ও post-update offline launch পরীক্ষা।
   - **Blocker:** fresh browser profile/site-data reset, network interception ও offline cold-start runtime test করা হয়নি; current HTML/manifest version একই হওয়ায় higher-version update path যাচাই করতে আলাদা পুরোনো-version staging প্রয়োজন।
 - [ ] **07.** আগের version/cache থেকে current version-এ update পরীক্ষা।
-  - [x] Source review: নতুন SW install-এর সময় previous app cache খুঁজে `UPDATE_SYSTEM_MARKER` থাকলে নতুন SW-কে waiting অবস্থায় রাখে; user update action না দেওয়া পর্যন্ত নতুন app cache activate করে না।
-  - [x] Source review: update message এলে previous cache-এর সব entry নতুন version cache-এ copy হয়; আগের lazy assets-ও revalidate হয়; manifest-এর সব file নতুন করে fetch ও exact byte count যাচাই করে store হয়।
-  - [x] Source review: root `index.html` response update হলে `./` navigation cache-ও একই response দিয়ে replace হয়; marker write ও `skipWaiting()` কেবল সব file সফল হওয়ার পরে।
-  - [x] Source review: সফল activation-এ `cleanOldCaches()` পুরোনো `quranix-*` app cache মুছে, কিন্তু full-surah audio cache বাদ দেয়; ব্যর্থ update-এ staging cache delete হয় এবং waiting worker পুরোনো active cache replace করে না।
-  - [ ] Runtime: আগের version-এর populated cache + marker → নতুন deploy → waiting worker → manual update → controllerchange/reload → নতুন version ও cached content যাচাই; পুরোনো lazy asset, downloaded audio cache এবং local user data অক্ষত কি না পরীক্ষা।
+  - [x] Source review: নতুন SW install-এ previous app cache ও manual-update marker থাকলে worker waiting অবস্থায় থাকে; user update action ছাড়া নতুন cache activate হয় না।
+  - [x] Source review: update worker আগের cache entry copy করে, আগের cached lazy asset revalidate করে, manifest file fetch করে exact byte count যাচাই করে; root `index.html` ও `./` navigation response একসঙ্গে replace করে।
+  - [x] Source review: সব file সফল হলে marker লিখে `skipWaiting()`; activation-এ পুরোনো app cache delete হয়, full-surah audio cache বাদ থাকে; failure-এ নতুন version cache delete হয় এবং পুরোনো active cache অক্ষত থাকে।
+  - [x] Manifest cross-check: Task #06-এ যাচাই করা current manifest-এর সব required core asset ও total byte count worker validation-এর সঙ্গে মেলে।
+  - [ ] Runtime: আগের version-এর populated cache + marker → নতুন deploy → waiting worker → manual update → controllerchange/reload → নতুন version ও cached content যাচাই; lazy asset, downloaded audio cache এবং local user data অক্ষত কি না পরীক্ষা।
   - [ ] Runtime: update চলাকালে server 404/byte mismatch/connection loss → old version usable; retry → successful update; old app cache cleanup ও quota pressure পরীক্ষা।
-  - **Blocker:** real two-version deployment, Cache Storage inspection ও Service Worker lifecycle runtime test হয়নি; source-level cache-copy flow-কে successful migration বলা যাচ্ছে না।
-  - [x] Source review: manual updater পুরোনো registration-এর waiting/installing worker শনাক্ত করে; প্রয়োজন হলে `registration.update()` চালায় এবং worker ready না হলে timeout/error দেয়।
-  - [x] Source review: update worker পুরোনো app cache-এর entry নতুন cache-এ copy করে; আগে cached lazy asset revalidate করে; manifest-এ সব required core asset আছে কি না যাচাই করে।
-  - [x] Source review: প্রতিটি update file-এর URL scope, duplicate ও expected byte size validate হয়; সব file সফল হলে marker লিখে `skipWaiting()`; activation-এ পুরোনো app cache cleanup হয়।
-  - [x] Source review: update ব্যর্থ হলে নতুন cache delete হয়; পুরোনো active worker/cache activation না হওয়া পর্যন্ত অক্ষত থাকে—runtime failure recovery এখনো প্রমাণিত নয়।
-  - [ ] Runtime: আগের deployed version-এর populated cache-সহ PWA/browser খুলে current version update; old cache copy, changed/unchanged files, lazy asset retention, controller change, reload ও offline regression পরীক্ষা। পুরোনো installed PWA/Android WebView থেকে launch ও manual/automatic update UX-ও একই run-এ যাচাই।
-  - [ ] Failure injection: update file fetch/size mismatch/network drop হলে new cache rollback, old app remains usable, retry success পরীক্ষা।
-  - **Blocker:** connected browser/DevTools নেই; পুরোনো populated cache ও controlled update failure-সহ বাস্তব runtime scenario চালানো যায়নি।
+  - **Blocker:** real two-version deployment, Cache Storage inspection ও controlled failure injection runtime test হয়নি; source-level cache-copy flow successful migration প্রমাণ করে না।
 - [ ] **08.** Update চলাকালে network বিচ্ছিন্ন হলে recovery পরীক্ষা।
   - [x] Source review: update install loop-এর প্রতিটি file `fetch(no-store)`; network error বা non-OK response catch path-এ যায়, staging `CACHE` delete হয় এবং MessagePort-এ `{ok:false,error}` পাঠায়।
   - [x] Source review: UI failure response-এ progress button আবার enable হয়, progress reset হয় এবং retry label দেখায়; পুরোনো active controller/cache untouched থাকে।
