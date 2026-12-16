@@ -128,11 +128,16 @@
   - **Local test command (commit `2129a75`):** `npm test` now runs all three validators—Quran structure, theme contrast and update manifest/Android release alignment—so the same release consistency checks can run locally.
   - **Validator strengthened (commits `f2c5f31`, `fecf496`):** `validate:update` এখন manifest version-এর সঙ্গে Android `versionName`, positive `versionCode` এবং CI APK artifact label-ও মিলিয়ে দেখে; PWA/SW/Android release drift ধরা পড়বে। CI run `49798960860` (`fecf496`) passed.
   - [ ] Runtime: APK install-launch, package ID/version on device এবং PWA upgrade/install পরীক্ষা।
+  - [ ] Android native runtime: launcher icon long-press থেকে Resume, Prayer, Qibla ও Tasbih shortcut সঠিক screen খুলছে কি না পরীক্ষা।
+  - [ ] Android native runtime: GPS permission grant/deny, denied অবস্থায় manual location fallback এবং permission পুনরায় grant পরীক্ষা।
+  - [ ] Android native runtime: notification permission ও Alarms & reminders exact-alarm grant/deny; app background/closed/restart অবস্থায় prayer/reminder delivery, duplicate suppression ও changed prayer settings reschedule পরীক্ষা।
+  - [ ] Android native runtime: Files app থেকে PDF/EPUB/TXT/Markdown open, text-only Share এবং EPUB reader handoff পরীক্ষা; long-lived temporary cache cleanup যাচাই।
   - **Android CI integration (commit `6480e90`, run `49799342496`, attempt 2):** `npm test`-এর তিন validator, JavaScript syntax, bundle assertions, Android SDK setup, Capacitor sync, Gradle `assembleDebug` ও APK artifact upload—সব pass করেছে. Maven Central HTTP 429-এর পর job rerun করে build সফল হয়েছে.
   - **Blocker:** CI APK build প্রমাণিত; device install-launch ও Android Studio local build এখনো pending.
 - [ ] **56.** Tracker assets offline পরীক্ষা।
 - [ ] **57.** Mushaf ও Tafsir runtime পরীক্ষা।
 - [ ] **58.** Android backup/restore পরীক্ষা।
+  - [ ] Android: backup export থেকে Share sheet-এ JSON attachment যায়; target app/file provider সেটি খুলতে পারে; import picker দিয়ে restore ও data equality পরীক্ষা।
 - [ ] **59.** Debug/Release build-এ OAuth ও Cloud Backup regression পরীক্ষা।
 - [ ] **60.** Fresh install ও existing PWA update—দুই পথেই smoke test।
 - [ ] **61.** Static, Browser, PWA ও Android verification আলাদাভাবে নিশ্চিত।
