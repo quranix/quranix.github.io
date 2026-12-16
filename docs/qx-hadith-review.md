@@ -793,3 +793,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 1219](https://sunnah.com/tirmidhi/14/18), Book 14 / Hadith 18. The Arabic, English and reference were checked against the source.
 - **Changes:** Added the Bengali translation, including the report and At-Tirmidhi's note about the differing juristic views on selling a Mudabbar. Arabic, English, grades and reference were retained; the source marker was updated and only the stale Bengali flag removed.
 - **Validation:** Chapter 14 now has 117 records and zero Arabic-empty records or schema flags. Tirmidhi schema-flagged count 118 → 117; Arabic-empty remains 63. Six-collection totals: Arabic-empty 153; schema-flagged 297.
+
+
+## 4.46 — Tirmidhi 182 and 405: complete two pending Bengali translations (2026-12-16)
+
+- **Problem:** Both records had complete Arabic text but Bengali fields were explicit translation-pending fallbacks from English.
+- **Sources:** Sunnah.com Jami' at-Tirmidhi 182 (Book 2 / Hadith 34) and 405 (Book 2 / Hadith 258); local Arabic and reference fields were retained.
+- **Changes:** Added Bengali translations from the source Arabic, including the commentary and juristic notes carried in each record. Arabic, English, grades and references were unchanged; source provenance was updated and only the stale Bengali flags removed.
+- **Validation:** Chapter 2 remains 304 records. Its remaining flagged items are 391.2 only; chapter/file and reference checks remain unchanged. Tirmidhi schema-flagged 117 → 115; Arabic-empty remains 63. Six-collection totals: Arabic-empty 153; schema-flagged 295.
