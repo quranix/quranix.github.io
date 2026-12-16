@@ -824,7 +824,7 @@ function qxPreloadKeyForIdx(idx){
 let _crossfadeTimer = null;
 let _crossfadeRaf = null;
 
-// --- Blob revoke, room tone and a real 300 ms crossfade ---
+// --- Blob URL cleanup and a real 300 ms crossfade ---
 function qxIsBlobUrl(u){ return typeof u === 'string' && u.indexOf('blob:') === 0; }
 function qxRevokeBlobUrl(u){ if(qxIsBlobUrl(u)){ try{ URL.revokeObjectURL(u); }catch(e){} } }
 function qxSafeRevokeAudioSrc(aud){
@@ -834,54 +834,6 @@ function qxSafeRevokeAudioSrc(aud){
   }catch(e){}
 }
 
-// Room tone: very low pink noise to avoid dead silence between ayahs
-let qxRoomCtx = null;
-let qxRoomGain = null;
-function qxEnsureRoomTone(){
-  try{
-    if(qxRoomCtx) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if(!AC) return;
-    const ctx = new AC();
-    const gain = ctx.createGain();
-    gain.gain.value = 0;
-    gain.connect(ctx.destination);
-    const len = ctx.sampleRate * 1;
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const ch = buf.getChannelData(0);
-    for(let i=0;i<len;i++){ ch[i] = (Math.random()*2-1) * 0.006; }
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    src.connect(gain);
-    src.start(0);
-    qxRoomCtx = ctx;
-    qxRoomGain = gain;
-  }catch(e){}
-}
-let _qxRoomSuspendTimer = null;
-function qxRoomToneFade(to, durMs){
-  try{
-    // Silence: never create a context just to turn it down, and park a running one afterwards
-    // (a running context with its looping noise keeps the audio thread and battery busy).
-    if(to <= 0 && !qxRoomCtx) return;
-    qxEnsureRoomTone();
-    if(!qxRoomCtx || !qxRoomGain) return;
-    if(_qxRoomSuspendTimer){ clearTimeout(_qxRoomSuspendTimer); _qxRoomSuspendTimer = null; }
-    if(to > 0 && qxRoomCtx.state === 'suspended') qxRoomCtx.resume().catch(()=>{});
-    const g = qxRoomGain.gain;
-    const now = qxRoomCtx.currentTime;
-    g.cancelScheduledValues(now);
-    g.setValueAtTime(g.value, now);
-    g.linearRampToValueAtTime(to, now + durMs/1000);
-    if(to <= 0){
-      _qxRoomSuspendTimer = setTimeout(() => {
-        _qxRoomSuspendTimer = null;
-        try{ if(qxRoomCtx && qxRoomCtx.state === 'running') qxRoomCtx.suspend().catch(()=>{}); }catch(e){}
-      }, durMs + 60);
-    }
-  }catch(e){}
-}
 
 let _qxPreloadToken = 0;
 function qxPreloadNextAyah(){
@@ -1579,7 +1531,7 @@ function stopAudio(){
   document.body.classList.remove('qx-audio-open');
   window.qxHideSharedAudioFloat('ayah');
   currentPlayIdx = -1;
-  qxRoomToneFade(0, 150);
+
   const statusEl = document.getElementById('audioStatus');
   if(statusEl) statusEl.textContent = '';
   document.querySelectorAll(".ayah.playing").forEach(el => el.classList.remove("playing"));
@@ -1899,7 +1851,7 @@ function qxSyncPlayButtons(){
       try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(e){}
       audioPlayPause.textContent='{{pause}}';
       // Make sure the room tone is off while playing
-      qxRoomToneFade(0, 150);
+
     });
     aud.addEventListener('pause',function(){
       if(aud!==getMain()) return;
