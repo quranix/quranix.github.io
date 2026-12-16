@@ -123,6 +123,12 @@
 - [ ] **R09. Backup/Cloud Sync:** local backup round-trip, rollback/failure recovery, OAuth permission, account switch ও Cloud Restore pending-state recovery।
 - [ ] **R10. Accessibility/theme:** keyboard/focus, contrast, Light/Dark/System এবং font scaling।
 
+
+## Dependency security follow-up — 2026-12-17
+
+- CI run `49876894817`-এ `npm ci` সফল হলেও **1 high severity vulnerability** warning দিয়েছে। Lockfile-এ `tar@7.5.24` পাওয়া গেছে, যা `@capacitor/cli@9.1.1`-এর transitive dev dependency (`tar ^7.5.3`)। 2026-12-17-এর advisory lookup-এ `tar@7.5.24`-এর জন্য নতুন high-severity advisory এবং `8.0.2+` remediation floor দেখা গেছে। তবে npm-এর পূর্ণ `npm audit --json` output CI log-এ নেই; তাই exact advisory-to-warning attribution এখনো confirm করা হয়নি।
+- [ ] **47.** Full npm audit report সংগ্রহ করে vulnerable dependency ও advisory নিশ্চিত করা; তারপর compatible Capacitor CLI upgrade বা reviewed npm override দিয়ে patched tar release-এ lockfile regenerate, `npm ci`, Android CLI/build compatibility ও audit পুনরায় যাচাই। Major override blindly apply নয়।
+
 ## Source review — ইতিমধ্যে implementation পাওয়া গেছে
 
 নিচের কাজগুলো implementation backlog থেকে বাদ দেওয়া হয়েছে; এগুলোকে নতুন করে implement করার task হিসেবে পুনরায় যোগ করা যাবে না। সংশ্লিষ্ট runtime acceptance উপরের checklist-এ আছে।
