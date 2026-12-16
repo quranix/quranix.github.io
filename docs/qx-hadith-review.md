@@ -927,3 +927,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami` at-Tirmidhi 2953b](https://sunnah.com/tirmidhi/47/5), Book 47 / Hadith 5. The Arabic chain, ‘Adi ibn Hatim narrative and Abu ‘Eisa commentary match the local record.
 - **Changes:** Added a full Bengali translation from the Arabic, preserving the alternate-chain status, the narrative details, the charity exhortation and the source commentary. Arabic, English, grades and references were retained; source provenance was recorded and the stale Bengali flag removed.
 - **Validation:** Chapter 47 record count unchanged; record 2953.2 now has no schema flags. Tirmidhi schema-flagged 59 → 58; Arabic-empty remains 48. Six-collection totals: Arabic-empty 138; schema-flagged 238.
+
+
+## 4.65 — Tirmidhi 529: replace inherited Bengali with the alternate-chain note (2026-12-16)
+
+- **Problem:** The Arabic and English correctly identified an alternate route for the preceding Al-Bara report, but the Bengali field had been copied from the main narration and carried a stale `TEXT_EMPTY` flag.
+- **Sources:** [Sunnah.com Jami` at-Tirmidhi 529](https://sunnah.com/tirmidhi/4/42) and [HadithBD Tirmidhi 529](https://www.hadithbd.com/hadith/tirmidhi/529). Both confirm the Hushaym → Yazid ibn Abi Ziyad route and Abu ‘Eisa’s narrator comparison.
+- **Changes:** Replaced the inherited full matn with a chain-specific Bengali rendering of the alternate route and the source commentary. Arabic, English, grades and references were retained; provenance was recorded and the stale Bengali flag removed.
+- **Validation:** Chapter 4 remains 42 records; record 529 now has no schema flags. Tirmidhi schema-flagged 58 → 57; Arabic-empty remains 48. Six-collection totals: Arabic-empty 138; schema-flagged 237.
