@@ -5366,7 +5366,6 @@ body.inside-page .ayah {
 .trk2-actions { display:flex; gap:8px; flex-wrap:wrap; padding:6px 0 8px; }
 .trk2-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-sm); cursor:pointer; }
 .trk2-btn.primary { background:var(--qx-main-color); border-color:var(--qx-main-color); color:var(--qx-on-main); }
-.trk2-add { margin:8px 0; width:100%; }
 .trk2-prog { height:8px; margin:4px 0 6px; border-radius:var(--qx-radius-pill); background:var(--qx-border); overflow:hidden; }
 .trk2-prog i { display:block; height:100%; border-radius:inherit; background:var(--qx-main-color); transition:width .3s ease; }
 @media (prefers-reduced-motion:reduce) { .trk2-hero-bar i, .trk2-chk, .trk2-prog i { transition:none; } }
@@ -7162,3 +7161,27 @@ html.qx-reduced-motion *::after {
   transition: none;
 }
 /* [REDUCED-MOTION-USER-PREFERENCE] end */
+
+/* ---------- Tracker: top row, bottom bar, calendar, Iron Will, settings ---------- */
+.trk2 { padding-bottom: 100px; }
+.trk2-fire { padding: 6px 12px; border: 1px solid var(--qx-border); border-radius: 999px; background: var(--qx-card-bg); font-weight: 700; }
+.trk2-top, .trk2-cal-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.trk2-month { flex: 1; text-align: center; font-size: var(--qx-fs-lg); }
+.trk2-cal-nav { justify-content: space-between; }
+.trk2-top-btn, .trk2-bar button, .trk2-cal button, .trk2-set { border: 0; background: none; color: var(--qx-text-color); font: inherit; cursor: pointer; }
+.trk2-top-btn { padding: 8px; border: 1px solid var(--qx-border); border-radius: 12px; background: var(--qx-card-bg); }
+.trk2-bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: var(--qx-nav-h, 66px); display: flex; justify-content: space-around; align-items: center; padding: 6px 8px 20px; background: var(--qx-card-bg); border-top: 1px solid var(--qx-border); }
+.trk2-bar button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; }
+.trk2-bar .trk2-bar-add { justify-content: center; min-width: 48px; height: 48px; border-radius: 50%; background: var(--qx-main-color); color: #fff; }
+.trk2-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.trk2-cal button { aspect-ratio: 1; border-radius: 50%; }
+.trk2-cal button.sel { background: var(--qx-main-color); color: #fff; }
+.trk2-cal button:disabled, .trk2-top-btn:disabled { opacity: .35; }
+.trk2-iron { display: flex; flex-direction: column; gap: 6px; text-align: center; margin-bottom: 12px; }
+.trk2-iron b { font-size: var(--qx-fs-xl); }
+.trk2-set { display: flex; flex-direction: column; width: 100%; padding: 12px 4px; text-align: left; border-bottom: 1px solid var(--qx-border); }
+input.qx-input[type="color"] { height: 48px; padding: 6px; }
+.trk2-two { display: flex; gap: 8px; }
+.trk2-two[hidden], .trk2-two [hidden] { display: none; }
+.trk2-confetti { position: fixed; top: 0; z-index: 2000; pointer-events: none; font-style: normal; }
+

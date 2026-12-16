@@ -1,6 +1,7 @@
 {
-  "version": "v2.0.356",
+  "version": "v2.0.358",
   "changes": [
+    "আমল ট্র্যাকারে ক্যালেন্ডার, দৈনিক স্ট্রিক, পরিসংখ্যান, নতুন যোগ, Iron Will ও ট্র্যাকার সেটিংস যুক্ত।",
     "Audio Range Repeat: playlist পরিবর্তনের পর আগের range নতুন playlist-এ প্রয়োগ হওয়া বন্ধ; stale range clear হয়।",
     "Audio Range Repeat: playlist থেকে শুরুর ও শেষের আয়াত বেছে নির্দিষ্ট সংখ্যক বার পুনরাবৃত্তি।",
     "কুরআন, অভিধান ও সংশ্লিষ্ট তালিকার clickable item-এ keyboard activation ও focus visibility উন্নত।",
@@ -10,7 +11,7 @@
   "files": [
     {
       "url": "./index.html",
-      "bytes": 54347
+      "bytes": 39145
     },
     {
       "url": "./css/settings.css",
@@ -18,19 +19,19 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 176058
+      "bytes": 181253
     },
     {
       "url": "./js/tracker-store.js",
-      "bytes": 10606
+      "bytes": 12946
     },
     {
       "url": "./js/core.js",
-      "bytes": 252765
+      "bytes": 252858
     },
     {
       "url": "./js/apps.js",
-      "bytes": 512114
+      "bytes": 526294
     },
     {
       "url": "./js/mushaf.js",
@@ -162,7 +163,7 @@
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-35.js",
-      "bytes": 42736
+      "bytes": 40429
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-39.js",
@@ -173,7 +174,7 @@
       "bytes": 438296
     }
   ],
-  "size_bytes": 8993892,
+  "size_bytes": 9008797,
   "manifest_version": 2,
   "platforms": {
     "browser": {
