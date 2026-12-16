@@ -62,6 +62,7 @@ const CORE_ASSETS = [
   './js/download-manager.js',
   './data/hadith.js',
   './js/tracker-store.js',
+  './iron-will.html',
   './js/core.js',
   './js/apps.js',
   './js/cloud-sync.js',
