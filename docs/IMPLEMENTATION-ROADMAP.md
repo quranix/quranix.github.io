@@ -29,6 +29,9 @@
   - [x] Source matrix: Download Manager-এ Wi-Fi/Ethernet অনুমোদিত; cellular default Wi-Fi mode-এ block, explicit Mobile Data/Ask mode user choice অনুযায়ী; unknown default Wi-Fi mode-এ fail-closed।
   - [x] Source fix: browser `navigator.onLine === false` হলে Network Information API-তে stale `type: wifi` থাকলেও download network state এখন offline/none হিসেবে block হয়।
   - [x] Source fix: Settings-এর unknown-network helper text আগের confirmation-এর ভুল ইঙ্গিত না দিয়ে এখন download block হওয়ার সঠিক বার্তা দেখায়।
+  - [x] Source fix: Download Manager আগে active job শুধু cellular-এ গেলে pause করত; এখন browser `offline`/`online` event-ও network state refresh করে এবং offline/unknown/unauthorized metered network-এ active job pause করে।
+  - [x] Source fix: paused job resume করার সময় আগে শুধু cellular guard ছিল; এখন no-internet হলে resume block, আর Ask mode-এ unknown/cellular network-এর জন্য explicit consent লাগে।
+  - [ ] Runtime addendum: active download চলাকালে Wi-Fi→offline, Wi-Fi→unknown, Wi-Fi→cellular; offline→online; unknown→Wi-Fi; Mobile/Ask/Wi-Fi settings অনুযায়ী pause/resume এবং partial package/cache integrity পরীক্ষা।
   - [ ] Runtime matrix: Wi-Fi ও Ethernet-এ update/download/registration; mobile data ও unknown-এ block; offline-এ fetch/download fail এবং cached app/data preservation; প্রতিটি অবস্থায় user-visible message পরীক্ষা।
   - **Blocker:** browser/device runtime ও DevTools access নেই; source matrix-কে পাঁচ অবস্থার runtime acceptance হিসেবে ধরা হয়নি।
 - [ ] **06.** Fresh install থেকে update পরীক্ষা।
