@@ -1,5 +1,5 @@
 {
-  "version": "v2.0.364",
+  "version": "v2.0.365",
   "changes": [
     "পূর্ণ সূরার অডিও সংরক্ষণের আগে manifest-এ ঘোষিত byte size মিলিয়ে দেখা হয়; অসম্পূর্ণ বা পরিবর্তিত ফাইল প্রত্যাখ্যান করা হয়।",
     "Download Manager-এ download শুরু/refresh/storage error হলেও active job আটকে থাকে না; incomplete state save ব্যর্থ হলেও job release হয় এবং error দেখায়।",
