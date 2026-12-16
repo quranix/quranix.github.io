@@ -123,7 +123,7 @@
   - [ ] Android native runtime: GPS permission grant/deny, denied অবস্থায় manual location fallback এবং permission পুনরায় grant পরীক্ষা।
   - [ ] Android native runtime: notification permission ও Alarms & reminders exact-alarm grant/deny; app background/closed/restart অবস্থায় prayer/reminder delivery, duplicate suppression ও changed prayer settings reschedule পরীক্ষা।
   - [ ] Android native runtime: Files app থেকে PDF/EPUB/TXT/Markdown open, text-only Share এবং EPUB reader handoff পরীক্ষা; long-lived temporary cache cleanup যাচাই।
-  - **Blocker:** বর্তমান source changes-এর APK build CI-তে এখনো run হয়নি; device install-launch ও Android Studio local build-ও pending.
+  - **Blocker:** সর্বশেষ CI-তে `npm ci` ও JavaScript syntax pass; `npm test` শুধু ইচ্ছাকৃতভাবে deferred `update.json` byte-size mismatch-এ থেমেছে। তাই Android bundle/Gradle APK build এখনো run হয়নি; device install-launch ও Android Studio local build-ও pending.
 - [ ] **56.** Tracker assets offline পরীক্ষা।
 - [ ] **57.** Mushaf ও Tafsir runtime পরীক্ষা।
 - [ ] **58.** Android backup/restore পরীক্ষা।
