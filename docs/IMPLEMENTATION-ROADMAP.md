@@ -125,11 +125,10 @@
 - [ ] **55.** Android Studio থেকে APK build।
   - **Release alignment (2026-12-16):** `index.html`, `sw.js` cache key, `update.json`, Android `versionCode`/`versionName` ও CI artifact label একসঙ্গে `2.0.364`-এ bump করা হয়েছে; PWA manual updater যেন নতুন release শনাক্ত করে এবং নতুন SW cache আলাদা থাকে.
   - **Follow-up release alignment (2026-12-16):** 2.0.363 ইতিমধ্যে deploy/update channel-এ যাওয়ার পর Cloud Sync ও Download Manager-এর নতুন fixes যোগ হওয়ায় একই version-এ আটকে না রেখে PWA/SW/Android version একসঙ্গে `2.0.364` করা হয়েছে; আগের 2.0.363 artifact history হিসেবে রাখা হয়েছে.
-  - **Latest CI build passed (run `49798144727`, commit `24ee6a9`):** JavaScript syntax, Quran/theme validators, Android bundle assertions, SDK setup, Capacitor sync, Gradle `assembleDebug` ও artifact upload সফল। Artifact `Quranix-v2.0.363-debug-apk` (11,357,309 bytes; SHA-256 `aecc0b7c8b673c225c8bbb444d3e3d96e330eca9a2f155158f74ea4da39fb8a4`).
+  - **Previous 2.0.363 CI build passed (run `49798144727`, commit `24ee6a9`):** JavaScript syntax, Quran/theme validators, Android bundle assertions, SDK setup, Capacitor sync, Gradle `assembleDebug` ও artifact upload সফল। Artifact `Quranix-v2.0.363-debug-apk` (11,357,309 bytes; SHA-256 `aecc0b7c8b673c225c8bbb444d3e3d96e330eca9a2f155158f74ea4da39fb8a4`).
   - **Latest CI build passed (run `49798689834`, commit `f464faf`):** JavaScript syntax, Quran/theme validators, Android bundle assertions, SDK setup, Capacitor sync, Gradle `assembleDebug` ও artifact upload সফল। Artifact `Quranix-v2.0.364-debug-apk` (11,357,324 bytes; SHA-256 `9319b2d15841df617353558adf3043317fa6772f06f805688e9549fe8d3903ab`).
   - **Local test command (commit `2129a75`):** `npm test` now runs all three validators—Quran structure, theme contrast and update manifest/Android release alignment—so the same release consistency checks can run locally.
   - **Validator strengthened (commits `f2c5f31`, `fecf496`):** `validate:update` এখন manifest version-এর সঙ্গে Android `versionName`, positive `versionCode` এবং CI APK artifact label-ও মিলিয়ে দেখে; PWA/SW/Android release drift ধরা পড়বে। CI run `49798960860` (`fecf496`) passed.
-  - **Manifest CI passed (run `49798170784`, commit `36d2297`):** update manifest version, সব file-এর Git blob byte count ও total size validation সফল.
   - [ ] Runtime: APK install-launch, package ID/version on device এবং PWA upgrade/install পরীক্ষা।
   - **Blocker:** CI APK build প্রমাণিত; device install-launch ও Android Studio local build এখনো pending.
 - [ ] **56.** Tracker assets offline পরীক্ষা।
