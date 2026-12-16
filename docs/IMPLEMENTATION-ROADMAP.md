@@ -472,7 +472,7 @@ Service Worker-এর core assets install-এর সময় প্রয়োজন
 
 **04.** [ ] Supported target browsers-এ Wi-Fi detection পরীক্ষা।
 **05.** [ ] Network Information API unsupported/unknown হলে update check ও download fail-closed behavior এবং user-facing message পরীক্ষা।
-**06.** [ ] Mobile data-তে প্রথমবার PWA খোলার সময় Service Worker registration না হওয়ার প্রভাব এবং পরে Wi-Fi ফিরলে recovery পরীক্ষা।
+**06.** [ ] Mobile data-তে প্রথমবার PWA খোলার সময় Service Worker registration হয় না; `online` event শুধু `update.json` পরীক্ষা করে। Wi-Fi ফেরার পরে page reload করে registration ও offline cache recovery পরীক্ষা।
 **07.** [ ] Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা; source gate Wi-Fi ও Ethernet গ্রহণ করে।
 **08.** [ ] Browser/OS compatibility সীমাবদ্ধতা নথিভুক্ত করা; API support না থাকলে সর্বত্র Wi-Fi-only guarantee করা যাবে না।
 
@@ -482,7 +482,7 @@ Service Worker-এর core assets install-এর সময় প্রয়োজন
 **10.** [ ] আগের version/cache থেকে current version-এ update পরীক্ষা।
 **11.** [ ] Update চলাকালে network বিচ্ছিন্ন হলে recovery পরীক্ষা।
 **12.** [ ] Update-এর পর Quran data, Tafsir, Hadith, Cloud Sync, font ও icon load পরীক্ষা।
-**13.** [ ] Service Worker cache ও active controller version পরীক্ষা।
+**13.** [ ] Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে, কিন্তু `index.html`/`update.json` version অপরিবর্তিত থাকলে waiting worker আটকে যায় কি না যাচাই।
 
 ## Phase 2 — Tafsir & Mushaf Runtime Regression
 
