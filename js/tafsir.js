@@ -324,10 +324,19 @@ function renderTafsirPage(){
     try { rows = await qxTfpAyahs(qxTfp.s); } catch(e) { rows = null; }
     if (my !== seq || !root.isConnected) return;
     versesEl.replaceChildren();
-    if (!Array.isArray(rows) || !rows.length) {
+    const missingAyahs = [];
+    if (Array.isArray(rows)) {
+      for (let n = g[0]; n <= g[1]; n++) {
+        if (!(rows[n - 1] && rows[n - 1].no === n) && !rows.some(row => row && row.no === n)) missingAyahs.push(n);
+      }
+    }
+    if (!Array.isArray(rows) || !rows.length || missingAyahs.length) {
+      if (missingAyahs.length) delete qxTfpAyahCache[need().currentEdition + ":" + qxTfp.s];
       const error = document.createElement("p");
       error.className = "qx-tfp-error";
-      error.textContent = "আয়াতের তথ্য লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
+      error.textContent = missingAyahs.length
+        ? "এই অংশের কিছু আয়াতের তথ্য অসম্পূর্ণ। আবার চেষ্টা করুন।"
+        : "আয়াতের তথ্য লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
       const retry = document.createElement("button");
       retry.type = "button";
       retry.className = "qx-btn ghost";
@@ -339,7 +348,7 @@ function renderTafsirPage(){
     const total = g[1] - g[0] + 1, LIMIT = 3;
     const extra = [];
     for (let n = g[0]; n <= g[1]; n++) {
-      const row = (rows[n - 1] && rows[n - 1].no === n) ? rows[n - 1] : rows.find(r => r.no === n);
+      const row = (rows[n - 1] && rows[n - 1].no === n) ? rows[n - 1] : rows.find(r => r && r.no === n);
       if (!row) continue;
       const box = document.createElement("div"); box.className = "qx-tfp-ayah";
       if (total > 1) { const no = document.createElement("span"); no.className = "qx-tfp-no"; no.textContent = need().toBn(n); box.appendChild(no); }
