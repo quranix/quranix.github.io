@@ -1447,10 +1447,25 @@ window.qxSyncReminderNotifications = async function(){
   if(!plugin || typeof plugin.schedule!=="function" || typeof plugin.cancel!=="function" || !window.qxReminders) return false;
   const firstId=130000, count=600;
   try{
+    const items=window.qxReminders.get().items.filter(function(item){return item.on===true;});
+    if(!items.length){
+      await plugin.cancel({notifications:Array.from({length:count},(_,i)=>({id:firstId+i}))});
+      return true;
+    }
     const permission=typeof plugin.checkPermissions==="function" ? await plugin.checkPermissions() : {display:"prompt"};
     if(!permission || permission.display!=="granted") return false;
     if(!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lng))) return false;
-    const items=window.qxReminders.get().items.filter(function(item){return item.on===true;});
+    if(typeof plugin.createChannel==="function"){
+      try{
+        await plugin.createChannel({
+          id:"qx-prayer-alerts",
+          name:"Quranix রিমাইন্ডার",
+          description:"নামাজ ও দৈনিক রিমাইন্ডার",
+          importance:4,
+          visibility:1
+        });
+      }catch(channelError){}
+    }
     const notifications=[];
     const actions={suhoor:"./?action=prayer",iftar:"./?action=prayer",quran:"./?action=resume",dua:"./?action=dua",dhikr:"./?action=tasbih",custom:"./"};
     const now=new Date();
