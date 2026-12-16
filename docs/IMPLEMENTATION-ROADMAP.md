@@ -139,7 +139,9 @@
 - [ ] **68.** Restore-এর আগে overwrite scope ও বর্তমান data backup-এর সতর্কতা নিশ্চিত।
   - [ ] Runtime: backup-এ থাকা/না-থাকা key, confirmation cancel/continue, restore-এর আগে current backup এবং restore শেষে data comparison পরীক্ষা।
   - **Blocker:** connected browser storage/runtime নেই; source-এ confirmation warning যোগ হয়েছে, কিন্তু বাস্তব import/cancel/overwrite আচরণ পরীক্ষা হয়নি।
-- [ ] **69.** Multi-key import-এ storage write failure simulate করে বিদ্যমান rollback logic runtime-এ যাচাই।
+- [ ] **69.** Multi-key import-এ storage write failure simulate করে rollback runtime-এ যাচাই।
+  - [ ] Browser integration: বাস্তব FileReader/import path ও browser localStorage-এ মাঝপথের write failure, rollback, quota failure এবং rollback failure পরীক্ষা।
+  - **Source + isolated runtime:** rollback-এর প্রতিটি remove/restore operation এখন error-aware; শেষে আগের সব key-এর মান মিলিয়ে যাচাই হয়। Node simulation-এ সফল import, মাঝপথে ব্যর্থতার পর পূর্বের/অনুপস্থিত key পুনরুদ্ধার, এবং rollback ব্যর্থতা শনাক্ত—তিনটি scenario পাস।
 - [ ] **70.** Signed-out, signed-in, Drive permission denied/expired, offline, quota/error ও account-switch অবস্থায় backup/restore পরীক্ষা।
 - [ ] **71.** Runtime accessibility acceptance — source-level fixes complete; browser runtime verification pending.
   - [ ] 320px, 360px, 375px ও tablet viewport-এ reader এবং feature pages পরীক্ষা; horizontal overflow/overlap নেই নিশ্চিত করা।
