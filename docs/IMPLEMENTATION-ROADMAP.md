@@ -262,6 +262,7 @@
   - [ ] Runtime: six books search, Arabic/Bengali/source/title search, chapter name search, empty/no-result, offline package, bundled fallback, rapid book/chapter switching, Back ও detail card/bookmark/read actions পরীক্ষা।
   - **Blocker:** browser/Android Hadith runtime ও offline package dataset নেই; race fix-কে runtime regression pass বলা হয়নি।
   - [x] Source review: chapter reader title/reference, Arabic/Bengali/English, narrator/grade, bookmark/read/memorize/copy/share controls এবং previous/next detail navigation wiring আছে।
+  - [x] Source fix: chapter fetch/package failure আগে empty array হয়ে 'এই অধ্যায়ে কোনো হাদিস নেই' দেখাত; এখন failure পৃথক error state ও Retry action দেখায়। Chapter list unavailable হলেও empty list না দেখিয়ে connection/package guidance ও retry দেখায়।
 - [ ] **50.** Online-to-offline transition ও offline cold start পরীক্ষা।
   - [x] Source review: same-origin GET asset/navigation request cache-first; cached response থাকলে offline/online উভয় অবস্থায় cache থেকে serve হয়; cache miss-এ network fetch, failure-এ HTTP 503।
   - [x] Source review: fresh SW install-এ required CORE_ASSETS batch-এ precache হয়; required asset ব্যর্থ হলে নতুন cache delete ও install fail; activation-এর পর clients claim হয়।
