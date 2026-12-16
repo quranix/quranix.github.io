@@ -156,6 +156,11 @@
   - [ ] Android runtime: create/edit/delete habit, daily completion, schedule, namaz/roza/dhikr, Iron Will, app force-stop/restart ও upgrade-এর পর data persistence এবং legacy migration পরীক্ষা।
   - **Blocker:** Android device/emulator নেই; WebView localStorage persistence ও native lifecycle বাস্তবে যাচাই হয়নি।
 - [ ] **37.** Android device-এ app data backup/restore; Mushaf layout/page-সহ local backup round-trip যাচাই।
+  - [x] Source review: AndroidManifest-এ `android:allowBackup="true"`; custom `fullBackupContent`/`dataExtractionRules` manifest reference পাওয়া যায়নি। OS-level backup coverage আলাদা runtime/Android version-এ যাচাই প্রয়োজন।
+  - [x] Source review: app-এর local JSON backup-এ Mushaf layout plain string এবং page number numeric field হিসেবে export হয়; import-এ layout string quoting এড়ানো হয় এবং layout-specific page bound enforce হয়।
+  - [ ] Android runtime: local export file create/share, app data clear/reinstall বা দ্বিতীয় device-এ import, Mushaf layout/page, notes/bookmarks/progress ও অন্যান্য supported keys round-trip equality পরীক্ষা।
+  - [ ] Android OS backup: Google/Android backup enabled/disabled, device restore ও WebView localStorage restoration আচরণ পৃথকভাবে পরীক্ষা।
+  - **Blocker:** Android device/emulator ও system backup account নেই; native backup এবং app-level export/import কোনোটিই runtime-এ যাচাই হয়নি।
 - [ ] **38.** Invalid/oversized backup, read failure ও storage write failure-এ Restore failure callback, rollback ও UI completion পরীক্ষা।
 - [ ] **39.** OAuth/Cloud Backup runtime behavior ও token/permission handling পরীক্ষা; Cloud Restore failure হলে pending UI promise আটকে থাকে কি না যাচাই।
 - [ ] **40.** Mushaf SVG reference ও Android-generated plain SVG fallback runtime regression পরীক্ষা।
