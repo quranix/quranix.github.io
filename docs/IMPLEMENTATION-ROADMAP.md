@@ -225,6 +225,12 @@
   - **Blocker:** browser/Android Hadith runtime ও offline package dataset নেই; race fix-কে runtime regression pass বলা হয়নি।
   - [x] Source review: chapter reader title/reference, Arabic/Bengali/English, narrator/grade, bookmark/read/memorize/copy/share controls এবং previous/next detail navigation wiring আছে।
 - [ ] **50.** Online-to-offline transition ও offline cold start পরীক্ষা।
+  - [x] Source review: same-origin GET asset/navigation request cache-first; cached response থাকলে offline/online উভয় অবস্থায় cache থেকে serve হয়; cache miss-এ network fetch, failure-এ HTTP 503।
+  - [x] Source review: fresh SW install-এ required CORE_ASSETS batch-এ precache হয়; required asset ব্যর্থ হলে নতুন cache delete ও install fail; activation-এর পর clients claim হয়।
+  - [x] Source review: navigation query (`?action`, share target) cache key থেকে বাদ যায়; audio media ও Madina Mushaf JSON/font SW fetch cache থেকে intentionally excluded—explicit download/storage path প্রয়োজন।
+  - [ ] Runtime: online page load → airplane mode → internal navigation, Quran/Tafsir/Hadith/Tracker/fonts/icons, reload ও app cold start; cache hit/miss এবং 503 আচরণ পরীক্ষা।
+  - [ ] Runtime: first install-এর সময় network drop, incomplete core cache, online ফিরলে retry/update এবং offline navigation পরীক্ষা।
+  - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
 - [ ] **51.** পুরোনো installed PWA থেকে update পরীক্ষা।
 - [ ] **52.** Update failure/retry/recovery পরীক্ষা।
 - [ ] **54.** `npx cap sync android` যাচাই।
