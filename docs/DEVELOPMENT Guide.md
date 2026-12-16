@@ -202,8 +202,8 @@ Validator `update.json`-এর schema, duplicate/unsafe/missing path, actual fil
 | `js/quran.js` | 201,929 bytes |
 | `js/tafsir.js` | 23,078 bytes |
 | `js/download-manager.js` | 115,685 bytes |
-| `js/core.js` | 253,114 bytes |
-| `js/apps.js` | 510,082 bytes |
+| `js/core.js` | 252,565 bytes |
+| `js/apps.js` | 511,119 bytes |
 | `js/cloud-sync.js` | 23,822 bytes |
 | `js/mushaf.js` | 70,388 bytes |
 
