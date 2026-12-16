@@ -875,15 +875,6 @@
     });
   }
 
-  function askWifi() {
-    return askChoice(
-      'আপনি কি এখন Wi-Fi-তে আছেন?',
-      'অ্যাপ সংযোগের ধরন নিশ্চিত করতে পারেনি। মোবাইল ডেটায় ডাউনলোড করলে ডেটা দ্রুত শেষ হতে পারে।',
-      'না, মোবাইল ডেটা',
-      'হ্যাঁ, Wi-Fi-তে'
-    );
-  }
-
   // 'ask' mode: shown before a download only when the person is on mobile data (or the network is unknown); never on Wi-Fi.
   function askDownloadNetwork(kind) {
     var note = kind === 'cellular'
