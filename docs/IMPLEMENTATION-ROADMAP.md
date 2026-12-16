@@ -93,6 +93,13 @@
   - **সীমাবদ্ধতা:** manifest-এ কিছু Hadith chunk থাকা মানে সব collection/chapter update bundle-এ থাকা নয়; full data coverage আলাদা করে runtime/manifest audit-এ যাচাই করতে হবে।
   - **Blocker:** connected browser/DevTools runtime নেই; update-এর পর feature-level ও offline regression চালানো হয়নি।
 - [ ] **10.** Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে waiting worker আটকে যায় কি না যাচাই।
+  - [x] Source review: `sw.js` cache key, `index.html` `qx-app-version` meta ও `update.json` version বর্তমানে একই `v2.0.359`; `validate:update` তিনটির mismatch হলে validation fail করে।
+  - [x] Source review: existing manual-updater marker থাকলে নতুন SW install handler ইচ্ছাকৃতভাবে `skipWaiting()` করে না; worker waiting থাকে এবং user-triggered update message সফল হলে তবেই `skipWaiting()` করে।
+  - [x] Source review: app update UI manifest version-এর সঙ্গে current HTML meta version compare করে; manifest version সমান হলে update available নয়। ফলে শুধু `sw.js` cache key bump করলে validator mismatch আটকাবে, কিন্তু validator bypass করে deploy করলে waiting worker update prompt ছাড়াই আটকে থাকতে পারে।
+  - [x] Source review: successful update-এ `controllerchange` listener, reload এবং নতুন cache key দিয়ে app shell load হয়; activate event old app cache cleanup ও `clients.claim()` করে।
+  - [ ] Runtime: current SW active → only cache key bump staging-এ → validator rejection; full synchronized version bump → waiting worker/update prompt → successful update → controller scriptURL/cache name/version ও active client controller যাচাই।
+  - [ ] Runtime: browser tab খোলা/বন্ধ, multiple clients, installed PWA এবং Android WebView-এ waiting worker activation, stale controller ও reload আচরণ পরীক্ষা।
+  - **Blocker:** two-version staging deployment ও browser DevTools-এর controller/cache inspection নেই; synchronized source values mismatch আটকায়, কিন্তু real lifecycle transition পরীক্ষা বাকি।
   - [x] Source review: নতুন SW-এর install event-এ আগের cache-এ manual-updater marker থাকলে install handler ইচ্ছাকৃতভাবে `skipWaiting()` না ডেকে worker-কে waiting অবস্থায় রাখে; user-confirmed update message সফল হলে তবেই `skipWaiting()` হয়।
   - [x] Source review: app update availability `update.json` version বনাম app version তুলনা করে; শুধু SW cache key bump এবং app/manifest version অপরিবর্তিত থাকলে update UI available হয় না—waiting worker আটকে থাকার ঝুঁকি আছে।
   - [ ] Runtime: শুধু SW cache key bump করে app/manifest version অপরিবর্তিত রেখে worker waiting state ও UI আচরণ পরীক্ষা; তারপর version bump-সহ স্বাভাবিক release path পরীক্ষা।
