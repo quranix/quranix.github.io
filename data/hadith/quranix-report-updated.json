@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15",
+  "generated": "2026-12-16",
   "summary": {
     "collections": 6,
     "totalHadith": 34329,
@@ -31,7 +31,7 @@
       "hasChapterZero": true,
       "sizeMB": 27.85,
       "emptyArabic": 9,
-      "schemaFlaggedRecords": 62
+      "schemaFlaggedRecords": 63
     },
     "ibnmajah": {
       "totalHadith": 4343,
@@ -43,8 +43,8 @@
       ],
       "hasChapterZero": true,
       "sizeMB": 10.9,
-      "emptyArabic": 5,
-      "schemaFlaggedRecords": 10
+      "emptyArabic": 4,
+      "schemaFlaggedRecords": 9
     },
     "muslim": {
       "totalHadith": 7360,
@@ -91,9 +91,9 @@
     "emptyBn": 0,
     "emptyEn": 0,
     "bnWithArabic": 2540,
-    "emptyArabic": 174,
+    "emptyArabic": 173,
     "schemaFlaggedRecords": 313,
-    "recordLevelAudit": "2026-12-15: all 337 chapter files parsed; each collection total matches meta.json and chapters.json. Arabic-empty and schema-flagged counts are per-record counts."
+    "recordLevelAudit": "2026-12-16: all 63 Bukhari schema-flagged records from the prior 314-row TSV were rechecked in their current chapter files and remain flagged. Ibn Majah 1928 (the sole REAL_MISSING row) was source-verified and its Arabic text restored; current schema-flagged total is 313."
   },
   "integration": {
     "status": "Historical snapshot from 2026-05-13; not re-audited in the 2026-12-15 record-level data pass."

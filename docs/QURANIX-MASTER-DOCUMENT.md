@@ -1,6 +1,6 @@
 # Quranix — Project Rules & Architecture
 
-> এই নথিতে Quranix-এর স্থায়ী project rules, architecture এবং development/build/validation reference থাকবে। Pending implementation ও verification checklist থাকবে `docs/IMPLEMENTATION-ROADMAP.md`-এর Part D-তে। Source পরিবর্তনের ইতিহাস Git commit history-তে।
+> এই নথিতে Quranix-এর স্থায়ী project rules, architecture এবং development/build/validation reference থাকবে। Pending implementation ও verification checklist থাকবে `docs/IMPLEMENTATION-ROADMAP.md`-এ। Source পরিবর্তনের ইতিহাস Git commit history-তে।
 
 ## 1. Project principles
 
@@ -50,7 +50,7 @@
 ## 10. Documentation ownership
 
 - `QURANIX-MASTER-DOCUMENT.md`: স্থায়ী project rules, architecture, development setup, build ও validation reference।
-- `IMPLEMENTATION-ROADMAP.md`: UI/navigation/settings specification, implementation structure map এবং একমাত্র pending work checklist (Part D)।
+- `IMPLEMENTATION-ROADMAP.md`: একমাত্র pending work checklist ও cross-check list।
 - `qx-hadith-review.md`: Hadith audit evidence, source references ও record-level review summary।
 - `source/`: source ও provenance reference; অস্থায়ী scan output repository-তে স্থায়ীভাবে রাখা হয় না।
 - Git commit history: completed source changes-এর ইতিহাস; আলাদা duplicate changelog/task register নয়।

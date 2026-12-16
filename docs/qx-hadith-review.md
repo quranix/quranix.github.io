@@ -332,3 +332,36 @@ Class breakdown:
 - ভবিষ্যৎ scan-এ scan date, script/criteria ও row count নথিভুক্ত করতে হবে; নতুন ফল পুরোনো audit evidence-এর অর্থ নষ্ট করে overwrite করা যাবে না।
 
 Record-level verification ও প্রয়োজনীয় correction-এর pending কাজ `docs/IMPLEMENTATION-ROADMAP.md`-এর Part D-তে থাকবে।
+
+
+---
+
+## 4. 2026-12-16 — Schema-count reconciliation and Ibn Majah 1928 Arabic restoration
+
+### 4.1 — Bukhari schema-flag count recheck
+
+- পুরোনো schema-flagged TSV-তে Bukhari-র ৬৩টি row ছিল; key (chapter, hadith number, local index) ধরে সব ৬৩টি row বর্তমান data/hadith/bukhari/chapter-*.js-এ পুনরায় পরীক্ষা করা হয়েছে।
+- ৬৩টি row-ই বর্তমান source file-এ একই record এবং non-empty text_schema_issues হিসেবে পাওয়া গেছে; duplicate key বা পুরোনো row হারিয়ে যাওয়ার প্রমাণ পাওয়া যায়নি।
+- ফলে 2026-12-15 report-এর Bukhari count ৬২ undercount ছিল; সঠিক pre-correction count ৬৩।
+
+### 4.2 — Ibn Majah 1928
+
+- **Record:** Ibn Majah, chapter 9, hadith 1928, local index 83 / in-book Hadith 84।
+- **আগের অবস্থা:** Arabic field empty; Bengali ও English field present; text_schema_issues-এ TEXT_EMPTY / ara ছিল। পুরোনো TSV classification ছিল REAL_MISSING।
+- **Source verification:** Sunnah.com, [Sunan Ibn Majah 1928](https://sunnah.com/ibnmajah:1928), Book 9, Hadith 84। Source-এর Arabic matn ও sanad বর্তমান record-এর Bengali/English অর্থ এবং in-book reference-এর সঙ্গে মিলে।
+- **করা পরিবর্তন:** Arabic field source text দিয়ে পূরণ; সংশ্লিষ্ট TEXT_EMPTY flag সরানো। Bengali, English, sanad, grading, chapter ও reference অপরিবর্তিত।
+- **Verification status:** Arabic text source-verified; এই record-এর grading বা translation নতুন করে যাচাই করা হয়নি।
+
+### 4.3 — Updated counts after correction
+
+| Collection | Arabic-empty | Schema-flagged |
+|---|---:|---:|
+| Bukhari | 9 | 63 |
+| Ibn Majah | 4 | 9 |
+| Nasai | 86 | 112 |
+| Tirmidhi | 74 | 129 |
+| **Total** | **173** | **313** |
+
+- পুরোনো TSV-এর schema-flagged total ৩১৪ ছিল; তার একমাত্র REAL_MISSING row (Ibn Majah 1928) সংশোধনের পর current total ৩১৩।
+- 2026-12-15 report-এ Bukhari ৬২ / Ibn Majah ১০ distribution ভুল ছিল; current corrected distribution Bukhari ৬৩ / Ibn Majah ৯। Aggregate ৩১৩ এখন correction-এর পরে, আগের ভুল distribution-এর কারণে নয়।
+- পুরোনো TSV-এর class breakdown থেকে ১টি REAL_MISSING row বাদ গেছে; অবশিষ্ট ১৭৩টি MIXED এবং ১৪০টি LIKELY_FALSE_POSITIVE(text present) এখনও row-level review চায়। Flagged records-এর পূর্ণ language-wise review শেষ হয়নি।

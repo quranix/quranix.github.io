@@ -2,15 +2,12 @@
 
 ## Pending Tasks
 
-**62.** [ ] সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা。
-**25.** [ ] পুরোনো TSV inventory-এর 314 flagged row এবং পরবর্তী source baseline-এর 313 flagged record-এর পার্থক্য reconcile করে অতিরিক্ত Bukhari record শনাক্ত; প্রয়োজন হলে নতুন row-level scan তৈরি।
 **26.** [ ] Flagged Hadith record-গুলো language, issue code, text field ও classification অনুযায়ী আলাদা করে review; false positive ও প্রকৃত missing/invalid text পৃথক করা।
 **27.** [ ] যাচাইয়ে প্রকৃত ভুল পাওয়া গেলে authoritative source অনুসারে text সংশোধন; শুধু flag সরিয়ে দেওয়া যাবে না।
-**63.** [ ] Reading History-তে filter সত্যিই প্রয়োজন কি না নির্ধারণ; প্রয়োজন হলে filter implement করা। Resume/continue-reading flow আগে থেকেই আছে।
 **64.** [ ] Audio Range Repeat-এর ব্যবহারযোগ্য UI/call-site যোগ করা। Engine (`qxSetAudioRange`) আছে; UI অনুপস্থিত।
 **65.** [ ] Accessibility audit-এ পাওয়া keyboard navigation, screen-reader ও reduced-motion ঘাটতি সংশোধন।
-**62.** [ ] সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা।
 
+**62.** [ ] সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা।
 ## Cross-check List
 
 **01.** [ ] Supported target browsers-এ Wi-Fi detection পরীক্ষা।
