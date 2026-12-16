@@ -919,3 +919,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Sources:** [HadithBD Sunan at-Tirmidhi 455](https://www.hadithbd.com/hadith/tirmidhi/455), which provides the full Arabic, Bengali text and commentary; [Sunnah.com Jami` at-Tirmidhi 457](https://sunnah.com/tirmidhi:457), Book 3 / Hadith 4, which independently confirms the Arabic matn, Abu Hurairah narration and commentary. The two numbering systems identify the same in-book report.
 - **Changes:** Restored the full Arabic matn and commentary for both local records; replaced the copied Ali narration with a source-based Bengali translation and English rendering. Kept each local hadith number, reference, grades and chapter metadata unchanged; recorded source provenance and cleared only the three stale language flags on each record.
 - **Validation:** Chapter 3 remains 36 records. Records 455 and 457 now have non-empty Arabic/Bengali/English fields and zero schema flags. Tirmidhi Arabic-empty 50 → 48; schema-flagged 61 → 59. Six-collection totals: Arabic-empty 138; schema-flagged 239. This is a source-text repair, not a claim that the two local IDs are separate matn variants.
+
+
+## 4.64 — Tirmidhi 2953.2: complete the alternate-chain Bengali translation (2026-12-16)
+
+- **Problem:** Arabic and English were present, but Bengali contained a translation-pending placeholder and a `TEXT_EMPTY` flag.
+- **Source:** [Sunnah.com Jami` at-Tirmidhi 2953b](https://sunnah.com/tirmidhi/47/5), Book 47 / Hadith 5. The Arabic chain, ‘Adi ibn Hatim narrative and Abu ‘Eisa commentary match the local record.
+- **Changes:** Added a full Bengali translation from the Arabic, preserving the alternate-chain status, the narrative details, the charity exhortation and the source commentary. Arabic, English, grades and references were retained; source provenance was recorded and the stale Bengali flag removed.
+- **Validation:** Chapter 47 record count unchanged; record 2953.2 now has no schema flags. Tirmidhi schema-flagged 59 → 58; Arabic-empty remains 48. Six-collection totals: Arabic-empty 138; schema-flagged 238.
