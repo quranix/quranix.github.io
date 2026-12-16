@@ -179,3 +179,59 @@
   - [ ] নির্ভরযোগ্য মূল Arabic ও মুহিউদ্দীন খান বাংলা অনুবাদের উৎস/লাইসেন্স ও exact source snapshot শনাক্ত করে versioned source format স্থাপন।
   - [ ] deterministic generator + validation command তৈরি; 114 surah, ayah count, Arabic/Bengali alignment এবং metadata যাচাই।
   - [ ] generator output বর্তমান `quran-data.js`-এর সঙ্গে byte-for-byte বা documented semantic comparison করে তবেই workflow merge; মূল bundle হাতে edit নয়।
+
+
+## 2026-12-16 — Remaining work from the v2.0.365 PWA/APK review
+
+নিচের তালিকাটি বর্তমান `main` branch-এর source ও manifest দেখে তৈরি। আগে যোগ করা feature/code-কে runtime-tested ধরা হয়নি। Browser/real-device পরীক্ষা ব্যবহারকারী করবেন; source/build validation আলাদা থাকবে।
+
+- [ ] **84.** Android native integration-এর clean build ও dependency verification।
+  - [ ] `npm ci`, `npm run prepare:android`, `npx cap sync android` এবং Debug/Release APK build চালানো।
+  - [ ] Capacitor 9.1.1 core/android/CLI-এর সঙ্গে App, Filesystem, Geolocation, Local Notifications ও Share plugin version/peer dependency সামঞ্জস্য যাচাই।
+  - [ ] Generated `android/` project-এ plugin registration, Gradle dependency resolution, minification/ProGuard এবং release packaging যাচাই।
+  - **Blocker:** এই source audit-এ clean Android build চালানো হয়নি; package manifest-এ dependency থাকা একা native plugin build/registration প্রমাণ করে না।
+
+- [ ] **85.** Android SEND/VIEW intent-এর end-to-end গ্রহণ ও file lifecycle যাচাই।
+  - [ ] `AndroidManifest.xml`-এর MIME/scheme filter বাস্তব Android resolver-এ PDF, EPUB, TXT/MD ও supported audio-এর জন্য যাচাই; `SEND` text ও file এবং `VIEW` URI দুটো পথ পরীক্ষা।
+  - [ ] Native `MainActivity`/intent bridge-এ `ACTION_SEND`, `ACTION_VIEW`, `EXTRA_STREAM`, `ClipData`, text এবং `onNewIntent`/cold-start intent থেকে content নিরাপদে WebView reader-এ পৌঁছায় কি না source/build-এ যাচাই।
+  - [ ] Content URI permission, MIME/extension fallback, একাধিক file, malformed/unsupported input, app already open বনাম cold start এবং temporary-file cleanup পরীক্ষা।
+  - **Source gap:** manifest-এ filters আছে এবং web app-এ PWA `launchQueue` handler আছে; কিন্তু native Android intent bridge-এর end-to-end handoff এই audit-এ নিশ্চিত করা যায়নি।
+
+- [ ] **86.** Native notification permission ও scheduling source/build audit।
+  - [ ] `LocalNotifications` plugin-এর permission check/request, Android 13+ notification permission, exact-alarm access এবং denied/revoked permission fallback যাচাই।
+  - [ ] আজান ও reminder schedule তৈরি, update, cancel, duplicate suppression, timezone/date rollover, reboot/app restart এবং stale notification cleanup যাচাই।
+  - [ ] Exact alarm অনুমতি না থাকলে inexact schedule ব্যবহার এবং ব্যবহারকারীকে উপযুক্ত status জানানো নিশ্চিত করা; permission না থাকলে নিজে থেকে Settings খুলবে না।
+  - [ ] Android 12–15+ API behavior, notification channel/sound/vibration এবং foreground/background delivery পরীক্ষা।
+  - **Source note:** JS-এ native prayer/reminder scheduling ও exact-notification-setting checks পাওয়া গেছে; বাস্তব delivery এবং সব permission branch প্রমাণিত নয়।
+
+- [ ] **87.** Android hardware Back ও app-exit flow acceptance।
+  - [ ] Capacitor App `backButton` listener registration timing এবং plugin availability যাচাই।
+  - [ ] Reader, Mushaf, Library/EPUB/PDF, modal, nested page ও Home থেকে Back-এর precedence পরীক্ষা; Home-এ double-back exit ও prompt reset যাচাই।
+  - [ ] Android gesture navigation, keyboard open, app background/resume এবং repeated Back press পরীক্ষা।
+  - **Source note:** `js/apps.js`-এ listener ও `qxHandleBackAction()` call আছে; native runtime behavior এখনো অজানা।
+
+- [ ] **88.** Native Filesystem/Share backup ও ayah-image handoff audit।
+  - [ ] Backup export ও ayah image share—দুই ক্ষেত্রেই cache file creation, URI readability, Share sheet attachment, cancel/error handling এবং temporary file cleanup যাচাই।
+  - [ ] বড় backup/image, storage failure, repeated share, app process interruption এবং Android content URI grant পরীক্ষা।
+  - [ ] Browser Web Share/download fallback এবং native plugin unavailable/error path অক্ষুণ্ণ আছে কি না যাচাই।
+  - **Source note:** JS-এ Filesystem/Share ব্যবহার পাওয়া গেছে; বাস্তব receiving app-এ attachment খুলে দেখা হয়নি।
+
+- [ ] **89.** Android launcher long-press shortcuts verification।
+  - [ ] `shortcuts.xml`-এ Resume, Prayer, Qibla ও Tasbih shortcut ID/intent যাচাই; manifest metadata ও exported Activity-এর সঙ্গে মিল পরীক্ষা।
+  - [ ] Long-press launcher menu থেকে প্রতিটি shortcut cold start এবং already-running app—দুই অবস্থায় সঠিক screen/action খোলে কি না পরীক্ষা।
+  - [ ] Shortcut icon/label, Android launcher compatibility এবং stale/unsupported action fallback যাচাই।
+  - **Source note:** shortcut resource ও manifest metadata আছে; launcher-level runtime acceptance বাকি।
+
+- [ ] **90.** PWA Library/EPUB ও offline asset acceptance।
+  - [ ] `qx-lib-` selectors-এর CSS coverage, responsive layout, EPUB reader, PDF viewer ও audio reader-এর empty/loading/error/long-content states যাচাই।
+  - [ ] `manifest.json` file handler এবং app picker দিয়ে EPUB/PDF/audio/TXT/MD open; external EPUB close/reopen ও temporary object URL cleanup পরীক্ষা।
+  - [ ] Fonts, IndoPak Mushaf এবং PDF viewer JS/worker/WASM clean install-এর পর offline cold start-এ পাওয়া যায় কি না যাচাই; Cache Storage quota/install failure ও missing asset fallback পরীক্ষা।
+  - [ ] `sw.js` core/lazy asset list এবং `update.json` path coverage মিলিয়ে দেখা; সব source/assets চূড়ান্ত হলে একবারই `npm run update:sizes`, তারপর `npm run validate:update` চালানো।
+  - **Source note:** viewport, Library stylesheet, EPUB routing এবং core precache entries source-এ আছে; CSS rendering/offline install runtime-এ যাচাই হয়নি।
+
+- [ ] **91.** Release metadata finalization — সব source ও asset change শেষ হওয়ার পর একবার।
+  - [ ] `core.js`, `apps.js`, `cloud-sync.js`-এর প্রকৃত byte size `npm run update:sizes` দিয়ে গণনা; হাতে অনুমান করে size লেখা নয়।
+  - [ ] `update.json`-এর প্রতিটি file entry, total bytes, version ও release notes যাচাই।
+  - [ ] `npm run validate:update` এবং সংশ্লিষ্ট CI pass নিশ্চিত; validator failure থাকলে কারণ ঠিক করে পুনরায় validate।
+  - **Rule:** এই final pass-এর আগে উল্লিখিত তিনটি JS file-এর size পুনরায় হাতে/আলাদাভাবে পরিবর্তন করা যাবে না।
+
