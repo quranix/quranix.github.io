@@ -79,6 +79,7 @@ PWA update check, update download এবং নতুন Service Worker registra
 - Indo-Pak Mushaf data/font lazy assets হিসেবে ব্যবহৃত হয়।
 - Madina Mushaf text/font online reading-এর জন্য fetch করা যায়; Download Manager দিয়ে ব্যবহারকারী download করলে data/font `quranix-content` IndexedDB-তে রাখা হয়।
 - Tafsir text cache/package lookup-এর পর CDN fallback ব্যবহার করে; ayah group index `data/tafsir-groups.js` থেকে আসে।
+- Library reader-এর CSS, প্রয়োজনীয় Arabic/Bengali fonts, PDF.js module/worker/WASM এবং EPUB reader module Service Worker core assets-এ থাকে, যাতে প্রথম cache হওয়ার পর offline reader চালু থাকে।
 
 ### Personal data and Cloud Sync
 
@@ -88,6 +89,16 @@ PWA update check, update download এবং নতুন Service Worker registra
 - Drive scope: `drive.appdata`; access token `js/cloud-sync.js`-এ memory-তে থাকে, persistent local storage-এ নয়।
 - Auto-backup preference key: `qx_cloud_auto_backup_v1`। Auto Backup ব্যবহারকারীর opt-in ছাড়া চালু করা যাবে না।
 - Android OAuth/native authorization ও cloud backup runtime test আলাদাভাবে করতে হবে; source inspection একা end-to-end success প্রমাণ করে না।
+
+## Native Android bridge
+
+- Native plugin dependency: `@capacitor/app`, `@capacitor/geolocation`, `@capacitor/local-notifications`, `@capacitor/filesystem` ও `@capacitor/share`।
+- Native calls `Capacitor` platform/plugin availability guard দিয়ে করা হয়; browser/PWA-তে web API বা existing fallback থাকে।
+- Geolocation foreground-only এবং user-triggered; background location permission নেই।
+- Prayer/reminder notification local device-এ schedule হয়। Notification ও Android exact-alarm permission user action-এর সময় request হয়; exact-alarm access না থাকলে inexact schedule ব্যবহার হয়।
+- Android launcher long-press shortcuts: Resume, Prayer, Qibla ও Tasbih; `quranix://app/?action=...` route allowlist দিয়ে dispatch হয়।
+- Android `VIEW`/`SEND` intents এবং PWA `launchQueue`/file handlers external documents reader-এ পাঠায়। Temporary incoming/shared files app cache-এ থাকে এবং পরবর্তী launch-এ ২৪ ঘণ্টার বেশি পুরোনো copies পরিষ্কার হয়।
+- Local backup ও ayah image native Share sheet-এ file attachment হিসেবে পাঠানো হয়; web fallback অক্ষুণ্ণ থাকে।
 
 ## Android bundle
 
