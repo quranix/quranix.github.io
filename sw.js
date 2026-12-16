@@ -6,13 +6,8 @@ let qxUpdateInProgress = false;
 
 // Cached on first use. Later service worker updates only revalidate copies that are already cached.
 const LAZY_ASSETS = [
-  './data/mushaf-indopak-15.json',
-  './data/mushaf-meta.json',
   './images/mushaf-madina-plain.svg',
   './images/mushaf-madina-rosette.svg',
-  './images/mushaf-indopak-plain.svg',
-  './images/mushaf-indopak-star.svg',
-  './fonts/digitalkhatt-indopak-vf.woff2',
   './fonts/noorehuda.ttf',
   './fonts/hind-siliguri-300.woff',
   './fonts/hind-siliguri-500.woff',
@@ -57,6 +52,11 @@ const CORE_ASSETS = [
   './quran-data.js',
   './data/topics-dictionary.js',
   './data/district.js',
+  './data/mushaf-indopak-15.json',
+  './data/mushaf-meta.json',
+  './images/mushaf-indopak-plain.svg',
+  './images/mushaf-indopak-star.svg',
+  './fonts/digitalkhatt-indopak-vf.woff2',
   './data/tafsir-groups.js',
   './js/quran.js',
   './js/tafsir.js',
