@@ -5379,6 +5379,30 @@ body.inside-page .ayah {
 .trk2-kv { display:flex; justify-content:space-between; gap:10px; padding:9px 2px; border-top:1px solid var(--qx-border); font-size:var(--qx-fs-sm); }
 .trk2-kv b { font-variant-numeric:tabular-nums; text-align:right; }
 
+/* ---------- Tracker v2 (phase 3): quran tiles and add sheet ---------- */
+.trk2-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:6px 0 8px; }
+.trk2-tile { display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px; padding:calc(10px * var(--qx-scale)) 6px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; cursor:pointer; }
+.trk2-tile:focus-visible, .trk2-seg button:focus-visible, .trk2-sug:focus-visible, .trk2-ic:focus-visible, .trk2-wdb:focus-visible { outline:2px solid var(--qx-main-color); outline-offset:2px; }
+.trk2-tile-ico { display:inline-flex; color:var(--qx-main-color); }
+.trk2-tile b { font-size:var(--qx-fs-sm); font-weight:700; }
+.trk2-tile small { font-size:var(--qx-fs-xs); color:var(--qx-meta-color); min-height:2.4em; }
+.trk2-tile .trk2-prog { width:100%; margin:2px 0 0; }
+.trk2-prog.ghost { visibility:hidden; }
+.trk2-seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:var(--qx-radius-lg); background:var(--qx-surface); }
+.trk2-seg button { padding:9px 6px; border:0; border-radius:var(--qx-radius-md, 12px); background:transparent; color:var(--qx-meta-color); font:inherit; font-weight:700; cursor:pointer; }
+.trk2-seg button.on { background:var(--qx-card-bg); color:var(--qx-main-color); box-shadow:0 0 0 1px var(--qx-border); }
+.trk2-hint { font-size:var(--qx-fs-xs); color:var(--qx-meta-color); margin:6px 2px 2px; }
+.trk2-lbl { font-size:var(--qx-fs-sm); font-weight:700; margin:12px 0 6px; }
+.trk2-sugg { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.trk2-sug { padding:9px 8px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-sm); cursor:pointer; }
+.trk2-icons { display:flex; gap:8px; flex-wrap:wrap; }
+.trk2-ic { width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--qx-border); border-radius:50%; background:var(--qx-card-bg); font:inherit; font-size:20px; cursor:pointer; }
+.trk2-ic.on, .trk2-wdb.on { border-color:var(--qx-main-color); box-shadow:0 0 0 1px var(--qx-main-color); }
+.trk2-wd { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.trk2-wdb { padding:9px 0; border:1px solid var(--qx-border); border-radius:var(--qx-radius-md, 12px); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); cursor:pointer; }
+.trk2-wdb.on { background:var(--qx-main-color); color:var(--qx-on-main); }
+.trk2-sheet-save { margin-top:14px; }
+
 /* ---------- Hadith, topics & dictionary ---------- */
 
 .hadith-book-card b {
