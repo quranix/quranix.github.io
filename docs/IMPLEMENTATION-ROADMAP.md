@@ -94,6 +94,13 @@
   - [x] Tafsir-এর ayah-group index `data/tafsir-groups.js`-এ একবার lazy-load হয়; এতে tafsir text নেই। Tafsir text cache/offline package/CDN path দিয়ে আসে—আলাদা bundled tafsir text copy পাওয়া যায়নি।
   - [x] Repository tree, HTML script loading এবং সংশ্লিষ্ট consumer code source-audit-এ duplicate data bundle বা duplicate store পাওয়া যায়নি। Runtime/network trace এই source audit-এর অংশ নয়।
 **75.** [ ] Android bundle exclusion ও online/offline behavior runtime-এ পরীক্ষা: Hadith remote fetch, audio manifest/download এবং Mushaf downloaded package।
+  - [x] Source audit: `prepare-android-web.mjs` প্রয়োজনীয় web assets কপি করে; `data/hadith/` ও `data/districts/` বাদ দেয়; audio থেকে শুধু manifest কপি করে, MP3 নয়।
+  - [x] Source audit: Hadith loader package store-এ local chapter না পেলে relative `data/hadith/<collection>/chapter-N.js` fetch করে। Android bundle-এ chapter files বাদ থাকায় package download ছাড়া offline Hadith chapter guaranteed নয়।
+  - [x] Source audit: audio manifest bundle-এ থাকে; audio MP3 bundle-এ নেই। Audio download IndexedDB/Cache Storage বা native download plugin path-এ হয়; manifest থাকা মানে audio offline-ready নয়।
+  - [x] Source audit: Indo-Pak page JSON bundle-এ থাকে; Madina page data `quranixPackageStore.getMushafData("madina15")` থেকে আসে। Shared metadata ও SVG frame assets bundle-এ কপি হয়।
+  - [ ] `npm run prepare:android` চালিয়ে generated `www/`-তে Hadith/district exclusion, manifest presence, MP3 absence এবং Mushaf asset inclusion বাস্তবে inspect।
+  - [ ] Android runtime-এ package ছাড়া/সহ Hadith online-offline fetch; audio manifest ও download/cache/native playback; downloaded Madina Mushaf এবং Indo-Pak rendering যাচাই।
+  - **সীমাবদ্ধতা:** source audit runtime acceptance নয়; Android build/device execution এখনো হয়নি।
 **76.** [ ] `manifest.json`-এ শুধু বাস্তবে supported shortcuts/file handlers আছে কি না যাচাই।
 **77.** [ ] Service Worker cache behavior runtime-এ পরীক্ষা: startup core assets precache, lazy asset প্রথম ব্যবহারে cache এবং পরবর্তী update-এ cached lazy asset revalidation।
 **78.** [ ] Local Backup export/import round-trip, failed Restore rollback, explicit Drive authorization, opt-in Auto Backup এবং Mushaf/Tafsir offline paths-এর acceptance verification।
