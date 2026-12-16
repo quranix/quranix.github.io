@@ -62,6 +62,13 @@ jobs:
           node-version: 24
       - name: Install Node dependencies
         run: npm ci
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(git ls-files -z '*.js' '*.mjs')
       - name: Prepare Android web bundle
         run: npm run prepare:android
       - name: Verify generated bundle contents
