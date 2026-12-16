@@ -100,7 +100,12 @@
   - [ ] Android device/emulator: audio manifest load, একটি surah download, offline playback, interrupted download retry এবং cache/native file persistence পরীক্ষা।
   - [ ] Android device/emulator: Indo-Pak ও Madina—দুই layout render; প্রথমবার data load, downloaded Madina package, airplane-mode cold start ও page navigation পরীক্ষা।
   - **Blocker:** এই execution environment-এ Android emulator/device নেই; তাই CI/source audit-কে runtime pass হিসেবে দেখানো হয়নি।
-- [ ] **76.** `manifest.json`-এ শুধু বাস্তবে supported shortcuts/file handlers আছে কি না যাচাই।
+- [x] **76.** `manifest.json`-এর shortcuts ও file handlers source-level যাচাই।
+  - [x] আটটি shortcut—Quran, Resume, Prayer, Tasbih, Qibla, Dua, Hadith ও Library—সবগুলোর `?action=` handler `js/apps.js`-এ আছে; অচেনা action নীরবে উপেক্ষা হয়।
+  - [x] Share Target-এর GET parameters `qxHandleShareTarget()` দিয়ে global search-এ যায়; URL থেকে share parameters মুছে ফেলা হয়।
+  - [x] File handlers-এর PDF, MP3/M4A/AAC/OGG/WAV/FLAC/WEBM, TXT ও Markdown extension-গুলোর জন্য launchQueue consumer এবং file-picker fallback আছে; file content upload/auto-save হয় না।
+  - [x] Manifest-এ EPUB handler নেই; তাই manifest-এ unsupported EPUB association যোগ করা হয়নি। Internal viewer-এর EPUB branch আলাদা।
+  - [x] Manifest action dispatcher call-site ও file handler implementation যাচাই। Browser/OS launcher UI runtime পরীক্ষা আলাদা platform acceptance-এর অংশ।
 - [ ] **77.** Service Worker cache behavior runtime-এ পরীক্ষা: startup core assets precache, lazy asset প্রথম ব্যবহারে cache এবং পরবর্তী update-এ cached lazy asset revalidation।
 - [ ] **78.** Local Backup export/import round-trip, failed Restore rollback, explicit Drive authorization, opt-in Auto Backup এবং Mushaf/Tafsir offline paths-এর acceptance verification।
 - [x] **79.** Release version/notes চূড়ান্ত হলে `npm run update:sizes` চালিয়ে `update.json`-এর সব asset byte size refresh। (Git canonical blob sizes দিয়ে refresh; local npm script run হয়নি.)
