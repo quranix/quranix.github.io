@@ -135,6 +135,61 @@
 - [ ] Static, Browser, PWA ও Android verification আলাদাভাবে নিশ্চিত।
 - [ ] সব pending task শেষ ও যাচাইকৃত হলে এই pending-list file delete করা।
 
+## Reading App — Source Ownership & Improvement Backlog
+
+### Source ownership reference
+
+| Area | Source |
+|---|---|
+| Quran reader, ayah rendering, navigation/audio integration | `js/quran.js` |
+| Mushaf renderer, page navigation, frames/fonts | `js/mushaf.js` |
+| Tafsir page, group loading and text rendering | `js/tafsir.js` |
+| Shared navigation, Profile, detailed Stats and reading-position services | `js/core.js` |
+| Local Backup/Restore and import/export | `js/apps.js` |
+| Google sign-in, Drive authorization and Cloud Backup/Restore | `js/cloud-sync.js` |
+| Download queue, offline package storage and IndexedDB access | `js/download-manager.js` |
+| Feature presentation | `css/features.css` |
+| Theme, typography, shared controls and base styles | `css/settings.css` |
+| Quran source data | `quran-data.js` |
+| Topics and dictionary | `data/topics-dictionary.js` |
+| Mushaf text pages | `data/mushaf-indopak-15.json`, `data/mushaf-madina-15.json` |
+| Tafsir group index | `data/tafsir-groups.js` |
+| PWA offline/update behavior | `sw.js`, `update.json`, `manifest.json` |
+
+Full script loading order and offline details: `docs/DEVELOPMENT Guide.md`. এই তালিকা implementation reference; source path পরিবর্তিত হলে বাস্তব source দেখে update করতে হবে।
+
+### Quran reader improvements
+
+- [ ] Normal, Focus ও Study reading mode-এর প্রয়োজন/বর্তমান architecture যাচাই; mode switch-এ exact reading position অক্ষুণ্ণ রাখার design নির্ধারণ।
+- [ ] Arabic ও translation-এর font size, line-height, paragraph spacing এবং content width আলাদাভাবে নিয়ন্ত্রণের feasibility যাচাই।
+- [ ] Highlight ও note management উন্নয়ন এবং saved ayah-তে সরাসরি navigation-এর প্রয়োজন যাচাই।
+- [ ] Reading history filter ও resume/continue-reading flow পর্যালোচনা।
+- [ ] Audio range repeat, repeat count, queue/resume ও ayah synchronization বর্তমান player-এ duplicate audio engine ছাড়া বাস্তবায়নযোগ্য কি না যাচাই।
+- [ ] Keyboard navigation, screen-reader ও reduced-motion accessibility পরীক্ষা এবং প্রয়োজনীয় ঘাটতি সংশোধন।
+
+### Personal data, Profile, Stats and backup
+
+- [ ] Local data, account status ও cloud action-এর UI/logic separation পর্যালোচনা।
+- [ ] Stats-এর প্রতিটি label কী গণনা করে তা যাচাই; surah-level history থেকে reading time বা ayah total অনুমান করা যাবে না।
+- [ ] Backup export/import schema compatibility ও round-trip যাচাই।
+- [ ] Restore-এর আগে কোন data overwrite হবে তা স্পষ্ট করা এবং বর্তমান data backup-এর সতর্কতা নিশ্চিত করা।
+- [ ] Multi-key import ব্যর্থ হলে partial state না রেখে rollback/error handling যাচাই।
+- [ ] Cloud sign-in ও Drive authorization আলাদা রাখা এবং Auto Backup opt-in নিশ্চিত করা।
+- [ ] Signed-out, signed-in, Drive permission denied/expired, offline, quota/error ও account-switch অবস্থায় backup/restore পরীক্ষা।
+
+### Responsive UI, data and offline safeguards
+
+- [ ] দীর্ঘ বাংলা label, Arabic text, ছোট viewport overflow এবং keyboard focus—reader ও feature page-গুলোতে পরীক্ষা।
+- [ ] Light/Dark/System theme contrast এবং user font scaling পরীক্ষা।
+- [ ] Generated `quran-data.js` হাতে edit না করে source/generation workflow অক্ষুণ্ণ রাখা।
+- [ ] বিদ্যমান Quran, topics, dictionary, Mushaf ও Tafsir data store পুনর্ব্যবহার; duplicate data store তৈরি না করা।
+- [ ] Hadith data-এর Android exclusion ও runtime fetch path, audio manifest/download flow এবং Mushaf lazy/downloaded package behavior offline/online-এ যাচাই।
+- [ ] নতুন data package প্রয়োজন হলে schema/size validation, progress/error handling এবং delete/re-download path নির্ধারণ ও পরীক্ষা।
+- [ ] `manifest.json`-এ শুধু বাস্তবে supported shortcuts/file handlers রাখা হয়েছে কি না যাচাই।
+- [ ] `sw.js`-এর core asset list startup dependencies পূরণ করে এবং lazy assets lazy-ই থাকে কি না যাচাই।
+- [ ] Local Backup export/import round-trip, failed Restore rollback, explicit Drive authorization, opt-in Auto Backup এবং Mushaf/Tafsir offline paths-এর acceptance verification সম্পন্ন করা।
+
+
 ## Final task — Asset size & manifest sync
 
 > এই কাজটি অন্য সব source, data, style, asset ও runtime verification শেষ হওয়ার পরে করতে হবে।
