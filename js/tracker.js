@@ -783,8 +783,8 @@ function trkOpenStats(){
   var bestDay=Object.keys(tracked).sort(function(a,b){ return tracked[b]-tracked[a]; })[0];
   var cell=function(v,l){ return '<div class="trk2-stat"><b>'+v+'</b><span>'+l+'</span></div>'; };
   var html='<div class="trk2-stats trk2-stats3">'
-    +cell(trkBn(total),'মোট সম্পন্ন')+cell(trkBn(d.habits.length),'সক্রিয় হ্যাবিট')+cell(trkBn(Object.keys(tracked).length),'ট্র্যাক করা দিন')
-    +cell(bestDay?trkBn(Number(bestDay.slice(8))):'-','সেরা দিন (তারিখ)')+cell(trkBn(trkDayStreak(d)),'বর্তমান স্ট্রিক')+cell(trkBn(Math.floor(mins/60))+'ঘ '+trkBn(mins%60)+'মি','আনুমানিক সময়')
+    +cell(trkBn(total),'হ্যাবিট সম্পন্ন (মোট)')+cell(trkBn(d.habits.length),'সক্রিয় হ্যাবিট')+cell(trkBn(Object.keys(tracked).length),'হ্যাবিট সম্পন্নের দিন')
+    +cell(bestDay?trkFmtDate(bestDay):'-','সবচেয়ে বেশি হ্যাবিট সম্পন্নের দিন')+cell(trkBn(trkDayStreak(d)),'বর্তমান স্ট্রিক')+cell(trkBn(Math.floor(mins/60))+'ঘ '+trkBn(mins%60)+'মি','সময়-লক্ষ্য ধরে আনুমানিক')
     +'</div><div class="trk2-stats trk2-stats3">'
     +'<div class="trk2-stat"><b>'+trkBn(avg7)+'%</b><span>৭ দিনের গড়</span></div>'
     +'<div class="trk2-stat"><b>'+trkBn(avg30)+'%</b><span>৩০ দিনের গড়</span></div>'
