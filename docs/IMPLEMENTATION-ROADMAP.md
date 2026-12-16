@@ -80,6 +80,13 @@
   - [ ] Runtime: malformed/missing DOM node, storage/cache exception, package-store exception, CDN rejection এবং দ্রুত page switch-এর সময় error handler secondary exception ছাড়া UI recover করে কি না পরীক্ষা।
   - **Blocker:** browser runtime/error injection নেই; source review-এ obvious secondary throw পাওয়া যায়নি, তবে runtime recovery pass করা হয়নি।
 - [ ] **13.** Offline downloaded-package path পরীক্ষা।
+  - [x] Source review: Download Manager-এর package store IndexedDB-backed content API দিয়ে translation, Tafsir, Hadith, Madina Mushaf ও audio package read করে।
+  - [x] Source review: Quran translation loader local downloaded chapter আগে পড়ে; Tafsir loader memory cache → downloaded package → CDN; Hadith loader downloaded local chapter/meta আগে পড়ে, তারপর bundled/online fallback flow ব্যবহার করে।
+  - [x] Source review: Madina Mushaf downloaded 604-page data ও font পেলে local copy ব্যবহার করে; Indo-Pak 610-page data core asset/SW cache থেকে আসে। Audio downloaded-file path আলাদা cache/native storage-এ।
+  - [x] Source review: package verification translation/Tafsir-এর 114 surah ayah count, Madina page count/font size ও audio ayah coverage যাচাই করে; incomplete record চিহ্নিত করে।
+  - [ ] Runtime: প্রতিটি package download-এর পর app restart/airplane mode-এ translation, Tafsir, Hadith, Madina Mushaf ও audio open/play; missing/corrupt package fallback ও retry পরীক্ষা।
+  - **সীমাবদ্ধতা:** `verifyPackages()`-এর Mushaf validation কেবল Madina 604-page path দেখে; Indo-Pak package path এই validator-এ নেই।
+  - **Blocker:** browser/Android IndexedDB, Cache Storage ও native storage runtime access নেই; offline package persistence/recovery পরীক্ষা হয়নি।
 - [ ] **14.** Saved Mushaf page থেকে Resume পরীক্ষা।
 - [ ] **15.** Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
 - [ ] **16.** Madani ও Indo-Pak—দুই layout-এ restore; backup-এ Mushaf layout plain string ও page number সঠিকভাবে round-trip হয় কি না যাচাই।
