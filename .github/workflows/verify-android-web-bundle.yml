@@ -114,10 +114,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses
       - name: Install Android 37 platform
-        run: sdkmanager "platforms;android-37"
+        run: sdkmanager --install "platforms;android-37"
       - name: Sync Capacitor Android project
         run: npx cap sync android
       - name: Build debug APK
