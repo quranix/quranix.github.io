@@ -179,7 +179,6 @@
   - [x] Source review: `sw.js` LAZY_ASSETS-এ Mushaf-এর four frame SVG reference আছে; Android bundle-এ images directory copy হয়।
   - [ ] Android runtime: generated `www/images/`-এ চারটি SVG presence, MIME/load success, airplane-mode-এ Indo-Pak/Madina frame render এবং missing/corrupt compressed/plain source failure behavior পরীক্ষা।
   - **Blocker:** Android generated bundle/device render runtime নেই; source path matching runtime render নিশ্চিত করে না।
-- [ ] **42.** বড় asset যোগের আগে repository এবং published-site size limit বিবেচনা করা হয়েছে কি না যাচাই।
 - [ ] **43.** JavaScript-generated/dynamic asset references resolve হয় কি না পরীক্ষা।
 - [ ] **44.** Desktop browser startup, navigation ও console errors পরীক্ষা।
 - [ ] **45.** Mobile browser responsive layout ও navigation পরীক্ষা।
