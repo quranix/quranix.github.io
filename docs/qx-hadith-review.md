@@ -727,3 +727,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 1205](https://sunnah.com/tirmidhi:1205), Book 14 / Hadith 1. The Arabic chain and matn match the local record's narrator and in-book reference.
 - **Changes:** Restored the Arabic text and prepared an English rendering from the verified Arabic. The existing Bengali translation, grades, hadith number and reference were left unchanged. Source provenance was recorded and only the stale `ara` and `eng` schema issues were removed.
 - **Validation:** Chapter 14 remains 117 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 71 → 70; schema-flagged 126 → 125. Six-collection totals: Arabic-empty 161 → 160; schema-flagged 306 → 305.
+
+
+## 4.37 — Tirmidhi 1205: restore source-verified Arabic and English (2026-12-16)
+
+- **Problem:** Arabic was empty and the English field was a pending placeholder/fallback, while the Bengali field was present.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 1205](https://sunnah.com/tirmidhi:1205), Book 14 / Hadith 1. The Arabic chain and matn match the local record's narrator and in-book reference.
+- **Changes:** Restored the Arabic text and prepared an English rendering from the verified Arabic. The existing Bengali translation, grades, hadith number and reference were left unchanged. Source provenance was recorded and only the stale `ara` and `eng` schema issues were removed.
+- **Validation:** Chapter 14 remains 117 records; JSON parsing and chapter/reference checks remain valid. Tirmidhi Arabic-empty 70 → 69; schema-flagged 125 → 124. Six-collection totals: Arabic-empty 160 → 159; schema-flagged 305 → 304.
