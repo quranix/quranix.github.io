@@ -24,7 +24,7 @@
 - [ ] Supported target browsers-এ Wi-Fi detection পরীক্ষা।
 - [ ] Network Information API unsupported/unknown হলে update check ও download fail-closed behavior এবং user-facing message পরীক্ষা।
 - [ ] Mobile data-তে প্রথমবার PWA খোলার সময় Service Worker registration না হওয়ার প্রভাব এবং পরে Wi-Fi ফিরলে recovery পরীক্ষা।
-- [ ] Wi-Fi, mobile data, offline ও unknown connection type—চার অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা।
+- [ ] Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা; source gate Wi-Fi ও Ethernet গ্রহণ করে।
 - [ ] Browser/OS compatibility সীমাবদ্ধতা নথিভুক্ত করা; API support না থাকলে সর্বত্র Wi-Fi-only guarantee করা যাবে না।
 
 ### 1.2 Update regression
@@ -47,7 +47,8 @@
 
 - [ ] Saved Mushaf page থেকে Resume পরীক্ষা।
 - [ ] Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
-- [ ] Madani ও Indo-Pak—দুই layout-এ restore পরীক্ষা।
+- [ ] Madani ও Indo-Pak—দুই layout-এ restore পরীক্ষা; backup-এ Mushaf layout plain string হিসেবে এবং page number সঠিকভাবে round-trip হয় কি না যাচাই।
+- [ ] Indo-Pak-এর 610-page boundary এবং Madina-এর 604-page boundary-তে saved page, backup restore ও Resume validation।
 - [ ] Quran surah/ayah resume flow regression পরীক্ষা।
 - [ ] Header/footer show-hide করলে page position অক্ষুণ্ণ থাকে কি না পরীক্ষা।
 
@@ -55,7 +56,7 @@
 
 ### 3.1 Arabic-empty records
 
-- [ ] প্রতিটি Arabic-empty record-এর collection, chapter, hadith number ও local index তালিকাভুক্ত করা।
+- [ ] `hadith-arabic-empty-records.tsv`-এর প্রতিটি row-এর collection, chapter, hadith number ও local index ধরে authoritative Arabic source যাচাই।
 - [ ] প্রতিটি record-এর নির্দিষ্ট authoritative Arabic source শনাক্ত করা।
 - [ ] Source পাওয়া গেলে Arabic text ও diacritics নির্ভুলভাবে মিলিয়ে দেখা।
 - [ ] নির্ভরযোগ্য source না পেলে record unresolved রাখা; অনুমান করে text যোগ নয়।
@@ -63,7 +64,7 @@
 
 ### 3.2 text_schema_issues
 
-- [ ] Flagged record-গুলোর পূর্ণ তালিকা তৈরি ও প্রতিটি flag-এর language, issue code এবং field পরীক্ষা।
+- [ ] `hadith-schema-flagged-records.tsv`-এর প্রতিটি row-এর language, issue code, text field এবং classification পরীক্ষা।
 - [ ] False positive ও প্রকৃত missing/invalid text আলাদা করা।
 - [ ] Text ঠিক না করে flag সরানো যাবে না।
 - [ ] পরিবর্তনের পরে flagged count ও data integrity পুনরায় যাচাই।
@@ -89,8 +90,9 @@
 
 ### 5.2 Android backup
 
-- [ ] Android device-এ app data backup/restore behavior পরীক্ষা।
-- [ ] OAuth/Cloud Backup-এর runtime behavior এবং token/permission handling পরীক্ষা।
+- [ ] Android device-এ app data backup/restore behavior পরীক্ষা; Mushaf layout/page-সহ local backup round-trip যাচাই।
+- [ ] Invalid/oversized backup, read failure ও storage write failure-এ Restore failure callback, rollback এবং UI completion পরীক্ষা।
+- [ ] OAuth/Cloud Backup-এর runtime behavior এবং token/permission handling পরীক্ষা; Cloud Restore failure হলে pending UI promise আটকে থাকে কি না যাচাই।
 
 ### 5.3 Mushaf assets
 
