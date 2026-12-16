@@ -1,6 +1,6 @@
 # Quranix — Implementation Roadmap & Structure Map
 
-> **Purpose:** এই ডকুমেন্টে Quranix-এর UI, navigation, settings, PWA ও offline কাজের পরিকল্পনা, source implementation status এবং কাঠামোগত মানচিত্র রাখা হয়েছে। `merged/source implemented` মানেই browser/device runtime validation সম্পন্ন—এমন নয়; প্রতিটি phase-এর status ও completion condition আলাদা করে পড়তে হবে।
+> **Purpose:** এই ডকুমেন্টে Quranix-এর স্থায়ী UI/navigation/settings specification, feature architecture এবং source structure map রাখা হয়েছে। Pending কাজের একমাত্র তালিকা docs/REPOSITORY-INTEGRITY-PHASES.md। Git commit history-ই source পরিবর্তনের ইতিহাস।
 
 ## Project-wide rules
 
@@ -112,10 +112,6 @@ Navigation rules:
 - Navigation-এর accessibility, touch target ও responsive behavior যাচাই।
 - Active state ও state restore-এর নিয়ম সব route/mode-এর জন্য consistent রাখতে হবে।
 
-**Phase 1 decision status:** Footer-এর পাঁচটি item ও দায়িত্ব, More-এর তিনটি group ও item placement, page header controls, search scope, navigation hierarchy, Back/active/state-restore rules এবং shared list architecture-এর সিদ্ধান্ত চূড়ান্ত।
-
-**Phase 1 implementation status:** Phase 1-এর source implementation PR #11-এর মাধ্যমে `main`-এ squash-merge হয়েছে (merge commit: `ff020ebb617f9fc2d8597bae284517017604cfd1`)। পরবর্তী merged updates-এ 99 Names-এর dedicated header controls সরানো এবং icon mapping সংশোধন করা হয়েছে। Global Search-এর layout Qur’an Menu-এর layout অনুসরণ করবে—এটাই বর্তমান সিদ্ধান্ত। Browser/device testing এবং Back Navigation/state-restore regression সম্পন্ন না হওয়া পর্যন্ত Phase 1-কে fully validated বলা যাবে না।
-
 ---
 
 ## Phase 2 — Settings Architecture
@@ -150,10 +146,6 @@ Navigation rules:
 - Quran Reading Settings হবে Font, Audio ও Tafsir-এর dedicated settings popup-এ যাওয়ার entry point; একই preference-এর দ্বিতীয় editable control থাকবে না।
 - Backup/Restore-এ display mode, theme preset, gesture configuration, Tracker card goal/color, Tasbih sound/vibration এবং সমর্থিত সব Translation edition সংরক্ষণ ও পুনরুদ্ধার করতে হবে। পুরোনো backup-এ নতুন field না থাকলেও restore ব্যর্থ হওয়া যাবে না।
 - সরিয়ে দেওয়া theme ID-সহ পুরোনো local preference বা backup restore হলে valid fallback theme প্রয়োগ করতে হবে।
-
-**Phase 2 implementation status:** Settings Architecture-এর source implementation PR #12-এর মাধ্যমে `main`-এ merge হয়েছে (merge commit: `2b02ab5c0e3163a36970b342fc0b126ac12fda4e`)। `sw.js` অপরিবর্তিত। Browser/device interaction এবং end-to-end Backup/Restore পরীক্ষা এখনো বাকি; তাই implementation merged হলেও পূর্ণ validation সম্পন্ন নয়।
-
-**Phase 2 completion condition:** প্রতিটি setting-এর একটিমাত্র নির্দিষ্ট অবস্থান, পরিষ্কার save/cancel behavior, backward-compatible backup/restore এবং duplicate-free settings architecture থাকতে হবে।
 
 ---
 
@@ -252,10 +244,12 @@ Navigation rules:
 - Backup/restore safety
 - Device/browser compatibility
 
-### 4.9 Wi-Fi-only PWA update gate
-- `js/apps.js`-এ update check/download এবং Service Worker registration/update flow-তে Wi-Fi gate যোগ হয়েছে; commit `d4ff122` (`Restrict PWA updates to Wi-Fi`, 2026-12-16)।
-- Detection বর্তমানে `navigator.connection.type === 'wifi'`-এর ওপর নির্ভরশীল। API unsupported বা connection type অজানা হলে gate fail-closed করে; ফলে কিছু browser-এ Wi-Fi থাকা সত্ত্বেও update ও প্রথম Service Worker registration বন্ধ থাকতে পারে।
-- **Runtime validation pending:** target browser/device-এ Wi-Fi, mobile data, offline ও unknown connection type পরীক্ষা; mobile data-তে প্রথমবার install/launch এবং পরে Wi-Fi-তে recovery-ও যাচাই করতে হবে। Browser/OS API নির্ভরযোগ্য connection type না দিলে সব device-এ Wi-Fi-only behavior guarantee করা যাবে না।
+### 4.9 Wi-Fi-only PWA update policy
+
+- Update checks, update downloads এবং Service Worker registration/update কেবল নির্ভরযোগ্যভাবে Wi-Fi শনাক্ত হলে চালানোর নীতি।
+- Network Information API unsupported বা connection type unknown হলে fail-closed behavior ও পরিষ্কার user feedback প্রয়োজন।
+- Browser/OS API সীমাবদ্ধতার কারণে সব device-এ Wi-Fi-only behavior guarantee করা যাবে না; supported browser/device matrix দিয়ে যাচাই করতে হবে।
+
 
 **Phase 4 completion condition:** supported device/browser-এ integration নির্ভরযোগ্যভাবে কাজ করবে; unsupported feature-এর graceful fallback থাকবে।
 
@@ -432,7 +426,7 @@ Quranix App
 
 ### Current JavaScript loading order in index.html
 
-`index.html` source snapshot (app version `v2.0.353`) loads scripts in this exact order:
+`index.html` বর্তমানে scripts এই ক্রমে load করে:
 1. `quran-data.js`
 2. `data/topics-dictionary.js`
 3. `data/district.js`
@@ -449,7 +443,7 @@ Quranix App
 
 ### Service Worker asset rule
 
-`sw.js` currently declares 27 `CORE_ASSETS` and 30 `LAZY_ASSETS`; core assets are required during install, while lazy assets are cached on first use and only previously cached copies are revalidated during later SW updates. Current cache is `quranix-v2.0.353`; full-surah audio uses the separate `quranix-full-surah-audio-v1` cache, which old-app-cache cleanup preserves. Hadith chapter files and district images are not in the current core/lazy lists. The Android preparation script excludes `data/hadith/` and `data/districts/`; test online fetch and downloaded-package behavior separately. Update `sw.js` only after all runtime source/assets are final.
+Service Worker-এর core assets install-এর সময় প্রয়োজন; lazy assets প্রথম ব্যবহারে cache হয়। Full-surah audio আলাদা `quranix-full-surah-audio-v1` cache ব্যবহার করে। Hadith chapter files and district images are not in the current core/lazy lists. The Android preparation script excludes `data/hadith/` and `data/districts/`; test online fetch and downloaded-package behavior separately. Update `sw.js` only after all runtime source/assets are final.
 
 ### Tafsir-specific file path
 
@@ -463,63 +457,12 @@ Quranix App
 ---
 ---
 
-# Part C — Implementation Workflow
+# Part C — Change Workflow
 
-প্রতিটি Phase-এর কাজের সময়:
-
-1. সংশ্লিষ্ট phase-এর checklist ও structure map দেখে scope নিশ্চিত করতে হবে।
-2. repository-র বর্তমান source file পড়তে হবে; পুরোনো ধারণা বা এই document একা source of truth নয়।
-3. সংশ্লিষ্ট HTML/DOM, JavaScript logic, CSS এবং data dependency একসঙ্গে review করতে হবে।
-4. ছোট ও scoped edit করতে হবে; unrelated file বা feature পরিবর্তন করা যাবে না।
-5. Syntax/static checks চালাতে হবে এবং সম্ভব হলে browser/device behavior পরীক্ষা করতে হবে।
-6. কী পরিবর্তন হয়েছে, কোন file বদলেছে, কী test হয়েছে এবং কী test হয়নি—তা নথিভুক্ত করতে হবে।
-7. Phase-এর কাজ শেষ না হলে পরের Phase-এ যাওয়া যাবে না।
-8. সব source ও asset change শেষ হলে sw.js সর্বশেষে update করতে হবে।
-
-## Status convention
-
-- [ ] Not started
-- [~] In progress
-- [x] Completed and validated
-- [!] Needs review / blocked
-
-**Source sync status (2026-12-16):** `index.html`, `sw.js`, `update.json` ও Android Gradle source-এ release label `v2.0.353` / versionCode 353। Current branch source-এ এই release label-এর পরে আরও code commits আছে; তাই এই version label-কে ওই পরবর্তী code edits-এর release/deployment proof ধরা যাবে না।
-
-### Phase 1 — Navigation & Page Structure
-- Implementation merged into `main` through [PR #11](https://github.com/quranix/quranix.github.io/pull/11), merge commit `ff020ebb617f9fc2d8597bae284517017604cfd1`।
-- More grouping, page-specific header/search scope, 99 Names header cleanup এবং shared responsive picker source-এ রয়েছে।
-- **Runtime validation still open:** browser/device interaction, Back Navigation ও state restoration regression।
-- Donate popup source `index.html`-এ আছে; wallet-copy action owner-এর manual confirmation পেয়েছিল। পূর্ণ device test আলাদা।
-
-### Phase 2 — Settings Architecture
-- Implementation merged through [PR #12](https://github.com/quranix/quranix.github.io/pull/12), merge commit `2b02ab5c0e3163a36970b342fc0b126ac12fda4e`।
-- Dedicated Font/Translation/Tafsir/Audio settings flow, single-owner Quran Reading Settings, theme catalog cleanup এবং backup compatibility code source-এ আছে।
-- **Runtime validation still open:** settings save/cancel/reopen এবং local/cloud Backup/Restore end-to-end test।
-
-### Phase 3 — Page UI & Design
-- Tafsir dedicated page ও reader integration বর্তমান `js/tafsir.js` / `js/quran.js` / `css/features.css` source-এ রয়েছে; visual/offline runtime test এখনও প্রয়োজন।
-- Profile, detailed Stats ও Backup/Restore UI-তে source changes করা হয়েছে:
-  - `js/core.js`: Profile grouping, Stats cards/chart ও Quran progress bar।
-  - `js/apps.js`: Local Backup/Restore এবং Cloud Sync sections-এর popup layout।
-  - `js/cloud-sync.js`: Google Account, Drive permission, auto-backup ও manual action layout।
-- এই UI changes-এর পর JavaScript syntax checks pass করেছে; **browser/mobile visual test ও end-to-end interaction test এখনও করা হয়নি**। এগুলো release version/cache bump হয়েছে—এমন দাবি করা হচ্ছে না।
-- Phase 3-এর বাকি page-by-page design ও responsive validation পরিকল্পিত।
-
-### Phase 4 — PWA & Phone Integration
-- এই Phase মূলত roadmap/backlog। Notification, sensor, background behavior, Wake Lock ও device-specific integration প্রতিটি feature-এর জন্য permission, support detection এবং fallback review ছাড়া complete ধরা যাবে না।
-- বর্তমান source-এ PWA manifest, Service Worker update system, notification-click handling, app shortcuts/file handlers ও কিছু audio/device integration আছে; পূর্ণ device coverage যাচাই বাকি।
-
-### Phase 5 — Offline, Data & Security
-- Current offline architecture ও Android asset exclusions উপরের Service Worker/Android sections-এ নথিভুক্ত।
-- Hadith collection dataset: ৬টি collection, ৩৩৭টি chapter file, ৩৪,৩২৯ records; 2026-12-16 metadata consistency audit pass করেছে। Record-content freshness বা প্রতিটি flagged/Arabic-empty text source verification সম্পন্ন—এমন দাবি নয়; বিস্তারিত `docs/implementation/qx-hadith-review.md`।
-- Tracker iframe-এর Android offline asset resolution, Hadith package/offline behavior, district-image offline policy এবং Mushaf/Tafsir runtime behavior যাচাই বাকি।
-
-### Phase 6 — Final Audit & Release Readiness
-- Static source checks, browser/PWA tests, Android build/runtime tests এবং release-manifest checks আলাদা evidence হিসেবে রাখতে হবে।
-- Current open checklist: `docs/REPOSITORY-INTEGRITY-PHASES.md`। ওই file-এর deletion rule অক্ষুণ্ণ থাকবে; unresolved test থাকলে file delete করা যাবে না।
-
-### Known validation gaps
-- JavaScript syntax/static validation runtime correctness প্রমাণ করে না।
-- 2026-12-16 source/tree comparison-এ `update.json`-এর byte size `js/core.js`, `js/apps.js` ও `js/cloud-sync.js`-এর বর্তমান size-এর সঙ্গে মেলেনি; release preparation-এ manifest refresh ও `npm run validate:update` পুনরায় চালাতে হবে।
-- Browser desktop/mobile, PWA install/update/offline, Android debug/release, OAuth/Drive এবং local/cloud Backup/Restore-এর বাস্তব পরীক্ষা সম্পন্ন না হওয়া পর্যন্ত এগুলো open থাকবে।
-- পুরোনো v2.0.217 status, CSS override counts এবং marker counts বর্তমান scan নয়; নতুন scan ছাড়া এগুলোকে current finding হিসেবে ব্যবহার করা যাবে না।
+1. সংশ্লিষ্ট specification ও structure map দেখে scope নিশ্চিত করতে হবে।
+2. বর্তমান source-কে source of truth ধরে inspect করতে হবে; এই document একা implementation প্রমাণ নয়।
+3. HTML/DOM, JavaScript, CSS ও data dependency একসঙ্গে review করতে হবে।
+4. Minimal scoped change করতে হবে; unrelated file বা feature edit নয়।
+5. Static checks এবং প্রয়োজনীয় browser/device runtime tests আলাদা করে চালাতে হবে।
+6. Git commit history source changes-এর ইতিহাস হিসেবে ব্যবহার করতে হবে; এই roadmap-এ completed task বা commit list রাখা হবে না।
+7. সব source/data/style/asset change শেষ হলে Service Worker update ও release metadata শেষ ধাপে করতে হবে.
