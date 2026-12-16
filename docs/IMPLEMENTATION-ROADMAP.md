@@ -162,6 +162,11 @@
   - [ ] Full JS parse/syntax check ও browser startup-এ duplicate lexical declaration/ReferenceError console regression পরীক্ষা।
   - **Blocker:** connected browser/Node test runner নেই; manual scope review JavaScript parser/runtime verification-এর বিকল্প নয়।
 - [ ] **35.** Android offline অবস্থায় Tracker font ও assets load হয় কি না পরীক্ষা।
+  - [x] Source review: `prepare-android-web.mjs` পুরো `css/`, `js/`, `data/`, `fonts/`, `icons/`, `images/`, `libs/` folder copy করে; Tracker script ও styles Android `www/` bundle-এ অন্তর্ভুক্ত হওয়ার কথা।
+  - [x] Source review: `index.html`-এ `css/settings.css`/`css/features.css` এবং `js/tracker.js` load order আছে; `sw.js` CORE_ASSETS-এ Tracker script, styles এবং Material Symbols font আছে।
+  - [x] Asset existence: Hind Siliguri 400/500/600/700, Material Symbols Rounded W300 ও Tracker script repository tree-তে উপস্থিত; shared font CSS-এ local relative URL ব্যবহার করে।
+  - [ ] Runtime: Android airplane mode-এ fresh install ও app restart; Tracker home card, full tracker, calendar, statistics, icons এবং Bengali text render; WebView font request/cache miss পরীক্ষা।
+  - **Blocker:** Android WebView/device offline runtime নেই; bundle/source inclusion actual font render guarantee করে না।
   - [x] Source review: Android prepare script `css/`, `js/`, `fonts/`, `icons/` সম্পূর্ণ copy করে; Tracker JS `js/tracker.js` এবং app CSS `css/features.css`/`css/settings.css` bundle-এ থাকে।
   - [x] Source review: `sw.js`-এর CORE_ASSETS-এ `js/tracker.js`, Material Symbols font, Islamic icon font ও Hind Siliguri core font আছে; Android bundle script-ও সংশ্লিষ্ট font directory copy করে।
   - [x] Source review: Tracker habit icon list Material Symbols names ব্যবহার করে; Tracker-এর data store localStorage-backed, external asset fetch dependency পাওয়া যায়নি।
