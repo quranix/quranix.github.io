@@ -52,7 +52,7 @@ AlQuran Cloud's terms say a republished translation must credit its translator, 
 
 ## 6. Important distinction
 
-The 2026-12-16 source audit found 114 surahs and 6,236 aligned Arabic/Bengali entries. A previous repair pass reported 19 exact-match Bengali fragment repairs and zero remaining known malformed markers. Those are structural/repair observations, not proof that the Bengali translation is complete, textually authoritative, or legally redistributable. The original 27-corruption set still requires a reproducible source-to-source comparison.
+The 2026-12-16 source audit found 114 surahs and 6,236 aligned Arabic/Bengali entries. A previous repair pass reported 19 exact-match Bengali fragment repairs and zero remaining known malformed markers. The original 27-entry repair set has since been recovered from Git history and all 27 corrected entries were verified against current main (see section 7). These are structural/repair observations, not proof that the entire Bengali translation is complete, textually authoritative, or legally redistributable; a clean, licensed upstream snapshot comparison remains open.
 
 
 ## 7. Historical 27-entry corruption repair audit
