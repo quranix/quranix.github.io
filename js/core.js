@@ -2724,7 +2724,7 @@ function renderAlertsView(){
         ? "সেটিংস সংরক্ষিত; সঠিক সময়ের অ্যালার্টের জন্য Android-এর Alarms & reminders অনুমতি দিন। আপাতত অ্যালার্ট দেরিতে আসতে পারে।"
         : (!scheduled && alertCfg.enabled
           ? "সেটিংস সংরক্ষিত; ডিভাইসের নোটিফিকেশন অনুমতি বা সময়সূচি যাচাই করুন"
-          : "আজান অ্যালার্টের সেটিংস সংরক্ষণ হয়েছে"));
+          : "আজান অ্যালার্টের সেটিংস সংরক্ষণ হয়েছে")));
   };
   settings.appendChild(saveBtn); app.appendChild(settings);
   // Reminders (suhoor, iftar, Quran, dua, dhikr) are in the [REMINDERS] block below; they save as soon as a switch or time changes.
