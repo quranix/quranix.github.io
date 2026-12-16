@@ -2,7 +2,7 @@
 
 ## Pending Tasks
 
-**26.** [ ] Flagged Hadith record-গুলো language, issue code, text field ও classification অনুযায়ী আলাদা করে review; false positive ও প্রকৃত missing/invalid text পৃথক করা।
+**26.** [x] ২৩৭টি chapter file-এর ৩১৩টি flagged record language, issue code, actual text field ও provenance অনুযায়ী triage; placeholder/fallback/auto-filled record-কে false positive না ধরে প্রকৃত missing source text থেকে পৃথক করা। (বিস্তারিত `docs/qx-hadith-review.md` §4.4; source-level verification #27-এ বাকি।)
 **27.** [ ] যাচাইয়ে প্রকৃত ভুল পাওয়া গেলে authoritative source অনুসারে text সংশোধন; শুধু flag সরিয়ে দেওয়া যাবে না।
 **65.** [ ] Accessibility audit-এ পাওয়া keyboard navigation, screen-reader ও reduced-motion ঘাটতি সংশোধন।
 

@@ -313,12 +313,16 @@ Tirmidhi collection-এ ১২৯টি issue-flagged record, ৭৪টি Arabi
 - Nasai: 112
 - Tirmidhi: 129
 
-Class breakdown:
-- `MIXED`: 173
-- `LIKELY_FALSE_POSITIVE(text present)`: 140
-- `REAL_MISSING`: 1
+পুরোনো scan-এর heuristic class breakdown (`MIXED` 173, `LIKELY_FALSE_POSITIVE(text present)` 140, `REAL_MISSING` 1) চূড়ান্ত classification হিসেবে গ্রহণযোগ্য নয়। ওই heuristic non-empty placeholder/fallback text-কে প্রকৃত পাঠ হিসেবে ধরে ফেলতে পারে; তাই 140-কে false positive বলা প্রত্যাহার করা হলো।
 
-একমাত্র `REAL_MISSING` record: Ibn Majah, chapter 9, hadith 1928, local index 83; scan-এ Arabic field empty এবং Bengali/English field present। authoritative Arabic source-এর সঙ্গে মিলিয়ে না দেখা পর্যন্ত এটিকে source-verified correction বলা যাবে না।
+**2026-12-16 source-field triage**
+- বর্তমান main branch-এর Bukhari, Ibn Majah, Nasai ও Tirmidhi-র ২৩৭টি chapter file parse করে সব `text_schema_issues` record পুনরায় দেখা হয়েছে। মোট ৩১৩টি flagged record পাওয়া গেছে; report-এর aggregate total-এর সঙ্গে মিলে।
+- সব flagged record-এ `TEXT_EMPTY` issue আছে। Flag-এর language field-কে actual `ar`/`bn`/`en` value এবং সংশ্লিষ্ট `*_source` provenance marker থেকে আলাদা করে পড়তে হবে।
+- ১৭৩টি record-এর Arabic field ফাঁকা: Bukhari ৯, Ibn Majah ৪, Nasai ৮৬, Tirmidhi ৭৪।
+- Nasai chapter 0-তে hadith 3857–3938 পর্যন্ত ৮২টি ধারাবাহিক record-এ Arabic ফাঁকা; Bengali ও English field-এ যথাক্রমে `[অনুবাদ পাওয়া যায়নি - রেফারেন্স দেখুন]` এবং `[Translation not available - see Arabic and reference]` placeholder আছে; উভয় source marker-এ `Missing - Needs manual fill`। এগুলো প্রকৃত missing-text record, false positive নয়।
+- ওই ৮২টি record-এর Sunnah.com source sequence হলো [Sunan an-Nasa'i, Book 35b](https://sunnah.com/nasai/35b)। বর্তমান local record-এ `reference.chapter=0`, `reference.hadith=0` এবং `source_sections`-এ section `0`; তাই source text বসানোর আগে Book 35b mapping ও chapter model ঠিক করতে হবে।
+- বাকি Arabic-empty record এবং Bengali/English fallback/auto-filled record-গুলো source provenance অনুযায়ী unresolved রাখা হয়েছে। `Fallback from EN`, `Auto-filled from previous hadith` বা placeholder থাকা মানে original source language অনুপস্থিত; শুধু display field non-empty দেখে issue flag সরানো যাবে না।
+- এই triage কোনো hadith matn, translation, sanad, grading বা reference পরিবর্তন করেনি। ৩১৩টি record-এর source-level text verification ও correction পরের task-এ থাকবে।
 
 **Scan-count reconciliation note**
 
@@ -365,3 +369,14 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - পুরোনো TSV-এর schema-flagged total ৩১৪ ছিল; তার একমাত্র REAL_MISSING row (Ibn Majah 1928) সংশোধনের পর current total ৩১৩।
 - 2026-12-15 report-এ Bukhari ৬২ / Ibn Majah ১০ distribution ভুল ছিল; current corrected distribution Bukhari ৬৩ / Ibn Majah ৯। Aggregate ৩১৩ এখন correction-এর পরে, আগের ভুল distribution-এর কারণে নয়।
 - পুরোনো TSV-এর class breakdown থেকে ১টি REAL_MISSING row বাদ গেছে; অবশিষ্ট ১৭৩টি MIXED এবং ১৪০টি LIKELY_FALSE_POSITIVE(text present) এখনও row-level review চায়। Flagged records-এর পূর্ণ language-wise review শেষ হয়নি।
+
+
+### 4.4 — 2026-12-16 flagged-record source-field triage
+
+- সব ২৩৭টি সংশ্লিষ্ট chapter file থেকে ৩১৩টি flagged record শনাক্ত ও field-presence/provenance অনুযায়ী triage করা হয়েছে। Aggregate count report-এর সঙ্গে মিলে।
+- পুরোনো `LIKELY_FALSE_POSITIVE(text present)` শ্রেণি প্রত্যাহার: non-empty field fallback, auto-fill বা placeholder হতে পারে; এটি source text উপস্থিত থাকার প্রমাণ নয়।
+- Nasai 3857–3938 (chapter-0, local index 0–81) প্রকৃত missing-text block: Arabic empty; Bengali/English placeholder; source marker `Missing - Needs manual fill`। Sunnah.com-এ এগুলো Book 35b-তে রয়েছে: https://sunnah.com/nasai/35b
+- এই block-এর বর্তমান local reference (chapter 0 / hadith 0) source-এর Book 35b / Hadith 1–82 numbering-এর সঙ্গে মেলে না। Chapter mapping/schema না ঠিক করে শুধু matn copy করা যাবে না।
+- মোট Arabic-empty 173; উপরোক্ত 82 বাদে আরও 91টি Arabic-empty record আলাদা source verification চায়।
+- অন্য flagged record-এ fallback/auto-filled text থাকলেও original source language অনুপস্থিত থাকতে পারে। তাই `text_schema_issues` flag রাখা হয়েছে; কোনো flag কেবল non-empty display text দেখে সরানো হয়নি।
+- **সীমা:** এই triage metadata ও text-field status যাচাই; ৩১৩টি record-এর প্রতিটি matn/translation authoritative source-এর সঙ্গে মিলিয়ে দেখা সম্পন্ন হয়নি। সেই কাজ Pending Task #27-এ থাকবে।
