@@ -39,6 +39,13 @@
   - [ ] পুরোনো staged app version থেকে current manifest-এ update available detection, browser auto-update/PWA manual update, controller change ও post-update offline launch পরীক্ষা।
   - **Blocker:** connected browser/DevTools runtime নেই; current app/manifest version একই হওয়ায় বাস্তব update path যাচাই করতে আলাদা পুরোনো-version staging-ও প্রয়োজন।
 - [ ] **07.** আগের version/cache থেকে current version-এ update পরীক্ষা।
+  - [x] Source review: manual updater পুরোনো registration-এর waiting/installing worker শনাক্ত করে; প্রয়োজন হলে `registration.update()` চালায় এবং worker ready না হলে timeout/error দেয়।
+  - [x] Source review: update worker পুরোনো app cache-এর entry নতুন cache-এ copy করে; আগে cached lazy asset revalidate করে; manifest-এ সব required core asset আছে কি না যাচাই করে।
+  - [x] Source review: প্রতিটি update file-এর URL scope, duplicate ও expected byte size validate হয়; সব file সফল হলে marker লিখে `skipWaiting()`; activation-এ পুরোনো app cache cleanup হয়।
+  - [x] Source review: update ব্যর্থ হলে নতুন cache delete হয়; পুরোনো active worker/cache activation না হওয়া পর্যন্ত অক্ষত থাকে—runtime failure recovery এখনো প্রমাণিত নয়।
+  - [ ] Runtime: আগের deployed version-এর populated cache-সহ PWA/browser খুলে current version update; old cache copy, changed/unchanged files, lazy asset retention, controller change, reload ও offline regression পরীক্ষা।
+  - [ ] Failure injection: update file fetch/size mismatch/network drop হলে new cache rollback, old app remains usable, retry success পরীক্ষা।
+  - **Blocker:** connected browser/DevTools নেই; পুরোনো populated cache ও controlled update failure-সহ বাস্তব runtime scenario চালানো যায়নি।
 - [ ] **08.** Update চলাকালে network বিচ্ছিন্ন হলে recovery পরীক্ষা।
 - [ ] **09.** Update-এর পর Quran data, Tafsir, Hadith, Cloud Sync, font ও icon load পরীক্ষা।
 - [ ] **10.** Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে waiting worker আটকে যায় কি না যাচাই।
