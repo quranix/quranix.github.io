@@ -275,7 +275,7 @@
   - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
 - [ ] **54.** `npx cap sync android` যাচাই।
   - [x] Source review: `capacitor.config.json`-এ `appId=com.dipu.quranix`, `webDir=www`; `prepare:android` generated bundle `www/`-তে রাখে এবং Capacitor Android project উপস্থিত।
-  - [x] CI update: Android bundle workflow-এ `npm ci`, `npx cap sync android` ও debug APK build যোগ করা হয়েছে। প্রথম attempt-এ deprecated SDK setup action ও PATH assumption; দ্বিতীয় attempt-এ `yes` pipe SIGPIPE-তে fail করে। এখন runner-এর SDK root থেকে `sdkmanager` locate এবং license pipe-এর `pipefail` নিয়ন্ত্রণ করা হয়েছে; run [#49786832129](https://github.com/quranix/quranix.github.io/actions/runs/49786832129) চলছে।
+  - [x] CI update: Android bundle workflow-এ `npm ci`, `npx cap sync android` ও debug APK build যোগ করা হয়েছে। প্রথম attempt-এ deprecated SDK setup action/PATH, দ্বিতীয়তে `yes` pipe SIGPIPE, তৃতীয়তে Android 17 API 37 preview channel ছাড়া package unavailable ছিল। এখন runner SDK root locate, license pipe handling ও `--channel=3` preview install; run [#49787059713](https://github.com/quranix/quranix.github.io/actions/runs/49787059713) চলছে।
   - [x] CI prerequisite: `npm run prepare:android` + generated bundle assertions সফল (Task #75 CI); এটি `cap sync`-এর বিকল্প নয়।
   - [ ] Runtime/CI: `npm ci` → `npm run prepare:android` → `npx cap sync android`; generated `android/app/src/main/assets/public` ও plugin registration verify।
   - **Blocker:** বর্তমান workflow `cap sync` চালায় না; এই execution-এ Android SDK/Gradle runtime চালানো হয়নি।
