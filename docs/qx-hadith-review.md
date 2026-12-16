@@ -979,3 +979,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **1851:** Restored the Arabic and replaced the unrelated gourd-eating Bengali/English fallback with the report about eating olives and using their oil, retaining Abu 'Eisa's note on the variation in 'Abdur-Razzaq's transmission. Source: [Sunnah.com Tirmidhi 1851](https://sunnah.com/tirmidhi:1851).
 - **1858:** Restored the Arabic and replaced inherited Umar ibn Abi Salamah eating-etiquette text with the report from 'Aishah on saying Bismillah before eating and what to say if one forgets. Source: [Sunnah.com Tirmidhi 1858](https://sunnah.com/tirmidhi/25/75).
 - **Validation:** Chapter 25 record count unchanged; all five repaired records now have Arabic, Bengali and English text and zero schema flags. Tirmidhi Arabic-empty 45 → 40; schema-flagged 36 → 31. Six-collection totals: Arabic-empty 135 → 130; schema-flagged 216 → 211.
+
+
+## 4.71 — Tirmidhi 1884 and 1884.2: restore the Anas report and its alternate chain (2026-12-16)
+
+- **Problem:** Both local records had empty Arabic and Bengali/English text copied from the preceding 'Amr ibn Shu'aib report (Tirmidhi 1883).
+- **Changes:** Restored the correct Anas ibn Malik report that the Prophet ﷺ breathed into the drinking vessel three times, including the statement that this was more wholesome and thirst-quenching. For 1884.2, restored the distinct 'Azrah ibn Thabit → Thumamah → Anas route and its Hasan Sahih note.
+- **Sources:** [Sunnah.com Tirmidhi 1884](https://sunnah.com/tirmidhi/26/24) and [Tirmidhi 1884b](https://sunnah.com/tirmidhi/26/25).
+- **Validation:** Chapter 26 record count unchanged; both records now have Arabic, Bengali and English text and zero schema flags. Tirmidhi Arabic-empty 40 → 38; schema-flagged 31 → 29. Six-collection totals: Arabic-empty 130 → 128; schema-flagged 211 → 209.
