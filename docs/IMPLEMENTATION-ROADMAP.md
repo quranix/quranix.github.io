@@ -81,6 +81,6 @@
 **77.** [ ] Service Worker cache behavior runtime-এ পরীক্ষা: startup core assets precache, lazy asset প্রথম ব্যবহারে cache এবং পরবর্তী update-এ cached lazy asset revalidation।
 **78.** [ ] Local Backup export/import round-trip, failed Restore rollback, explicit Drive authorization, opt-in Auto Backup এবং Mushaf/Tafsir offline paths-এর acceptance verification।
 **79.** [x] Release version/notes চূড়ান্ত হলে `npm run update:sizes` চালিয়ে `update.json`-এর সব asset byte size refresh। (Git canonical blob sizes দিয়ে refresh; local npm script run হয়নি.)
-**80.** [x] `npm run validate:update` pass নিশ্চিত করা। (GitHub Actions run 49728211689: npm run validate:update — success.)
-**81.** [x] GitHub Actions validation result পরীক্ষা। (Validate update manifest workflow completed successfully.)
+**80.** [x] `npm run validate:update` pass নিশ্চিত করা। (v2.0.355 release commit-এর GitHub Actions run 49728397834 — success.)
+**81.** [x] GitHub Actions validation result পরীক্ষা। (v2.0.355 release-এর Validate update manifest workflow completed successfully.)
 **82.** [x] Manifest-এর file count, paths, individual sizes ও total download size বর্তমান release-এর সঙ্গে মেলে কি না যাচাই। (৪০টি path, ২৬টি core asset, individual byte size ও total size যাচাই।)
