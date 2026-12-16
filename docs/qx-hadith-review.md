@@ -469,3 +469,13 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source check:** HadithBD's Tawheed Publication entry 6174 gives the same garden episode as the Arabic and Bengali text: the Prophet ﷺ and Ubayy ibn Ka'b visit Ibn Sayyad's garden; Ibn Sayyad's mother calls out, causing him to stop murmuring. Source: https://www.hadithbd.com/hadith/bukhari/6174
 - **Correction:** Replaced the unrelated/combined English fallback with an English rendering of the source-matched 6174 matn; updated en_source and removed the stale English TEXT_EMPTY issue. Arabic and Bengali, sanad, grades, numbering and references were not changed.
 - **Result:** Bukhari schema-flagged records 55 → 54; six-collection total 305 → 304 (subject to a fresh full-repository scan).
+
+
+## 4.13 — Bukhari Chapter 10: three Bengali fallback/provenance corrections (2026-12-16)
+
+- **Records:** Chapter 10, hadith 690.2, 774.2 and 875.
+- **690.2:** The Arabic is a secondary chain report ending `نَحْوَهُ بِهَذَا` (“similarly, with this wording”). The Bengali field had duplicated the preceding full hadith and its provenance explicitly said it was auto-filled from 690. Replaced it with the concise Bengali cross-reference `অনুরূপ বর্ণনা।`, matching the secondary-chain structure shown on HadithBD 690. Source: https://www.hadithbd.com/hadith/bukhari/690
+- **774.2:** The Arabic matn is the Anas report about an Ansari imam at Quba who regularly recited Surah al-Ikhlas and the Prophet ﷺ telling him that his love of the surah would admit him to Paradise. The Bengali field was an English fallback, not a Bengali translation. Replaced it with a Bengali translation checked against the Arabic and the matching English narration (Sunnah.com Bukhari 774b); the similar Anas report is also found in Jami' at-Tirmidhi 2901. Source: https://sunnah.com/bukhari:774b
+- **875:** The Bengali field was an English fallback. Replaced it with the Bengali rendering published for the matching Arabic matn in HadithBD's Tawheed Publication entry 875. Source: https://www.hadithbd.com/hadith/bukhari/875
+- **Validation:** All three records retain their Arabic, English, sanad/grade metadata, numbering and references. Updated `bn_source` for each and removed only the corresponding stale Bengali `TEXT_EMPTY` issue. Chapter 10 flagged records 3 → 0.
+- **Scope:** This corrects these three records only; other chapters still require source-level review.
