@@ -3002,6 +3002,33 @@ function qxHandleShareTarget(){
   }
   window.qxOpenDocFile = openDocFile;
 
+  window.addEventListener("qxNativeFileOpen", function(event){
+    let payload = event && event.detail;
+    if (typeof payload === "string") {
+      try { payload = JSON.parse(payload); } catch(e){ payload = null; }
+    }
+    if (!payload || typeof payload.uri !== "string") return;
+    const cap = window.Capacitor;
+    if (!cap || typeof cap.convertFileSrc !== "function") {
+      toastMsg("শেয়ার করা ফাইলটি খোলা যায়নি।");
+      return;
+    }
+    fetch(cap.convertFileSrc(payload.uri)).then(function(response){
+      if (!response.ok) throw new Error("ফাইল পড়া যায়নি");
+      return response.blob();
+    }).then(function(blob){
+      const file = new File([blob], payload.name || "shared-file", {
+        type: payload.type || blob.type || "application/octet-stream",
+        lastModified: Date.now()
+      });
+      return openDocFile(file, null);
+    }).catch(function(error){
+      console.warn("Quranix Android file open failed", error);
+      toastMsg("শেয়ার করা ফাইলটি খোলা যায়নি।");
+    });
+  });
+  window.qxNativeFileOpenReady = true;
+
   function pickWithInput(){
     return new Promise(function(resolve){
       const input = document.createElement("input");
