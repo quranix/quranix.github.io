@@ -198,6 +198,11 @@
 - [ ] **46.** Tafsir success, loading, missing-data ও network-error states পরীক্ষা।
 - [ ] **47.** Mushaf Resume/Back ও page-position restoration পরীক্ষা।
 - [ ] **48.** Hadith search, chapter navigation ও detail display পরীক্ষা।
+  - [x] Source review: global Hadith search topic/Arabic/Bengali/source text ও six-book/chapter names search করে; chapter metadata async load শেষে current query দিয়ে render হয়।
+  - [x] Source review: six local books-এর chapter IDs/ranges normalize ও duplicate/out-of-range reject হয়; chapter load-এ downloaded local package আগে, পরে repository/online chunk fetch; parsed rows schema validate হয়।
+  - [x] Source review: chapter reader title/reference, Arabic/Bengali/English, narrator/grade, bookmark/read/memorize/copy/share controls এবং previous/next detail navigation wiring আছে।
+  - [ ] Runtime: six books-এ search by Arabic/Bengali/source, chapter list/count, first/last chapter, chapter detail, long text/alternate chains, bookmark, memorize, share ও Back navigation পরীক্ষা।
+  - **Blocker:** live browser এবং offline package runtime নেই; Hadith search/chapter/detail UI বাস্তবে চালানো হয়নি।
 - [ ] **49.** Word-by-Word dictionary regression পরীক্ষা।
 - [ ] **50.** Online-to-offline transition ও offline cold start পরীক্ষা।
 - [ ] **51.** পুরোনো installed PWA থেকে update পরীক্ষা।
