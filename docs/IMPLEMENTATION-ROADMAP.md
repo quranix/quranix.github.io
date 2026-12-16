@@ -2,7 +2,6 @@
 
 ## Pending Tasks
 
-
 - [ ] **62.** সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা।
 ## Cross-check List
 
@@ -90,15 +89,17 @@
   - [x] Mushaf-এর দুই layout-এর page text তাদের নিজস্ব Indo-Pak/Madina JSON-এ; shared ayah-based metadata এক `data/mushaf-meta.json`-এ। এগুলো আলাদা layout source, duplicate canonical Quran store নয়; loader প্রয়োজনমতো fetch করে।
   - [x] Tafsir-এর ayah-group index `data/tafsir-groups.js`-এ একবার lazy-load হয়; এতে tafsir text নেই। Tafsir text cache/offline package/CDN path দিয়ে আসে—আলাদা bundled tafsir text copy পাওয়া যায়নি।
   - [x] Repository tree, HTML script loading এবং সংশ্লিষ্ট consumer code source-audit-এ duplicate data bundle বা duplicate store পাওয়া যায়নি। Runtime/network trace এই source audit-এর অংশ নয়।
-- [ ] **75.** Android bundle exclusion ও online/offline behavior runtime-এ পরীক্ষা: Hadith remote fetch, audio manifest/download এবং Mushaf rendering।
-  - [x] Source audit: `prepare-android-web.mjs` প্রয়োজনীয় web assets কপি করে; `data/hadith/` ও `data/districts/` বাদ দেয়; audio থেকে শুধু manifest কপি করে, MP3 নয়।
-  - [x] Source audit: Hadith loader local package store-এ chapter না পেলে `data/hadith/<collection>/chapter-N.js` fetch করে। Android bundle-এ Hadith files বাদ, তাই offline Hadith-এর জন্য downloaded package দরকার।
-  - [x] Source audit: audio manifest bundle-এ থাকে; MP3 থাকে না। Audio download আলাদা IndexedDB/Cache Storage বা native download path-এ হয়।
-  - [x] Source audit: Indo-Pak (610 pages) ও Madina (604 pages) JSON, shared metadata এবং উভয় Mushaf-এর SVG frame Android bundle-এ কপি হয়। Madina page data local package-এ থাকলে সেটি অগ্রাধিকার পায়; না থাকলে bundled JSON fetch করে।
-  - [x] `.github/workflows/verify-android-web-bundle.yml` যোগ: `npm run prepare:android` চালিয়ে Hadith/district exclusion, 114-surah audio manifest, MP3 absence, দুই Mushaf JSON page count, metadata ও SVG assets CI-তে যাচাই।
-  - [x] GitHub Actions run #1 (`49776777643`) সফল; `npm run prepare:android` এবং generated `www/`-এর Hadith/district exclusion, manifest, MP3 absence, দুই Mushaf JSON/page count, metadata ও SVG checks pass।
-  - [ ] Android runtime-এ package ছাড়া/সহ Hadith online-offline fetch; audio manifest ও download/cache/native playback; দুই Mushaf rendering এবং offline behavior যাচাই।
-  - **সীমাবদ্ধতা:** CI bundle-content verification Android emulator/device runtime acceptance-এর বিকল্প নয়।
+- [ ] **75.** Android bundle exclusion ও Hadith/Audio/Mushaf online-offline behavior সম্পূর্ণ runtime acceptance।
+  - [x] `npm run prepare:android`-এর source review: প্রয়োজনীয় web assets কপি; `data/hadith/` ও `data/districts/` বাদ; audio থেকে শুধু manifest কপি, MP3 নয়।
+  - [x] Hadith loader review: প্রথমে local downloaded-package store; package না থাকলে `data/hadith/<collection>/chapter-N.js` fetch। Bundle-এ chapter নেই—তাই package ছাড়া online access লাগে।
+  - [x] Audio loader review: manifest bundled; MP3 bundled নয়। User download-এর পর Cache Storage/IndexedDB বা native download path ব্যবহৃত হয়।
+  - [x] Mushaf source review: Indo-Pak 610-page ও Madina 604-page JSON, metadata এবং SVG frame bundle-এ আছে; Madina downloaded package থাকলে সেটি অগ্রাধিকার পায়।
+  - [x] CI workflow `.github/workflows/verify-android-web-bundle.yml` generated `www/`-তে Hadith/district exclusion, 114-surah manifest, MP3 absence, Mushaf page counts/metadata/SVG যাচাই করে।
+  - [x] GitHub Actions run [#49776777643](https://github.com/quranix/quranix.github.io/actions/runs/49776777643) — completed/success; `npm run prepare:android` ও bundle-content assertions pass।
+  - [ ] Android device/emulator: package ছাড়া Hadith online fetch; package download করে offline Hadith chapter open; app restart-এর পরও package persistence পরীক্ষা।
+  - [ ] Android device/emulator: audio manifest load, একটি surah download, offline playback, interrupted download retry এবং cache/native file persistence পরীক্ষা।
+  - [ ] Android device/emulator: Indo-Pak ও Madina—দুই layout render; প্রথমবার data load, downloaded Madina package, airplane-mode cold start ও page navigation পরীক্ষা।
+  - **Blocker:** এই execution environment-এ Android emulator/device নেই; তাই CI/source audit-কে runtime pass হিসেবে দেখানো হয়নি।
 - [ ] **76.** `manifest.json`-এ শুধু বাস্তবে supported shortcuts/file handlers আছে কি না যাচাই।
 - [ ] **77.** Service Worker cache behavior runtime-এ পরীক্ষা: startup core assets precache, lazy asset প্রথম ব্যবহারে cache এবং পরবর্তী update-এ cached lazy asset revalidation।
 - [ ] **78.** Local Backup export/import round-trip, failed Restore rollback, explicit Drive authorization, opt-in Auto Backup এবং Mushaf/Tafsir offline paths-এর acceptance verification।
