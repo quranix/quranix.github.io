@@ -490,3 +490,14 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **1390.2 and 1390.3 (Chapter 23):** Replaced English fallbacks with the two source-matched Bengali reports: Sufyan al-Tammar's description of the Prophet's grave, and ‘Urwa's clarification that the foot exposed during repairs was ‘Umar's, not the Prophet's. Both are separately represented in HadithBD 1390. Source: https://www.hadithbd.com/hadith/bukhari/1390
 - **1956 (Chapter 30):** Replaced the English fallback with the Bengali translation of the travel/fasting report about preparing sawiq after sunset and the onset of night. Source: https://www.hadithbd.com/hadith/bukhari/1956
 - **Validation:** Updated Bengali provenance on all seven records and removed only their stale Bengali `TEXT_EMPTY` issues. Arabic, English, sanad, grades, numbering and references were not changed. Across the five scanned chapters, these seven flagged records are now cleared.
+
+
+## 4.15 — Bukhari Chapters 34, 35 and 45: six Bengali fallback/secondary-chain fixes (2026-12-16)
+
+- **2126 (Chapter 34):** Replaced the English fallback with the Bengali translation published for the matching Arabic matn in HadithBD 2126: food bought for resale must first be fully taken into possession. Source: https://www.hadithbd.com/hadith/bukhari/2126
+- **2214.2 (Chapter 34):** The Arabic is a set of variant-chain notes on the preceding Shuf'ah report, not a second full matn. Replaced the auto-filled full Bengali text with a concise rendering of the variants attributed to Mussaddad, Hisham, ‘Abd al-Razzaq and ‘Abd al-Rahman ibn Ishaq. Source: https://www.hadithbd.com/hadith/bukhari/2214
+- **2239.2 (Chapter 35):** Replaced the duplicated full Bengali matn with the secondary-chain note that Ibn Abi Najih's version mentions a known measure and weight. Source: https://www.hadithbd.com/hadith/bukhari/2239
+- **2240.2 (Chapter 35):** Replaced the duplicated full Bengali matn with the variant wording: advance payment should be for a known measure and a known term. Source: https://www.hadithbd.com/hadith/bukhari/2239
+- **2245 (Chapter 35):** Replaced the auto-filled full text with the specific variant-chain notes: wheat and barley; an additional mention of oil; and another version mentioning wheat, barley and dried grapes. Source: https://www.hadithbd.com/hadith/bukhari/2245
+- **2437.2 (Chapter 45):** Replaced the English fallback with the Bengali rendering of Salama's additional report: on meeting Suwaid ibn Ghafala later in Mecca, he could not recall whether the lost-property announcement period was one year or three. Source: https://www.hadithbd.com/hadith/bukhari/2437
+- **Validation:** Updated `bn_source` on all six records and removed only their stale Bengali `TEXT_EMPTY` issues. Arabic, English, sanad, grades, numbering and references were not changed.
