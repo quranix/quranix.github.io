@@ -113,6 +113,11 @@
   - [ ] Runtime: 1, 604, 605, 610 boundary values—দুই layout-এ direct navigation, saved page, backup export/import, Resume এবং restart পরীক্ষা; invalid page reject/clamp behavior যাচাই।
   - **Blocker:** দুই layout-এর runtime/device test নেই; boundary round-trip বাস্তবে প্রমাণিত হয়নি।
 - [ ] **18.** Quran surah/ayah resume flow regression পরীক্ষা।
+  - [x] Source review: home Resume card Surah record-এর `last.y` ও `last.ayah` দুটোই `openSurah()`-এ পাঠায়; reader targetAyah অনুযায়ী resume/scroll logic চালায়।
+  - [x] Source fix: PWA `?action=resume` shortcut আগে শুধু `last.y` পাঠাত, ayah-level target হারাত; এখন `last.ayah || 0`-ও পাঠায়।
+  - [x] Source review: Juz Resume `last.n` ও `last.y` restore করে; invalid Surah/Juz number shortcut handler-এ reject হয়।
+  - [ ] Runtime: Surah home Resume, PWA shortcut Resume, ayah target, manual scroll position, Juz Resume এবং app restart regression পরীক্ষা।
+  - **Blocker:** installed PWA/browser runtime নেই; Resume flow বাস্তবে চালানো হয়নি।
 - [ ] **19.** Header/footer show-hide করলে page position অক্ষুণ্ণ থাকে কি না পরীক্ষা।
 - [ ] **21.** প্রতিটি Arabic-empty record-এর নির্দিষ্ট authoritative Arabic source শনাক্ত।
 - [ ] **22.** Source পাওয়া গেলে Arabic text ও diacritics নির্ভুলভাবে মিলিয়ে দেখা।
