@@ -943,3 +943,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **1114.2:** Translated the Abu al-‘Ajfa → ‘Umar report on avoiding excessive dowries, including Abu ‘Eisa’s narrator identification and the explanation that one uqiyah equals forty dirhams. Source: [Sunnah.com Tirmidhi 1114b](https://sunnah.com/tirmidhi:1114b); cross-checked against Hadith Explorer 1114.2.
 - **1185 and 1185.2:** Added separate Bengali translations for the Rubayyi‘ bint Mu‘awwidh report and the Ibn ‘Abbas report about the wife of Thabit ibn Qays. Preserved the source’s distinction between the one-menstruation report and the juristic disagreement over the waiting period after khul‘. Sources: [Tirmidhi 1185](https://sunnah.com/tirmidhi:1185) and [Tirmidhi 1185b](https://sunnah.com/tirmidhi:1185b).
 - **Validation:** Chapters 10, 11 and 13 retain their record counts; all four records now have non-empty Bengali text and zero schema flags. Tirmidhi schema-flagged 57 → 53; Arabic-empty remains 48. Six-collection totals: Arabic-empty 138; schema-flagged 233.
+
+
+## 4.67 — Tirmidhi 1395 and 1420: restore distinct Arabic and translations (2026-12-16)
+
+- **1395 problem:** Arabic was empty and English had been copied from an unrelated Anas narration, while Bengali already matched the Abdullah ibn ‘Amr report.
+- **1395 source/change:** [Sunnah.com Tirmidhi 1395](https://sunnah.com/tirmidhi/16/10), Book 16 / Hadith 10. Restored the source Arabic chain and matn and corrected English to the report that the loss of the world is less significant to Allah than killing a Muslim.
+- **1420 problem:** Arabic was empty; English was truncated; Bengali had been inherited from 1419 rather than translated for this separate chain.
+- **1420 source/change:** [Sunnah.com Tirmidhi 1420](https://sunnah.com/tirmidhi/16/36), Book 16 / Hadith 36. Restored the distinct Harun ibn Ishaq → Muhammad ibn ‘Abd al-Wahhab → Sufyan chain and its matn; corrected English and prepared a chain-specific Bengali translation including Abu ‘Eisa’s grading.
+- **Validation:** Chapter 16 record count unchanged. Both records now have complete Arabic, Bengali and English fields with no schema flags. Tirmidhi Arabic-empty 48 → 46; schema-flagged 53 → 48. Six-collection totals: Arabic-empty 136; schema-flagged 228.
