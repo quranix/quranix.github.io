@@ -32,6 +32,12 @@
   - [ ] Runtime matrix: Wi-Fi ও Ethernet-এ update/download/registration; mobile data ও unknown-এ block; offline-এ fetch/download fail এবং cached app/data preservation; প্রতিটি অবস্থায় user-visible message পরীক্ষা।
   - **Blocker:** browser/device runtime ও DevTools access নেই; source matrix-কে পাঁচ অবস্থার runtime acceptance হিসেবে ধরা হয়নি।
 - [ ] **06.** Fresh install থেকে update পরীক্ষা।
+  - [x] Source review: fresh registration-এ Service Worker প্রথম install-এ `CORE_ASSETS` precache করে, marker লেখে এবং `skipWaiting()` ডাকে; required asset ব্যর্থ হলে নতুন cache delete করে install fail করে।
+  - [x] Source review: app load-এ Wi-Fi/Ethernet শনাক্ত হলে registration-এর পর `update.json` check হয়; সাধারণ browser-এ available update auto-install, installed PWA-তে manual update flow।
+  - [x] Version check: বর্তমান `index.html` app version ও `update.json` manifest version দুটোই `v2.0.359`; বর্তমান production snapshot-এ fresh install-এর পর নতুন version দেখানোর কথা নয়।
+  - [ ] Runtime: clean browser profile-এ fresh install, SW install/activate, সব required core cache, app restart এবং offline cold start পরীক্ষা।
+  - [ ] পুরোনো staged app version থেকে current manifest-এ update available detection, browser auto-update/PWA manual update, controller change ও post-update offline launch পরীক্ষা।
+  - **Blocker:** connected browser/DevTools runtime নেই; current app/manifest version একই হওয়ায় বাস্তব update path যাচাই করতে আলাদা পুরোনো-version staging-ও প্রয়োজন।
 - [ ] **07.** আগের version/cache থেকে current version-এ update পরীক্ষা।
 - [ ] **08.** Update চলাকালে network বিচ্ছিন্ন হলে recovery পরীক্ষা।
 - [ ] **09.** Update-এর পর Quran data, Tafsir, Hadith, Cloud Sync, font ও icon load পরীক্ষা।
