@@ -816,3 +816,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 945](https://sunnah.com/tirmidhi:945), Book 9 / Hadith 138. It identifies Aishah's report about the menstruating woman performing all Hajj rites except Tawaf.
 - **Changes:** Restored Arabic and replaced the copied Bengali/English with distinct renderings of Aishah's report and Abu 'Eisa's explanatory note. Source provenance was recorded; grades and reference retained; stale `ara`, `ben`, `eng` flags removed.
 - **Validation:** Chapter 9 now has zero Arabic-empty records and zero schema flags. Tirmidhi Arabic-empty 63 → 62; schema-flagged 111 → 110. Six-collection totals: Arabic-empty 152; schema-flagged 290.
+
+
+## 4.49 — Tirmidhi 458: restore the Umm Salamah Witr report (2026-12-16)
+
+- **Problem:** Arabic, Bengali and English were auto-filled from hadith 456, but this record is the separate Umm Salamah report about the Prophet's Witr prayer changing from thirteen to seven rak'ahs in later life.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 457–458](https://sunnah.com/tirmidhi/3/6), Book 3 / Hadith 6. The source reference and matn match local record 458.
+- **Changes:** Restored Arabic and prepared distinct Bengali/English renderings, including the source's explanation of how the thirteen-rak'ah report is understood. Source provenance was recorded and stale `ara`, `ben`, `eng` flags removed.
+- **Validation:** Chapter 3 remains 36 records; two other flagged records (455 and 457) remain unresolved and were not guessed. Tirmidhi Arabic-empty 62 → 61; schema-flagged 110 → 107. Six-collection totals: Arabic-empty 151; schema-flagged 287.
