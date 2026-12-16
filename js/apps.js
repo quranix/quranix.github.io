@@ -1442,6 +1442,59 @@ window.qxSyncPrayerNotifications = async function(){
   }
 };
 
+window.qxSyncReminderNotifications = async function(){
+  const plugin=qxNativePlugin("LocalNotifications");
+  if(!plugin || typeof plugin.schedule!=="function" || typeof plugin.cancel!=="function" || !window.qxReminders) return false;
+  const firstId=130000, count=600;
+  try{
+    const permission=typeof plugin.checkPermissions==="function" ? await plugin.checkPermissions() : {display:"prompt"};
+    if(!permission || permission.display!=="granted") return false;
+    if(!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lng))) return false;
+    const items=window.qxReminders.get().items.filter(function(item){return item.on===true;});
+    const notifications=[];
+    const actions={suhoor:"./?action=prayer",iftar:"./?action=prayer",quran:"./?action=resume",dua:"./?action=dua",dhikr:"./?action=tasbih",custom:"./"};
+    const now=new Date();
+    for(let day=0;day<30;day++){
+      const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+day,12,0,0,0);
+      const prayerTimes=items.some(function(item){return !!item.rel;}) && typeof calcDay==="function"
+        ? calcDay(date,loc.lat,loc.lng,asrF) : null;
+      items.forEach(function(item,index){
+        let at;
+        if(item.rel && prayerTimes && prayerTimes[item.rel] instanceof Date){
+          at=new Date(prayerTimes[item.rel].getTime()+(Number(item.offset)||0)*60000);
+        }else{
+          const parts=String(item.time||"").split(":").map(Number);
+          if(parts.length!==2 || !Number.isInteger(parts[0]) || !Number.isInteger(parts[1])) return;
+          at=new Date(date.getFullYear(),date.getMonth(),date.getDate(),parts[0],parts[1],0,0);
+        }
+        if(!Number.isFinite(at.getTime()) || at.getTime()<=now.getTime()+5000) return;
+        const label=item.label || "রিমাইন্ডার";
+        let body="আপনার রিমাইন্ডারের সময় হয়েছে।";
+        if(item.type==="suhoor") body="সেহরির সময় হয়েছে।";
+        else if(item.type==="iftar") body="ইফতারের সময় হয়েছে।";
+        else if(item.type==="quran") body="আজকের কুরআন তিলাওয়াতের সময় হয়েছে।";
+        else if(item.type==="dua") body="দোয়া পড়ার সময় হয়েছে।";
+        else if(item.type==="dhikr") body="জিকির ও তাসবিহের সময় হয়েছে।";
+        notifications.push({
+          id:firstId+day*20+index,
+          title:"Quranix · "+label,
+          body:body,
+          schedule:{at:at,allowWhileIdle:true},
+          channelId:"qx-prayer-alerts",
+          extra:{url:actions[item.type]||"./"}
+        });
+      });
+    }
+    await plugin.cancel({notifications:Array.from({length:count},(_,i)=>({id:firstId+i}))});
+    if(notifications.length) await plugin.schedule({notifications:notifications});
+    return true;
+  }catch(error){
+    console.warn("Quranix native reminder scheduling failed",error);
+    return false;
+  }
+};
+
+
 (function(){
   const plugin=qxNativePlugin("LocalNotifications");
   if(!plugin || typeof plugin.addListener!=="function" || window.__qxLocalNotificationListener) return;
@@ -1618,7 +1671,11 @@ window.qxReminders = {
   set: function(value){
     const clean = qxCleanReminders(value);
     if (!clean) return false;
-    try { localStorage.setItem(QX_REMINDER_KEY, JSON.stringify(clean)); return true; } catch(e){ return false; }
+    try {
+      localStorage.setItem(QX_REMINDER_KEY, JSON.stringify(clean));
+      if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
+      return true;
+    } catch(e){ return false; }
   }
 };
 // [REMINDER-STORE: reminder list saved in one localStorage key] end
