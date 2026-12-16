@@ -5784,6 +5784,19 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
   scrollbar-width: thin;
 }
 
+/* Visually hidden live region for picker result announcements. */
+.qx-picker-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .qx-picker-option {
   display: flex;
   align-items: center;
