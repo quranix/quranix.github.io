@@ -136,7 +136,9 @@
   - [ ] Runtime round-trip: representative populated profile export → JSON parse/schema inspection → clean profile-এ import → সব supported localStorage value ও in-memory state export-এর সঙ্গে তুলনা।
   - [ ] Compatibility runtime: legacy version-less এবং v1–v4 fixture import; v5 import; malformed version, unsupported future version, invalid JSON ও >5 MB file reject; original data unchanged নিশ্চিত।
   - **Blocker:** connected browser runtime/storage fixture নেই; source audit ও schema guard pass, কিন্তু actual export/import round-trip এবং legacy fixture execution হয়নি।
-- [ ] **68.** Restore-এর আগে কোন data overwrite হবে তা স্পষ্ট এবং বর্তমান data backup-এর সতর্কতা নিশ্চিত।
+- [ ] **68.** Restore-এর আগে overwrite scope ও বর্তমান data backup-এর সতর্কতা নিশ্চিত।
+  - [ ] Runtime: backup-এ থাকা/না-থাকা key, confirmation cancel/continue, restore-এর আগে current backup এবং restore শেষে data comparison পরীক্ষা।
+  - **Blocker:** connected browser storage/runtime নেই; source-এ confirmation warning যোগ হয়েছে, কিন্তু বাস্তব import/cancel/overwrite আচরণ পরীক্ষা হয়নি।
 - [ ] **69.** Multi-key import-এ storage write failure simulate করে বিদ্যমান rollback logic runtime-এ যাচাই।
 - [ ] **70.** Signed-out, signed-in, Drive permission denied/expired, offline, quota/error ও account-switch অবস্থায় backup/restore পরীক্ষা।
 - [ ] **71.** Runtime accessibility acceptance — source-level fixes complete; browser runtime verification pending.
