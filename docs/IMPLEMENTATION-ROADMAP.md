@@ -55,7 +55,8 @@
   - [x] Source review: update file `fetch(no-store)` ব্যর্থ/non-OK হলে SW error path-এ যায়, staged `CACHE` delete করে এবং MessagePort-এ failure response পাঠায়; `skipWaiting()` শুধু সব file ও marker সফল হওয়ার পরে।
   - [x] Source review: UI failure response-এ progress reset, button re-enable ও retry label দেখায়; reload করে না—পুরোনো active worker/cache ব্যবহারযোগ্য থাকার কথা।
   - [x] Source review: retry flow `registration.waiting` worker reuse করতে পারে; একই manifest আবার পাঠিয়ে file fetch/verification পুনরায় চালায়।
-  - [x] Source risk: UI MessageChannel timeout ১২০ সেকেন্ড; timeout হলে client promise reject হলেও SW-এর চলমান fetch abort হয় না। Timeout-এর পরে retry করলে একই `CACHE`-এ concurrent update transaction হওয়ার সম্ভাবনা আছে; lock/cancel ব্যবস্থা source-এ নেই।
+  - [x] Source review: UI MessageChannel timeout ১২০ সেকেন্ড; timeout হলে client promise reject হলেও SW-এর চলমান fetch abort হয় না।
+  - [x] Source fix: SW-তে `qxUpdateInProgress` lock যোগ হয়েছে; আগের update transaction চললে দ্বিতীয় `QX_INSTALL_UPDATE` একই cache-এ parallel write করতে পারবে না—user-visible error দিয়ে retry defer করবে; success/failure উভয় path-এর `finally` lock release করে।
   - [ ] Runtime: update-এর মাঝখানে airplane mode/network loss, server 5xx/404, timeout; old app reload/offline use; Wi-Fi ফেরার পর retry; partial cache cleanup ও final controller/version যাচাই।
   - [ ] Runtime: ১২০ সেকেন্ডের বেশি slow file/timeout-এর পরে retry; duplicate update transaction, stale progress, cache consistency ও final completion পরীক্ষা।
   - **Blocker:** controlled network throttling/disconnect ও Cache Storage runtime inspection নেই; rollback/recovery live-এ প্রমাণিত নয়।
