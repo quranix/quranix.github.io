@@ -309,6 +309,16 @@ self.addEventListener('message', event => {
 
         const response = await fetch(new Request(url.href, { cache: 'no-store' }));
         if (!response || !response.ok) throw new Error('Could not download ' + path);
+        // In browsers without a readable response stream, arrayBuffer() is the
+        // only fallback. Reject a clearly oversized identity response before
+        // allocating that buffer; compressed Content-Length is not comparable
+        // to the decoded manifest byte count.
+        const contentEncoding = response.headers.get('content-encoding');
+        const declaredLength = Number(response.headers.get('content-length'));
+        if ((!contentEncoding || contentEncoding.toLowerCase() === 'identity') &&
+            Number.isSafeInteger(declaredLength) && declaredLength > expectedBytes) {
+          throw new Error('Downloaded file exceeds manifest size: ' + path);
+        }
         const headers = new Headers(response.headers);
         headers.delete('content-length');
         headers.delete('content-encoding');
