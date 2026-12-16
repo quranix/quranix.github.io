@@ -67,7 +67,11 @@ jobs:
         run: |
           set -euo pipefail
           while IFS= read -r -d '' file; do
-            node --check "$file"
+            if grep -Eq '^[[:space:]]*(import([[:space:]]|\{)|export([[:space:]]|\{))' "$file"; then
+              node --input-type=module --check < "$file"
+            else
+              node --check "$file"
+            fi
           done < <(git ls-files -z '*.js' '*.mjs')
       - name: Prepare Android web bundle
         run: npm run prepare:android
