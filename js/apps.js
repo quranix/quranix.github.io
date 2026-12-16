@@ -1011,6 +1011,8 @@ function safeHtmlAllowIcons(str){
 
 /* Backup validation and cleanup */
 const QX_BACKUP_MAX_BYTES = 5 * 1024 * 1024;
+// Version 5 is the current export schema; older/legacy backups remain importable.
+const QX_BACKUP_SCHEMA_VERSION = 5;
 /* tzMode: "auto" or a number from -12 to 14. Stored as a string, like a select value ("6", "5.5") */
 function qxNormTz(v){
   if (v === "auto") return "auto";
@@ -1550,7 +1552,7 @@ function qxBuildBackupData(){
   const mushafPage = Number.isInteger(savedMushafPage) && savedMushafPage >= 1 && savedMushafPage <= mushafMaxPage ? savedMushafPage : 1;
   return {
     app: "Quranix",
-    version: 5,
+    version: QX_BACKUP_SCHEMA_VERSION,
     exportedAt: getLocalISO(),
     exportedAtUTC: new Date().toISOString(),
     tz: (typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''),
@@ -1674,6 +1676,9 @@ function qxSafeParseBackup(raw){
   try{
     const parsed = JSON.parse(raw);
     if(!parsed || parsed.app !== "Quranix" || !parsed.data || typeof parsed.data !== "object" || Array.isArray(parsed.data)) return null;
+    // Missing version is accepted for legacy exports; reject malformed and newer schemas
+    // rather than silently restoring fields with semantics this app does not understand.
+    if(parsed.version !== undefined && (!Number.isInteger(parsed.version) || parsed.version < 1 || parsed.version > QX_BACKUP_SCHEMA_VERSION)) return null;
     const d = parsed.data;
     if ((d.saved !== undefined || d.bm !== undefined) && !qxSavedFromBackup(d)) return null;
     if(d.bm !== undefined && !Array.isArray(d.bm)) return null;
@@ -1832,12 +1837,24 @@ function importUserBackup(file, onDone, onFail){
       // qx_mushaf_layout is stored as a plain string by mushaf.js, so it must not be JSON-quoted.
       entries.forEach(([key, value]) => localStorage.setItem(key, key === "qx_mushaf_layout" ? String(value) : JSON.stringify(value)));
     }catch(e){
-      // All old values are known; remove the partial import, then restore snapshots.
-      entries.forEach(([key]) => { try{ localStorage.removeItem(key); }catch(rollbackError){} });
-      previousValues.forEach((value, key) => {
-        if(value !== null){ try{ localStorage.setItem(key, value); }catch(rollbackError){} }
+      // All old values are known; remove the partial import, then restore and verify snapshots.
+      let rollbackComplete = true;
+      entries.forEach(([key]) => {
+        try{ localStorage.removeItem(key); }catch(rollbackError){ rollbackComplete = false; }
       });
-      if(e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED")){
+      previousValues.forEach((value, key) => {
+        if(value !== null){
+          try{ localStorage.setItem(key, value); }catch(rollbackError){ rollbackComplete = false; }
+        }
+      });
+      previousValues.forEach((value, key) => {
+        try{
+          if(localStorage.getItem(key) !== value) rollbackComplete = false;
+        }catch(rollbackError){ rollbackComplete = false; }
+      });
+      if(!rollbackComplete){
+        window.qxShowAlert("রিস্টোর ব্যর্থ হয়েছে এবং আগের সব ডেটা পুরোপুরি ফিরিয়ে আনা যায়নি। এই ডিভাইসে আর কোনো পরিবর্তন না করে আগে থাকা/ডাউনলোড করা ব্যাকআপ থেকে ডেটা পুনরুদ্ধার করুন।");
+      }else if(e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED")){
         window.qxShowAlert("স্টোরেজ পূর্ণ — ব্যাকআপ রিস্টোর করা যায়নি। কিছু ডাটা/অফলাইন প্যাকেজ মুছে আবার চেষ্টা করুন।");
       }else{
         showToast("ব্যাকআপ রিস্টোর করা যায়নি। স্টোরেজ অনুমতি পরীক্ষা করুন।");
@@ -4296,7 +4313,14 @@ function qxHandleShareTarget(){
     if(exportButton) exportButton.onclick=function(){
       if(typeof exportUserBackup==='function') exportUserBackup();
     };
-    if(importButton && fileInput) importButton.onclick=function(){ fileInput.click(); };
+    if(importButton && fileInput) importButton.onclick=function(){
+      window.qxShowConfirm(
+        'এই ব্যাকআপে থাকা সংশ্লিষ্ট ব্যক্তিগত ডেটা বর্তমান ডিভাইসের একই ডেটার জায়গায় বসবে। এতে বুকমার্ক, নোট, পড়ার অগ্রগতি, হিফজ/হাদিসের অগ্রগতি, খতম প্ল্যান, তাসবিহ, Tracker, নামাজের সময়/অ্যালার্ট, পছন্দ ও Mushaf-এর layout/page-এর মতো সংরক্ষিত তথ্য বদলে যেতে পারে। ব্যাকআপে কোনো ক্ষেত্র না থাকলে সেই বর্তমান ক্ষেত্রটি অপরিবর্তিত থাকবে। Restore-এর আগে বর্তমান ডিভাইসের ডেটার আলাদা Backup ডাউনলোড করে রাখুন।',
+        function(){ fileInput.click(); },
+        null,
+        { title:'বর্তমান ডেটা প্রতিস্থাপন হতে পারে', okLabel:'ফাইল বাছাই করুন', danger:true }
+      );
+    };
     if(fileInput) fileInput.onchange=function(e){
       var file=e.target.files && e.target.files[0];
       if(file && typeof importUserBackup==='function') importUserBackup(file,function(){ closePopup(); });

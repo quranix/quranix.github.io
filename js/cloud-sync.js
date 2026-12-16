@@ -81,7 +81,13 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       const plugin=nativePlugin();
       if(!plugin || typeof plugin.signIn!=="function") throw new Error("Android Native Google Sign-in plugin এখনো যুক্ত হয়নি।");
       const result=await plugin.signIn();
-      user={email:result.email||"",name:result.displayName||result.name||"",picture:result.profilePictureUri||""};
+      const nextUser={email:result.email||"",name:result.displayName||result.name||"",picture:result.profilePictureUri||""};
+      if(user && user.email && nextUser.email && user.email.toLowerCase()!==nextUser.email.toLowerCase()){
+        driveToken=null;
+        lastDataSignature=null;
+        autoBackupPending=false;
+      }
+      user=nextUser;
       emit();
       return user;
     }
@@ -103,7 +109,14 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
               if(!infoResponse.ok) throw new Error("Google account information পাওয়া যায়নি।");
               const info=await infoResponse.json();
               if(!info.sub || !info.email) throw new Error("Google account identity যাচাই করা যায়নি।");
-              user={email:info.email,name:info.name||"",picture:info.picture||"",sub:info.sub};
+              const nextUser={email:info.email,name:info.name||"",picture:info.picture||"",sub:info.sub};
+              if(user && ((user.sub && nextUser.sub && user.sub!==nextUser.sub) ||
+                (user.email && nextUser.email && user.email.toLowerCase()!==nextUser.email.toLowerCase()))){
+                driveToken=null;
+                lastDataSignature=null;
+                autoBackupPending=false;
+              }
+              user=nextUser;
               emit();
               resolve(user);
             }catch(e){reject(e);}
@@ -161,10 +174,22 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
   }
   async function driveFetch(url,options){
     if(!driveToken) await getDriveToken();
-    let response=await fetch(url,Object.assign({},options||{},{headers:Object.assign({},(options&&options.headers)||{},{Authorization:"Bearer "+driveToken})}));
+    if(typeof navigator!=="undefined" && navigator.onLine===false) throw new Error("ইন্টারনেট সংযোগ নেই। অনলাইনে এসে আবার চেষ্টা করুন।");
+    let response;
+    try{
+      response=await fetch(url,Object.assign({},options||{},{headers:Object.assign({},(options&&options.headers)||{},{Authorization:"Bearer "+driveToken})}));
+    }catch(networkError){
+      if(networkError && networkError.name==="AbortError") throw networkError;
+      throw new Error("Google Drive-এর সঙ্গে সংযোগ করা যাচ্ছে না। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।");
+    }
     if(response.status===401){
       driveToken=null;
       throw new Error("Google Drive permission-এর মেয়াদ শেষ হয়েছে। আবার Drive অনুমতি দিন।");
+    }
+    if(response.status===403){
+      let detail="";
+      try{detail=(await response.json()).error.message||"";}catch(e){}
+      throw new Error("Google Drive access প্রত্যাখ্যান করেছে। Drive permission বা Google Account-এর অনুমতি পরীক্ষা করুন।"+(detail?" ("+detail+")":""));
     }
     if(!response.ok){
       let detail="";
@@ -288,7 +313,7 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
     }else if(driveToken && window.google && window.google.accounts && window.google.accounts.oauth2){
       window.google.accounts.oauth2.revoke(driveToken,()=>{});
     }
-    user=null;driveToken=null;tokenClient=null;emit();
+    user=null;driveToken=null;tokenClient=null;lastDataSignature=null;autoBackupPending=false;emit();
   }
   function renderAccount(container){
     if(!container) return;
