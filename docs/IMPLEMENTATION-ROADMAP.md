@@ -135,6 +135,8 @@
   - [x] Source fix: diacritics stripping আগে U+064B–0652 ও কয়েকটি mark বাদ দিত; এখন U+064B–065F এবং Quranic annotation marks U+06D6–06ED-ও normalize করে, dagger alif/wasla/tatweel handling বজায় থাকে।
   - [x] Source fix: prefix fallback comment-এ `من` ছিল কিন্তু implementation-এ ছিল না; এখন `من` prefix removal candidate যোগ হয়েছে।
   - [ ] Runtime regression: harakat/annotation marks-সহ একই শব্দ, wasla/alif normalization, `ال`/`وال`/`و`/`ف`/`ب`/`ل`/`من` prefix variants, API cache hit/miss, English API meaning ও missing-word fallback পরীক্ষা।
+  - [x] Duplicate checklist consolidation: একই Word-by-Word dictionary regression-এর Task #49 এই task-এর সঙ্গে merge করা হয়েছে; আলাদা duplicate entry রাখা হয়নি।
+  - [ ] Runtime scope (merged #49): feature on/off, Surah/Juz navigation, ayah re-render, previous/next word, API cache hit/miss, Bengali fallback, missing word এবং Hadith/Dua exclusion পরীক্ষা।
   - **Blocker:** live Quran reader interaction ও API/cache runtime test করা হয়নি; source changes-কে regression pass বলা হয়নি।
 - [ ] **32.** Dictionary পরিবর্তনে unrelated translation entry হারায়নি তা পরীক্ষা।
   - [x] Source review: `QX_DICT150`/category/source/meaning-source data শুধু `data/topics-dictionary.js`-এ; `js/quran.js`-এ dictionary UI আলাদা এবং read-onlyভাবে data consume করে।
@@ -228,7 +230,6 @@
   - [ ] Runtime: six books search, Arabic/Bengali/source/title search, chapter name search, empty/no-result, offline package, bundled fallback, rapid book/chapter switching, Back ও detail card/bookmark/read actions পরীক্ষা।
   - **Blocker:** browser/Android Hadith runtime ও offline package dataset নেই; race fix-কে runtime regression pass বলা হয়নি।
   - [x] Source review: chapter reader title/reference, Arabic/Bengali/English, narrator/grade, bookmark/read/memorize/copy/share controls এবং previous/next detail navigation wiring আছে।
-- [ ] **49.** Word-by-Word dictionary regression পরীক্ষা।
 - [ ] **50.** Online-to-offline transition ও offline cold start পরীক্ষা।
 - [ ] **51.** পুরোনো installed PWA থেকে update পরীক্ষা।
 - [ ] **52.** Update failure/retry/recovery পরীক্ষা।
