@@ -2685,7 +2685,7 @@ function renderAlertsView(){
   const noteMark = mk("span", "qx-azan-note-mark", "*");
   const nativePrayerAlerts = typeof window.qxHasNativeNotifications === "function" && window.qxHasNativeNotifications();
   const noteText = mk("span", "qx-azan-note-text", nativePrayerAlerts
-    ? "Android-এ নোটিফিকেশন অনুমতি দিলে পরবর্তী ৩০ দিনের নির্বাচিত নামাজের অ্যালার্ট অ্যাপ বন্ধ থাকলেও নির্ধারিত হবে। সময় বা লোকেশন বদলালে সময়সূচি আপডেট হবে।"
+    ? "Android-এ Notifications ও Alarms & reminders অনুমতি দিলে পরবর্তী ৩০ দিনের নির্বাচিত নামাজের অ্যালার্ট অ্যাপ বন্ধ থাকলেও নির্ধারিত সময়ে আসবে। সময়, লোকেশন বা হিসাব পদ্ধতি বদলালে সময়সূচি আপডেট হবে; exact-alarm অনুমতি না থাকলে অ্যালার্ট দেরিতে আসতে পারে।"
     : "ব্রাউজার/PWA-তে অ্যাপ খোলা থাকা অবস্থায় অ্যালার্ট কাজ করে। অ্যাপ বন্ধ বা ফোন ঘুমিয়ে থাকলে ব্রাউজারের সীমাবদ্ধতায় অ্যালার্ট নাও আসতে পারে।");
   alertNote.append(noteMark, noteText);
   settings.appendChild(alertNote);
