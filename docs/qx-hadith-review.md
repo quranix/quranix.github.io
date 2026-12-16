@@ -824,3 +824,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 457–458](https://sunnah.com/tirmidhi/3/6), Book 3 / Hadith 6. The source reference and matn match local record 458.
 - **Changes:** Restored Arabic and prepared distinct Bengali/English renderings, including the source's explanation of how the thirteen-rak'ah report is understood. Source provenance was recorded and stale `ara`, `ben`, `eng` flags removed.
 - **Validation:** Chapter 3 remains 36 records; two other flagged records (455 and 457) remain unresolved and were not guessed. Tirmidhi Arabic-empty 62 → 61; schema-flagged 110 → 107. Six-collection totals: Arabic-empty 151; schema-flagged 287.
+
+
+## 4.50 — Tirmidhi 2129: restore the distinct Aishah/Mujazziz report (2026-12-16)
+
+- **Problem:** Arabic, Bengali and English were auto-filled from hadith 2128, which is Abu Hurairah's report about a child and resemblance; this record is a different Aishah narration about Mujazziz identifying the resemblance between Zaid and Usamah.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 2129](https://sunnah.com/tirmidhi:2129), Book 31 / Hadith 5.
+- **Changes:** Restored the Arabic matn and replaced both copied translations with distinct renderings of the correct report. Source provenance was recorded; grades and reference retained; stale `ara`, `ben`, `eng` flags removed.
+- **Validation:** Chapter 31 remains 8 records; Tirmidhi Arabic-empty 61 → 60; schema-flagged 107 → 106. Six-collection totals: Arabic-empty 150; schema-flagged 286.
