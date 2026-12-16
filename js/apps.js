@@ -1734,7 +1734,13 @@ function importUserBackup(file, onDone, onFail){
     fail();
     return;
   }
-  const reader = new FileReader();
+  let reader;
+  try { reader = new FileReader(); }
+  catch(e){
+    showToast("ব্যাকআপ ফাইল পড়ার ব্যবস্থা চালু করা যায়নি।");
+    fail();
+    return;
+  }
   reader.onload = () => {
     const parsed = qxSafeParseBackup(reader.result);
     if(!parsed){
@@ -1881,7 +1887,9 @@ function importUserBackup(file, onDone, onFail){
     renderHome();
   };
   reader.onerror = () => { showToast("ব্যাকআপ ফাইলটি পড়া যায়নি। আবার চেষ্টা করুন।"); fail(); };
-  reader.readAsText(file);
+  reader.onabort = () => { showToast("ব্যাকআপ ফাইল পড়া বাতিল হয়েছে। আবার চেষ্টা করুন।"); fail(); };
+  try { reader.readAsText(file); }
+  catch(e){ showToast("ব্যাকআপ ফাইল পড়া শুরু করা যায়নি। আবার চেষ্টা করুন।"); fail(); }
 }
 
 async function resetAllAppData(){
