@@ -875,7 +875,7 @@ const HADITH_LOCAL_BOOKS = [
   {id:'muslim', name:'সহিহ মুসলিম', en:'Sahih Muslim', chapters:57, start:0},
   {id:'abudawud', name:'সুনানে আবু দাউদ', en:'Sunan Abu Dawud', chapters:43, start:1},
   {id:'tirmidhi', name:'জামে আত-তিরমিজি', en:'Jami at-Tirmidhi', chapters:49, start:1},
-  {id:'nasai', name:'সুনানে নাসাঈ', en:'Sunan an-Nasai', chapters:52, start:0},
+  {id:'nasai', name:'সুনানে নাসাঈ', en:'Sunan an-Nasai', chapters:52, start:1},
   {id:'ibnmajah', name:'সুনানে ইবনে মাজাহ', en:'Sunan Ibn Majah', chapters:38, start:0}
 ];
 

@@ -1,15 +1,10 @@
 {
   "collection": "nasai",
   "totalChapters": 52,
-  "chapterRange": "0-51",
+  "chapterRange": "1-52",
   "totalHadith": 5765,
-  "hasChapterZero": true,
+  "hasChapterZero": false,
   "chapters": [
-    {
-      "id": 0,
-      "name_en": "Introduction",
-      "name_bn": "ভূমিকা"
-    },
     {
       "id": 1,
       "name_en": "The Book of Purification",
@@ -187,86 +182,91 @@
     },
     {
       "id": 36,
+      "name_en": "The Book of Agriculture",
+      "name_bn": "কৃষি"
+    },
+    {
+      "id": 37,
       "name_en": "The Book of the Kind Treatment of Women",
       "name_bn": "নারীদের সাথে সদ্ব্যবহার"
     },
     {
-      "id": 37,
+      "id": 38,
       "name_en": "The Book of Fighting [Prohibition of Bloodshed]",
       "name_bn": "রক্তপাত হারাম"
     },
     {
-      "id": 38,
+      "id": 39,
       "name_en": "The Book of Distribution of Al-Fay'",
       "name_bn": "ফাই বণ্টন"
     },
     {
-      "id": 39,
+      "id": 40,
       "name_en": "The Book of al-Bay'ah",
       "name_bn": "বাইআত"
     },
     {
-      "id": 40,
+      "id": 41,
       "name_en": "The Book of al-'Aqiqah",
       "name_bn": "আকীকা"
     },
     {
-      "id": 41,
+      "id": 42,
       "name_en": "The Book of al-Fara' and al-'Atirah",
       "name_bn": "ফারা ও আতীরা"
     },
     {
-      "id": 42,
+      "id": 43,
       "name_en": "The Book of Hunting and Slaughtering",
       "name_bn": "শিকার ও জবাই"
     },
     {
-      "id": 43,
+      "id": 44,
       "name_en": "The Book of ad-Dahaya (Sacrifice)",
       "name_bn": "কুরবানী"
     },
     {
-      "id": 44,
+      "id": 45,
       "name_en": "The Book of Financial Transactions",
       "name_bn": "বেচাকেনা ও লেনদেন"
     },
     {
-      "id": 45,
+      "id": 46,
       "name_en": "The Book of Oaths (Qasamah), Retaliation and Blood Money",
       "name_bn": "কাসামা, কিসাস ও দিয়াত"
     },
     {
-      "id": 46,
+      "id": 47,
       "name_en": "The Book of Cutting off the Hand of the Thief",
       "name_bn": "চোরের হাত কাটা"
     },
     {
-      "id": 47,
+      "id": 48,
       "name_en": "The Book of Faith and its Signs",
       "name_bn": "ঈমান ও তার নিদর্শন"
     },
     {
-      "id": 48,
+      "id": 49,
       "name_en": "The Book of Adornment",
       "name_bn": "সাজসজ্জা"
     },
     {
-      "id": 49,
+      "id": 50,
       "name_en": "The Book of the Etiquette of Judges",
       "name_bn": "বিচারকের আদব"
     },
     {
-      "id": 50,
+      "id": 51,
       "name_en": "The Book of Seeking Refuge with Allah",
       "name_bn": "আল্লাহর আশ্রয় প্রার্থনা"
     },
     {
-      "id": 51,
+      "id": 52,
       "name_en": "The Book of Drinks",
       "name_bn": "পানীয়"
     }
   ],
   "generatedAt": "2026-05-13",
   "source": "nasai.json (5765 hadith)",
-  "verified": true
+  "verified": false
 }
