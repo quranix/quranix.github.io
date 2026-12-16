@@ -7,8 +7,6 @@ import android.net.Uri;
 import android.database.Cursor;
 import android.provider.OpenableColumns;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 
 import org.json.JSONObject;
 
@@ -40,7 +38,6 @@ public class MainActivity extends BridgeActivity {
     private ActivityResultLauncher<IntentSenderRequest> driveAuthorizationLauncher;
     private PluginCall pendingDriveAuthorizationCall;
     private String signedInEmail = "";
-    private final Handler fileIntentHandler = new Handler(Looper.getMainLooper());
     private String pendingFileOpenPayload;
 
     @Override
@@ -121,6 +118,9 @@ public class MainActivity extends BridgeActivity {
                 if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) declaredSize = cursor.getLong(sizeIndex);
             }
         } catch (Exception ignored) {}
+        if ("shared-file".equals(name) && uri.getLastPathSegment() != null) {
+            name = uri.getLastPathSegment();
+        }
         name = name.replaceAll("[^A-Za-z0-9._-]", "_");
         String mime = getContentResolver().getType(uri);
         String ext = name.contains(".") ? name.substring(name.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT) : "";
