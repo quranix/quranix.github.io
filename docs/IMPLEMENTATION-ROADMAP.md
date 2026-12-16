@@ -176,7 +176,7 @@
   - [x] Source review: Tracker-এর unified `qxTrackerStore` সরাসরি WebView `localStorage`-এ `quranix_tracker` রাখে; schema v2 clean/get/update, পুরোনো habits/completions/settings ও Iron Will key থেকে one-time migration আছে।
   - [x] Source review: Tracker card config, Hifz memory ও Khatam data-ও localStorage key-এ; storage read/write failure catch করা হয়, main tracker write failure-এ Bengali toast দেখায়।
   - [x] Native bridge review: `MainActivity`-তে Tracker-specific Preferences/storage plugin register নেই; `capacitor.config.json`-এও storage bridge নেই। Tracker-এর বর্তমান persistence path native Preferences নয়, WebView localStorage।
-  - [x] Source risk: legacy migration-এর `localStorage.getItem("iron_will_start/goal_days/theme")` access `try` block-এর বাইরে; WebView storage access পুরোপুরি unavailable/throw করলে migration call exception করতে পারে। Runtime storage-denied case পরীক্ষা দরকার।
+  - [x] Source fix: legacy migration-এর `iron_will_start`, `iron_will_goal_days`, `iron_will_theme` read আগে `try`-এর বাইরে ছিল; এখন guarded `readLegacyValue()` helper ব্যবহার করে storage access exception হলে নিরাপদে null ফেরায়।
   - [ ] Runtime: Android device-এ namaz/roza/dhikr/habits/iron goal ও settings write → app force-stop/restart → data persistence; migration marker ও old key retention পরীক্ষা।
   - [ ] Runtime: localStorage quota/storage unavailable simulation, clear app data বনাম app update, backup/restore এবং Tracker UI-এর existing functionality regression পরীক্ষা।
   - **Blocker:** Android WebView/device runtime ও storage-failure injection নেই; native Preferences bridge নেই বলে WebView localStorage persistence আলাদাভাবে validate করতে হবে।
