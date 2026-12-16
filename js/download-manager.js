@@ -916,14 +916,14 @@
   async function networkAllowed() {
     keepStorage();
     var mode = networkMode();
-    if (mode === 'mobile') return true;
     var kind = await getConnectionKind();
+    if (kind === 'none') {
+      toast('ইন্টারনেট সংযোগ নেই');
+      return false;
+    }
+    if (mode === 'mobile') return true;
     if (mode === 'ask') {
       askMeteredApproved = false;
-      if (kind === 'none') {
-        toast('ইন্টারনেট সংযোগ নেই');
-        return false;
-      }
       if (kind === 'wifi') return true;
       var approved = await askDownloadNetwork(kind);
       if (!approved) return false;
