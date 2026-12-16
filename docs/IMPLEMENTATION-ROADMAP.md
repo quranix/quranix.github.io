@@ -43,7 +43,7 @@
   - [x] Source review: update worker পুরোনো app cache-এর entry নতুন cache-এ copy করে; আগে cached lazy asset revalidate করে; manifest-এ সব required core asset আছে কি না যাচাই করে।
   - [x] Source review: প্রতিটি update file-এর URL scope, duplicate ও expected byte size validate হয়; সব file সফল হলে marker লিখে `skipWaiting()`; activation-এ পুরোনো app cache cleanup হয়।
   - [x] Source review: update ব্যর্থ হলে নতুন cache delete হয়; পুরোনো active worker/cache activation না হওয়া পর্যন্ত অক্ষত থাকে—runtime failure recovery এখনো প্রমাণিত নয়।
-  - [ ] Runtime: আগের deployed version-এর populated cache-সহ PWA/browser খুলে current version update; old cache copy, changed/unchanged files, lazy asset retention, controller change, reload ও offline regression পরীক্ষা।
+  - [ ] Runtime: আগের deployed version-এর populated cache-সহ PWA/browser খুলে current version update; old cache copy, changed/unchanged files, lazy asset retention, controller change, reload ও offline regression পরীক্ষা। পুরোনো installed PWA/Android WebView থেকে launch ও manual/automatic update UX-ও একই run-এ যাচাই।
   - [ ] Failure injection: update file fetch/size mismatch/network drop হলে new cache rollback, old app remains usable, retry success পরীক্ষা।
   - **Blocker:** connected browser/DevTools নেই; পুরোনো populated cache ও controlled update failure-সহ বাস্তব runtime scenario চালানো যায়নি।
 - [ ] **08.** Update চলাকালে network বিচ্ছিন্ন হলে recovery পরীক্ষা।
@@ -51,7 +51,7 @@
   - [x] Source review: partial download-ও cache rollback-এর আওতায়; client error status দেখায়, retry button সক্রিয় করে এবং reload করে না।
   - [x] Source review: নতুন worker সফলভাবে marker লিখে `skipWaiting()` না করা পর্যন্ত activation হয় না; ফলে ব্যর্থ update-এ পুরোনো active worker/cache থাকার কথা।
   - [ ] Runtime failure injection: update file download-এর মাঝখানে network বিচ্ছিন্ন; partial cache delete, old version usable, UI error/retry এবং network ফেরার পর retry success পরীক্ষা।
-  - [ ] Runtime: network বিচ্ছিন্ন থাকা অবস্থায় app reload/offline navigation এবং recovery শেষে version/controller/cache consistency পরীক্ষা।
+  - [ ] Runtime: network বিচ্ছিন্ন থাকা অবস্থায় app reload/offline navigation এবং recovery শেষে version/controller/cache consistency পরীক্ষা। failure/retry UI, পুনরায় update চালালে সফল completion এবং duplicate/partial cache না থাকার বিষয়ও যাচাই।
   - **Blocker:** connected browser/DevTools ও controllable network throttling নেই; source rollback logic runtime-এ যাচাই করা যায়নি।
 - [ ] **09.** Update-এর পর Quran data, Tafsir, Hadith, Cloud Sync, font ও icon load পরীক্ষা।
   - [x] Source review: বর্তমান `update.json`-এ `quran-data.js`, Tafsir JS/group index, Hadith loader ও একাধিক Hadith data chunk, `js/cloud-sync.js`, font এবং icon asset আছে।
@@ -231,8 +231,6 @@
   - [ ] Runtime: online page load → airplane mode → internal navigation, Quran/Tafsir/Hadith/Tracker/fonts/icons, reload ও app cold start; cache hit/miss এবং 503 আচরণ পরীক্ষা।
   - [ ] Runtime: first install-এর সময় network drop, incomplete core cache, online ফিরলে retry/update এবং offline navigation পরীক্ষা।
   - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
-- [ ] **51.** পুরোনো installed PWA থেকে update পরীক্ষা।
-- [ ] **52.** Update failure/retry/recovery পরীক্ষা।
 - [ ] **54.** `npx cap sync android` যাচাই।
 - [ ] **55.** Android Studio থেকে APK build।
 - [ ] **56.** Tracker assets offline পরীক্ষা।
