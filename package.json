@@ -5,7 +5,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node scripts/validate-quran-data.mjs && node scripts/validate-theme-contrast.mjs",
+    "test": "node scripts/validate-quran-data.mjs && node scripts/validate-theme-contrast.mjs && node scripts/validate-update-manifest.mjs",
     "prepare:android": "node scripts/prepare-android-web.mjs",
     "update:sizes": "node scripts/update-sizes.mjs",
     "validate:update": "node scripts/validate-update-manifest.mjs",
