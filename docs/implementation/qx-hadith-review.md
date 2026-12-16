@@ -5,7 +5,7 @@
 - **Repository:** https://github.com/quranix/quranix.github.io
 - **Audit baseline started:** 2026-12-08
 - **Coverage started:** Sahih Muslim এবং Sunan Abu Dawud
-- **Status:** প্রাথমিক রেকর্ড; নিচে উল্লেখিত অমীমাংসিত বিষয়গুলো পরবর্তী যাচাইয়ের অপেক্ষায়।
+- **Scope:** ছয়টি collection-এর record-level data integrity, metadata consistency ও source provenance।
 
 ---
 
@@ -70,7 +70,7 @@ Hadith chapter JS-এর মধ্যে শুধু Tirmidhi chapter 32, 35, 3
 - **ব্যবহৃত সোর্স:** Quranix-এর নিজস্ব `data/hadith/muslim/chapters.json`; কোনো বাহ্যিক বাংলা অনুবাদ/প্রকাশনা ব্যবহার করা হয়নি।
 
 **গুরুত্বপূর্ণ পুনঃযাচাই নোট (M-02):**
-এই লগ প্রস্তুতের সময় বর্তমান `chapters.json` ও `meta.json` পাশাপাশি পরীক্ষা করে দেখা গেছে, দুই ফাইলের English chapter title-গুলোর ক্রম/বিষয় সব ID-তে এক নয়। উদাহরণ: `chapters.json`-এ ID 3 = “Prayers”, কিন্তু `meta.json`-এ ID 3 = “The Book of Menstruation”; ID 4-এও শিরোনাম ভিন্ন। ফলে শুধু ID মিলিয়ে Bengali নাম কপি করার পদ্ধতি chapter-title alignment প্রমাণ করে না এবং কিছু `name_bn` ভুল chapter-এর সঙ্গে যুক্ত হয়ে থাকতে পারে। M-02 source change history-টি ইতিহাস হিসেবে রাখা হলো; এই অসঙ্গতি এই লগ-লেখার কাজে সংশোধন করা হয়নি। সঠিক mapping মূল source chapter numbering/title যাচাই করে আলাদাভাবে ঠিক করতে হবে।
+এই audit note প্রস্তুতের সময় বর্তমান `chapters.json` ও `meta.json` পাশাপাশি পরীক্ষা করে দেখা গেছে, দুই ফাইলের English chapter title-গুলোর ক্রম/বিষয় সব ID-তে এক নয়। উদাহরণ: `chapters.json`-এ ID 3 = “Prayers”, কিন্তু `meta.json`-এ ID 3 = “The Book of Menstruation”; ID 4-এও শিরোনাম ভিন্ন। ফলে শুধু ID মিলিয়ে Bengali নাম কপি করার পদ্ধতি chapter-title alignment প্রমাণ করে না এবং কিছু `name_bn` ভুল chapter-এর সঙ্গে যুক্ত হয়ে থাকতে পারে। M-02 সংশোধনের সময় এই অসঙ্গতি আলাদাভাবে যাচাই করা হয়নি; সঠিক mapping মূল source chapter numbering/title যাচাই করে নির্ধারণ করতে হবে। সঠিক mapping মূল source chapter numbering/title যাচাই করে আলাদাভাবে ঠিক করতে হবে।
 
 ### 1.4 পরিবর্তন M-03 — service worker cache version
 
@@ -127,7 +127,7 @@ Hadith chapter JS-এর মধ্যে শুধু Tirmidhi chapter 32, 35, 3
 - **আগের অবস্থা:** `text_schema_issues`-এ `TEXT_EMPTY`, language `ben`, section `41` flag ছিল।
 - **যাচাই করা অবস্থা:** একই record-এ Bengali `bn` field-এ পূর্ণ পাঠ আগে থেকেই ছিল; Arabic ও English field-ও উপস্থিত ছিল।
 - **করা পরিবর্তন:** `text_schema_issues`-কে `[]` করা হয়েছে। Arabic, Bengali, English text, sanad, reference বা grading পরিবর্তন করা হয়নি।
-- **ব্যবহৃত সোর্স:** Quranix-এর নিজস্ব `chapter-41.js` record-এর field inspection। এই নির্দিষ্ট flag অপসারণের জন্য কোনো বাহ্যিক হাদিস-ওয়েবসাইট/মুদ্রিত সংস্করণের citation source change history-এ উল্লেখ নেই। অতএব বাহ্যিক source verification **নথিভুক্ত নয়**।
+- **ব্যবহৃত সোর্স:** Quranix-এর নিজস্ব `chapter-41.js` record-এর field inspection। এই নির্দিষ্ট flag অপসারণের জন্য কোনো বাহ্যিক হাদিস-ওয়েবসাইট/মুদ্রিত সংস্করণের এই audit-এ বাহ্যিক citation নেই। অতএব বাহ্যিক source verification **নথিভুক্ত নয়**।
 
 ### 2.3 পূর্ববর্তী অডিটে চিহ্নিত, কিন্তু পরিবর্তন করা হয়নি
 
@@ -138,7 +138,7 @@ Hadith chapter JS-এর মধ্যে শুধু Tirmidhi chapter 32, 35, 3
 
 ### 2.4 পরিবর্তনের সীমা
 
-A-01 কেবল schema issue metadata পরিষ্কার করেছে। Hadith 4552-এর Bengali অনুবাদকে নতুন করে যাচাই বা সংশোধন করা হয়েছে—এমন দাবি করা হচ্ছে না। Abu Dawud-এর অন্য কোনো chapter/hadith text change এই নথিতে অন্তর্ভুক্ত করা হয়নি, কারণ এখানে যাচাই করা source change history history-তে A-01 ছাড়া অন্য text correction-এর প্রমাণ পাওয়া যায়নি।
+A-01 কেবল schema issue metadata পরিষ্কার করেছে। Hadith 4552-এর Bengali অনুবাদকে নতুন করে যাচাই বা সংশোধন করা হয়েছে—এমন দাবি করা হচ্ছে না। Abu Dawud-এর অন্য কোনো chapter/hadith text change এই নথিতে অন্তর্ভুক্ত করা হয়নি, কারণ A-01 ছাড়া অন্য text correction এই audit scope-এ যাচাই করা হয়নি।
 
 ---
 
@@ -154,8 +154,8 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 6. সোর্সটি প্রত্যক্ষ, সহায়ক, নাকি কেবল Quranix-এর internal data—তা স্পষ্ট করা।
 7. Arabic, sanad, translation, grading, reference ও metadata—কোন কোন অংশ বদলেছে/বদলায়নি।
 8. যাচাইয়ের অবস্থা: verified / partially verified / unresolved।
-9. সংশ্লিষ্ট source change history URL।
-10. post-change verification ফলাফল।
+9. পরিবর্তনের পরে যাচাইয়ের ফল ও সীমাবদ্ধতা।
+10. প্রাসঙ্গিক source reference ও verification status।
 
 **নীতি:** কোনো নির্দিষ্ট পরিবর্তনের নির্ভরযোগ্য সোর্স শনাক্ত করা না গেলে “সোর্স অজানা/নথিভুক্ত নয়” লিখতে হবে। অনুমান করে source link, উদ্ধৃতি বা verification status তৈরি করা যাবে না।
 
@@ -215,13 +215,9 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 - **পরিবর্তন:** cache version `quranix-v2.0.226` থেকে `quranix-v2.0.227`।
 - **কারণ:** Tirmidhi chapter data ও metadata update-এর পর পুরোনো cached content invalid করা।
 
-### 3.5 দ্বিতীয় ধাপের জন্য অমীমাংসিত বিষয়
+### 3.5 বর্তমান unresolved data scope
 
-- ১২৯টি issue-flagged record-এর প্রতিটি flag যাচাই; false-positive হলে শুধু প্রমাণসহ flag সংশোধন।
-- ফাঁকা Arabic text, Bengali fallback/pending এবং auto-filled translation আলাদা করে record-level source verification।
-- 2298 ও 2795-এর chapter move-এর পরে source/destination file-এ local numbering sequence ও chapter totals পুনরায় যাচাই।
-- Hadith 3723-এর final অবস্থান `chapter-47.js`, Book 47 / Hadith 325; সাময়িক ভুল স্থানান্তরটি সংশোধন করা হয়েছে।
-- কোনো Arabic, sanad, translation বা grading নির্ভরযোগ্য নির্দিষ্ট source ছাড়া পরিবর্তন করা হবে না।
+Tirmidhi collection-এ ১২৯টি issue-flagged record, ৭৪টি Arabic-empty record এবং Bengali fallback/pending ও auto-filled provenance marker-যুক্ত record রয়েছে। এগুলো পৃথক data-quality signal; কোনো একটি signal-কে একা পাঠ ভুল হওয়ার প্রমাণ ধরা যাবে না। নির্দিষ্ট record-এর Arabic, sanad, Bengali/English translation বা grading সংশোধিত বলে দাবি করার আগে authoritative record-level source প্রয়োজন। Pending verification-এর কাজের তালিকা একমাত্র docs/REPOSITORY-INTEGRITY-PHASES.md-এ থাকবে.
 
 ### 3.6 প্রাথমিক অডিটে সংশোধনযোগ্য ভুল নোট
 
@@ -232,17 +228,12 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 
 
 
-### 3.7 T-01 follow-up — Hadith 3723-এর ভুল সাময়িক স্থানান্তর ফিরিয়ে দেওয়া
+### 3.7 Hadith 3723-এর যাচাইকৃত চূড়ান্ত অবস্থান
 
 - **কারণ:** Sunnah.com-এর নির্দিষ্ট Hadith 3723 page-এ In-book reference = Book 47 / Hadith 325। তাই `chapter-49.js` / Book 49 / Hadith 120-এ স্থানান্তরটি ভুল ছিল।
 - **করা correction:** রেকর্ডটি `chapter-49.js` থেকে `chapter-47.js`-এ ফিরিয়ে আনা হয়েছে; `chapter=47` এবং `reference={chapter:47, hadith:325}` পুনঃস্থাপন।
 - **চূড়ান্ত count:** Chapter 47 = 424; Chapter 49 = 351; collection total = 3,998।
-- **সংশোধনী source change history:**
-  - `chapter-47.js`: 
-  - `chapter-49.js`: 
-  - `chapters.json`: 
-  - `sw.js`: 
-- **Cache version:** `quranix-v2.0.228`।
+- **Source evidence:** https://sunnah.com/tirmidhi:3723 — In-book reference: Book 47 / Hadith 325.
 
 
 ### 3.8 দ্বিতীয় ধাপ — পাঠ-সমস্যার record-level তালিকা (প্রাথমিক scan)
@@ -293,7 +284,7 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 3. Auto-filled Bengali/English record-এ sanad ও matn আলাদা কি না মিলিয়ে দেখা; একই matn হলেও sanad আলাদা হলে পূর্ণ record duplicate নয়।
 4. `text_schema_issues`-এর false positive হলে field পরীক্ষা করে শুধু flag ঠিক করা; প্রকৃত missing text হলে source না পাওয়া পর্যন্ত unresolved রাখা।
 
-**এই পর্যায়ে দ্বিতীয় ধাপের content correction source change history করা হয়নি।** উপরের তালিকা audit inventory; কোনো অনুবাদ বা আরবি পাঠকে সংশোধিত বলে গণ্য করা যাবে না।
+**এই পর্যায়ে দ্বিতীয় ধাপের content correction Git history করা হয়নি।** উপরের তালিকা audit inventory; কোনো অনুবাদ বা আরবি পাঠকে সংশোধিত বলে গণ্য করা যাবে না।
 
 
 ## 0.1 2026-12-16 — Chapter metadata freshness recheck
