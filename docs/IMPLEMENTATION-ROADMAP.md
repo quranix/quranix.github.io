@@ -440,7 +440,7 @@ Quranix App
 10. `js/cloud-sync.js`
 11. `js/mushaf.js`
 
-This list was read from the current `index.html`; it supersedes the old v2.0.217 list above. The order is dependency-sensitive.
+এই list বর্তমান `index.html` থেকে নেওয়া; এটি পুরোনো v2.0.217 snapshot-কে supersede করে। Script order dependency-sensitive।
 
 ### Service Worker asset rule
 
