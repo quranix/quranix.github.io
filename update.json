@@ -155,7 +155,7 @@
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 25618
+      "bytes": 26008
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -178,7 +178,7 @@
       "bytes": 428767
     }
   ],
-  "size_bytes": 9023441,
+  "size_bytes": 9023831,
   "manifest_version": 2,
   "platforms": {
     "browser": {
