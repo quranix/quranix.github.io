@@ -1,6 +1,6 @@
 # Quranix — Project Rules & Architecture
 
-> এই নথিতে শুধু স্থায়ী project rules, architecture ও গুরুত্বপূর্ণ technical constraints থাকবে। Conversation history, completed task, commit references, release snapshots এবং pending checklist এখানে রাখা হবে। Source পরিবর্তনের ইতিহাস Git commit history-তে; pending task-এর একমাত্র তালিকা docs/REPOSITORY-INTEGRITY-PHASES.md।
+> এই নথিতে Quranix-এর স্থায়ী project rules, architecture এবং development/build/validation reference থাকবে। Pending implementation ও verification checklist থাকবে `docs/IMPLEMENTATION-ROADMAP.md`-এর Part D-তে। Source পরিবর্তনের ইতিহাস Git commit history-তে।
 
 ## 1. Project principles
 
@@ -151,10 +151,129 @@ Global Search কেবল Home ও More থেকে খোলা হবে। 
 
 ## 10. Documentation ownership
 
-- REPOSITORY-INTEGRITY-PHASES.md: একমাত্র pending task list।
-- IMPLEMENTATION-ROADMAP.md: UI/navigation/settings specification এবং implementation structure map।
-- REPOSITORY-INTEGRITY-PHASES.md-এর `Reading App — Source Ownership & Improvement Backlog` অংশ: Quran reader, Mushaf, Tafsir ও reading experience-এর pending improvement requirements।
-- DEVELOPMENT Guide.md: development setup, scripts, build ও validation instructions।
-- docs/ root: project rules, pending list, roadmap, development guide ও technical audit evidence।
-- source/: প্রয়োজনীয় source/provenance references।
-- Git commit history: completed source changes-এর ইতিহাস। আলাদা Changelog বা duplicate completed-task register নয়।
+- `QURANIX-MASTER-DOCUMENT.md`: স্থায়ী project rules, architecture, development setup, build ও validation reference।
+- `IMPLEMENTATION-ROADMAP.md`: UI/navigation/settings specification, implementation structure map এবং একমাত্র pending work checklist (Part D)।
+- `qx-hadith-review.md`: Hadith audit evidence, source references ও record-level review summary।
+- `source/`: source/provenance references এবং machine-generated audit inventories (`hadith-*.tsv`)।
+- Git commit history: completed source changes-এর ইতিহাস; আলাদা duplicate changelog/task register নয়।
+
+---
+
+# Part B — Development & Release Reference
+
+## Development implementation details
+
+### Service Worker
+
+বর্তমান source:
+- Cache: `quranix-v2.0.353`
+- Core assets: 27; install-এর সময় required assets যাচাই ও cache হয়।
+- Lazy assets: 30; প্রথম ব্যবহারে cache হতে পারে। পরবর্তী SW update-এ আগে cache হওয়া lazy asset-গুলোই conditional request দিয়ে revalidate হয়; আগে cache না হওয়া lazy asset জোর করে download হয় না।
+- Full-surah audio cache: `quranix-full-surah-audio-v1`; এটি app cache থেকে আলাদা এবং পুরোনো app cache cleanup-এ সংরক্ষিত থাকে।
+
+Service Worker-এ cache-first fetch path আছে। Manual updater আলাদা `update.json` manifest ও user-triggered installation flow ব্যবহার করে। পুরোনো গাইডের “network-first 4000ms” বর্ণনা বর্তমান implementation-এর জন্য প্রযোজ্য নয়।
+
+PWA update check, update download এবং নতুন Service Worker registration/update Wi-Fi detection gate-এর অধীন। এটি `navigator.connection.type === 'wifi'`-এর ওপর নির্ভরশীল; API unsupported/unknown হলে gate fail-closed করে। তাই কিছু browser-এ Wi-Fi থাকা সত্ত্বেও update/প্রথম registration নাও হতে পারে। এই detection-কে সব browser/OS-এ mobile data exclusion-এর নিশ্চয়তা হিসেবে ধরা যাবে না।
+
+### Large and optional content
+
+- Core Quran data ও app shell source repository-তে থাকে।
+- Full-surah audio files APK bundle-এ থাকে না; Android bundle-এ audio manifest কপি হয়।
+- Hadith chapter dataset ও district image directory Android web bundle থেকে বাদ দেওয়া হয়; Hadith-এর জন্য local package-store lookup এবং runtime fetch path আছে।
+- Indo-Pak Mushaf data/font lazy assets হিসেবে ব্যবহৃত হয়।
+- Madina Mushaf text/font online reading-এর জন্য fetch করা যায়; Download Manager দিয়ে ব্যবহারকারী download করলে data/font `quranix-content` IndexedDB-তে রাখা হয়।
+- Tafsir text cache/package lookup-এর পর CDN fallback ব্যবহার করে; ayah group index `data/tafsir-groups.js` থেকে আসে।
+
+### Personal data and Cloud Sync
+
+- Local personal data-র একাধিক অংশ localStorage-এ এবং downloaded content IndexedDB-তে থাকে।
+- Local JSON Backup/Restore flow `js/apps.js`-এ; import করার আগে target keys snapshot নেওয়া হয় এবং write failure হলে rollback চেষ্টা করা হয়। `qx_mushaf_layout` plain string হিসেবে সংরক্ষিত; backup import-এ JSON quote যোগ করা যাবে না। Mushaf page restore validation-এর upper bound 610; Madina dataset-এর বাস্তব page count 604।
+- Google authentication ও Google Drive authorization আলাদা ধাপ।
+- Drive scope: `drive.appdata`; access token `js/cloud-sync.js`-এ memory-তে থাকে, persistent local storage-এ নয়।
+- Auto-backup preference key: `qx_cloud_auto_backup_v1`। Auto Backup ব্যবহারকারীর opt-in ছাড়া চালু করা যাবে না।
+- Android OAuth/native authorization ও cloud backup runtime test আলাদাভাবে করতে হবে; source inspection একা end-to-end success প্রমাণ করে না।
+
+## Android bundle
+
+`scripts/prepare-android-web.mjs`:
+1. `www/` output তৈরি করে প্রয়োজনীয় root files ও asset folders কপি করে।
+2. Audio থেকে শুধু `surah-audio-manifest.json` কপি করে; audio files নয়।
+3. `data/hadith/` এবং `data/districts/` Android web bundle থেকে বাদ দেয়।
+4. Compressed Indo-Pak SVG source থাকলে plain SVG তৈরি করে compressed copy সরায়; compressed source না থাকলে আগে থেকে থাকা plain SVG রাখে।
+
+Commands:
+```bash
+npm run prepare:android
+npx cap sync android
+```
+
+Android build-এর version values `android/app/build.gradle`-এ। Release করার আগে versionCode/versionName, `index.html`, `sw.js` ও `update.json`-এর version alignment যাচাই করতে হবে।
+
+## Update manifest validation
+
+```bash
+npm run validate:update
+```
+
+Validator `update.json`-এর schema, duplicate/unsafe/missing path, actual file size, declared total size, Service Worker core asset coverage এবং app/cache/manifest version alignment পরীক্ষা করে। সংশ্লিষ্ট GitHub Actions workflow-ও validation চালায়।
+
+Source বা asset file পরিবর্তনের পরে, release metadata চূড়ান্ত করার একদম শেষ ধাপে `npm run update:sizes` চালিয়ে manifest size refresh করতে হবে; এরপর `npm run validate:update` চালিয়ে schema, path, byte size, total size ও version alignment যাচাই করতে হবে। Pending কাজের ক্রম docs/IMPLEMENTATION-ROADMAP.md-এ রাখা হয়।
+
+এটি static validation; Service Worker install, update interruption, browser offline behavior বা Android runtime test-এর বিকল্প নয়।
+
+## Development workflow rules
+
+1. কাজের আগে বর্তমান `main` branch-এর সংশ্লিষ্ট source ও dependency পড়ুন।
+2. নির্দিষ্ট কাজের বাইরে unrelated feature বা behavior বদলাবেন না।
+3. CSS-এ `!important` নয়; duplicate override block যোগ না করে existing rule edit করুন।
+4. বিদ্যমান `[NAME] start/end` markers অক্ষুণ্ণ রাখুন।
+5. CSS rule order ও JavaScript script load order অকারণে বদলাবেন না।
+6. Code minify করবেন না; formatting ও readability বজায় রাখুন।
+7. নতুন runtime asset হলে `index.html`/loader dependency, `sw.js` এবং Android preparation impact একসঙ্গে যাচাই করুন।
+8. সব source/data/style change শেষ হলে প্রয়োজন অনুযায়ী Service Worker cache/version সর্বশেষে update করুন।
+9. Backup schema ও পুরোনো user data compatibility না ভেঙে data change করুন।
+10. Permission, sensor, notification, background activity, audio বা sync ব্যবহারকারীর স্পষ্ট সম্মতি ছাড়া চালু করবেন না।
+11. এক ফাইলে এক কমিট রাখুন; কাজ `main` branch-এ করুন।
+12. Syntax/static check এবং browser/PWA/Android runtime test আলাদা করে report করুন। যে test হয়নি, সেটি pass বলা যাবে না।
+
+## Validation checklist
+
+### Static
+- `node --check <file.js>` — সংশ্লিষ্ট JavaScript files।
+- `npm run validate:update` — update manifest ও core asset consistency।
+- `npm run prepare:android` — Android web bundle preparation।
+- Dynamic asset path, CSS/JS references, duplicate HTML IDs ও script order যাচাই।
+
+### Browser/PWA
+- Desktop ও mobile browser startup/navigation।
+- Console ও Network panel-এ JavaScript error, missing asset ও failed request।
+- Fresh install, existing PWA update, offline transition এবং offline cold start।
+- Manual update success/failure/retry ও old-cache recovery।
+- Backup/Restore round-trip এবং Cloud Sync authorization/restore।
+
+### Android
+- `npx cap sync android` ও APK build।
+- Offline core reading, Tracker assets, Mushaf, Tafsir, Hadith package, audio।
+- Local backup/restore, OAuth, Drive authorization ও cloud backup/restore।
+- Debug এবং Release build আলাদাভাবে পরীক্ষা।
+
+---
+
+## Dated source snapshot — 2026-12-16
+
+| File/area | Repository snapshot |
+|---|---:|
+| `index.html` | 52,838 bytes |
+| `quran-data.js` | 3,537,966 bytes |
+| `css/settings.css` | 129,444 bytes |
+| `css/features.css` | 174,232 bytes |
+| `js/quran.js` | 204,947 bytes |
+| `js/tafsir.js` | 23,078 bytes |
+| `js/download-manager.js` | 117,656 bytes |
+| `js/core.js` | 252,701 bytes |
+| `js/apps.js` | 512,114 bytes |
+| `js/cloud-sync.js` | 23,984 bytes |
+| `js/mushaf.js` | 70,424 bytes |
+| `sw.js` | 14,794 bytes |
+
+These byte counts are Git tree sizes at the 2026-12-16 source recheck. They are not runtime download sizes or permanent specifications. The app/Android version remains 2.0.353 while the Service Worker cache key is 2.0.354; this cache-key increment is not an app release. `update.json` asset-size synchronization remains the final pending task and must not be inferred from this documentation snapshot.
