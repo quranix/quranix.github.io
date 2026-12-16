@@ -1056,7 +1056,7 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
     document.addEventListener("keydown",onMushafKeyDown);
     closeBtn.focus();
     try {
-      layout = localStorage.getItem("qx_mushaf_layout") === "madina15" ? "madina15" : "indopak15";
+      layout = String(localStorage.getItem("qx_mushaf_layout") || "").replace(/^"|"$/g, "") === "madina15" ? "madina15" : "indopak15";
       pageNo = Number(localStorage.getItem("qx_mushaf_page")) || 1;
     } catch(e) {}
     layoutSelect.value = layout;

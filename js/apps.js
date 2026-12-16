@@ -1661,7 +1661,7 @@ function qxBuildBackupData(){
       asmaFav: lsGet("quranix_asma_fav", {}),
       asmaCount: lsGet("quranix_asma_count", {}),
       hadithDisplayOpts: lsGet("qx_hadith_display_opts", {ar:true,bn:true,en:true}),
-      mushafLayout: lsGet("qx_mushaf_layout", "indopak15"),
+      mushafLayout: String(localStorage.getItem("qx_mushaf_layout") || "").replace(/^"|"$/g, "") === "madina15" ? "madina15" : "indopak15",
       mushafPage: parseInt(localStorage.getItem("qx_mushaf_page"), 10) || 1,
       autoScrollSpeed: (function(){
         const saved = lsGet("qx_reader_auto_scroll", {});
@@ -1753,7 +1753,7 @@ function qxSafeParseBackup(raw){
     if(d.asmaCount !== undefined){ d.asmaCount = qxCleanAsmaBackupMap(d.asmaCount, true); if(!d.asmaCount) return null; }
     if(d.hadithDisplayOpts !== undefined){ d.hadithDisplayOpts = qxCleanHadithDisplayBackup(d.hadithDisplayOpts); if(!d.hadithDisplayOpts) return null; }
     if(d.mushafLayout !== undefined && d.mushafLayout !== "indopak15" && d.mushafLayout !== "madina15") return null;
-    if(d.mushafPage !== undefined && (!Number.isInteger(d.mushafPage) || d.mushafPage < 1 || d.mushafPage > 604)) return null;
+    if(d.mushafPage !== undefined && (!Number.isInteger(d.mushafPage) || d.mushafPage < 1 || d.mushafPage > 610)) return null;
     if(d.autoScrollSpeed !== undefined && ![18,24,30,36,48].includes(d.autoScrollSpeed)) return null;
     if(d.docFontSize !== undefined && d.docFontSize !== null && (!Number.isInteger(d.docFontSize) || d.docFontSize < 12 || d.docFontSize > 32)) return null;
     if(d.notes !== undefined) d.notes = qxCleanNotes(d.notes);
@@ -1788,10 +1788,13 @@ function qxSafeParseBackup(raw){
 }
 window.qxSafeParseBackup = qxSafeParseBackup;
 
-function importUserBackup(file, onDone){
-  if(!file) return;
+function importUserBackup(file, onDone, onFail){
+  // onFail is called on every path where nothing was restored, so callers awaiting onDone never hang.
+  const fail = () => { if(onFail) onFail(); };
+  if(!file){ fail(); return; }
   if(file.size > QX_BACKUP_MAX_BYTES){
     showToast("ব্যাকআপ ফাইল অনেক বড় (সর্বোচ্চ ৫ MB)। সঠিক Quranix ব্যাকআপ দিন।");
+    fail();
     return;
   }
   const reader = new FileReader();
@@ -1799,6 +1802,7 @@ function importUserBackup(file, onDone){
     const parsed = qxSafeParseBackup(reader.result);
     if(!parsed){
       showToast("ফাইলটি পড়া যায়নি। সঠিক Quranix JSON ব্যাকআপ দিন।");
+      fail();
       return;
     }
 
@@ -1854,7 +1858,7 @@ function importUserBackup(file, onDone){
     if(d.asmaCount && typeof d.asmaCount === "object") add("quranix_asma_count", d.asmaCount);
     if(d.hadithDisplayOpts && typeof d.hadithDisplayOpts === "object") add("qx_hadith_display_opts", d.hadithDisplayOpts);
     if(d.mushafLayout === "indopak15" || d.mushafLayout === "madina15") add("qx_mushaf_layout", d.mushafLayout);
-    if(Number.isInteger(d.mushafPage) && d.mushafPage >= 1 && d.mushafPage <= 604) add("qx_mushaf_page", d.mushafPage);
+    if(Number.isInteger(d.mushafPage) && d.mushafPage >= 1 && d.mushafPage <= 610) add("qx_mushaf_page", d.mushafPage);
     if([18,24,30,36,48].includes(d.autoScrollSpeed)) add("qx_reader_auto_scroll", {enabled:false,speed:d.autoScrollSpeed});
     if(Number.isInteger(d.docFontSize) && d.docFontSize >= 12 && d.docFontSize <= 32) add("qx_doc_font_size", d.docFontSize);
 
@@ -1865,10 +1869,12 @@ function importUserBackup(file, onDone){
       entries.forEach(([key]) => previousValues.set(key, localStorage.getItem(key)));
     }catch(e){
       showToast("ব্যাকআপ রিস্টোরের আগে ডেটা যাচাই করা যায়নি। স্টোরেজ অনুমতি পরীক্ষা করুন।");
+      fail();
       return;
     }
     try{
-      entries.forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)));
+      // qx_mushaf_layout is stored as a plain string by mushaf.js, so it must not be JSON-quoted.
+      entries.forEach(([key, value]) => localStorage.setItem(key, key === "qx_mushaf_layout" ? String(value) : JSON.stringify(value)));
     }catch(e){
       // All old values are known; remove the partial import, then restore snapshots.
       entries.forEach(([key]) => { try{ localStorage.removeItem(key); }catch(rollbackError){} });
@@ -1880,6 +1886,7 @@ function importUserBackup(file, onDone){
       }else{
         showToast("ব্যাকআপ রিস্টোর করা যায়নি। স্টোরেজ অনুমতি পরীক্ষা করুন।");
       }
+      fail();
       return;
     }
 
@@ -1931,7 +1938,7 @@ function importUserBackup(file, onDone){
     if(onDone) onDone();
     renderHome();
   };
-  reader.onerror = () => showToast("ব্যাকআপ ফাইলটি পড়া যায়নি। আবার চেষ্টা করুন।");
+  reader.onerror = () => { showToast("ব্যাকআপ ফাইলটি পড়া যায়নি। আবার চেষ্টা করুন।"); fail(); };
   reader.readAsText(file);
 }
 
@@ -2598,6 +2605,11 @@ var QX_LAUNCH_ACTIONS = {
     const n = Number(last.n);
     if (last.t === "s" && n >= 1 && n <= 114) openSurah(n, last.y);
     else if (last.t === "j" && n >= 1 && n <= 30) openJuz(n, last.y);
+    else if (last.t === "m" && n >= 1 && n <= 610) {
+      // Mushaf position: restore its layout first (stored as a plain string), then open that page.
+      if (last.m === "indopak15" || last.m === "madina15") { try { localStorage.setItem("qx_mushaf_layout", last.m); } catch(e){} }
+      if (typeof window.qxShowMushafPage === "function") window.qxShowMushafPage(n);
+    }
   },
   prayer:  function(){ prayerSubTab = "times"; setMode("prayer"); },
   qibla:   function(){ prayerSubTab = "qibla"; setMode("prayer"); },
@@ -4195,7 +4207,6 @@ function qxHandleShareTarget(){
   }
   // ---- FONT ----
   function getFs(){ try{ return parseInt(localStorage.getItem('fs'))||30; }catch(e){ return 30; } }
-    function getFs(){ try{ return parseInt(localStorage.getItem('fs'))||30; }catch(e){ return 30; } }
 
   // ---- READING TYPOGRAPHY (Arabic/BN line-height, width, spacing) ----
   function qxGetTypography(){
@@ -4303,24 +4314,36 @@ function qxHandleShareTarget(){
   // ---- BACKUP / SOURCE ----
   // ---- BACKUP / SOURCE ----
   function renderBackupPopup(){
-    box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর') + '<button class="pp-btn" id="ppExport">{{share}} ব্যাকআপ ডাউনলোড</button><div style="height:8px"></div><button class="pp-btn" id="ppImport" style="background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{download}} ব্যাকআপ রিস্টোর</button><input type="file" id="ppFile" accept=".json,application/json" style="display:none">';
-    var cloudWrap=document.createElement('div');
-    cloudWrap.id='qxCloudSyncControls';
-    cloudWrap.style.margin='14px 0 10px';
-    cloudWrap.style.padding='12px';
-    cloudWrap.style.border='1px solid var(--qx-border)';
-    cloudWrap.style.borderRadius='12px';
-    cloudWrap.innerHTML='<div style="font-weight:700;margin-bottom:6px">Google Account · Cloud Sync</div><div class="pp-mini" style="margin-bottom:8px">Android APK ও ওয়েবসাইটে একই Google Account ব্যবহার করে ব্যক্তিগত ডেটা ব্যাকআপ ও Restore করুন।</div>';
-    box.insertBefore(cloudWrap, document.getElementById('ppExport'));
-    if(window.QXCloudSync) window.QXCloudSync.render(cloudWrap);
-    var backupNote=document.createElement('div');
-    backupNote.className='pp-mini';
-    backupNote.style.marginBottom='10px';
-    backupNote.textContent='ব্যাকআপে বুকমার্ক, নোট, হিফজ, হাদিসের অগ্রগতি ও খতম প্ল্যান থাকবে। ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ ফাইল ব্যাকআপে থাকে না—অন্য ডিভাইসে এগুলো আবার ডাউনলোড করতে হবে।';
-    box.insertBefore(backupNote, document.getElementById('ppExport'));
-    document.getElementById('ppExport').onclick=function(){ if(typeof exportUserBackup==='function') exportUserBackup(); };
-    document.getElementById('ppImport').onclick=function(){ document.getElementById('ppFile').click(); };
-    document.getElementById('ppFile').onchange=function(e){ if(typeof importUserBackup==='function') importUserBackup(e.target.files[0], function(){ closePopup(); }); };
+    box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর')
+      + '<section class="ayah qx-sec-card" id="qxLocalBackupSection">'
+      + '<div class="no"><span class="ms">save</span><b>লোকাল ব্যাকআপ</b></div>'
+      + '<p class="qx-muted">এই ডিভাইসের ব্যক্তিগত ডেটা JSON ফাইল হিসেবে সংরক্ষণ বা অন্য ডিভাইস থেকে ফিরিয়ে আনুন।</p>'
+      + '<button class="pp-btn" id="ppExport" type="button">{{share}} ব্যাকআপ ডাউনলোড</button>'
+      + '<button class="pp-btn" id="ppImport" type="button" style="margin-top:8px;background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{download}} ব্যাকআপ থেকে Restore</button>'
+      + '<input type="file" id="ppFile" accept=".json,application/json" style="display:none">'
+      + '<p class="pp-mini" style="margin:4px 0 0">ব্যাকআপে বুকমার্ক, নোট, হিফজ, হাদিসের অগ্রগতি ও খতম প্ল্যান থাকবে। Restore করলে ব্যাকআপে থাকা সংশ্লিষ্ট ডেটা এই ডিভাইসে বসবে—আগে বর্তমান ডেটার Backup রাখুন। ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ ফাইল এতে থাকে না; অন্য ডিভাইসে সেগুলো আবার ডাউনলোড করতে হবে।</p>'
+      + '</section>'
+      + '<section class="ayah qx-sec-card" id="qxCloudBackupSection">'
+      + '<div class="no"><span class="ms">cloud_sync</span><b>Google Account · Cloud Sync</b></div>'
+      + '<p class="qx-muted">Android APK ও ওয়েবসাইটে একই Google Account ব্যবহার করে ব্যক্তিগত ডেটা Backup ও Restore করুন।</p>'
+      + '<div id="qxCloudSyncControls"></div>'
+      + '</section>';
+
+    var cloudWrap=document.getElementById('qxCloudSyncControls');
+    if(cloudWrap && window.QXCloudSync) window.QXCloudSync.render(cloudWrap);
+
+    var exportButton=document.getElementById('ppExport');
+    var importButton=document.getElementById('ppImport');
+    var fileInput=document.getElementById('ppFile');
+    if(exportButton) exportButton.onclick=function(){
+      if(typeof exportUserBackup==='function') exportUserBackup();
+    };
+    if(importButton && fileInput) importButton.onclick=function(){ fileInput.click(); };
+    if(fileInput) fileInput.onchange=function(e){
+      var file=e.target.files && e.target.files[0];
+      if(file && typeof importUserBackup==='function') importUserBackup(file,function(){ closePopup(); });
+      fileInput.value='';
+    };
   }
   function renderSourcePopup(){
     box.innerHTML=head('{{info}} উৎস ও তথ্যসূত্র') + '<div class="pp-mini">' + window.qxSourcesHtml() + '</div>';
@@ -5450,7 +5473,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   var DICT = {
     'الله':'আল্লাহ','الرحمن':'পরম করুণাময়','الرحيم':'অতি দয়ালু','رب':'প্রতিপালক','العالمين':'সব জগতের','مالك':'মালিক','يوم':'দিন','الدين':'বিচার / প্রতিদান','إياك':'শুধু তোমারই','نعبد':'আমরা ইবাদত করি','نستعين':'আমরা সাহায্য চাই','اهدنا':'আমাদের পথ দেখাও','الصراط':'পথ','المستقيم':'সোজা, সরল','أنعمت':'তুমি অনুগ্রহ করেছ','عليهم':'তাদের উপর','المغضوب':'ক্রোধপ্রাপ্ত','الضالين':'পথভ্রষ্ট','قل':'বলো','هو':'তিনি','أحد':'এক, অদ্বিতীয়','الصمد':'অমুখাপেক্ষী','لم':'না, কখনো না','يلد':'জন্ ্ম দেন','يولد':'জন্ম নেন','كفوا':'সমকক্ষ','من':'থেকে / যে','خلق':'সৃষ্টি করেছেন','الفلق':'ভোর / ফেটে ওঠা','الناس':'মানুষ','ملك':'বাদশাহ','إله':'ইলাহ, উপাস্য','الوسواس':'কুমন্ত্রণাদাতা','الخناس':'আত্মগোপনকারী','صدور':'বুকসমূহ','الجنة':'জিন','الحمد':'সব প্রশংসা','لله':'আল্লাহর জন্য','الذي':'যিনি','ما':'যা / না','في':'মধ্যে','إلى':'দিকে','على':'উপর','إن':'নিশ্চয়ই','أن':'যে','لا':'না','قد':'নিশ্চয়ই','كل':'সব','هذا':'এই','ذلك':'ওই','كان':'ছিল','قال':'বললেন','آمنوا':'ঈমান এনেছে','كفروا':'কুফরি করেছে','الذين':'যারা','رسول':'রাসূল','كتاب':'কিতাব','آية':'আয়াত / নিদর্শন','سماء':'আসমান','أرض':'জমিন','نار':'আগুন','جنة':'জান্নাত','ماء':'পানি','نور':'আলো','ظلمات':'অন্ধকার','حق':'সত্য','باطل':'মিথ্যা','صبر':'ধৈর্য','صلاة':'নামাজ','زكاة':'যাকাত','صوم':'রমজান','حج':'হজ','مؤمن':'মুমিন','كافر':'কাফের','ظالم':'জালিম','متقون':'মুত্তাকি','رحمة':'রহমত, দয়া','عذاب':'শাস্তি','مغفرة':'ক্ষমা','توبة':'তওবা','دعاء':'দোয়া','شكر':'কৃতজ্ঞতা','خير':'কল্যাণ','شر':'অকল্যাণ','حياة':'জীবন','موت':'মৃত্যু','آخرة':'আখিরাত','دنيا':'দুনিয়া','قلب':'অন্তর','علم':'জ্ঞান','عمل':'আমল','نفس':'আত্মা','روح':'রূহ'
   };
-  function stripDiacritics(s){ return s.replace(/[\u064B-\u0652\u0670\u0653\u0654\u0655\u0671]/g,'').replace(/[\u0640]/g,'').trim(); }
+  function stripDiacritics(s){ return s.replace(/\u0671/g,'\u0627').replace(/[\u064B-\u0652\u0670\u0653\u0654\u0655]/g,'').replace(/[\u0640]/g,'').trim(); }
   function dictLookup(word){
     var clean=stripDiacritics(word);
     if(DICT[clean]) return DICT[clean];
@@ -6025,7 +6048,19 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     return true;
   }
 
+  function qxIsWifiOnly(){
+    var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    // Ethernet is an unmetered wired link; download-manager.js already treats it the same as Wi-Fi.
+    return !!(connection && (connection.type === 'wifi' || connection.type === 'ethernet'));
+  }
+
   async function checkAppUpdate(registration){
+    if (!qxIsWifiOnly()) {
+      appUpdateState.available = false;
+      appUpdateState.error = 'আপডেট পরীক্ষা ও ডাউনলোডের জন্য Wi-Fi সংযোগ প্রয়োজন।';
+      setAppUpdateMenu();
+      return null;
+    }
     try {
       var response = await fetch('./update.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Update information unavailable');
@@ -6216,6 +6251,10 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     var status = document.getElementById('qxAppUpdateStatus');
     var manifest = appUpdateState.manifest;
     if (!button || !manifest || !appUpdateState.available) return;
+    if (!qxIsWifiOnly()) {
+      if (status) status.textContent = 'আপডেট ডাউনলোডের জন্য Wi-Fi সংযোগ প্রয়োজন। মোবাইল ডেটায় ডাউনলোড হবে না।';
+      return;
+    }
     button.disabled = true;
     renderAppUpdateProgress(button, 0, 0);
     if (status) status.textContent = 'ফাইলগুলো ডাউনলোড ও যাচাই করা হচ্ছে।';
@@ -6238,7 +6277,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
 
   /* Automatic update in a normal browser; not in a standalone PWA or Android WebView. */
   async function autoInstallBrowserUpdate(registration, manifest){
-    if (!registration || !manifest || !appUpdateState.available || window.isInApp()) return;
+    if (!registration || !manifest || !appUpdateState.available || window.isInApp() || !qxIsWifiOnly()) return;
     try {
       await applyAppUpdate(registration, manifest);
     } catch(error) {
@@ -6253,13 +6292,14 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', function(){
       navigator.serviceWorker.getRegistration().then(function(existing){
-        return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+        return existing || (qxIsWifiOnly() ? navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }) : null);
       }).then(function(registration){
         appUpdateState.registration = registration;
         checkAppUpdate(registration).then(function(manifest){
-          if (!window.isInApp() && appUpdateState.available) autoInstallBrowserUpdate(registration, manifest);
+          if (registration && !window.isInApp() && appUpdateState.available) autoInstallBrowserUpdate(registration, manifest);
         });
-        if (!window.isInApp()) registration.update().catch(function(){});
+        if (registration && !window.isInApp() && qxIsWifiOnly()) registration.update().catch(function(){});
+        if (!registration) return;
         registration.addEventListener('updatefound', function(){
           var installing = registration.installing;
           if (!installing) return;
@@ -7267,6 +7307,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   };
 
   window.qxStopFullSurahAudio = function(){
+    // A "stop after this surah" or minutes timer belongs to this playback; it must not stay armed for the next one.
+    if (currentSurah > 0 || loading) clearSleep();
     savePosition();
     loadedSurah = 0;
     writeJson(LAST_KEY, null);

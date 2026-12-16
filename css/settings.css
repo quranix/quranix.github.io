@@ -518,6 +518,11 @@ body.bars-hidden > header {
   cursor: pointer;
 }
 
+.item:focus-visible {
+  outline: 2px solid var(--qx-main-color);
+  outline-offset: 2px;
+}
+
 .num {
   min-width: calc(48px * var(--qx-scale));
   height: calc(48px * var(--qx-scale));

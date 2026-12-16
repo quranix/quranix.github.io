@@ -1,6 +1,8 @@
 package com.dipu.quranix;
 
+import android.Manifest;
 import android.app.DownloadManager;
+import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.net.ConnectivityManager;
@@ -10,21 +12,39 @@ import android.os.Build;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Environment;
+import android.os.ParcelFileDescriptor;
+import android.provider.MediaStore;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
+import java.io.File;
 import java.util.Locale;
 
-@CapacitorPlugin(name = "QuranixAudioDownloads")
+// [STORAGE-PERMISSION] start
+// Android 8/9 (API 26-28) need WRITE_EXTERNAL_STORAGE to write into the public
+// Download folder. Android 10+ does not, so it is only requested up to API 28.
+@CapacitorPlugin(
+        name = "QuranixAudioDownloads",
+        permissions = {
+                @Permission(
+                        strings = {Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                        alias = QuranixAudioDownloadsPlugin.STORAGE_ALIAS
+                )
+        }
+)
 public class QuranixAudioDownloadsPlugin extends Plugin {
     private ConnectivityManager connectivityManager;
     private ConnectivityManager.NetworkCallback networkCallback;
 
+    static final String STORAGE_ALIAS = "storage";
     private static final String PREFS = "quranix_surah_audio_downloads";
     private static final String DIRECTORY = "Quranix";
 
@@ -115,6 +135,92 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
         call.resolve(networkStatus());
     }
 
+    private boolean needsStoragePermission() {
+        return Build.VERSION.SDK_INT <= Build.VERSION_CODES.P;
+    }
+
+    private boolean hasStoragePermission() {
+        return !needsStoragePermission()
+                || getPermissionState(STORAGE_ALIAS) == PermissionState.GRANTED;
+    }
+
+    @PermissionCallback
+    private void storagePermissionCallback(PluginCall call) {
+        if (hasStoragePermission()) {
+            enqueue(call);
+        } else {
+            call.reject(
+                    "ডাউনলোড করতে ফোনের স্টোরেজ অনুমতি দরকার। সেটিংস থেকে অনুমতি দিয়ে আবার চেষ্টা করুন",
+                    "STORAGE_PERMISSION_DENIED"
+            );
+        }
+    }
+    // [STORAGE-PERMISSION] end
+
+    // [FILE-CHECK] start
+    // Real file checks, so the app trusts the file on disk and not only the
+    // DownloadManager record (which survives a delete from a file manager).
+
+    // Size of the file behind a content/file uri, or -1 when it cannot be opened.
+    private long openedSize(Uri uri) {
+        ParcelFileDescriptor pfd = null;
+        try {
+            pfd = getContext().getContentResolver().openFileDescriptor(uri, "r");
+            return pfd == null ? -1L : pfd.getStatSize();
+        } catch (Exception error) {
+            return -1L;
+        } finally {
+            if (pfd != null) {
+                try { pfd.close(); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    // A file already sitting in Download/Quranix with this name (for example
+    // left over after a reinstall), or null when there is none.
+    private Uri findPublicFile(String fileName) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                Uri base = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                String selection = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND "
+                        + MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?";
+                String[] args = {fileName, Environment.DIRECTORY_DOWNLOADS + "/" + DIRECTORY + "/%"};
+                Cursor cursor = null;
+                try {
+                    cursor = getContext().getContentResolver().query(
+                            base, new String[]{MediaStore.MediaColumns._ID}, selection, args, null);
+                    if (cursor != null && cursor.moveToFirst()) {
+                        return ContentUris.withAppendedId(base, cursor.getLong(0));
+                    }
+                } finally {
+                    if (cursor != null) cursor.close();
+                }
+                return null;
+            }
+            File file = new File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                    DIRECTORY + "/" + fileName);
+            return file.isFile() ? Uri.fromFile(file) : null;
+        } catch (Exception error) {
+            return null;
+        }
+    }
+
+    // Removes an old copy so DownloadManager does not save the new one as "name-1.mp3".
+    private void deletePublicFile(Uri uri) {
+        try {
+            if ("file".equals(uri.getScheme())) {
+                //noinspection ResultOfMethodCallIgnored
+                new File(uri.getPath()).delete();
+            } else {
+                getContext().getContentResolver().delete(uri, null, null);
+            }
+        } catch (Exception ignored) {
+            // Not our file (or already gone); the download still goes ahead.
+        }
+    }
+    // [FILE-CHECK] end
+
     private DownloadManager manager() {
         return (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
     }
@@ -168,7 +274,9 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
             String uriString = null;
             if ("complete".equals(state)) {
                 Uri uri = manager().getUriForDownloadedFile(id);
-                if (uri != null) {
+                // The file must really open and match the recorded size.
+                long actual = uri == null ? -1L : openedSize(uri);
+                if (uri != null && actual > 0 && (total <= 0 || actual == total)) {
                     uriString = uri.toString();
                     getContext().grantUriPermission(
                             getContext().getPackageName(),
@@ -218,6 +326,11 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
             return;
         }
 
+        if (!hasStoragePermission()) {
+            requestPermissionForAlias(STORAGE_ALIAS, call, "storagePermissionCallback");
+            return;
+        }
+
         try {
             long oldId = savedId(number);
             if (oldId > 0) {
@@ -230,6 +343,10 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
                 }
                 manager().remove(oldId);
             }
+
+            // A leftover copy (reinstall, lost record) would make the new file "name-1.mp3".
+            Uri leftover = findPublicFile(fileName);
+            if (leftover != null) deletePublicFile(leftover);
 
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
             request.setTitle("সূরা " + number);

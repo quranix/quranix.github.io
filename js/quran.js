@@ -131,7 +131,7 @@ function qxSurahBanglaName(surah) {
 var ASMA_DATA=[["الله", "আল্লাহ", "একমাত্র উপাস্য", "১:১", "সব নামের মূল। সূরা ফাতিহায় আল্লাহ নাম দিয়েই শুরু।"], ["الرَّحْمَنُ", "আর-রহমান", "পরম করুণাময়", "৫৫:১", "যাঁর দয়া সব সৃষ্টিকে ঘিরে আছে। সূরা আর-রহমানের শুরু।"], ["الرَّحِيمُ", "আর-রহিম", "অতি দয়ালু", "১:১", "মুমিনদের প্রতি বিশেষ দয়ালু। ফাতিহার প্রতিটি রাকাতে পড়ি।"], ["الْمَلِكُ", "আল-মালিক", "সার্বভৌম অধিপতি", "৫৯:২৩", "সব রাজত্বের মালিক একমাত্র তিনি।"], ["الْقُدُّوسُ", "আল-কুদ্দুস", "পরম পবিত্র", "৫৯:২৩", "সব দোষ-ত্রুটি থেকে পবিত্র।"], ["السَّلَامُ", "আস-সালাম", "শান্তির উৎস", "৫৯:২৩", "যাঁর থেকে সব শান্তি ও নিরাপত্তা আসে।"], ["الْمُؤْمِنُ", "আল-মুমিন", "নিরাপত্তাদানকারী", "৫৯:২৩", "বান্দাকে ভয় থেকে নিরাপত্তা দেন।"], ["الْمُهَيْمِنُ", "আল-মুহাইমিন", "সবকিছুর তত্ত্বাবধায়ক", "৫৯:২৩", "সবকিছু দেখেন, রক্ষা করেন, নিয়ন্ত্রণ করেন।"], ["الْعَزِيزُ", "আল-আজিজ", "পরাক্রমশালী", "৫৯:২৩", "যাঁকে কেউ পরাজিত করতে পারে না।"], ["الْجَبَّارُ", "আল-জাব্বার", "প্রতাপশালী", "৫৯:২৩", "অহংকারীদের দমনকারী, ভাঙা হৃদয় জোড়া লাগান।"], ["الْمُتَكَبِّرُ", "আল-মুতাকাব্বির", "মহিমান্বিত", "৫৯:২৩", "বড়ত্ব শুধু তাঁরই শোভা পায়।"], ["الْخَالِقُ", "আল-খালিক", "সৃষ্টিকর্তা", "৫৯:২৪", "সবকিছু শূন্য থেকে সৃষ্টি করেছেন।"], ["الْبَارِئُ", "আল-বারি", "নিখুঁত সৃষ্টিকারী", "৫৯:২৪", "কোনো নমুনা ছাড়াই সৃষ্টি করেন।"], ["الْمُصَوِّرُ", "আল-মুসাওয়ির", "আকৃতিদানকারী", "৫৯:২৪", "প্রত্যেককে আলাদা আকৃতি দিয়েছেন।"], ["الْغَفَّارُ", "আল-গাফফার", "বারবার ক্ষমাকারী", "৩৮:৬৬", "যতবারই ফিরে আসো, ক্ষমা করেন।"], ["الْقَهَّارُ", "আল-কাহহার", "সবার উপর বিজয়ী", "৩৮:৬৫", "সবকিছু তাঁর ক্ষমতার অধীন।"], ["الْوَهَّابُ", "আল-ওয়াহহাব", "অফুরন্ত দানকারী", "৩:৮", "চাওয়া ছাড়াও দান করেন, বিনিময় চান না।"], ["الرَّزَّاقُ", "আর-রজ্জাক", "রিজিকদাতা", "৫১:৫৮", "সবার রিজিক তাঁর হাতে।"], ["الْفَتَّاحُ", "আল-ফাত্তাহ", "বিজয় ও সমাধানদানকারী", "৩৪:২৬", "বন্ধ দরজা খুলে দেন, ফয়সালা করেন।"], ["الْعَلِيمُ", "আল-আলিম", "সর্বজ্ঞ", "২:২৯", "প্রকাশ্য-গোপন সব জানেন।"], ["الْقَابِضُ", "আল-কাবিদ", "সংকোচনকারী", "২:২৪৫", "রিজিক ও জীবন সংকুচিত করেন হিকমত অনুযায়ী।"], ["الْبَاسِطُ", "আল-বাসিত", "প্রসারিতকারী", "২:২৪৫", "রিজিক ও বরকত প্রশস্ত করেন।"], ["الْخَافِضُ", "আল-খাফিদ", "নতকারী", "৫৬:৩", "অহংকারীকে নত করেন।"], ["الرَّافِعُ", "আর-রাফি", "উন্নতকারী", "৫৮:১১", "বিনয়ীদের মর্যাদা বাড়িয়ে দেন।"], ["الْمُعِزُّ", "আল-মুইজ্জ", "সম্মানদানকারী", "৩:২৬", "যাকে চান সম্মান দেন।"], ["الْمُذِلُّ", "আল-মুযিল্ল", "অপমানকারী", "৩:২৬", "যাকে চান অপমান করেন — সবই ন্যায়।"], ["السَّمِيعُ", "আস-সামি", "সর্বশ্রোতা", "২:১২৭", "ফিসফিস দোয়াও শোনেন।"], ["الْبَصِيرُ", "আল-বাসির", "সর্বদ্রষ্টা", "২:১১০", "চোখের পলকও তাঁর অগোচর নয়।"], ["الْحَكَمُ", "আল-হাকাম", "ন্যায়বিচারক", "২২:৬৯", "কিয়ামতে চূড়ান্ত ফয়সালা করবেন।"], ["الْعَدْلُ", "আল-আদল", "পরম ন্যায়পরায়ণ", "৬:১১৫", "তাঁর বিচারে বিন্দুমাত্র জুলুম নেই।"], ["اللَّطِيفُ", "আল-লতিফ", "সূক্ষ্মদর্শী, কোমল", "২২:৬৩", "সূক্ষ্ম উপায়ে বান্দার উপকার করেন।"], ["الْخَبِيرُ", "আল-খাবির", "সব খবর রাখেন", "৬:১৮", "ভেতরের খবরও জানেন।"], ["الْحَلِيمُ", "আল-হালিম", "পরম সহনশীল", "২:২২৫", "পাপের পরও সাথে সাথে শাস্তি দেন না।"], ["الْعَظِيمُ", "আল-আজিম", "মহান", "২:২৫৫", "আয়াতুল কুরসিতে এই নাম এসেছে।"], ["الْغَفُورُ", "আল-গাফুর", "ক্ষমাশীল", "২:১৭৩", "তওবা করলেই ক্ষমা করেন।"], ["الشَّكُورُ", "আশ-শাকুর", "কৃতজ্ঞতা গ্রহণকারী", "৩৫:৩০", "ছোট আমলকেও বড় প্রতিদান দেন।"], ["الْعَلِيُّ", "আল-আলিয়্য", "সুমহান", "৪:৩৪", "সবার ঊর্ধ্বে, সবচেয়ে উঁচু।"], ["الْكَبِيرُ", "আল-কাবির", "সুমহান, বড়", "২২:৬২", "তাঁর চেয়ে বড় কেউ নেই।"], ["الْحَفِيظُ", "আল-হাফিজ", "রক্ষাকারী", "১১:৫৭", "বান্দাকে সব বিপদ থেকে রক্ষা করেন।"], ["الْمُقِيتُ", "আল-মুকিত", "সবার খাদ্য ও শক্তিদাতা", "৪:৮৫", "সবার প্রয়োজন মেটান।"], ["الْحَسِيبُ", "আল-হাসিব", "হিসাব গ্রহণকারী", "৪:৬", "প্রতিটি কাজের হিসাব নেবেন।"], ["الْجَلِيلُ", "আল-জালিল", "মহিমান্বিত", "৫৫:২৭", "মর্যাদা ও মহিমার অধিকারী।"], ["الْكَرِيمُ", "আল-কারিম", "পরম দয়ালু, সম্মানিত", "২৭:৪০", "দানেও সম্মানিত, ক্ষমায়ও।"], ["الرَّقِيبُ", "আর-রকিব", "পর্যবেক্ষণকারী", "৪:১", "সবসময় তোমাকে দেখছেন।"], ["الْمُجِيبُ", "আল-মুজিব", "দোয়া কবুলকারী", "১১:৬১", "ডাকলেই সাড়া দেন।"], ["الْوَاسِعُ", "আল-ওয়াসি", "সবকিছু পরিবেষ্টনকারী", "২:১১৫", "তাঁর দয়া ও জ্ঞান সীমাহীন।"], ["الْحَكِيمُ", "আল-হাকিম", "প্রজ্ঞাময়", "৩১:২৭", "প্রতিটি সিদ্ধান্তে হিকমত আছে।"], ["الْوَدُودُ", "আল-ওয়াদুদ", "অতি স্নেহময়", "১১:৯০", "বান্দাকে গভীরভাবে ভালোবাসেন।"], ["الْمَجِيدُ", "আল-মাজিদ", "মহা সম্মানিত", "১১:৭৩", "সম্মান ও মর্যাদায় পরিপূর্ণ।"], ["الْبَاعِثُ", "আল-বায়িস", "পুনরুত্থানকারী", "২২:৭", "মৃতদের আবার জীবিত করবেন।"], ["الشَّهِيدُ", "আশ-শাহিদ", "সাক্ষী", "৪:৭৯", "সবকিছুর সাক্ষী তিনি।"], ["الْحَقُّ", "আল-হাক্ক", "চিরন্তন সত্য", "২২:৬", "তিনিই একমাত্র সত্য।"], ["الْوَكِيلُ", "আল-ওয়াকিল", "কর্মবিধায়ক", "৩:১৭৩", "তাঁর উপর ভরসা করাই যথেষ্ট।"], ["الْقَوِيُّ", "আল-কাওয়িয়্য", "মহাশক্তিশালী", "১১:৬৬", "তাঁর শক্তির কোনো সীমা নেই।"], ["الْمَتِينُ", "আল-মাতিন", "সুদৃঢ়", "৫১:৫৮", "তাঁর শক্তি কখনো কমে না।"], ["الْوَلِيُّ", "আল-ওয়ালিয়্য", "অভিভাবক, বন্ধু", "২:২৫৭", "মুমিনদের অভিভাবক তিনি।"], ["الْحَمِيدُ", "আল-হামিদ", "প্রশংসিত", "১১:৭৩", "সব প্রশংসা তাঁরই।"], ["الْمُحْصِي", "আল-মুহসি", "সবকিছু গণনাকারী", "৭৮:২৯", "কিছুই তাঁর গণনার বাইরে নয়।"], ["الْمُبْدِئُ", "আল-মুবদি", "প্রথম সৃষ্টিকারী", "৩০:২৭", "সৃষ্টির শুরু তাঁর হাতে।"], ["الْمُعِيدُ", "আল-মুয়িদ", "পুনরায় সৃষ্টিকারী", "৩০:২৭", "আবার ফিরিয়ে আনবেন।"], ["الْمُحْيِي", "আল-মুহয়ি", "জীবনদানকারী", "৩০:৫০", "মৃত জমিনকেও জীবিত করেন।"], ["الْمُمِيتُ", "আল-মুমিত", "মৃত্যুদানকারী", "৩:১৫৬", "জীবন-মৃত্যু তাঁর হাতে।"], ["الْحَيُّ", "আল-হায়্য", "চিরঞ্জীব", "২:২৫৫", "আয়াতুল কুরসির নাম — কখনো মরেন না।"], ["الْقَيُّومُ", "আল-কাইয়্যুম", "সবকিছুর ধারক", "২:২৫৫", "সবকিছু তাঁর উপর নির্ভরশীল।"], ["الْوَاجِدُ", "আল-ওয়াজিদ", "সবকিছু পাওয়া যায় যাঁর কাছে", "৩৮:৩৭", "কোনো কিছুর অভাব নেই তাঁর।"], ["الْمَاجِدُ", "আল-মাজিদ", "মহা মর্যাদাবান", "৮৫:১৫", "আরশের মালিক, মর্যাদাবান।"], ["الْوَاحِدُ", "আল-ওয়াহিদ", "একক", "১৩:১৬", "তিনি এক, তাঁর কোনো শরিক নেই।"], ["الصَّمَدُ", "আস-সামাদ", "অমুখাপেক্ষী", "১১২:২", "সবাই তাঁর মুখাপেক্ষী, তিনি কারো নন।"], ["الْقَادِرُ", "আল-কাদির", "সর্বশক্তিমান", "৬:৬৫", "সবকিছু করতে সক্ষম।"], ["الْمُقْتَدِرُ", "আল-মুকতাদির", "পূর্ণ ক্ষমতাবান", "৫৪:৫৫", "তাঁর ক্ষমতা পরিপূর্ণ।"], ["الْمُقَدِّمُ", "আল-মুকাদ্দিম", "অগ্রবর্তীকারী", "১৬:৬১", "যাকে চান আগে আনেন।"], ["الْمُؤَخِّرُ", "আল-মুআখখির", "পশ্চাৎবর্তীকারী", "৭১:৪", "যাকে চান পিছিয়ে দেন।"], ["الْأَوَّلُ", "আল-আউয়াল", "প্রথম", "৫৭:৩", "সবকিছুর আগে ছিলেন।"], ["الْآخِرُ", "আল-আখির", "শেষ", "৫৭:৩", "সবকিছুর পরেও থাকবেন।"], ["الظَّاهِرُ", "আজ-জাহির", "প্রকাশ্য", "৫৭:৩", "নিদর্শনে প্রকাশ্য।"], ["الْبَاطِنُ", "আল-বাতিন", "গোপন", "৫৭:৩", "গোপন রহস্য জানেন।"], ["الْوَالِي", "আল-ওয়ালি", "পরিচালক", "১৩:১১", "সবকিছুর পরিচালনা করেন।"], ["الْمُتَعَالِي", "আল-মুতাআলি", "সবার ঊর্ধ্বে", "১৩:৯", "সব ত্রুটির ঊর্ধ্বে।"], ["الْبَرُّ", "আল-বার্র", "পরম কল্যাণকারী", "৫২:২৮", "বান্দার প্রতি দয়ায় ভরা।"], ["التَّوَّابُ", "আত-তাওয়াব", "তওবা কবুলকারী", "২:৩৭", "বারবার তওবা কবুল করেন।"], ["الْمُنْتَقِمُ", "আল-মুনতাকিম", "প্রতিশোধ গ্রহণকারী", "৩২:২২", "জালিমদের শাস্তি দেন।"], ["الْعَفُوُّ", "আল-আফুও", "ক্ষমাকারী, মুছে দেন", "৪:৯৯", "পাপ পুরো মুছে দেন।"], ["الرَّؤُوفُ", "আর-রাউফ", "পরম স্নেহশীল", "৯:১১৭", "বান্দার প্রতি দয়ায় ভরা।"], ["مَالِكُ الْمُلْكِ", "মালিকুল মুলক", "রাজত্বের মালিক", "৩:২৬", "রাজত্ব দেন, কেড়ে নেন।"], ["ذُو الْجَلَالِ وَالْإِكْرَامِ", "যুল-জালালি ওয়াল-ইকরাম", "মহিমা ও সম্মানের অধিকারী", "৫৫:২৭", "সূরা আর-রহমানে বারবার এসেছে।"], ["الْمُقْسِطُ", "আল-মুকসিত", "ন্যায় প্রতিষ্ঠাকারী", "৭:২৯", "সবাইকে ন্যায় দেন।"], ["الْجَامِعُ", "আল-জামি", "একত্রকারী", "৩:৯", "কিয়ামতে সবাইকে জমা করবেন।"], ["الْغَنِيُّ", "আল-গানিয়্য", "অমুখাপেক্ষী", "৩৫:১৫", "তাঁর কিছুই লাগে না।"], ["الْمُغْنِي", "আল-মুগনি", "অভাব দূরকারী", "৯৩:৮", "অভাবীকে ধনী করেন।"], ["الْمَانِعُ", "আল-মানি", "বাধাদানকারী", "৬৭:২১", "যা দিতে চান না, কেউ দিতে পারে না।"], ["الضَّارُّ", "আদ-দার্র", "ক্ষতির মালিক", "৬:১৭", "ক্ষতিও তাঁর হুকুমে হয়।"], ["النَّافِعُ", "আন-নাফি", "উপকারকারী", "৬:১৭", "উপকারও তাঁর হাতেই।"], ["النُّورُ", "আন-নূর", "আলো", "২৪:৩৫", "আসমান-জমিনের আলো। সূরা নূর।"], ["الْهَادِي", "আল-হাদি", "পথপ্রদর্শক", "২৫:৩১", "সঠিক পথ দেখান।"], ["الْبَدِيعُ", "আল-বাদি", "অতুলনীয় স্রষ্টা", "২:১১৭", "যেমন আগে কেউ বানায়নি।"], ["الْبَاقِي", "আল-বাকি", "চিরস্থায়ী", "৫৫:২৭", "সব ধ্বংস হবে, তিনি থাকবেন।"], ["الْوَارِثُ", "আল-ওয়ারিস", "উত্তরাধিকারী", "১৫:২৩", "সবকিছুর শেষ মালিক।"], ["الرَّشِيدُ", "আর-রশিদ", "সঠিক পথ দেখানেওয়ালা", "১১:৮৭", "ভুল পথে যেতে দেন না।"], ["الصَّبُورُ", "আস-সাবুর", "পরম ধৈর্যশীল", "২:১৫৩", "বান্দার ভুলেও সাথে সাথে ধরেন না।"]];
 function asmaToday(){var d=new Date();return ASMA_DATA[(d.getDate()-1)%99];}
 // [CARD: Asma of the Day] start
-function buildAsmaCard(){var t=asmaToday();var idx=ASMA_DATA.indexOf(t);var box=document.createElement('div');box.className='khatam-card';box.innerHTML='<div class="khatam-row"><b>{{i_asma}} আজকের নাম</b><span>'+(typeof toBn==='function'?toBn(idx+1):idx+1)+' / ৯৯</span></div><div style="text-align:center"><div style="font-family:var(--qx-font-arabic);font-size:30px;color:var(--qx-main-color)">'+t[0]+'</div><b>'+t[1]+' — '+t[2]+'</b><div class="trk-mini">'+t[4]+'</div></div><div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">৯৯ নাম দেখো {{chevron_right}}</span><span>সূরা '+t[3]+'</span></div>';box.onclick=function(){if(typeof setMode==='function')setMode('asma');};return box;}
+function buildAsmaCard(){var t=asmaToday();var idx=ASMA_DATA.indexOf(t);var box=document.createElement('div');box.className='khatam-card';box.innerHTML='<div class="khatam-row"><b>{{i_asma}} আজকের নাম</b><span>'+(typeof toBn==='function'?toBn(idx+1):idx+1)+' / ৯৯</span></div><div style="text-align:center"><div style="font-family:var(--qx-font-arabic);font-size:30px;color:var(--qx-main-color)">'+t[0]+'</div><b>'+t[1]+' — '+t[2]+'</b><div class="trk-mini">'+t[4]+'</div></div><div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">৯৯ নাম দেখো {{chevron_right}}</span><span>সূরা '+t[3]+'</span></div>';box.setAttribute("role","button");box.tabIndex=0;box.setAttribute("aria-label","আজকের নাম "+t[1]+", "+t[2]+". ৯৯ নামের তালিকা খুলুন");box.onclick=function(){if(typeof setMode==='function')setMode('asma');};box.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();box.click();}};return box;}
 // [CARD: Asma of the Day] end
 // [PAGE: Asma ul Husna] start
 function renderAsma(){
@@ -814,6 +814,13 @@ let currentPlayIdx = -1;
 let audioObj = new Audio();
 let _nextAudioObj = new Audio();
 let _nextPreloadedIdx = -1;
+// The preloaded audio belongs to reciter + surah + ayah, not only to a list position.
+let _nextPreloadedKey = '';
+function qxPreloadKey(reciter, surahNo, ayahNo){ return reciter + ':' + surahNo + ':' + ayahNo; }
+function qxPreloadKeyForIdx(idx){
+  const it = currentPlaylist[idx];
+  return it ? qxPreloadKey(qxAudioDb.reciterNow(), it.s.number, it.no) : '';
+}
 let _crossfadeTimer = null;
 let _crossfadeRaf = null;
 
@@ -852,29 +859,42 @@ function qxEnsureRoomTone(){
     qxRoomGain = gain;
   }catch(e){}
 }
+let _qxRoomSuspendTimer = null;
 function qxRoomToneFade(to, durMs){
   try{
+    // Silence: never create a context just to turn it down, and park a running one afterwards
+    // (a running context with its looping noise keeps the audio thread and battery busy).
+    if(to <= 0 && !qxRoomCtx) return;
     qxEnsureRoomTone();
     if(!qxRoomCtx || !qxRoomGain) return;
-    if(qxRoomCtx.state === 'suspended') qxRoomCtx.resume().catch(()=>{});
+    if(_qxRoomSuspendTimer){ clearTimeout(_qxRoomSuspendTimer); _qxRoomSuspendTimer = null; }
+    if(to > 0 && qxRoomCtx.state === 'suspended') qxRoomCtx.resume().catch(()=>{});
     const g = qxRoomGain.gain;
     const now = qxRoomCtx.currentTime;
     g.cancelScheduledValues(now);
     g.setValueAtTime(g.value, now);
     g.linearRampToValueAtTime(to, now + durMs/1000);
+    if(to <= 0){
+      _qxRoomSuspendTimer = setTimeout(() => {
+        _qxRoomSuspendTimer = null;
+        try{ if(qxRoomCtx && qxRoomCtx.state === 'running') qxRoomCtx.suspend().catch(()=>{}); }catch(e){}
+      }, durMs + 60);
+    }
   }catch(e){}
 }
 
 let _qxPreloadToken = 0;
 function qxPreloadNextAyah(){
   try{
-    if(!autoPlayNext && qxAudioRepeatMode !== 1) return;
+    const inRange = !!qxAudioRange && qxAudioRangePlaylist === currentPlaylist && currentPlayIdx >= qxAudioRange.start && currentPlayIdx < qxAudioRange.end;
+    if(!autoPlayNext && qxAudioRepeatMode !== 1 && !inRange) return;
     const nextIdx = currentPlayIdx + 1;
     if(nextIdx < 0 || nextIdx >= currentPlaylist.length) return;
-    if(_nextPreloadedIdx === nextIdx && _nextAudioObj.src) return;
     const nextItem = currentPlaylist[nextIdx];
     if(!nextItem) return;
     const rec = qxAudioDb.reciterNow();
+    const wantKey = qxPreloadKey(rec, nextItem.s.number, nextItem.no);
+    if(_nextPreloadedIdx === nextIdx && _nextPreloadedKey === wantKey && _nextAudioObj.src) return;
     const remote = qxAudioDb.urlFor(rec, nextItem.s.number, nextItem.no);
     const token = ++_qxPreloadToken;
     const apply = (src) => {
@@ -885,6 +905,7 @@ function qxPreloadNextAyah(){
       _nextAudioObj.volume = 1;
       try{ _nextAudioObj.load(); }catch(e){}
       _nextPreloadedIdx = nextIdx;
+      _nextPreloadedKey = wantKey;
     };
     qxAudioDb.get(qxAudioDb.keyFor(rec, nextItem.s.number, nextItem.no)).then(blob => {
       if(blob){ apply(URL.createObjectURL(blob)); return; }
@@ -909,6 +930,11 @@ function qxClearHandoffTimer(){ if(_qxHandoffTimer){ clearTimeout(_qxHandoffTime
 
 function qxNextPlayableIdx(){
   if(qxAudioRepeatMode === 2) return -1;
+  // Range repeat: inside the range the next ayah is the next one of the range. After the range's last
+  // ayah nothing is handed off early, so "ended" can count the repeat, loop back or stop (never run past the end).
+  if(qxAudioRange && qxAudioRangePlaylist === currentPlaylist && currentPlayIdx >= qxAudioRange.start && currentPlayIdx <= qxAudioRange.end){
+    return currentPlayIdx < qxAudioRange.end ? currentPlayIdx + 1 : -1;
+  }
   if(!autoPlayNext && qxAudioRepeatMode !== 1) return -1;
   const n = currentPlayIdx + 1;
   return n < currentPlaylist.length ? n : -1;
@@ -921,12 +947,18 @@ function qxAnnounceAyah(idx){
   if(ni){
     audioTitle.textContent = ni.s.englishName + ' · আয়াত ' + toBn(ni.no);
     highlightPlayingCard(ni.s.number, ni.no);
+    try{ qxSaveLastAudio(ni.s.number, ni.no, idx); }catch(e){}   // auto-play must also move the resume point
   }
 }
 
 function qxStartPreloadedNext(nextIdx, isEarly){
   try{
     if(_nextPreloadedIdx !== nextIdx || !_nextAudioObj.src) return false;
+    // Surah or reciter changed after preloading: this audio is stale, never play it.
+    if(_nextPreloadedKey !== qxPreloadKeyForIdx(nextIdx)){
+      _nextPreloadedIdx = -1; _nextPreloadedKey = '';
+      return false;
+    }
     const newAud = _nextAudioObj;
     if(isEarly && newAud.readyState < 2) return false;   // If the next ayah is not ready, do not switch early; the "ended" path still exists.
     const oldAud = audioObj;
@@ -945,6 +977,7 @@ function qxStartPreloadedNext(nextIdx, isEarly){
     audioObj = newAud;
     _nextAudioObj = oldAud;
     _nextPreloadedIdx = -1;
+    _nextPreloadedKey = '';
     qxClearHandoffTimer();
     qxAnnounceAyah(nextIdx);
     let released = false;
@@ -977,7 +1010,7 @@ function qxMaybeScheduleHandoff(){
     const a = audioObj;
     if(!a || a.paused || a.ended || !Number.isFinite(a.duration) || a.duration <= 0) return;
     const nextIdx = qxNextPlayableIdx();
-    if(nextIdx < 0 || _nextPreloadedIdx !== nextIdx) return;
+    if(nextIdx < 0 || _nextPreloadedIdx !== nextIdx || _nextPreloadedKey !== qxPreloadKeyForIdx(nextIdx)) return;
     const remainingMs = (a.duration - a.currentTime) * 1000 / (a.playbackRate || 1);
     if(remainingMs > 1500) return;   // Still far away; checked again on the next timeupdate.
     const delay = Math.max(0, remainingMs - qxHandoffLeadMs);
@@ -1052,10 +1085,13 @@ function qxApplyAudioSpeed(){ try{ if(typeof audioObj!=="undefined" && audioObj)
 function qxUpdateSpeedBtn(){ if(!audioSpeedBtn) return; const txt = (qxAudioSpeed===1?"1":String(qxAudioSpeed))+"×"; const bnTxt = txt.replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]).replace(".","."); audioSpeedBtn.setAttribute("data-speed", String(qxAudioSpeed)); audioSpeedBtn.setAttribute("aria-label", "গতি: "+txt); audioSpeedBtn.title = "গতি: "+txt; const lb = audioSpeedBtn.querySelector(".qx-speed-label"); if(lb) lb.textContent = bnTxt; }
 function qxSetAudioSpeed(v){ const nv = QX_AUDIO_SPEEDS.includes(v)?v:1; qxAudioSpeed = nv; qxSaveAudioSpeed(); qxApplyAudioSpeed(); qxUpdateSpeedBtn(); }
 try{ qxUpdateSpeedBtn(); qxApplyAudioSpeed(); }catch(e){}
-let qxAudioRange = (()=>{ try{ const r=JSON.parse(localStorage.getItem("qx_audio_range")||"null"); if(r && typeof r.start==="number" && typeof r.end==="number") return r; }catch(e){} return null; })();
+// A range is a pair of positions in the CURRENT playlist. The playlist does not survive a reload,
+// so the range is not stored; an old saved range would repeat the wrong ayahs of another list.
+let qxAudioRange = null;
+let qxAudioRangePlaylist = null;
 let qxAudioRangeLoopCount = 0;
-function qxSaveAudioRange(){ try{ localStorage.setItem("qx_audio_range", JSON.stringify(qxAudioRange||null)); }catch(e){} }
-function qxClearAudioRange(){ qxAudioRange=null; qxAudioRangeLoopCount=0; qxSaveAudioRange(); }
+function qxSaveAudioRange(){ try{ localStorage.removeItem("qx_audio_range"); }catch(e){} }
+function qxClearAudioRange(){ qxAudioRange=null; qxAudioRangePlaylist=null; qxAudioRangeLoopCount=0; qxSaveAudioRange(); qxUpdateAudioRangeControl(); }
 function qxSetAudioRange(startIdx, endIdx, repeatCount){
   if(!Array.isArray(currentPlaylist) || !currentPlaylist.length) return false;
   const s = Math.max(0, Math.min(startIdx, currentPlaylist.length-1));
@@ -1063,7 +1099,9 @@ function qxSetAudioRange(startIdx, endIdx, repeatCount){
   const lo = Math.min(s,e), hi = Math.max(s,e);
   const rc = Math.max(1, Math.min(Number(repeatCount)||1, 99));
   qxAudioRange = {start: lo, end: hi, repeat: rc};
+  qxAudioRangePlaylist = currentPlaylist;
   qxAudioRangeLoopCount = 0;
+  qxUpdateAudioRangeControl();
   qxSaveAudioRange();
   return true;
 }
@@ -1092,6 +1130,72 @@ window.qxClearAudioRange = qxClearAudioRange;
 window.qxSetAudioSpeed = qxSetAudioSpeed;
 window.qxGetLastAudio = qxGetLastAudio;
 window.qxResumeLastAudio = qxResumeLastAudio;
+
+const qxAudioRangePanel = document.getElementById("audioRangePanel");
+const qxAudioRangeForm = document.getElementById("audioRangeForm");
+const qxAudioRangeEmpty = document.getElementById("audioRangeEmpty");
+const qxAudioRangeStart = document.getElementById("audioRangeStart");
+const qxAudioRangeEnd = document.getElementById("audioRangeEnd");
+const qxAudioRangeCount = document.getElementById("audioRangeCount");
+const qxAudioRangeApply = document.getElementById("audioRangeApply");
+const qxAudioRangeClear = document.getElementById("audioRangeClear");
+function qxUpdateAudioRangeControl(){
+  if(!qxAudioRangePanel) return;
+  const active = !!qxAudioRange && qxAudioRangePlaylist === currentPlaylist;
+  qxAudioRangePanel.classList.toggle("on", active);
+  const summary = qxAudioRangePanel.querySelector("summary");
+  if(summary) summary.setAttribute("aria-label", active ? "আয়াতের অংশ পুনরাবৃত্তি চালু" : "আয়াতের অংশ পুনরাবৃত্তি সেট করুন");
+  if(qxAudioRangeClear) qxAudioRangeClear.disabled = !active;
+}
+function qxPopulateAudioRangeOptions(){
+  if(qxAudioRange && qxAudioRangePlaylist !== currentPlaylist) qxClearAudioRange();
+  const list = Array.isArray(currentPlaylist) ? currentPlaylist : [];
+  if(!list.length){
+    if(qxAudioRangeForm) qxAudioRangeForm.hidden = true;
+    if(qxAudioRangeEmpty) qxAudioRangeEmpty.hidden = false;
+    return;
+  }
+  if(qxAudioRangeEmpty) qxAudioRangeEmpty.hidden = true;
+  if(qxAudioRangeForm) qxAudioRangeForm.hidden = false;
+  [qxAudioRangeStart, qxAudioRangeEnd].forEach(select => {
+    if(!select) return;
+    select.textContent = "";
+    list.forEach((item, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      const surah = item && item.s ? qxSurahBanglaName(item.s) : "সূরা";
+      option.textContent = surah + " · আয়াত " + toBn(item.no);
+      select.appendChild(option);
+    });
+  });
+  const current = Number.isInteger(currentPlayIdx) && currentPlayIdx >= 0 && currentPlayIdx < list.length ? currentPlayIdx : 0;
+  const active = qxAudioRange && qxAudioRangePlaylist === currentPlaylist;
+  if(qxAudioRangeStart) qxAudioRangeStart.value = String(active ? qxAudioRange.start : current);
+  if(qxAudioRangeEnd) qxAudioRangeEnd.value = String(active ? qxAudioRange.end : current);
+  if(qxAudioRangeCount) qxAudioRangeCount.value = String(active ? qxAudioRange.repeat : 2);
+  qxUpdateAudioRangeControl();
+}
+if(qxAudioRangePanel){
+  qxAudioRangePanel.addEventListener("toggle", () => { if(qxAudioRangePanel.open) qxPopulateAudioRangeOptions(); });
+  if(qxAudioRangeApply) qxAudioRangeApply.onclick = () => {
+    const start = Number(qxAudioRangeStart && qxAudioRangeStart.value);
+    const end = Number(qxAudioRangeEnd && qxAudioRangeEnd.value);
+    const count = Number(qxAudioRangeCount && qxAudioRangeCount.value);
+    if(!Number.isInteger(start) || !Number.isInteger(end) || !qxSetAudioRange(start, end, count)) return;
+    const first = Math.min(start, end);
+    if(typeof playAyahAtIndex === "function") playAyahAtIndex(first);
+    const status = document.getElementById("audioStatus");
+    if(status) status.textContent = "নির্বাচিত আয়াতের অংশ " + toBn(count) + " বার পুনরাবৃত্তি হবে।";
+    qxAudioRangePanel.open = false;
+  };
+  if(qxAudioRangeClear) qxAudioRangeClear.onclick = () => {
+    qxClearAudioRange();
+    const status = document.getElementById("audioStatus");
+    if(status) status.textContent = "আয়াতের অংশ পুনরাবৃত্তি বন্ধ করা হয়েছে।";
+    qxAudioRangePanel.open = false;
+  };
+  qxUpdateAudioRangeControl();
+}
 
 function pad3(n){ return String(n).padStart(3, "0"); }
 function getReciterName(id){ const f = RECITERS.find(r => r[0] === id); return f ? f[1] : RECITERS[0][1]; }
@@ -1380,6 +1484,11 @@ function highlightPlayingCard(surahNo, ayahNo, forceScroll){
   }catch(e){}
 }
 
+// Each play request gets a number. A slow IndexedDB lookup or play() promise that finishes
+// after a newer request (Next/Prev) or after Close is ignored, so old audio never starts again.
+let _qxPlayToken = 0;
+function qxIsAbortError(err){ return !!err && (err.name === 'AbortError' || err.code === 20); }
+
 function playAyahAtIndex(idx){
   if (typeof window.qxStopFullSurahAudio === "function") {
     window.qxStopFullSurahAudio();
@@ -1388,6 +1497,8 @@ function playAyahAtIndex(idx){
     stopAudio();
     return;
   }
+  const token = ++_qxPlayToken;
+  qxClearHandoffTimer();   // a pending early hand-off must not start another ayah on top of this request
   currentPlayIdx = idx;
   if(typeof window.qxActivateAyahMediaSession === 'function') window.qxActivateAyahMediaSession();
   const item = currentPlaylist[idx];
@@ -1397,6 +1508,7 @@ function playAyahAtIndex(idx){
   const remoteUrl = `https://everyayah.com/data/${currentReciter}/${pad3(item.s.number)}${pad3(item.no)}.mp3`;
   // Async offline check
   qxAudioDb.get(qxAudioDb.keyFor(rec, item.s.number, item.no)).then(blob => {
+    if(token !== _qxPlayToken) return;   // a newer request or Close came first
     if(blob){
       audioObj.src = URL.createObjectURL(blob);
     } else {
@@ -1409,19 +1521,20 @@ function playAyahAtIndex(idx){
     qxAudioBarShow();
     highlightPlayingCard(item.s.number, item.no);
     try{ qxSaveLastAudio(item.s.number, item.no, idx); }catch(e){}
-    // Ensure room tone ctx resumed on user gesture
-    qxEnsureRoomTone();
-    if(qxRoomCtx && qxRoomCtx.state === 'suspended') qxRoomCtx.resume().catch(()=>{});
     audioObj.play().then(() => {
+      if(token !== _qxPlayToken) return;
       audioPlayPause.textContent = "{{pause}}";
       audioPlayPause.setAttribute("aria-label", "অডিও বিরতি দাও");
       qxPreloadNextAyah();
-    }).catch(() => {
+    }).catch(err => {
+      // AbortError = play() was interrupted by Next/Prev/Close; it is not a network error.
+      if(token !== _qxPlayToken || qxIsAbortError(err)) return;
       showToast("অডিও লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।");
       audioPlayPause.textContent = "{{play_arrow}}";
       audioPlayPause.setAttribute("aria-label", "আবার চালাও");
     });
   }).catch(()=>{
+    if(token !== _qxPlayToken) return;
     audioObj.src = remoteUrl;
     audioObj.playbackRate = qxAudioSpeed;
     audioObj.volume = 1;
@@ -1429,12 +1542,14 @@ function playAyahAtIndex(idx){
     audioReciterLabel.textContent = getReciterName(currentReciter);
     qxAudioBarShow();
     highlightPlayingCard(item.s.number, item.no);
-    qxEnsureRoomTone();
+    try{ qxSaveLastAudio(item.s.number, item.no, idx); }catch(e){}
     audioObj.play().then(() => {
+      if(token !== _qxPlayToken) return;
       audioPlayPause.textContent = "{{pause}}";
       audioPlayPause.setAttribute("aria-label", "অডিও বিরতি দাও");
       qxPreloadNextAyah();
-    }).catch(() => {
+    }).catch(err => {
+      if(token !== _qxPlayToken || qxIsAbortError(err)) return;
       showToast("অডিও লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।");
       audioPlayPause.textContent = "{{play_arrow}}";
       audioPlayPause.setAttribute("aria-label", "আবার চালাও");
@@ -1444,12 +1559,15 @@ function playAyahAtIndex(idx){
 
 function playAyahFromList(list, targetSurah, targetAyah){
   if (window.qxAutoScroll && window.qxAutoScroll.enabled()) window.qxAutoScroll.setEnabled(false);
+  if (currentPlaylist !== list) qxClearAudioRange();   // the range belonged to the previous list
   currentPlaylist = list;
   const idx = list.findIndex(x => x.s.number === targetSurah && x.no === targetAyah);
   if (idx >= 0) playAyahAtIndex(idx);
 }
 
 function stopAudio(){
+  _qxPlayToken++;   // Close: cancel any lookup or play() still on its way
+  qxClearHandoffTimer();
   try{ audioObj.pause(); }catch(e){}
   qxSafeRevokeAudioSrc(audioObj);
   // Also revoke next preloaded if blob
@@ -1458,6 +1576,7 @@ function stopAudio(){
   try{ audioObj.src = ""; }catch(e){}
   try{ _nextAudioObj.src = ""; }catch(e){}
   _nextPreloadedIdx = -1;
+  _nextPreloadedKey = '';
   audioBar.style.display = "none";
   if(typeof window.qxCloseAudioTimerPopup === "function") window.qxCloseAudioTimerPopup();
   if(typeof window.qxCancelAudioSleepTimer === 'function') window.qxCancelAudioSleepTimer(false);
@@ -1658,7 +1777,10 @@ try{ qxInitAudioHide(); }catch(e){}
 /* "ended" is listened to on both audio elements (the main one and the preload/crossfade one), so after a swap the new main element also auto-plays. */
 function qxHandleAudioEnded(){
   // [AUDIO: range repeat]
-  if(typeof qxAudioRange!=="undefined" && qxAudioRange && currentPlayIdx >= 0){
+  if(typeof qxAudioRange!=="undefined" && qxAudioRange && qxAudioRangePlaylist !== currentPlaylist){
+    qxClearAudioRange();
+  }
+  if(typeof qxAudioRange!=="undefined" && qxAudioRange && qxAudioRangePlaylist === currentPlaylist && currentPlayIdx >= 0){
     const {start, end, repeat} = qxAudioRange;
     if(currentPlayIdx >= start && currentPlayIdx <= end){
       if(currentPlayIdx < end){
@@ -1682,7 +1804,7 @@ function qxHandleAudioEnded(){
     // Same ayah again: restart from the beginning without reloading, so there is almost no gap.
     try{
       audioObj.currentTime = 0;
-      audioObj.play().catch(() => playAyahAtIndex(currentPlayIdx));
+      audioObj.play().catch(err => { if(!qxIsAbortError(err)) playAyahAtIndex(currentPlayIdx); });
     }catch(e){ playAyahAtIndex(currentPlayIdx); }
     return;
   }
@@ -3052,8 +3174,6 @@ function renderQuranHome(){
     const surahItem = item(s.number, qxSurahBanglaName(s), s.englishNameTranslation, s.name, () => openSurah(s.number));
     surahItem.classList.add("surah-item");
     // The Surah-specific grid label is removed; the revelation and ayah metadata are kept.
-    surahItem.setAttribute("role", "button");
-    surahItem.setAttribute("tabindex", "0");
     surahItem.setAttribute("aria-label", "সূরা " + toBn(s.number) + ": " + qxSurahBanglaName(s) + ", " + s.englishNameTranslation + ", " + type + ", আয়াত " + toBn(s.numberOfAyahs));
     const number = surahItem.querySelector(".num");
     if (number) number.textContent = toBn(s.number);
@@ -3116,6 +3236,13 @@ function renderTafsirPage(){
 
 function item(n, name, sub, arName, onClick){
   const d = document.createElement("div"); d.className = "item";
+  d.setAttribute("role", "button");
+  d.tabIndex = 0;
+  d.addEventListener("keydown", function(e){
+    if(e.target !== d || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    if(typeof onClick === "function") onClick(e);
+  });
   const num = document.createElement("div"); num.className = "num"; num.textContent = n;
   const mid = document.createElement("div"); mid.className = "mid";
   const b = document.createElement("b"); b.textContent = name;
@@ -3131,7 +3258,7 @@ function item(n, name, sub, arName, onClick){
 function qxClickFx(el){
   try{
     if(!el || typeof el.animate !== "function") return;
-    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if(document.documentElement.hasAttribute("data-reduced-motion") || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     el.animate([{transform:"scale(1)"},{transform:"scale(1.3)"},{transform:"scale(1)"}], {duration:260, easing:"ease-out"});
   }catch(e){}
 }

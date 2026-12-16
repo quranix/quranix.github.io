@@ -188,25 +188,23 @@ tirmidhi: 3998 hadith, 15.72 MB -> 49 chunks (chapter-1.js to chapter-49.js)
 TOTAL: 34329 hadith, 337 chapter files total (chapter-0 included where applicable)
 
 --------------------------------------------------------------------------------
-8. INTEGRATION STATUS - QURANIX APP (HISTORICAL SNAPSHOT)
+8. CURRENT APP INTEGRATION — SOURCE SNAPSHOT 2026-12-16
 
-Note: The integration details below are from the older v2.0.95 report and were not re-audited in the 2026-12-15 pass.
---------------------------------------------------------------------------------
-Quranix App Integration:
-- js/quran.js: renderHadith() updated - 6 books on top (ayat style), QX old below
-- data/hadith.js: QX_HADITH + hadithLocalCard + HADITH_LOCAL_BOOKS merged
-- index.html: v2.0.95 - script order: quran.js -> data/hadith.js -> apps.js
-- js/apps.js: No update needed - saved/star already works
-- sw.js: Cache v2.0.95
+This section supersedes the older v2.0.95 integration note. It records current source paths and loading behavior; it does not claim browser/Android runtime verification.
 
-Card Style:
-- Ayat style (ayah class)
-- Buttons: star, copy, share only
-- Removed: play, hifz, pic banao, tafseer
+Script/module integration:
+- `index.html` loads `js/quran.js`, `js/tafsir.js`, `js/download-manager.js`, then `data/hadith.js`, followed by `js/core.js`, `js/apps.js`, `js/cloud-sync.js` and `js/mushaf.js`.
+- `data/hadith.js` provides the six-book Hadith catalog, chapter/meta loading and local chapter integration.
+- Six collection datasets are stored under `data/hadith/<collection>/`, with `chapter-N.js`, `meta.json` and `chapters.json`.
+- `loadLocalHadithChapter()` first checks `window.quranixPackageStore.getLocalHadith()`; if no valid local package copy is available, it fetches the chapter from the relative `data/hadith/<collection>/chapter-N.js` path.
+- `loadLocalHadithMeta()` reads the collection `meta.json`; chapter labels/counts are normalized before use.
+- The Android preparation script removes `data/hadith/` from the generated `www/` bundle. Therefore, Android offline use depends on the local downloaded Hadith package store; otherwise the runtime fetch requires network access.
+- The current Service Worker core/lazy asset lists do not precache all Hadith chapter files. Do not describe all six books as guaranteed offline before the package-download and offline-runtime path is tested.
 
-UI Order:
-- Top: Kutubus Sittah - 6 books (offline chunk, ayat style)
-- Bottom: QX collection - 40 hadith, Qudsi, Short hadith
+Data audit boundary:
+- 2026-12-15 record-level audit: 337 chapter files, 34,329 records; 174 Arabic-empty records and 313 records carrying schema flags.
+- 2026-12-16 metadata recheck: all six collections' chapter entry counts, IDs, English/Bengali titles and chapter record totals match their `meta.json` values. See `docs/implementation/qx-hadith-review.md`, section 0.1.
+- Metadata consistency does not establish source freshness or verify the missing Arabic text/schema flags. Do not infer that the 174 Arabic-empty records or 313 flagged records were corrected.
 
 ================================================================================
 END OF REPORT - UPDATED AFTER RECORD-LEVEL AUDIT (337 chapter files)

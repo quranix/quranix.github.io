@@ -18,7 +18,7 @@ Mushaf fonts:
 The corresponding copyright and OFL notices are included in `../licence/`.
 
 Offline behavior:
-- Indo-Pak text and font are core app assets and are cached for offline use.
+- Indo-Pak text (`data/mushaf-indopak-15.json`) and font are Service Worker lazy assets: they are cached on first use, then available offline when that cache entry is retained.
 - Madinah text and font are not added to the Service Worker cache. They are fetched only after the user explicitly downloads the Madinah Mushaf from Download Manager, then stored in the existing `quranix-content` IndexedDB database.
 
 Noorani reader font:

@@ -501,7 +501,7 @@
             throw new Error('সূরা অডিওর তালিকায় ভুল বা ডুপ্লিকেট তথ্য রয়েছে');
           }
           seen[number] = true;
-          return { number: number, file: file };
+          return { number: number, file: file, bytes: Number(item && item.bytes) || 0 };
         }).sort(function (a, b) { return a.number - b.number; });
 
         if (normalized.some(function (item, index) { return item.number !== index + 1; })) {
@@ -1214,7 +1214,38 @@
     });
   }
 
+  // [AUDIO-RETRY] start
+  // One ayah file: up to 3 tries. Network errors and server errors (5xx, 408, 429) are retried;
+  // other HTTP errors (for example 404) will not get better, so they fail at once.
+  async function fetchAyahAudio(url, job) {
+    var lastError = null;
+    for (var attempt = 1; attempt <= 3; attempt++) {
+      if (job.cancelled) throw new Error('cancelled');
+      try {
+        var response = await fetch(url);
+        if (!response.ok) {
+          var httpError = new Error('HTTP ' + response.status);
+          httpError.permanent = response.status >= 400 && response.status < 500 &&
+            response.status !== 408 && response.status !== 429;
+          throw httpError;
+        }
+        var blob = await response.blob();
+        if (!blob || !blob.size) throw new Error('empty audio file');
+        return blob;
+      } catch (error) {
+        if (job.cancelled || error.name === 'AbortError') throw error;
+        lastError = error;
+        if (error.permanent || attempt === 3) break;
+        await new Promise(function (resolve) { setTimeout(resolve, 800 * attempt); });
+      }
+    }
+    throw lastError || new Error('audio download failed');
+  }
+  // [AUDIO-RETRY] end
+
   async function downloadAudio(reciter, job) {
+    var failed = [];
+    var failStreak = 0;
     var list = await getSurahList();
     job.total = list.reduce(function (sum, item) {
       return sum + Number(item.numberOfAyahs || 0);
@@ -1230,14 +1261,21 @@
         var blob = await audioGet(key);
 
         if (!blob) {
-          var response = await fetch(audioUrl(reciter, surah.number, ayahNo));
-          if (!response.ok) {
-            throw new Error('অডিও পাওয়া যায়নি: ' + surah.number + ':' +
-              ayahNo + ' (HTTP ' + response.status + ')');
+          try {
+            blob = await fetchAyahAudio(audioUrl(reciter, surah.number, ayahNo), job);
+            await audioPut(key, blob);
+            failStreak = 0;
+          } catch (error) {
+            if (job.cancelled || error.message === 'cancelled' || error.name === 'AbortError') throw error;
+            // This file failed after its retries: note it and go on with the rest.
+            failed.push(surah.number + ':' + ayahNo);
+            failStreak++;
+            // Many failures in a row means the connection itself is gone; stop instead of trying thousands more.
+            if (failStreak >= 5) {
+              throw new Error('ইন্টারনেট সংযোগে সমস্যা; আবার চেষ্টা করলে বাকি ফাইল থেকে শুরু হবে');
+            }
+            continue;
           }
-          blob = await response.blob();
-          if (!blob || !blob.size) throw new Error('খালি অডিও ফাইল পাওয়া গেছে');
-          await audioPut(key, blob);
         }
 
         job.done++;
@@ -1254,6 +1292,11 @@
           });
         }
       }
+    }
+
+    if (failed.length) {
+      throw new Error(failed.length + 'টি আয়াতের অডিও নামানো যায়নি (' + failed[0] +
+        '); আবার চেষ্টা করলে শুধু বাকিগুলো নামবে');
     }
   }
 

@@ -7,6 +7,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "prepare:android": "node scripts/prepare-android-web.mjs",
+    "update:sizes": "node scripts/update-sizes.mjs",
     "validate:update": "node scripts/validate-update-manifest.mjs"
   },
   "repository": {
