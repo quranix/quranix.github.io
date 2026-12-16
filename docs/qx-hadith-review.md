@@ -840,3 +840,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 2392](https://sunnah.com/tirmidhi:2392), Book 36 / Hadith 89.
 - **Changes:** Restored Arabic and prepared distinct Bengali/English renderings, including Abu 'Eisa's grading and the narrator's kunya. Source provenance was recorded; grade and reference retained; stale `ara`, `ben`, `eng` flags removed.
 - **Validation:** Chapter 36 remains 111 records; Tirmidhi Arabic-empty 60 → 59; schema-flagged 106 → 105. Six-collection totals: Arabic-empty 149; schema-flagged 285.
+
+
+## 4.52 — Tirmidhi 2522: complete Bengali translation (2026-12-16)
+
+- **Problem:** Arabic and English were present, but Bengali had a translation-pending fallback.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 2522](https://sunnah.com/tirmidhi:2522), Book 37 / Hadith 108. The Bengali rendering follows the Arabic wording; the Arabic says `حُلَل` (garments), so the translation uses “পোশাক” rather than copying the English page's “bracelets” wording.
+- **Changes:** Added Bengali from the source Arabic and updated provenance; Arabic, English, grade and reference retained; removed the stale Bengali flag.
+- **Validation:** Chapter 37 remains 108 records. Tirmidhi Arabic-empty remains 59; schema-flagged 105 → 104. Six-collection totals: Arabic-empty 149; schema-flagged 284.
