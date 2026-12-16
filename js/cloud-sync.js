@@ -228,6 +228,7 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
     busy=true;emit();
     try{
       const text=getBackupText();
+      if(new Blob([text]).size>5*1024*1024) throw new Error("Backup ৫ MB-এর বেশি; Google Drive-এ সংরক্ষণ করা যাবে না।");
       const parsed=JSON.parse(text);
       if(!parsed || parsed.app!=="Quranix" || !parsed.data) throw new Error("Local backup data invalid.");
       const signature=JSON.stringify(parsed.data);
