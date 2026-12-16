@@ -134,7 +134,7 @@ Hadith chapter JS-এর মধ্যে শুধু Tirmidhi chapter 32, 35, 3
 পূর্ববর্তী Chapter 1 review note-এ:
 - Hadith 285-এর Bengali text 284 থেকে auto-filled হওয়ার সন্দেহ/চিহ্ন ছিল।
 - Hadith 300-এ Bengali translation pending marker এবং English text-সংক্রান্ত marker ছিল।
-- এগুলোকে সংশোধিত বলে গণ্য করা যাবে না; নির্ভরযোগ্য Bengali source দিয়ে যাচাই ও সংশোধনের প্রমাণ এই change log-এ নেই।
+- এগুলোকে সংশোধিত বলে গণ্য করা যাবে না; নির্ভরযোগ্য Bengali source দিয়ে যাচাই ও সংশোধনের প্রমাণ এই audit note-এ নেই।
 
 ### 2.4 পরিবর্তনের সীমা
 
