@@ -44,7 +44,7 @@
   - **Blocker:** fresh browser profile/site-data reset, network interception ও offline cold-start runtime test করা হয়নি; source review install/update success প্রমাণ করে না।
   - [x] Source review: fresh registration-এ Service Worker প্রথম install-এ `CORE_ASSETS` precache করে, marker লেখে এবং `skipWaiting()` ডাকে; required asset ব্যর্থ হলে নতুন cache delete করে install fail করে।
   - [x] Source review: app load-এ Wi-Fi/Ethernet শনাক্ত হলে registration-এর পর `update.json` check হয়; সাধারণ browser-এ available update auto-install, installed PWA-তে manual update flow।
-  - [x] Version check: বর্তমান `index.html` app version ও `update.json` manifest version দুটোই `v2.0.359`; বর্তমান production snapshot-এ fresh install-এর পর নতুন version দেখানোর কথা নয়।
+  - [x] Version check: বর্তমান `index.html` app version ও `update.json` manifest version দুটোই `v2.0.360`; বর্তমান production snapshot-এ fresh install-এর পর নতুন version দেখানোর কথা নয়।
   - [ ] Runtime: clean browser profile-এ fresh install, SW install/activate, সব required core cache, app restart এবং offline cold start পরীক্ষা।
   - [ ] পুরোনো staged app version থেকে current manifest-এ update available detection, browser auto-update/PWA manual update, controller change ও post-update offline launch পরীক্ষা।
   - **Blocker:** connected browser/DevTools runtime নেই; current app/manifest version একই হওয়ায় বাস্তব update path যাচাই করতে আলাদা পুরোনো-version staging-ও প্রয়োজন।
@@ -93,11 +93,12 @@
   - **সীমাবদ্ধতা:** manifest-এ কিছু Hadith chunk থাকা মানে সব collection/chapter update bundle-এ থাকা নয়; full data coverage আলাদা করে runtime/manifest audit-এ যাচাই করতে হবে।
   - **Blocker:** connected browser/DevTools runtime নেই; update-এর পর feature-level ও offline regression চালানো হয়নি।
 - [ ] **10.** Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে waiting worker আটকে যায় কি না যাচাই।
-  - [x] Source review: `sw.js` cache key, `index.html` `qx-app-version` meta ও `update.json` version বর্তমানে একই `v2.0.359`; `validate:update` তিনটির mismatch হলে validation fail করে।
+  - [x] Source review: `sw.js` cache key, `index.html` `qx-app-version` meta ও `update.json` version বর্তমানে একই `v2.0.360`; `validate:update` তিনটির mismatch হলে validation fail করে।
   - [x] Source review: existing manual-updater marker থাকলে নতুন SW install handler ইচ্ছাকৃতভাবে `skipWaiting()` করে না; worker waiting থাকে এবং user-triggered update message সফল হলে তবেই `skipWaiting()` করে।
   - [x] Source review: app update UI manifest version-এর সঙ্গে current HTML meta version compare করে; manifest version সমান হলে update available নয়। ফলে শুধু `sw.js` cache key bump করলে validator mismatch আটকাবে, কিন্তু validator bypass করে deploy করলে waiting worker update prompt ছাড়াই আটকে থাকতে পারে।
   - [x] Source review: successful update-এ `controllerchange` listener, reload এবং নতুন cache key দিয়ে app shell load হয়; activate event old app cache cleanup ও `clients.claim()` করে।
-  - [x] Release metadata cross-check: `update.json`-এর ৪১টি file entry-র bytes Git tree blob size-এর সঙ্গে মেলানো ও stale ১০টি entry refresh; `size_bytes` total পুনর্গণনা। সব `CORE_ASSETS` manifest-এ আছে এবং HTML/SW/manifest version `v2.0.359` aligned।
+  - [x] Release metadata cross-check: `update.json`-এর ৪১টি file entry-র bytes Git tree blob size-এর সঙ্গে মেলানো ও stale ১০টি entry refresh; `size_bytes` total পুনর্গণনা। সব `CORE_ASSETS` manifest-এ আছে এবং HTML/SW/manifest version `v2.0.360` aligned।
+  - [x] Release: code changes existing installed users-এর কাছে পৌঁছানোর জন্য HTML meta, SW cache key ও update manifest synchronized `v2.0.360` করা হয়েছে; release notes-এ এই batch-এর fix summary যোগ করা হয়েছে।
   - [ ] Runtime: current SW active → only cache key bump staging-এ → validator rejection; full synchronized version bump → waiting worker/update prompt → successful update → controller scriptURL/cache name/version ও active client controller যাচাই।
   - [ ] Runtime: browser tab খোলা/বন্ধ, multiple clients, installed PWA এবং Android WebView-এ waiting worker activation, stale controller ও reload আচরণ পরীক্ষা।
   - **Blocker:** two-version staging deployment ও browser DevTools-এর controller/cache inspection নেই; synchronized source values mismatch আটকায়, কিন্তু real lifecycle transition পরীক্ষা বাকি।
