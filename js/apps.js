@@ -1982,7 +1982,15 @@ function importUserBackup(file, onDone, onFail){
     return;
   }
   reader.onload = () => {
-    const parsed = qxSafeParseBackup(reader.result);
+    let backupText;
+    try {
+      backupText = new TextDecoder("utf-8", {fatal:true}).decode(reader.result);
+    } catch(e) {
+      showToast("ব্যাকআপ ফাইলের UTF-8 encoding সঠিক নয়।");
+      fail();
+      return;
+    }
+    const parsed = qxSafeParseBackup(backupText);
     if(!parsed){
       showToast("ফাইলটি পড়া যায়নি। সঠিক Quranix JSON ব্যাকআপ দিন।");
       fail();
@@ -2140,7 +2148,7 @@ function importUserBackup(file, onDone, onFail){
   };
   reader.onerror = () => { showToast("ব্যাকআপ ফাইলটি পড়া যায়নি। আবার চেষ্টা করুন।"); fail(); };
   reader.onabort = () => { showToast("ব্যাকআপ ফাইল পড়া বাতিল হয়েছে। আবার চেষ্টা করুন।"); fail(); };
-  try { reader.readAsText(file); }
+  try { reader.readAsArrayBuffer(file); }
   catch(e){ showToast("ব্যাকআপ ফাইল পড়া শুরু করা যায়নি। আবার চেষ্টা করুন।"); fail(); }
 }
 
