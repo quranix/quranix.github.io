@@ -761,3 +761,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 1317](https://sunnah.com/tirmidhi:1317), Book 14 / Hadith 120. The Arabic chain, matn and in-book reference match the local record.
 - **Changes:** Restored the Arabic matn and replaced both auto-filled translations with separate Bengali and English renderings from the verified Arabic. Source provenance was recorded; grades and reference were retained; stale `ara`, `ben` and `eng` flags were removed.
 - **Validation:** Chapter 14 remains 117 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 67 → 66; schema-flagged 122 → 121. Six-collection totals: Arabic-empty 157 → 156; schema-flagged 302 → 301.
+
+
+## 4.42 — Tirmidhi 1322: restore missing source text (2026-12-16)
+
+- **Problem:** All three language fields were placeholders and their source markers said `Missing - Needs manual fill`.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 1322](https://sunnah.com/tirmidhi:1322), Book 15 / Hadith 1. The source page provides the Arabic matn, narrator and explanatory note; the in-book reference matches the local record.
+- **Changes:** Restored the Arabic text and prepared Bengali/English renderings from it, including Abu 'Eisa's note that the report is Gharib and its chain is disconnected in his view. Grades, numbering and reference were retained. Source provenance was recorded and the three `TEXT_EMPTY` issues were removed.
+- **Validation:** Chapter 15 remains 64 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 66 → 65; schema-flagged 121 → 120. Six-collection totals: Arabic-empty 156 → 155; schema-flagged 301 → 300.
