@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../quran-data.js', import.meta.url), 'utf8');
-const match = source.match(/window\.QURAN\s*=\s*(\{[\s\S]*\})\s*;?\s*$/);
+const match = source.match(/^window\.QURAN\s*=\s*(\{[\s\S]*\})\s*;?\s*$/m);
 assert.ok(match, 'Could not locate the window.QURAN JSON payload');
 
 const quran = JSON.parse(match[1]);
