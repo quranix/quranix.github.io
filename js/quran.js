@@ -49,7 +49,7 @@ window.QX_BN_SURAH = (Array.isArray(window.QX_BN_SURAH) && window.QX_BN_SURAH.le
   "আল জাসিয়াহ",
   "আল আহক্বাফ",
   "মুহাম্মদ",
-  "আল ফাত্তাহ",
+  "আল ফাতহ",
   "আল হুজুরাত",
   "ক্বাফ",
   "আয-যারিয়াত",
