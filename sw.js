@@ -2,6 +2,7 @@ const CACHE = 'quranix-v2.0.362';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 const CACHE_PREFIX = 'quranix-';
+let qxUpdateInProgress = false;
 
 // Cached on first use. Later service worker updates only revalidate copies that are already cached.
 const LAZY_ASSETS = [
@@ -229,6 +230,11 @@ self.addEventListener('notificationclick', event => {
 self.addEventListener('message', event => {
   if (!event.data || event.data.type !== 'QX_INSTALL_UPDATE') return;
   const reply = event.ports && event.ports[0];
+  if (qxUpdateInProgress) {
+    if (reply) reply.postMessage({ ok: false, error: 'একটি আপডেট ইতিমধ্যে চলছে। সেটি শেষ হলে আবার চেষ্টা করুন।' });
+    return;
+  }
+  qxUpdateInProgress = true;
   event.waitUntil((async () => {
     try {
       const files = Array.isArray(event.data.files) ? event.data.files : [];
@@ -330,6 +336,8 @@ self.addEventListener('message', event => {
       await caches.delete(CACHE);
       console.warn('[Quranix SW] App update failed', error);
       if (reply) reply.postMessage({ ok: false, error: error && error.message ? error.message : 'Update failed' });
+    } finally {
+      qxUpdateInProgress = false;
     }
   })());
 });
