@@ -1316,6 +1316,16 @@ function qxStartAutoScroll() {
   qxAutoScrollFrame = requestAnimationFrame(qxAutoScrollTick);
 }
 
+function qxSetReaderFocus(enabled){
+  const anchor = document.querySelector("#app > .ayah") || document.querySelector("#app .ayah");
+  const beforeTop = anchor ? anchor.getBoundingClientRect().top : null;
+  document.body.classList.toggle("qx-reader-focus", !!enabled);
+  if(anchor && anchor.isConnected && Number.isFinite(beforeTop)){
+    const delta = anchor.getBoundingClientRect().top - beforeTop;
+    if(Number.isFinite(delta) && Math.abs(delta) > 0.5) window.scrollBy(0, delta);
+  }
+}
+
 function qxStopAutoScrollByUser() {
   if (!qxAutoScrollEnabled) return;
   qxAutoScrollEnabled = false;
@@ -3528,15 +3538,6 @@ function qxSyncHeader(){
   function getMode(){
     try { var v = localStorage.getItem(KEY); if (MODES.indexOf(v) >= 0) return v; } catch(e){}
     return "normal";
-  }
-  function qxSetReaderFocus(enabled){
-    const anchor = document.querySelector("#app > .ayah") || document.querySelector("#app .ayah");
-    const beforeTop = anchor ? anchor.getBoundingClientRect().top : null;
-    document.body.classList.toggle("qx-reader-focus", !!enabled);
-    if(anchor && anchor.isConnected && Number.isFinite(beforeTop)){
-      const delta = anchor.getBoundingClientRect().top - beforeTop;
-      if(Number.isFinite(delta) && Math.abs(delta) > 0.5) window.scrollBy(0, delta);
-    }
   }
   function applyMode(mode){
     document.body.classList.remove("qx-mode-normal","qx-mode-focus","qx-mode-study","qx-mode-mushaf");
