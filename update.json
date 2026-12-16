@@ -56,7 +56,7 @@
     },
     {
       "url": "./js/quran.js",
-      "bytes": 209388
+      "bytes": 209379
     },
     {
       "url": "./js/download-manager.js",
@@ -116,7 +116,7 @@
     },
     {
       "url": "./audio/surah-audio-manifest.json",
-      "bytes": 16437
+      "bytes": 16424
     },
     {
       "url": "./fonts/islamic-icons.ttf",
@@ -183,7 +183,7 @@
       "bytes": 428767
     }
   ],
-  "size_bytes": 9024308,
+  "size_bytes": 9024286,
   "manifest_version": 2,
   "platforms": {
     "browser": {
