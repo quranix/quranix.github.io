@@ -77,7 +77,7 @@
 
 ### 4.1 Word-by-Word dictionary duplicate keys (source cleanup done)
 
-- [ ] Duplicate-key cleanup-এর পর সংশ্লিষ্ট শব্দের lookup, diacritics stripping ও prefix fallback regression test; source cleanup commit `1f0084d`।
+- [ ] Duplicate-key cleanup-এর পর সংশ্লিষ্ট শব্দের lookup, diacritics stripping ও prefix fallback regression test; source cleanup v2.0.349 changelog-এ নথিভুক্ত।
 - [ ] Dictionary change-এ unrelated translation entry হারায়নি তা যাচাই।
 
 ### 4.2 Function reassignment wrappers (source audit done)
