@@ -28,6 +28,8 @@ Live: <https://quranix.github.io/>
 | `update.json` | Manual update-এর তথ্য: ভার্সন, পরিবর্তনের তালিকা ও ফাইলের আকার |
 | `CHANGELOG.md` | সব ভার্সনের পরিবর্তনের ইতিহাস। নতুন লাইন `update.json` ও এই ফাইল দুটোতেই ওপরে বসবে; `update.json`-এ শুধু সর্বশেষ ৫টা থাকবে |
 | `quran-data.js` | আরবি কুরআন ও বাংলা অনুবাদের মূল ডেটা (একটাই লাইনে, হাতে এডিট করা হয় না) |
+| `hadith-arabic-empty-records.tsv` | হাদিস ডেটার empty Arabic field scan inventory; source verification বাকি |
+| `hadith-schema-flagged-records.tsv` | হাদিস schema-flagged record scan inventory; manual review-এর তালিকা |
 | `package.json`, `package-lock.json` | Capacitor (Android) বিল্ডের dependency; `npm run prepare:android` চালালে `www/` বান্ডিল তৈরি হয় |
 | `capacitor.config.json` | Capacitor-এর app id (`com.dipu.quranix`) ও web ফোল্ডার (`www`) |
 
@@ -101,17 +103,6 @@ Live: <https://quranix.github.io/>
 9. `js/apps.js`
 10. `js/cloud-sync.js`
 11. `js/mushaf.js`
-
-1. `quran-data.js`
-2. `data/topics-dictionary.js`
-3. `data/district.js`
-4. `js/quran.js`
-5. `js/download-manager.js`
-6. `data/hadith.js`
-7. `js/core.js`
-8. `js/apps.js`
-9. `js/tafsir.js`
-10. `js/mushaf.js`
 
 `js/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `js/apps.js` (`qxLoadDocs`) এটি লোড করে।
 
