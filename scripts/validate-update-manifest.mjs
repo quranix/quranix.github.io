@@ -31,6 +31,8 @@ const gitBlobSize = (relativePath, absolutePath) => {
 let manifest;
 let sw;
 let html;
+let androidGradle;
+let androidWorkflow;
 
 try {
   manifest = JSON.parse(await readText("update.json"));
@@ -40,7 +42,12 @@ try {
 }
 
 try {
-  [sw, html] = await Promise.all([readText("sw.js"), readText("index.html")]);
+  [sw, html, androidGradle, androidWorkflow] = await Promise.all([
+    readText("sw.js"),
+    readText("index.html"),
+    readText("android/app/build.gradle"),
+    readText(".github/workflows/verify-android-web-bundle.yml")
+  ]);
 } catch (error) {
   console.error("✗ Required version source could not be read:", error.message);
   process.exit(1);
@@ -91,6 +98,21 @@ if (manifest.version && htmlVersion !== manifest.version) {
 }
 if (manifest.version && swVersion !== manifest.version) {
   fail(`Service Worker cache version mismatch: manifest=${manifest.version}, sw=${swVersion || "not found"}.`);
+}
+
+const androidVersionName = androidGradle.match(/versionName\\s+["']([^"']+)["']/)?.[1];
+const androidVersionCodeText = androidGradle.match(/versionCode\\s+(\\d+)/)?.[1];
+const androidVersionCode = Number(androidVersionCodeText);
+const artifactName = androidWorkflow.match(/name:\\s*Quranix-(v\\d+\\.\\d+\\.\\d+)-debug-apk/)?.[1];
+
+if (manifest.version && androidVersionName !== manifest.version.slice(1)) {
+  fail(`Android versionName mismatch: manifest=${manifest.version.slice(1)}, build.gradle=${androidVersionName || "not found"}.`);
+}
+if (!Number.isSafeInteger(androidVersionCode) || androidVersionCode <= 0) {
+  fail("Android versionCode must be a positive integer.");
+}
+if (manifest.version && artifactName !== manifest.version) {
+  fail(`Android artifact label mismatch: manifest=${manifest.version}, workflow=${artifactName || "not found"}.`);
 }
 
 const coreMatch = sw.match(/const\s+CORE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
