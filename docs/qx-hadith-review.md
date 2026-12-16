@@ -745,3 +745,11 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **Source:** [Sunnah.com Jami' at-Tirmidhi 1255](https://sunnah.com/tirmidhi:1255), Book 14 / Hadith 55. The narrator, Arabic matn and in-book reference match the local record.
 - **Changes:** Restored the Arabic matn and replaced the copied English with a distinct rendering from the verified Arabic. Bengali, grades, numbering and reference were retained; source provenance was recorded and stale `ara`/ `eng` flags removed.
 - **Validation:** Chapter 14 remains 117 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 69 → 68; schema-flagged 124 → 123. Six-collection totals: Arabic-empty 159 → 158; schema-flagged 304 → 303.
+
+
+## 4.40 — Tirmidhi 1258: replace auto-filled text with the distinct sourced report (2026-12-16)
+
+- **Problem:** The local Arabic field was empty, while Bengali and English were auto-filled from hadith 1257. Sunnah.com 1258 is a different report narrated by 'Urwah Al-Bariqi about buying two sheep with one dinar.
+- **Source:** [Sunnah.com Jami' at-Tirmidhi 1258](https://sunnah.com/tirmidhi:1258), Book 14 / Hadith 59. Narrator, matn and reference match the local record.
+- **Changes:** Restored the Arabic text and replaced both copied translations with separate Bengali and English renderings from the verified Arabic. Updated source provenance and removed only this record's stale `ara`, `ben`, and `eng` flags. Grade metadata and reference were retained.
+- **Validation:** Chapter 14 remains 117 records; JSON parse and chapter/reference checks remain valid. Tirmidhi Arabic-empty 68 → 67; schema-flagged 123 → 122. Six-collection totals: Arabic-empty 158 → 157; schema-flagged 303 → 302.
