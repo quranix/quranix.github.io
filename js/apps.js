@@ -5131,9 +5131,21 @@ window.openAyahCard = function(label, ar, bn){
   function dictLookup(word){
     var clean=stripDiacritics(word);
     if(DICT[clean]) return DICT[clean];
-    // try removing prefixes: ال, و, ف, ب, ل, من
-    var variants=[clean.replace(/^و?ال/,'ال'), clean.replace(/^ال/,'') , clean.replace(/^[وفبل]/,''), clean.replace(/^من/,'')];
-    for (let i=0;i<variants.length;i++){ if(DICT[variants[i]]) return DICT[variants[i]]; }
+    // Try common stacked Arabic prefixes, but only accept an exact dictionary hit.
+    var queue=[clean], seen=Object.create(null);
+    while(queue.length){
+      var candidate=queue.shift();
+      if(seen[candidate]) continue;
+      seen[candidate]=true;
+      if(DICT[candidate]) return DICT[candidate];
+      if(candidate.length<3) continue;
+      if(candidate.indexOf('لل')===0) queue.push('ال'+candidate.slice(2));
+      ['و','ف','ب','ل'].forEach(function(prefix){
+        if(candidate.indexOf(prefix)===0) queue.push(candidate.slice(1));
+      });
+      if(candidate.indexOf('ال')===0) queue.push(candidate.slice(2));
+      if(candidate.indexOf('من')===0) queue.push(candidate.slice(2));
+    }
     return null;
   }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
