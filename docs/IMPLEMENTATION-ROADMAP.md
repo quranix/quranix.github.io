@@ -93,22 +93,16 @@
   - **সীমাবদ্ধতা:** manifest-এ কিছু Hadith chunk থাকা মানে সব collection/chapter update bundle-এ থাকা নয়; full data coverage আলাদা করে runtime/manifest audit-এ যাচাই করতে হবে।
   - **Blocker:** connected browser/DevTools runtime নেই; update-এর পর feature-level ও offline regression চালানো হয়নি।
 - [ ] **10.** Service Worker cache ও active controller version পরীক্ষা; শুধু `sw.js` cache key bump হলে waiting worker আটকে যায় কি না যাচাই।
-  - [x] Source review: `sw.js` cache key, `index.html` `qx-app-version` meta ও `update.json` version বর্তমানে একই `v2.0.360`; `validate:update` তিনটির mismatch হলে validation fail করে।
-  - [x] Source review: existing manual-updater marker থাকলে নতুন SW install handler ইচ্ছাকৃতভাবে `skipWaiting()` করে না; worker waiting থাকে এবং user-triggered update message সফল হলে তবেই `skipWaiting()` করে।
-  - [x] Source review: app update UI manifest version-এর সঙ্গে current HTML meta version compare করে; manifest version সমান হলে update available নয়। ফলে শুধু `sw.js` cache key bump করলে validator mismatch আটকাবে, কিন্তু validator bypass করে deploy করলে waiting worker update prompt ছাড়াই আটকে থাকতে পারে।
-  - [x] Source review: successful update-এ `controllerchange` listener, reload এবং নতুন cache key দিয়ে app shell load হয়; activate event old app cache cleanup ও `clients.claim()` করে।
-  - [x] Release metadata cross-check: `update.json`-এর ৪১টি file entry-র bytes Git tree blob size-এর সঙ্গে মেলানো ও stale ১০টি entry refresh; `size_bytes` total পুনর্গণনা। সব `CORE_ASSETS` manifest-এ আছে এবং HTML/SW/manifest version `v2.0.360` aligned।
-  - [x] Release: code changes existing installed users-এর কাছে পৌঁছানোর জন্য HTML meta, SW cache key ও update manifest synchronized `v2.0.360` করা হয়েছে; release notes-এ এই batch-এর fix summary যোগ করা হয়েছে।
-  - [x] GitHub Actions run [#49784537733](https://github.com/quranix/quranix.github.io/actions/runs/49784537733) — update manifest validation success; ৪১টি asset size, required core asset coverage ও version consistency pass।
-  - [ ] Runtime: current SW active → only cache key bump staging-এ → validator rejection; full synchronized version bump → waiting worker/update prompt → successful update → controller scriptURL/cache name/version ও active client controller যাচাই।
-  - [ ] Runtime: browser tab খোলা/বন্ধ, multiple clients, installed PWA এবং Android WebView-এ waiting worker activation, stale controller ও reload আচরণ পরীক্ষা।
-  - **Blocker:** two-version staging deployment ও browser DevTools-এর controller/cache inspection নেই; synchronized source values mismatch আটকায়, কিন্তু real lifecycle transition পরীক্ষা বাকি।
-  - [x] Source review: নতুন SW-এর install event-এ আগের cache-এ manual-updater marker থাকলে install handler ইচ্ছাকৃতভাবে `skipWaiting()` না ডেকে worker-কে waiting অবস্থায় রাখে; user-confirmed update message সফল হলে তবেই `skipWaiting()` হয়।
-  - [x] Source review: app update availability `update.json` version বনাম app version তুলনা করে; শুধু SW cache key bump এবং app/manifest version অপরিবর্তিত থাকলে update UI available হয় না—waiting worker আটকে থাকার ঝুঁকি আছে।
-  - [ ] Runtime: শুধু SW cache key bump করে app/manifest version অপরিবর্তিত রেখে worker waiting state ও UI আচরণ পরীক্ষা; তারপর version bump-সহ স্বাভাবিক release path পরীক্ষা।
-  - [ ] Runtime: update-এর আগে/পরে active controller script URL, cache key, waiting/active worker ও old cache cleanup DevTools-এ যাচাই।
-  - [x] Source review: `scripts/validate-update-manifest.mjs`-এ `update.json`, `index.html`-এর app version এবং `sw.js`-এর cache version একই না হলে validation fail করে; `npm run validate:update` দিয়ে release-এর আগে mismatch ধরা যায়।
-  - **Blocker:** connected browser/DevTools runtime নেই; waiting/active worker state বাস্তবে যাচাই করা হয়নি।
+  - [x] Source review: `sw.js` cache key, `index.html` `qx-app-version` meta ও `update.json` version একই `v2.0.360`; validator mismatch হলে release reject করে।
+  - [x] Source review: manual-updater marker থাকলে নতুন SW waiting থাকে; user-triggered update message সফল হলে তবেই `skipWaiting()` হয়। Update UI-ও manifest ও app version compare করে।
+  - [x] Source review: শুধু SW cache key bump করলে app/manifest version অপরিবর্তিত থাকায় update prompt আসে না; validator bypass করলে waiting worker আটকে থাকার ঝুঁকি থাকে।
+  - [x] Source review: সফল update-এ `controllerchange`, reload, নতুন cache activation, `clients.claim()` ও old app cache cleanup হয়।
+  - [x] Release metadata: `update.json`-এর ৪১টি asset size Git blob size-এর সঙ্গে মেলানো; সব core asset manifest-এ আছে; version তিন জায়গায় synchronized `v2.0.360`।
+  - [x] Release: existing installed users-এর কাছে code changes পৌঁছাতে `index.html`, `sw.js`, `update.json` bump ও release notes publish।
+  - [x] GitHub Actions [#49784537733](https://github.com/quranix/quranix.github.io/actions/runs/49784537733) — update manifest validation success।
+  - [ ] Runtime: only SW cache key bump staging test → validator rejection; synchronized version bump → waiting worker/update prompt → successful update; controller/cache version ও old cache cleanup যাচাই।
+  - [ ] Runtime: open/closed tabs, multiple clients, installed PWA ও Android WebView-এ waiting/active worker transition পরীক্ষা।
+  - **Blocker:** two-version staging ও browser DevTools runtime নেই; lifecycle acceptance pending।
 - [ ] **11.** Tafsir loading, success, missing data, fetch failure ও error message flow পরীক্ষা।
   - [x] Source review: সূচি loading/error, text loading/success, 404 missing-content এবং HTTP/fetch failure-এর পৃথক state আছে; offline package/cache/CDN fallback order যাচাই।
   - [x] Source fix: primary CDN 404-এর পর fallback CDN request network/HTTP failure হলে সেটি আর missing-tafsir হিসেবে ভুলভাবে দেখায় না; প্রকৃত fetch error হিসেবে UI-তে যায়।
