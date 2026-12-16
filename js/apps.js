@@ -1381,6 +1381,27 @@ window.qxRequestNotificationPermission = async function(){
   return Notification.permission;
 };
 
+// Exact alarms are checked silently on launch and requested only from the user's Save action.
+window.qxCheckExactNotificationPermission = async function(){
+  const plugin = qxNativePlugin("LocalNotifications");
+  if (!plugin || typeof plugin.checkExactNotificationSetting !== "function") return true;
+  try {
+    const result = await plugin.checkExactNotificationSetting();
+    return !!result && result.exact_alarm === "granted";
+  } catch(e){ return false; }
+};
+window.qxRequestExactNotificationPermission = async function(){
+  const plugin = qxNativePlugin("LocalNotifications");
+  if (!plugin || typeof plugin.checkExactNotificationSetting !== "function" ||
+      typeof plugin.changeExactNotificationSetting !== "function") return true;
+  try {
+    const current = await plugin.checkExactNotificationSetting();
+    if (current && current.exact_alarm === "granted") return true;
+    const result = await plugin.changeExactNotificationSetting();
+    return !!result && result.exact_alarm === "granted";
+  } catch(e){ return false; }
+};
+
 window.qxHasNativeNotifications = function(){
   return !!qxNativePlugin("LocalNotifications");
 };
@@ -1399,6 +1420,8 @@ window.qxSyncPrayerNotifications = async function(){
     if (!permission || permission.display !== "granted") return false;
     if (!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lng))) return false;
     if (typeof calcDay !== "function") return false;
+    const exactAllowed = typeof plugin.checkExactNotificationSetting === "function"
+      ? await window.qxCheckExactNotificationPermission() : true;
     if (typeof plugin.createChannel === "function") {
       try {
         await plugin.createChannel({
@@ -1428,6 +1451,7 @@ window.qxSyncPrayerNotifications = async function(){
           title:"Quranix · "+label+" নামাজের সময়",
           body:(loc.n || "আপনার অবস্থান")+" — "+label+" নামাজের ওয়াক্ত শুরু হয়েছে।",
           schedule:{ at:at, allowWhileIdle:true },
+          isExactNotification: exactAllowed,
           channelId:"qx-prayer-alerts",
           extra:{ url:"./?action=prayer", prayer:key }
         });
@@ -1455,6 +1479,8 @@ window.qxSyncReminderNotifications = async function(){
     const permission=typeof plugin.checkPermissions==="function" ? await plugin.checkPermissions() : {display:"prompt"};
     if(!permission || permission.display!=="granted") return false;
     if(!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lng))) return false;
+    const exactAllowed = typeof plugin.checkExactNotificationSetting === "function"
+      ? await window.qxCheckExactNotificationPermission() : true;
     if(typeof plugin.createChannel==="function"){
       try{
         await plugin.createChannel({
@@ -1495,6 +1521,7 @@ window.qxSyncReminderNotifications = async function(){
           title:"Quranix · "+label,
           body:body,
           schedule:{at:at,allowWhileIdle:true},
+          isExactNotification:exactAllowed,
           channelId:"qx-prayer-alerts",
           extra:{url:actions[item.type]||"./"}
         });
