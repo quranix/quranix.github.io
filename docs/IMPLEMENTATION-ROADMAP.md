@@ -150,6 +150,11 @@
   - [ ] Android runtime: airplane mode/fresh app start-এ Tracker page, home card, category icons, Bengali font, CSS, Iron Will view এবং settings render পরীক্ষা।
   - **Blocker:** Android emulator/device নেই; bundled assets থাকা runtime rendering/Offline load pass প্রমাণ করে না।
 - [ ] **36.** Tracker localStorage/data bridge ও existing functionality Android runtime-এ পরীক্ষা।
+  - [x] Source review: Tracker store IIFE `window.qxTrackerStore` প্রকাশ করে; canonical key `quranix_tracker`, migration marker `quranix_tracker_migrated_v2`; read/update সব localStorage-এ।
+  - [x] Source review: legacy habits/completions/settings ও Iron Will keys একবার unified schema v2-তে migrate হয়; পুরোনো keys untouched থাকে; quota/write failure হলে migration marker লেখা হয় না, পরের start-এ retry সম্ভব।
+  - [x] Source review: Tracker CRUD, schedule, settings, statistics ও Iron Will একই store API ব্যবহার করে; আলাদা native data bridge implementation পাওয়া যায়নি—Android persistence WebView localStorage-এর ওপর নির্ভরশীল।
+  - [ ] Android runtime: create/edit/delete habit, daily completion, schedule, namaz/roza/dhikr, Iron Will, app force-stop/restart ও upgrade-এর পর data persistence এবং legacy migration পরীক্ষা।
+  - **Blocker:** Android device/emulator নেই; WebView localStorage persistence ও native lifecycle বাস্তবে যাচাই হয়নি।
 - [ ] **37.** Android device-এ app data backup/restore; Mushaf layout/page-সহ local backup round-trip যাচাই।
 - [ ] **38.** Invalid/oversized backup, read failure ও storage write failure-এ Restore failure callback, rollback ও UI completion পরীক্ষা।
 - [ ] **39.** OAuth/Cloud Backup runtime behavior ও token/permission handling পরীক্ষা; Cloud Restore failure হলে pending UI promise আটকে থাকে কি না যাচাই।
