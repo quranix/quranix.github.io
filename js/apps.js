@@ -7085,9 +7085,20 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
 // When the network returns, check only the small update.json; app files and the SW script are not downloaded.
 (function () {
   window.addEventListener('online', function () {
-    if (typeof window.qxCheckAppUpdate === 'function') {
-      window.qxCheckAppUpdate();
-    }
+    var ensureRegistration = window.qxEnsureServiceWorkerRegistration;
+    var registrationPromise = typeof ensureRegistration === 'function'
+      ? ensureRegistration()
+      : Promise.resolve(null);
+    registrationPromise.then(function(registration){
+      if (registration && !window.isInApp() && typeof registration.update === 'function') {
+        registration.update().catch(function(){});
+      }
+      if (typeof window.qxCheckAppUpdate === 'function') {
+        window.qxCheckAppUpdate(registration || undefined);
+      }
+    }).catch(function(){
+      if (typeof window.qxCheckAppUpdate === 'function') window.qxCheckAppUpdate();
+    });
   });
 })();
 /* [ONLINE-UPDATE-CHECK] end */
