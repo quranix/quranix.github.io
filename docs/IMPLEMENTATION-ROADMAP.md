@@ -306,6 +306,7 @@
   - [x] CI workflow `.github/workflows/verify-android-web-bundle.yml` generated `www/`-তে Hadith/district exclusion, 114-surah manifest, MP3 absence, Mushaf page counts/metadata/SVG যাচাই করে।
   - [x] GitHub Actions run [#49776777643](https://github.com/quranix/quranix.github.io/actions/runs/49776777643) — completed/success; `npm run prepare:android` ও bundle-content assertions pass।
   - [x] Release `v2.0.360`-এর পর GitHub Actions run [#49784528496](https://github.com/quranix/quranix.github.io/actions/runs/49784528496) — completed/success; latest `index.html`/`sw.js` version-সহ Android web bundle prepare ও assertions pass।
+  - [x] Hadith load-error/retry change-এর পর GitHub Actions run [#49785330618](https://github.com/quranix/quranix.github.io/actions/runs/49785330618) — completed/success; Hadith source bundle-এ ঢোকেনি এবং Android web bundle assertions pass।
   - [ ] Android device/emulator: package ছাড়া Hadith online fetch; package download করে offline Hadith chapter open; app restart-এর পরও package persistence পরীক্ষা।
   - [ ] Android device/emulator: audio manifest load, একটি surah download, offline playback, interrupted download retry এবং cache/native file persistence পরীক্ষা।
   - [ ] Android device/emulator: Indo-Pak ও Madina—দুই layout render; প্রথমবার data load, downloaded Madina package, airplane-mode cold start ও page navigation পরীক্ষা।
