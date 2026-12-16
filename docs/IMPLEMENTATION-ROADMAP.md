@@ -136,6 +136,14 @@
   - [ ] Runtime/data regression: 150 dictionary entries, category/search/example references এবং 114-surah Arabic/Bengali translation counts—পরিবর্তনের আগে/পরে equality যাচাই।
   - **Blocker:** পূর্ববর্তী baseline snapshot/automated data-diff নেই; runtime ও before/after equality test করা হয়নি।
 - [ ] **33.** Mode switch, Surah open, Juz open ও prayer alert behavior regression test।
+  - [x] Source review: Quran grid/list mode `qxListView` localStorage-এ persist হয়; নতুন Surah/topic/dictionary list render-এ saved mode apply হয়, live toggle সব `.surah-grid`-এ class ও accessible label/pressed state update করে।
+  - [x] Source review: Surah ও Juz open wrapper একবার reader history entry push করে; reader load-এ render token stale async result আটকায়, Surah target ayah এবং explicit scroll restore আলাদা পথে handle হয়।
+  - [x] Source review: app mode switch `setMode()`-এ history state manage হয়; Quran-এ ফিরলে mode/reader history entries pop হয়। Reading-mode setter scroll position capture করে; app init পুরোনো non-normal mode reset করে, তাই পুরোনো saved focus/mushaf mode-এ আটকে থাকে না।
+  - [x] Source review: prayer alerts enabled + per-prayer flags + calculated local prayer time মিললে 5-second interval-এ check হয়; sunrise বাদ, `lastTriggeredKey` একই দিনে একই prayer দ্বিতীয়বার ring আটকায়; sound/toast/notification আলাদা trigger path-এ।
+  - [ ] Runtime: grid↔list switch, Quran tabs↔Surah/Juz, rapid Surah/Juz switching, reader Back, saved scroll/ayah restore এবং app restart পরীক্ষা।
+  - [ ] Runtime: prayer alert enabled/disabled, individual prayer toggle, sound modes, permission denied/granted, foreground/background, app resume এবং একই prayer duplicate suppression পরীক্ষা।
+  - **সীমাবদ্ধতা:** alert check-এ prayer time পেরোনোর পর 60 সেকেন্ডের window আছে; দীর্ঘ background timer throttling-এ alert miss হতে পারে—বাস্তব device test-এ যাচাই দরকার।
+  - **Blocker:** browser/Android runtime ও notification permission test নেই; source review-কে regression pass ধরা হয়নি।
   - [x] Source review: reading mode normal/focus/study/mushaf validation ও saved mode handling আছে; non-Mushaf mode change-এর আগে scrollY ধরে requestAnimationFrame-এ restore করে।
   - [x] Source review: Surah/Juz open render token দিয়ে stale async result আটকায়; `last` position save করে; explicit y থাকলে reader scroll restore করে; load failure-এ error message দেয়।
   - [x] Source review: prayer alert default off; পাঁচ ওয়াক্তের config sanitize হয়; 5-second check-এ waqt শুরু হওয়ার 60-second window দেখা হয়; `lastTriggeredKey` একই দিন/ওয়াক্তে duplicate alert আটকায়।
