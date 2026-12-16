@@ -6036,7 +6036,18 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     return true;
   }
 
+  function qxIsWifiOnly(){
+    var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    return !!(connection && connection.type === 'wifi');
+  }
+
   async function checkAppUpdate(registration){
+    if (!qxIsWifiOnly()) {
+      appUpdateState.available = false;
+      appUpdateState.error = 'আপডেট পরীক্ষা ও ডাউনলোডের জন্য Wi-Fi সংযোগ প্রয়োজন।';
+      setAppUpdateMenu();
+      return null;
+    }
     try {
       var response = await fetch('./update.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Update information unavailable');
@@ -6227,6 +6238,10 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
     var status = document.getElementById('qxAppUpdateStatus');
     var manifest = appUpdateState.manifest;
     if (!button || !manifest || !appUpdateState.available) return;
+    if (!qxIsWifiOnly()) {
+      if (status) status.textContent = 'আপডেট ডাউনলোডের জন্য Wi-Fi সংযোগ প্রয়োজন। মোবাইল ডেটায় ডাউনলোড হবে না।';
+      return;
+    }
     button.disabled = true;
     renderAppUpdateProgress(button, 0, 0);
     if (status) status.textContent = 'ফাইলগুলো ডাউনলোড ও যাচাই করা হচ্ছে।';
@@ -6249,7 +6264,7 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
 
   /* Automatic update in a normal browser; not in a standalone PWA or Android WebView. */
   async function autoInstallBrowserUpdate(registration, manifest){
-    if (!registration || !manifest || !appUpdateState.available || window.isInApp()) return;
+    if (!registration || !manifest || !appUpdateState.available || window.isInApp() || !qxIsWifiOnly()) return;
     try {
       await applyAppUpdate(registration, manifest);
     } catch(error) {
@@ -6264,13 +6279,14 @@ window.renderTracker=renderTracker; window.buildTrackerCard=buildTrackerCard;
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', function(){
       navigator.serviceWorker.getRegistration().then(function(existing){
-        return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+        return existing || (qxIsWifiOnly() ? navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }) : null);
       }).then(function(registration){
         appUpdateState.registration = registration;
         checkAppUpdate(registration).then(function(manifest){
-          if (!window.isInApp() && appUpdateState.available) autoInstallBrowserUpdate(registration, manifest);
+          if (registration && !window.isInApp() && appUpdateState.available) autoInstallBrowserUpdate(registration, manifest);
         });
-        if (!window.isInApp()) registration.update().catch(function(){});
+        if (registration && !window.isInApp() && qxIsWifiOnly()) registration.update().catch(function(){});
+        if (!registration) return;
         registration.addEventListener('updatefound', function(){
           var installing = registration.installing;
           if (!installing) return;
