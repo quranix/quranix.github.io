@@ -72,7 +72,7 @@
 **68.** [ ] Restore-এর আগে কোন data overwrite হবে তা স্পষ্ট এবং বর্তমান data backup-এর সতর্কতা নিশ্চিত।
 **69.** [ ] Multi-key import-এ storage write failure simulate করে বিদ্যমান rollback logic runtime-এ যাচাই।
 **70.** [ ] Signed-out, signed-in, Drive permission denied/expired, offline, quota/error ও account-switch অবস্থায় backup/restore পরীক্ষা।
-**71.** [ ] দীর্ঘ বাংলা label, Arabic text, ছোট viewport overflow এবং keyboard focus—reader ও feature page-গুলোতে পরীক্ষা।
+**71.** [ ] Runtime acceptance: দীর্ঘ বাংলা/Arabic label, ছোট viewport overflow এবং keyboard focus—reader ও feature page-গুলো বাস্তব browser-এ পরীক্ষা। Source review-এ custom picker-এর search ARIA initialization-order bug ধরা পড়ে সংশোধিত; search field-এর visible focus ring ও দীর্ঘ picker heading/description wrapping যোগ হয়েছে; global focus-visible rule এবং Mushaf control focus styling source-এ আছে। Browser extension context না থাকায় live viewport, keyboard-only ও screen-reader test এখনো করা যায়নি।
 **72.** [ ] Light/Dark/System theme contrast এবং user font scaling পরীক্ষা।
 **73.** [ ] Generated `quran-data.js` হাতে edit না করে source/generation workflow অক্ষুণ্ণ আছে কি না যাচাই।
 **74.** [ ] বিদ্যমান Quran, topics, dictionary, Mushaf ও Tafsir data store পুনর্ব্যবহার; duplicate data store তৈরি হয়নি নিশ্চিত করা।
