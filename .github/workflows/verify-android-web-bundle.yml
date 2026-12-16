@@ -152,6 +152,6 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Quranix-v2.0.364-debug-apk
+          name: Quranix-v2.0.365-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
