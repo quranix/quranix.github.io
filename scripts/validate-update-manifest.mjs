@@ -1,4 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,6 +7,26 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
 const fail = (message) => errors.push(message);
 const readText = (relativePath) => readFile(path.join(root, relativePath), "utf8");
+
+const gitBlobSize = (relativePath, absolutePath) => {
+  const blob = execFileSync(
+    "git",
+    ["hash-object", "-w", "--path=" + relativePath, absolutePath],
+    { cwd: root, encoding: "utf8" }
+  ).trim();
+  if (!/^[a-f0-9]{40,64}$/.test(blob)) {
+    throw new Error("Git returned an invalid blob ID.");
+  }
+  const size = Number(execFileSync(
+    "git",
+    ["cat-file", "-s", blob],
+    { cwd: root, encoding: "utf8" }
+  ).trim());
+  if (!Number.isSafeInteger(size) || size <= 0) {
+    throw new Error("Git returned an invalid blob size.");
+  }
+  return size;
+};
 
 let manifest;
 let sw;
@@ -126,12 +147,15 @@ for (const [index, file] of files.entries()) {
   try {
     const info = await stat(absolutePath);
     if (!info.isFile()) {
-      fail(`Manifest path is not a file: ${file.url}.`);
-    } else if (info.size !== file.bytes) {
-      fail(`Byte-size mismatch for ${file.url}: manifest=${file.bytes}, actual=${info.size}.`);
+      fail(\`Manifest path is not a file: \${file.url}.\`);
+    } else {
+      const actualSize = gitBlobSize(relativePath, absolutePath);
+      if (actualSize !== file.bytes) {
+        fail(\`Git blob size mismatch for \${file.url}: manifest=\${file.bytes}, actual=\${actualSize}.\`);
+      }
     }
-  } catch {
-    fail(`Manifest file does not exist: ${file.url}.`);
+  } catch (error) {
+    fail(\`Manifest file is missing or its Git blob size could not be read: \${file.url} (\${error.message}).\`);
   }
 }
 
