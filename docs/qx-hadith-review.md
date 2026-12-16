@@ -521,3 +521,13 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **3840 (Chapter 63):** Replaced the English fallback with the Bengali translation of Ibn ‘Abbas's brief report quoting his father in the pre-Islamic period. Source: https://www.hadithbd.com/hadith/bukhari/3840
 - **3846 (Chapter 63):** Replaced the English fallback with the Bengali translation of ‘Aishah's report about the Battle of Bu‘ath preceding the Prophet's migration to Madinah and its role in the Ansar's acceptance of Islam. Source: https://www.hadithbd.com/hadith/bukhari/3846
 - **Validation:** Updated `bn_source` on all seven records and removed only their stale Bengali `TEXT_EMPTY` issues. Arabic, English, sanad, grades, numbering and references were not changed.
+
+
+## 4.18 — Bukhari Chapters 77, 78 and 87: five Bengali fallback/secondary-chain corrections (2026-12-16)
+
+- **5944 (Chapter 77):** Replaced the English fallback with the Bengali translation of Abu Hurairah's report that the evil eye is real and tattooing is prohibited. Source: https://www.hadithbd.com/hadith/bukhari/5944
+- **5944.2 (Chapter 77):** The Arabic is a second report from ‘Abdullah through Umm Ya‘qub, not the previous chapter hadith that had been auto-filled into Bengali. Replaced it with a concise translation of Sufyan's source note. Source: https://www.hadithbd.com/hadith/bukhari/5944
+- **6150 (Chapter 78):** Replaced the English fallback with the Bengali translation of ‘Aishah's report about Hassan ibn Thabit asking permission to respond to the pagans in verse, followed by Hisham ibn ‘Urwah's note. Matched to HadithBD Islamic Foundation 5719 (international number 6150). Source: https://www.hadithbd.com/hadith/bukhari-ifa/5719
+- **6895.2 (Chapter 87):** Replaced the auto-filled Bengali text with Ibn ‘Abbas's short secondary report: he heard the Prophet ﷺ say the same as the preceding report about the blood-money equality of the little finger and thumb. Source: https://www.hadithbd.com/hadith/bukhari/6895
+- **6908.2 (Chapter 87):** Replaced unrelated auto-filled Bengali text with ‘Urwah's report that al-Mughirah ibn Shu‘bah related ‘Umar's consultation with the Companions about a woman's miscarriage. Source: https://www.hadithbd.com/hadith/bukhari/6908
+- **Validation:** Updated `bn_source` and removed only the stale Bengali `TEXT_EMPTY` issues on these five records. Arabic, English, sanad, grades, numbering and references were not changed.
