@@ -123,7 +123,8 @@
   - [ ] Runtime: first install-এর সময় network drop, incomplete core cache, online ফিরলে retry/update এবং offline navigation পরীক্ষা।
   - **Blocker:** browser DevTools/Android airplane-mode runtime নেই; cache-first/offline cold-start acceptance pending।
 - [ ] **55.** Android Studio থেকে APK build।
-  - **Release alignment (2026-12-16):** `index.html`, `sw.js` cache key, `update.json`, Android `versionCode`/`versionName` ও CI artifact label একসঙ্গে `2.0.363`-এ bump করা হয়েছে; PWA manual updater যেন নতুন release শনাক্ত করে এবং নতুন SW cache আলাদা থাকে.
+  - **Release alignment (2026-12-16):** `index.html`, `sw.js` cache key, `update.json`, Android `versionCode`/`versionName` ও CI artifact label একসঙ্গে `2.0.364`-এ bump করা হয়েছে; PWA manual updater যেন নতুন release শনাক্ত করে এবং নতুন SW cache আলাদা থাকে.
+  - **Follow-up release alignment (2026-12-16):** 2.0.363 ইতিমধ্যে deploy/update channel-এ যাওয়ার পর Cloud Sync ও Download Manager-এর নতুন fixes যোগ হওয়ায় একই version-এ আটকে না রেখে PWA/SW/Android version একসঙ্গে `2.0.364` করা হয়েছে; আগের 2.0.363 artifact history হিসেবে রাখা হয়েছে.
   - **Latest CI build passed (run `49798144727`, commit `24ee6a9`):** JavaScript syntax, Quran/theme validators, Android bundle assertions, SDK setup, Capacitor sync, Gradle `assembleDebug` ও artifact upload সফল। Artifact `Quranix-v2.0.363-debug-apk` (11,357,309 bytes; SHA-256 `aecc0b7c8b673c225c8bbb444d3e3d96e330eca9a2f155158f74ea4da39fb8a4`).
   - **Manifest CI passed (run `49798170784`, commit `36d2297`):** update manifest version, সব file-এর Git blob byte count ও total size validation সফল.
   - [ ] Runtime: APK install-launch, package ID/version on device এবং PWA upgrade/install পরীক্ষা।
