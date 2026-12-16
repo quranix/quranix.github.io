@@ -173,8 +173,9 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
     });
   }
   async function driveFetch(url,options){
-    if(!driveToken) await getDriveToken();
     if(typeof navigator!=="undefined" && navigator.onLine===false) throw new Error("ইন্টারনেট সংযোগ নেই। অনলাইনে এসে আবার চেষ্টা করুন।");
+    if(!driveToken) await getDriveToken();
+    if(typeof navigator!=="undefined" && navigator.onLine===false) throw new Error("ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়েছে। অনলাইনে এসে আবার চেষ্টা করুন।");
     let response;
     try{
       response=await fetch(url,Object.assign({},options||{},{headers:Object.assign({},(options&&options.headers)||{},{Authorization:"Bearer "+driveToken})}));
@@ -307,13 +308,18 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
     }finally{busy=false;emit();}
   }
   async function signOut(){
-    if(isNative()){
-      const plugin=nativePlugin();
-      if(plugin && typeof plugin.signOut==="function") await plugin.signOut();
-    }else if(driveToken && window.google && window.google.accounts && window.google.accounts.oauth2){
-      window.google.accounts.oauth2.revoke(driveToken,()=>{});
+    try{
+      if(isNative()){
+        const plugin=nativePlugin();
+        if(plugin && typeof plugin.signOut==="function") await plugin.signOut();
+      }else if(driveToken && window.google && window.google.accounts && window.google.accounts.oauth2){
+        window.google.accounts.oauth2.revoke(driveToken,()=>{});
+      }
+    }finally{
+      user=null;driveToken=null;tokenClient=null;lastDataSignature=null;autoBackupPending=false;
+      if(autoBackupTimer){clearTimeout(autoBackupTimer);autoBackupTimer=null;}
+      emit();
     }
-    user=null;driveToken=null;tokenClient=null;lastDataSignature=null;autoBackupPending=false;emit();
   }
   function renderAccount(container){
     if(!container) return;
