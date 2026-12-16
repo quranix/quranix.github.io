@@ -6,6 +6,60 @@
 **নোট:** এটি কথোপকথন থেকে উদ্ধার করা সারাংশ; প্রতিটি item-এর বর্তমান
 repository status আলাদাভাবে যাচাই করা হয়নি।
 
+## ০.১ বর্তমান source snapshot — 2026-12-16
+
+এই অংশটি বর্তমান `main` branch-এর code inspection থেকে তৈরি। নিচের পুরোনো কথোপকথন, branch/commit reference, task register ও phase status-গুলো ঐতিহাসিক নোট; এই snapshot-এর সঙ্গে বিরোধ হলে বর্তমান source এবং সংশ্লিষ্ট নতুন verification log-কে অগ্রাধিকার দিতে হবে।
+
+### Release/source alignment
+- `index.html`: `v2.0.353`
+- `sw.js`: `quranix-v2.0.353`
+- `update.json`: `v2.0.353`, 40-file manifest
+- Android: `versionCode 353`, `versionName 2.0.353`
+- সতর্কতা: version label v2.0.353 থাকলেও `main`-এ ওই release label-এর পরেও source commits হয়েছে। তাই এই version string-কে সব পরবর্তী source edit-এর deployed/released status হিসেবে ধরা যাবে না।
+
+### বর্তমান JavaScript loading order
+`index.html`-এ source order:
+1. `quran-data.js`
+2. `data/topics-dictionary.js`
+3. `data/district.js`
+4. `js/quran.js`
+5. `js/tafsir.js`
+6. `js/download-manager.js`
+7. `data/hadith.js`
+8. `js/core.js`
+9. `js/apps.js`
+10. `js/cloud-sync.js`
+11. `js/mushaf.js`
+
+CSS order: `css/settings.css` → `css/features.css`।
+
+### Current module ownership
+- Quran reader: `js/quran.js`; Mushaf renderer: `js/mushaf.js`; Tafsir page: `js/tafsir.js`।
+- Shared navigation/search, Profile ও detailed Stats: `js/core.js`।
+- Tracker, app tools এবং Local Backup/Restore popup/import/export: `js/apps.js`।
+- Google sign-in, Drive authorization ও Cloud Backup/Restore: `js/cloud-sync.js`।
+- Download queue, offline packages ও IndexedDB content store: `js/download-manager.js`।
+- Hadith catalog/loader: `data/hadith.js`; six collections-এর chapter data: `data/hadith/<collection>/`।
+
+### Current offline/storage facts
+- Service Worker: 27 core assets, 30 lazy assets; lazy asset প্রথম ব্যবহারে cache হতে পারে এবং পরবর্তী update-এ আগে cache হওয়া asset revalidate হয়।
+- Full-surah audio cache আলাদা: `quranix-full-surah-audio-v1`; Android bundle-এ audio files নয়, manifest কপি হয়।
+- Android preparation `data/hadith/` ও `data/districts/` বাদ দেয়।
+- Indo-Pak Mushaf data/font lazy assets; Madina data/font user Download Manager দিয়ে download করলে `quranix-content` IndexedDB-তে রাখা হয়।
+- Tafsir data flow: cache → local downloaded package → CDN fallback।
+- Cloud authentication ও Drive authorization আলাদা; Drive access token `js/cloud-sync.js`-এর memory-তে থাকে। Auto-backup preference key `qx_cloud_auto_backup_v1`; auto-backup opt-in।
+
+### 2026-12-16 Profile/Stats/Backup UI source updates
+- `js/core.js`: Profile grouping, detailed Stats layout ও Quran progress bar।
+- `js/apps.js`: Local Backup/Restore ও Cloud Backup section-এর popup layout।
+- `js/cloud-sync.js`: Google Account, Drive permission, Auto Backup ও manual Cloud Backup/Restore controls।
+- সংশ্লিষ্ট source commits: `13c6b75`, `448a3d0`, `2aaad70`, `9e8b06f`, `323df05`।
+- JavaScript syntax checks pass করেছে; browser/mobile visual testing এবং local/cloud end-to-end Backup/Restore test এখনো সম্পন্ন বলে নথিভুক্ত নয়। এই UI edits-এর জন্য release version/cache bump হয়েছে—এমন দাবিও করা হচ্ছে না।
+
+### Current Hadith metadata audit
+2026-12-16-এর metadata recheck `docs/implementation/qx-hadith-review.md`-এর section 0.1-এ আছে। ছয় collection-এর chapter count, ID/title mapping ও total record count consistency pass করেছে। এটি source freshness বা প্রতিটি Arabic-empty/schema-flagged record-এর text verification নয়।
+
+---
 ------------------------------------------------------------------------
 
 ## ১. স্থায়ী Development Rules
@@ -960,7 +1014,7 @@ source ও function পুনরায় যাচাই করতে হবে।
 -   [x] Completed and validated
 -   \[!\] Needs review / blocked
 
-**বর্তমান অবস্থা (2026-12-05):**
+**ঐতিহাসিক status snapshot (2026-12-05; বর্তমান status নয়):**
 
 ### Phase 1 --- Navigation & Page Structure
 
