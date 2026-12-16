@@ -155,5 +155,6 @@ Global Search কেবল Home ও More থেকে খোলা হবে। 
 - IMPLEMENTATION-ROADMAP.md: UI/navigation/settings specification এবং implementation structure map।
 - REPOSITORY-INTEGRITY-PHASES.md-এর `Reading App — Source Ownership & Improvement Backlog` অংশ: Quran reader, Mushaf, Tafsir ও reading experience-এর pending improvement requirements।
 - DEVELOPMENT Guide.md: development setup, scripts, build ও validation instructions।
-- implementation/ ও source/: প্রয়োজনীয় technical audit evidence এবং source/provenance references।
+- docs/ root: project rules, pending list, roadmap, development guide ও technical audit evidence।
+- source/: প্রয়োজনীয় source/provenance references।
 - Git commit history: completed source changes-এর ইতিহাস। আলাদা Changelog বা duplicate completed-task register নয়।
