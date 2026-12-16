@@ -248,6 +248,10 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
             return result;
         }
 
+        long expectedBytes = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getLong(idKey(number) + "_bytes", 0L);
+        result.put("expectedBytes", expectedBytes);
+
         Cursor cursor = null;
         try {
             cursor = manager().query(new DownloadManager.Query().setFilterById(id));
@@ -276,7 +280,9 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
                 Uri uri = manager().getUriForDownloadedFile(id);
                 // The file must really open and match the recorded size.
                 long actual = uri == null ? -1L : openedSize(uri);
-                if (uri != null && actual > 0 && (total <= 0 || actual == total)) {
+                if (uri != null && actual > 0 &&
+                        (expectedBytes <= 0 || actual == expectedBytes) &&
+                        (total <= 0 || actual == total)) {
                     uriString = uri.toString();
                     getContext().grantUriPermission(
                             getContext().getPackageName(),
@@ -316,12 +322,14 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
         String scheme = sourceUri == null ? null : sourceUri.getScheme();
         String host = sourceUri == null ? null : sourceUri.getHost();
         String path = sourceUri == null ? null : sourceUri.getPath();
+        long expectedBytes = call.getLong("expectedBytes", 0L);
         if (number < 1 || number > 114 || fileName == null ||
                 !fileName.toLowerCase(Locale.ROOT).endsWith(".mp3") ||
                 fileName.contains("/") || fileName.contains("\\") ||
+                expectedBytes <= 0 ||
                 !"https".equalsIgnoreCase(scheme) ||
                 !"quranix.github.io".equalsIgnoreCase(host) ||
-                path == null || !path.startsWith("/audio/")) {
+                path == null || !path.equals("/audio/" + fileName)) {
             call.reject("অডিও ডাউনলোডের তথ্য সঠিক নয়");
             return;
         }
@@ -368,6 +376,7 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
                     .edit()
                     .putLong(idKey(number), id)
                     .putString(idKey(number) + "_file", fileName)
+                    .putLong(idKey(number) + "_bytes", expectedBytes)
                     .apply();
 
             call.resolve(inspect(id, number, fileName));
@@ -427,6 +436,7 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
             prefs.edit()
                     .remove(idKey(number))
                     .remove(idKey(number) + "_file")
+                    .remove(idKey(number) + "_bytes")
                     .apply();
             JSObject result = new JSObject();
             result.put("removed", id > 0);
