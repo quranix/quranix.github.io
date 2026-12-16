@@ -960,3 +960,12 @@ Record-level verification ও প্রয়োজনীয় correction-এর pend
 - **1438:** Restored the missing Arabic chain and matn, and corrected the unrelated English fallback. Source: [Sunnah.com Tirmidhi 1438](https://sunnah.com/tirmidhi/17/20).
 - **1455:** Replaced the pending Bengali translation with a rendering of Ibn ‘Abbas’s report about the ruling concerning intercourse with an animal and Abu ‘Eisa’s source note. Source: [Sunnah.com Tirmidhi 1455](https://sunnah.com/tirmidhi:1455).
 - **Validation:** Chapter 17 record count unchanged. These four records now have non-empty Arabic/Bengali/English fields and zero schema flags. Tirmidhi Arabic-empty 46 → 45; schema-flagged 48 → 43. Six-collection totals: Arabic-empty 135; schema-flagged 223.
+
+
+## 4.69 — Tirmidhi 1425.2, 1433.2, 1433.3, 1904.2, 1904.3, 2048 and 2065: complete Bengali translations (2026-12-16)
+
+- **1425.2:** Translated the Asbat ibn Muhammad → al-A'mash alternate route and its note that this version appears more correct than the preceding route. Source: [Sunnah.com Tirmidhi 1425](https://sunnah.com/tirmidhi/17).
+- **1433.2 and 1433.3:** Replaced inherited full-report Bengali text with chain-specific translations. The 1433.2 entry now identifies the Malik route from Abu Hurairah and Zayd ibn Khalid; 1433.3 includes the Layth route and Abu 'Eisa's extended clarification distinguishing the two reports and correcting Ibn 'Uyaynah's conflation. Source: [Sunnah.com Tirmidhi 1433](https://sunnah.com/tirmidhi/17).
+- **1904.2 and 1904.3:** Added separate translations for the Ibn 'Umar route about being dutiful to one's maternal aunt, and the Abu Bakr ibn Hafs route that omits Ibn 'Umar from the chain. Preserved Abu 'Eisa's preference for the latter chain. Sources: [Sunnah.com Tirmidhi 1904b](https://sunnah.com/tirmidhi/27/9) and [Tirmidhi 1904c](https://sunnah.com/tirmidhi:1904c).
+- **2048 and 2065:** Translated the Ibn 'Abbas report on treatments and ithmid kohl, and the Abu Khizamah report on ruqyah, medicine and divine decree, including the source's chain variants and grading. Sources: [Sunnah.com Tirmidhi 2048](https://sunnah.com/tirmidhi:2048) and [Tirmidhi 2065](https://sunnah.com/tirmidhi:2065).
+- **Validation:** Chapters 17, 27 and 28 record counts unchanged. All seven repaired Bengali fields are non-empty and their stale Bengali TEXT_EMPTY flags were removed. Tirmidhi schema-flagged records: 43 → 36; Arabic-empty remains 45. Six-collection schema-flagged total: 223 → 216; Arabic-empty remains 135.
