@@ -11,7 +11,9 @@
 - **Task 03:** Reproducible generator এখনো তৈরি হয়নি। Source snapshots ও redistribution clearance নিশ্চিত না করে generator দিয়ে live API থেকে কুরআনের অনুবাদ পুনরায় bundle করা হবে না।
 - **Task 04:** Structural validator আছে এবং আগের audit-এ 114 surah/6,236 aligned entries ও Arabic comparison-এ 0 mismatch নথিভুক্ত। Bengali authoritative snapshot comparison এখনো বাকি; task open।
 - **Task 16:** Android JSON backup VIEW/SEND intent handoff source implementation যোগ করা হয়েছে; actual Android runtime round-trip Task 17-এ।
-- **Task 05–07:** ইচ্ছাকৃতভাবে চালানো হয়নি। Source/asset কাজ শেষ হলে size update ও validation একবারে হবে।
+- **Task 05–06:** ইচ্ছাকৃতভাবে চালানো হয়নি। Source/asset কাজ শেষ হলে size update ও manifest validation একবারে হবে।
+- **Task 07 validation progress:** GitHub Actions run `49860997497`-এ dependency install ও সব tracked JS syntax checks pass করেছে। Quran structural validator pass (114 surah / 6,236 aligned ayahs), theme contrast validator pass (8 presets, WCAG AA); update-manifest validator fail করেছে কারণ আগের finalization-এর পর `index.html`, `js/core.js`, `js/apps.js`, `manifest.json`, `quran-data.js`, `css/library.css`-এর Git blob size এবং total size stale। নির্দেশ অনুযায়ী Task 05-এর আগে size আপডেট করা হয়নি; তাই এই CI run-এ Android bundle/APK build ধাপগুলো skip হয়েছে।
+- **Task 07:** Quran/theme/syntax checks pass; full `npm test` এখনো fail, কারণ update-manifest size mismatch finalization পর্যন্ত unresolved।
 
 ## P0 — Release blockers
 
