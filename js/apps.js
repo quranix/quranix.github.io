@@ -4301,7 +4301,14 @@ function qxHandleShareTarget(){
     if(exportButton) exportButton.onclick=function(){
       if(typeof exportUserBackup==='function') exportUserBackup();
     };
-    if(importButton && fileInput) importButton.onclick=function(){ fileInput.click(); };
+    if(importButton && fileInput) importButton.onclick=function(){
+      window.qxShowConfirm(
+        'এই ব্যাকআপে থাকা সংশ্লিষ্ট ব্যক্তিগত ডেটা বর্তমান ডিভাইসের একই ডেটার জায়গায় বসবে। এতে বুকমার্ক, নোট, পড়ার অগ্রগতি, হিফজ/হাদিসের অগ্রগতি, খতম প্ল্যান, তাসবিহ, Tracker, নামাজের সময়/অ্যালার্ট, পছন্দ ও Mushaf-এর layout/page-এর মতো সংরক্ষিত তথ্য বদলে যেতে পারে। ব্যাকআপে কোনো ক্ষেত্র না থাকলে সেই বর্তমান ক্ষেত্রটি অপরিবর্তিত থাকবে। Restore-এর আগে বর্তমান ডিভাইসের ডেটার আলাদা Backup ডাউনলোড করে রাখুন।',
+        function(){ fileInput.click(); },
+        null,
+        { title:'বর্তমান ডেটা প্রতিস্থাপন হতে পারে', okLabel:'ফাইল বাছাই করুন', danger:true }
+      );
+    };
     if(fileInput) fileInput.onchange=function(e){
       var file=e.target.files && e.target.files[0];
       if(file && typeof importUserBackup==='function') importUserBackup(file,function(){ closePopup(); });
