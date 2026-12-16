@@ -37,8 +37,9 @@
 - [ ] **06.** Fresh install থেকে update পরীক্ষা।
   - [x] Source review: নতুন origin-এ previous app cache/marker না থাকলে Service Worker `CORE_ASSETS` batch করে precache করে; required asset ব্যর্থ হলে নতুন cache delete করে install fail, সব সফল হলে marker লিখে `skipWaiting()` করে।
   - [x] Source review: install-এর পর app `index.html` version ও `update.json` version compare করে; same version-এ update নেই, higher version-এ PWA manual prompt ও normal browser auto-update path।
-  - [x] Manifest cross-check: ২৮টি `CORE_ASSETS` entry-র মধ্যে root `./` বাদে বাকি ২৭টিই ৪১-entry update manifest-এ আছে; declared `size_bytes` ও file bytes sum দুটোই 9,018,690; HTML ও manifest version দুটোই `v2.0.362`।
-  - [x] Source review: update worker path/origin/scope, core asset coverage, duplicate URL ও expected byte count validate করে; নতুন cache staged হয়, failure-এ staged cache delete হয়।
+  - [x] Manifest cross-check: ২৮টি `CORE_ASSETS` entry-র মধ্যে root `./` বাদে বাকি ২৭টিই ৪১-entry update manifest-এ আছে; corrected declared `size_bytes` ও file bytes sum দুটোই 9,019,319; HTML, SW cache ও manifest version তিনটিই `v2.0.362`.
+  - [x] CI failure diagnosis: run `49790614543`-এ `js/apps.js` 83 byte এবং `js/tafsir.js` 546 byte mismatch ধরা পড়ে; `update.json`-এ দুই file byte count ও total +629 byte সংশোধন করা হয়েছে.
+  - [ ] CI rerun `49791062433`: manifest validator সম্পন্ন হয়ে pass নিশ্চিত করা.  - [x] Source review: update worker path/origin/scope, core asset coverage, duplicate URL ও expected byte count validate করে; নতুন cache staged হয়, failure-এ staged cache delete হয়।
   - [ ] Runtime: cleared site data/fresh profile → online install → SW install/activate/controller → core assets cached → app reload/offline cold start; same-version manifest-এ false update এবং higher-version manifest-এ correct update prompt পরীক্ষা।
   - [ ] Runtime: install-এর সময় core asset 404/network failure, quota/storage failure ও first-load network loss; partial cache cleanup এবং retry/fresh install recovery পরীক্ষা।
   - [ ] Runtime: পুরোনো staged app version থেকে current manifest-এ browser auto-update/PWA manual update, controller change ও post-update offline launch পরীক্ষা।
