@@ -15,48 +15,12 @@
 
 ---
 
-## Phase 0 — বর্তমান source-verified baseline ও resolved findings (2026-12-15)
-
-এখানে বর্তমান `main`-এ যাচাইকৃত অবস্থা, সংশোধিত finding এবং এখনো খোলা ঝুঁকি আলাদা করে রাখা হয়েছে।
-
-### PWA / Update
-- PWA updater fix commits `72b9307`, `abbf3b2`, `a8e0abd` ও `97b7ce4`-এ `CORE_ASSETS`-এর ২৬টি বাস্তব asset manifest-এ রাখা হয়েছে; এখন ৪০টি file আছে। সর্বশেষ manifest size sum 8,975,774 bytes।
-- Manual updater manifest-এর core asset coverage, duplicate path, scope/path ও total size preflight-এ যাচাই করে; downloaded file-এর byte count না মিললে update reject করে। Client-side validator ও `npm run validate:update` schema/path/duplicate/file-size/total-size/version/core-asset coverage পরীক্ষা করে; GitHub Actions run `49609092494` সফল।
-- `LAZY_ASSETS`-এ থাকা অনুপস্থিত `images/mushaf-indopak-plain.svg.gz` reference সরানো হয়েছে; plain SVG repository-তে আছে এবং Android preparation script compressed file না পেলে plain SVG রাখে। Manual update-এ আগে cache হওয়া lazy assets ETag/Last-Modified দিয়ে revalidate হয়।
-- `sw.js` cache, `index.html` app version ও `update.json` version—তিনটিই `v2.0.353`; Android Gradle versionCode/versionName-ও 353 / 2.0.353।
-
-### Tafsir / Mushaf / Hadith
-- Tafsir-এর `say()` error handler থেকে undefined `ttsStopAll()` call সরানো হয়েছে; commit v2.0.348। Runtime loading/error-flow test এখনো বাকি।
-- Mushaf-এর nested `showPage()`-এর জন্য `window.qxShowMushafPage` public API যোগ করা হয়েছে এবং `js/core.js`-এর চারটি restore call নতুন API-তে নেওয়া হয়েছে; commit v2.0.348। Runtime resume/back test এখনো বাকি।
-- `QX_HADITH`-এর repository-wide definition/source পাওয়া যায়নি; `data/hadith.js`-এর দুই ব্যবহারই `typeof` guard-এ আছে। অতিরিক্ত title/topic না দেখালেও ReferenceError হয় না; metadata source না পাওয়া পর্যন্ত fallback-ই রাখা হয়েছে।
-- Bukhari-র ৯৮টি chapter file record-level parse করে গোনা হয়েছে: মোট ৭,৫৮৯; প্রতিটি file header-এর count মিলে। `chapters.json`-এর সব `hadith_count` শূন্য ছিল—সেগুলো সংশোধন করে ৯৮টি count-এর যোগফল ৭,৫৮৯ করা হয়েছে (commit `1f0084d`); PWA manifest-এ ফাইলটি যোগ করা হয়েছে।
-- ছয়টি collection-এর ৩৩৭টি chapter file-এর record-level count যোগফল ৩৪,৩২৯; প্রতিটি collection-এর যোগফল `meta.json` ও `chapters.json` total-এর সঙ্গে মেলে। Tirmidhi-র চারটি ভুল file-header count (chapter 32, 35, 39, 43) প্রকৃত count অনুযায়ী সংশোধন করা হয়েছে (v2.0.347)।
-- Arabic-empty record: Bukhari ৯, Abu Dawud ০, Ibn Majah ৫, Muslim ০, Nasai ৮৬, Tirmidhi ৭৪—মোট ১৭৪। পুরোনো Tirmidhi ৭৬ বনাম ৭৪ অসঙ্গতি মিটেছে: বর্তমান count ৭৪।
-- `text_schema_issues`-যুক্ত record: Bukhari ৬২, Abu Dawud ০, Ibn Majah ১০, Muslim ০, Nasai ১১২, Tirmidhi ১২৯—মোট ৩১৩। পুরোনো audit-এর Bukhari ৬৩/মোট ৩১৪ বর্তমান record-level count-এ ১ বেশি ছিল।
-- তিনটি metadata file-এর `generatedAt` পুরোনো: Ibn Majah, Muslim ও Nasai—2026-05-13। Report-এর record-level counts 2026-12-15-এ আপডেট হয়েছে; source/license ও integration-এর কিছু অংশ historical snapshot হিসেবে রয়ে গেছে।
-
-### Apps / Android / Repository
-- `js/apps.js`-এর Word-by-Word dictionary-তে পাঁচটি duplicate key ছিল; প্রতিটির সর্বশেষ কার্যকর value রেখে duplicate সরানো হয়েছে (v2.0.349)।
-- `setMode`, `openSurah`, `openJuz`, `triggerPrayerAlert`-এর wrapper assignment আছে; source review-এ এগুলো navigation/history ও app-badge behavior-এর intentional wrapper, immediate scope bug পাওয়া যায়নি।
-- Tracker iframe-এর `qxTrackerSource` থেকে hard-coded GitHub Pages `<base>` সরানো হয়েছে; relative font path এখন parent app origin অনুসরণ করে।
-- Android manifest-এ `android:allowBackup="true"`।
-- Root `.gitignore` যোগ হয়েছে; `node_modules`, generated `www`, Gradle/build output, IDE files, local signing artifacts ও `.env` ignore করে।
-- Git tree-র মোট tracked file size 821,033,124 bytes (783 MiB); `audio/` 679,611,525 bytes; `data/` 130,013,120 bytes। GitHub API repository size 736,894 KB। GitHub Pages published-site maximum 1 GB; বর্তমান tree-তে প্রায় 241 MiB theoretical headroom আছে।
-
----
-
 ## Phase 0 — Findings Revalidation & Baseline
 
 - [ ] `docs/documentation/QURANIX-MASTER-DOCUMENT.md`-এর অসমাপ্ত checklist এবং 2026-12-09-এর `docs/implementation/reading-app-improvements.md` ও সংশ্লিষ্ট commit checklist-এর সঙ্গে বর্তমান findings মিলিয়ে দেখা; পুরোনো checklist-এর প্রতিটি item বর্তমান code-এ verify করা।
 - [ ] প্রতিটি finding-কে Confirmed Bug, Data Integrity, Code Quality, Security/Privacy অথবা Runtime-only Verification হিসেবে শ্রেণিবদ্ধ করা।
 
 ## Phase 1 — PWA Update & Cache Integrity
-
-### 1.1 Update manifest বনাম Service Worker asset inventory
-
-
-### 1.2 File size ও manifest validation
-
 
 ### 1.3 Update regression
 
@@ -102,17 +66,6 @@
 - [ ] Arabic, Bengali, English, sanad, grade ও reference—কোন field পরিবর্তিত হয়েছে তা প্রতিটি পরিবর্তনে নথিভুক্ত।
 - [ ] পরিবর্তনের পরে flagged count ও data integrity পুনরায় গণনা।
 
-### 3.3 `QX_HADITH` metadata — যাচাই সম্পন্ন
-
-- Repository-wide search ও বর্তমান tree inspection-এ কোনো global `QX_HADITH` declaration বা source file পাওয়া যায়নি।
-- `data/hadith.js`-এর দুই use site `typeof QX_HADITH !== 'undefined'` guard-এ; missing global-এর কারণে runtime ReferenceError হয় না।
-- `extra` না থাকলে card title/topic section তৈরি হয় না—এটি safe fallback। Source evidence ছাড়া metadata তৈরি করা হবে না।
-- **ফলাফল:** কোনো code change প্রয়োজন নেই; metadata source অনুপস্থিত থাকাই সীমাবদ্ধতা, confirmed crash নয়।
-
-### 3.4 Chapter metadata consistency
-
-- ছয়টি collection-এর `meta.json` ও `chapters.json`-এর chapter সংখ্যা, ID, English/Bengali title এবং record-count sum 2026-12-16-এ পুনরায় তুলনা করা হয়েছে; সবগুলো মিলে। `generatedAt` source-generation date হওয়ায় ঐতিহাসিক তারিখ হিসেবে রাখা হয়েছে; audit date দিয়ে বদলানো হয়নি। বিস্তারিত `docs/implementation/qx-hadith-review.md`-এর 0.1 অংশে।
-
 ### 3.5 Hadith audit documentation
 
 - [ ] `docs/implementation/qx-hadith-review.md`-এ প্রতিটি পরিবর্তনের date, exact record, file, before/after, source URL/page, verification status ও commit যোগ করা।
@@ -127,21 +80,11 @@
 - [ ] সংশ্লিষ্ট শব্দের lookup, diacritics stripping ও prefix fallback regression test।
 - [ ] Dictionary change-এ unrelated translation entry হারায়নি তা যাচাই।
 
-### 4.2 Function reassignment wrappers — source review complete
-
-- `setMode`-এর wrapper in-app navigation state/history update করে তারপর original `setMode` call করে।
-- `openSurah` ও `openJuz` wrapper reader history state push করে, তারপর `js/quran.js`-এর async original function call করে; original function-এ `this` dependency দেখা যায়নি।
-- `triggerPrayerAlert` wrapper original alert call-এর return value বজায় রেখে hidden app-এর badge দেখায়।
-- এগুলো deliberate feature wrappers; source inspection-এ এখনই refactor করার মতো scope/closure defect পাওয়া যায়নি। Runtime regression test এখনো বাকি।
+### 4.2 Function reassignment wrappers
 
 - [ ] Mode switch, Surah open, Juz open ও prayer alert regression test।
 
-### 4.3 Variable scope/redeclaration — source review complete
-
-- `data`, `low`, `start`, `end`, `k` একাধিক জায়গায় পাওয়া গেছে, কিন্তু relevant uses পৃথক function scope-এ; একই function-এ থাকা `var k` reuse-ও sequential loop accumulator হিসেবে ব্যবহৃত।
-- `parseEpub()`-এ `data` এক function scope-এ পুনর্ব্যবহৃত হলেও image entry iteration শেষ হওয়ার পরে spine entry পড়ার সময় নতুন value assign হয়; inspected flow-এ accidental overwrite পাওয়া যায়নি।
-- `getFs` identifier বর্তমান `js/apps.js` বা `js/core.js`-এ পাওয়া যায়নি।
-- **ফলাফল:** কোনো variable rename/refactor প্রয়োজন প্রমাণিত হয়নি; code unchanged। Runtime feature regression test এখনো বাকি।
+### 4.3 Variable scope/redeclaration
 
 - [ ] সংশ্লিষ্ট feature regression test।
 
@@ -149,24 +92,8 @@
 
 ### 5.1 Tracker iframe offline asset resolution
 
-- Source review: `index.html`-এর Tracker `iframe.srcdoc`-এ কোনো `<base href>` নেই; Tracker document-এর relative URL embedding app document-এর base URL অনুসরণ করে।
-- Tracker srcdoc-এ একমাত্র external asset reference `fonts/hind-siliguri-400.woff`; ফাইলটি repository-তে আছে। `scripts/prepare-android-web.mjs` Android bundle-এ সম্পূর্ণ `fonts/` folder কপি করে।
-- `capacitor.config.json`-এ `webDir: "www"`; preparation script `www/` তৈরি করে। Source-level path review-এ Tracker font-এর missing asset বা hard-coded web-host dependency পাওয়া যায়নি।
-- `srcdoc` same-origin context-এ চলে; Tracker-এর localStorage এবং parent-window bridge source-এ ব্যবহৃত আছে।
-- **সীমাবদ্ধতা:** Android APK-তে airplane-mode runtime test করা হয়নি; তাই offline rendering ও data persistence-কে এখনো runtime-verified বলা যাচ্ছে না।
-
 - [ ] Android offline অবস্থায় Tracker font ও assets load হয় কি না runtime পরীক্ষা।
 - [ ] Tracker-এর localStorage/data bridge ও existing functionality Android runtime-এ পরীক্ষা।
-
-### 5.2 Android Auto Backup privacy
-
-- `android/app/src/main/AndroidManifest.xml`-এ `android:allowBackup="true"`; `fullBackupContent` ও `dataExtractionRules` নেই। `android/variables.gradle`-এ `targetSdkVersion = 37`।
-- `android/app/src/main/res/xml/`-এ `backup_rules.xml` ও `data_extraction_rules.xml` নেই। Android-এর default Auto Backup policy তাই কার্যকর; cloud backup/device transfer-এর জন্য app-নির্দিষ্ট include/exclude policy নেই।
-- `MainActivity.resolveDriveAuthorization()` access token Capacitor response-এ JS-এ ফেরত দেয়। `js/cloud-sync.js`-এ `driveToken` কেবল in-memory variable; `localStorage`/IndexedDB/file-এ token লেখার code পাওয়া যায়নি।
-- Native Google account sign-in `QuranixGoogleAuthPlugin`-এ AndroidX Credential Manager দিয়ে হয়; plugin code credential/token নিজে স্থায়ীভাবে সংরক্ষণ করে না। Credential state Google/Android credential service পরিচালনা করে।
-- `js/cloud-sync.js`-এ `qx_cloud_auto_backup_v1` নামে localStorage key-তে শুধু auto-backup on/off preference রাখা হয়; এটি OAuth token নয়।
-- WebView `localStorage`/IndexedDB এবং app-এর user data Android Auto Backup-এ বাস্তবে কীভাবে অন্তর্ভুক্ত হচ্ছে, তা device restore test ছাড়া নিশ্চিত নয়।
-- **সিদ্ধান্ত:** `allowBackup` এখনই বন্ধ করা বা blanket exclusion যোগ করা হবে না। Token persistence পাওয়া যায়নি বলে token-নির্দিষ্ট exclusion-এরও প্রমাণিত প্রয়োজন নেই; কিন্তু user data restore অক্ষত রাখার নীতি নির্ধারণ ও device test ছাড়া backup policy পরিবর্তন ঝুঁকিপূর্ণ।
 
 ### 5.3 Asset cleanup
 
@@ -181,9 +108,7 @@
 
 ### 6.1 Static checks
 
-- [ ] সব `js/*.js`, `data/*.js` ও `sw.js` syntax check।
-- [ ] `index.html`-এর static HTML asset references এবং linked CSS `url()` paths resolve হয়েছে; JavaScript-generated/dynamic asset references এখনো যাচাই করতে হবে।
-- [ ] Hadith six collections-এর parse, record count, duplicate ও reference consistency check।
+- [ ] JavaScript-generated/dynamic asset references resolve হয় কিনা যাচাই।
 
 ### 6.2 Browser/PWA runtime
 

@@ -4195,7 +4195,6 @@ function qxHandleShareTarget(){
   }
   // ---- FONT ----
   function getFs(){ try{ return parseInt(localStorage.getItem('fs'))||30; }catch(e){ return 30; } }
-    function getFs(){ try{ return parseInt(localStorage.getItem('fs'))||30; }catch(e){ return 30; } }
 
   // ---- READING TYPOGRAPHY (Arabic/BN line-height, width, spacing) ----
   function qxGetTypography(){
