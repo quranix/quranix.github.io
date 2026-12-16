@@ -10,7 +10,13 @@
 - [ ] **62.** সব Pending Task শেষ ও Cross-check সম্পন্ন হওয়ার পর এই pending-list file delete করা।
 ## Cross-check List
 
-- [ ] **02.** Network Information API unsupported/unknown হলে update check ও download fail-closed behavior এবং user-facing message পরীক্ষা।
+- [ ] **02.** Network Information API unsupported/unknown হলে update check ও download fail-closed behavior-এর runtime পরীক্ষা।
+  - [x] Source review: update check-এ Wi-Fi/Ethernet ছাড়া API unsupported, unknown বা cellular—সব অবস্থায় manifest fetch হয় না; UI-তে Wi-Fi প্রয়োজন বার্তা দেখায়।
+  - [x] Source review: Download Manager-এর default Wi-Fi mode-এ unknown network এখন আর confirmation দিয়ে download শুরু করে না; স্পষ্ট error/toast দেখিয়ে block করে।
+  - [x] Source review: Audio download-এর fallback path-এও unknown network আর confirmation দিয়ে bypass করতে পারে না; স্পষ্ট error দেখিয়ে block করে।
+  - [x] Explicit user choice ব্যতিক্রম: Settings-এ Mobile Data চালু করলে বা Ask Every Time mode-এ user confirmation দিলে সেই user-authorized path বজায় থাকে।
+  - [ ] Browser/Android: Network Information API অনুপস্থিত, connection object অনুপস্থিত, type unknown, cellular, offline এবং Wi-Fi/Ethernet—প্রতিটি অবস্থায় update fetch ও audio/content download outcome এবং দৃশ্যমান message পরীক্ষা।
+  - **Blocker:** connected browser/Android runtime নেই; source-level fail-closed logic-কে runtime acceptance হিসেবে ধরা হয়নি।
 - [ ] **03.** Mobile data-তে প্রথমবার PWA খোলার সময় Service Worker registration হয় না; `online` event শুধু `update.json` পরীক্ষা করে। Wi-Fi ফেরার পরে reload করে registration ও offline cache recovery পরীক্ষা।
 - [ ] **04.** Wi-Fi, Ethernet, mobile data, offline ও unknown connection type—পাঁচ অবস্থায় update check, download, registration এবং cache preservation পরীক্ষা।
 - [ ] **05.** Browser/OS compatibility সীমাবদ্ধতা নথিভুক্ত; API support না থাকলে সর্বত্র Wi-Fi-only guarantee করা যাবে না।
