@@ -216,6 +216,11 @@
 - [ ] **46.** Tafsir success, loading, missing-data ও network-error states পরীক্ষা।
 - [ ] **47.** Mushaf Resume/Back ও page-position restoration পরীক্ষা।
 - [ ] **48.** Hadith search, chapter navigation ও detail display পরীক্ষা।
+  - [x] Source review: search QX Hadith-এর Arabic/Bengali/source/title, ছয় গ্রন্থের নাম ও chapter name খোঁজে; results escape করে render হয় এবং chapter metadata asynchronous load শেষে বর্তমান query-তে render হয়।
+  - [x] Source review: chapter data load path local package → bundled chapter JSON-like JS parse (execute নয়) ব্যবহার করে; metadata/schema, chapter ID range ও hadith row fields validate হয়; list 20-card pagination/IntersectionObserver ব্যবহার করে।
+  - [x] Source fix: book/chapter navigation async load চলাকালে user অন্য page বা chapter-এ গেলে পুরোনো Promise resolve হয়ে নতুন page overwrite করতে পারত; এখন view token দিয়ে stale book/chapter render বাতিল হয় এবং main Hadith/book-list navigation pending load invalidate করে।
+  - [ ] Runtime: six books search, Arabic/Bengali/source/title search, chapter name search, empty/no-result, offline package, bundled fallback, rapid book/chapter switching, Back ও detail card/bookmark/read actions পরীক্ষা।
+  - **Blocker:** browser/Android Hadith runtime ও offline package dataset নেই; race fix-কে runtime regression pass বলা হয়নি।
   - [x] Source review: global Hadith search topic/Arabic/Bengali/source text ও six-book/chapter names search করে; chapter metadata async load শেষে current query দিয়ে render হয়।
   - [x] Source review: six local books-এর chapter IDs/ranges normalize ও duplicate/out-of-range reject হয়; chapter load-এ downloaded local package আগে, পরে repository/online chunk fetch; parsed rows schema validate হয়।
   - [x] Source review: chapter reader title/reference, Arabic/Bengali/English, narrator/grade, bookmark/read/memorize/copy/share controls এবং previous/next detail navigation wiring আছে।
