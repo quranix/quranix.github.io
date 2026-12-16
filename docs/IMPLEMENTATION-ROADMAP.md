@@ -9,6 +9,7 @@
 ### 1. Quran data integrity ও provenance
 
 - [ ] **01.** `quran-data.js`-এর পূর্বে চিহ্নিত ২৭টি নষ্ট অক্ষর মূল authoritative source-এর সঙ্গে মিলিয়ে শনাক্ত ও সংশোধন করা। হাতে অনুমান করে text replace নয়।
+  - **Progress (2026-12-16):** ১৯টি exact-match corrupt Bengali translation fragment ১৯টি ayah entry থেকে repair করা হয়েছে (commit `e8a8461`)। ৪৬-entry public `bn.bengali` repair table-এর মধ্যে ১৯টি বর্তমান broken string-এর সঙ্গে মিলে সংশোধিত; ২৪টি entry আগেই clean/updated ছিল; ৩টি entry current text-এর সঙ্গে মেলেনি, তাই untouched। Structural check: 114 surah / 6,236 Arabic-Bengali ayah aligned; Arabic `quran-uthmani` comparison-এ 0 mismatch; known malformed marker scan-এ 0 remaining। **তবে আগের ২৭টির হিসাব বর্তমান source থেকে পুনরুৎপাদন করা যায়নি এবং Bengali translation-এর clean authoritative snapshot-এর সঙ্গে পূর্ণ comparison এখনো বাকি—তাই task pending।**
 - [ ] **02.** Arabic edition, বাংলা অনুবাদের নির্দিষ্ট উৎস/version, attribution, provenance এবং redistribution license-এর লিখিত প্রমাণ সংরক্ষণ করা। বর্তমান payload-এ মুহিউদ্দীন খান ও alquran.cloud attribution আছে; এটি একা edition/version ও redistribution permission প্রমাণ করে না।
 - [ ] **03.** Quran data-এর reproducible generation workflow তৈরি/পুনরুদ্ধার করা: নির্দিষ্ট source snapshot, transformation script, deterministic output এবং source-to-output validation।
 - [ ] **04.** Generation workflow থেকে তৈরি data-এর surah/ayah alignment, Arabic ও Bengali text integrity এবং মোট ৬,২৩৬ আয়াত যাচাই করা। Structural validator একা অনুবাদের পাঠ-শুদ্ধতা বা ২৭টি corruption যাচাই করে না।
