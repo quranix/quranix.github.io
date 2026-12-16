@@ -121,10 +121,16 @@ public class MainActivity extends BridgeActivity {
     }
 
     private File copySharedText(String text) throws Exception {
-        if (text.length() > 2_000_000) return null;
-        File target = new File(getCacheDir(), "qx-open-" + System.currentTimeMillis() + "-shared.txt");
+        byte[] bytes = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        if (bytes.length > 2_000_000) return null;
+        File target = new File(getCacheDir(), "qx-open-" + System.nanoTime() + "-shared.txt");
         try (FileOutputStream output = new FileOutputStream(target)) {
-            output.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            output.write(bytes);
+            output.flush();
+        } catch (Exception error) {
+            //noinspection ResultOfMethodCallIgnored
+            target.delete();
+            throw error;
         }
         return target;
     }
