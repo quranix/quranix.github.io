@@ -2,7 +2,7 @@
 
 > **Source of truth:** বর্তমান `main` branch-এর source code। এই গাইডের snapshot 2026-12-16 তারিখে repository থেকে তৈরি।
 >
-> **App version:** `v2.0.353` · **Service Worker cache:** `quranix-v2.0.353` · **Android:** `versionCode 353`, `versionName 2.0.353`।
+> **App version:** `v2.0.353` · **Service Worker cache:** `quranix-v2.0.354` · **Android:** `versionCode 353`, `versionName 2.0.353`।
 >
 > Version label একই থাকলেও পরবর্তী source commit-এ code বদলাতে পারে। তাই শুধু version string দেখে file content বা runtime behavior নিশ্চিত করা যাবে না।
 
@@ -16,7 +16,7 @@ Quranix একটি offline-first Bengali Quran web app/PWA এবং Capacitor
 | Production branch | `main` |
 | Live site | https://quranix.github.io/ |
 | App version in `index.html` | `v2.0.353` |
-| Service Worker cache | `quranix-v2.0.353` |
+| Service Worker cache | `quranix-v2.0.354` |
 | Android app ID | `com.dipu.quranix` |
 | Android web directory | `www` |
 | ID attributes in `index.html` source scan | 63 unique strings; scan-এ duplicate পাওয়া যায়নি (embedded Tracker HTML-সহ) |
@@ -38,6 +38,8 @@ Counts and file sizes are a dated scan, not permanent constants. Re-scan after s
 | `themes.json` | Built-in ও seasonal theme catalog |
 | `update.json` | Manual updater-এর file manifest, expected byte size ও release notes |
 | `CHANGELOG.md` | Release history |
+| `hadith-arabic-empty-records.tsv` | Automated scan inventory of records with empty Arabic text fields; manual source verification remains pending |
+| `hadith-schema-flagged-records.tsv` | Automated scan inventory of schema-flagged Hadith records; flags require record-level review |
 | `package.json` / `package-lock.json` | Capacitor ও project scripts |
 | `capacitor.config.json` | Android app ID/name ও `www` web directory |
 
@@ -119,7 +121,7 @@ PWA update check, update download এবং নতুন Service Worker registra
 ### Personal data and Cloud Sync
 
 - Local personal data-র একাধিক অংশ localStorage-এ এবং downloaded content IndexedDB-তে থাকে।
-- Local JSON Backup/Restore flow `js/apps.js`-এ; import করার আগে target keys snapshot নেওয়া হয় এবং write failure হলে rollback চেষ্টা করা হয়।
+- Local JSON Backup/Restore flow `js/apps.js`-এ; import করার আগে target keys snapshot নেওয়া হয় এবং write failure হলে rollback চেষ্টা করা হয়। `qx_mushaf_layout` plain string হিসেবে সংরক্ষিত; backup import-এ JSON quote যোগ করা যাবে না। Mushaf page restore validation-এর upper bound 610; Madina dataset-এর বাস্তব page count 604।
 - Google authentication ও Google Drive authorization আলাদা ধাপ।
 - Drive scope: `drive.appdata`; access token `js/cloud-sync.js`-এ memory-তে থাকে, persistent local storage-এ নয়।
 - Auto-backup preference key: `qx_cloud_auto_backup_v1`। Auto Backup ব্যবহারকারীর opt-in ছাড়া চালু করা যাবে না।
@@ -195,16 +197,17 @@ Source বা asset file পরিবর্তনের পরে, release metad
 
 | File/area | Repository snapshot |
 |---|---:|
-| `index.html` | 47,599 bytes |
+| `index.html` | 52,838 bytes |
 | `quran-data.js` | 3,537,966 bytes |
 | `css/settings.css` | 129,444 bytes |
 | `css/features.css` | 174,232 bytes |
-| `js/quran.js` | 201,929 bytes |
+| `js/quran.js` | 204,947 bytes |
 | `js/tafsir.js` | 23,078 bytes |
-| `js/download-manager.js` | 115,685 bytes |
-| `js/core.js` | 252,565 bytes |
-| `js/apps.js` | 511,119 bytes |
-| `js/cloud-sync.js` | 23,822 bytes |
-| `js/mushaf.js` | 70,388 bytes |
+| `js/download-manager.js` | 117,656 bytes |
+| `js/core.js` | 252,701 bytes |
+| `js/apps.js` | 512,114 bytes |
+| `js/cloud-sync.js` | 23,984 bytes |
+| `js/mushaf.js` | 70,424 bytes |
+| `sw.js` | 14,794 bytes |
 
-These byte counts are Git tree sizes at the snapshot date. They are not runtime download sizes or permanent specifications.
+These byte counts are Git tree sizes at the 2026-12-16 source recheck. They are not runtime download sizes or permanent specifications. The app/Android version remains 2.0.353 while the Service Worker cache key is 2.0.354; this cache-key increment is not an app release. `update.json` asset-size synchronization remains the final pending task and must not be inferred from this documentation snapshot.
