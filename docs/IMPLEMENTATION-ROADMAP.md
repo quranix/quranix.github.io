@@ -64,6 +64,13 @@
   - [ ] Failure injection: update file fetch/size mismatch/network drop হলে new cache rollback, old app remains usable, retry success পরীক্ষা।
   - **Blocker:** connected browser/DevTools নেই; পুরোনো populated cache ও controlled update failure-সহ বাস্তব runtime scenario চালানো যায়নি।
 - [ ] **08.** Update চলাকালে network বিচ্ছিন্ন হলে recovery পরীক্ষা।
+  - [x] Source review: update install loop-এর প্রতিটি file `fetch(no-store)`; network error বা non-OK response catch path-এ যায়, staging `CACHE` delete হয় এবং MessagePort-এ `{ok:false,error}` পাঠায়।
+  - [x] Source review: UI failure response-এ progress button আবার enable হয়, progress reset হয় এবং retry label দেখায়; পুরোনো active controller/cache untouched থাকে।
+  - [x] Source review: failed update-এর waiting worker-এ `registration.waiting` থাকলে retry flow সেটিকেই reuse করে; worker message handler আবার manifest file list fetch করতে পারে।
+  - [x] Source risk: UI MessageChannel response-এর জন্য ১২০ সেকেন্ড timeout আছে; timeout হলে UI retry দেখালেও SW-এর চলমান fetch নিজে abort হয় না। Retry/late reply overlap বাস্তবে পরীক্ষা দরকার।
+  - [ ] Runtime: update-এর মাঝখানে airplane mode/network loss, server 5xx/404, timeout; old app reload/offline use; Wi-Fi ফেরার পর retry; no duplicate/partial cache ও final controller/version যাচাই।
+  - [ ] Runtime: ১২০ সেকেন্ডের বেশি সময় নেওয়া file/slow network-এ UI timeout বনাম SW completion; timeout-এর পরে retry দিলে overlapping update বা stale progress হয় কি না পরীক্ষা।
+  - **Blocker:** controlled network throttling/disconnect এবং Cache Storage runtime inspection নেই; recovery ও old-version safety live-এ প্রমাণিত নয়।
   - [x] Source review: update file fetch ব্যর্থ/response non-OK হলে SW update handler error path-এ যায়; নতুন cache delete করে failure response পাঠায়।
   - [x] Source review: partial download-ও cache rollback-এর আওতায়; client error status দেখায়, retry button সক্রিয় করে এবং reload করে না।
   - [x] Source review: নতুন worker সফলভাবে marker লিখে `skipWaiting()` না করা পর্যন্ত activation হয় না; ফলে ব্যর্থ update-এ পুরোনো active worker/cache থাকার কথা।
