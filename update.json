@@ -1,6 +1,8 @@
 {
   "version": "v2.0.362",
   "changes": [
+    "Download Manager-এর Mobile Data mode-এও offline অবস্থায় নতুন download শুরু হবে না।",
+    "Service Worker update-এর সময় core asset নতুন cache-এ নিশ্চিতভাবে না থাকলে update install ব্যর্থ হবে; অসম্পূর্ণ cache-কে সফল ধরা হবে না।",
     "Download Manager offline, unknown ও অননুমোদিত network transition-এ চলমান download pause করে; resume-এর আগে network পুনরায় যাচাই করে।",
     "Wi-Fi/Ethernet ফিরে এলে একই session-এ প্রথমবারের Service Worker registration recovery হয়।",
     "Tafsir empty ayah data cache না করে Retry-তে নতুন করে load করে; stale request ও error state handle করে।",
