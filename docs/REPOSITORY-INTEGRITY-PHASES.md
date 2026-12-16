@@ -24,8 +24,16 @@
 
 ### 1.1 Update manifest byte-size sync
 
-- [ ] Release version/notes নির্ধারণের পরে `update.json`-এ `js/core.js`, `js/apps.js` ও `js/cloud-sync.js`-এর actual byte size refresh করা। 2026-12-16 source/tree comparison-এ declared → actual: 251,826 → 253,114; 509,589 → 510,082; 22,513 → 23,822 bytes।
-- [ ] `npm run validate:update` pass এবং GitHub Actions validation result নিশ্চিত করা।
+- [ ] Release version/notes নির্ধারণের পরে `update.json`-এ actual byte size sync করা। সর্বশেষ `main` source comparison (2026-12-16, `d4ff122`-সহ): `js/core.js` 252,565 → 252,565 এবং `js/cloud-sync.js` 23,822 → 23,822 bytes মিলে গেছে; `js/apps.js` 510,250 → 511,119 bytes এখনো mismatch।
+- [ ] `npm run update:sizes` চালিয়ে manifest size refresh; এরপর `npm run validate:update` pass এবং GitHub Actions validation result নিশ্চিত করা।
+
+### 1.2 Wi-Fi-only update gate (source change merged; runtime validation pending)
+
+- [ ] `js/apps.js`-এর Wi-Fi gate (`d4ff122`) supported target browsers-এ `navigator.connection.type === 'wifi'` সঠিকভাবে শনাক্ত করে কি না পরীক্ষা।
+- [ ] API unsupported/unknown হলে update check ও download fail-closed হয়—এবং ব্যবহারকারীকে পরিষ্কার বার্তা দেখায়—যাচাই।
+- [ ] নতুন PWA registration-ও Wi-Fi gate-এর অধীন; mobile data-তে প্রথমবার app খোলা হলে Service Worker registration না হওয়ার প্রভাব ও পরবর্তী Wi-Fi connection-এ recovery পরীক্ষা।
+- [ ] Wi-Fi, mobile data, offline এবং connection-type unknown—চার অবস্থায় update check, download, existing registration ও cache preservation পরীক্ষা।
+- [ ] Browser/OS API connection type নির্ভরযোগ্যভাবে না জানালে Wi-Fi-only behavior সর্বত্র guarantee করা যায় না—supported device/browser matrix নথিভুক্ত করা।
 
 ### 1.3 Update regression
 
