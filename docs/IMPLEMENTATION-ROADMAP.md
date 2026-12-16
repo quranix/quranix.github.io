@@ -401,18 +401,23 @@ Quranix App
 | App shell, page containers, header/footer markup, CSS ও script loading | `index.html` |
 | Settings, theme, shared preferences ও settings popup styles | `css/settings.css` |
 | Quran reader এবং অন্যান্য feature/page styles | `css/features.css` |
-| Quran UI layer: reader, Surah/Juz, ayah cards, audio UI, topics, dictionary, Hadith views, notes/bookmarks ও 99 Names cards | `js/quran.js` |
-| Shared picker, navigation, dialogs, grid/More menu ও core app behavior | `js/core.js` |
-| Settings, backup/restore, Help/Donate, Prayer, Dua, Tasbih, Ramadan, Tracker, PWA ও অন্যান্য app features | `js/apps.js` |
-| Quran text ও built-in data | `quran-data.js` |
+| Quran reader, ayah UI, reader search/audio integration | `js/quran.js` |
+| Tafsir page, group loading ও text rendering | `js/tafsir.js`, `data/tafsir-groups.js` |
+| Download queue, offline packages ও IndexedDB content store | `js/download-manager.js` |
+| Shared navigation/search, Profile ও detailed Stats | `js/core.js` |
+| Tracker, app tools এবং local Backup/Restore UI ও logic | `js/apps.js` |
+| Google sign-in, Drive authorization ও Cloud Backup/Restore | `js/cloud-sync.js` |
+| Mushaf renderer, page navigation ও frame/font handling | `js/mushaf.js` |
+| Quran text ও surah data | `quran-data.js` |
 | Topics ও 150-word dictionary data | `data/topics-dictionary.js` |
-| Bangladesh districts, upazilas, coordinates ও district images | `data/district.js` |
-| Hadith local loader and copy/share UI | `data/hadith.js` |
-| Hadith book/chapter datasets | `data/hadith/` |
+| Bangladesh district/location metadata | `data/district.js`; district images: `data/districts/` |
+| Hadith catalog/loader | `data/hadith.js` |
+| Six Hadith collections and chapter metadata | `data/hadith/<collection>/` |
+| Mushaf page data | `data/mushaf-indopak-15.json`, `data/mushaf-madina-15.json`, `data/mushaf-meta.json` |
 | Theme catalog | `themes.json` |
 | PWA metadata and icons | `manifest.json`, `icons/` |
-| Offline cache, asset lists and Service Worker lifecycle | `sw.js` |
-| Font and icon assets | `fonts/` |
+| Offline cache, assets and Service Worker lifecycle | `sw.js` |
+| Font and icon assets | `fonts/`
 
 ### Current CSS loading order
 
@@ -422,20 +427,24 @@ Quranix App
 
 ### Current JavaScript loading order in index.html
 
-`index.html` currently declares (v2.0.217):
+`index.html` source snapshot (app version `v2.0.353`) loads scripts in this exact order:
 1. `quran-data.js`
 2. `data/topics-dictionary.js`
 3. `data/district.js`
 4. `js/quran.js`
-5. `data/hadith.js`
-6. `js/core.js`
-7. `js/apps.js`
+5. `js/tafsir.js`
+6. `js/download-manager.js`
+7. `data/hadith.js`
+8. `js/core.js`
+9. `js/apps.js`
+10. `js/cloud-sync.js`
+11. `js/mushaf.js`
 
-**Dependency mismatch — resolved (v2.0.217, pending browser validation):** `index.html` and `sw.js` earlier referenced `data/topics.js`, `data/dictionary.js`, `data/district-images.js` and `js/quran-core.js`, which no longer exist (their content is merged into `data/topics-dictionary.js`, `data/district.js` and `js/quran.js`). Both files now reference only current paths, and a static check confirms every script loaded by `index.html` is listed in `sw.js` `CORE_ASSETS`. A real Service Worker install and offline load test is still pending.
+This list was read from the current `index.html`; it supersedes the old v2.0.217 list above. The order is dependency-sensitive.
 
 ### Service Worker asset rule
 
-`CORE_ASSETS` must stay consistent with the scripts, styles and data that `index.html` loads: a missing core asset can make Service Worker install fail. `data/district.js` is a core asset (not optional) because `js/core.js` uses `BD_DISTRICTS` and `BD_THANAS` directly. The full-surah audio cache name in `sw.js` (`quranix-full-surah-audio-v1`) must match `js/apps.js`, because `cleanOldCaches` deletes every other `quranix-` cache. Hadith chapter files and district images are fetched at runtime and are not precached — see Phase 5. Update the `sw.js` asset list and cache version last.
+`sw.js` currently declares 27 `CORE_ASSETS` and 30 `LAZY_ASSETS`; core assets are required during install, while lazy assets are cached on first use and only previously cached copies are revalidated during later SW updates. Current cache is `quranix-v2.0.353`; full-surah audio uses the separate `quranix-full-surah-audio-v1` cache, which old-app-cache cleanup preserves. Hadith chapter files and district images are not in the current core/lazy lists. The Android preparation script excludes `data/hadith/` and `data/districts/`; test online fetch and downloaded-package behavior separately. Update `sw.js` only after all runtime source/assets are final.
 
 ### Tafsir-specific file path
 
@@ -469,39 +478,42 @@ Quranix App
 - [x] Completed and validated
 - [!] Needs review / blocked
 
-**বর্তমান অবস্থা (2026-12-05):**
+**Source sync status (2026-12-16):** `index.html`, `sw.js`, `update.json` ও Android Gradle source-এ release label `v2.0.353` / versionCode 353। Current branch source-এ এই release label-এর পরে আরও code commits আছে; তাই এই version label-কে ওই পরবর্তী code edits-এর release/deployment proof ধরা যাবে না।
 
 ### Phase 1 — Navigation & Page Structure
-- Implementation merged into `main` through [PR #11](https://github.com/quranix/quranix.github.io/pull/11).
-- Merge commit: `ff020ebb617f9fc2d8597bae284517017604cfd1`.
-- Implemented: More page grouping and placement, More child-page Footer active state, removal of dedicated 99 Names header controls, separate Global Search layout and Home/More-only scope, and shared responsive list picker.
-- **Pending validation:** browser/device interaction tests and Back Navigation and state-restore regression audit.
-- Donate: the Donate entry now opens the support popup defined in `index.html` (`[DONATE-POPUP]`), and the owner confirmed by hand that the wallet number copies. A full device test is still pending.
-- Phase 1 implementation is merged, but it is not marked fully validated until the pending tests are completed.
+- Implementation merged into `main` through [PR #11](https://github.com/quranix/quranix.github.io/pull/11), merge commit `ff020ebb617f9fc2d8597bae284517017604cfd1`।
+- More grouping, page-specific header/search scope, 99 Names header cleanup এবং shared responsive picker source-এ রয়েছে।
+- **Runtime validation still open:** browser/device interaction, Back Navigation ও state restoration regression।
+- Donate popup source `index.html`-এ আছে; wallet-copy action owner-এর manual confirmation পেয়েছিল। পূর্ণ device test আলাদা।
 
 ### Phase 2 — Settings Architecture
-- Implementation merged into `main` through [PR #12](https://github.com/quranix/quranix.github.io/pull/12).
-- Merge commit: `2b02ab5c0e3163a36970b342fc0b126ac12fda4e`.
-- Implemented: single-owner Quran Reading Settings links, dedicated Font/Translation/Tafsir/Audio settings popups, removal of the obsolete duplicate settings renderer, theme catalog cleanup, and Backup/Restore compatibility updates for editions, theme, gestures, Tracker configuration, and Tasbih sound/vibration.
-- **Pending validation:** browser/device interaction and end-to-end Backup/Restore tests. The merge is not marked fully validated until these tests are completed.
-- `sw.js` was unchanged at the time of the Phase 2 merge. Later it received a path sync and, in v2.0.217, asset-list and cache-name fixes (see Maintenance below). The final cache/asset update is still reserved until all planned source edits are complete.
+- Implementation merged through [PR #12](https://github.com/quranix/quranix.github.io/pull/12), merge commit `2b02ab5c0e3163a36970b342fc0b126ac12fda4e`।
+- Dedicated Font/Translation/Tafsir/Audio settings flow, single-owner Quran Reading Settings, theme catalog cleanup এবং backup compatibility code source-এ আছে।
+- **Runtime validation still open:** settings save/cancel/reopen এবং local/cloud Backup/Restore end-to-end test।
 
 ### Phase 3 — Page UI & Design
-- [~] In progress. The v2.0.214 changelog reports the Tafsir UI redesign (3.3) in `js/quran.js` and `css/features.css`. A static check confirms every `qx-tafsir-*` class used by `quran.js` exists in the CSS, with `65ch` reading width and `line-height: 2`. The changelog lists other small UI refinements too; these were not visually verified here.
-- **Pending validation:** browser/device visual tests (mobile, tablet, desktop; light and dark; offline Tafsir content). Not marked fully validated.
-- Phase 3.1, 3.2 and 3.4 remain planned; no completion is claimed.
+- Tafsir dedicated page ও reader integration বর্তমান `js/tafsir.js` / `js/quran.js` / `css/features.css` source-এ রয়েছে; visual/offline runtime test এখনও প্রয়োজন।
+- Profile, detailed Stats ও Backup/Restore UI-তে source changes করা হয়েছে:
+  - `js/core.js`: Profile grouping, Stats cards/chart ও Quran progress bar।
+  - `js/apps.js`: Local Backup/Restore এবং Cloud Sync sections-এর popup layout।
+  - `js/cloud-sync.js`: Google Account, Drive permission, auto-backup ও manual action layout।
+- এই UI changes-এর পর JavaScript syntax checks pass করেছে; **browser/mobile visual test ও end-to-end interaction test এখনও করা হয়নি**। এগুলো release version/cache bump হয়েছে—এমন দাবি করা হচ্ছে না।
+- Phase 3-এর বাকি page-by-page design ও responsive validation পরিকল্পিত।
 
-### Maintenance — v2.0.217 (prepared; browser validation and deploy pending)
-- `sw.js`: `data/district.js` moved from optional to core assets; full-surah audio cache name set to `quranix-full-surah-audio-v1` to match `js/apps.js`; `CACHE` raised to `quranix-v2.0.217`.
-- `index.html`: version comment set to v2.0.217.
-- `js/apps.js`: removed the dead placeholder Donate popup (`window.qxOpenDonate`, `walletLogoSvg`); the live Donate popup is in `index.html`.
-- Header comments in `js/apps.js`, `js/core.js`, `js/quran.js` now list the current script order and `@version v2.0.217`.
-- `css/settings.css`: added the missing `end` markers for the `fadeInOut`, `qxTsbDone`, `qxTsbRipple` and `qxDblPulse` animations.
-- Checks done: JavaScript syntax (`node --check`) and a static asset-list comparison. Not done: Service Worker install test, offline test, Donate popup device test.
+### Phase 4 — PWA & Phone Integration
+- এই Phase মূলত roadmap/backlog। Notification, sensor, background behavior, Wake Lock ও device-specific integration প্রতিটি feature-এর জন্য permission, support detection এবং fallback review ছাড়া complete ধরা যাবে না।
+- বর্তমান source-এ PWA manifest, Service Worker update system, notification-click handling, app shortcuts/file handlers ও কিছু audio/device integration আছে; পূর্ণ device coverage যাচাই বাকি।
 
-### Known open items
-- Hadith chapter files and district images are cached only after the first online visit; the Hadith screen text says "অফলাইন" (Phase 5).
-- Static scan: about 54 property overrides where the same selector is redefined (8 in `css/settings.css`, 38 in `css/features.css`, 8 where `features.css` overrides `settings.css`). Fix by editing the existing rule in place, in a separate phase after a browser check.
-- `css/settings.css` still has about 12 start markers without an end marker and 7 end markers without a matching start; names are inconsistent (for example `MEDIA media(...)`).
-- On the next edit of `js/apps.js`, `js/core.js` and `js/quran.js`, remove the "MERGED FROM" header blocks and the `File: js/...` section comments (owner request).
-- Phase 1 and Phase 2 validation items above.
+### Phase 5 — Offline, Data & Security
+- Current offline architecture ও Android asset exclusions উপরের Service Worker/Android sections-এ নথিভুক্ত।
+- Hadith collection dataset: ৬টি collection, ৩৩৭টি chapter file, ৩৪,৩২৯ records; 2026-12-16 metadata consistency audit pass করেছে। Record-content freshness বা প্রতিটি flagged/Arabic-empty text source verification সম্পন্ন—এমন দাবি নয়; বিস্তারিত `docs/implementation/qx-hadith-review.md`।
+- Tracker iframe-এর Android offline asset resolution, Hadith package/offline behavior, district-image offline policy এবং Mushaf/Tafsir runtime behavior যাচাই বাকি।
+
+### Phase 6 — Final Audit & Release Readiness
+- Static source checks, browser/PWA tests, Android build/runtime tests এবং release-manifest checks আলাদা evidence হিসেবে রাখতে হবে।
+- Current open checklist: `docs/REPOSITORY-INTEGRITY-PHASES.md`। ওই file-এর deletion rule অক্ষুণ্ণ থাকবে; unresolved test থাকলে file delete করা যাবে না।
+
+### Known validation gaps
+- JavaScript syntax/static validation runtime correctness প্রমাণ করে না।
+- Browser desktop/mobile, PWA install/update/offline, Android debug/release, OAuth/Drive এবং local/cloud Backup/Restore-এর বাস্তব পরীক্ষা সম্পন্ন না হওয়া পর্যন্ত এগুলো open থাকবে।
+- পুরোনো v2.0.217 status, CSS override counts এবং marker counts বর্তমান scan নয়; নতুন scan ছাড়া এগুলোকে current finding হিসেবে ব্যবহার করা যাবে না।
