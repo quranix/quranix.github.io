@@ -74,6 +74,11 @@
   - [ ] Runtime: cached/offline package, CDN success, both CDN 404, primary 404 + fallback network error, HTTP 5xx, ayah JSON failure/empty, rapid surah switching ও retry UI পরীক্ষা।
   - **Blocker:** connected browser/network-failure simulation নেই; Tafsir-এর success/error/retry flow runtime-এ চালানো হয়নি।
 - [ ] **12.** Tafsir error handler-এর ভেতরে secondary error হয়ে UI আটকে যায় কি না পরীক্ষা।
+  - [x] Source review: Tafsir text failure handler-এ raw text আগে clear হয় এবং একই request sequence হলে error message `copyEl.textContent`-এ বসে; stale request-এর error নতুন page overwrite করে না।
+  - [x] Source review: সূচি failure handler detached root হলে UI touch করে না; connected root-এ `say()` দিয়ে verses ও copy area reset করে error দেখায়। DOM nodes render-এর সময় একবার তৈরি হয় এবং handler bind-এর আগে query করা হয়।
+  - [x] Source review: ayah load failure এখন আলাদা verses error + retry path; retry-র আগে rejected promise cache থেকে delete হয়।
+  - [ ] Runtime: malformed/missing DOM node, storage/cache exception, package-store exception, CDN rejection এবং দ্রুত page switch-এর সময় error handler secondary exception ছাড়া UI recover করে কি না পরীক্ষা।
+  - **Blocker:** browser runtime/error injection নেই; source review-এ obvious secondary throw পাওয়া যায়নি, তবে runtime recovery pass করা হয়নি।
 - [ ] **13.** Offline downloaded-package path পরীক্ষা।
 - [ ] **14.** Saved Mushaf page থেকে Resume পরীক্ষা।
 - [ ] **15.** Mushaf থেকে Back করলে আগের সঠিক page/position ফিরে আসে কি না পরীক্ষা।
