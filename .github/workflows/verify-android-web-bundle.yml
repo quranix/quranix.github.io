@@ -123,7 +123,7 @@ jobs:
           const manifest = JSON.parse(readFileSync(join(root, 'audio/surah-audio-manifest.json'), 'utf8'));
           assert.ok(Array.isArray(manifest) && manifest.length === 114, 'Audio manifest must contain 114 surahs');
           const audioFiles = readdirSync(join(root, 'audio'), { recursive: true })
-            .filter(name => /\\.mp3$/i.test(String(name)));
+            .filter(name => /\.mp3$/i.test(String(name)));
           assert.equal(audioFiles.length, 0, 'Audio MP3 files must not be bundled');
 
           const indoPak = JSON.parse(readFileSync(join(root, 'data/mushaf-indopak-15.json'), 'utf8'));
