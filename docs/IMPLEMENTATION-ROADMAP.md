@@ -66,6 +66,7 @@
 - [ ] **13.** EPUB navigation, typography, scrolling, search, resume/progress এবং responsive layout পরীক্ষা।
 - [ ] **14.** Library UI ও reader mobile/tablet/desktop-এ Light/Dark/System theme-এ পরীক্ষা।
 - [ ] **15.** Font scaling, Arabic/Bengali wrapping, safe-area এবং ছোট/বড় viewport-এ clipping/overflow পরীক্ষা।
+- [ ] **16.** Library Backup UI ও documentation-এ স্পষ্টভাবে জানানো যে JSON backup-এ Library metadata/bookmark/note/progress/collection থাকে, কিন্তু IndexedDB-তে থাকা মূল PDF/EPUB/TXT/MD/audio file blob থাকে না; restore-এর পর অনুপস্থিত মূল ফাইল পুনরায় import করতে হবে। Future file-content backup design (size limit, export/import, quota, migration) আলাদা করে নির্ধারণ করা।
 
 ## P1 — Android ও Native acceptance
 
@@ -137,7 +138,11 @@
 - [ ] **R08. Dynamic assets:** PDF, Mushaf SVG/data/font, EPUB dependency এবং Tafsir asset URL—PWA/Android-এ 404 ছাড়া resolve হয় কি না।
 - [ ] **R09. Backup/Cloud Sync:** local backup round-trip, rollback/failure recovery, OAuth permission, account switch ও Cloud Restore pending-state recovery।
 - [ ] **R10. Accessibility/theme:** keyboard/focus, contrast, Light/Dark/System এবং font scaling।
+- [ ] **R11. Library backup boundary:** backup-এ Library metadata থাকে কিন্তু file blob থাকে না—এটি UI-তে দৃশ্যমান কি না; একই browser-এ restore-এর পর IndexedDB blob অক্ষত থাকে কি না; নতুন browser/device-এ metadata-only restore হলে missing-file state ও re-import flow সঠিকভাবে দেখায় কি না।
 
+
+
+- **Pending task/test consolidation (2026-12-17):** Library JSON backup-এর সীমাবদ্ধতা এখন শুধু progress note নয়, implementation task **16** এবং runtime test **R11** হিসেবেও অন্তর্ভুক্ত। Task 16-এ UI/documentation warning ও future file-blob backup design decision আছে; R11-এ same-device restore, cross-device metadata-only restore, missing-file state এবং re-import behavior যাচাই করতে হবে।
 
 ## Source review — ইতিমধ্যে implementation পাওয়া গেছে
 
