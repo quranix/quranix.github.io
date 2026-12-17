@@ -100,7 +100,15 @@ jobs:
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platform-tools" "platforms;android-37"
+          "$SDKM" "platform-tools"
+          # API 37 package id may be android-37 or android-37.x
+          PLATFORM="$("$SDKM" --list 2>/dev/null | grep -oE 'platforms;android-37[0-9.]*' | sort -u | head -n1 || true)"
+          echo "Platform package: ${PLATFORM:-none found}"
+          if [ -n "$PLATFORM" ]; then
+            "$SDKM" "$PLATFORM"
+          else
+            echo "::warning::API 37 platform not listed; Gradle will try to fetch it"
+          fi
       - name: Compile Android APK
         working-directory: android
         run: ./gradlew assembleDebug assembleRelease --no-daemon
