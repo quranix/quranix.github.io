@@ -94,9 +94,13 @@ jobs:
           distribution: temurin
           java-version: "21"
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-37"
+        run: |
+          set -euo pipefail
+          # Use the SDK preinstalled on the runner
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-37"
       - name: Compile Android APK
         working-directory: android
         run: ./gradlew assembleDebug assembleRelease --no-daemon
