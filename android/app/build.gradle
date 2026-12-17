@@ -20,8 +20,8 @@ android {
     defaultConfig {
         applicationId "com.dipu.quranix"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 377
-        versionName "2.0.377"
+        versionCode 378
+        versionName "2.0.378"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         aaptOptions {
