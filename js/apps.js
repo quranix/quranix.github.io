@@ -3030,6 +3030,8 @@ function qxHandleShareTarget(){
     return "";
   }
 
+  window.qxFileKind = fileKind;
+
   function toastMsg(text){ if (typeof showToast === "function") showToast(text); }
 
   function loadScriptOnce(src){
@@ -3179,7 +3181,7 @@ function qxHandleShareTarget(){
         );
         return true;
       }
-      return openDocFile(file, null);
+      return window.qxOpenDocFile(file, null);
     }).catch(function(error){
       console.warn("Quranix Android file open failed", error);
       toastMsg("শেয়ার করা ফাইলটি খোলা যায়নি।");
@@ -3198,7 +3200,7 @@ function qxHandleShareTarget(){
         const file = input.files && input.files[0];
         done();
         if (!file) { resolve(false); return; }
-        openDocFile(file, null).then(resolve);
+        window.qxOpenDocFile(file, null).then(resolve);
       });
       input.addEventListener("cancel", function(){ done(); resolve(false); });
       document.body.appendChild(input);
@@ -3223,7 +3225,7 @@ function qxHandleShareTarget(){
       }]
     }).then(function(handles){
       const handle = handles[0];
-      return handle.getFile().then(function(file){ return openDocFile(file, handle); });
+      return handle.getFile().then(function(file){ return window.qxOpenDocFile(file, handle); });
     }).catch(function(err){
       if (err && err.name === "AbortError") return false;
       console.warn("Quranix file picker failed, using input fallback:", err);
@@ -3237,7 +3239,7 @@ function qxHandleShareTarget(){
       try {
         const handle = launchParams.files[0];
         const file = await handle.getFile();
-        const opened = await openDocFile(file, handle);
+        const opened = await window.qxOpenDocFile(file, handle);
         if (opened && launchParams.files.length > 1) toastMsg("একাধিক ফাইল থেকে শুধু প্রথমটি খোলা হয়েছে।");
       } catch(e){
         console.error("Quranix file handling failed:", e);
@@ -3819,9 +3821,10 @@ function qxHandleShareTarget(){
     if(typeof window.qxOpenDocFile!=="function"){ setTimeout(hookLibrary, 300); return; }
     var orig=window.qxOpenDocFile;
     window.qxOpenDocFile=function(file, handle){
-      var k=detectKind(file);
+      // Strict check: unsupported files must not be added to the Library
+      var k=window.qxFileKind(file);
       if(["pdf","txt","md","epub","audio"].indexOf(k)>=0){
-        if(k==="epub"){ return addFile(file, k).then(function(meta){ window.qxOpenLibraryFile(meta.id); return true; }); }
+        if(k==="epub"){ var epubArgs=arguments, ctx=this; return addFile(file, k).then(function(meta){ return idbGet(meta.id).then(function(blob){ if(!blob) return orig.apply(ctx, epubArgs); window.qxOpenLibraryFile(meta.id); return true; }); }).catch(function(){ return orig.apply(ctx, epubArgs); }); }
         if(k==="pdf"||k==="md"||k==="txt"){ var restArgs=arguments; var self=this; return addFile(file, k).then(function(meta){ return orig.call(self, file, restArgs[1], {library: meta?makeDocAdapter(meta):null}); }); }
         addFile(file, k).then(function(){});
       }
@@ -5942,8 +5945,6 @@ window.openAyahCard = function(label, ar, bn){
 /* ===== PWA: install + service worker ===== */
 (function(){
   var deferred = null;
-  var installButton = document.getElementById('pwaInstallBtn');
-  var bannerClose = document.getElementById('pwaBannerClose');
   var mini = document.getElementById('gPwaMini');
 
   window.quranixInstallAvailable = false;
@@ -5988,24 +5989,6 @@ window.openAyahCard = function(label, ar, bn){
     }, 1500);
   }
 
-  function isBannerDismissed(){
-    try { return localStorage.getItem('quranix_pwa_dismiss') === '1'; }
-    catch(e) { return false; }
-  }
-
-  function showBanner(){
-    var banner = document.getElementById('pwaBanner');
-    if (banner && !isInstalled() && !isBannerDismissed()) {
-      banner.style.display = '';
-      banner.classList.add('show');
-    }
-  }
-
-  function hideBanner(){
-    var banner = document.getElementById('pwaBanner');
-    if (banner) banner.classList.remove('show');
-  }
-
   function setInstallAvailability(value){
     window.quranixInstallAvailable = !!value;
   }
@@ -6017,23 +6000,16 @@ window.openAyahCard = function(label, ar, bn){
     setInstalledFlag(false);
     setInstallAvailability(true);
     updateMini();
-    showBanner();
   });
 
   window.addEventListener('appinstalled', function(){
     deferred = null;
     setInstalledFlag(true);
     setInstallAvailability(false);
-    hideBanner();
     updateMini();
     if (typeof showToast === 'function') showToast('Quranix ইনস্টল হয়েছে');
   });
 
-  if (installButton) installButton.onclick = function(){ doInstall(); };
-  if (bannerClose) bannerClose.onclick = function(){
-    hideBanner();
-    try { localStorage.setItem('quranix_pwa_dismiss', '1'); } catch(e) {}
-  };
 
   async function doInstall(){
     if (inApp()) return; // Inside the app nothing is shown or done
@@ -6046,9 +6022,7 @@ window.openAyahCard = function(label, ar, bn){
       try {
         await promptEvent.prompt();
         var choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === 'accepted') {
-          hideBanner();
-        } else if (typeof showToast === 'function') {
+        if ((!choice || choice.outcome !== 'accepted') && typeof showToast === 'function') {
           showToast('ইনস্টল বাতিল করা হয়েছে');
         }
       } catch(error) {
@@ -6075,7 +6049,7 @@ window.openAyahCard = function(label, ar, bn){
   // Check whether it is installed even when in a browser (Chrome Android; manifest needs related_applications).
   if (!inApp() && navigator.getInstalledRelatedApps) {
     navigator.getInstalledRelatedApps().then(function(apps){
-      if (apps && apps.length) { setInstalledFlag(true); hideBanner(); updateMini(); }
+      if (apps && apps.length) { setInstalledFlag(true); updateMini(); }
     }).catch(function(){});
   }
 
@@ -6535,17 +6509,6 @@ window.openAyahCard = function(label, ar, bn){
     }
     return complete;
   };
-
-  // 1.2 PWA dismiss: read on load
-  try{
-    const dismissed = localStorage.getItem('quranix_pwa_dismiss');
-    if (dismissed === '1'){
-      const banner = document.getElementById('pwaBanner');
-      if (banner) banner.style.display = 'none';
-      // The PWA module already owns the close-button listener.
-    }
-  }catch(e){}
-
 
   // 1.5 Home search controls stay hidden; the header search button opens the search popup (grid popup script).
   try{

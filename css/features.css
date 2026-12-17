@@ -3233,10 +3233,6 @@ html[data-theme="dark"] .hijri-info-overlay {
 
 /* ---------- Settings panel ---------- */
 
-html.in-app #pwaBanner {
-  display: none;
-}
-
 .set-sec > :not(.set-title) ~ * {
   border-top: 0;
 }
@@ -6073,39 +6069,6 @@ label.set-row {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-}
-
-#pwaBanner {
-  display: none;
-  gap: 8px;
-  align-items: center;
-  background: var(--qx-main-color);
-  color: var(--qx-on-main);
-  border-radius: var(--qx-radius-lg);
-  padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
-  margin: 8px 0;
-  font-size: var(--qx-fs-md);
-}
-
-#pwaBanner.show {
-  display: flex;
-}
-
-#pwaBanner button {
-  border: 0;
-  border-radius: var(--qx-radius);
-  padding: calc(8px * var(--qx-scale)) calc(12px * var(--qx-scale));
-  font-weight: 700;
-  cursor: pointer;
-  background: var(--qx-on-teal);
-  color: var(--qx-main-color);
-}
-
-#pwaBanner .x {
-  background: none;
-  color: var(--qx-on-main);
-  font-size: var(--qx-fs-lg);
-  padding: calc(4px * var(--qx-scale));
 }
 
 html.in-app .install-menu-item.show {
