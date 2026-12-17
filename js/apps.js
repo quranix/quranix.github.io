@@ -6173,7 +6173,7 @@ window.openAyahCard = function(label, ar, bn){
       return null;
     }
     try {
-      var response = await fetch('./update.json', { cache: 'no-store' });
+      var response = await fetch(window.isInApp() ? 'https://quranix.github.io/update.json' : './update.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Update information unavailable');
       var manifest = await response.json();
       validateUpdateManifest(manifest);
