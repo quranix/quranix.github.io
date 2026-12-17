@@ -28,6 +28,10 @@ android {
 
     buildTypes {
         release {
+            // Sideloaded local releases use the same stable per-developer debug key as debug builds,
+            // allowing the APK to update an existing local installation. Use a private release key
+            // before distributing through an app store.
+            signingConfig signingConfigs.debug
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
