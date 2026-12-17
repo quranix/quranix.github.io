@@ -259,8 +259,20 @@ self.addEventListener('message', event => {
     return;
   }
   qxUpdateInProgress = true;
+  // Never let a failed update delete the currently active app cache if a
+  // release accidentally reuses its cache name instead of bumping CACHE.
+  let preserveExistingCache = false;
   event.waitUntil((async () => {
     try {
+      const cacheNamesBeforeUpdate = await caches.keys();
+      if (cacheNamesBeforeUpdate.includes(CACHE)) {
+        const existingTarget = await caches.open(CACHE);
+        if (await existingTarget.match(UPDATE_SYSTEM_MARKER)) {
+          preserveExistingCache = true;
+          throw new Error('Update cache name matches the active app cache; bump the CACHE version before releasing.');
+        }
+      }
+
       const files = Array.isArray(event.data.files) ? event.data.files : [];
       const totalBytes = Math.max(0, Number(event.data.totalBytes) || files.reduce((sum, file) => sum + Math.max(0, Number(file && file.bytes) || 0), 0));
       if (!files.length) throw new Error('Update file list is empty');
@@ -373,7 +385,7 @@ self.addEventListener('message', event => {
       else await self.skipWaiting();
       if (reply) reply.postMessage({ ok: true, count: updated.size });
     } catch (error) {
-      await caches.delete(CACHE);
+      if (!preserveExistingCache) await caches.delete(CACHE);
       console.warn('[Quranix SW] App update failed', error);
       if (reply) reply.postMessage({ ok: false, error: error && error.message ? error.message : 'Update failed' });
     } finally {
