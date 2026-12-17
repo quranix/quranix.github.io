@@ -329,9 +329,7 @@ self.addEventListener('message', event => {
         if (updated.has(url.href)) continue;
         updated.add(url.href);
 
-        // Android WebView keeps its app origin local; fetch release assets from GitHub Pages, then cache them under the local app URL.
-        const sourceUrl = new URL(path, 'https://quranix.github.io/');
-        const response = await fetch(new Request(sourceUrl.href, { cache: 'no-store' }));
+        const response = await fetch(new Request(url.href, { cache: 'no-store' }));
         if (!response || !response.ok) throw new Error('Could not download ' + path);
         // In browsers without a readable response stream, arrayBuffer() is the
         // only fallback. Reject a clearly oversized identity response before
