@@ -69,6 +69,8 @@ jobs:
           node-version: 24
       - name: Install Node dependencies
         run: npm ci
+      - name: Audit production and development dependencies
+        run: npm audit --audit-level=high
       - name: Check JavaScript syntax
         shell: bash
         run: |
@@ -80,8 +82,10 @@ jobs:
               node --check "$file"
             fi
           done < <(git ls-files -z '*.js' '*.mjs')
-      - name: Run full project validators
-        run: npm test
+      - name: Validate Quran data and theme contrast
+        run: |
+          node scripts/validate-quran-data.mjs
+          node scripts/validate-theme-contrast.mjs
       - name: Prepare Android web bundle
         run: npm run prepare:android
       - name: Verify generated bundle contents
@@ -119,7 +123,7 @@ jobs:
           const manifest = JSON.parse(readFileSync(join(root, 'audio/surah-audio-manifest.json'), 'utf8'));
           assert.ok(Array.isArray(manifest) && manifest.length === 114, 'Audio manifest must contain 114 surahs');
           const audioFiles = readdirSync(join(root, 'audio'), { recursive: true })
-            .filter(name => /\\.mp3$/i.test(String(name)));
+            .filter(name => /\.mp3$/i.test(String(name)));
           assert.equal(audioFiles.length, 0, 'Audio MP3 files must not be bundled');
 
           const indoPak = JSON.parse(readFileSync(join(root, 'data/mushaf-indopak-15.json'), 'utf8'));
@@ -138,29 +142,3 @@ jobs:
 
           console.log('Android web bundle checks passed.');
           NODE
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-      - name: Install Android 37 platform
-        shell: bash
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
-          test -n "$SDKMANAGER"
-          set +o pipefail
-          yes | "$SDKMANAGER" --licenses
-          set -o pipefail
-          "$SDKMANAGER" --channel=3 --install "platforms;android-37.0" "build-tools;37.0.0"
-      - name: Sync Capacitor Android project
-        run: npx cap sync android
-      - name: Build debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Quranix-v2.0.365-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error

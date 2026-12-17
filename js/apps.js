@@ -1143,6 +1143,17 @@ function qxCleanLast(source){
   if(source.n<1 || source.n>max) return undefined;
   return {t:source.t,n:source.n};
 }
+
+// The "reading" key stores a resumable position, not the compact "last" bookmark.
+// Preserve its scroll offset and ayah anchor when sanitizing backup data.
+function qxCleanReadingPosition(source){
+  if(source === null || source === undefined) return null;
+  const clean = qxCleanLast(source);
+  if(!clean) return undefined;
+  if(Number.isFinite(source.y) && source.y >= 0 && source.y <= 10000000) clean.y = source.y;
+  if(Number.isInteger(source.ayah) && source.ayah >= 1 && source.ayah <= 6236) clean.ayah = source.ayah;
+  return clean;
+}
 function qxCleanLocation(source){
   if(!source || typeof source!=="object" || Array.isArray(source) ||
      !Number.isFinite(source.lat) || !Number.isFinite(source.lng) ||
@@ -1406,7 +1417,8 @@ window.qxHasNativeNotifications = function(){
   return !!qxNativePlugin("LocalNotifications");
 };
 
-window.qxSyncPrayerNotifications = async function(){
+let qxPrayerNotificationQueue = Promise.resolve();
+async function qxRunPrayerNotificationSync(){
   const plugin = qxNativePlugin("LocalNotifications");
   if (!plugin || typeof plugin.schedule !== "function" || typeof plugin.cancel !== "function") return false;
   const firstId = 120000, count = 300;
@@ -1457,8 +1469,18 @@ window.qxSyncPrayerNotifications = async function(){
         });
       });
     }
-    await plugin.cancel({ notifications:Array.from({length:count},(_,i)=>({id:firstId+i})) });
-    if (notifications.length) await plugin.schedule({ notifications:notifications });
+    if (notifications.length) {
+      // Schedule the replacement set before cancelling stale IDs. If scheduling
+      // fails, the previously queued prayer alerts remain available.
+      await plugin.schedule({ notifications:notifications });
+      const activeIds = new Set(notifications.map(item => item.id));
+      const stale = Array.from({length:count},(_,i)=>firstId+i)
+        .filter(id => !activeIds.has(id))
+        .map(id => ({id}));
+      if (stale.length) await plugin.cancel({ notifications:stale });
+    } else {
+      await plugin.cancel({ notifications:Array.from({length:count},(_,i)=>({id:firstId+i})) });
+    }
     return true;
   } catch(error) {
     console.warn("Quranix native prayer notification scheduling failed",error);
@@ -1466,7 +1488,14 @@ window.qxSyncPrayerNotifications = async function(){
   }
 };
 
-window.qxSyncReminderNotifications = async function(){
+window.qxSyncPrayerNotifications = function(){
+  const next = qxPrayerNotificationQueue.then(qxRunPrayerNotificationSync, qxRunPrayerNotificationSync);
+  qxPrayerNotificationQueue = next.then(function(){}, function(){});
+  return next;
+};
+
+let qxReminderNotificationQueue = Promise.resolve();
+async function qxRunReminderNotificationSync(){
   const plugin=qxNativePlugin("LocalNotifications");
   if(!plugin || typeof plugin.schedule!=="function" || typeof plugin.cancel!=="function" || !window.qxReminders) return false;
   const firstId=130000, count=1500;
@@ -1527,15 +1556,29 @@ window.qxSyncReminderNotifications = async function(){
         });
       });
     }
-    await plugin.cancel({notifications:Array.from({length:count},(_,i)=>({id:firstId+i}))});
-    if(notifications.length) await plugin.schedule({notifications:notifications});
+    if(notifications.length){
+      // Keep the previous reminder queue intact if the replacement schedule fails.
+      await plugin.schedule({notifications:notifications});
+      const activeIds=new Set(notifications.map(function(item){return item.id;}));
+      const stale=Array.from({length:count},(_,i)=>firstId+i)
+        .filter(function(id){return !activeIds.has(id);})
+        .map(function(id){return {id:id};});
+      if(stale.length) await plugin.cancel({notifications:stale});
+    }else{
+      await plugin.cancel({notifications:Array.from({length:count},(_,i)=>({id:firstId+i}))});
+    }
     return true;
   }catch(error){
     console.warn("Quranix native reminder scheduling failed",error);
     return false;
   }
-};
+}
 
+window.qxSyncReminderNotifications = function(){
+  const next = qxReminderNotificationQueue.then(qxRunReminderNotificationSync, qxRunReminderNotificationSync);
+  qxReminderNotificationQueue = next.then(function(){}, function(){});
+  return next;
+};
 
 (function(){
   const plugin=qxNativePlugin("LocalNotifications");
@@ -1934,7 +1977,11 @@ function qxSafeParseBackup(raw){
     if(d.highlights !== undefined) d.highlights = qxCleanHighlights(d.highlights);
     if(d.readingHistory !== undefined) d.readingHistory = qxCleanReadingHistory(d.readingHistory);
     if(d.last !== undefined) d.last = qxCleanLast(d.last) || null;
-    if(d.reading !== undefined) d.reading = qxCleanLast(d.reading) || d.reading;
+    if(d.reading !== undefined) {
+      const cleanReading = qxCleanReadingPosition(d.reading);
+      if(cleanReading === undefined) return null;
+      d.reading = cleanReading;
+    }
     if(d.qx_last_audio !== undefined) d.qx_last_audio = qxCleanAudioLast(d.qx_last_audio);
     if(d.qx_audio_speed !== undefined && (!Number.isFinite(d.qx_audio_speed) || d.qx_audio_speed < 0.25 || d.qx_audio_speed > 2)) d.qx_audio_speed = undefined;
     if(d.qx_audio_range !== undefined) d.qx_audio_range = qxCleanAudioRange(d.qx_audio_range);
@@ -1981,7 +2028,7 @@ function importUserBackup(file, onDone, onFail){
     fail();
     return;
   }
-  reader.onload = () => {
+  reader.onload = async () => {
     let backupText;
     try {
       backupText = new TextDecoder("utf-8", {fatal:true}).decode(reader.result);
@@ -2142,7 +2189,27 @@ function importUserBackup(file, onDone, onFail){
       applyAppPrefs();
     }
 
-    showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+    // A restored backup may change prayer alerts, reminders, location, timezone,
+    // or calculation settings. Refresh native schedules now instead of waiting
+    // for the next app launch; disabled alerts must also cancel their old IDs.
+    const notificationSyncs = [];
+    if(typeof window.qxSyncPrayerNotifications === "function") {
+      notificationSyncs.push(Promise.resolve().then(() => window.qxSyncPrayerNotifications()));
+    }
+    if(typeof window.qxSyncReminderNotifications === "function") {
+      notificationSyncs.push(Promise.resolve().then(() => window.qxSyncReminderNotifications()));
+    }
+    const notificationResults = notificationSyncs.length
+      ? await Promise.allSettled(notificationSyncs) : [];
+    const notificationSyncFailed = notificationResults.some(function(result){
+      return result.status !== "fulfilled" || result.value === false;
+    });
+
+    if(notificationSyncFailed && window.qxHasNativeNotifications && window.qxHasNativeNotifications()) {
+      showToast("ব্যাকআপ রিস্টোর হয়েছে; তবে নোটিফিকেশন সময়সূচি আপডেট হয়নি। অনুমতি/Alarms & reminders সেটিংস পরীক্ষা করুন।");
+    } else {
+      showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+    }
     if(onDone) onDone();
     renderHome();
   };
