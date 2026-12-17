@@ -2171,9 +2171,17 @@ function importUserBackup(file, onDone, onFail){
     if(typeof window.qxSyncReminderNotifications === "function") {
       notificationSyncs.push(Promise.resolve().then(() => window.qxSyncReminderNotifications()));
     }
-    if(notificationSyncs.length) await Promise.allSettled(notificationSyncs);
+    const notificationResults = notificationSyncs.length
+      ? await Promise.allSettled(notificationSyncs) : [];
+    const notificationSyncFailed = notificationResults.some(function(result){
+      return result.status !== "fulfilled" || result.value === false;
+    });
 
-    showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+    if(notificationSyncFailed && window.qxHasNativeNotifications && window.qxHasNativeNotifications()) {
+      showToast("ব্যাকআপ রিস্টোর হয়েছে; তবে নোটিফিকেশন সময়সূচি আপডেট হয়নি। অনুমতি/Alarms & reminders সেটিংস পরীক্ষা করুন।");
+    } else {
+      showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+    }
     if(onDone) onDone();
     renderHome();
   };
