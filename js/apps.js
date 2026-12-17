@@ -5184,45 +5184,53 @@ function qxHandleShareTarget(){
 
   function renderPlan(box,overlay,p){
     var st=planStats(p), segs=resumeSegs(st);
-    var dots='';
+    var dots='', bars='';
     for(var i=1;i<=p.days;i++){
-      var ds=addDays(p.start,i-1), cls='khatam-dot', tit='';
+      var ds=addDays(p.start,i-1), st2='', tit='';
       var tk=!!p.ticks[i], lg=p.log[ds]||0, sz=origSize(p,i);
       var isToday=(!st.notStarted && !st.over && i===st.dayNo);
       var isFuture=(st.notStarted || (!st.over && i>st.dayNo));
-      if(tk){ cls+=' done ticked'; tit='টিক দেওয়া'; }
+      if(tk){ st2=' done ticked'; tit='টিক দেওয়া'; }
       else if(isFuture){ tit='আসছে'; }
       else if(isToday){
-        if(st.todayDone){ cls+=' done'; tit='আজকের লক্ষ্য পূর্ণ'; }
-        else if(st.readToday>0){ cls+=' part'; tit='আংশিক'; }
+        if(st.todayDone){ st2=' done'; tit='আজকের লক্ষ্য পূর্ণ'; }
+        else if(st.readToday>0){ st2=' part'; tit='আংশিক'; }
         else tit='আজ বাকি';
       } else {
-        if(lg>=sz){ cls+=' done'; tit='পূর্ণ'; }
-        else if(lg>0){ cls+=' part miss'; tit='আংশিক পড়া'; }
-        else { cls+=' miss'; tit='মিস'; }
+        if(lg>=sz){ st2=' done'; tit='পূর্ণ'; }
+        else if(lg>0){ st2=' part miss'; tit='আংশিক পড়া'; }
+        else { st2=' miss'; tit='মিস'; }
       }
-      if(isToday) cls+=' today';
-      dots+='<span class="'+cls+'" role="button" tabindex="0" data-i="'+i+'" title="'+fmtDate(ds)+' · '+tit+'">'+bn(i)+'</span>';
+      if(isToday) st2+=' today';
+      var ttl=fmtDate(ds)+' · '+tit;
+      dots+='<span class="khatam-dot'+st2+'" role="button" tabindex="0" data-i="'+i+'" title="'+ttl+'">'+bn(i)+'</span>';
+      bars+='<i class="kh-bar'+st2+'" title="'+ttl+'"></i>';
     }
-    var h='<div class="pp-header"><h3>{{calendar_month}} খতম প্ল্যান</h3>'+closeBtn()+'</div>'
-      +'<div class="khatam-row"><b>দিন '+bn(st.dayNo)+' / '+bn(st.days)+'</b><span>'+statusHtml(st)+'</span></div>';
-    if(st.state==='future') h+='<div class="khatam-row"><span>শুরু হবে</span><b>'+fmtDate(p.start)+'</b></div>';
-    else if(st.state!=='finished') h+=targetRow(st);
-    if(segs.length) h+='<div class="khatam-row"><span>আজকের পড়া</span><b style="text-align:right">'+segLines(segs).join('<br>')+'</b></div>';
-    if(st.perDay>0 && st.state!=='finished' && !st.over) h+='<div class="khatam-row"><span>'+(st.todayDone?'কাল থেকে প্রতিদিন':'দৈনিক লক্ষ্য')+'</span><b>প্রায় '+bn(st.perDay)+' আয়াত</b></div>';
-    if(st.state!=='future') h+='<div class="khatam-row"><span>আজ পড়া হয়েছে</span><b>'+bn(st.readToday)+' আয়াত</b></div>';
-    if(st.behind>0 && st.state!=='over') h+='<div class="pp-mini">মূল পরিকল্পনার চেয়ে '+bn(st.behind)+' আয়াত পিছিয়ে। না-পড়া আয়াত বাকি '+bn(st.remDays)+' দিনে সমানভাবে ভাগ হয়েছে।</div>';
-    if(st.over && st.state!=='finished') h+='<div class="pp-mini">মেয়াদ শেষ, তবে '+bn(st.remainNow)+' আয়াত বাকি আছে।</div>';
-    h+='<div class="goal-track" style="margin:8px 0"><div class="goal-fill" style="width:'+st.pct+'%"></div></div>'
-      +'<div class="khatam-row"><span>মোট</span><b>'+bn(st.done)+' / ৬,২৩৬ ('+bn(st.pct)+'%)</b></div>'
-      +'<div class="khatam-row"><span>শেষ হবে</span><b>'+fmtDate(st.endDate)+'</b></div>'
-      +'<div class="pp-mini">দিনের ঘরে ট্যাপ করলে ওই দিনের লক্ষ্য পূর্ণ ধরে টিক পড়বে (আয়াত নিজে থেকে যোগ হবে), আবার ট্যাপ করলে টিক উঠে যাবে। লাল = মিস, আধা রং = আংশিক, বর্ডার = আজ</div><div class="khatam-dots" id="khDots">'+dots+'</div>'
-      +'<div class="pp-mini" style="margin-top:6px">আজ কত আয়াত পড়লেন? সংখ্যা লিখে যোগ করুন (ভুল হলে মাইনাস লিখে কমান, যেমন −৫)</div>'
-      +'<div style="display:flex;gap:8px;margin:6px 0 10px"><input type="number" inputmode="numeric" class="pp-input" id="khAddN" style="margin:0;flex:1" placeholder="যেমন: ৫">'
-      +'<button class="pp-btn" id="khAdd" style="width:auto;flex:0 0 38%">যোগ করুন</button></div>'
-      +(st.state==='finished'?'':'<button class="pp-btn" id="khGo">{{play_arrow}} আজকের পড়া শুরু করুন</button><div style="height:8px"></div>')
-      +(st.needToday>0 && !st.over?'<button class="pp-btn" id="khDone" style="background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{check_circle:f}} আজকের বাকি পড়া শেষ করেছি</button><div style="height:8px"></div>':'')
-      +'<button class="pp-btn" id="khReset" style="background:none;color:var(--qx-danger);border:1px solid var(--qx-danger)">{{delete}} প্ল্যান মুছে ফেলুন</button>';
+    var first=segs[0], last=segs[segs.length-1], open=!!window.__khOpen;
+    function tile(cls,l,v,sub){ return '<div class="kh-tile'+(cls?' '+cls:'')+'"><small>'+l+'</small><b>'+v+'</b><span>'+sub+'</span></div>'; }
+    function pos(g){ return 'আয়াত '+bn(g.from); }
+    var ring=Math.round(194.8*(1-Math.min(100,st.pct)/100)*10)/10;
+    var h='<div class="pp-header"><h3>{{calendar_month}} খতম প্ল্যান</h3><div class="kh-hd-r"><button type="button" class="pp-close" id="khReset" aria-label="প্ল্যান মুছে ফেলুন">{{delete}}</button>'+closeBtn()+'</div></div>'
+      +'<div class="kh-hero"><div><small>দিন '+bn(st.dayNo)+' / '+bn(st.days)+'</small><div class="kh-pct">'+bn(st.pct)+'%</div><small>'+bn(st.done)+' / ৬,২৩৬ আয়াত</small><small>শেষ: '+fmtDate(st.endDate)+'</small></div>'
+      +'<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="31" class="kh-ring-bg"/><circle cx="38" cy="38" r="31" class="kh-ring" stroke-dasharray="194.8" stroke-dashoffset="'+ring+'" transform="rotate(-90 38 38)"/></svg></div>'
+      +'<div class="kh-tiles">';
+    if(st.state==='finished') h+=tile('ok','অবস্থা','খতম সম্পন্ন','মাশাআল্লাহ');
+    else if(st.state==='future') h+=tile('','শুরু হবে',fmtDate(p.start),'');
+    else h+=tile(st.todayDone?'ok':'','আজকের লক্ষ্য',(st.over?'বাকি সব ':'')+bn(st.target)+' আয়াত','পড়া হয়েছে '+bn(st.readToday));
+    if(st.behind>0 && st.state!=='over') h+=tile('bad','পিছিয়ে',bn(st.behind)+' আয়াত','মিস '+bn(st.missed)+' দিন');
+    else if(st.over && st.state!=='finished') h+=tile('bad','মেয়াদ শেষ',bn(st.remainNow)+' আয়াত','বাকি আছে');
+    else if(st.state!=='future') h+=tile('ok','অবস্থা','ঠিক আছে','পিছিয়ে নেই');
+    if(first) h+=tile('','আজ শুরু',first.name,pos(first))+tile('','আজ শেষ',last.name,pos({from:last.to}));
+    h+='</div>';
+    if(st.state!=='finished'){
+      h+='<div class="kh-act"><button class="pp-btn" id="khGo">{{play_arrow}} আজকের পড়া শুরু করুন</button>'
+        +(st.needToday>0 && !st.over?'<button type="button" class="kh-sq" id="khDone" aria-label="আজকের বাকি পড়া শেষ করেছি" title="আজকের বাকি পড়া শেষ করেছি">{{check_circle:f}}</button>':'')+'</div>';
+    }
+    h+='<div class="kh-quick"><button type="button" data-n="5">+৫</button><button type="button" data-n="10">+১০</button><button type="button" data-n="20">+২০</button><button type="button" id="khPen" aria-label="নিজে লিখুন">{{edit}}</button></div>'
+      +'<div class="kh-custom" id="khCustom" hidden><input type="number" inputmode="numeric" class="pp-input" id="khAddN" placeholder="আয়াত সংখ্যা (কমাতে মাইনাস)"><button class="pp-btn" id="khAdd">যোগ</button></div>'
+      +'<div class="kh-days"><button type="button" class="kh-days-h" id="khTog" aria-expanded="'+open+'"><b>'+bn(p.days)+' দিনের ছবি</b><span>'+(open?'লুকান':'সব দেখুন')+' <i class="kh-chev'+(open?' up':'')+'">{{chevron_right}}</i></span></button>'
+      +(open?'<div class="khatam-dots" id="khDots">'+dots+'</div>':'<div class="kh-strip" id="khStrip">'+bars+'</div>')
+      +'<div class="kh-leg"><span class="ok">■ পূর্ণ</span><span class="pt">■ আংশিক</span><span class="bd">■ মিস</span><span>□ আসছে</span></div></div>';
     box.innerHTML=h;
     var mini=document.getElementById('gKhatamMini'); if(mini) mini.textContent=bn(st.pct)+'% {{chevron_right}}';
 
@@ -5250,8 +5258,7 @@ function qxHandleShareTarget(){
     var go=document.getElementById('khGo');
     if(go) go.onclick=function(){ overlay.classList.remove('open'); openAtNext(st); };
 
-    document.getElementById('khAdd').onclick=function(){
-      var n=parseInt(document.getElementById('khAddN').value,10);
+    function addN(n){
       if(!n){ toast('আয়াতের সংখ্যা লিখুন'); return; }
       var arr=p.bits.split(''), moved=0, i;
       if(n>0){
@@ -5266,7 +5273,11 @@ function qxHandleShareTarget(){
         toast(bn(moved)+' আয়াত কমানো হয়েছে');
       }
       rerender();
-    };
+    }
+    document.getElementById('khAdd').onclick=function(){ addN(parseInt(document.getElementById('khAddN').value,10)); };
+    box.querySelectorAll('.kh-quick [data-n]').forEach(function(b){ b.onclick=function(){ addN(parseInt(b.dataset.n,10)); }; });
+    document.getElementById('khPen').onclick=function(){ var c=document.getElementById('khCustom'); c.hidden=!c.hidden; if(!c.hidden) document.getElementById('khAddN').focus(); };
+    document.getElementById('khTog').onclick=function(){ window.__khOpen=!window.__khOpen; rerender(); };
     var done=document.getElementById('khDone');
     if(done) done.onclick=function(){
       var r=tickDay(p,st.dayNo);
@@ -7864,9 +7875,10 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     openRamadanTimesView();
   });
 
-  makeButton("qxHeaderTrackerHabitsBtn", "edit_note", "হ্যাবিট ও কাজ সাজান", "হ্যাবিট ও কাজ", function(){
-    var target = document.querySelector("#app [data-trk-sec='habits']");
-    if (!scrollToElement(target)) showToast("হ্যাবিট ট্র্যাকার পাওয়া যায়নি");
+  makeButton("qxHeaderTrackerCalendarBtn", "calendar_month", "ক্যালেন্ডার", "তারিখ বাছাই করুন", function(){
+    var root = document.querySelector("#app .trk2");
+    if (!root || typeof trkOpenCalendar !== "function") { showToast("ক্যালেন্ডার পাওয়া যায়নি"); return; }
+    trkOpenCalendar(trkLoad(), root, trkSel.slice(0, 7));
   });
 
   // Dictionary: existing word-type filter and existing search field.
@@ -7923,7 +7935,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       buttons.qxHeaderRamadanCalendarBtn.hidden = false;
       buttons.qxHeaderRamadanTimesBtn.hidden = false;
     } else if (activeMode === "tracker" && hasPageElement(".trk-head")) {
-      buttons.qxHeaderTrackerHabitsBtn.hidden = false;
+      buttons.qxHeaderTrackerCalendarBtn.hidden = false;
     } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {
       buttons.qxHeaderDictTypeBtn.hidden = false;
     }
