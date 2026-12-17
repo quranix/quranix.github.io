@@ -323,7 +323,8 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
         String host = sourceUri == null ? null : sourceUri.getHost();
         String path = sourceUri == null || sourceUri.getEncodedPath() == null
                 ? null : Uri.decode(sourceUri.getEncodedPath());
-        long expectedBytes = call.getLong("expectedBytes", 0L);
+        // getLong() ignores values that JSON parsed as Integer
+        long expectedBytes = call.getData().optLong("expectedBytes", 0L);
         if (number < 1 || number > 114 || fileName == null ||
                 !fileName.toLowerCase(Locale.ROOT).endsWith(".mp3") ||
                 fileName.contains("/") || fileName.contains("\\") ||
