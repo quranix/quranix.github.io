@@ -251,11 +251,11 @@
     "android": {
       "update_mode": "apk",
       "delivery": "separate_apk",
-      "description": "Android APK-এর আপডেট আলাদা APK ডাউনলোড ও ইনস্টলেশনের মাধ্যমে হবে।",
-      "package_name": null,
-      "version": null,
-      "version_code": null,
-      "download_url": null,
+      "description": "Android APK আপডেট আলাদা APK ডাউনলোড ও ইনস্টলেশনের মাধ্যমে হবে।",
+      "package_name": "com.dipu.quranix",
+      "version": "2.0.376",
+      "version_code": 376,
+      "download_url": "https://github.com/quranix/quranix.github.io/releases/latest",
       "size_bytes": null,
       "sha256": null
     }
