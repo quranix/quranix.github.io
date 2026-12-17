@@ -22,7 +22,7 @@ AlQuran Cloud's public credits page lists Muhiuddin Khan among Bengali translato
 
 ## 2. Arabic text: upstream terms
 
-AlQuran Cloud's Terms and Conditions state that Quran text may be used, stored and shown, must be kept exactly with its diacritics and spelling, and should credit its source when republished. The same terms say translations remain copyright of their translators and that AlQuran Cloud does not provide express written authorization for specific use cases.
+AlQuran Cloud's Terms and Conditions (last updated 13 November 2026; checked 17 December 2026) state that Quran text may be used, stored and shown, must be kept exactly with its diacritics and spelling, and should credit its source when republished. The same terms say translations remain copyright of their translators; republishers should credit the translator, but AlQuran Cloud does not provide express written authorization for specific use cases. This is not a blanket redistribution license for the Bengali translation.
 
 Tanzil's Quran text license separately permits verbatim copying/distribution and use in websites/apps, requires source attribution and a link to Tanzil, and prohibits changing the text. This license applies only if the exact Arabic payload is confirmed to be the Tanzil text covered by that license. The current app attribution alone does not establish this.
 
@@ -79,3 +79,15 @@ The previously referenced 27-entry repair set is recoverable from Git history:
 | 51:34 | 52:48 | 82:19 |
 
 **Scope of this verification:** this establishes historical repair provenance and that current data retains those repairs. It does not establish that the entire Bengali translation matches a clean, licensed upstream snapshot. Task 01's full source-to-source comparison therefore remains open until exact source/version and redistribution permission are confirmed.
+
+
+## 8. Terms re-check — 2026-12-17
+
+The live primary-source pages were rechecked on 2026-12-17:
+
+- AlQuran Cloud terms, last updated 2026-11-13: Quran text may be stored/displayed but must remain unchanged; translations remain the translators' copyright; attribution is required when republishing; AlQuran Cloud expressly says it does not give written authorization for specific use cases. This supports use of the Arabic text subject to its exactness/source conditions, but does not clear the Bengali translation for bundled redistribution.
+- Tanzil translation terms: Bengali Muhiuddin Khan is listed, translations are non-commercial only, and redistribution on another website is prohibited unless Tanzil Project gives direct permission. A free/non-commercial app therefore does not by itself satisfy the separate redistribution condition.
+
+Primary-source pages: https://alquran.cloud/terms-and-conditions (updated 2026-11-13); https://tanzil.net/trans/ (checked 2026-12-17).
+
+**Outcome unchanged:** no permission was found in the repository or the checked public terms that clearly authorizes Quranix to bundle and redistribute this exact Bengali translation in a public GitHub repository, offline PWA and APK. Do not close Task 02 or generate a new bundled translation snapshot until the rights holder/publisher grants written permission or a compatible licensed edition is selected.
