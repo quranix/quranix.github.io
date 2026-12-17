@@ -132,6 +132,10 @@ if (manifest.version && androidVersionName !== manifest.version.slice(1)) {
 if (!Number.isSafeInteger(androidVersionCode) || androidVersionCode <= 0) {
   fail("Android versionCode must be a positive integer.");
 }
+if (manifest.platforms && manifest.platforms.android &&
+    manifest.platforms.android.version_code !== androidVersionCode) {
+  fail("Android version_code mismatch: manifest=" + manifest.platforms.android.version_code + ", build.gradle=" + androidVersionCode + ".");
+}
 // The normal source-check workflow intentionally skips APK creation. Validate an
 // artifact label only when that workflow actually declares an APK artifact step.
 const hasApkArtifactStep = /Build debug APK|upload-artifact/i.test(androidWorkflow);
