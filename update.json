@@ -1,6 +1,7 @@
 {
-  "version": "v2.0.379",
+  "version": "v2.0.380",
   "changes": [
+    "ডাউনলোড ম্যানেজারের নেটওয়ার্ক পর্যবেক্ষণ ব্যর্থ হলেও মূল ম্যানেজার লোড হবে; Android bundle-এ প্রয়োজনীয় JavaScript যাচাই যোগ করা হয়েছে।",
     "অ্যান্ড্রয়েডে পূর্ণ সূরা অডিও ডাউনলোডের URL validation ঠিক করা হয়েছে।"
   ],
   "files": [
@@ -182,7 +183,7 @@
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 120666
+      "bytes": 121341
     },
     {
       "url": "./js/mushaf.js",
@@ -237,7 +238,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12050955,
+  "size_bytes": 12051630,
   "manifest_version": 2,
   "platforms": {
     "browser": {
