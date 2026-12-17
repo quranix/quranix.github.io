@@ -3083,6 +3083,14 @@ nav button[data-m="quran"] b {
   place-items: center;
   cursor: pointer;
   padding: 0;
+  position: relative;
+}
+
+/* 44px touch area around the 36px button */
+.qx-tool-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
 }
 
 .qx-cal-wrap {position:relative; display:grid; place-items:center; width:calc(56px * var(--qx-scale)); height:calc(60px * var(--qx-scale)); color: var(--qx-on-main);}
@@ -4464,9 +4472,10 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
 
 .surah-grid:not(.is-list) .surah-item .ar-name {
   order: 2;
-  margin-left: auto;
+  flex: 1 1 0;
+  min-width: 0;
   max-width: none;
-  font-size: var(--qx-fs-xl);
+  font-size: min(var(--qx-fs-lg), 4.5vw);
 }
 
 .surah-grid:not(.is-list) .surah-item .mid {
@@ -4605,7 +4614,7 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
 }
 
 .surah-meta span {
-  font-size: var(--qx-fs-xs);
+  font-size: max(12px, var(--qx-fs-xs));
   line-height: 1.35;
   color: var(--qx-meta-color);
 }

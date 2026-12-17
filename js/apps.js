@@ -6161,8 +6161,15 @@ window.openAyahCard = function(label, ar, bn){
     return !!(connection && (connection.type === 'wifi' || connection.type === 'ethernet'));
   }
 
+  // Wi-Fi/Ethernet, or a browser that does not report the connection type: allows first
+  // registration and a manual update. Automatic updates stay limited to Wi-Fi/Ethernet.
+  function qxCanRegisterServiceWorker(){
+    var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    return !connection || !connection.type || connection.type === 'unknown' || qxIsWifiOnly();
+  }
+
   async function checkAppUpdate(registration){
-    if (!qxIsWifiOnly()) {
+    if (!qxCanRegisterServiceWorker()) {
       appUpdateState.available = false;
       appUpdateState.error = 'আপডেট পরীক্ষা ও ডাউনলোডের জন্য Wi-Fi সংযোগ প্রয়োজন।';
       setAppUpdateMenu();
@@ -6358,7 +6365,7 @@ window.openAyahCard = function(label, ar, bn){
     var status = document.getElementById('qxAppUpdateStatus');
     var manifest = appUpdateState.manifest;
     if (!button || !manifest || !appUpdateState.available) return;
-    if (!qxIsWifiOnly()) {
+    if (!qxCanRegisterServiceWorker()) {
       if (status) status.textContent = 'আপডেট ডাউনলোডের জন্য Wi-Fi সংযোগ প্রয়োজন। মোবাইল ডেটায় ডাউনলোড হবে না।';
       return;
     }
@@ -6399,7 +6406,7 @@ window.openAyahCard = function(label, ar, bn){
   // connection becomes available after the initial mobile/offline page load.
   var qxSwRegistrationPromise = null;
   window.qxEnsureServiceWorkerRegistration = function(){
-    if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:' || !qxIsWifiOnly()) {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:' || !qxCanRegisterServiceWorker()) {
       return Promise.resolve(null);
     }
     if (qxSwRegistrationPromise) return qxSwRegistrationPromise;
@@ -6420,7 +6427,7 @@ window.openAyahCard = function(label, ar, bn){
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', function(){
       navigator.serviceWorker.getRegistration().then(function(existing){
-        return existing || (qxIsWifiOnly() ? navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }) : null);
+        return existing || (qxCanRegisterServiceWorker() ? navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }) : null);
       }).then(function(registration){
         appUpdateState.registration = registration;
         checkAppUpdate(registration).then(function(manifest){

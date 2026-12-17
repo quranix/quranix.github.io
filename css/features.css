@@ -1960,7 +1960,7 @@ body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved
 
 .qx-page-category {
   flex: 0 0 auto;
-  min-height: 34px;
+  min-height: 44px;
   padding: 6px 12px;
   border: 1px solid var(--qx-border);
   border-radius: 999px;
@@ -4243,7 +4243,7 @@ nav button {
   .surah-meta .surah-ayah-count {
     min-height: calc(24px * var(--qx-scale));
     padding: 0 calc(8px * var(--qx-scale));
-    font-size: var(--qx-fs-xs);
+    font-size: max(12px, var(--qx-fs-xs));
   }
 
 }
@@ -6168,11 +6168,11 @@ body.inside-page .ayah .bn {
 
 .surah-meta .surah-meaning {
     flex-basis: 100%;
-    font-size: var(--qx-fs-xs);
+    font-size: max(12px, var(--qx-fs-xs));
   }
 
 .surah-meta .surah-revelation,.surah-meta .surah-ayah-count {
-    font-size: var(--qx-fs-xs);
+    font-size: max(12px, var(--qx-fs-xs));
   }
 
 }
