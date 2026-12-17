@@ -1,7 +1,7 @@
 {
-  "version": "v2.0.376",
+  "version": "v2.0.377",
   "changes": [
-    "ট্র্যাকার সেটিংস নতুন করে সাজানো: সুইচ, সপ্তাহ শুরুর বাটন ও গ্রুপ করা তালিকা।"
+    "অ্যান্ড্রয়েডে পূর্ণ সূরা অডিও ডাউনলোডের URL validation ঠিক করা হয়েছে।"
   ],
   "files": [
     {
@@ -253,8 +253,8 @@
       "delivery": "separate_apk",
       "description": "Android APK আপডেট আলাদা APK ডাউনলোড ও ইনস্টলেশনের মাধ্যমে হবে।",
       "package_name": "com.dipu.quranix",
-      "version": "2.0.376",
-      "version_code": 376,
+      "version": "2.0.377",
+      "version_code": 377,
       "download_url": "https://github.com/quranix/quranix.github.io/releases/latest",
       "size_bytes": null,
       "sha256": null
