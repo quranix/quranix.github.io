@@ -466,7 +466,9 @@
 
   function fullAudioUrl(fileName) {
     var cap = window.Capacitor;
-    var nativeApp = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+    // If the native download plugin is available, always use the public GitHub Pages origin.
+    // Capacitor's WebView origin may be localhost, which Android correctly rejects.
+    var nativeApp = !!fullAudioNativePlugin();
     var base = nativeApp ? 'https://quranix.github.io/' : document.baseURI;
     return new URL('audio/' + encodeURIComponent(fileName), base).href;
   }
