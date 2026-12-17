@@ -1,6 +1,7 @@
 {
   "version": "v2.0.380",
   "changes": [
+    "Android WebView-এ অডিও ডাউনলোডের URL native plugin থাকলে সরাসরি quranix.github.io থেকে তৈরি হবে; localhost URL validation ব্যর্থ করবে না।",
     "ডাউনলোড ম্যানেজারের নেটওয়ার্ক পর্যবেক্ষণ ব্যর্থ হলেও মূল ম্যানেজার লোড হবে; Android bundle-এ প্রয়োজনীয় JavaScript যাচাই যোগ করা হয়েছে।",
     "অ্যান্ড্রয়েডে পূর্ণ সূরা অডিও ডাউনলোডের URL validation ঠিক করা হয়েছে।"
   ],
@@ -183,7 +184,7 @@
     },
     {
       "url": "./js/download-manager.js",
-      "bytes": 121341
+      "bytes": 121466
     },
     {
       "url": "./js/mushaf.js",
@@ -238,7 +239,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12051630,
+  "size_bytes": 12051755,
   "manifest_version": 2,
   "platforms": {
     "browser": {
