@@ -1457,8 +1457,18 @@ window.qxSyncPrayerNotifications = async function(){
         });
       });
     }
-    await plugin.cancel({ notifications:Array.from({length:count},(_,i)=>({id:firstId+i})) });
-    if (notifications.length) await plugin.schedule({ notifications:notifications });
+    if (notifications.length) {
+      // Schedule the replacement set before cancelling stale IDs. If scheduling
+      // fails, the previously queued prayer alerts remain available.
+      await plugin.schedule({ notifications:notifications });
+      const activeIds = new Set(notifications.map(item => item.id));
+      const stale = Array.from({length:count},(_,i)=>firstId+i)
+        .filter(id => !activeIds.has(id))
+        .map(id => ({id}));
+      if (stale.length) await plugin.cancel({ notifications:stale });
+    } else {
+      await plugin.cancel({ notifications:Array.from({length:count},(_,i)=>({id:firstId+i})) });
+    }
     return true;
   } catch(error) {
     console.warn("Quranix native prayer notification scheduling failed",error);
@@ -1527,8 +1537,17 @@ window.qxSyncReminderNotifications = async function(){
         });
       });
     }
-    await plugin.cancel({notifications:Array.from({length:count},(_,i)=>({id:firstId+i}))});
-    if(notifications.length) await plugin.schedule({notifications:notifications});
+    if(notifications.length){
+      // Keep the previous reminder queue intact if the replacement schedule fails.
+      await plugin.schedule({notifications:notifications});
+      const activeIds=new Set(notifications.map(function(item){return item.id;}));
+      const stale=Array.from({length:count},(_,i)=>firstId+i)
+        .filter(function(id){return !activeIds.has(id);})
+        .map(function(id){return {id:id};});
+      if(stale.length) await plugin.cancel({notifications:stale});
+    }else{
+      await plugin.cancel({notifications:Array.from({length:count},(_,i)=>({id:firstId+i}))});
+    }
     return true;
   }catch(error){
     console.warn("Quranix native reminder scheduling failed",error);
