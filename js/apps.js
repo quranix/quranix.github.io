@@ -6142,21 +6142,33 @@ window.openAyahCard = function(label, ar, bn){
 
   function qxIsWifiOnly(){
     var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    // Ethernet is an unmetered wired link; download-manager.js already treats it the same as Wi-Fi.
     return !!(connection && (connection.type === 'wifi' || connection.type === 'ethernet'));
   }
 
-  // Wi-Fi/Ethernet, or a browser that does not report the connection type: allows first
-  // registration and a manual update. Automatic updates stay limited to Wi-Fi/Ethernet.
-  function qxCanRegisterServiceWorker(){
+  // Only identify cellular data. Wi-Fi, Ethernet and unreported network types are not blocked.
+  async function qxIsCellularNetwork(){
+    var cap = window.Capacitor;
+    var nativePlugin = cap && typeof cap.isPluginAvailable === 'function' &&
+      cap.isPluginAvailable('QuranixAudioDownloads') && cap.Plugins && cap.Plugins.QuranixAudioDownloads;
+    if(nativePlugin && typeof nativePlugin.getNetworkStatus === 'function'){
+      try {
+        var status = await nativePlugin.getNetworkStatus();
+        if(status && status.connected) return status.type === 'cellular';
+        if(status && status.connected === false) return false;
+      } catch(error) {}
+    }
     var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    return !connection || !connection.type || connection.type === 'unknown' || qxIsWifiOnly();
+    return !!(connection && connection.type === 'cellular');
+  }
+
+  function qxCanRegisterServiceWorker(){
+    return true;
   }
 
   async function checkAppUpdate(registration){
-    if (!qxCanRegisterServiceWorker()) {
+    if (await qxIsCellularNetwork()) {
       appUpdateState.available = false;
-      appUpdateState.error = 'আপডেট পরীক্ষা ও ডাউনলোডের জন্য Wi-Fi সংযোগ প্রয়োজন।';
+      appUpdateState.error = 'আপডেট পরীক্ষা করতে মোবাইল ডেটা বন্ধ করে Wi-Fi সংযোগ ব্যবহার করুন।';
       setAppUpdateMenu();
       return null;
     }
@@ -6350,8 +6362,8 @@ window.openAyahCard = function(label, ar, bn){
     var status = document.getElementById('qxAppUpdateStatus');
     var manifest = appUpdateState.manifest;
     if (!button || !manifest || !appUpdateState.available) return;
-    if (!qxCanRegisterServiceWorker()) {
-      if (status) status.textContent = 'আপডেট ডাউনলোডের জন্য Wi-Fi সংযোগ প্রয়োজন। মোবাইল ডেটায় ডাউনলোড হবে না।';
+    if (await qxIsCellularNetwork()) {
+      if (status) status.textContent = 'আপডেট ডাউনলোড করতে মোবাইল ডেটা বন্ধ করে Wi-Fi সংযোগ ব্যবহার করুন।';
       return;
     }
     button.disabled = true;
@@ -6376,7 +6388,7 @@ window.openAyahCard = function(label, ar, bn){
 
   /* Automatic update in a normal browser; not in a standalone PWA or Android WebView. */
   async function autoInstallBrowserUpdate(registration, manifest){
-    if (!registration || !manifest || !appUpdateState.available || window.isInApp() || !qxIsWifiOnly()) return;
+    if (!registration || !manifest || !appUpdateState.available || window.isInApp() || await qxIsCellularNetwork()) return;
     try {
       await applyAppUpdate(registration, manifest);
     } catch(error) {
@@ -6391,7 +6403,7 @@ window.openAyahCard = function(label, ar, bn){
   // connection becomes available after the initial mobile/offline page load.
   var qxSwRegistrationPromise = null;
   window.qxEnsureServiceWorkerRegistration = function(){
-    if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:' || !qxCanRegisterServiceWorker()) {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:') {
       return Promise.resolve(null);
     }
     if (qxSwRegistrationPromise) return qxSwRegistrationPromise;
@@ -6412,13 +6424,13 @@ window.openAyahCard = function(label, ar, bn){
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', function(){
       navigator.serviceWorker.getRegistration().then(function(existing){
-        return existing || (qxCanRegisterServiceWorker() ? navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }) : null);
+        return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
       }).then(function(registration){
         appUpdateState.registration = registration;
         checkAppUpdate(registration).then(function(manifest){
           if (registration && !window.isInApp() && appUpdateState.available) autoInstallBrowserUpdate(registration, manifest);
         });
-        if (registration && !window.isInApp() && qxIsWifiOnly()) registration.update().catch(function(){});
+        if (registration && !window.isInApp()) qxIsCellularNetwork().then(function(cellular){ if(!cellular) registration.update().catch(function(){}); });
         if (!registration) return;
         registration.addEventListener('updatefound', function(){
           var installing = registration.installing;
