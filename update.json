@@ -1,5 +1,5 @@
 {
-  "version": "v2.0.380",
+  "version": "v2.0.381",
   "changes": [
     "Android WebView-এ অডিও ডাউনলোডের URL native plugin থাকলে সরাসরি quranix.github.io থেকে তৈরি হবে; localhost URL validation ব্যর্থ করবে না।",
     "ডাউনলোড ম্যানেজারের নেটওয়ার্ক পর্যবেক্ষণ ব্যর্থ হলেও মূল ম্যানেজার লোড হবে; Android bundle-এ প্রয়োজনীয় JavaScript যাচাই যোগ করা হয়েছে।",
