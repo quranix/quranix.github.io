@@ -88,6 +88,27 @@ if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArr
       if (platform[key] !== value) fail("platforms." + name + "." + key + " must be \"" + value + "\".");
     }
   }
+  const android = manifest.platforms.android;
+  if (android) {
+    if (android.package_name !== "com.dipu.quranix") fail("platforms.android.package_name must be com.dipu.quranix.");
+    if (android.version !== manifest.version.replace(/^v/, "")) fail("platforms.android.version must match manifest.version.");
+    if (!Number.isSafeInteger(android.version_code) || android.version_code <= 0) fail("platforms.android.version_code must be a positive integer.");
+    try {
+      const url = new URL(android.download_url);
+      if (url.protocol !== "https:" || url.hostname !== "github.com" ||
+          url.pathname !== "/quranix/quranix.github.io/releases/latest") {
+        fail("platforms.android.download_url must point to the Quranix GitHub Releases page.");
+      }
+    } catch {
+      fail("platforms.android.download_url must be a valid HTTPS URL.");
+    }
+    if (android.size_bytes !== null && (!Number.isSafeInteger(android.size_bytes) || android.size_bytes <= 0)) {
+      fail("platforms.android.size_bytes must be null or a positive integer.");
+    }
+    if (android.sha256 !== null && (typeof android.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(android.sha256))) {
+      fail("platforms.android.sha256 must be null or a 64-character SHA-256 hex string.");
+    }
+  }
 }
 
 const htmlVersion = html.match(/<meta\s+name=["']qx-app-version["']\s+content=["']([^"']+)["']/i)?.[1];
