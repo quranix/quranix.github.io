@@ -1,28 +1,14 @@
 {
-  "version": "v2.0.365",
+  "version": "v2.0.366",
   "changes": [
-    "সূরার অডিও ফাইলনাম ও বাংলা শিরোনামের বানান সংশোধন করা হয়েছে; manifest-এর সব ১১৪টি ফাইল যাচাই করা হয়েছে।",
-    "ইন্দোপাক মুসহাফের ডেটা, metadata, frame ও font প্রথম install থেকেই precache হয়; প্রথমবার অফলাইনেও খোলা যাবে।",
-    "পূর্ণ সূরার অডিও সংরক্ষণের আগে manifest-এ ঘোষিত byte size মিলিয়ে দেখা হয়; অসম্পূর্ণ বা পরিবর্তিত ফাইল প্রত্যাখ্যান করা হয়।",
-    "Download Manager-এ download শুরু/refresh/storage error হলেও active job আটকে থাকে না; incomplete state save ব্যর্থ হলেও job release হয় এবং error দেখায়।",
-    "Google Drive access-এর আগে sign-in ও Drive account-এর email identity মিলিয়ে যাচাই করা হয়; email যাচাই করা না গেলে token গ্রহণ করা হয় না।",
-    "Sign-out-এর সময় native sign-out ব্যর্থ হলেও অ্যাপের local account/token state পরিষ্কার করা হয়।",
-    "Offline অবস্থায় Google Drive backup/restore চেষ্টা করলে OAuth permission prompt না খুলে সরাসরি offline message দেখায়।",
-    "Download Manager-এর Mobile Data mode-এও offline অবস্থায় নতুন download শুরু হবে না।",
-    "Service Worker update-এর সময় core asset নতুন cache-এ নিশ্চিতভাবে না থাকলে update install ব্যর্থ হবে; অসম্পূর্ণ cache-কে সফল ধরা হবে না।",
-    "Download Manager offline, unknown ও অননুমোদিত network transition-এ চলমান download pause করে; resume-এর আগে network পুনরায় যাচাই করে।",
-    "Wi-Fi/Ethernet ফিরে এলে একই session-এ প্রথমবারের Service Worker registration recovery হয়।",
-    "Tafsir empty ayah data cache না করে Retry-তে নতুন করে load করে; stale request ও error state handle করে।",
-    "Downloaded translation/Tafsir package verification row sequence, reference ও text integrity যাচাই করে।",
-    "Mushaf বন্ধ করলে আগের Quran reader context restore হয়; backup import-এ Mushaf last page/layout ও Resume position ফিরে আসে।",
-    "Reader Focus mode চালু/বন্ধে দৃশ্যমান ayah-এর viewport position ধরে রাখা হয়।",
-    "Hadith chapter বা chapter-list load ব্যর্থ হলে স্পষ্ট error ও Retry action দেখায়।",
-    "Word-by-Word lookup Arabic diacritics, wasla ও stacked prefixes normalize করে dictionary fallback উন্নত।"
+    "ট্র্যাকার পেজের নতুন ডিজাইন: রিং গ্রাফ, ছোট নামাজ ও জিকির কার্ড, নতুন ফুটার এবং পরিসংখ্যানে ট্যাব।",
+    "ট্র্যাকার সেটিংসে কার্ড দেখানো/লুকানো, ভাইব্রেশন, রিমাইন্ডার, ব্যাকআপ ও রিসেট যোগ হয়েছে।",
+    "Islah এখন ট্র্যাকারের ভেতরেই খোলে।"
   ],
   "files": [
     {
       "url": "./index.html",
-      "bytes": 39139
+      "bytes": 39205
     },
     {
       "url": "./css/settings.css",
@@ -30,11 +16,11 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 185064
+      "bytes": 186670
     },
     {
       "url": "./js/tracker.js",
-      "bytes": 60872
+      "bytes": 64949
     },
     {
       "url": "./js/core.js",
@@ -249,7 +235,7 @@
       "bytes": 105108
     }
   ],
-  "size_bytes": 10778133,
+  "size_bytes": 10783882,
   "manifest_version": 2,
   "platforms": {
     "browser": {
