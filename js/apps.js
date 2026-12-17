@@ -2000,7 +2000,7 @@ function importUserBackup(file, onDone, onFail){
     fail();
     return;
   }
-  reader.onload = () => {
+  reader.onload = async () => {
     let backupText;
     try {
       backupText = new TextDecoder("utf-8", {fatal:true}).decode(reader.result);
@@ -2160,6 +2160,18 @@ function importUserBackup(file, onDone, onFail){
       appPrefs = { ...appPrefs, ...d.appPrefs };
       applyAppPrefs();
     }
+
+    // A restored backup may change prayer alerts, reminders, location, timezone,
+    // or calculation settings. Refresh native schedules now instead of waiting
+    // for the next app launch; disabled alerts must also cancel their old IDs.
+    const notificationSyncs = [];
+    if(typeof window.qxSyncPrayerNotifications === "function") {
+      notificationSyncs.push(Promise.resolve().then(() => window.qxSyncPrayerNotifications()));
+    }
+    if(typeof window.qxSyncReminderNotifications === "function") {
+      notificationSyncs.push(Promise.resolve().then(() => window.qxSyncReminderNotifications()));
+    }
+    if(notificationSyncs.length) await Promise.allSettled(notificationSyncs);
 
     showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
     if(onDone) onDone();
