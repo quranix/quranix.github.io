@@ -1143,6 +1143,17 @@ function qxCleanLast(source){
   if(source.n<1 || source.n>max) return undefined;
   return {t:source.t,n:source.n};
 }
+
+// The "reading" key stores a resumable position, not the compact "last" bookmark.
+// Preserve its scroll offset and ayah anchor when sanitizing backup data.
+function qxCleanReadingPosition(source){
+  if(source === null || source === undefined) return null;
+  const clean = qxCleanLast(source);
+  if(!clean) return undefined;
+  if(Number.isFinite(source.y) && source.y >= 0 && source.y <= 10000000) clean.y = source.y;
+  if(Number.isInteger(source.ayah) && source.ayah >= 1 && source.ayah <= 6236) clean.ayah = source.ayah;
+  return clean;
+}
 function qxCleanLocation(source){
   if(!source || typeof source!=="object" || Array.isArray(source) ||
      !Number.isFinite(source.lat) || !Number.isFinite(source.lng) ||
@@ -1966,7 +1977,11 @@ function qxSafeParseBackup(raw){
     if(d.highlights !== undefined) d.highlights = qxCleanHighlights(d.highlights);
     if(d.readingHistory !== undefined) d.readingHistory = qxCleanReadingHistory(d.readingHistory);
     if(d.last !== undefined) d.last = qxCleanLast(d.last) || null;
-    if(d.reading !== undefined) d.reading = qxCleanLast(d.reading) || d.reading;
+    if(d.reading !== undefined) {
+      const cleanReading = qxCleanReadingPosition(d.reading);
+      if(cleanReading === undefined) return null;
+      d.reading = cleanReading;
+    }
     if(d.qx_last_audio !== undefined) d.qx_last_audio = qxCleanAudioLast(d.qx_last_audio);
     if(d.qx_audio_speed !== undefined && (!Number.isFinite(d.qx_audio_speed) || d.qx_audio_speed < 0.25 || d.qx_audio_speed > 2)) d.qx_audio_speed = undefined;
     if(d.qx_audio_range !== undefined) d.qx_audio_range = qxCleanAudioRange(d.qx_audio_range);
