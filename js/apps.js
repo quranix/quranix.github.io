@@ -1154,6 +1154,18 @@ function qxCleanReadingPosition(source){
   if(Number.isInteger(source.ayah) && source.ayah >= 1 && source.ayah <= 6236) clean.ayah = source.ayah;
   return clean;
 }
+function qxCleanReadingTypography(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const defaults={arLh:2.1,bnLh:1.9,contentMax:720,paraGap:12,letterSp:0};
+  const ranges={arLh:[1.6,3],bnLh:[1.4,2.6],contentMax:[600,960],paraGap:[4,32],letterSp:[0,2]};
+  const clean={};
+  for(const key of Object.keys(defaults)){
+    const value=source[key]===undefined?defaults[key]:source[key];
+    if(typeof value!=="number" || !Number.isFinite(value) || value<ranges[key][0] || value>ranges[key][1]) return undefined;
+    clean[key]=value;
+  }
+  return clean;
+}
 function qxCleanLocation(source){
   if(!source || typeof source!=="object" || Array.isArray(source) ||
      !Number.isFinite(source.lat) || !Number.isFinite(source.lng) ||
@@ -1981,6 +1993,11 @@ function qxSafeParseBackup(raw){
       const cleanReading = qxCleanReadingPosition(d.reading);
       if(cleanReading === undefined) return null;
       d.reading = cleanReading;
+    }
+    if(d.qx_reading_typography !== undefined && d.qx_reading_typography !== null) {
+      const cleanTypography = qxCleanReadingTypography(d.qx_reading_typography);
+      if(cleanTypography === undefined) return null;
+      d.qx_reading_typography = cleanTypography;
     }
     if(d.qx_last_audio !== undefined) d.qx_last_audio = qxCleanAudioLast(d.qx_last_audio);
     if(d.qx_audio_speed !== undefined && (!Number.isFinite(d.qx_audio_speed) || d.qx_audio_speed < 0.25 || d.qx_audio_speed > 2)) d.qx_audio_speed = undefined;
