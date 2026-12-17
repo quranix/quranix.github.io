@@ -13,6 +13,13 @@ def stableSigningStorePassword = System.getenv('ANDROID_DEBUG_KEYSTORE_PASSWORD'
 def stableSigningKeyAlias = System.getenv('ANDROID_DEBUG_KEY_ALIAS')
 def hasStableSigning = stableSigningStoreFile && stableSigningStorePassword && stableSigningKeyAlias
 
+// Dedicated release key (never the debug key); set only by CI secrets or a local shell.
+def releaseStoreFile = System.getenv('ANDROID_RELEASE_KEYSTORE_PATH')
+def releaseStorePassword = System.getenv('ANDROID_RELEASE_KEYSTORE_PASSWORD')
+def releaseKeyAlias = System.getenv('ANDROID_RELEASE_KEY_ALIAS')
+def releaseKeyPassword = System.getenv('ANDROID_RELEASE_KEY_PASSWORD')
+def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
 android {
     namespace = "com.dipu.quranix"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -20,8 +27,8 @@ android {
     defaultConfig {
         applicationId "com.dipu.quranix"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 382
-        versionName "2.0.382"
+        versionCode 384
+        versionName "2.0.384"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         aaptOptions {
@@ -40,13 +47,21 @@ android {
                 keyPassword stableSigningStorePassword
             }
         }
+        if (hasReleaseSigning) {
+            releaseKey {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
         release {
-            // CI uses the developer's persistent Android Studio debug keystore.
-            // Local builds retain the standard Android debug signing configuration.
-            signingConfig hasStableSigning ? signingConfigs.stableDebug : signingConfigs.debug
+            // Order: dedicated release key, then the legacy persistent key (transition only), then plain debug.
+            signingConfig hasReleaseSigning ? signingConfigs.releaseKey
+                    : (hasStableSigning ? signingConfigs.stableDebug : signingConfigs.debug)
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

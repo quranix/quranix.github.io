@@ -1,10 +1,8 @@
 {
-  "version": "v2.0.382",
+  "version": "v2.0.384",
   "changes": [
-    "Android অ্যাপে পূর্ণ সূরা অডিও ডাউনলোড না হওয়ার সমস্যা ঠিক করা হয়েছে।",
-    "Android WebView-এ অডিও ডাউনলোডের URL native plugin থাকলে সরাসরি quranix.github.io থেকে তৈরি হবে; localhost URL validation ব্যর্থ করবে না।",
-    "ডাউনলোড ম্যানেজারের নেটওয়ার্ক পর্যবেক্ষণ ব্যর্থ হলেও মূল ম্যানেজার লোড হবে; Android bundle-এ প্রয়োজনীয় JavaScript যাচাই যোগ করা হয়েছে।",
-    "অ্যান্ড্রয়েডে পূর্ণ সূরা অডিও ডাউনলোডের URL validation ঠিক করা হয়েছে।"
+    "ব্যাকআপে এখন তাফসির পছন্দ, তাজউইদ, শব্দে-শব্দে, অটো-প্লে, তালিকা ভিউ ও তাফসির ফন্ট সেটিং যুক্ত হয়েছে; Restore করলে অ্যাপ নিজে রিলোড হবে।",
+    "Android release APK এখন আলাদা release key দিয়ে sign করার ব্যবস্থা যুক্ত হয়েছে (build configuration; অ্যাপের আচরণে পরিবর্তন নেই)।"
   ],
   "files": [
     {
@@ -169,7 +167,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 514236
+      "bytes": 516717
     },
     {
       "url": "./js/cloud-sync.js",
@@ -240,7 +238,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12051755,
+  "size_bytes": 12054236,
   "manifest_version": 2,
   "platforms": {
     "browser": {
@@ -256,8 +254,8 @@
       "delivery": "separate_apk",
       "description": "Android APK আপডেট আলাদা APK ডাউনলোড ও ইনস্টলেশনের মাধ্যমে হবে।",
       "package_name": "com.dipu.quranix",
-      "version": "2.0.382",
-      "version_code": 382,
+      "version": "2.0.384",
+      "version_code": 384,
       "download_url": "https://github.com/quranix/quranix.github.io/releases/latest",
       "size_bytes": null,
       "sha256": null
