@@ -109,8 +109,26 @@ jobs:
           else
             echo "::warning::API 37 platform not listed; Gradle will try to fetch it"
           fi
+      - name: Prepare persistent Android signing key
+        if: github.event_name != 'pull_request'
+        env:
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_DEBUG_KEYSTORE_BASE64" || {
+            echo "::error::ANDROID_DEBUG_KEYSTORE_BASE64 repository secret is missing"
+            exit 1
+          }
+          KEYSTORE="$RUNNER_TEMP/quranix-debug.keystore"
+          printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          echo "ANDROID_DEBUG_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
       - name: Compile Android APK
         working-directory: android
+        env:
+          ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+          ANDROID_DEBUG_KEY_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
         run: ./gradlew assembleDebug assembleRelease --no-daemon
       - name: Verify generated bundle contents
         run: |
