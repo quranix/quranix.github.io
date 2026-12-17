@@ -130,7 +130,8 @@
 (function () {
   'use strict';
 
-  if (window.__qxDownloadManagerLoaded) return;
+  // A previous partial initialization must not block a clean retry.
+  if (window.__qxDownloadManagerLoaded && typeof window.renderDownloadsPopup === 'function') return;
   window.__qxDownloadManagerLoaded = true;
 
   var AUDIO_DB = 'quranix-audio';
@@ -854,29 +855,40 @@
   }
 
   (function watchConnection() {
-    var native = fullAudioNativePlugin();
-    if (native && typeof native.addListener === 'function') {
-      native.addListener('networkStatusChange', handleNetworkChange).catch(function () {});
-    }
-    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    function currentBrowserNetworkStatus() {
-      return {
-        connected: navigator.onLine !== false,
-        type: c && (c.type === 'wifi' || c.type === 'ethernet') ? c.type
-          : c && c.type === 'cellular' ? 'cellular' : 'unknown'
-      };
-    }
-    if (c && c.addEventListener) {
-      c.addEventListener('change', function () {
+    // Network monitoring is optional: a bridge/browser API failure must never
+    // prevent the Download Manager itself from being exported.
+    try {
+      var native = fullAudioNativePlugin();
+      if (native && typeof native.addListener === 'function') {
+        try {
+          var listener = native.addListener('networkStatusChange', handleNetworkChange);
+          if (listener && typeof listener.catch === 'function') listener.catch(function () {});
+        } catch (error) {
+          console.warn('[Quranix Download Manager] Native network listener unavailable', error);
+        }
+      }
+      var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      function currentBrowserNetworkStatus() {
+        return {
+          connected: navigator.onLine !== false,
+          type: c && (c.type === 'wifi' || c.type === 'ethernet') ? c.type
+            : c && c.type === 'cellular' ? 'cellular' : 'unknown'
+        };
+      }
+      if (c && c.addEventListener) {
+        c.addEventListener('change', function () {
+          handleNetworkChange(currentBrowserNetworkStatus());
+        });
+      }
+      window.addEventListener('offline', function(){
+        handleNetworkChange({ connected: false, type: 'unknown' });
+      });
+      window.addEventListener('online', function(){
         handleNetworkChange(currentBrowserNetworkStatus());
       });
+    } catch (error) {
+      console.warn('[Quranix Download Manager] Network monitoring unavailable', error);
     }
-    window.addEventListener('offline', function(){
-      handleNetworkChange({ connected: false, type: 'unknown' });
-    });
-    window.addEventListener('online', function(){
-      handleNetworkChange(currentBrowserNetworkStatus());
-    });
   })();
 
   function askChoice(titleText, noteText, noLabel, yesLabel) {
