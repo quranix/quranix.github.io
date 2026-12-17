@@ -144,4 +144,4 @@
 - Native backup export ও ayah-image share code path।
 - Quran structural validator, update-manifest validator, theme validator এবং final byte-size update script।
 
-**Review limitation:** Source inspection দিয়ে build success, browser/device behavior, exact notification delivery, offline cold-start বা data correctness-এর runtime proof দাবি করা হয়নি। Quran data-তে সাধারণ replacement/mojibake marker scan-এ obvious match পাওয়া যায়নি; তবু নির্দিষ্ট ২৭টি অক্ষরের source comparison সম্পন্ন হয়নি বলে data task pending রাখা হয়েছে।
+**Review limitation:** Source inspection দিয়ে build success, browser/device behavior, exact notification delivery, offline cold-start বা data correctness-এর runtime proof দাবি করা হয়নি। Historical ২৭-entry repair set Git parent/repair diff থেকে পুনরুদ্ধার এবং current main-এ corrected form হিসেবে যাচাই হয়েছে; তবে সম্পূর্ণ Bengali translation-এর clean authoritative snapshot comparison ও redistribution rights এখনো pending।
