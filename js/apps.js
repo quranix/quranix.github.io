@@ -6069,7 +6069,8 @@ window.openAyahCard = function(label, ar, bn){
     available: false,
     registration: null,
     currentVersion: (document.querySelector('meta[name="qx-app-version"]') || {}).content || '',
-    error: ''
+    error: '',
+    androidAppInfo: null
   };
 
   function appVersion(){
@@ -6113,9 +6114,13 @@ window.openAyahCard = function(label, ar, bn){
   function setAppUpdateMenu(){
     var meta = document.getElementById('qxAppUpdateMeta');
     var grid = document.getElementById('gridMenu');
-    var version = appUpdateState.manifest && appUpdateState.manifest.version
-      ? appUpdateState.manifest.version
-      : appUpdateState.currentVersion;
+    var androidMeta = qxIsNativeAndroidApp() && appUpdateState.manifest &&
+      appUpdateState.manifest.platforms && appUpdateState.manifest.platforms.android;
+    var version = androidMeta && androidMeta.version
+      ? androidMeta.version
+      : (appUpdateState.manifest && appUpdateState.manifest.version
+        ? appUpdateState.manifest.version
+        : appUpdateState.currentVersion);
     var bytes = appUpdateState.available ? updateBytes(appUpdateState.manifest) : 0;
     if (meta) meta.textContent = version;
     if (grid) grid.classList.toggle('qx-has-update', !!appUpdateState.available);
@@ -6138,6 +6143,12 @@ window.openAyahCard = function(label, ar, bn){
     });
     if (!Number.isSafeInteger(manifest.size_bytes) || manifest.size_bytes !== sum) throw new Error('আপডেটের মোট file size-এর সঙ্গে manifest মেলে না।');
     return true;
+  }
+
+  function qxIsNativeAndroidApp(){
+    var cap = window.Capacitor;
+    return !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform() &&
+      typeof cap.getPlatform === 'function' && cap.getPlatform() === 'android');
   }
 
   function qxIsWifiOnly(){
@@ -6173,14 +6184,39 @@ window.openAyahCard = function(label, ar, bn){
       return null;
     }
     try {
-      var response = await fetch(window.isInApp() ? 'https://quranix.github.io/update.json' : './update.json', { cache: 'no-store' });
-      if (!response.ok) throw new Error('Update information unavailable');
+      var nativeAndroid = qxIsNativeAndroidApp();
+      var manifestUrl = nativeAndroid
+        ? 'https://raw.githubusercontent.com/quranix/quranix.github.io/main/update.json'
+        : './update.json';
+      var response = await fetch(manifestUrl, { cache: 'no-store' });
+      if (!response.ok) throw new Error('আপডেট তথ্য পাওয়া যায়নি (HTTP ' + response.status + ')');
       var manifest = await response.json();
       validateUpdateManifest(manifest);
-      appUpdateState.currentVersion = appVersion();
       appUpdateState.manifest = manifest;
       appUpdateState.registration = registration || appUpdateState.registration;
-      appUpdateState.available = compareVersions(manifest.version, appUpdateState.currentVersion) > 0;
+
+      if (nativeAndroid) {
+        var android = manifest.platforms && manifest.platforms.android;
+        var cap = window.Capacitor;
+        var updater = cap && cap.Plugins && cap.Plugins.QuranixAppUpdate;
+        if (!android || android.update_mode !== 'apk' || android.delivery !== 'separate_apk') {
+          throw new Error('Android APK update তথ্য পাওয়া যায়নি।');
+        }
+        if (!updater || typeof updater.getAppInfo !== 'function') {
+          throw new Error('এই APK-তে native update checker নেই। নতুন APK ইনস্টল করতে হবে।');
+        }
+        var installed = await updater.getAppInfo();
+        if (!installed || installed.packageName !== android.package_name) {
+          throw new Error('এই APK-এর package তথ্য মেলে না।');
+        }
+        appUpdateState.androidAppInfo = installed;
+        appUpdateState.currentVersion = installed.versionName || appVersion();
+        appUpdateState.available = Number(android.version_code) > Number(installed.versionCode);
+      } else {
+        appUpdateState.currentVersion = appVersion();
+        appUpdateState.androidAppInfo = null;
+        appUpdateState.available = compareVersions(manifest.version, appUpdateState.currentVersion) > 0;
+      }
       appUpdateState.error = '';
       setAppUpdateMenu();
       var overlay = document.getElementById('gridPopupOverlay');
@@ -6190,6 +6226,7 @@ window.openAyahCard = function(label, ar, bn){
       }
       return manifest;
     } catch(error) {
+      appUpdateState.available = false;
       appUpdateState.error = error && error.message ? error.message : 'আপডেট তথ্য পাওয়া যায়নি';
       setAppUpdateMenu();
       return null;
@@ -6208,7 +6245,12 @@ window.openAyahCard = function(label, ar, bn){
     var available = !!appUpdateState.available;
     var known = !!manifest;
     var version = manifest && manifest.version ? manifest.version : appVersion();
-    var bytes = available ? updateBytes(manifest) : 0;
+    var androidApk = qxIsNativeAndroidApp() && manifest && manifest.platforms && manifest.platforms.android;
+    var apkBytes = androidApk ? Number(androidApk.size_bytes) || 0 : 0;
+    var bytes = available ? (androidApk ? apkBytes : updateBytes(manifest)) : 0;
+    var canDownload = androidApk
+      ? !!(androidApk.download_url && /^https:\/\//i.test(androidApk.download_url))
+      : updateFiles(manifest).length > 0;
     box.classList.remove('wide','wide-fixed','qx-global-search','qx-quran-search');
     box.innerHTML = updatePopupHeader()
       + '<div class="qx-app-update">'
@@ -6220,7 +6262,7 @@ window.openAyahCard = function(label, ar, bn){
       + '<div class="qx-app-update-actions">'
       + '<button type="button" class="qx-app-update-later" id="qxAppUpdateCheck">আপডেট খুঁজুন</button>'
       + '<button type="button" class="qx-app-update-later" id="qxAppUpdateLater">এখন না</button>'
-      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && updateFiles(manifest).length ? '' : ' disabled') + '><span class="qx-app-update-button-content">আপডেট করুন</span></button>'
+      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && canDownload ? '' : ' disabled') + '><span class="qx-app-update-button-content">' + (androidApk ? 'APK ডাউনলোড করুন' : 'আপডেট করুন') + '</span></button>'
       + '</div>'
       + '</div>';
     overlay.classList.add('open');
@@ -6228,7 +6270,7 @@ window.openAyahCard = function(label, ar, bn){
     box.setAttribute('aria-modal','true');
     box.setAttribute('aria-label','এপ আপডেট');
     var versionLabel = document.getElementById('qxAppUpdateVersion');
-    if (versionLabel) versionLabel.textContent = version + ' · ' + updateSizeLabel(bytes);
+    if (versionLabel) versionLabel.textContent = version + (androidApk ? ' · Android APK' + (bytes > 0 ? ' · ' + updateSizeLabel(bytes) : '') : ' · ' + updateSizeLabel(bytes));
     var list = document.getElementById('qxAppUpdateList');
     var changes = manifest && Array.isArray(manifest.changes) ? manifest.changes : [];
     if (available && changes.length) {
@@ -6261,7 +6303,7 @@ window.openAyahCard = function(label, ar, bn){
       var resultStatus = document.getElementById('qxAppUpdateStatus');
       if (resultStatus) {
         resultStatus.textContent = latest
-          ? (appUpdateState.available ? 'নতুন আপডেট পাওয়া গেছে। আপডেট করতে পারেন।' : 'আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন।')
+          ? (appUpdateState.available ? (qxIsNativeAndroidApp() ? 'নতুন APK পাওয়া গেছে। ডাউনলোড করে ইনস্টল করুন।' : 'নতুন আপডেট পাওয়া গেছে। আপডেট করতে পারেন।') : 'আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন।')
           : (appUpdateState.error || 'আপডেট খোঁজা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
       }
     });
@@ -6366,6 +6408,26 @@ window.openAyahCard = function(label, ar, bn){
       if (status) status.textContent = 'আপডেট ডাউনলোড করতে মোবাইল ডেটা বন্ধ করে Wi-Fi সংযোগ ব্যবহার করুন।';
       return;
     }
+    if (qxIsNativeAndroidApp()) {
+      var android = manifest.platforms && manifest.platforms.android;
+      var cap = window.Capacitor;
+      var updater = cap && cap.Plugins && cap.Plugins.QuranixAppUpdate;
+      if (!android || !android.download_url || !updater || typeof updater.openDownloadPage !== 'function') {
+        if (status) status.textContent = 'APK ডাউনলোডের ঠিকানা বা native updater পাওয়া যায়নি।';
+        return;
+      }
+      button.disabled = true;
+      if (status) status.textContent = 'APK ডাউনলোড পেজ খোলা হচ্ছে…';
+      try {
+        await updater.openDownloadPage({ url: android.download_url });
+        if (status) status.textContent = 'GitHub Releases খুলেছে। সর্বশেষ APK ডাউনলোড করে ইনস্টল করুন।';
+      } catch(error) {
+        if (status) status.textContent = error && error.message ? error.message : 'APK ডাউনলোড পেজ খোলা যায়নি।';
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
     button.disabled = true;
     renderAppUpdateProgress(button, 0, 0);
     if (status) status.textContent = 'ফাইলগুলো ডাউনলোড ও যাচাই করা হচ্ছে।';
@@ -6399,10 +6461,10 @@ window.openAyahCard = function(label, ar, bn){
   window.qxCheckAppUpdate = checkAppUpdate;
   window.qxOpenAppUpdate = openAppUpdatePopup;
 
-  // Recover first-time Service Worker registration when a supported Wi-Fi/Ethernet
-  // connection becomes available after the initial mobile/offline page load.
+  // Recover first-time Service Worker registration for browser/PWA installs only.
   var qxSwRegistrationPromise = null;
   window.qxEnsureServiceWorkerRegistration = function(){
+    if (qxIsNativeAndroidApp()) return Promise.resolve(null);
     if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:') {
       return Promise.resolve(null);
     }
@@ -6421,7 +6483,7 @@ window.openAyahCard = function(label, ar, bn){
   };
 
   // Existing registrations are only read here; the worker script is checked after the user taps Update.
-  if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+  if (!qxIsNativeAndroidApp() && 'serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', function(){
       navigator.serviceWorker.getRegistration().then(function(existing){
         return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
