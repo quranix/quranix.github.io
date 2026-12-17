@@ -39,7 +39,7 @@ function setFs(d){
     if(typeof media.addEventListener === "function") media.addEventListener("change", onSystemThemeChange);
     else if(typeof media.addListener === "function") media.addListener(onSystemThemeChange);
   }
-  applyMode(getMode(), !localStorage.getItem("theme"));
+  applyMode(getMode(), lsGet("theme", null) === null);
 })();
 
 // [THEMES: presets + seasons] start
