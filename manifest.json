@@ -36,6 +36,15 @@
       "purpose": "maskable"
     }
   ],
+  "screenshots": [
+    {
+      "src": "icons/screenshot-narrow-1.png",
+      "sizes": "720x1445",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Quranix হোম পেজ"
+    }
+  ],
   "shortcuts": [
     {
       "name": "কুরআন",

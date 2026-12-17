@@ -4,29 +4,14 @@
 
 এই তালিকাটি বর্তমান `main` branch-এর source review করে আপডেট করা হয়েছে। Source-এ implementation পাওয়া গেলে সেটি implementation backlog থেকে বাদ দেওয়া হয়েছে; কিন্তু বাস্তব browser/device-এ চালিয়ে প্রমাণ না পাওয়া পর্যন্ত সংশ্লিষ্ট runtime verification আলাদা checklist-এ রাখা হয়েছে।
 
-## Progress update — 2026-12-16
+## Remaining implementation status — 2026-12-17
 
-- **Task 01:** Git history থেকে original ২৭-entry corruption set পুনরুদ্ধার করা হয়েছে: pre-repair commit `a62d202`, repair commit `1d12946`। Parent বনাম repair snapshot diff-এ ঠিক ২৭টি Bengali ayah পরিবর্তন পাওয়া গেছে। Current `main`-এ ২৭টির সবগুলো corrected form-এ আছে; ২৩টি repair commit-এর সঙ্গে অপরিবর্তিত, ৪টি (22:3, 23:68, 28:46, 30:18) পরবর্তী wording/spacing refinement পেয়েছে। বিস্তারিত `docs/source/QURAN-DATA-PROVENANCE.md`-এ। তবে clean authoritative upstream snapshot ও redistribution rights নিশ্চিত না হওয়া পর্যন্ত full source-to-source comparison pending।
-- **Task 02:** `docs/source/QURAN-DATA-PROVENANCE.md`-এ 2026-12-17-এ primary terms পুনরায় যাচাই করা হয়েছে। AlQuran Cloud terms (updated 2026-11-13) Arabic Quran text exact রেখে attribution-সহ use/store/show করতে দেয়, কিন্তু translations translator-এর copyright এবং specific use-case-এর written authorization দেয় না। Tanzil-এর current translation terms Bengali Muhiuddin Khan edition-কে non-commercial-only বলে এবং direct permission ছাড়া অন্য website-এ redistribution নিষিদ্ধ করে। তাই free app হলেও Bengali bundled redistribution এখনো uncleared; task open।
-- **Task 03:** Reproducible generator এখনো তৈরি হয়নি। Source snapshots ও redistribution clearance নিশ্চিত না করে generator দিয়ে live API থেকে কুরআনের অনুবাদ পুনরায় bundle করা হবে না।
-- **Task 04:** Structural validator আছে এবং আগের audit-এ 114 surah/6,236 aligned entries ও Arabic comparison-এ 0 mismatch নথিভুক্ত। Bengali authoritative snapshot comparison এখনো বাকি; task open।
-- **Service Worker update guard:** manual PWA update download stream পড়ার সময় manifest-এর file size ছাড়ালেই reader cancel করে; readable stream না থাকলে identity response-এর `Content-Length` ঘোষিত size ছাড়ালে `arrayBuffer()` allocation-এর আগেই reject করে। Compressed response-এর header size decoded manifest size-এর সঙ্গে তুলনা করা হয় না (commits `04fa12a`, `dde0413`)। Interrupted/oversized download ও পুরোনো cache preservation runtime test pending।
-- **Backup size consistency:** Local export ও Google Drive upload এখন 5 MiB importer limit ছাড়ালে আগে থেকেই reject করে; local import ও Cloud Restore malformed UTF-8 reject করে, Cloud download stream-এও একই size limit enforce হয় (commits `3fae0ce`, `3a70897`, `804be7e`, `d5a092b`)। Oversized/corrupt backup ও runtime failure-path test এখনো pending।
-- **Phase 2 source audit:** Service Worker-এর streamed update download manifest size ছাড়ালেই cancel/reject করে; stream-unsupported fallback-এ identity Content-Length আগেই পরীক্ষা হয়, compressed length decoded size-এর সঙ্গে তুলনা হয় না। New-version cache staging ও failure cleanup source-এ আছে; real browser interruption/old-cache preservation এখনো runtime-only। Android bundle asset check CI-তে pass করেছে।
-- **Phase 3 source audit:** Local/Cloud backup-এ 5 MiB cap, strict UTF-8 decode, malformed JSON/schema rejection, confirmation এবং localStorage write-failure rollback/read-back verification আছে। Android shared file-এ 100 MiB cap, shared text-এ UTF-8 byte-based 2 MB cap এবং partial-file cleanup আছে। Backup/restore round-trip ও injected quota/provider failures device/browser test pending।
-- **Backup → notification integration fix (2026-12-17):** Source audit-এ দেখা যায় restore flow localStorage-এ prayerAlerts/reminders/location/timezone আপডেট করলেও native notification queue পরের app launch পর্যন্ত refresh করত না। `js/apps.js`-এ restore সফল হওয়ার পর prayer ও reminder scheduler দুটোই চালানো হয়; alert disabled হলে পুরোনো scheduled ID-ও cancel হয়। পরবর্তী audit-এ notification sync promise reject/false দিলে restore success toast-এ failure ঢাকা পড়ার ঝুঁকি পাওয়া যায়; এখন scheduler result পরীক্ষা করে native notification sync ব্যর্থ হলে আলাদা সতর্কতা দেখায়। Storage restore সফলই থাকে, notification failure আলাদাভাবে জানানো হয় (commits `c3e1bff`, `3616b9d`)।
-- **Latest source CI (2026-12-17):** Android web-bundle workflow run `49964151035` for `3357b99` completed successfully; run `49964106649` for Service Worker change `f53c796` also passed. Separate manifest validator run `49964106693` failed only on known stale file/total byte sizes (`index.html`, `core.js`, `apps.js`, `manifest.json`, `quran-data.js`, `cloud-sync.js`, `library.css`); this is intentionally deferred to final Task 05–06. No APK build was run.
-- **Theme startup storage guard (2026-12-17):** Display-mode initialization-এ theme key আছে কি না দেখতে সরাসরি `localStorage.getItem()` করা হচ্ছিল; browser storage access নিষিদ্ধ/ব্যর্থ হলে app startup-এর theme IIFE exception-এ থামতে পারত। এখন project-এর guarded `lsGet()` helper দিয়ে key presence check হয়, তাই storage unavailable হলেও theme initialization fail করে না (commit `3357b99`)। Storage-blocked browser behavior runtime acceptance-এ যাচাই বাকি।
-- **Service Worker active-cache protection (2026-12-17):** Update failure cleanup আগে `CACHE` নামের cache-টি নিঃশর্তে delete করত। ভুলবশত release-এ cache version bump না হলে নতুন waiting worker-এর `CACHE` বর্তমান active cache-এর সঙ্গেই মিলে যেতে পারত; সে ক্ষেত্রে failed update offline app cache মুছে ফেলত। এখন update শুরুতেই existing target cache-এর manual-updater marker পরীক্ষা হয়; active cache শনাক্ত হলে update abort করে সেটি preserve করা হয়, এবং failure cleanup সেটি delete করে না (commit `f53c796`)। Browser-এ interrupted update ও offline recovery acceptance এখনো pending।
-- **Backup reader-position preservation fix (2026-12-17):** `qxSafeParseBackup()`-এ `reading` key-এর জন্য compact `last` bookmark sanitizer ব্যবহারের কারণে restore-এর সময় `y` scroll offset ও `ayah` anchor বাদ যাচ্ছিল; invalid reading object আবার raw form-এ fallback হওয়ার ঝুঁকিও ছিল। `qxCleanReadingPosition()` যোগ করে valid surah/juz/mushaf position-এর `y` ও `ayah` preserve করা হয়েছে এবং malformed position reject করা হয় (commit `d5ad9b6`)। Runtime restore round-trip এখনো pending।
-- **Latest CI (run `49962305022`, commit `c3e1bff`):** dependency audit, JS syntax, Quran/theme validators, Android web bundle preparation এবং generated bundle checks সব pass। Release metadata size validation এই workflow-তে ইচ্ছাকৃতভাবে চলে না; Task 05–07 finalization-এ একবার হবে।
-- **Phase 4 source audit:** themes.json-এ 8 preset-এর home palette এক জায়গায়; css/settings.css-এ app-wide base tokens ও Light/Dark mode tokens আছে—দুটি আলাদা layer, একই preset definitions-এর duplicate নয়। 8 preset WCAG AA contrast check pass। Android JSON/file intent, allowlist, MIME fallback ও cache cleanup source-reviewed; native runtime pending।
-- **Notification scheduling source fix (2026-12-17):** prayer alerts ও reminders-এর replacement schedule সফল হওয়ার আগে পুরোনো queued notification IDs cancel করা হতো; schedule ব্যর্থ হলে পুরোনো queue হারাতে পারত। `js/apps.js`-এ এখন নতুন schedule আগে, তারপর inactive/stale IDs cancel করা হয়; notifications off/empty হলে সব managed IDs cancel হয় (commit `0d28326`)। Android alarm delivery, permission denial এবং schedule failure runtime test pending।
-- **Notification concurrency fix (2026-12-17):** prayer এবং reminder scheduler-এর একাধিক async call একসঙ্গে চললে পুরোনো invocation পরে stale-ID cleanup করে নতুন queue মুছে দিতে পারত। `js/apps.js`-এ prayer ও reminder-এর জন্য পৃথক promise queue যোগ করা হয়েছে; একই scheduler-এর প্রতিটি sync এখন আগেরটি শেষ হওয়ার পর latest in-memory settings পড়ে চলে। দুই ID range আলাদা থাকায় queue-ও আলাদা রাখা হয়েছে (commit `c379100`)। Device delivery ও rapid-settings-change runtime test pending।
-- **CI workflow correction:** Commit 3b54378-এ intermediate Android web-bundle workflow থেকে release metadata check সরানো হয়েছে; পরে source audit-এ Android bundle-এর MP3 exclusion regex-এ অতিরিক্ত escape পাওয়া যায় এবং `b9f0142`-এ ঠিক করা হয়েছে। এখন regex `.mp3` suffix সঠিকভাবে শনাক্ত করে। validate-update-manifest.mjs এখন APK artifact label কেবল APK build/upload step উপস্থিত থাকলেই validate করে (e0e815d)। Run 49881867352-এ dependency audit, syntax, Quran/theme validators ও Android web bundle checks সব pass। Separate manifest validation run 49882181440 এখন কেবল ইচ্ছাকৃত stale file/total byte sizes-এর কারণে fail; finalization-এর আগে size refresh করা হবে না।
-- **Task 05–06:** ইচ্ছাকৃতভাবে চালানো হয়নি। Source/asset কাজ শেষ হলে size update ও manifest validation একবারে হবে।
-- **Task 07 validation progress:** CI run `49881867352`-এ `npm ci`, `npm audit --audit-level=high` (0 vulnerabilities), tracked JS syntax, Quran validator (114 surah / 6,236 aligned ayahs), theme contrast validator (8 presets, WCAG AA), Android web bundle preparation এবং bundle asset checks pass করেছে। Release metadata validation আলাদা workflow-তে থাকবে; APK artifact label check এখন APK build/upload step থাকলেই সক্রিয় হয়। Run `49882181440`-এ validator কেবল stale file/total byte sizes-এর কারণে fail করেছে—এটি Task 05–06 finalization পর্যন্ত ইচ্ছাকৃত। Native sync/APK build বাদ থাকবে; APK/device acceptance final phase-এ।
-- **Task 07:** সর্বশেষ run `49874409760`-এ Quran/theme/syntax checks pass; full `npm test` শুধু update-manifest size mismatch-এর কারণে fail। Finalization পর্যন্ত এটি ইচ্ছাকৃতভাবে unresolved।
+- **Quran data:** Git history থেকে আগের ২৭-entry corruption set শনাক্ত এবং বর্তমান main-এ সংশোধিত form যাচাই হয়েছে। কিন্তু clean authoritative Bengali source snapshot-এর সঙ্গে পূর্ণ comparison এখনো বাকি; তাই Task 01 সম্পূর্ণ নয়।
+- **Translation provenance/license:** AlQuran Cloud ও Tanzil-এর terms পর্যালোচনায় Bengali Muhiuddin Khan translation-এর bundled redistribution permission নিশ্চিত হয়নি। লিখিত permission/provenance evidence এখনো বাকি (Task 02)।
+- **Generator/data validation:** Reproducible source-snapshot-based generator নেই; Bengali authoritative text comparison-ও সম্পূর্ণ নয় (Task 03–04)।
+- **Release metadata:** Source/asset edit শেষ না হওয়ায় byte-size refresh এবং manifest validation ইচ্ছাকৃতভাবে deferred (Task 05–06)। Final static validation-এর সম্পূর্ণ run-ও বাকি (Task 07)।
+- **Library backup boundary:** JSON backup-এ Library metadata থাকে, কিন্তু IndexedDB-র original file blobs থাকে না। UI/documentation warning ও future blob-backup design decision বাকি (Task 16; runtime R11)।
+- **Runtime acceptance:** Source-level fixes/guards-এর বাস্তব browser/device verification এখনো হয়নি; নিচের R01–R11 এবং সংশ্লিষ্ট numbered acceptance tests pending।
 
 ## P0 — Release blockers
 
@@ -61,6 +46,7 @@
 - [ ] **13.** EPUB navigation, typography, scrolling, search, resume/progress এবং responsive layout পরীক্ষা।
 - [ ] **14.** Library UI ও reader mobile/tablet/desktop-এ Light/Dark/System theme-এ পরীক্ষা।
 - [ ] **15.** Font scaling, Arabic/Bengali wrapping, safe-area এবং ছোট/বড় viewport-এ clipping/overflow পরীক্ষা।
+- [ ] **16.** Library Backup UI ও documentation-এ স্পষ্টভাবে জানানো যে JSON backup-এ Library metadata/bookmark/note/progress/collection থাকে, কিন্তু IndexedDB-তে থাকা মূল PDF/EPUB/TXT/MD/audio file blob থাকে না; restore-এর পর অনুপস্থিত মূল ফাইল পুনরায় import করতে হবে। Future file-content backup design (size limit, export/import, quota, migration) আলাদা করে নির্ধারণ করা।
 
 ## P1 — Android ও Native acceptance
 
@@ -132,23 +118,8 @@
 - [ ] **R08. Dynamic assets:** PDF, Mushaf SVG/data/font, EPUB dependency এবং Tafsir asset URL—PWA/Android-এ 404 ছাড়া resolve হয় কি না।
 - [ ] **R09. Backup/Cloud Sync:** local backup round-trip, rollback/failure recovery, OAuth permission, account switch ও Cloud Restore pending-state recovery।
 - [ ] **R10. Accessibility/theme:** keyboard/focus, contrast, Light/Dark/System এবং font scaling।
+- [ ] **R11. Library backup boundary:** backup-এ Library metadata থাকে কিন্তু file blob থাকে না—এটি UI-তে দৃশ্যমান কি না; একই browser-এ restore-এর পর IndexedDB blob অক্ষত থাকে কি না; নতুন browser/device-এ metadata-only restore হলে missing-file state ও re-import flow সঠিকভাবে দেখায় কি না।
 
 
-## Source review — ইতিমধ্যে implementation পাওয়া গেছে
 
-নিচের কাজগুলো implementation backlog থেকে বাদ দেওয়া হয়েছে; এগুলোকে নতুন করে implement করার task হিসেবে পুনরায় যোগ করা যাবে না। সংশ্লিষ্ট runtime acceptance উপরের checklist-এ আছে।
-
-- `index.html`-এ `viewport-fit=cover`।
-- Library `qx-lib-` page/EPUB/audio reader CSS।
-- Location permission declarations ও native Geolocation helper/fallback।
-- Capacitor App/Filesystem/Share/Geolocation/Local Notifications dependencies।
-- Android Back handler wiring।
-- Android SEND/VIEW intent filters এবং `MainActivity.onNewIntent` file/text handoff।
-- PDF/EPUB/TXT/MD local file open routing ও validation/fallback।
-- Android launcher shortcuts resources ও manifest metadata।
-- Prayer alert/reminder native scheduling code, notification permission/channel এবং exact-alarm check/request logic।
-- Core offline asset list-এ fonts, IndoPak Mushaf data/frame এবং PDF.js worker/WASM entries।
-- Native backup export ও ayah-image share code path।
-- Quran structural validator, update-manifest validator, theme validator এবং final byte-size update script।
-
-**Review limitation:** Source inspection দিয়ে build success, browser/device behavior, exact notification delivery, offline cold-start বা data correctness-এর runtime proof দাবি করা হয়নি। Historical ২৭-entry repair set Git parent/repair diff থেকে পুনরুদ্ধার এবং current main-এ corrected form হিসেবে যাচাই হয়েছে; তবে সম্পূর্ণ Bengali translation-এর clean authoritative snapshot comparison ও redistribution rights এখনো pending।
+- **Pending task/test consolidation (2026-12-17):** Library JSON backup-এর সীমাবদ্ধতা এখন শুধু progress note নয়, implementation task **16** এবং runtime test **R11** হিসেবেও অন্তর্ভুক্ত। Task 16-এ UI/documentation warning ও future file-blob backup design decision আছে; R11-এ same-device restore, cross-device metadata-only restore, missing-file state এবং re-import behavior যাচাই করতে হবে।

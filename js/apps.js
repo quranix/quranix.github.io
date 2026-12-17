@@ -1154,6 +1154,18 @@ function qxCleanReadingPosition(source){
   if(Number.isInteger(source.ayah) && source.ayah >= 1 && source.ayah <= 6236) clean.ayah = source.ayah;
   return clean;
 }
+function qxCleanReadingTypography(source){
+  if(!source || typeof source!=="object" || Array.isArray(source)) return undefined;
+  const defaults={arLh:2.1,bnLh:1.9,contentMax:720,paraGap:12,letterSp:0};
+  const ranges={arLh:[1.6,3],bnLh:[1.4,2.6],contentMax:[600,960],paraGap:[4,32],letterSp:[0,2]};
+  const clean={};
+  for(const key of Object.keys(defaults)){
+    const value=source[key]===undefined?defaults[key]:source[key];
+    if(typeof value!=="number" || !Number.isFinite(value) || value<ranges[key][0] || value>ranges[key][1]) return undefined;
+    clean[key]=value;
+  }
+  return clean;
+}
 function qxCleanLocation(source){
   if(!source || typeof source!=="object" || Array.isArray(source) ||
      !Number.isFinite(source.lat) || !Number.isFinite(source.lng) ||
@@ -1981,6 +1993,11 @@ function qxSafeParseBackup(raw){
       const cleanReading = qxCleanReadingPosition(d.reading);
       if(cleanReading === undefined) return null;
       d.reading = cleanReading;
+    }
+    if(d.qx_reading_typography !== undefined && d.qx_reading_typography !== null) {
+      const cleanTypography = qxCleanReadingTypography(d.qx_reading_typography);
+      if(cleanTypography === undefined) return null;
+      d.qx_reading_typography = cleanTypography;
     }
     if(d.qx_last_audio !== undefined) d.qx_last_audio = qxCleanAudioLast(d.qx_last_audio);
     if(d.qx_audio_speed !== undefined && (!Number.isFinite(d.qx_audio_speed) || d.qx_audio_speed < 0.25 || d.qx_audio_speed > 2)) d.qx_audio_speed = undefined;
@@ -3013,6 +3030,8 @@ function qxHandleShareTarget(){
     return "";
   }
 
+  window.qxFileKind = fileKind;
+
   function toastMsg(text){ if (typeof showToast === "function") showToast(text); }
 
   function loadScriptOnce(src){
@@ -3162,7 +3181,7 @@ function qxHandleShareTarget(){
         );
         return true;
       }
-      return openDocFile(file, null);
+      return window.qxOpenDocFile(file, null);
     }).catch(function(error){
       console.warn("Quranix Android file open failed", error);
       toastMsg("শেয়ার করা ফাইলটি খোলা যায়নি।");
@@ -3181,7 +3200,7 @@ function qxHandleShareTarget(){
         const file = input.files && input.files[0];
         done();
         if (!file) { resolve(false); return; }
-        openDocFile(file, null).then(resolve);
+        window.qxOpenDocFile(file, null).then(resolve);
       });
       input.addEventListener("cancel", function(){ done(); resolve(false); });
       document.body.appendChild(input);
@@ -3206,7 +3225,7 @@ function qxHandleShareTarget(){
       }]
     }).then(function(handles){
       const handle = handles[0];
-      return handle.getFile().then(function(file){ return openDocFile(file, handle); });
+      return handle.getFile().then(function(file){ return window.qxOpenDocFile(file, handle); });
     }).catch(function(err){
       if (err && err.name === "AbortError") return false;
       console.warn("Quranix file picker failed, using input fallback:", err);
@@ -3220,7 +3239,7 @@ function qxHandleShareTarget(){
       try {
         const handle = launchParams.files[0];
         const file = await handle.getFile();
-        const opened = await openDocFile(file, handle);
+        const opened = await window.qxOpenDocFile(file, handle);
         if (opened && launchParams.files.length > 1) toastMsg("একাধিক ফাইল থেকে শুধু প্রথমটি খোলা হয়েছে।");
       } catch(e){
         console.error("Quranix file handling failed:", e);
@@ -3802,9 +3821,10 @@ function qxHandleShareTarget(){
     if(typeof window.qxOpenDocFile!=="function"){ setTimeout(hookLibrary, 300); return; }
     var orig=window.qxOpenDocFile;
     window.qxOpenDocFile=function(file, handle){
-      var k=detectKind(file);
+      // Strict check: unsupported files must not be added to the Library
+      var k=window.qxFileKind(file);
       if(["pdf","txt","md","epub","audio"].indexOf(k)>=0){
-        if(k==="epub"){ return addFile(file, k).then(function(meta){ window.qxOpenLibraryFile(meta.id); return true; }); }
+        if(k==="epub"){ var epubArgs=arguments, ctx=this; return addFile(file, k).then(function(meta){ return idbGet(meta.id).then(function(blob){ if(!blob) return orig.apply(ctx, epubArgs); window.qxOpenLibraryFile(meta.id); return true; }); }).catch(function(){ return orig.apply(ctx, epubArgs); }); }
         if(k==="pdf"||k==="md"||k==="txt"){ var restArgs=arguments; var self=this; return addFile(file, k).then(function(meta){ return orig.call(self, file, restArgs[1], {library: meta?makeDocAdapter(meta):null}); }); }
         addFile(file, k).then(function(){});
       }
@@ -5164,45 +5184,53 @@ function qxHandleShareTarget(){
 
   function renderPlan(box,overlay,p){
     var st=planStats(p), segs=resumeSegs(st);
-    var dots='';
+    var dots='', bars='';
     for(var i=1;i<=p.days;i++){
-      var ds=addDays(p.start,i-1), cls='khatam-dot', tit='';
+      var ds=addDays(p.start,i-1), st2='', tit='';
       var tk=!!p.ticks[i], lg=p.log[ds]||0, sz=origSize(p,i);
       var isToday=(!st.notStarted && !st.over && i===st.dayNo);
       var isFuture=(st.notStarted || (!st.over && i>st.dayNo));
-      if(tk){ cls+=' done ticked'; tit='টিক দেওয়া'; }
+      if(tk){ st2=' done ticked'; tit='টিক দেওয়া'; }
       else if(isFuture){ tit='আসছে'; }
       else if(isToday){
-        if(st.todayDone){ cls+=' done'; tit='আজকের লক্ষ্য পূর্ণ'; }
-        else if(st.readToday>0){ cls+=' part'; tit='আংশিক'; }
+        if(st.todayDone){ st2=' done'; tit='আজকের লক্ষ্য পূর্ণ'; }
+        else if(st.readToday>0){ st2=' part'; tit='আংশিক'; }
         else tit='আজ বাকি';
       } else {
-        if(lg>=sz){ cls+=' done'; tit='পূর্ণ'; }
-        else if(lg>0){ cls+=' part miss'; tit='আংশিক পড়া'; }
-        else { cls+=' miss'; tit='মিস'; }
+        if(lg>=sz){ st2=' done'; tit='পূর্ণ'; }
+        else if(lg>0){ st2=' part miss'; tit='আংশিক পড়া'; }
+        else { st2=' miss'; tit='মিস'; }
       }
-      if(isToday) cls+=' today';
-      dots+='<span class="'+cls+'" role="button" tabindex="0" data-i="'+i+'" title="'+fmtDate(ds)+' · '+tit+'">'+bn(i)+'</span>';
+      if(isToday) st2+=' today';
+      var ttl=fmtDate(ds)+' · '+tit;
+      dots+='<span class="khatam-dot'+st2+'" role="button" tabindex="0" data-i="'+i+'" title="'+ttl+'">'+bn(i)+'</span>';
+      bars+='<i class="kh-bar'+st2+'" title="'+ttl+'"></i>';
     }
-    var h='<div class="pp-header"><h3>{{calendar_month}} খতম প্ল্যান</h3>'+closeBtn()+'</div>'
-      +'<div class="khatam-row"><b>দিন '+bn(st.dayNo)+' / '+bn(st.days)+'</b><span>'+statusHtml(st)+'</span></div>';
-    if(st.state==='future') h+='<div class="khatam-row"><span>শুরু হবে</span><b>'+fmtDate(p.start)+'</b></div>';
-    else if(st.state!=='finished') h+=targetRow(st);
-    if(segs.length) h+='<div class="khatam-row"><span>আজকের পড়া</span><b style="text-align:right">'+segLines(segs).join('<br>')+'</b></div>';
-    if(st.perDay>0 && st.state!=='finished' && !st.over) h+='<div class="khatam-row"><span>'+(st.todayDone?'কাল থেকে প্রতিদিন':'দৈনিক লক্ষ্য')+'</span><b>প্রায় '+bn(st.perDay)+' আয়াত</b></div>';
-    if(st.state!=='future') h+='<div class="khatam-row"><span>আজ পড়া হয়েছে</span><b>'+bn(st.readToday)+' আয়াত</b></div>';
-    if(st.behind>0 && st.state!=='over') h+='<div class="pp-mini">মূল পরিকল্পনার চেয়ে '+bn(st.behind)+' আয়াত পিছিয়ে। না-পড়া আয়াত বাকি '+bn(st.remDays)+' দিনে সমানভাবে ভাগ হয়েছে।</div>';
-    if(st.over && st.state!=='finished') h+='<div class="pp-mini">মেয়াদ শেষ, তবে '+bn(st.remainNow)+' আয়াত বাকি আছে।</div>';
-    h+='<div class="goal-track" style="margin:8px 0"><div class="goal-fill" style="width:'+st.pct+'%"></div></div>'
-      +'<div class="khatam-row"><span>মোট</span><b>'+bn(st.done)+' / ৬,২৩৬ ('+bn(st.pct)+'%)</b></div>'
-      +'<div class="khatam-row"><span>শেষ হবে</span><b>'+fmtDate(st.endDate)+'</b></div>'
-      +'<div class="pp-mini">দিনের ঘরে ট্যাপ করলে ওই দিনের লক্ষ্য পূর্ণ ধরে টিক পড়বে (আয়াত নিজে থেকে যোগ হবে), আবার ট্যাপ করলে টিক উঠে যাবে। লাল = মিস, আধা রং = আংশিক, বর্ডার = আজ</div><div class="khatam-dots" id="khDots">'+dots+'</div>'
-      +'<div class="pp-mini" style="margin-top:6px">আজ কত আয়াত পড়লেন? সংখ্যা লিখে যোগ করুন (ভুল হলে মাইনাস লিখে কমান, যেমন −৫)</div>'
-      +'<div style="display:flex;gap:8px;margin:6px 0 10px"><input type="number" inputmode="numeric" class="pp-input" id="khAddN" style="margin:0;flex:1" placeholder="যেমন: ৫">'
-      +'<button class="pp-btn" id="khAdd" style="width:auto;flex:0 0 38%">যোগ করুন</button></div>'
-      +(st.state==='finished'?'':'<button class="pp-btn" id="khGo">{{play_arrow}} আজকের পড়া শুরু করুন</button><div style="height:8px"></div>')
-      +(st.needToday>0 && !st.over?'<button class="pp-btn" id="khDone" style="background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{check_circle:f}} আজকের বাকি পড়া শেষ করেছি</button><div style="height:8px"></div>':'')
-      +'<button class="pp-btn" id="khReset" style="background:none;color:var(--qx-danger);border:1px solid var(--qx-danger)">{{delete}} প্ল্যান মুছে ফেলুন</button>';
+    var first=segs[0], last=segs[segs.length-1], open=!!window.__khOpen;
+    function tile(cls,l,v,sub){ return '<div class="kh-tile'+(cls?' '+cls:'')+'"><small>'+l+'</small><b>'+v+'</b><span>'+sub+'</span></div>'; }
+    function pos(g){ return 'আয়াত '+bn(g.from); }
+    var ring=Math.round(194.8*(1-Math.min(100,st.pct)/100)*10)/10;
+    var h='<div class="pp-header"><h3>{{calendar_month}} খতম প্ল্যান</h3><div class="kh-hd-r"><button type="button" class="pp-close" id="khReset" aria-label="প্ল্যান মুছে ফেলুন">{{delete}}</button>'+closeBtn()+'</div></div>'
+      +'<div class="kh-hero"><div><small>দিন '+bn(st.dayNo)+' / '+bn(st.days)+'</small><div class="kh-pct">'+bn(st.pct)+'%</div><small>'+bn(st.done)+' / ৬,২৩৬ আয়াত</small><small>শেষ: '+fmtDate(st.endDate)+'</small></div>'
+      +'<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="31" class="kh-ring-bg"/><circle cx="38" cy="38" r="31" class="kh-ring" stroke-dasharray="194.8" stroke-dashoffset="'+ring+'" transform="rotate(-90 38 38)"/></svg></div>'
+      +'<div class="kh-tiles">';
+    if(st.state==='finished') h+=tile('ok','অবস্থা','খতম সম্পন্ন','মাশাআল্লাহ');
+    else if(st.state==='future') h+=tile('','শুরু হবে',fmtDate(p.start),'');
+    else h+=tile(st.todayDone?'ok':'','আজকের লক্ষ্য',(st.over?'বাকি সব ':'')+bn(st.target)+' আয়াত','পড়া হয়েছে '+bn(st.readToday));
+    if(st.behind>0 && st.state!=='over') h+=tile('bad','পিছিয়ে',bn(st.behind)+' আয়াত','মিস '+bn(st.missed)+' দিন');
+    else if(st.over && st.state!=='finished') h+=tile('bad','মেয়াদ শেষ',bn(st.remainNow)+' আয়াত','বাকি আছে');
+    else if(st.state!=='future') h+=tile('ok','অবস্থা','ঠিক আছে','পিছিয়ে নেই');
+    if(first) h+=tile('','আজ শুরু',first.name,pos(first))+tile('','আজ শেষ',last.name,pos({from:last.to}));
+    h+='</div>';
+    if(st.state!=='finished'){
+      h+='<div class="kh-act"><button class="pp-btn" id="khGo">{{play_arrow}} আজকের পড়া শুরু করুন</button>'
+        +(st.needToday>0 && !st.over?'<button type="button" class="kh-sq" id="khDone" aria-label="আজকের বাকি পড়া শেষ করেছি" title="আজকের বাকি পড়া শেষ করেছি">{{check_circle:f}}</button>':'')+'</div>';
+    }
+    h+='<div class="kh-quick"><button type="button" data-n="5">+৫</button><button type="button" data-n="10">+১০</button><button type="button" data-n="20">+২০</button><button type="button" id="khPen" aria-label="নিজে লিখুন">{{edit}}</button></div>'
+      +'<div class="kh-custom" id="khCustom" hidden><input type="number" inputmode="numeric" class="pp-input" id="khAddN" placeholder="আয়াত সংখ্যা (কমাতে মাইনাস)"><button class="pp-btn" id="khAdd">যোগ</button></div>'
+      +'<div class="kh-days"><button type="button" class="kh-days-h" id="khTog" aria-expanded="'+open+'"><b>'+bn(p.days)+' দিনের ছবি</b><span>'+(open?'লুকান':'সব দেখুন')+' <i class="kh-chev'+(open?' up':'')+'">{{chevron_right}}</i></span></button>'
+      +(open?'<div class="khatam-dots" id="khDots">'+dots+'</div>':'<div class="kh-strip" id="khStrip">'+bars+'</div>')
+      +'<div class="kh-leg"><span class="ok">■ পূর্ণ</span><span class="pt">■ আংশিক</span><span class="bd">■ মিস</span><span>□ আসছে</span></div></div>';
     box.innerHTML=h;
     var mini=document.getElementById('gKhatamMini'); if(mini) mini.textContent=bn(st.pct)+'% {{chevron_right}}';
 
@@ -5230,8 +5258,7 @@ function qxHandleShareTarget(){
     var go=document.getElementById('khGo');
     if(go) go.onclick=function(){ overlay.classList.remove('open'); openAtNext(st); };
 
-    document.getElementById('khAdd').onclick=function(){
-      var n=parseInt(document.getElementById('khAddN').value,10);
+    function addN(n){
       if(!n){ toast('আয়াতের সংখ্যা লিখুন'); return; }
       var arr=p.bits.split(''), moved=0, i;
       if(n>0){
@@ -5246,7 +5273,11 @@ function qxHandleShareTarget(){
         toast(bn(moved)+' আয়াত কমানো হয়েছে');
       }
       rerender();
-    };
+    }
+    document.getElementById('khAdd').onclick=function(){ addN(parseInt(document.getElementById('khAddN').value,10)); };
+    box.querySelectorAll('.kh-quick [data-n]').forEach(function(b){ b.onclick=function(){ addN(parseInt(b.dataset.n,10)); }; });
+    document.getElementById('khPen').onclick=function(){ var c=document.getElementById('khCustom'); c.hidden=!c.hidden; if(!c.hidden) document.getElementById('khAddN').focus(); };
+    document.getElementById('khTog').onclick=function(){ window.__khOpen=!window.__khOpen; rerender(); };
     var done=document.getElementById('khDone');
     if(done) done.onclick=function(){
       var r=tickDay(p,st.dayNo);
@@ -5925,8 +5956,6 @@ window.openAyahCard = function(label, ar, bn){
 /* ===== PWA: install + service worker ===== */
 (function(){
   var deferred = null;
-  var installButton = document.getElementById('pwaInstallBtn');
-  var bannerClose = document.getElementById('pwaBannerClose');
   var mini = document.getElementById('gPwaMini');
 
   window.quranixInstallAvailable = false;
@@ -5971,24 +6000,6 @@ window.openAyahCard = function(label, ar, bn){
     }, 1500);
   }
 
-  function isBannerDismissed(){
-    try { return localStorage.getItem('quranix_pwa_dismiss') === '1'; }
-    catch(e) { return false; }
-  }
-
-  function showBanner(){
-    var banner = document.getElementById('pwaBanner');
-    if (banner && !isInstalled() && !isBannerDismissed()) {
-      banner.style.display = '';
-      banner.classList.add('show');
-    }
-  }
-
-  function hideBanner(){
-    var banner = document.getElementById('pwaBanner');
-    if (banner) banner.classList.remove('show');
-  }
-
   function setInstallAvailability(value){
     window.quranixInstallAvailable = !!value;
   }
@@ -6000,23 +6011,16 @@ window.openAyahCard = function(label, ar, bn){
     setInstalledFlag(false);
     setInstallAvailability(true);
     updateMini();
-    showBanner();
   });
 
   window.addEventListener('appinstalled', function(){
     deferred = null;
     setInstalledFlag(true);
     setInstallAvailability(false);
-    hideBanner();
     updateMini();
     if (typeof showToast === 'function') showToast('Quranix ইনস্টল হয়েছে');
   });
 
-  if (installButton) installButton.onclick = function(){ doInstall(); };
-  if (bannerClose) bannerClose.onclick = function(){
-    hideBanner();
-    try { localStorage.setItem('quranix_pwa_dismiss', '1'); } catch(e) {}
-  };
 
   async function doInstall(){
     if (inApp()) return; // Inside the app nothing is shown or done
@@ -6029,9 +6033,7 @@ window.openAyahCard = function(label, ar, bn){
       try {
         await promptEvent.prompt();
         var choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === 'accepted') {
-          hideBanner();
-        } else if (typeof showToast === 'function') {
+        if ((!choice || choice.outcome !== 'accepted') && typeof showToast === 'function') {
           showToast('ইনস্টল বাতিল করা হয়েছে');
         }
       } catch(error) {
@@ -6058,7 +6060,7 @@ window.openAyahCard = function(label, ar, bn){
   // Check whether it is installed even when in a browser (Chrome Android; manifest needs related_applications).
   if (!inApp() && navigator.getInstalledRelatedApps) {
     navigator.getInstalledRelatedApps().then(function(apps){
-      if (apps && apps.length) { setInstalledFlag(true); hideBanner(); updateMini(); }
+      if (apps && apps.length) { setInstalledFlag(true); updateMini(); }
     }).catch(function(){});
   }
 
@@ -6140,19 +6142,38 @@ window.openAyahCard = function(label, ar, bn){
 
   function qxIsWifiOnly(){
     var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    // Ethernet is an unmetered wired link; download-manager.js already treats it the same as Wi-Fi.
     return !!(connection && (connection.type === 'wifi' || connection.type === 'ethernet'));
   }
 
+  // Only identify cellular data. Wi-Fi, Ethernet and unreported network types are not blocked.
+  async function qxIsCellularNetwork(){
+    var cap = window.Capacitor;
+    var nativePlugin = cap && typeof cap.isPluginAvailable === 'function' &&
+      cap.isPluginAvailable('QuranixAudioDownloads') && cap.Plugins && cap.Plugins.QuranixAudioDownloads;
+    if(nativePlugin && typeof nativePlugin.getNetworkStatus === 'function'){
+      try {
+        var status = await nativePlugin.getNetworkStatus();
+        if(status && status.connected) return status.type === 'cellular';
+        if(status && status.connected === false) return false;
+      } catch(error) {}
+    }
+    var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    return !!(connection && connection.type === 'cellular');
+  }
+
+  function qxCanRegisterServiceWorker(){
+    return true;
+  }
+
   async function checkAppUpdate(registration){
-    if (!qxIsWifiOnly()) {
+    if (await qxIsCellularNetwork()) {
       appUpdateState.available = false;
-      appUpdateState.error = 'আপডেট পরীক্ষা ও ডাউনলোডের জন্য Wi-Fi সংযোগ প্রয়োজন।';
+      appUpdateState.error = 'আপডেট পরীক্ষা করতে মোবাইল ডেটা বন্ধ করে Wi-Fi সংযোগ ব্যবহার করুন।';
       setAppUpdateMenu();
       return null;
     }
     try {
-      var response = await fetch('./update.json', { cache: 'no-store' });
+      var response = await fetch(window.isInApp() ? 'https://quranix.github.io/update.json' : './update.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Update information unavailable');
       var manifest = await response.json();
       validateUpdateManifest(manifest);
@@ -6341,8 +6362,8 @@ window.openAyahCard = function(label, ar, bn){
     var status = document.getElementById('qxAppUpdateStatus');
     var manifest = appUpdateState.manifest;
     if (!button || !manifest || !appUpdateState.available) return;
-    if (!qxIsWifiOnly()) {
-      if (status) status.textContent = 'আপডেট ডাউনলোডের জন্য Wi-Fi সংযোগ প্রয়োজন। মোবাইল ডেটায় ডাউনলোড হবে না।';
+    if (await qxIsCellularNetwork()) {
+      if (status) status.textContent = 'আপডেট ডাউনলোড করতে মোবাইল ডেটা বন্ধ করে Wi-Fi সংযোগ ব্যবহার করুন।';
       return;
     }
     button.disabled = true;
@@ -6367,7 +6388,7 @@ window.openAyahCard = function(label, ar, bn){
 
   /* Automatic update in a normal browser; not in a standalone PWA or Android WebView. */
   async function autoInstallBrowserUpdate(registration, manifest){
-    if (!registration || !manifest || !appUpdateState.available || window.isInApp() || !qxIsWifiOnly()) return;
+    if (!registration || !manifest || !appUpdateState.available || window.isInApp() || await qxIsCellularNetwork()) return;
     try {
       await applyAppUpdate(registration, manifest);
     } catch(error) {
@@ -6382,7 +6403,7 @@ window.openAyahCard = function(label, ar, bn){
   // connection becomes available after the initial mobile/offline page load.
   var qxSwRegistrationPromise = null;
   window.qxEnsureServiceWorkerRegistration = function(){
-    if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:' || !qxIsWifiOnly()) {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:') {
       return Promise.resolve(null);
     }
     if (qxSwRegistrationPromise) return qxSwRegistrationPromise;
@@ -6403,13 +6424,13 @@ window.openAyahCard = function(label, ar, bn){
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', function(){
       navigator.serviceWorker.getRegistration().then(function(existing){
-        return existing || (qxIsWifiOnly() ? navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }) : null);
+        return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
       }).then(function(registration){
         appUpdateState.registration = registration;
         checkAppUpdate(registration).then(function(manifest){
           if (registration && !window.isInApp() && appUpdateState.available) autoInstallBrowserUpdate(registration, manifest);
         });
-        if (registration && !window.isInApp() && qxIsWifiOnly()) registration.update().catch(function(){});
+        if (registration && !window.isInApp()) qxIsCellularNetwork().then(function(cellular){ if(!cellular) registration.update().catch(function(){}); });
         if (!registration) return;
         registration.addEventListener('updatefound', function(){
           var installing = registration.installing;
@@ -6511,17 +6532,6 @@ window.openAyahCard = function(label, ar, bn){
     }
     return complete;
   };
-
-  // 1.2 PWA dismiss: read on load
-  try{
-    const dismissed = localStorage.getItem('quranix_pwa_dismiss');
-    if (dismissed === '1'){
-      const banner = document.getElementById('pwaBanner');
-      if (banner) banner.style.display = 'none';
-      // The PWA module already owns the close-button listener.
-    }
-  }catch(e){}
-
 
   // 1.5 Home search controls stay hidden; the header search button opens the search popup (grid popup script).
   try{
@@ -6959,9 +6969,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
                 }
                 if (connectionKind === "cellular") throw new Error("ডাউনলোডের জন্য Wi-Fi লাগবে। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন");
                 if (connectionKind === "none") throw new Error("ইন্টারনেট সংযোগ নেই");
-                if (connectionKind !== "wifi") {
-                  throw new Error("Wi-Fi সংযোগ শনাক্ত করা যাচ্ছে না। নিরাপত্তার জন্য ডাউনলোড বন্ধ রাখা হয়েছে। নেটওয়ার্ক শনাক্তকরণ সমর্থিত Wi-Fi সংযোগে আবার চেষ্টা করুন অথবা ডাউনলোড সেটিংসে মোবাইল ডেটা স্পষ্টভাবে চালু করুন।");
-                }
+                // Unknown network types are allowed; only detected cellular data is restricted.
               }
             }
             const manifest = await window.qxSurahAudioDownloads.manifest();
@@ -7877,9 +7885,10 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     openRamadanTimesView();
   });
 
-  makeButton("qxHeaderTrackerHabitsBtn", "edit_note", "হ্যাবিট ও কাজ সাজান", "হ্যাবিট ও কাজ", function(){
-    var target = document.querySelector("#app [data-trk-sec='habits']");
-    if (!scrollToElement(target)) showToast("হ্যাবিট ট্র্যাকার পাওয়া যায়নি");
+  makeButton("qxHeaderTrackerCalendarBtn", "calendar_month", "ক্যালেন্ডার", "তারিখ বাছাই করুন", function(){
+    var root = document.querySelector("#app .trk2");
+    if (!root || typeof trkOpenCalendar !== "function") { showToast("ক্যালেন্ডার পাওয়া যায়নি"); return; }
+    trkOpenCalendar(trkLoad(), root, trkSel.slice(0, 7));
   });
 
   // Dictionary: existing word-type filter and existing search field.
@@ -7936,7 +7945,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       buttons.qxHeaderRamadanCalendarBtn.hidden = false;
       buttons.qxHeaderRamadanTimesBtn.hidden = false;
     } else if (activeMode === "tracker" && hasPageElement(".trk-head")) {
-      buttons.qxHeaderTrackerHabitsBtn.hidden = false;
+      buttons.qxHeaderTrackerCalendarBtn.hidden = false;
     } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {
       buttons.qxHeaderDictTypeBtn.hidden = false;
     }

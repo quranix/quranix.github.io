@@ -835,7 +835,7 @@
   function handleNetworkChange(status) {
     latestNativeNetworkStatus = status || latestNativeNetworkStatus;
     var kind = networkKindFromStatus(status);
-    var networkRestricted = kind === 'none' || (!meteredAllowed() && kind !== 'wifi');
+    var networkRestricted = kind === 'none' || (!meteredAllowed() && kind === 'cellular');
     if (networkRestricted && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
       stopWebSurahDownloads();
       toast(kind === 'none'
@@ -949,18 +949,17 @@
     if (mode === 'mobile') return true;
     if (mode === 'ask') {
       askMeteredApproved = false;
-      if (kind === 'wifi') return true;
+      if (kind !== 'cellular') return true;
       var approved = await askDownloadNetwork(kind);
       if (!approved) return false;
       askMeteredApproved = true;
       return true;
     }
-    if (kind === 'wifi') return true;
+    if (kind === 'wifi' || kind === 'unknown') return true;
     if (kind === 'cellular') {
       toast('ডাউনলোডের জন্য Wi-Fi লাগবে। মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
       return false;
     }
-    toast('Wi-Fi সংযোগ শনাক্ত করা যাচ্ছে না। নিরাপত্তার জন্য ডাউনলোড বন্ধ রাখা হয়েছে। নেটওয়ার্ক শনাক্তকরণ সমর্থিত Wi-Fi সংযোগে আবার চেষ্টা করুন অথবা ডাউনলোড সেটিংসে মোবাইল ডেটা স্পষ্টভাবে নির্বাচন করুন।');
     return false;
   }
 
@@ -2011,7 +2010,7 @@
           var now = kind === 'wifi' ? 'বর্তমান নেটওয়ার্ক: Wi-Fi'
             : kind === 'cellular' ? 'বর্তমান নেটওয়ার্ক: মোবাইল ডেটা'
             : kind === 'none' ? 'ইন্টারনেট সংযোগ নেই'
-            : 'বর্তমান নেটওয়ার্ক শনাক্ত করা যায়নি' + (mode === 'wifi' ? ', তাই নিরাপত্তার জন্য ডাউনলোড বন্ধ থাকবে' : '');
+            : 'বর্তমান নেটওয়ার্ক শনাক্ত করা যায়নি';
           netDesc.textContent = head + ' · ' + now;
         }).catch(function () {});
       }
@@ -2483,7 +2482,7 @@
             toast('ইন্টারনেট সংযোগ না থাকায় ডাউনলোড চালানো যাচ্ছে না');
             return;
           }
-          if (!meteredAllowed() && resumeKind !== 'wifi') {
+          if (!meteredAllowed() && resumeKind === 'cellular') {
             if (networkMode() === 'ask') {
               if (!(await askDownloadNetwork(resumeKind))) return;
               askMeteredApproved = true;
