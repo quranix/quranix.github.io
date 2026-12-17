@@ -92,6 +92,8 @@ jobs:
           npx cap sync android
           test -s android/app/src/main/assets/public/index.html
           test -s android/app/src/main/assets/public/quran-data.js
+          test -s android/app/src/main/assets/public/js/download-manager.js
+          grep -q "window.renderDownloadsPopup = renderDownloadsPopup" android/app/src/main/assets/public/js/download-manager.js
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -144,7 +146,7 @@ jobs:
           const root = 'www';
           const mustExist = [
             'index.html', 'quran-data.js', 'manifest.json', 'sw.js', 'themes.json',
-            'css/library.css', 'js/doqx.js',
+            'css/library.css', 'js/download-manager.js', 'js/apps.js', 'js/doqx.js',
             'libs/pdf.min.mjs', 'libs/pdf.worker.min.mjs',
             'libs/wasm/jbig2.wasm', 'libs/wasm/openjpeg.wasm', 'libs/wasm/qcms_bg.wasm',
             'fonts/noorehuda.ttf', 'fonts/hind-siliguri-300.woff', 'fonts/hind-siliguri-400.woff',
@@ -165,6 +167,16 @@ jobs:
 
           assert.ok(!existsSync(join(root, 'data/hadith')), 'Hadith source data must not be bundled');
           assert.ok(!existsSync(join(root, 'data/districts')), 'District data must not be bundled');
+
+          const html = readFileSync(join(root, 'index.html'), 'utf8');
+          const downloadManager = readFileSync(join(root, 'js/download-manager.js'), 'utf8');
+          assert.ok(downloadManager.includes('window.renderDownloadsPopup = renderDownloadsPopup'),
+            'Download Manager must export its popup entry point');
+          assert.ok(html.indexOf('js/download-manager.js') < html.indexOf('js/apps.js'),
+            'Download Manager must load before apps.js');
+          const androidDownloadManager = readFileSync('android/app/src/main/assets/public/js/download-manager.js', 'utf8');
+          assert.equal(androidDownloadManager, downloadManager,
+            'Android APK assets must contain the same Download Manager source as www');
 
           const manifest = JSON.parse(readFileSync(join(root, 'audio/surah-audio-manifest.json'), 'utf8'));
           assert.ok(Array.isArray(manifest) && manifest.length === 114, 'Audio manifest must contain 114 surahs');
