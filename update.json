@@ -1,5 +1,5 @@
 {
-  "version": "v2.0.378",
+  "version": "v2.0.379",
   "changes": [
     "অ্যান্ড্রয়েডে পূর্ণ সূরা অডিও ডাউনলোডের URL validation ঠিক করা হয়েছে।"
   ],
@@ -253,8 +253,8 @@
       "delivery": "separate_apk",
       "description": "Android APK আপডেট আলাদা APK ডাউনলোড ও ইনস্টলেশনের মাধ্যমে হবে।",
       "package_name": "com.dipu.quranix",
-      "version": "2.0.378",
-      "version_code": 378,
+      "version": "2.0.379",
+      "version_code": 379,
       "download_url": "https://github.com/quranix/quranix.github.io/releases/latest",
       "size_bytes": null,
       "sha256": null
