@@ -88,6 +88,16 @@ jobs:
           node scripts/validate-theme-contrast.mjs
       - name: Prepare Android web bundle
         run: npm run prepare:android
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Compile Android debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
       - name: Verify generated bundle contents
         run: |
           node --input-type=module <<'NODE'
