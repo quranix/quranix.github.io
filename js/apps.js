@@ -6969,9 +6969,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
                 }
                 if (connectionKind === "cellular") throw new Error("ডাউনলোডের জন্য Wi-Fi লাগবে। ডাউনলোড সেটিংসে মোবাইল ডেটা চালু করুন");
                 if (connectionKind === "none") throw new Error("ইন্টারনেট সংযোগ নেই");
-                if (connectionKind !== "wifi") {
-                  throw new Error("Wi-Fi সংযোগ শনাক্ত করা যাচ্ছে না। নিরাপত্তার জন্য ডাউনলোড বন্ধ রাখা হয়েছে। নেটওয়ার্ক শনাক্তকরণ সমর্থিত Wi-Fi সংযোগে আবার চেষ্টা করুন অথবা ডাউনলোড সেটিংসে মোবাইল ডেটা স্পষ্টভাবে চালু করুন।");
-                }
+                // Unknown network types are allowed; only detected cellular data is restricted.
               }
             }
             const manifest = await window.qxSurahAudioDownloads.manifest();
