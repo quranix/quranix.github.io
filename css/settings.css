@@ -208,6 +208,9 @@
   --qx-success-soft: color-mix(in srgb, var(--qx-success) 12%, transparent);
   --qx-warning: #a33b00;
   --qx-warning-soft: color-mix(in srgb, var(--qx-warning) 14%, transparent);
+  --qx-islah-outer: #b85c5c;
+  --qx-islah-mid: #2a9d9d;
+  --qx-islah-inner: #3a9a4a;
   --qx-muted: var(--qx-meta-color);
   --qx-soft-bg: var(--qx-tile-bg);
   --qx-muted-color: var(--qx-meta-color);
@@ -291,6 +294,9 @@ html.qx-booting {
   --qx-success-soft: color-mix(in srgb, var(--qx-success) 16%, transparent);
   --qx-warning: #fb923c;
   --qx-warning-soft: color-mix(in srgb, var(--qx-warning) 18%, transparent);
+  --qx-islah-outer: #d08a8a;
+  --qx-islah-mid: #8ed6d6;
+  --qx-islah-inner: #8fd69a;
   --qx-tj-qalqalah: #60a5fa;
   --qx-tj-idgham: #c084fc;
   --qx-tj-iqlab: #f472b6;

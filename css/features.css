@@ -7167,37 +7167,37 @@ body:has(.trk2) #nav { display: none; }
 .trk2-colors { display: flex; flex-wrap: wrap; gap: 10px; }
 .trk2-colors button { width: 32px; height: 32px; border: 3px solid var(--qx-card-bg); border-radius: 50%; cursor: pointer; }
 .trk2-colors button.on { box-shadow: 0 0 0 2px var(--qx-text-color); }
-.ix-tabs { justify-content:center; }
-.ix-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.ix-quote { font-size: var(--qx-fs-xl); line-height: 1.3; max-width: 78%; transition: opacity .45s ease, transform .45s ease; }
-.ix-quote.out { opacity: 0; transform: translateY(4px); }
-.ix-icons { display: flex; gap: 6px; }
-.ix-ico { border: 0; background: none; color: var(--qx-text-color); cursor: pointer; padding: 6px; }
-.ix-circle { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(74vw, 300px); aspect-ratio: 1; margin: 24px auto; border-radius: 50%; background: var(--qx-card-bg); border: 1px solid var(--qx-border); box-shadow: var(--qx-shadow); }
-.ix-days { margin: 12px 0; font-size: 44px; font-weight: 700; line-height: 1; }
-.ix-time { display: flex; gap: 20px; text-align: center; }
-.ix-time b { display: block; font-size: var(--qx-fs-lg); }
-.ix-time span, .ix-was { color: var(--qx-meta-color); font-size: var(--qx-fs-sm); }
-.ix-reset { position: absolute; right: -2px; bottom: 10px; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--qx-danger); color: #fff; cursor: pointer; }
-.ix-gtime { margin: 8px 0 20px; padding: 16px 8px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); text-align: center; font-size: 28px; font-weight: 700; }
-.ix-rings { position: relative; width: min(68vw, 260px); aspect-ratio: 1; margin: 8px auto 22px; }
-.ix-ring { position: absolute; border-radius: 50%; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px)); mask: radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px)); }
-.ix-ring.outer { inset: 0; }
-.ix-ring.mid { inset: 30px; }
-.ix-ring.inner { inset: 60px; }
-.ix-glist { display: flex; flex-direction: column; gap: 14px; padding: 0 12px; }
-.ix-grow { display: flex; align-items: center; gap: 10px; }
-.ix-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
-.ix-goalbtn { width: 100%; margin-top: 22px; }
-.ix-detail { margin-top: 14px; color: var(--qx-meta-color); }
+.qx-islah-tabs { justify-content:center; }
+.qx-islah-quote { font-size: var(--qx-fs-xl); line-height: 1.3; max-width: 92%; margin: 0 auto; text-align: center; transition: opacity .45s ease, transform .45s ease; }
+.qx-islah-quote.out { opacity: 0; transform: translateY(4px); }
+.qx-islah-circle { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(74vw, 300px); aspect-ratio: 1; margin: 24px auto; border-radius: 50%; background: var(--qx-card-bg); border: 1px solid var(--qx-border); box-shadow: var(--qx-shadow); }
+.qx-islah-days { margin: 12px 0; font-size: 44px; font-weight: 700; line-height: 1; }
+.qx-islah-time { display: flex; gap: 20px; text-align: center; }
+.qx-islah-time b { display: block; font-size: var(--qx-fs-lg); }
+.qx-islah-time span, .qx-islah-was { color: var(--qx-meta-color); font-size: var(--qx-fs-sm); }
+.qx-islah-reset { position: absolute; right: -2px; bottom: 10px; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--qx-danger); color: #fff; cursor: pointer; }
+.qx-islah-gtime { margin: 8px 0 20px; padding: 16px 8px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); text-align: center; font-size: 28px; font-weight: 700; }
+.qx-islah-rings { position: relative; width: min(68vw, 260px); aspect-ratio: 1; margin: 8px auto 22px; }
+.qx-islah-ring { position: absolute; border-radius: 50%; --qx-deg: 6deg; background: conic-gradient(var(--qx-ring-color) 0deg var(--qx-deg), var(--qx-border) var(--qx-deg) 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px)); mask: radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px)); }
+.qx-islah-ring.outer { inset: 0; --qx-ring-color: var(--qx-islah-outer); }
+.qx-islah-ring.mid { inset: 30px; --qx-ring-color: var(--qx-islah-mid); }
+.qx-islah-ring.inner { inset: 60px; --qx-ring-color: var(--qx-islah-inner); }
+.qx-islah-glist { display: flex; flex-direction: column; gap: 14px; padding: 0 12px; }
+.qx-islah-grow { display: flex; align-items: center; gap: 10px; }
+.qx-islah-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
+.qx-islah-dot.goal { background: var(--qx-islah-mid); }
+.qx-islah-dot.max { background: var(--qx-islah-outer); }
+.qx-islah-dot.cur { background: var(--qx-islah-inner); }
+.qx-islah-goalbtn { width: 100%; margin-top: 22px; }
+.qx-islah-detail { margin-top: 14px; color: var(--qx-meta-color); }
 .trk2-cal button.lapse { background: var(--qx-danger); color: #fff; }
 .trk2-cal button.today { box-shadow: 0 0 0 2px var(--qx-main-color) inset; }
-.ix-rtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.ix-rtabs button { padding: 6px 12px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius-pill); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; cursor: pointer; }
-.ix-rtabs button.on { background: var(--qx-main-color); color: var(--qx-on-main); border-color: var(--qx-main-color); }
-.ix-rbar { height: 10px; margin: 10px 0 6px; border-radius: 999px; background: var(--qx-border); overflow: hidden; }
-.ix-rbar i { display: block; height: 100%; }
-@media (prefers-reduced-motion: reduce) { .ix-quote { transition: none; } }
+.qx-trk-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.qx-trk-tabs button { padding: 6px 12px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius-pill); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; cursor: pointer; }
+.qx-trk-tabs button.on { background: var(--qx-main-color); color: var(--qx-on-main); border-color: var(--qx-main-color); }
+.qx-islah-rbar { height: 10px; margin: 10px 0 6px; border-radius: 999px; background: var(--qx-border); overflow: hidden; }
+.qx-islah-rbar i { display: block; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .qx-islah-quote { transition: none; } }
 .trk2-two { display: flex; gap: 8px; }
 .trk2-two[hidden], .trk2-two [hidden] { display: none; }
 .trk2-confetti { position: fixed; top: 0; z-index: 2000; pointer-events: none; font-style: normal; }
