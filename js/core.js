@@ -1328,7 +1328,7 @@ function renderMySpace(){
       const roza=tracker.roza&&typeof tracker.roza==="object"?tracker.roza:{};
       const habits=Array.isArray(tracker.habits)?tracker.habits.filter(function(h){return h&&typeof h.name==="string";}):[];
       const prayers=[["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
-      const adhkar=[["morning","সকালের জিকির"],["evening","সন্ধ্যার জিকির"],["sleep","ঘুমের আগের দোয়া"],["durud","দুরুদ ১০০ বার"]];
+      const adhkar=[["morning","সকালের জিকির"],["evening","সন্ধ্যার জিকির"]];
       const today=new Date();
       const dayKey=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
       const bn=function(n){return Number(n||0).toLocaleString("bn-BD");};

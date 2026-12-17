@@ -1,9 +1,7 @@
 {
-  "version": "v2.0.372",
+  "version": "v2.0.376",
   "changes": [
-    "ওয়েব অ্যাপ, Service Worker এবং Android APK-এর সংস্করণ নম্বর 2.0.372-এ এক করা হয়েছে।",
-    "Service Worker-এর নতুন cache key ব্যবহার করা হয়েছে; আগের অফলাইন ক্যাশ সুরক্ষার আচরণ বজায় আছে।",
-    "আপডেট ম্যানিফেস্টের প্রতিটি ফাইলের Git blob byte size ও মোট size_bytes পুনর্গণনা করা হয়েছে।"
+    "ট্র্যাকার সেটিংস নতুন করে সাজানো: সুইচ, সপ্তাহ শুরুর বাটন ও গ্রুপ করা তালিকা।"
   ],
   "files": [
     {
@@ -12,7 +10,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 186286
+      "bytes": 191731
     },
     {
       "url": "./css/library.css",
@@ -168,7 +166,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 509680
+      "bytes": 510502
     },
     {
       "url": "./js/cloud-sync.js",
@@ -176,7 +174,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 258458
+      "bytes": 258353
     },
     {
       "url": "./js/doqx.js",
@@ -200,7 +198,7 @@
     },
     {
       "url": "./js/tracker.js",
-      "bytes": 64055
+      "bytes": 65077
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -239,7 +237,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12040659,
+  "size_bytes": 12047843,
   "manifest_version": 2,
   "platforms": {
     "browser": {

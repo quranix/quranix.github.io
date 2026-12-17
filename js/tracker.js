@@ -357,12 +357,12 @@ function trkOpenCardCustomize(){
 function buildTrackerCard(){
   var d=trkLoad(); var td=trkToday(), cfg=trkCardCfgLoad();
   var nm=d.namaz[td]||{}; var nDone=Object.keys(nm).filter(function(k){return nm[k]}).length;
-  var dh=d.dhikr[td]||{}; var dhDone=Object.keys(dh).filter(function(k){return dh[k]}).length;
+  var dh=d.dhikr[td]||{}; var dhDone=['morning','evening'].filter(function(k){return dh[k]}).length;
   var box=document.createElement('div'); box.className='khatam-card qx-tracker-home-card';
   var score=trkDayStat(d,td).pct;
   var bar=Math.min(100,Math.round(score/cfg.goal*100));
   box.innerHTML='<div class="khatam-row"><b>{{bar_chart}} আজকের ট্র্যাকার</b><span>'+trkBn(score)+'% · লক্ষ্য '+trkBn(cfg.goal)+'%</span></div>'
-    +'<div class="khatam-row"><span>{{i_mosque}} নামাজ '+trkBn(nDone)+'/৫</span><span>{{i_ramadan}} রোজা '+(d.roza[td]?'{{check_circle:f}}':'{{hourglass_top}}')+'</span><span>{{i_tasbih}} জিকির '+trkBn(dhDone)+'/৪</span></div>'
+    +'<div class="khatam-row"><span>{{i_mosque}} নামাজ '+trkBn(nDone)+'/৫</span><span>{{i_ramadan}} রোজা '+(d.roza[td]?'{{check_circle:f}}':'{{hourglass_top}}')+'</span><span>{{i_tasbih}} জিকির '+trkBn(dhDone)+'/২'
     +'<div class="qx-tracker-home-ring" style="--p:'+bar+'%;--c:'+cfg.color+'"><span>'+trkBn(score)+'%</span></div>'
     +'<div class="khatam-row"><span class="qx-tracker-open-label">ট্র্যাকার খোলো {{chevron_right}}</span><span>সব ক্যাটাগরি এক জায়গায়</span></div>';
   var edit=mk('button','qx-tracker-card-edit','সাজান'); edit.type='button'; edit.innerHTML='{{edit}} সাজান'; edit.onclick=function(e){e.stopPropagation();trkOpenCardCustomize();}; box.appendChild(edit);
@@ -371,7 +371,7 @@ function buildTrackerCard(){
 }
 /* ===== TRACKER v2 (phase 1): day strip, summary hero, compact checklists ===== */
 var TRK_PRAYERS=[['fajr','ফজর','wb_twilight'],['dhuhr','যোহর','wb_sunny'],['asr','আসর','light_mode'],['maghrib','মাগরিব','nights_stay'],['isha','এশা','bedtime']];
-var TRK_DHIKR=[['morning','সকালের জিকির','wb_twilight'],['evening','সন্ধ্যার জিকির','nights_stay'],['sleep','ঘুমের আগের দোয়া','bedtime'],['durud','দুরুদ ১০০ বার','i_hadith']];
+var TRK_DHIKR=[['morning','সকালের জিকির','wb_twilight'],['evening','সন্ধ্যার জিকির','nights_stay']];
 var trkSel=null;
 /* Habit icons are Material icon names; older entries may be emoji. */
 function trkIcon(h){
@@ -582,15 +582,6 @@ function trkDayStreak(d){
   }
   return c;
 }
-function trkBuildTop(d,root){
-  var top=mk('div','trk2-top');
-  var month=new Date(trkSel+'T00:00:00').toLocaleDateString('bn-BD',{month:'long'});
-  top.append(
-    trkBtn('trk2-top-btn','{{calendar_month}}',function(){ trkOpenCalendar(d,root,trkSel.slice(0,7)); },'ক্যালেন্ডার'),
-    mk('b','trk2-month',month),
-    mk('span','trk2-fire','🔥 '+trkBn(trkDayStreak(d))));
-  return top;
-}
 function trkOpenCalendar(d,root,ym){
   qxSheet('তারিখ বাছাই করুন',function(box,close){
     var td=trkToday(), first=new Date(ym+'-01T00:00:00');
@@ -620,42 +611,60 @@ function trkBuildBar(d,root){
     trkBtn('','{{home}}<small>হোম</small>',function(){ if(typeof setMode==='function') setMode('home'); }),
     trkBtn('','{{bar_chart}}<small>পরিসংখ্যান</small>',trkOpenStats),
     trkBtn('trk2-bar-add','{{add}}',function(){ trkAddHabit(d,root); },'নতুন যোগ করুন'),
-    trkBtn('trk2-bar-islah','{{military_tech}}<small>ইসলাহ</small>',function(){ trkView=trkView==='islah'?'main':'islah'; trkPaint(root); }),
+    trkBtn('trk2-bar-islah'+(trkView==='islah'?' on':''),'{{military_tech}}<small>ইসলাহ</small>',function(){ trkView=trkView==='islah'?'main':'islah'; trkPaint(root); }),
     trkBtn('','{{settings}}<small>সেটিংস</small>',function(){ trkOpenSettings(root); }));
   return bar;
 }
 function trkOpenSettings(root){
   qxSheet('ট্র্যাকার সেটিংস',function(box,close){
     var set=trkLoad().settings;
-    var WEEK={friday:'শুক্রবার',saturday:'শনিবার',sunday:'রবিবার',monday:'সোমবার'}, keys=Object.keys(WEEK);
-    // Row sub-text may be a function so it refreshes in place after a tap
-    var row=function(title,sub,fn){
-      var btn=trkBtn('trk2-set','<b>'+title+'</b><small></small>',function(){ fn(); if(typeof sub==='function') small.textContent=sub(); });
-      var small=btn.querySelector('small'); small.textContent=typeof sub==='function'?sub():sub;
-      box.appendChild(btn);
-    };
-    var head=function(t){ box.appendChild(mk('h4','trk-rep-h',t)); };
+    var WEEK=[['friday','শুক্র'],['saturday','শনি'],['sunday','রবি'],['monday','সোম']];
     var save=function(k,v){ window.qxTrackerStore.update(function(x){ x.settings[k]=v; }); set=trkLoad().settings; trkPaint(root); };
-    var onOff=function(v){ return v?'চালু':'বন্ধ'; };
+    var group=function(title){ box.appendChild(mk('h4','trk-rep-h',title)); var g=mk('div','trk2-sg'); box.appendChild(g); return g; };
+    // Switch row; get/flip read and change the stored value
+    var sw=function(g,title,sub,get,flip){
+      var b=mk('button','trk2-srow'); b.type='button'; b.setAttribute('role','switch');
+      b.innerHTML='<span class="trk2-st"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><i class="trk2-sw"></i>';
+      var sync=function(){ b.setAttribute('aria-checked',get()?'true':'false'); b.classList.toggle('on',!!get()); };
+      b.onclick=function(){ flip(); sync(); }; sync(); g.appendChild(b);
+    };
+    var link=function(g,title,sub,fn,cls){
+      var b=mk('button','trk2-srow'+(cls?' '+cls:'')); b.type='button';
+      b.innerHTML='<span class="trk2-st"><b>'+title+'</b><small>'+sub+'</small></span>{{chevron_right}}';
+      b.onclick=fn; g.appendChild(b);
+    };
     var openApp=function(type){ close(); if(window.openGridPopup) window.openGridPopup(type); };
-    head('প্রদর্শন');
+
+    var g1=group('কী কী দেখাবেন');
     [['namaz','নামাজ'],['dhikr','জিকির ও দোয়া'],['roza','রোজা'],['quran','কুরআন, খতম, হিফজ'],['habits','আমল ও হ্যাবিট']].forEach(function(c){
-      var off=function(){ return (set.hidden||[]).indexOf(c[0])>=0; };
-      row(c[1],function(){ return off()?'লুকানো':'দেখানো হচ্ছে'; },function(){
+      var shown=function(){ return (set.hidden||[]).indexOf(c[0])<0; };
+      sw(g1,c[1],'',shown,function(){
         var h=set.hidden||[];
-        save('hidden',off()?h.filter(function(k){ return k!==c[0]; }):h.concat(c[0]));
+        save('hidden',shown()?h.concat(c[0]):h.filter(function(k){ return k!==c[0]; }));
       });
     });
-    row('সেলিব্রেশন ইফেক্ট',function(){ return onOff(set.celebration); },function(){ save('celebration',!set.celebration); });
-    row('ভাইব্রেশন',function(){ return onOff(set.haptics); },function(){ save('haptics',!set.haptics); });
-    row('সপ্তাহ শুরু (ক্যালেন্ডার)',function(){ return WEEK[set.weekStart]; },function(){ save('weekStart',keys[(keys.indexOf(set.weekStart)+1)%keys.length]); });
-    row('হোম কার্ডের লক্ষ্য','লক্ষ্য % ও রঙ',function(){ close(); trkOpenCardCustomize(); });
-    head('ডেটা');
-    row('রিমাইন্ডার','প্রতিদিনের সময় ঠিক করুন',function(){ close(); var card=typeof qxBuildRemindersCard==='function'&&qxBuildRemindersCard(); if(card) qxSheet('রিমাইন্ডার',function(b){ b.appendChild(card); }); });
-    row('ব্যাকআপ ও রিস্টোর','অ্যাপের ব্যাকআপ খুলুন',function(){ openApp('backup'); });
-    row('ট্র্যাকার রিসেট','নামাজ, রোজা, জিকির ও হ্যাবিট মুছুন',function(){
-      close(); window.qxShowConfirm('ট্র্যাকারের সব হিসাব ও হ্যাবিট মুছে যাবে। নিশ্চিত?',function(){ window.qxTrackerStore.update(function(x){ x.namaz={}; x.roza={}; x.dhikr={}; x.habits=[]; }); trkPaint(root); },null,{title:'ট্র্যাকার রিসেট',okLabel:'মুছে ফেলুন',danger:true});
+
+    var g2=group('আচরণ');
+    sw(g2,'সেলিব্রেশন ইফেক্ট','সব আমল শেষ হলে',function(){ return set.celebration; },function(){ save('celebration',!set.celebration); });
+    sw(g2,'ভাইব্রেশন','টিক দিলে হালকা কাঁপুনি',function(){ return set.haptics; },function(){ save('haptics',!set.haptics); });
+    var wk=mk('div','trk2-srow-col'); wk.appendChild(mk('div','trk2-st')).innerHTML='<b>সপ্তাহ শুরু</b><small>ক্যালেন্ডারে প্রথম দিন</small>';
+    var seg=mk('div','trk2-seg w4'); wk.appendChild(seg);
+    WEEK.forEach(function(w){
+      var b=mk('button',set.weekStart===w[0]?'on':'',w[1]); b.type='button';
+      b.onclick=function(){ save('weekStart',w[0]); seg.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); }); };
+      seg.appendChild(b);
     });
+    g2.appendChild(wk);
+
+    var g3=group('আরও');
+    link(g3,'হোম কার্ডের লক্ষ্য','লক্ষ্য % ও রঙ',function(){ close(); trkOpenCardCustomize(); });
+    link(g3,'রিমাইন্ডার','প্রতিদিনের সময় ঠিক করুন',function(){ close(); var card=typeof qxBuildRemindersCard==='function'&&qxBuildRemindersCard(); if(card) qxSheet('রিমাইন্ডার',function(b){ b.appendChild(card); }); });
+    link(g3,'ব্যাকআপ ও রিস্টোর','অ্যাপের ব্যাকআপ খুলুন',function(){ openApp('backup'); });
+
+    var g4=group('বিপজ্জনক');
+    link(g4,'ট্র্যাকার রিসেট','নামাজ, রোজা, জিকির ও হ্যাবিট মুছুন',function(){
+      close(); window.qxShowConfirm('ট্র্যাকারের সব হিসাব ও হ্যাবিট মুছে যাবে। নিশ্চিত?',function(){ window.qxTrackerStore.update(function(x){ x.namaz={}; x.roza={}; x.dhikr={}; x.habits=[]; }); trkPaint(root); },null,{title:'ট্র্যাকার রিসেট',okLabel:'মুছে ফেলুন',danger:true});
+    },'danger');
   });
 }
 /* Confetti once per day when everything due today is done. */
@@ -678,21 +687,22 @@ function trkPaint(root){
   var ds=trkSel, isToday=(ds===td), st=trkDayStat(d,ds), streak=trkNamazStreak(d);
   root.textContent='';
 
-  // Hero: calendar row, progress ring and streak
+  // Hero: text on the left, progress ring on the right
   var head=document.createElement('div'); head.className='trk-head';
-  head.appendChild(trkBuildTop(d,root));
   var sum=mk('div','trk2-hero-sum');
-  sum.innerHTML='<div class="trk2-hero-ring" style="--p:'+st.pct+'%"><span>'+trkBn(st.pct)+'%</span></div>'
-    +'<div><small>'+trkFmtDate(ds)+'</small><div class="big">'+(isToday?'আজকের আমল':'আগের দিনের আমল')+'</div>'
-    +'<div class="trk2-hero-meta">'+trkBn(st.total)+'টির মধ্যে '+trkBn(st.done)+'টি সম্পন্ন</div></div>';
-  head.appendChild(sum);
+  sum.innerHTML='<div class="trk2-hero-txt"><small>'+trkFmtDate(ds)+'</small>'
+    +'<div class="trk2-hero-big">'+trkBn(st.done)+'/'+trkBn(st.total)+'</div>'
+    +'<div class="trk2-hero-meta">'+(isToday?'আজকের আমল':'আগের দিনের আমল')+' সম্পন্ন</div></div>'
+    +'<div class="trk2-hero-ring" style="--p:'+st.pct+'%"><span>'+trkBn(st.pct)+'%</span></div>';
   var chips=document.createElement('div'); chips.className='trk2-hero-chips';
-  chips.innerHTML='<span class="trk2-chip">{{i_mosque}} নামাজ স্ট্রিক '+trkBn(streak)+' দিন</span>';
+  chips.innerHTML='<span class="trk2-chip">🔥 '+trkBn(trkDayStreak(d))+' দিন</span>'
+    +'<span class="trk2-chip">{{i_mosque}} নামাজ '+trkBn(streak)+' দিন</span>';
   if(!isToday){
     var back=document.createElement('button'); back.type='button'; back.className='trk2-chip trk2-chip-btn'; back.innerHTML='{{restart_alt}} আজকে ফিরুন';
     back.onclick=function(){ trkSel=td; trkPaint(root); }; chips.appendChild(back);
   }
-  head.appendChild(chips); root.appendChild(head);
+  sum.firstChild.appendChild(chips);
+  head.appendChild(sum); root.appendChild(head);
 
   // Day strip
   root.appendChild(trkBuildStrip(d,root));
@@ -705,6 +715,20 @@ function trkPaint(root){
   });
   root.appendChild(nc);
 
+  // Fasting: its own prominent card right after namaz
+  var monthKey=ds.slice(0,7), monthCount=0, rozaAll=0;
+  Object.keys(d.roza).forEach(function(k){ if(d.roza[k]){ rozaAll++; if(k.slice(0,7)===monthKey) monthCount++; } });
+  var rozaOn=!!d.roza[ds];
+  var rc=document.createElement('section'); rc.className='trk2-card trk2-roza'+(rozaOn?' on':''); rc.setAttribute('data-trk-sec','roza');
+  rc.innerHTML='<div class="trk2-card-h"><span class="trk2-card-ico">{{i_ramadan}}</span><h3>রোজা</h3><span class="trk2-cnt">এই মাসে '+trkBn(monthCount)+'টি</span></div>';
+  var rb=document.createElement('button'); rb.type='button'; rb.className='trk2-roza-btn';
+  rb.setAttribute('role','switch'); rb.setAttribute('aria-checked',rozaOn?'true':'false');
+  rb.innerHTML='<span>'+(rozaOn?'রোজা রেখেছি, আলহামদুলিল্লাহ':'রোজা রেখেছি')+'</span><span class="trk2-chk">{{check}}</span>';
+  rb.onclick=function(){ if(rozaOn) delete d.roza[ds]; else d.roza[ds]=1; trkSave(d); trkPaint(root); };
+  rc.appendChild(rb);
+  var rs=document.createElement('div'); rs.className='trk2-card-sub'; rs.textContent='মোট '+trkBn(rozaAll)+'টি রোজা · নফল ও কাজা'; rc.appendChild(rs);
+  root.appendChild(rc);
+
   // Dhikr
   var zc=trkCard('dhikr','{{i_tasbih}}','জিকির ও দোয়া',trkBn(st.z)+'/'+trkBn(TRK_DHIKR.length),'');
   TRK_DHIKR.forEach(function(z){
@@ -712,12 +736,6 @@ function trkPaint(root){
   });
   root.appendChild(zc);
 
-  // Fasting (nafl / qaza)
-  var monthKey=ds.slice(0,7), monthCount=0;
-  Object.keys(d.roza).forEach(function(k){ if(k.slice(0,7)===monthKey && d.roza[k]) monthCount++; });
-  var rc=trkCard('roza','{{i_ramadan}}','রোজা','','নফল ও কাজা রোজার হিসাব');
-  rc.appendChild(trkItem('{{i_ramadan}}','রোজা রেখেছি','এই মাসে '+trkBn(monthCount)+'টি',!!d.roza[ds],function(v){ if(v) d.roza[ds]=1; else delete d.roza[ds]; trkSave(d); trkPaint(root); }));
-  root.appendChild(rc);
 
   // Quran, Khatam and Hifz: one card, three equal tiles (only today: reading goal data belongs to today)
   if(isToday){
@@ -1007,7 +1025,7 @@ function trkPaintIslah(root){
     main.appendChild(tabs);
   }
   root.textContent='';
-  root.append(trkBtn('trk2-btn','{{arrow_back}} ট্র্যাকারে ফিরুন',function(){ trkView='main'; trkPaint(root); }),main,trkBuildBar(trkLoad(),root));
+  root.append(main,trkBuildBar(trkLoad(),root));
   paint();
   var timer=setInterval(function(){
     if(!document.body.contains(main)){ clearInterval(timer); return; }
