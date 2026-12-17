@@ -321,7 +321,8 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
         Uri sourceUri = url == null ? null : Uri.parse(url);
         String scheme = sourceUri == null ? null : sourceUri.getScheme();
         String host = sourceUri == null ? null : sourceUri.getHost();
-        String path = sourceUri == null ? null : sourceUri.getPath();
+        String path = sourceUri == null || sourceUri.getEncodedPath() == null
+                ? null : Uri.decode(sourceUri.getEncodedPath());
         long expectedBytes = call.getLong("expectedBytes", 0L);
         if (number < 1 || number > 114 || fileName == null ||
                 !fileName.toLowerCase(Locale.ROOT).endsWith(".mp3") ||

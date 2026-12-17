@@ -76,7 +76,7 @@ jobs:
         run: |
           set -euo pipefail
           while IFS= read -r -d '' file; do
-            if grep -Eq '^[[:space:]]*(import([[:space:]]|\{)|export([[:space:]]|\{))' "$file"; then
+            if grep -Eq '^[[:space:]]*(import([[:space:]]|\\{)|export([[:space:]]|\\{))' "$file"; then
               node --input-type=module --check < "$file"
             else
               node --check "$file"
@@ -87,7 +87,55 @@ jobs:
           node scripts/validate-quran-data.mjs
           node scripts/validate-theme-contrast.mjs
       - name: Prepare Android web bundle
-        run: npm run prepare:android
+        run: |
+          npm run prepare:android
+          npx cap sync android
+          test -s android/app/src/main/assets/public/index.html
+          test -s android/app/src/main/assets/public/quran-data.js
+          test -s android/app/src/main/assets/public/js/download-manager.js
+          grep -q "window.renderDownloadsPopup = renderDownloadsPopup" android/app/src/main/assets/public/js/download-manager.js
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Android SDK
+        run: |
+          set -euo pipefail
+          # Use the SDK preinstalled on the runner
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools"
+          # API 37 package id may be android-37 or android-37.x
+          PLATFORM="$("$SDKM" --list 2>/dev/null | grep -oE 'platforms;android-37[0-9.]*' | sort -u | head -n1 || true)"
+          echo "Platform package: ${PLATFORM:-none found}"
+          if [ -n "$PLATFORM" ]; then
+            "$SDKM" "$PLATFORM"
+          else
+            echo "::warning::API 37 platform not listed; Gradle will try to fetch it"
+          fi
+      - name: Prepare persistent Android signing key
+        if: github.event_name != 'pull_request'
+        env:
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_DEBUG_KEYSTORE_BASE64" || {
+            echo "::error::ANDROID_DEBUG_KEYSTORE_BASE64 repository secret is missing"
+            exit 1
+          }
+          KEYSTORE="$RUNNER_TEMP/quranix-debug.keystore"
+          printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          echo "ANDROID_DEBUG_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+      - name: Compile Android APK
+        working-directory: android
+        env:
+          ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+          ANDROID_DEBUG_KEY_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
+        run: ./gradlew assembleDebug assembleRelease --no-daemon
       - name: Verify generated bundle contents
         run: |
           node --input-type=module <<'NODE'
@@ -98,7 +146,7 @@ jobs:
           const root = 'www';
           const mustExist = [
             'index.html', 'quran-data.js', 'manifest.json', 'sw.js', 'themes.json',
-            'css/library.css', 'js/doqx.js',
+            'css/library.css', 'js/download-manager.js', 'js/apps.js', 'js/doqx.js',
             'libs/pdf.min.mjs', 'libs/pdf.worker.min.mjs',
             'libs/wasm/jbig2.wasm', 'libs/wasm/openjpeg.wasm', 'libs/wasm/qcms_bg.wasm',
             'fonts/noorehuda.ttf', 'fonts/hind-siliguri-300.woff', 'fonts/hind-siliguri-400.woff',
@@ -120,10 +168,20 @@ jobs:
           assert.ok(!existsSync(join(root, 'data/hadith')), 'Hadith source data must not be bundled');
           assert.ok(!existsSync(join(root, 'data/districts')), 'District data must not be bundled');
 
+          const html = readFileSync(join(root, 'index.html'), 'utf8');
+          const downloadManager = readFileSync(join(root, 'js/download-manager.js'), 'utf8');
+          assert.ok(downloadManager.includes('window.renderDownloadsPopup = renderDownloadsPopup'),
+            'Download Manager must export its popup entry point');
+          assert.ok(html.indexOf('js/download-manager.js') < html.indexOf('js/apps.js'),
+            'Download Manager must load before apps.js');
+          const androidDownloadManager = readFileSync('android/app/src/main/assets/public/js/download-manager.js', 'utf8');
+          assert.equal(androidDownloadManager, downloadManager,
+            'Android APK assets must contain the same Download Manager source as www');
+
           const manifest = JSON.parse(readFileSync(join(root, 'audio/surah-audio-manifest.json'), 'utf8'));
           assert.ok(Array.isArray(manifest) && manifest.length === 114, 'Audio manifest must contain 114 surahs');
           const audioFiles = readdirSync(join(root, 'audio'), { recursive: true })
-            .filter(name => /\.mp3$/i.test(String(name)));
+            .filter(name => /\\.mp3$/i.test(String(name)));
           assert.equal(audioFiles.length, 0, 'Audio MP3 files must not be bundled');
 
           const indoPak = JSON.parse(readFileSync(join(root, 'data/mushaf-indopak-15.json'), 'utf8'));
@@ -142,3 +200,10 @@ jobs:
 
           console.log('Android web bundle checks passed.');
           NODE
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Quranix-Android-APK-v2.0.379
+          path: android/app/build/outputs/apk/release/Quranix-v*.apk
+          if-no-files-found: error
+          retention-days: 14

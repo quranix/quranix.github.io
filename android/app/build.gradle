@@ -8,6 +8,11 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def stableSigningStoreFile = System.getenv('ANDROID_DEBUG_KEYSTORE_PATH')
+def stableSigningStorePassword = System.getenv('ANDROID_DEBUG_KEYSTORE_PASSWORD')
+def stableSigningKeyAlias = System.getenv('ANDROID_DEBUG_KEY_ALIAS')
+def hasStableSigning = stableSigningStoreFile && stableSigningStorePassword && stableSigningKeyAlias
+
 android {
     namespace = "com.dipu.quranix"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -15,8 +20,8 @@ android {
     defaultConfig {
         applicationId "com.dipu.quranix"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 376
-        versionName "2.0.376"
+        versionCode 380
+        versionName "2.0.380"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         aaptOptions {
@@ -26,8 +31,22 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasStableSigning) {
+            stableDebug {
+                storeFile file(stableSigningStoreFile)
+                storePassword stableSigningStorePassword
+                keyAlias stableSigningKeyAlias
+                keyPassword stableSigningStorePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // CI uses the developer's persistent Android Studio debug keystore.
+            // Local builds retain the standard Android debug signing configuration.
+            signingConfig hasStableSigning ? signingConfigs.stableDebug : signingConfigs.debug
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

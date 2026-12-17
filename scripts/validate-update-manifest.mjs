@@ -124,13 +124,17 @@ if (manifest.version && swVersion !== manifest.version) {
 const androidVersionName = androidGradle.match(/versionName\s+["']([^"']+)["']/)?.[1];
 const androidVersionCodeText = androidGradle.match(/versionCode\s+(\d+)/)?.[1];
 const androidVersionCode = Number(androidVersionCodeText);
-const artifactName = androidWorkflow.match(/name:\s*Quranix-(v\d+\.\d+\.\d+)-debug-apk/)?.[1];
+const artifactName = androidWorkflow.match(/name:\s*Quranix-Android-APK-(v\d+\.\d+\.\d+)/)?.[1];
 
 if (manifest.version && androidVersionName !== manifest.version.slice(1)) {
   fail(`Android versionName mismatch: manifest=${manifest.version.slice(1)}, build.gradle=${androidVersionName || "not found"}.`);
 }
 if (!Number.isSafeInteger(androidVersionCode) || androidVersionCode <= 0) {
   fail("Android versionCode must be a positive integer.");
+}
+if (manifest.platforms && manifest.platforms.android &&
+    manifest.platforms.android.version_code !== androidVersionCode) {
+  fail("Android version_code mismatch: manifest=" + manifest.platforms.android.version_code + ", build.gradle=" + androidVersionCode + ".");
 }
 // The normal source-check workflow intentionally skips APK creation. Validate an
 // artifact label only when that workflow actually declares an APK artifact step.

@@ -6244,8 +6244,10 @@ window.openAyahCard = function(label, ar, bn){
     var manifest = appUpdateState.manifest;
     var available = !!appUpdateState.available;
     var known = !!manifest;
-    var version = manifest && manifest.version ? manifest.version : appVersion();
     var androidApk = qxIsNativeAndroidApp() && manifest && manifest.platforms && manifest.platforms.android;
+    var version = androidApk && androidApk.version
+      ? androidApk.version
+      : (manifest && manifest.version ? manifest.version : appVersion());
     var apkBytes = androidApk ? Number(androidApk.size_bytes) || 0 : 0;
     var bytes = available ? (androidApk ? apkBytes : updateBytes(manifest)) : 0;
     var canDownload = androidApk
