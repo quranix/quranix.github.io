@@ -1406,7 +1406,8 @@ window.qxHasNativeNotifications = function(){
   return !!qxNativePlugin("LocalNotifications");
 };
 
-window.qxSyncPrayerNotifications = async function(){
+let qxPrayerNotificationQueue = Promise.resolve();
+async function qxRunPrayerNotificationSync(){
   const plugin = qxNativePlugin("LocalNotifications");
   if (!plugin || typeof plugin.schedule !== "function" || typeof plugin.cancel !== "function") return false;
   const firstId = 120000, count = 300;
@@ -1476,7 +1477,14 @@ window.qxSyncPrayerNotifications = async function(){
   }
 };
 
-window.qxSyncReminderNotifications = async function(){
+window.qxSyncPrayerNotifications = function(){
+  const next = qxPrayerNotificationQueue.then(qxRunPrayerNotificationSync, qxRunPrayerNotificationSync);
+  qxPrayerNotificationQueue = next.then(function(){}, function(){});
+  return next;
+};
+
+let qxReminderNotificationQueue = Promise.resolve();
+async function qxRunReminderNotificationSync(){
   const plugin=qxNativePlugin("LocalNotifications");
   if(!plugin || typeof plugin.schedule!=="function" || typeof plugin.cancel!=="function" || !window.qxReminders) return false;
   const firstId=130000, count=1500;
@@ -1553,8 +1561,13 @@ window.qxSyncReminderNotifications = async function(){
     console.warn("Quranix native reminder scheduling failed",error);
     return false;
   }
-};
+}
 
+window.qxSyncReminderNotifications = function(){
+  const next = qxReminderNotificationQueue.then(qxRunReminderNotificationSync, qxRunReminderNotificationSync);
+  qxReminderNotificationQueue = next.then(function(){}, function(){});
+  return next;
+};
 
 (function(){
   const plugin=qxNativePlugin("LocalNotifications");
