@@ -172,6 +172,16 @@ async function copyCacheEntries(source, target) {
    Once the marker exists, later versions wait until the user taps the Update button. */
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    // A reused CACHE name can point at the currently active offline app.
+    // Abort before entering the install cleanup block so it cannot be deleted.
+    const existingCacheNames = await caches.keys();
+    if (existingCacheNames.includes(CACHE)) {
+      const existingCache = await caches.open(CACHE);
+      if (await existingCache.match(UPDATE_SYSTEM_MARKER)) {
+        throw new Error('Service Worker cache version was reused; bump CACHE before installing.');
+      }
+    }
+
     const previousCache = await previousAppCache();
     const hasManualUpdater = previousCache && await previousCache.match(UPDATE_SYSTEM_MARKER);
     if (hasManualUpdater) return;
