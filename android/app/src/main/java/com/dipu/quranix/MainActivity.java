@@ -25,6 +25,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.JSObject;
 
 import com.dipu.quranix.QuranixAudioDownloadsPlugin;
+import com.dipu.quranix.QuranixAppUpdatePlugin;
 import com.dipu.quranix.QuranixGoogleAuthPlugin;
 
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
@@ -44,6 +45,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(QuranixAudioDownloadsPlugin.class);
+        registerPlugin(QuranixAppUpdatePlugin.class);
         registerPlugin(QuranixGoogleAuthPlugin.class);
         super.onCreate(savedInstanceState);
 
