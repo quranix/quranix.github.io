@@ -1,94 +1,38 @@
 {
   "version": "v2.0.366",
   "changes": [
-    "ট্র্যাকার পেজের নতুন ডিজাইন: রিং গ্রাফ, ছোট নামাজ ও জিকির কার্ড, নতুন ফুটার এবং পরিসংখ্যানে ট্যাব।",
-    "ট্র্যাকার সেটিংসে কার্ড দেখানো/লুকানো, ভাইব্রেশন, রিমাইন্ডার, ব্যাকআপ ও রিসেট যোগ হয়েছে।",
-    "Islah এখন ট্র্যাকারের ভেতরেই খোলে।"
+    "Service Worker আপডেটে সক্রিয় অফলাইন ক্যাশ সুরক্ষিত রাখা হয়েছে, যাতে নতুন সংস্করণ ইনস্টল ব্যর্থ হলেও আগের ক্যাশ অক্ষত থাকে।",
+    "ব্যাকআপ থেকে রিডিং-টাইপোগ্রাফি সেটিংস পুনরুদ্ধারের সময় ডেটা যাচাই আরও নির্ভরযোগ্য করা হয়েছে।",
+    "আপডেট ম্যানিফেস্টে বর্তমান ফাইলের সঠিক Git blob size এবং Service Worker ফাইল অন্তর্ভুক্ত করা হয়েছে।"
   ],
   "files": [
     {
-      "url": "./index.html",
-      "bytes": 39205
-    },
-    {
-      "url": "./css/settings.css",
-      "bytes": 130034
+      "url": "./audio/surah-audio-manifest.json",
+      "bytes": 16424
     },
     {
       "url": "./css/features.css",
-      "bytes": 186670
+      "bytes": 186286
     },
     {
-      "url": "./js/tracker.js",
-      "bytes": 64949
+      "url": "./css/library.css",
+      "bytes": 13423
     },
     {
-      "url": "./js/core.js",
-      "bytes": 252892
-    },
-    {
-      "url": "./js/apps.js",
-      "bytes": 488672
-    },
-    {
-      "url": "./js/mushaf.js",
-      "bytes": 70916
-    },
-    {
-      "url": "./data/hadith.js",
-      "bytes": 138300
-    },
-    {
-      "url": "./fonts/material-symbols-rounded-w300.woff2",
-      "bytes": 26588
-    },
-    {
-      "url": "./js/quran.js",
-      "bytes": 207549
-    },
-    {
-      "url": "./js/download-manager.js",
-      "bytes": 121288
-    },
-    {
-      "url": "./data/topics-dictionary.js",
-      "bytes": 125488
+      "url": "./css/settings.css",
+      "bytes": 130381
     },
     {
       "url": "./data/district.js",
       "bytes": 33748
     },
     {
-      "url": "./themes.json",
-      "bytes": 3383
+      "url": "./data/hadith.js",
+      "bytes": 138300
     },
     {
-      "url": "./manifest.json",
-      "bytes": 3353
-    },
-    {
-      "url": "./js/doqx.js",
-      "bytes": 93087
-    },
-    {
-      "url": "./libs/pdf.min.mjs",
-      "bytes": 474284
-    },
-    {
-      "url": "./libs/pdf.worker.min.mjs",
-      "bytes": 1271915
-    },
-    {
-      "url": "./libs/wasm/jbig2.wasm",
-      "bytes": 103671
-    },
-    {
-      "url": "./libs/wasm/openjpeg.wasm",
-      "bytes": 220817
-    },
-    {
-      "url": "./libs/wasm/qcms_bg.wasm",
-      "bytes": 96589
+      "url": "./data/hadith/bukhari/chapters.json",
+      "bytes": 14407
     },
     {
       "url": "./data/hadith/muslim/chapters.json",
@@ -97,62 +41,6 @@
     {
       "url": "./data/hadith/muslim/meta.json",
       "bytes": 6884
-    },
-    {
-      "url": "./images/mushaf-indopak-star.svg",
-      "bytes": 24823
-    },
-    {
-      "url": "./audio/surah-audio-manifest.json",
-      "bytes": 16424
-    },
-    {
-      "url": "./fonts/islamic-icons.ttf",
-      "bytes": 71288
-    },
-    {
-      "url": "./fonts/hind-siliguri-400.woff",
-      "bytes": 60060
-    },
-    {
-      "url": "./icons/icon-192x192.png",
-      "bytes": 58255
-    },
-    {
-      "url": "./icons/favicon.ico",
-      "bytes": 16839
-    },
-    {
-      "url": "./icons/apple-touch-icon.png",
-      "bytes": 36623
-    },
-    {
-      "url": "./fonts/TiroBangla-Regular-bn.woff2",
-      "bytes": 120464
-    },
-    {
-      "url": "./fonts/TiroBangla-Italic-bn.woff2",
-      "bytes": 126048
-    },
-    {
-      "url": "./quran-data.js",
-      "bytes": 3537642
-    },
-    {
-      "url": "./data/tafsir-groups.js",
-      "bytes": 14012
-    },
-    {
-      "url": "./js/tafsir.js",
-      "bytes": 24475
-    },
-    {
-      "url": "./js/cloud-sync.js",
-      "bytes": 27158
-    },
-    {
-      "url": "./data/hadith/bukhari/chapters.json",
-      "bytes": 14407
     },
     {
       "url": "./data/hadith/tirmidhi/chapter-32.js",
@@ -179,24 +67,28 @@
       "bytes": 99489
     },
     {
-      "url": "./images/mushaf-indopak-plain.svg",
-      "bytes": 23768
+      "url": "./data/tafsir-groups.js",
+      "bytes": 14012
+    },
+    {
+      "url": "./data/topics-dictionary.js",
+      "bytes": 125488
+    },
+    {
+      "url": "./fonts/amiri-quran.woff2",
+      "bytes": 65408
     },
     {
       "url": "./fonts/digitalkhatt-indopak-vf.woff2",
       "bytes": 130144
     },
     {
-      "url": "./css/library.css",
-      "bytes": 13420
-    },
-    {
-      "url": "./fonts/noorehuda.ttf",
-      "bytes": 187176
-    },
-    {
       "url": "./fonts/hind-siliguri-300.woff",
       "bytes": 53864
+    },
+    {
+      "url": "./fonts/hind-siliguri-400.woff",
+      "bytes": 60060
     },
     {
       "url": "./fonts/hind-siliguri-500.woff",
@@ -211,16 +103,24 @@
       "bytes": 54328
     },
     {
+      "url": "./fonts/islamic-icons.ttf",
+      "bytes": 71288
+    },
+    {
+      "url": "./fonts/kalpurush.woff2",
+      "bytes": 105108
+    },
+    {
+      "url": "./fonts/material-symbols-rounded-w300.woff2",
+      "bytes": 26588
+    },
+    {
+      "url": "./fonts/noorehuda.ttf",
+      "bytes": 187176
+    },
+    {
       "url": "./fonts/noto-naskh-arabic.woff",
       "bytes": 121644
-    },
-    {
-      "url": "./fonts/amiri-quran.woff2",
-      "bytes": 65408
-    },
-    {
-      "url": "./fonts/scheherazade-new.ttf",
-      "bytes": 331504
     },
     {
       "url": "./fonts/noto-serif-bengali-400.woff2",
@@ -231,11 +131,115 @@
       "bytes": 86472
     },
     {
-      "url": "./fonts/kalpurush.woff2",
-      "bytes": 105108
+      "url": "./fonts/scheherazade-new.ttf",
+      "bytes": 331504
+    },
+    {
+      "url": "./fonts/TiroBangla-Italic-bn.woff2",
+      "bytes": 126048
+    },
+    {
+      "url": "./fonts/TiroBangla-Regular-bn.woff2",
+      "bytes": 120464
+    },
+    {
+      "url": "./icons/apple-touch-icon.png",
+      "bytes": 36623
+    },
+    {
+      "url": "./icons/favicon.ico",
+      "bytes": 16839
+    },
+    {
+      "url": "./icons/icon-192x192.png",
+      "bytes": 58255
+    },
+    {
+      "url": "./images/mushaf-indopak-plain.svg",
+      "bytes": 23768
+    },
+    {
+      "url": "./images/mushaf-indopak-star.svg",
+      "bytes": 24823
+    },
+    {
+      "url": "./index.html",
+      "bytes": 39205
+    },
+    {
+      "url": "./js/apps.js",
+      "bytes": 509680
+    },
+    {
+      "url": "./js/cloud-sync.js",
+      "bytes": 28853
+    },
+    {
+      "url": "./js/core.js",
+      "bytes": 258458
+    },
+    {
+      "url": "./js/doqx.js",
+      "bytes": 93087
+    },
+    {
+      "url": "./js/download-manager.js",
+      "bytes": 121288
+    },
+    {
+      "url": "./js/mushaf.js",
+      "bytes": 70916
+    },
+    {
+      "url": "./js/quran.js",
+      "bytes": 207549
+    },
+    {
+      "url": "./js/tafsir.js",
+      "bytes": 24475
+    },
+    {
+      "url": "./js/tracker.js",
+      "bytes": 64055
+    },
+    {
+      "url": "./libs/pdf.min.mjs",
+      "bytes": 474284
+    },
+    {
+      "url": "./libs/pdf.worker.min.mjs",
+      "bytes": 1271915
+    },
+    {
+      "url": "./libs/wasm/jbig2.wasm",
+      "bytes": 103671
+    },
+    {
+      "url": "./libs/wasm/openjpeg.wasm",
+      "bytes": 220817
+    },
+    {
+      "url": "./libs/wasm/qcms_bg.wasm",
+      "bytes": 96589
+    },
+    {
+      "url": "./manifest.json",
+      "bytes": 3629
+    },
+    {
+      "url": "./quran-data.js",
+      "bytes": 3537706
+    },
+    {
+      "url": "./sw.js",
+      "bytes": 18420
+    },
+    {
+      "url": "./themes.json",
+      "bytes": 3383
     }
   ],
-  "size_bytes": 10783882,
+  "size_bytes": 12040659,
   "manifest_version": 2,
   "platforms": {
     "browser": {
