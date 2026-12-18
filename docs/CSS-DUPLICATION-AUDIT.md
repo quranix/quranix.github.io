@@ -1,7 +1,7 @@
 # CSS Duplicate Selector Audit
 
 **Date:** 2026-12-18  
-**Scope:** Exact selector overlap between `css/settings.css` and `css/features.css`. No CSS declarations were changed.
+**Scope:** Exact selector overlap between `css/settings.css` and `css/features.css`. The initial audit made no CSS changes; the Phase 1 cleanup below later removed only superseded declarations from `settings.css`.
 
 ## Summary
 
@@ -150,3 +150,23 @@ Start with selectors that have base conflicts and broad/shared UI impact: `.audi
 - Specificity is syntactically estimated; browser DevTools remains authoritative for complex selectors and pseudo-classes.
 - The scanner records at-rule context but does not fully evaluate whether two media/supports conditions intersect.
 - No CSS was deleted, merged, reordered, or rewritten in this task.
+
+
+## Phase 1 cleanup — 2026-12-18
+
+The first cleanup batch reviewed all 12 base-conflict selectors and removed declarations from `css/settings.css` only where the later `css/features.css` rule already supplied the winning value under the audited load order. No rule was minified, compressed, or mass-merged.
+
+- `.ac-chip.on`: removed the fully superseded base rule.
+- `.audio-bar`: removed base background, border-top, and box-shadow; retained positioning and transition.
+- `.ayah`: removed the superseded base max-width; retained card structure and spacing.
+- `.ayah .ar`: removed the superseded base letter-spacing value.
+- `.ayah.hadith-local .no > .ayah-number`: removed superseded flex, width, and justify-content declarations; retained min-width and other base styling.
+- `.g-menu-item`: removed it from the shared `.surah-item` minimum-height rule; the later shared button-height rule remains authoritative.
+- `.pp-btn`: removed the superseded base padding.
+- `.qx-btn`: removed the superseded base padding and border-radius.
+- `.qx-custom-copy-action`: removed the superseded base min-height.
+- `.qx-custom-copy-box`: removed superseded base padding and gap.
+- `.qx-custom-copy-row`: removed superseded base height, min-height, padding, and border.
+- `.qx-fa-progress span`: removed the earlier `display: block`; the later explicit `display: none` remains unchanged.
+
+`css/settings.css` remains normally formatted and readable. `sw.js` cache was bumped from `quranix-v2.0.386-r2` to `quranix-v2.0.386-r3` because the stylesheet is a core cached asset. Browser visual regression testing remains pending; this source cleanup is not a claim of runtime verification.
