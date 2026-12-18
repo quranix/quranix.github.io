@@ -162,7 +162,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 39205
+      "bytes": 39157
     },
     {
       "url": "./js/apps.js",
@@ -237,7 +237,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12050655,
+  "size_bytes": 12050607,
   "manifest_version": 2,
   "platforms": {
     "browser": {
