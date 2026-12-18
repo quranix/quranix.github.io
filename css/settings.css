@@ -1470,7 +1470,6 @@ html,body,button,input,select,textarea {
 
 .pp-btn {
   width: 100%;
-  padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
   border: 1px solid var(--qx-border-accent);
   border-radius: var(--qx-radius-lg);
   background: var(--qx-main-color);
@@ -1926,11 +1925,6 @@ html,body,button,input,select,textarea {
   align-items: center;
   justify-content: center;
   gap: 6px;
-}
-
-.ac-chip.on {
-  background: var(--qx-main-soft);
-  color: var(--qx-main-color);
 }
 
 .ac-dot {
@@ -2467,8 +2461,6 @@ body.bars-hidden .home-browse-nav.is-sticky {
   display: block;
   width: 100%;
   margin: 12px 0 0;
-  padding: calc(16px * var(--qx-scale)) calc(20px * var(--qx-scale));
-  border-radius: var(--qx-radius);
   background: var(--qx-main-color);
   color: var(--qx-on-main);
   font-size: var(--qx-fs);
@@ -2738,14 +2730,12 @@ html[data-theme="dark"] #gridDropdown .g-menu-item > span:first-child > .ms {
 .qx-custom-copy-box {
   width: 100%;
   max-width: 480px;
-  padding: 16px;
   box-sizing: border-box;
   border-radius: 18px 18px 0 0;
   background: var(--qx-card-bg);
   color: var(--qx-text-color);
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
 .qx-custom-copy-title {
@@ -2759,14 +2749,10 @@ html[data-theme="dark"] #gridDropdown .g-menu-item > span:first-child > .ms {
   align-items: center;
   gap: 12px;
   width: 100%;
-  height: 46px;
-  min-height: 46px;
-  padding: 0 10px;
   box-sizing: border-box;
   cursor: pointer;
   white-space: nowrap;
   border-radius: var(--qx-radius);
-  border: 1px solid transparent;
 }
 
 .qx-custom-copy-row input[type="checkbox"] {
@@ -2784,7 +2770,6 @@ html[data-theme="dark"] #gridDropdown .g-menu-item > span:first-child > .ms {
 
 .qx-custom-copy-action {
   flex: 1;
-  min-height: 44px;
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius);
   background: var(--qx-tile-bg);
@@ -3396,7 +3381,6 @@ body.reader-active #app {
   border-radius: var(--qx-radius-lg);
   padding: clamp(15px,2.4vw,calc(22px * var(--qx-scale)));
   margin: 12px auto;
-  max-width: 900px;
   box-shadow: var(--qx-shadow);
 }
 
@@ -3426,7 +3410,6 @@ body.reader-active #app {
   text-align: right;
   overflow-wrap: anywhere;
   padding: calc(5px * var(--qx-scale)) 1px calc(10px * var(--qx-scale));
-  letter-spacing: 0;
 }
 
 .ayah .bn {
@@ -3615,9 +3598,6 @@ body.reader-active #app {
   right: 0;
   bottom: env(safe-area-inset-bottom);
   z-index: 50;
-  background: var(--qx-main-soft);
-  border-top: 1px solid var(--qx-border);
-  box-shadow: 0 -4px 16px rgba(0,0,0,.08);
   transition: bottom .25s ease;
 }
 
@@ -4372,12 +4352,9 @@ body.ww-on .ayah .ar .ww-word {
 
 .ayah.hadith-local .no > .ayah-number {
   position: relative;
-  flex: 0 0 42px;
-  width: 42px;
   min-width: 42px;
   min-height: 42px;
   padding: 0;
-  justify-content: center;
   border-radius: 0;
   background: transparent;
   color: var(--qx-text-color);
@@ -4881,7 +4858,6 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
   position: absolute;
   top: 0;
   left: 0;
-  display: block;
   height: 100%;
   width: 0;
   border-radius: 10px;
@@ -4973,7 +4949,7 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
   height: calc(15px * var(--qx-scale));
 }
 
-.surah-item, .g-menu-item {
+.surah-item {
   min-height: 52px;
 }
 
