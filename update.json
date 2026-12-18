@@ -162,7 +162,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 516878
+      "bytes": 517717
     },
     {
       "url": "./js/cloud-sync.js",
@@ -233,7 +233,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12050256,
+  "size_bytes": 12051095,
   "manifest_version": 2,
   "platforms": {
     "browser": {
