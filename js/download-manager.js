@@ -190,16 +190,16 @@
 
   var SETTINGS_KEY = 'quranix_dm_settings';
 
-  // networkMode: 'wifi' (Wi-Fi only), 'mobile' (any network) or 'ask' (ask before every download).
+  // networkMode: 'wifi' (Wi-Fi only), 'mobile' (any network) or 'ask' (ask on cellular/unknown networks).
   // The old boolean mobileData is still written (mobileData = networkMode === 'mobile')
   // and read as a fallback, because js/apps.js falls back to it.
   function readSettings() {
-    var defaults = { confirmAudio: true, networkMode: 'wifi' };
+    var defaults = { confirmAudio: true, networkMode: 'ask' };
     try {
       var stored = safeJsonParse(localStorage.getItem(SETTINGS_KEY) || '{}', {});
       var merged = Object.assign(defaults, stored);
       if (['wifi', 'mobile', 'ask'].indexOf(stored.networkMode) < 0) {
-        merged.networkMode = stored.mobileData ? 'mobile' : 'wifi';
+        merged.networkMode = stored.mobileData ? 'mobile' : 'ask';
       }
       return merged;
     } catch (error) {
@@ -215,7 +215,7 @@
     } catch (error) {}
   }
 
-  // 'ask' mode: set when the person approves a download on a non-Wi-Fi network.
+  // 'ask' mode: set when the person approves a download on cellular data.
   var askMeteredApproved = false;
 
   function networkMode() {
@@ -963,7 +963,7 @@
     if (mode === 'mobile') return true;
     if (mode === 'ask') {
       askMeteredApproved = false;
-      if (kind !== 'cellular') return true;
+      if (kind === 'wifi' || kind === 'ethernet') return true;
       var approved = await askDownloadNetwork(kind);
       if (!approved) return false;
       askMeteredApproved = true;
@@ -1972,7 +1972,7 @@
       // Downloads
       content.appendChild(makeSectionHeader('ডাউনলোড'));
       var downloadList = makeListContainer();
-      var NET_OPTIONS = [['wifi', 'Wi-Fi'], ['mobile', 'মোবাইল ডেটা'], ['ask', 'প্রতিবার জিজ্ঞাসা']];
+      var NET_OPTIONS = [['wifi', 'Wi-Fi'], ['mobile', 'মোবাইল ডেটা'], ['ask', 'মোবাইল ডেটায় জিজ্ঞাসা']];
       var NET_DESC = {
         wifi: 'শুধু Wi-Fi-তে ডাউনলোড হবে। কোনো প্রশ্ন করা হবে না।',
         mobile: 'যেকোনো নেটে ডাউনলোড হবে, মোবাইল ডেটাতেও।',
@@ -2496,7 +2496,7 @@
             toast('ইন্টারনেট সংযোগ না থাকায় ডাউনলোড চালানো যাচ্ছে না');
             return;
           }
-          if (!meteredAllowed() && resumeKind === 'cellular') {
+          if (!meteredAllowed() && (resumeKind === 'cellular' || resumeKind === 'unknown')) {
             if (networkMode() === 'ask') {
               if (!(await askDownloadNetwork(resumeKind))) return;
               askMeteredApproved = true;

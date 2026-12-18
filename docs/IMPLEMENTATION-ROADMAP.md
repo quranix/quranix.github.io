@@ -103,12 +103,15 @@
 - [ ] **44.** Light/Dark/System theme, contrast এবং user font scaling acceptance।
 - [ ] **45.** Release version alignment: `update.json`, `index.html`, `sw.js`, Android `versionName/versionCode` ও APK artifact label।
 - [ ] **46.** সব implementation ও verification pass হওয়ার পর এই roadmap থেকে সম্পন্ন task সরিয়ে শুধু বাস্তবে বাকি task রাখা; সব task শেষ হলে roadmap file সরানো/আর্কাইভ করা।
+- [ ] **47.** ছোট automated repository consistency checker তৈরি করা: `index.html`-এর JavaScript/CSS loading order প্রত্যাশিত ক্রমের সঙ্গে মেলে কি না, `sw.js`-এর asset list-এর প্রতিটি path repo-তে আছে কি না, এবং `update.json`/`sw.js`-এর version ও cache-version সম্পর্ক নির্ধারিত নিয়মে মেলে কি না যাচাই। ব্যর্থ হলে path/কারণসহ non-zero exit code দিতে হবে; বিদ্যমান validator-এর কাজ duplicate করা যাবে না।
+- [ ] **48.** Network policy-এর user-facing message ও documentation এক করা: Wi-Fi/Ethernet-এ Ask prompt ছাড়াই চলবে; Cellular ও Unknown-এ অনুমতি চাইবে; অনুমতি না দিলে download কেন থেমেছে তা স্পষ্টভাবে দেখাবে। `README.md`-এর পুরোনো Wi-Fi-only/fail-closed বর্ণনাও বাস্তব policy অনুযায়ী সংশোধন করতে হবে।
+- [ ] **49.** `css/settings.css` ও `css/features.css`-এর duplicate selector inventory তৈরি করা; selector, দুই ফাইলের অবস্থান, specificity ও cascade/override প্রভাব নথিভুক্ত করে phase অনুযায়ী cleanup plan করা। একবারে mass-merge নয়; প্রতিটি phase-এর পর visual/regression test করতে হবে।
 
 ## Separate Runtime Verification Checklist
 
 নিচেরগুলো নতুন implementation task নয়। সংশ্লিষ্ট source path/logic বর্তমান repo-তে আছে; বাস্তব browser/device-এ regression evidence এখনো প্রয়োজন।
 
-- [ ] **R01. Network behavior:** Wi-Fi/Ethernet/Mobile Data/Offline/Unknown state; Network Information API unsupported হলে fail-closed behavior।
+- [ ] **R01. Network behavior:** Wi-Fi/Ethernet-এ prompt ছাড়া download, Cellular/Unknown-এ Ask, Offline-এ stop; Network Information API unsupported হলে Unknown হিসেবে Ask।
 - [ ] **R02. Service Worker:** update flow, interrupted update recovery, old cache preservation, fresh install ও offline cold-start।
 - [ ] **R03. Tafsir:** loading, success, missing data, fetch failure, retry, rapid surah switching এবং error-handler recovery।
 - [ ] **R04. Mushaf Resume/Back:** saved page/layout restore, Quran reader context restore, page boundary ও scroll-position preservation।
@@ -119,6 +122,7 @@
 - [ ] **R09. Backup/Cloud Sync:** local backup round-trip, rollback/failure recovery, OAuth permission, account switch ও Cloud Restore pending-state recovery।
 - [ ] **R10. Accessibility/theme:** keyboard/focus, contrast, Light/Dark/System এবং font scaling।
 - [ ] **R11. Library backup boundary:** backup-এ Library metadata থাকে কিন্তু file blob থাকে না—এটি UI-তে দৃশ্যমান কি না; একই browser-এ restore-এর পর IndexedDB blob অক্ষত থাকে কি না; নতুন browser/device-এ metadata-only restore হলে missing-file state ও re-import flow সঠিকভাবে দেখায় কি না।
+- [ ] **R12. Network policy messaging:** Cellular/Unknown-এ Ask prompt-এর ভাষা ও কারণ স্পষ্ট কি না; decline করলে download বন্ধ থাকে এবং user-কে কারণ জানায় কি না; Wi-Fi/Ethernet-এ অপ্রয়োজনীয় prompt আসে কি না।
 
 
 
