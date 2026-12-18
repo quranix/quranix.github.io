@@ -110,12 +110,10 @@ if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArr
 }
 
 const swVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+(?:-r\d+)?)["']/)?.[1];
+const swRevision = swVersion && swVersion.slice(manifest.version.length);
 
-if (manifest.version && swVersion !== manifest.version && !new RegExp("^" + manifest.version.replace(/[.*+?^${}()|[\\]\\]/g, "\\const swVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+)["']/)?.[1];
-
-if (manifest.version && swVersion !== manifest.version) {
-  fail(`Service Worker cache version mismatch: manifest=${manifest.version}, sw=${swVersion || "not found"}.`);
-}") + "-r\\d+$").test(swVersion || "")) {
+if (manifest.version && swVersion !== manifest.version &&
+    !(swVersion?.startsWith(manifest.version + "-r") && /^-r\d+$/.test(swRevision))) {
   fail(`Service Worker cache version mismatch: manifest=${manifest.version}, sw=${swVersion || "not found"}.`);
 }
 
