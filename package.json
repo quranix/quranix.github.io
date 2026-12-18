@@ -5,12 +5,13 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node scripts/validate-quran-data.mjs && node scripts/validate-theme-contrast.mjs && node scripts/validate-update-manifest.mjs",
+    "test": "node scripts/validate-quran-data.mjs && node scripts/validate-theme-contrast.mjs && node scripts/validate-update-manifest.mjs && npm run validate:repo",
     "prepare:android": "node scripts/prepare-android-web.mjs",
     "update:sizes": "node scripts/update-sizes.mjs",
     "validate:update": "node scripts/validate-update-manifest.mjs",
     "validate:quran": "node scripts/validate-quran-data.mjs",
-    "validate:themes": "node scripts/validate-theme-contrast.mjs"
+    "validate:themes": "node scripts/validate-theme-contrast.mjs",
+    "validate:repo": "node scripts/validate-repository-consistency.mjs"
   },
   "repository": {
     "type": "git",

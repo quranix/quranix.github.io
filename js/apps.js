@@ -2005,7 +2005,7 @@ function qxSafeParseBackup(raw){
     if(d.theme !== undefined && d.theme !== null && d.theme !== "dark" && d.theme !== "light" && d.theme !== "system") return null;
     if(d.themeId !== undefined && (typeof d.themeId !== "string" || !d.themeId.trim() || d.themeId.length > 64)) return null;
     if(d.gestures !== undefined && (!d.gestures || typeof d.gestures !== "object" || Array.isArray(d.gestures))) return null;
-    if(d.trackerCard !== undefined && (!d.trackerCard || typeof d.trackerCard !== "object" || Array.isArray(d.trackerCard))) return null;
+    if(d.trackerCard !== undefined && d.trackerCard !== null && (typeof d.trackerCard !== "object" || Array.isArray(d.trackerCard))) return null;
     if(d.appPrefs !== undefined && (!d.appPrefs || typeof d.appPrefs !== "object" || Array.isArray(d.appPrefs))) return null;
     if(d.asmaFav !== undefined){ d.asmaFav = qxCleanAsmaBackupMap(d.asmaFav, false); if(!d.asmaFav) return null; }
     if(d.asmaCount !== undefined){ d.asmaCount = qxCleanAsmaBackupMap(d.asmaCount, true); if(!d.asmaCount) return null; }

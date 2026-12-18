@@ -17,13 +17,25 @@ Live: <https://quranix.github.io/>
 
 ## Network & Browser Compatibility
 
-Quranix-এর default network policy Wi-Fi-only এবং unknown network-এ fail-closed। তবে browser থেকে Wi-Fi/Ethernet শনাক্ত করার জন্য ব্যবহৃত Network Information API সর্বত্র সমর্থিত নয়; MDN এটিকে limited-availability API হিসেবে চিহ্নিত করেছে। তাই সব browser/OS-এ Wi-Fi-only আচরণ নিশ্চিত করা সম্ভব নয়।
+### Download Manager
 
-- `navigator.connection` / Network Information API না থাকলে বা `type` অজানা হলে default Wi-Fi mode-এ নতুন Service Worker registration, update check ও download অনুমোদিত হয় না। এতে কিছু browser-এ PWA offline cache প্রথমবার তৈরি নাও হতে পারে এবং update/download বন্ধ থাকতে পারে।
-- API যেখানে আছে, সেখানেও browser/OS-এর দেওয়া connection type-ই ব্যবহার করা হয়; এটি hardware-level বা সর্বাবস্থায় নির্ভুল Wi-Fi শনাক্তকরণের নিশ্চয়তা নয়।
-- `navigator.onLine === false` হলে download offline হিসেবে block হয়। কিন্তু `true` মানেই Internet reachable—এমন নিশ্চয়তা নেই; এটি browser/OS-এর network heuristic।
-- Download Settings-এ ব্যবহারকারী স্পষ্টভাবে Mobile Data বা Ask Every Time নির্বাচন করলে সেই অনুমোদিত download path আলাদা। Default setting Wi-Fi-only-ই থাকে।
-- Supported browser/version-এর নির্দিষ্ট তালিকা এখনো স্থির করা হয়নি; তাই কোনো browser-কে Wi-Fi detection-compatible বলে guarantee করা হচ্ছে না। বাস্তব device/browser acceptance test ছাড়া compatibility pass ঘোষণা করা যাবে না।
+Download Manager-এর default network policy **Ask**:
+
+- **Wi-Fi/Ethernet:** কোনো prompt ছাড়াই download হবে।
+- **Cellular/Mobile Data:** download শুরুর আগে অনুমতি চাইবে।
+- **Unknown network:** network type শনাক্ত না হলে সম্ভাব্য mobile-data খরচের সতর্কতা দিয়ে অনুমতি চাইবে।
+- **Offline:** download শুরু হবে না।
+- **Wi-Fi-only setting:** শুধু নিশ্চিত Wi-Fi/Ethernet-এ download হবে; Cellular ও Unknown network-এ হবে না।
+- **Mobile Data setting:** যেকোনো connected network-এ download হবে।
+
+Browser-এর Network Information API সর্বত্র সমর্থিত নয়। তাই কিছু browser/OS-এ Wi-Fi-ও Unknown হিসেবে শনাক্ত হতে পারে; সে ক্ষেত্রে Ask mode অনুমতি চাইবে। এটি Download Manager-এর নীতি—Service Worker registration-এর শর্ত নয়।
+
+### Service Worker ও app update
+
+- Secure context-এ browser Service Worker সমর্থন করলে registration-এর জন্য Wi-Fi শনাক্ত হওয়া বাধ্যতামূলক নয়।
+- App update check-এ পরিচিত Cellular connection শনাক্ত হলে update check থামে এবং Wi-Fi ব্যবহারের বার্তা দেখায়।
+- Network type Unknown হলে বর্তমান update checker সেটিকে Cellular হিসেবে ধরে না; ফলে update check চলতে পারে। এটি Download Manager-এর Unknown-network Ask আচরণ থেকে আলাদা।
+- `navigator.onLine === false` হলে browser offline হিসেবে চিহ্নিত করে; `true` মানেই Internet reachable—এমন নিশ্চয়তা নয়।
 
 প্রযুক্তিগত সীমাবদ্ধতা: [MDN — Network Information API](https://developer.mozilla.org/en-US/docs/Web/API/Network_Information_API), [MDN — Navigator.connection](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/connection), [MDN — Navigator.onLine](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine)।
 
