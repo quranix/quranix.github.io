@@ -190,7 +190,7 @@
 
   var SETTINGS_KEY = 'quranix_dm_settings';
 
-  // networkMode: 'wifi' (Wi-Fi only), 'mobile' (any network) or 'ask' (ask on cellular only).
+  // networkMode: 'wifi' (Wi-Fi only), 'mobile' (any network) or 'ask' (ask on cellular/unknown networks).
   // The old boolean mobileData is still written (mobileData = networkMode === 'mobile')
   // and read as a fallback, because js/apps.js falls back to it.
   function readSettings() {
@@ -963,7 +963,7 @@
     if (mode === 'mobile') return true;
     if (mode === 'ask') {
       askMeteredApproved = false;
-      if (kind !== 'cellular') return true;
+      if (kind === 'wifi' || kind === 'ethernet') return true;
       var approved = await askDownloadNetwork(kind);
       if (!approved) return false;
       askMeteredApproved = true;
@@ -2496,7 +2496,7 @@
             toast('ইন্টারনেট সংযোগ না থাকায় ডাউনলোড চালানো যাচ্ছে না');
             return;
           }
-          if (!meteredAllowed() && resumeKind === 'cellular') {
+          if (!meteredAllowed() && (resumeKind === 'cellular' || resumeKind === 'unknown')) {
             if (networkMode() === 'ask') {
               if (!(await askDownloadNetwork(resumeKind))) return;
               askMeteredApproved = true;
