@@ -1,6 +1,14 @@
 
 apply plugin: 'com.android.application'
 
+// Single source of truth for the Quranix app version.
+def quranixVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../version.json'))
+def quranixVersionName = quranixVersion.version?.toString()
+def quranixVersionCode = quranixVersion.versionCode as Integer
+if (!(quranixVersionName ==~ /\d+\.\d+\.\d+/) || quranixVersionCode <= 0) {
+    throw new GradleException('version.json contains an invalid Quranix app version.')
+}
+
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
@@ -27,8 +35,8 @@ android {
     defaultConfig {
         applicationId "com.dipu.quranix"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 386
-        versionName "2.0.386"
+        versionCode quranixVersionCode
+        versionName quranixVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         aaptOptions {
