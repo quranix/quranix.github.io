@@ -188,7 +188,7 @@ if (errors.length) {
 }
 
 console.log("Update manifest validation passed.");
-console.log(`Version: ${manifest.version}`);
+console.log(`Version: ${swVersion}`);
 console.log(`Files checked: ${files.length}`);
 console.log(`Core assets checked: ${coreAssets.length}`);
 console.log(`Total download size: ${calculatedTotal.toLocaleString("en-US")} bytes`);
