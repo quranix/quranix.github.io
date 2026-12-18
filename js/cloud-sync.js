@@ -21,7 +21,8 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
   const GOOGLE_SCRIPT = "https://accounts.google.com/gsi/client";
   let googleLoadPromise = null;
   let tokenClient = null;
-  let user = null;
+  const PROFILE_KEY = "qx_cloud_profile_v1";
+  let user = loadStoredUser();
   let driveToken = null;
   let busy = false;
   const AUTO_BACKUP_KEY = "qx_cloud_auto_backup_v1";
@@ -40,7 +41,26 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
     if(typeof window.showToast === "function") window.showToast(message);
     else console.info("[QX Cloud]", message);
   }
+  // Profile cache: email, name and photo link only. Never tokens.
+  function loadStoredUser(){
+    try {
+      const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+      if(!raw || typeof raw.email !== "string" || !raw.email.trim()) return null;
+      return {
+        email: raw.email.trim(),
+        name: typeof raw.name === "string" ? raw.name : "",
+        picture: typeof raw.picture === "string" && /^https:\/\//.test(raw.picture) ? raw.picture : ""
+      };
+    } catch(e){ return null; }
+  }
+  function persistUser(){
+    try {
+      if(user && user.email) localStorage.setItem(PROFILE_KEY, JSON.stringify({email:user.email,name:user.name||"",picture:user.picture||""}));
+      else localStorage.removeItem(PROFILE_KEY);
+    } catch(e){}
+  }
   function emit(){
+    persistUser();
     window.dispatchEvent(new CustomEvent("qxcloudchange", {detail:{user:user,busy:busy,configured:!!CLIENT_ID,native:isNative()}}));
   }
   function decodeJwtPayload(jwt){
