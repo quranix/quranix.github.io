@@ -5927,3 +5927,19 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 .qx-sa-list button[hidden] { display: none; }
 .qx-sa-list button.on { background: var(--qx-main-color); color: var(--qx-on-main); }
 /* [SURAH-AYAH-PICKER] end */
+
+/* Profile identity card */
+.qx-pf-card { padding: 16px; background: var(--qx-card-bg); border: 1px solid var(--qx-border); border-radius: var(--qx-radius-lg); }
+.qx-pf-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.qx-pf-avatar { flex: 0 0 60px; width: 60px; height: 60px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--qx-soft-bg); border: 1px solid var(--qx-border); color: var(--qx-main-color); font-size: 26px; font-weight: 700; }
+.qx-pf-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qx-pf-avatar .ms { font-size: 32px; }
+.qx-pf-who { flex: 1; min-width: 0; }
+.qx-pf-name { display: block; font-size: var(--qx-fs-md); color: var(--qx-text-color); overflow-wrap: anywhere; }
+.qx-pf-sub { margin-top: 2px; font-size: var(--qx-fs-xs); color: var(--qx-meta-color); overflow-wrap: anywhere; }
+.qx-pf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.qx-pf-actions .pp-btn { flex: 1 1 140px; margin: 0; font-size: var(--qx-fs-md); }
+.qx-pf-actions .qx-pf-ghost { background: var(--qx-card-bg); color: var(--qx-text-color); border: 1px solid var(--qx-border); }
+.qx-pf-actions .qx-pf-out { color: var(--qx-danger); }
+.qx-pf-note { margin-top: 10px; }
+.qx-pf-hint { margin: 8px 2px 16px; font-size: var(--qx-fs-sm); line-height: 1.5; color: var(--qx-meta-color); }

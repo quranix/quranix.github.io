@@ -373,51 +373,57 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
     if(!container) return;
     container.innerHTML="";
     const current=user;
-    const status=document.createElement("div");
-    status.className="pp-mini qx-cloud-account-status";
-    status.textContent=current
-      ? ((current.name ? current.name+" · " : "")+current.email)
-      : (CLIENT_ID ? "Google Account সংযুক্ত নয়। Guest Mode-এও Quranix ব্যবহার করা যাবে।" : "Google OAuth Client ID কনফিগার করা নেই।");
-    container.appendChild(status);
+    const mk=(tag,cls,text)=>{ const el=document.createElement(tag); if(cls) el.className=cls; if(text!==undefined) el.textContent=text; return el; };
 
-    const sign=document.createElement("button");
+    // Identity row: avatar, name, short status
+    const head=mk("div","qx-pf-head");
+    const avatar=mk("div","qx-pf-avatar");
+    const label=current ? ((current.name||current.email||"").trim()) : "";
+    const initial=label ? Array.from(label)[0].toUpperCase() : "";
+    const fallback=()=>{ avatar.innerHTML=""; if(initial) avatar.textContent=initial; else avatar.appendChild(mk("span","ms","person")); };
+    if(current && current.picture){
+      const img=document.createElement("img");
+      img.alt=""; img.referrerPolicy="no-referrer"; img.src=current.picture;
+      img.onerror=fallback;
+      avatar.appendChild(img);
+    }else fallback();
+    head.appendChild(avatar);
+    const who=mk("div","qx-pf-who");
+    who.appendChild(mk("b","qx-pf-name",current ? (current.name||current.email) : "Guest"));
+    who.appendChild(mk("div","qx-pf-sub qx-cloud-account-status",current
+      ? (current.name ? current.email : "Cloud Sync চালু আছে")
+      : (CLIENT_ID ? "Google যুক্ত করলে Cloud Sync চালু হবে। Guest Mode-এও সব লোকাল ফিচার চলবে।" : "Google OAuth Client ID কনফিগার করা নেই।")));
+    head.appendChild(who);
+    container.appendChild(head);
+
+    const actions=mk("div","qx-pf-actions");
+    const sign=mk("button",current ? "pp-btn qx-pf-ghost" : "pp-btn",current ? "অ্যাকাউন্ট পরিবর্তন" : "Google দিয়ে যুক্ত করুন");
     sign.type="button";
-    sign.className="pp-btn";
-    sign.textContent=current ? "Google Account পরিবর্তন" : "Google দিয়ে যুক্ত করুন";
     sign.disabled=busy || !CLIENT_ID || (isNative() && !nativePlugin());
     sign.onclick=async()=>{
       sign.disabled=true;
       try{ await signIn(); }
-      catch(e){ toast(e.message||"Sign-in ব্যর্থ হয়েছে।"); }
+      catch(e){ toast(e.message||"Sign-in ব্যর্থ হয়েছে।"); }
       renderAccount(container);
     };
-    container.appendChild(sign);
+    actions.appendChild(sign);
 
     if(current){
-      const out=document.createElement("button");
+      const out=mk("button","pp-btn qx-pf-ghost qx-pf-out","সাইন আউট");
       out.type="button";
-      out.className="pp-btn";
-      out.style.marginTop="8px";
-      out.style.background="var(--qx-card-bg)";
-      out.style.color="var(--qx-text-color)";
-      out.style.border="1px solid var(--qx-border)";
-      out.textContent="Google Account বিচ্ছিন্ন করুন";
       out.disabled=busy;
       out.onclick=async()=>{
         out.disabled=true;
         try{ await signOut(); }
-        catch(e){ toast(e.message||"Sign out ব্যর্থ হয়েছে।"); }
+        catch(e){ toast(e.message||"Sign out ব্যর্থ হয়েছে।"); }
         renderAccount(container);
       };
-      container.appendChild(out);
+      actions.appendChild(out);
     }
+    container.appendChild(actions);
 
     if(!CLIENT_ID){
-      const note=document.createElement("div");
-      note.className="pp-mini";
-      note.style.marginTop="8px";
-      note.textContent="Google OAuth Client ID সেটআপ প্রয়োজন। কোনো Client Secret অ্যাপে রাখা যাবে না।";
-      container.appendChild(note);
+      container.appendChild(mk("div","pp-mini qx-pf-note","Google OAuth Client ID সেটআপ প্রয়োজন। কোনো Client Secret অ্যাপে রাখা যাবে না।"));
     }
   }
   function render(container){
