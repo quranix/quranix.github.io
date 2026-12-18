@@ -190,16 +190,16 @@
 
   var SETTINGS_KEY = 'quranix_dm_settings';
 
-  // networkMode: 'wifi' (Wi-Fi only), 'mobile' (any network) or 'ask' (ask before every download).
+  // networkMode: 'wifi' (Wi-Fi only), 'mobile' (any network) or 'ask' (ask on cellular only).
   // The old boolean mobileData is still written (mobileData = networkMode === 'mobile')
   // and read as a fallback, because js/apps.js falls back to it.
   function readSettings() {
-    var defaults = { confirmAudio: true, networkMode: 'wifi' };
+    var defaults = { confirmAudio: true, networkMode: 'ask' };
     try {
       var stored = safeJsonParse(localStorage.getItem(SETTINGS_KEY) || '{}', {});
       var merged = Object.assign(defaults, stored);
       if (['wifi', 'mobile', 'ask'].indexOf(stored.networkMode) < 0) {
-        merged.networkMode = stored.mobileData ? 'mobile' : 'wifi';
+        merged.networkMode = stored.mobileData ? 'mobile' : 'ask';
       }
       return merged;
     } catch (error) {
