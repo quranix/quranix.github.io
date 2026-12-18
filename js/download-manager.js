@@ -838,7 +838,8 @@
   function handleNetworkChange(status) {
     latestNativeNetworkStatus = status || latestNativeNetworkStatus;
     var kind = networkKindFromStatus(status);
-    var networkRestricted = kind === 'none' || (!meteredAllowed() && kind === 'cellular');
+    var unknownNeedsApproval = networkMode() === 'ask' && kind === 'unknown' && !askMeteredApproved;
+    var networkRestricted = kind === 'none' || (!meteredAllowed() && kind === 'cellular') || unknownNeedsApproval;
     if (networkRestricted && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
       stopWebSurahDownloads();
       toast(kind === 'none'
@@ -853,7 +854,9 @@
     syncPauseButton();
     toast(kind === 'none'
       ? 'ইন্টারনেট বিচ্ছিন্ন হওয়ায় ডাউনলোড বিরতিতে রাখা হয়েছে'
-      : 'অনুমোদিত নেটওয়ার্ক না থাকায় ডাউনলোড বিরতিতে রাখা হয়েছে');
+      : kind === 'unknown'
+        ? 'নেটওয়ার্কের ধরন শনাক্ত করা যায়নি। অনুমতি না দেওয়া পর্যন্ত ডাউনলোড বিরতিতে থাকবে'
+        : 'অনুমোদিত নেটওয়ার্ক না থাকায় ডাউনলোড বিরতিতে রাখা হয়েছে');
   }
 
   (function watchConnection() {
@@ -933,7 +936,7 @@
     var note = kind === 'cellular'
       ? 'আপনি বর্তমানে মোবাইল ডেটা ব্যবহার করছেন। এই ডাউনলোডে আপনার ডেটা প্যাকেজ থেকে ডেটা খরচ হবে। চালিয়ে যেতে চান?'
       : 'নেটওয়ার্কের ধরন শনাক্ত করা যায়নি। মোবাইল ডেটা হলে আপনার ডেটা প্যাকেজ থেকে ডেটা খরচ হতে পারে। চালিয়ে যেতে চান?';
-    return askChoice('মোবাইল ডেটায় ডাউনলোড', note, 'বাতিল', 'চালিয়ে যান');
+    return askChoice(kind === 'cellular' ? 'মোবাইল ডেটায় ডাউনলোড' : 'অজানা নেটওয়ার্কে ডাউনলোড', note, 'বাতিল', 'চালিয়ে যান');
   }
 
   // Runs silently, so there is no settings row for it.
@@ -965,7 +968,10 @@
       askMeteredApproved = false;
       if (kind === 'wifi' || kind === 'ethernet') return true;
       var approved = await askDownloadNetwork(kind);
-      if (!approved) return false;
+      if (!approved) {
+        toast('অনুমতি না দেওয়ায় ডাউনলোড শুরু করা হয়নি।');
+        return false;
+      }
       askMeteredApproved = true;
       return true;
     }
@@ -1976,7 +1982,7 @@
       var NET_DESC = {
         wifi: 'শুধু Wi-Fi-তে ডাউনলোড হবে। কোনো প্রশ্ন করা হবে না।',
         mobile: 'যেকোনো নেটে ডাউনলোড হবে, মোবাইল ডেটাতেও।',
-        ask: 'Wi-Fi-তে সরাসরি ডাউনলোড হবে। মোবাইল ডেটায় ডাউনলোডের আগে অনুমতি চাওয়া হবে।'
+        ask: 'Wi-Fi/Ethernet-এ সরাসরি ডাউনলোড হবে। মোবাইল ডেটা বা অজানা নেটওয়ার্কে ডাউনলোডের আগে অনুমতি চাওয়া হবে।'
       };
       var netCard = document.createElement('div');
       netCard.className = 'qx-net-card';
