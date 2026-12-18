@@ -234,6 +234,11 @@ jobs:
           set -euo pipefail
           APK_PATH="$(find android/app/build/outputs/apk/release -maxdepth 1 -type f -name 'Quranix-v*.apk' -print -quit)"
           test -n "$APK_PATH"
-          gh release create "v2.0.384" "$APK_PATH" \
-            --title "Quranix v2.0.384" \
-            --notes "Android release APK. This version uses the new permanent release signing key. Existing installations signed with the previous certificate must be uninstalled before installing this APK. Back up app data first if needed."
+          TAG="$(basename "$APK_PATH" .apk | sed 's/^Quranix-//')"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --title "Quranix $TAG" \
+              --notes "Android release APK signed with the permanent release key."
+          fi

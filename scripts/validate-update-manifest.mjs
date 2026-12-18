@@ -29,24 +29,22 @@ const gitBlobSize = (relativePath, absolutePath) => {
 };
 
 let manifest;
+let versionConfig;
 let sw;
-let html;
 let androidGradle;
-let androidWorkflow;
 
 try {
   manifest = JSON.parse(await readText("update.json"));
+  versionConfig = JSON.parse(await readText("version.json"));
 } catch (error) {
   console.error("✗ update.json is missing or invalid JSON:", error.message);
   process.exit(1);
 }
 
 try {
-  [sw, html, androidGradle, androidWorkflow] = await Promise.all([
+  [sw, androidGradle] = await Promise.all([
     readText("sw.js"),
-    readText("index.html"),
-    readText("android/app/build.gradle"),
-    readText(".github/workflows/verify-android-web-bundle.yml")
+    readText("android/app/build.gradle")
   ]);
 } catch (error) {
   console.error("✗ Required version source could not be read:", error.message);
@@ -111,36 +109,39 @@ if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArr
   }
 }
 
-const htmlVersion = html.match(/<meta\s+name=["']qx-app-version["']\s+content=["']([^"']+)["']/i)?.[1];
-const swVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+)["']/)?.[1];
+const swVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+(?:-r\d+)?)["']/)?.[1];
+const swRevision = swVersion && swVersion.slice(manifest.version.length);
 
-if (manifest.version && htmlVersion !== manifest.version) {
-  fail(`index.html version mismatch: manifest=${manifest.version}, index=${htmlVersion || "not found"}.`);
-}
-if (manifest.version && swVersion !== manifest.version) {
+if (manifest.version && swVersion !== manifest.version &&
+    !(swVersion?.startsWith(manifest.version + "-r") && /^-r\d+$/.test(swRevision))) {
   fail(`Service Worker cache version mismatch: manifest=${manifest.version}, sw=${swVersion || "not found"}.`);
 }
 
-const androidVersionName = androidGradle.match(/versionName\s+["']([^"']+)["']/)?.[1];
-const androidVersionCodeText = androidGradle.match(/versionCode\s+(\d+)/)?.[1];
-const androidVersionCode = Number(androidVersionCodeText);
-const artifactName = androidWorkflow.match(/name:\s*Quranix-Android-APK-(v\d+\.\d+\.\d+)/)?.[1];
+const canonicalVersion = versionConfig && versionConfig.version;
+const canonicalVersionCode = versionConfig && versionConfig.versionCode;
 
-if (manifest.version && androidVersionName !== manifest.version.slice(1)) {
-  fail(`Android versionName mismatch: manifest=${manifest.version.slice(1)}, build.gradle=${androidVersionName || "not found"}.`);
+if (typeof canonicalVersion !== "string" || !/^\d+\.\d+\.\d+$/.test(canonicalVersion)) {
+  fail("version.json version must use the MAJOR.MINOR.PATCH format.");
 }
-if (!Number.isSafeInteger(androidVersionCode) || androidVersionCode <= 0) {
-  fail("Android versionCode must be a positive integer.");
+if (!Number.isSafeInteger(canonicalVersionCode) || canonicalVersionCode <= 0) {
+  fail("version.json versionCode must be a positive integer.");
 }
-if (manifest.platforms && manifest.platforms.android &&
-    manifest.platforms.android.version_code !== androidVersionCode) {
-  fail("Android version_code mismatch: manifest=" + manifest.platforms.android.version_code + ", build.gradle=" + androidVersionCode + ".");
+if (manifest.version !== "v" + canonicalVersion) {
+  fail("update.json version must match version.json.");
 }
-// The normal source-check workflow intentionally skips APK creation. Validate an
-// artifact label only when that workflow actually declares an APK artifact step.
-const hasApkArtifactStep = /Build debug APK|upload-artifact/i.test(androidWorkflow);
-if (hasApkArtifactStep && manifest.version && artifactName !== manifest.version) {
-  fail(`Android artifact label mismatch: manifest=${manifest.version}, workflow=${artifactName || "not found"}.`);
+if (manifest.platforms && manifest.platforms.android) {
+  if (manifest.platforms.android.version !== canonicalVersion) {
+    fail("platforms.android.version must match version.json.");
+  }
+  if (manifest.platforms.android.version_code !== canonicalVersionCode) {
+    fail("platforms.android.version_code must match version.json.");
+  }
+}
+if (!/versionCode\s+quranixVersionCode/.test(androidGradle) ||
+    !/versionName\s+quranixVersionName/.test(androidGradle) ||
+    !/quranixVersionName\s*=\s*quranixVersion\.version/.test(androidGradle) ||
+    !/quranixVersionCode\s*=\s*quranixVersion\.versionCode/.test(androidGradle)) {
+  fail("Android Gradle must read versionName and versionCode from version.json.");
 }
 
 const coreMatch = sw.match(/const\s+CORE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
