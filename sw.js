@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.384';
+const CACHE = 'quranix-v2.0.385';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -150,14 +150,24 @@ async function installAsset(cache, url, required, previousCache) {
   return ok;
 }
 
+/* Newest cache that carries the updater marker; else the newest older cache. */
 async function previousAppCache() {
-  const names = await caches.keys();
-  const name = names.find(key =>
+  const names = (await caches.keys()).filter(key =>
     key.startsWith(CACHE_PREFIX) &&
     key !== CACHE &&
     key !== FULL_SURAH_AUDIO_CACHE
   );
-  return name ? caches.open(name) : null;
+  for (let i = names.length - 1; i >= 0; i--) {
+    const cache = await caches.open(names[i]);
+    if (await cache.match(UPDATE_SYSTEM_MARKER)) return cache;
+  }
+  return names.length ? caches.open(names[names.length - 1]) : null;
+}
+
+/* True once this worker controls pages (not waiting). */
+function qxIsActive() {
+  if (self.serviceWorker) return self.serviceWorker.state === 'activated';
+  return !self.registration.waiting;
 }
 
 async function copyCacheEntries(source, target) {
@@ -206,8 +216,9 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    const updateApproved = await cache.match(UPDATE_APPROVED_MARKER);
+    // Do not create an empty CACHE here; it would shadow the approved cache.
+    const cache = (await caches.has(CACHE)) ? await caches.open(CACHE) : null;
+    const updateApproved = cache && await cache.match(UPDATE_APPROVED_MARKER);
     // A waiting worker may activate merely because the user closed the app.
     // Keep the previous offline cache until the in-app Update action succeeds.
     if (updateApproved) await cleanOldCaches();
@@ -391,7 +402,7 @@ self.addEventListener('message', event => {
 
       await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
       await cache.put(UPDATE_APPROVED_MARKER, new Response('1'));
-      if (self.state === 'activated') await cleanOldCaches();
+      if (qxIsActive()) await cleanOldCaches();
       else await self.skipWaiting();
       if (reply) reply.postMessage({ ok: true, count: updated.size });
     } catch (error) {

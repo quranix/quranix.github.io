@@ -6384,7 +6384,10 @@ window.openAyahCard = function(label, ar, bn){
       registration.addEventListener('updatefound', onFound);
       if (registration.installing) watch(registration.installing);
       if (typeof registration.update === 'function') {
-        registration.update().catch(function(){});
+        // No new worker found: the new one may already be active (app was closed before Update).
+        registration.update().then(function(){
+          if (!registration.installing && !registration.waiting) finish(registration.active);
+        }).catch(function(){});
       }
     });
   }
@@ -6410,7 +6413,7 @@ window.openAyahCard = function(label, ar, bn){
     }).filter(function(file){ return !!file && file.url.length > 0; });
     if (!files.length) throw new Error('আপডেটের ফাইল তালিকা খালি।');
 
-    var controllerChanged = new Promise(function(resolve){
+    var controllerChanged = worker.state === 'activated' ? Promise.resolve() : new Promise(function(resolve){
       navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
     });
     var channel = new MessageChannel();
@@ -7788,6 +7791,13 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     return !!document.querySelector("#app " + selector);
   }
 
+  // My Space (More): profile sits at the right end of the header.
+  makeButton("qxHeaderMoreProfileBtn", "person", "প্রোফাইল", "প্রোফাইল", function(){
+    if (typeof window.qxMySpaceOpen === "function") window.qxMySpaceOpen("profile");
+    else showToast("প্রোফাইল এখন খোলা যাচ্ছে না");
+  });
+  tools.appendChild(buttons.qxHeaderMoreProfileBtn);
+
   // Dua: existing dua search and existing category list (improved interaction).
   makeButton("qxHeaderDuaCategoryBtn", "category", "দোয়ার বিভাগ", "দোয়ার বিভাগ - দ্রুত নির্বাচন", function(){
     // Improved: show sheet with search and quick select, not just scroll
@@ -8019,7 +8029,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     var pageSearchReady = {
       home: true,
       quran: (isQuranHome || isQuranPage) && !hasPageElement(".qx-tfp"),
-      more: true,
+      more: !hasPageElement(".qx-more-group"),
       dua: hasPageElement(".qx-dua-headerbar"),
       hadith: typeof window.qxOpenHadithSearch === "function",
       dict: hasPageElement(".qx-search input")
@@ -8041,6 +8051,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
         buttons.qxHeaderPrayerLocationBtn.hidden = false;
         buttons.qxHeaderPrayerAsrBtn.hidden = false;
       }
+    } else if (activeMode === "more" && hasPageElement(".qx-more-group")) {
+      buttons.qxHeaderMoreProfileBtn.hidden = false;
     } else if (activeMode === "dua" && hasPageElement(".qx-dua-headerbar")) {
       buttons.qxHeaderDuaCategoryBtn.hidden = false;
     } else if (activeMode === "tasbih") {
