@@ -1,0 +1,135 @@
+import { access, readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const errors = [];
+const pass = (message) => console.log("✓ " + message);
+const fail = (message) => errors.push(message);
+const read = (file) => readFile(path.join(root, file), "utf8");
+
+const expectedStyles = [
+  "css/settings.css",
+  "css/features.css",
+  "css/library.css"
+];
+
+const expectedScripts = [
+  "quran-data.js",
+  "data/topics-dictionary.js",
+  "data/district.js",
+  "js/quran.js",
+  "js/tafsir.js",
+  "js/download-manager.js",
+  "data/hadith.js",
+  "js/tracker.js",
+  "js/core.js",
+  "js/apps.js",
+  "js/cloud-sync.js",
+  "js/mushaf.js"
+];
+
+function compareOrder(label, actual, expected) {
+  if (actual.length !== expected.length || actual.some((value, index) => value !== expected[index])) {
+    fail(
+      label + " order mismatch.\n  Expected: " + expected.join(" -> ") +
+      "\n  Found:    " + (actual.length ? actual.join(" -> ") : "(none)")
+    );
+    return false;
+  }
+  pass(label + " order is correct (" + actual.length + " entries)");
+  return true;
+}
+
+function readSwArray(source, name) {
+  const match = source.match(new RegExp("const\\s+" + name + "\\s*=\\s*\\[([\\s\\S]*?)\\];"));
+  if (!match) {
+    fail("Could not find " + name + " array in sw.js.");
+    return [];
+  }
+  return [...match[1].matchAll(/["']([^"']+)["']/g)].map((item) => item[1]);
+}
+
+function safeRepoPath(url) {
+  if (typeof url !== "string" || !url.startsWith("./")) return null;
+  const relative = url.slice(2);
+  const parts = relative.split("/");
+  if (!relative || parts.some((part) => !part || part === "." || part === "..")) return null;
+  const absolute = path.resolve(root, ...parts);
+  const fromRoot = path.relative(root, absolute);
+  if (!fromRoot || fromRoot.startsWith("..") || path.isAbsolute(fromRoot)) return null;
+  return { relative: fromRoot, absolute };
+}
+
+async function checkFile(relative, label) {
+  const target = path.join(root, relative);
+  try {
+    await access(target);
+    const info = await stat(target);
+    if (!info.isFile()) throw new Error("not a regular file");
+  } catch (error) {
+    fail(label + " is missing or invalid: " + relative + " (" + error.message + ")");
+    return false;
+  }
+  return true;
+}
+
+let index;
+let sw;
+let update;
+try {
+  [index, sw, update] = await Promise.all([
+    read("index.html"),
+    read("sw.js"),
+    read("update.json")
+  ]);
+  update = JSON.parse(update);
+} catch (error) {
+  console.error("✗ Could not read required repository files:", error.message);
+  process.exit(1);
+}
+
+const actualStyles = [...index.matchAll(/<link\\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)]
+  .map((match) => match[1].replace(/^\.\//, ""));
+const actualScripts = [...index.matchAll(/<script\\b[^>]*src=["']([^"']+)["'][^>]*><\\/script>/gi)]
+  .map((match) => match[1].replace(/^\.\//, ""));
+
+compareOrder("CSS stylesheet loading", actualStyles, expectedStyles);
+compareOrder("JavaScript loading", actualScripts, expectedScripts);
+
+const coreAssets = readSwArray(sw, "CORE_ASSETS");
+const lazyAssets = readSwArray(sw, "LAZY_ASSETS");
+const swAssets = [...new Set([...coreAssets, ...lazyAssets])];
+let checkedAssets = 0;
+
+for (const url of swAssets) {
+  if (url === "./") continue;
+  const parsed = safeRepoPath(url);
+  if (!parsed) {
+    fail("Unsafe or invalid Service Worker asset path: " + url);
+    continue;
+  }
+  if (await checkFile(parsed.relative, "Service Worker asset")) checkedAssets++;
+}
+if (swAssets.length && !errors.some((item) => item.includes("array in sw.js"))) {
+  pass("Service Worker asset paths checked (" + checkedAssets + "/" + swAssets.filter((url) => url !== "./").length + " files)");
+}
+
+const cacheVersion = sw.match(/const\\s+CACHE\\s*=\\s*["']quranix-(v\\d+\\.\\d+\\.\\d+)(?:-r\\d+)?["']/)?.[1];
+if (!cacheVersion) {
+  fail("Could not extract app version from sw.js CACHE.");
+} else if (typeof update.app_version !== "string") {
+  fail("update.json is missing the app_version field.");
+} else if (update.app_version !== cacheVersion.replace(/^v/, "")) {
+  fail("Version mismatch: update.json app_version=" + update.app_version + ", sw.js CACHE=" + cacheVersion);
+} else {
+  pass("update.json app_version matches sw.js CACHE (" + update.app_version + ")");
+}
+
+if (errors.length) {
+  console.error("\nRepository consistency validation failed:");
+  for (const error of errors) console.error(" - " + error);
+  process.exit(1);
+}
+
+console.log("\nRepository consistency validation passed.");
