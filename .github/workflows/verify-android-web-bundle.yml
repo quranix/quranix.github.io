@@ -154,33 +154,6 @@ jobs:
           ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
           ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
         run: ./gradlew assembleDebug assembleRelease --no-daemon
-      - name: Re-sign release APK with key rotation
-        if: github.event_name != 'pull_request'
-        env:
-          OLD_PW: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
-          OLD_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
-          NEW_PW: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
-          NEW_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
-          NEW_KEY_PW: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)"
-          LINEAGE="$RUNNER_TEMP/quranix.lineage"
-          export OLD_PW NEW_PW NEW_KEY_PW
-          # Old key vouches for the new key, so installed apps update in place.
-          "$APKSIGNER" rotate --out "$LINEAGE" \
-            --old-signer --ks "$ANDROID_DEBUG_KEYSTORE_PATH" --ks-key-alias "$OLD_ALIAS" --ks-pass env:OLD_PW --key-pass env:OLD_PW \
-            --new-signer --ks "$ANDROID_RELEASE_KEYSTORE_PATH" --ks-key-alias "$NEW_ALIAS" --ks-pass env:NEW_PW --key-pass env:NEW_KEY_PW
-          for apk in android/app/build/outputs/apk/release/Quranix-v*.apk; do
-            "$APKSIGNER" sign --out "$apk.signed" --lineage "$LINEAGE" --rotation-min-sdk-version 28 \
-              --ks "$ANDROID_DEBUG_KEYSTORE_PATH" --ks-key-alias "$OLD_ALIAS" --ks-pass env:OLD_PW --key-pass env:OLD_PW \
-              --next-signer --ks "$ANDROID_RELEASE_KEYSTORE_PATH" --ks-key-alias "$NEW_ALIAS" --ks-pass env:NEW_PW --key-pass env:NEW_KEY_PW \
-              "$apk"
-            mv "$apk.signed" "$apk"
-            "$APKSIGNER" verify -v --print-certs "$apk" | tee "$RUNNER_TEMP/verify.txt"
-            grep -q "(APK Signature Scheme v3): true" "$RUNNER_TEMP/verify.txt"
-          done
-          rm -f "$LINEAGE"
       - name: Verify generated bundle contents
         run: |
           node --input-type=module <<'NODE'
@@ -267,5 +240,5 @@ jobs:
           else
             gh release create "$TAG" "$APK_PATH" \
               --title "Quranix $TAG" \
-              --notes "Android release APK, signed with the permanent release key. Installs over the previous version without uninstalling."
+              --notes "Android release APK signed with the permanent release key."
           fi
