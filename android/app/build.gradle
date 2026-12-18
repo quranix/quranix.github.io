@@ -1,13 +1,13 @@
 
 apply plugin: 'com.android.application'
 
-// Single source of truth for the Quranix app version.
-def quranixVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../version.json'))
-def quranixVersionName = quranixVersion.version?.toString()
-def quranixVersionCode = quranixVersion.versionCode as Integer
-if (!(quranixVersionName ==~ /\d+\.\d+\.\d+/) || quranixVersionCode <= 0) {
-    throw new GradleException('version.json contains an invalid Quranix app version.')
-}
+// Single source of truth: version embedded in sw.js CACHE.
+def swSource = rootProject.file('../sw.js').getText('UTF-8')
+def swVersionMatcher = swSource =~ /const\s+CACHE\s*=\s*['\"]quranix-v(\d+\.\d+\.\d+)(?:-r\d+)?['\"]/ 
+if (!swVersionMatcher.find()) throw new GradleException('Could not read Quranix version from sw.js CACHE.')
+def quranixVersionName = swVersionMatcher.group(1)
+def quranixVersionCode = quranixVersionName.tokenize('.').last().toInteger()
+if (quranixVersionCode <= 0) throw new GradleException('Invalid Android version code in sw.js CACHE.')
 
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
