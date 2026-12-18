@@ -4734,7 +4734,7 @@ function qxHandleShareTarget(){
       + '<button class="pp-btn" id="ppExport" type="button">{{share}} ব্যাকআপ ডাউনলোড</button>'
       + '<button class="pp-btn" id="ppImport" type="button" style="margin-top:8px;background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{download}} ব্যাকআপ থেকে Restore</button>'
       + '<input type="file" id="ppFile" accept=".json,application/json" style="display:none">'
-      + '<p class="pp-mini" style="margin:4px 0 0">ব্যাকআপে বুকমার্ক, নোট, হিফজ, হাদিসের অগ্রগতি ও খতম প্ল্যান থাকবে। Restore করলে ব্যাকআপে থাকা সংশ্লিষ্ট ডেটা এই ডিভাইসে বসবে—আগে বর্তমান ডেটার Backup রাখুন। ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ ফাইল এতে থাকে না; অন্য ডিভাইসে সেগুলো আবার ডাউনলোড করতে হবে।</p>'
+      + '<p class="pp-mini" style="margin:4px 0 0">ব্যাকআপে বুকমার্ক, নোট, হিফজ, হাদিসের অগ্রগতি, খতম প্ল্যান এবং Library-এর বইয়ের তালিকা, বুকমার্ক, নোট, পড়ার অগ্রগতি ও Collection-এর মতো metadata থাকবে। কিন্তু Library-তে যোগ করা মূল PDF, EPUB, TXT, Markdown বা audio ফাইল এবং IndexedDB-তে থাকা file blob JSON ব্যাকআপে থাকে না। অন্য ডিভাইসে Restore করলে Library-এর বইয়ের তথ্য দেখা গেলেও মূল ফাইল খুলতে সেগুলো আবার Import করতে হবে। ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজও এতে থাকে না; অন্য ডিভাইসে সেগুলো আবার ডাউনলোড করতে হবে। Restore-এর আগে বর্তমান ডেটার আলাদা Backup রাখুন।</p>'
       + '</section>'
       + '<section class="ayah qx-sec-card" id="qxCloudBackupSection">'
       + '<div class="no"><span class="ms">cloud_sync</span><b>Google Account · Cloud Sync</b></div>'
@@ -4753,7 +4753,7 @@ function qxHandleShareTarget(){
     };
     if(importButton && fileInput) importButton.onclick=function(){
       window.qxShowConfirm(
-        'এই ব্যাকআপে থাকা সংশ্লিষ্ট ব্যক্তিগত ডেটা বর্তমান ডিভাইসের একই ডেটার জায়গায় বসবে। এতে বুকমার্ক, নোট, পড়ার অগ্রগতি, হিফজ/হাদিসের অগ্রগতি, খতম প্ল্যান, তাসবিহ, Tracker, নামাজের সময়/অ্যালার্ট, পছন্দ ও Mushaf-এর layout/page-এর মতো সংরক্ষিত তথ্য বদলে যেতে পারে। ব্যাকআপে কোনো ক্ষেত্র না থাকলে সেই বর্তমান ক্ষেত্রটি অপরিবর্তিত থাকবে। Restore-এর আগে বর্তমান ডিভাইসের ডেটার আলাদা Backup ডাউনলোড করে রাখুন।',
+        'এই ব্যাকআপে থাকা সংশ্লিষ্ট ব্যক্তিগত ডেটা বর্তমান ডিভাইসের একই ডেটার জায়গায় বসবে। এতে বুকমার্ক, নোট, পড়ার অগ্রগতি, হিফজ/হাদিসের অগ্রগতি, খতম প্ল্যান, তাসবিহ, Tracker, নামাজের সময়/অ্যালার্ট, পছন্দ, Mushaf-এর layout/page এবং Library-এর বইয়ের তালিকা/metadata বদলে যেতে পারে। সতর্কতা: Library-এর মূল PDF/EPUB/TXT/Markdown/audio ফাইল বা IndexedDB file blob JSON ব্যাকআপে থাকে না। অন্য ডিভাইসে Restore করলে প্রয়োজনীয় মূল বই/ফাইল আবার Import করতে হবে। ব্যাকআপে কোনো ক্ষেত্র না থাকলে সেই বর্তমান ক্ষেত্রটি অপরিবর্তিত থাকবে। Restore-এর আগে বর্তমান ডিভাইসের ডেটার আলাদা Backup ডাউনলোড করে রাখুন।',
         function(){ fileInput.click(); },
         null,
         { title:'বর্তমান ডেটা প্রতিস্থাপন হতে পারে', okLabel:'ফাইল বাছাই করুন', danger:true }
