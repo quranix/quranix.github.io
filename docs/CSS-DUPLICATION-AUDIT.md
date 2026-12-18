@@ -170,3 +170,14 @@ The first cleanup batch reviewed all 12 base-conflict selectors and removed decl
 - `.qx-fa-progress span`: removed the earlier `display: block`; the later explicit `display: none` remains unchanged.
 
 `css/settings.css` remains normally formatted and readable. `sw.js` cache was bumped from `quranix-v2.0.386-r2` to `quranix-v2.0.386-r3` because the stylesheet is a core cached asset. Browser visual regression testing remains pending; this source cleanup is not a claim of runtime verification.
+
+
+## Phase 2 declaration review — 2026-12-18
+
+The 44 complementary/same-value selector overlaps were reviewed at declaration level against the current stylesheet order (settings.css before features.css). Most are complementary component extensions and were retained. Three base-context redundancies were confirmed and removed from settings.css only:
+
+- .qx-vw-grid .qx-row-go: duplicate display: none; retained the later features.css rule.
+- .qx-custom-copy-row input[type="checkbox"]: duplicate flex, width, height, and margin; retained the later rule, which also supplies padding, border, and accent-color.
+- .qx-full-audio-page .qx-fa-progress: removed the selector from a shared flex: 0 0 auto rule while retaining the .qx-full-audio-page .qx-fa-time declaration; the later progress rule supplies the same flex value.
+
+Other same-value overlaps in conditional contexts, grouped selectors, or rules with additional responsibilities were retained rather than mechanically removed. No browser/runtime visual regression is claimed. CSS formatting was preserved; no minification or mass rewriting was performed. The Service Worker cache was bumped from quranix-v2.0.386-r3 to quranix-v2.0.386-r4 because settings.css is a core cached asset.
