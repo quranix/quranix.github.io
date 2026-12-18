@@ -1,8 +1,4 @@
 {
-  "version": "v2.0.386",
-  "changes": [
-    "রিফ্রেশ বা অ্যাপ আবার খুললেও প্রোফাইলে Google অ্যাকাউন্ট ও সাইন আউট বাটন থাকে; সাইন আউট করলে সংরক্ষিত তথ্য মুছে যায়।"
-  ],
   "files": [
     {
       "url": "./audio/surah-audio-manifest.json",
@@ -166,7 +162,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 517572
+      "bytes": 517408
     },
     {
       "url": "./js/cloud-sync.js",
@@ -230,18 +226,18 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 18980
+      "bytes": 19202
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12050610,
+  "size_bytes": 12050668,
   "manifest_version": 2,
   "platforms": {
     "browser": {
-      "update_mode": "automatic",
+      "update_mode": "manual",
       "description": "সাধারণ ব্রাউজারে নতুন ওয়েব সংস্করণ স্বয়ংক্রিয়ভাবে গ্রহণ করবে; শুধু পরিবর্তিত ফাইল ডাউনলোড হবে।"
     },
     "pwa": {
@@ -253,8 +249,6 @@
       "delivery": "separate_apk",
       "description": "Android APK আপডেট আলাদা APK ডাউনলোড ও ইনস্টলেশনের মাধ্যমে হবে।",
       "package_name": "com.dipu.quranix",
-      "version": "2.0.386",
-      "version_code": 386,
       "download_url": "https://github.com/quranix/quranix.github.io/releases/latest",
       "size_bytes": null,
       "sha256": null
