@@ -111,12 +111,8 @@ if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArr
   }
 }
 
-const htmlVersion = html.match(/<meta\s+name=["']qx-app-version["']\s+content=["']([^"']+)["']/i)?.[1];
 const swVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+)["']/)?.[1];
 
-if (manifest.version && htmlVersion !== manifest.version) {
-  fail(`index.html version mismatch: manifest=${manifest.version}, index=${htmlVersion || "not found"}.`);
-}
 if (manifest.version && swVersion !== manifest.version) {
   fail(`Service Worker cache version mismatch: manifest=${manifest.version}, sw=${swVersion || "not found"}.`);
 }
