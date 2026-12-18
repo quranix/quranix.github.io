@@ -55,7 +55,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   prepare-and-inspect:
@@ -225,3 +225,15 @@ jobs:
           path: android/app/build/outputs/apk/release/Quranix-v*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APK to GitHub Releases
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          APK_PATH="$(find android/app/build/outputs/apk/release -maxdepth 1 -type f -name 'Quranix-v*.apk' -print -quit)"
+          test -n "$APK_PATH"
+          gh release create "v2.0.384" "$APK_PATH" \
+            --title "Quranix v2.0.384" \
+            --notes "Android release APK. This version uses the new permanent release signing key. Existing installations signed with the previous certificate must be uninstalled before installing this APK. Back up app data first if needed."
