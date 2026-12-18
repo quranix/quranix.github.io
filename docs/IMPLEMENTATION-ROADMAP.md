@@ -46,7 +46,7 @@
 - [ ] **13.** EPUB navigation, typography, scrolling, search, resume/progress এবং responsive layout পরীক্ষা।
 - [ ] **14.** Library UI ও reader mobile/tablet/desktop-এ Light/Dark/System theme-এ পরীক্ষা।
 - [ ] **15.** Font scaling, Arabic/Bengali wrapping, safe-area এবং ছোট/বড় viewport-এ clipping/overflow পরীক্ষা।
-- [ ] **16.** Library Backup UI ও documentation-এ স্পষ্টভাবে জানানো যে JSON backup-এ Library metadata/bookmark/note/progress/collection থাকে, কিন্তু IndexedDB-তে থাকা মূল PDF/EPUB/TXT/MD/audio file blob থাকে না; restore-এর পর অনুপস্থিত মূল ফাইল পুনরায় import করতে হবে। Future file-content backup design (size limit, export/import, quota, migration) আলাদা করে নির্ধারণ করা।
+- [x] **16.** Library Backup UI ও documentation-এ স্পষ্টভাবে জানানো যে JSON backup-এ Library metadata/bookmark/note/progress/collection থাকে, কিন্তু IndexedDB-তে থাকা মূল PDF/EPUB/TXT/MD/audio file blob থাকে না; restore-এর পর অনুপস্থিত মূল ফাইল পুনরায় import করতে হবে। Future file-content backup design (size limit, export/import, quota, migration) আলাদা করে নির্ধারণ করা।
 
 ## P1 — Android ও Native acceptance
 
@@ -140,3 +140,5 @@
 
 
 - **Task 50 Phase 2 declaration review (2026-12-18):** 44টি complementary/same-value overlap property-level review করা হয়েছে। তিনটি নিশ্চিত base-context redundancy শুধু settings.css থেকে সরানো হয়েছে: .qx-vw-grid .qx-row-go-এর duplicate display:none, checkbox selector-এর duplicate চারটি sizing declaration, এবং full-audio progress selector-এর duplicate flex declaration (time selector অক্ষত)। features.css-এর winning rules রাখা হয়েছে। Cache quranix-v2.0.386-r4; formatting অপরিবর্তিত, minification হয়নি। Browser visual regression এখনো pending.
+
+- **Task 16 implementation (2026-12-19):** Backup UI ও Restore confirmation-এ Library metadata বনাম original file blob-এর পার্থক্য এবং অন্য device-এ re-import প্রয়োজন—দুটিই স্পষ্ট করা হয়েছে। README ও master document-এ একই সীমা নথিভুক্ত। Future file-content backup-এর সিদ্ধান্ত: বর্তমান ৫ MB JSON backup অপরিবর্তিত থাকবে; file blob-এর জন্য আলাদা versioned archive workflow বিবেচ্য, যেখানে export/import size ও storage quota check, schema migration এবং partial-import recovery আবশ্যক। Archive workflow এখনো implementation নয়। Runtime R11 acceptance pending.
