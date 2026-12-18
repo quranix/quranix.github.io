@@ -2755,13 +2755,6 @@ html[data-theme="dark"] #gridDropdown .g-menu-item > span:first-child > .ms {
   border-radius: var(--qx-radius);
 }
 
-.qx-custom-copy-row input[type="checkbox"] {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-}
-
 .qx-custom-copy-actions {
   display: flex;
   gap: 8px;
@@ -2853,10 +2846,6 @@ html[data-theme="dark"] #gridDropdown .g-menu-item > span:first-child > .ms {
   display: grid;
   grid-template-columns: repeat(auto-fill,minmax(140px,1fr));
   gap: 10px;
-}
-
-.qx-vw-grid .qx-row-go {
-  display: none;
 }
 
 .loc-box {
@@ -5455,8 +5444,10 @@ main:has(.qx-full-audio-page) {
   height: calc(100svh - var(--qx-hdr-h, 62px) - 12px - var(--qx-nav-h, calc(66px + env(safe-area-inset-bottom))) - 6px);
 }
 
-.qx-full-audio-page .qx-fa-progress,
-.qx-full-audio-page .qx-fa-time { flex: 0 0 auto; }
+
+.qx-full-audio-page .qx-fa-time {
+  flex: 0 0 auto;
+}
 
 /* Left round play/pause button: the white icon blended into the pale background */
 .qx-full-audio-page .qx-fa-current-row .qx-fa-current-play {
