@@ -7,6 +7,7 @@ on:
       - "update.json"
       - "sw.js"
       - "index.html"
+      - "js/apps.js"
       - "scripts/validate-update-manifest.mjs"
       - "package.json"
       - ".github/workflows/validate-update-manifest.yml"
