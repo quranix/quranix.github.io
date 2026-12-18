@@ -64,7 +64,7 @@ if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArr
   fail("platforms must be an object.");
 } else {
   const requiredPlatforms = {
-    browser: { update_mode: "automatic" },
+    browser: { update_mode: "manual" },
     pwa: { update_mode: "manual" },
     android: { update_mode: "apk", delivery: "separate_apk" }
   };
