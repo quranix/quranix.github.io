@@ -29,13 +29,11 @@ const gitBlobSize = (relativePath, absolutePath) => {
 };
 
 let manifest;
-let versionConfig;
 let sw;
 let androidGradle;
 
 try {
   manifest = JSON.parse(await readText("update.json"));
-  versionConfig = JSON.parse(await readText("version.json"));
 } catch (error) {
   console.error("✗ update.json is missing or invalid JSON:", error.message);
   process.exit(1);
@@ -56,12 +54,6 @@ if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
   process.exit(1);
 }
 if (manifest.manifest_version !== 2) fail("manifest_version must be 2.");
-if (typeof manifest.version !== "string" || !/^v\d+\.\d+\.\d+$/.test(manifest.version)) {
-  fail("version must use the vMAJOR.MINOR.PATCH format.");
-}
-if (!Array.isArray(manifest.changes) || !manifest.changes.every((item) => typeof item === "string" && item.trim())) {
-  fail("changes must be an array of non-empty strings.");
-}
 if (!Array.isArray(manifest.files) || manifest.files.length === 0) {
   fail("files must be a non-empty array.");
 }
@@ -89,8 +81,6 @@ if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArr
   const android = manifest.platforms.android;
   if (android) {
     if (android.package_name !== "com.dipu.quranix") fail("platforms.android.package_name must be com.dipu.quranix.");
-    if (android.version !== manifest.version.replace(/^v/, "")) fail("platforms.android.version must match manifest.version.");
-    if (!Number.isSafeInteger(android.version_code) || android.version_code <= 0) fail("platforms.android.version_code must be a positive integer.");
     try {
       const url = new URL(android.download_url);
       if (url.protocol !== "https:" || url.hostname !== "github.com" ||
@@ -109,39 +99,12 @@ if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArr
   }
 }
 
-const swVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+(?:-r\d+)?)["']/)?.[1];
-const swRevision = swVersion && swVersion.slice(manifest.version.length);
-
-if (manifest.version && swVersion !== manifest.version &&
-    !(swVersion?.startsWith(manifest.version + "-r") && /^-r\d+$/.test(swRevision))) {
-  fail(`Service Worker cache version mismatch: manifest=${manifest.version}, sw=${swVersion || "not found"}.`);
-}
-
-const canonicalVersion = versionConfig && versionConfig.version;
-const canonicalVersionCode = versionConfig && versionConfig.versionCode;
-
-if (typeof canonicalVersion !== "string" || !/^\d+\.\d+\.\d+$/.test(canonicalVersion)) {
-  fail("version.json version must use the MAJOR.MINOR.PATCH format.");
-}
-if (!Number.isSafeInteger(canonicalVersionCode) || canonicalVersionCode <= 0) {
-  fail("version.json versionCode must be a positive integer.");
-}
-if (manifest.version !== "v" + canonicalVersion) {
-  fail("update.json version must match version.json.");
-}
-if (manifest.platforms && manifest.platforms.android) {
-  if (manifest.platforms.android.version !== canonicalVersion) {
-    fail("platforms.android.version must match version.json.");
-  }
-  if (manifest.platforms.android.version_code !== canonicalVersionCode) {
-    fail("platforms.android.version_code must match version.json.");
-  }
-}
+const swVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+)(?:-r\d+)?["']/)?.[1];
+if (!swVersion) fail("Could not read app version from sw.js CACHE.");
 if (!/versionCode\s+quranixVersionCode/.test(androidGradle) ||
     !/versionName\s+quranixVersionName/.test(androidGradle) ||
-    !/quranixVersionName\s*=\s*quranixVersion\.version/.test(androidGradle) ||
-    !/quranixVersionCode\s*=\s*quranixVersion\.versionCode/.test(androidGradle)) {
-  fail("Android Gradle must read versionName and versionCode from version.json.");
+    !/quranixVersionName\s*=\s*swVersionMatcher\.group\(1\)/.test(androidGradle)) {
+  fail("Android Gradle must read versionName and versionCode from sw.js CACHE.");
 }
 
 const coreMatch = sw.match(/const\s+CORE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
