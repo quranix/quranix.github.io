@@ -6108,18 +6108,23 @@ window.openAyahCard = function(label, ar, bn){
     }).catch(function(){});
   }
 
-  var appUpdateState = {
-    manifest: null,
-    available: false,
-    registration: null,
-    currentVersion: (document.querySelector('meta[name="qx-app-version"]') || {}).content || '',
-    error: '',
-    androidAppInfo: null
-  };
-
-  function appVersion(){
-    var meta = document.querySelector('meta[name="qx-app-version"]');
-    return meta && meta.content ? meta.content : appUpdateState.currentVersion;
+  var appUpdateState = { manifest:null, available:false, registration:null, currentVersion:'', targetVersion:'', targetVersionCode:0, error:'', androidAppInfo:null };
+  function appVersion(){ return appUpdateState.currentVersion || ''; }
+  function readWorkerVersion(worker){
+    if (!worker) return Promise.resolve('');
+    return new Promise(function(resolve){
+      var channel = new MessageChannel();
+      var timer = setTimeout(function(){ channel.port1.close(); resolve(''); }, 2500);
+      channel.port1.onmessage = function(event){ clearTimeout(timer); channel.port1.close(); resolve(event.data && event.data.version ? String(event.data.version).replace(/^v/,'') : ''); };
+      try { worker.postMessage({type:'QX_GET_VERSION'}, [channel.port2]); } catch(error){ clearTimeout(timer); channel.port1.close(); resolve(''); }
+    });
+  }
+  async function fetchPublishedVersion(){
+    var url = qxIsNativeAndroidApp() ? 'https://raw.githubusercontent.com/quranix/quranix.github.io/main/sw.js' : './sw.js';
+    var response = await fetch(url,{cache:'no-store'}); if(!response.ok) throw new Error('sw.js থেকে version পাওয়া যায়নি।');
+    var source = await response.text(); var match = source.match(/const\s+CACHE\s*=\s*["']quranix-v(\d+\.\d+\.\d+)(?:-r\d+)?["']/);
+    if(!match) throw new Error('sw.js থেকে version পড়া যায়নি।');
+    return {version:match[1],versionCode:Number(match[1].split('.').pop())};
   }
 
   function compareVersions(left, right){
@@ -6175,7 +6180,7 @@ window.openAyahCard = function(label, ar, bn){
 
   function validateUpdateManifest(manifest){
     if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) throw new Error('আপডেট তথ্যের গঠন সঠিক নয়।');
-    if (Number(manifest.manifest_version) !== 2 || typeof manifest.version !== 'string' || !/^v\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error('আপডেটের version সঠিক নয়।');
+    if (Number(manifest.manifest_version) !== 2) throw new Error('আপডেট manifest version সঠিক নয়।');
     if (!Array.isArray(manifest.files) || !manifest.files.length) throw new Error('আপডেটের file list খালি।');
     var seen = new Set();
     var sum = 0;
@@ -6221,60 +6226,34 @@ window.openAyahCard = function(label, ar, bn){
   }
 
   async function checkAppUpdate(registration){
-    if (await qxIsCellularNetwork()) {
-      appUpdateState.available = false;
-      appUpdateState.error = 'আপডেট পরীক্ষা করতে মোবাইল ডেটা বন্ধ করে Wi-Fi সংযোগ ব্যবহার করুন।';
-      setAppUpdateMenu();
-      return null;
-    }
+    if (await qxIsCellularNetwork()) { appUpdateState.available=false; appUpdateState.error='আপডেট পরীক্ষা করতে মোবাইল ডেটা বন্ধ করে Wi-Fi ব্যবহার করুন।'; setAppUpdateMenu(); return null; }
     try {
-      var nativeAndroid = qxIsNativeAndroidApp();
-      var manifestUrl = nativeAndroid
-        ? 'https://raw.githubusercontent.com/quranix/quranix.github.io/main/update.json'
-        : './update.json';
-      var response = await fetch(manifestUrl, { cache: 'no-store' });
-      if (!response.ok) throw new Error('আপডেট তথ্য পাওয়া যায়নি (HTTP ' + response.status + ')');
-      var manifest = await response.json();
-      validateUpdateManifest(manifest);
-      appUpdateState.manifest = manifest;
-      appUpdateState.registration = registration || appUpdateState.registration;
-
-      if (nativeAndroid) {
-        var android = manifest.platforms && manifest.platforms.android;
-        var cap = window.Capacitor;
-        var updater = cap && cap.Plugins && cap.Plugins.QuranixAppUpdate;
-        if (!android || android.update_mode !== 'apk' || android.delivery !== 'separate_apk') {
-          throw new Error('Android APK update তথ্য পাওয়া যায়নি।');
-        }
-        if (!updater || typeof updater.getAppInfo !== 'function') {
-          throw new Error('এই APK-তে native update checker নেই। নতুন APK ইনস্টল করতে হবে।');
-        }
-        var installed = await updater.getAppInfo();
-        if (!installed || installed.packageName !== android.package_name) {
-          throw new Error('এই APK-এর package তথ্য মেলে না।');
-        }
-        appUpdateState.androidAppInfo = installed;
-        appUpdateState.currentVersion = installed.versionName || appVersion();
-        appUpdateState.available = Number(android.version_code) > Number(installed.versionCode);
-      } else {
-        appUpdateState.currentVersion = appVersion();
-        appUpdateState.androidAppInfo = null;
-        appUpdateState.available = compareVersions(manifest.version, appUpdateState.currentVersion) > 0;
+      var nativeAndroid=qxIsNativeAndroidApp();
+      var manifestUrl=nativeAndroid?'https://raw.githubusercontent.com/quranix/quranix.github.io/main/update.json':'./update.json';
+      var results=await Promise.all([fetch(manifestUrl,{cache:'no-store'}),fetchPublishedVersion()]);
+      if(!results[0].ok) throw new Error('আপডেটের file list পাওয়া যায়নি (HTTP '+results[0].status+')');
+      var manifest=await results[0].json(); validateUpdateManifest(manifest);
+      var published=results[1];
+      appUpdateState.manifest=manifest; appUpdateState.registration=registration||appUpdateState.registration;
+      appUpdateState.targetVersion=published.version; appUpdateState.targetVersionCode=published.versionCode;
+      if(nativeAndroid){
+        var android=manifest.platforms&&manifest.platforms.android, cap=window.Capacitor, updater=cap&&cap.Plugins&&cap.Plugins.QuranixAppUpdate;
+        if(!android||android.update_mode!=='apk'||android.delivery!=='separate_apk') throw new Error('Android APK update তথ্য পাওয়া যায়নি।');
+        if(!updater||typeof updater.getAppInfo!=='function') throw new Error('এই APK-তে native update checker নেই। নতুন APK ইনস্টল করতে হবে।');
+        var installed=await updater.getAppInfo();
+        if(!installed||installed.packageName!==android.package_name) throw new Error('এই APK-এর package তথ্য মেলে না।');
+        appUpdateState.androidAppInfo=installed; appUpdateState.currentVersion=installed.versionName||'';
+        appUpdateState.available=published.versionCode>Number(installed.versionCode);
+      }else{
+        appUpdateState.androidAppInfo=null;
+        appUpdateState.currentVersion=await readWorkerVersion(registration&&registration.active);
+        appUpdateState.available=!!(registration&&(registration.waiting||(registration.installing&&registration.installing.state==='installed')));
       }
-      appUpdateState.error = '';
-      setAppUpdateMenu();
-      var overlay = document.getElementById('gridPopupOverlay');
-      var box = document.getElementById('gridPopupBox');
-      if (overlay && overlay.classList.contains('open') && box && box.querySelector('.qx-app-update')) {
-        openAppUpdatePopup();
-      }
+      appUpdateState.error=''; setAppUpdateMenu();
+      var overlay=document.getElementById('gridPopupOverlay'),box=document.getElementById('gridPopupBox');
+      if(overlay&&overlay.classList.contains('open')&&box&&box.querySelector('.qx-app-update')) openAppUpdatePopup();
       return manifest;
-    } catch(error) {
-      appUpdateState.available = false;
-      appUpdateState.error = error && error.message ? error.message : 'আপডেট তথ্য পাওয়া যায়নি';
-      setAppUpdateMenu();
-      return null;
-    }
+    }catch(error){ appUpdateState.available=false; appUpdateState.error=error&&error.message?error.message:'আপডেট তথ্য পাওয়া যায়নি'; setAppUpdateMenu(); return null; }
   }
 
   function updatePopupHeader(){
@@ -6289,9 +6268,7 @@ window.openAyahCard = function(label, ar, bn){
     var available = !!appUpdateState.available;
     var known = !!manifest;
     var androidApk = qxIsNativeAndroidApp() && manifest && manifest.platforms && manifest.platforms.android;
-    var version = androidApk && androidApk.version
-      ? androidApk.version
-      : (manifest && manifest.version ? manifest.version : appVersion());
+    var version = appUpdateState.targetVersion || appVersion();
     var apkBytes = androidApk ? Number(androidApk.size_bytes) || 0 : 0;
     var bytes = available ? (androidApk ? apkBytes : updateBytes(manifest)) : 0;
     var canDownload = androidApk
@@ -6302,8 +6279,6 @@ window.openAyahCard = function(label, ar, bn){
       + '<div class="qx-app-update">'
       + '<div class="qx-app-update-summary"><b>' + (available ? 'নতুন আপডেট পাওয়া গেছে' : (known ? 'সর্বশেষ সংস্করণ' : 'আপডেট তথ্য পাওয়া যায়নি')) + '</b>'
       + '<span id="qxAppUpdateVersion"></span></div>'
-      + '<h4 class="qx-app-update-heading">What’s New</h4>'
-      + '<ul class="qx-app-update-list" id="qxAppUpdateList"></ul>'
       + '<p class="qx-app-update-status" id="qxAppUpdateStatus" aria-live="polite"></p>'
       + '<div class="qx-app-update-actions">'
       + '<button type="button" class="qx-app-update-later" id="qxAppUpdateCheck">আপডেট খুঁজুন</button>'
@@ -6317,21 +6292,6 @@ window.openAyahCard = function(label, ar, bn){
     box.setAttribute('aria-label','এপ আপডেট');
     var versionLabel = document.getElementById('qxAppUpdateVersion');
     if (versionLabel) versionLabel.textContent = version + (androidApk ? ' · Android APK' + (bytes > 0 ? ' · ' + updateSizeLabel(bytes) : '') : ' · ' + updateSizeLabel(bytes));
-    var list = document.getElementById('qxAppUpdateList');
-    var changes = manifest && Array.isArray(manifest.changes) ? manifest.changes : [];
-    if (available && changes.length) {
-      changes.forEach(function(change){
-        var item = document.createElement('li');
-        item.textContent = String(change);
-        list.appendChild(item);
-      });
-    } else {
-      var item = document.createElement('li');
-      item.textContent = available
-        ? 'এই আপডেটের পরিবর্তনের তালিকা দেওয়া হয়নি।'
-        : (known ? 'এই মুহূর্তে নতুন কোনো আপডেট নেই।' : 'ইন্টারনেট সংযোগ পেলে আবার পরীক্ষা করুন।');
-      list.appendChild(item);
-    }
     var button = document.getElementById('qxAppUpdateNow');
     if (button) button.addEventListener('click', installAppUpdate);
     var checkButton = document.getElementById('qxAppUpdateCheck');
@@ -6538,16 +6498,16 @@ window.openAyahCard = function(label, ar, bn){
         return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
       }).then(function(registration){
         appUpdateState.registration = registration;
-        checkAppUpdate(registration).then(function(manifest){
-          if (registration && !window.isInApp() && appUpdateState.available) autoInstallBrowserUpdate(registration, manifest);
-        });
+        checkAppUpdate(registration);
         if (registration && !window.isInApp()) qxIsCellularNetwork().then(function(cellular){ if(!cellular) registration.update().catch(function(){}); });
         if (!registration) return;
         registration.addEventListener('updatefound', function(){
           var installing = registration.installing;
           if (!installing) return;
           installing.addEventListener('statechange', function(){
-            if (installing.state === 'installed') checkAppUpdate(registration);
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              checkAppUpdate(registration).then(function(){ if(appUpdateState.available && !window.isInApp()) openAppUpdatePopup(); });
+            }
           });
         });
       }).catch(function(error){
