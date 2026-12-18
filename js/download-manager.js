@@ -2504,7 +2504,10 @@
           }
           if (!meteredAllowed() && (resumeKind === 'cellular' || resumeKind === 'unknown')) {
             if (networkMode() === 'ask') {
-              if (!(await askDownloadNetwork(resumeKind))) return;
+              if (!(await askDownloadNetwork(resumeKind))) {
+                toast('অনুমতি না দেওয়ায় ডাউনলোড পুনরায় শুরু করা হয়নি।');
+                return;
+              }
               askMeteredApproved = true;
             } else {
               toast('Wi-Fi ছাড়া চালিয়ে যাওয়া যাবে না। ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
