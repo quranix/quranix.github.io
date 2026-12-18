@@ -273,6 +273,11 @@ self.addEventListener('notificationclick', event => {
 });
 
 self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'QX_GET_VERSION') {
+    const port = event.ports && event.ports[0];
+    if (port) port.postMessage({ version: CACHE.match(/^quranix-(v\d+\.\d+\.\d+)/)?.[1] || '' });
+    return;
+  }
   if (!event.data || event.data.type !== 'QX_INSTALL_UPDATE') return;
   const reply = event.ports && event.ports[0];
   if (qxUpdateInProgress) {
