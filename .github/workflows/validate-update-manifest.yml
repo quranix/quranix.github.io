@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "update.json"
+      - "version.json"
       - "sw.js"
       - "index.html"
       - "scripts/validate-update-manifest.mjs"
@@ -14,6 +15,7 @@ on:
     branches: [main]
     paths:
       - "update.json"
+      - "version.json"
       - "sw.js"
       - "index.html"
       - "scripts/validate-update-manifest.mjs"
