@@ -1011,8 +1011,10 @@ function safeHtmlAllowIcons(str){
 
 /* Backup validation and cleanup */
 const QX_BACKUP_MAX_BYTES = 5 * 1024 * 1024;
-// Version 5 is the current export schema; older/legacy backups remain importable.
-const QX_BACKUP_SCHEMA_VERSION = 5;
+// Version 6 is the current export schema; older/legacy backups remain importable.
+const QX_BACKUP_SCHEMA_VERSION = 6;
+// Keys stored as plain "1"/"0" strings, not JSON.
+const QX_RAW_BACKUP_KEYS = new Set(["qx_mushaf_layout", "quranix_tajweed", "quranix_ww", "qx_fa_repeat"]);
 /* tzMode: "auto" or a number from -12 to 14. Stored as a string, like a select value ("6", "5.5") */
 function qxNormTz(v){
   if (v === "auto") return "auto";
@@ -1880,6 +1882,7 @@ function qxBuildBackupData(){
       asmaFav: lsGet("quranix_asma_fav", {}),
       asmaCount: lsGet("quranix_asma_count", {}),
       hadithDisplayOpts: lsGet("qx_hadith_display_opts", {ar:true,bn:true,en:true}),
+      readerPrefs: qxReaderPrefsFromStorage(),
       mushafLayout: mushafLayout,
        mushafPage: mushafPage,
       autoScrollSpeed: (function(){
@@ -1941,6 +1944,33 @@ function qxCleanAsmaBackupMap(value, counts){
   return clean;
 }
 
+// Reader toggles that live outside appPrefs; invalid fields are dropped.
+function qxReaderPrefsFromStorage(){
+  const flag = key => localStorage.getItem(key) === "1";
+  const font = Number(lsGet("tfpFont", 17));
+  return {
+    tafsirId: Number(lsGet("tafsirId", 164)),
+    tajweed: flag("quranix_tajweed"),
+    wordByWord: flag("quranix_ww"),
+    autoPlayNext: lsGet("autoPlayNext", true) !== false,
+    fullAudioRepeat: flag("qx_fa_repeat"),
+    listView: lsGet("qxListView", "grid") === "list" ? "list" : "grid",
+    tafsirFont: font >= 14 && font <= 26 ? Math.round(font) : 17,
+    tafsirRoomy: !!lsGet("tfpRoomy", false)
+  };
+}
+function qxCleanReaderPrefs(value){
+  if(!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const clean = {};
+  if(Number.isInteger(value.tafsirId) && TAFSIRS.some(t => Number(t[0]) === value.tafsirId)) clean.tafsirId = value.tafsirId;
+  ["tajweed", "wordByWord", "autoPlayNext", "fullAudioRepeat", "tafsirRoomy"].forEach(function(key){
+    if(typeof value[key] === "boolean") clean[key] = value[key];
+  });
+  if(value.listView === "grid" || value.listView === "list") clean.listView = value.listView;
+  if(Number.isFinite(value.tafsirFont) && value.tafsirFont >= 14 && value.tafsirFont <= 26) clean.tafsirFont = Math.round(value.tafsirFont);
+  return clean;
+}
+
 function qxCleanHadithDisplayBackup(value){
   if(!value || typeof value !== "object" || Array.isArray(value)) return null;
   const clean = {};
@@ -1980,6 +2010,7 @@ function qxSafeParseBackup(raw){
     if(d.asmaFav !== undefined){ d.asmaFav = qxCleanAsmaBackupMap(d.asmaFav, false); if(!d.asmaFav) return null; }
     if(d.asmaCount !== undefined){ d.asmaCount = qxCleanAsmaBackupMap(d.asmaCount, true); if(!d.asmaCount) return null; }
     if(d.hadithDisplayOpts !== undefined){ d.hadithDisplayOpts = qxCleanHadithDisplayBackup(d.hadithDisplayOpts); if(!d.hadithDisplayOpts) return null; }
+    if(d.readerPrefs !== undefined){ d.readerPrefs = qxCleanReaderPrefs(d.readerPrefs); if(!d.readerPrefs) return null; }
     if(d.mushafLayout !== undefined && d.mushafLayout !== "indopak15" && d.mushafLayout !== "madina15") return null;
     const mushafPageLimit = d.mushafLayout === "madina15" ? 604 : 610;
     if(d.mushafPage !== undefined && (!Number.isInteger(d.mushafPage) || d.mushafPage < 1 || d.mushafPage > mushafPageLimit)) return null;
@@ -2112,6 +2143,17 @@ function importUserBackup(file, onDone, onFail){
     if(d.asmaFav && typeof d.asmaFav === "object") add("quranix_asma_fav", d.asmaFav);
     if(d.asmaCount && typeof d.asmaCount === "object") add("quranix_asma_count", d.asmaCount);
     if(d.hadithDisplayOpts && typeof d.hadithDisplayOpts === "object") add("qx_hadith_display_opts", d.hadithDisplayOpts);
+    const rp = d.readerPrefs;
+    if(rp){
+      if(rp.tafsirId !== undefined) add("tafsirId", rp.tafsirId);
+      if(typeof rp.tajweed === "boolean") add("quranix_tajweed", rp.tajweed ? "1" : "0");
+      if(typeof rp.wordByWord === "boolean") add("quranix_ww", rp.wordByWord ? "1" : "0");
+      if(typeof rp.autoPlayNext === "boolean") add("autoPlayNext", rp.autoPlayNext);
+      if(typeof rp.fullAudioRepeat === "boolean") add("qx_fa_repeat", rp.fullAudioRepeat ? "1" : "0");
+      if(rp.listView) add("qxListView", rp.listView);
+      if(rp.tafsirFont !== undefined) add("tfpFont", rp.tafsirFont);
+      if(typeof rp.tafsirRoomy === "boolean") add("tfpRoomy", rp.tafsirRoomy);
+    }
     if(d.mushafLayout === "indopak15" || d.mushafLayout === "madina15") {
       add("qx_mushaf_layout", d.mushafLayout);
       const maxMushafPage = d.mushafLayout === "madina15" ? 604 : 610;
@@ -2133,8 +2175,8 @@ function importUserBackup(file, onDone, onFail){
       return;
     }
     try{
-      // qx_mushaf_layout is stored as a plain string by mushaf.js, so it must not be JSON-quoted.
-      entries.forEach(([key, value]) => localStorage.setItem(key, key === "qx_mushaf_layout" ? String(value) : JSON.stringify(value)));
+      // Raw keys are plain strings in their own modules, so they must not be JSON-quoted.
+      entries.forEach(([key, value]) => localStorage.setItem(key, QX_RAW_BACKUP_KEYS.has(key) ? String(value) : JSON.stringify(value)));
     }catch(e){
       // All old values are known; remove the partial import, then restore and verify snapshots.
       let rollbackComplete = true;
@@ -2229,6 +2271,8 @@ function importUserBackup(file, onDone, onFail){
     }
     if(onDone) onDone();
     renderHome();
+    // Reader toggles are read once at module load, so reload to apply them.
+    if(rp && Object.keys(rp).length) setTimeout(() => location.reload(), 900);
   };
   reader.onerror = () => { showToast("ব্যাকআপ ফাইলটি পড়া যায়নি। আবার চেষ্টা করুন।"); fail(); };
   reader.onabort = () => { showToast("ব্যাকআপ ফাইল পড়া বাতিল হয়েছে। আবার চেষ্টা করুন।"); fail(); };
