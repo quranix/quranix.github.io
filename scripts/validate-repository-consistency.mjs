@@ -42,7 +42,7 @@ function compareOrder(label, actual, expected) {
 }
 
 function readSwArray(source, name) {
-  const match = source.match(new RegExp("const\s+" + name + "\s*=\s*\\[([\s\\S]*?)\\];"));
+  const match = source.match(new RegExp("const\\s+" + name + "\\s*=\\s*\\[([\\s\\S]*?)\\];"));
   if (!match) {
     fail("Could not find " + name + " array in sw.js.");
     return [];
