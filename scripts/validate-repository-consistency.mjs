@@ -42,7 +42,7 @@ function compareOrder(label, actual, expected) {
 }
 
 function readSwArray(source, name) {
-  const match = source.match(new RegExp("const\\s+" + name + "\\s*=\\s*\\[([\\s\\S]*?)\\];"));
+  const match = source.match(new RegExp("const\s+" + name + "\s*=\s*\\[([\s\\S]*?)\\];"));
   if (!match) {
     fail("Could not find " + name + " array in sw.js.");
     return [];
@@ -89,9 +89,9 @@ try {
   process.exit(1);
 }
 
-const actualStyles = [...index.matchAll(/<link\\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)]
+const actualStyles = [...index.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)]
   .map((match) => match[1].replace(/^\.\//, ""));
-const actualScripts = [...index.matchAll(/<script\\b[^>]*src=["']([^"']+)["'][^>]*><\\/script>/gi)]
+const actualScripts = [...index.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi)]
   .map((match) => match[1].replace(/^\.\//, ""));
 
 compareOrder("CSS stylesheet loading", actualStyles, expectedStyles);
@@ -115,7 +115,7 @@ if (swAssets.length && !errors.some((item) => item.includes("array in sw.js"))) 
   pass("Service Worker asset paths checked (" + checkedAssets + "/" + swAssets.filter((url) => url !== "./").length + " files)");
 }
 
-const cacheVersion = sw.match(/const\\s+CACHE\\s*=\\s*["']quranix-(v\\d+\\.\\d+\\.\\d+)(?:-r\\d+)?["']/)?.[1];
+const cacheVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+)(?:-r\d+)?["']/)?.[1];
 if (!cacheVersion) {
   fail("Could not extract app version from sw.js CACHE.");
 } else if (typeof update.app_version !== "string") {
