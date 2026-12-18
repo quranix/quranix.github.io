@@ -5,238 +5,64 @@
     "Android release APK এখন আলাদা release key দিয়ে sign করার ব্যবস্থা যুক্ত হয়েছে (build configuration; অ্যাপের আচরণে পরিবর্তন নেই)।"
   ],
   "files": [
-    {
-      "url": "./audio/surah-audio-manifest.json",
-      "bytes": 16424
-    },
-    {
-      "url": "./css/features.css",
-      "bytes": 191731
-    },
-    {
-      "url": "./css/library.css",
-      "bytes": 13423
-    },
-    {
-      "url": "./css/settings.css",
-      "bytes": 130381
-    },
-    {
-      "url": "./data/district.js",
-      "bytes": 33748
-    },
-    {
-      "url": "./data/hadith.js",
-      "bytes": 138300
-    },
-    {
-      "url": "./data/hadith/bukhari/chapters.json",
-      "bytes": 14407
-    },
-    {
-      "url": "./data/hadith/muslim/chapters.json",
-      "bytes": 7450
-    },
-    {
-      "url": "./data/hadith/muslim/meta.json",
-      "bytes": 6884
-    },
-    {
-      "url": "./data/hadith/tirmidhi/chapter-32.js",
-      "bytes": 114164
-    },
-    {
-      "url": "./data/hadith/tirmidhi/chapter-35.js",
-      "bytes": 40429
-    },
-    {
-      "url": "./data/hadith/tirmidhi/chapter-39.js",
-      "bytes": 128372
-    },
-    {
-      "url": "./data/hadith/tirmidhi/chapter-43.js",
-      "bytes": 428767
-    },
-    {
-      "url": "./data/mushaf-indopak-15.json",
-      "bytes": 1502499
-    },
-    {
-      "url": "./data/mushaf-meta.json",
-      "bytes": 99489
-    },
-    {
-      "url": "./data/tafsir-groups.js",
-      "bytes": 14012
-    },
-    {
-      "url": "./data/topics-dictionary.js",
-      "bytes": 125488
-    },
-    {
-      "url": "./fonts/amiri-quran.woff2",
-      "bytes": 65408
-    },
-    {
-      "url": "./fonts/digitalkhatt-indopak-vf.woff2",
-      "bytes": 130144
-    },
-    {
-      "url": "./fonts/hind-siliguri-300.woff",
-      "bytes": 53864
-    },
-    {
-      "url": "./fonts/hind-siliguri-400.woff",
-      "bytes": 60060
-    },
-    {
-      "url": "./fonts/hind-siliguri-500.woff",
-      "bytes": 59932
-    },
-    {
-      "url": "./fonts/hind-siliguri-600.woff",
-      "bytes": 59188
-    },
-    {
-      "url": "./fonts/hind-siliguri-700.woff",
-      "bytes": 54328
-    },
-    {
-      "url": "./fonts/islamic-icons.ttf",
-      "bytes": 71288
-    },
-    {
-      "url": "./fonts/kalpurush.woff2",
-      "bytes": 105108
-    },
-    {
-      "url": "./fonts/material-symbols-rounded-w300.woff2",
-      "bytes": 26588
-    },
-    {
-      "url": "./fonts/noorehuda.ttf",
-      "bytes": 187176
-    },
-    {
-      "url": "./fonts/noto-naskh-arabic.woff",
-      "bytes": 121644
-    },
-    {
-      "url": "./fonts/noto-serif-bengali-400.woff2",
-      "bytes": 72632
-    },
-    {
-      "url": "./fonts/noto-serif-bengali-700.woff2",
-      "bytes": 86472
-    },
-    {
-      "url": "./fonts/scheherazade-new.ttf",
-      "bytes": 331504
-    },
-    {
-      "url": "./fonts/TiroBangla-Italic-bn.woff2",
-      "bytes": 126048
-    },
-    {
-      "url": "./fonts/TiroBangla-Regular-bn.woff2",
-      "bytes": 120464
-    },
-    {
-      "url": "./icons/apple-touch-icon.png",
-      "bytes": 36623
-    },
-    {
-      "url": "./icons/favicon.ico",
-      "bytes": 16839
-    },
-    {
-      "url": "./icons/icon-192x192.png",
-      "bytes": 58255
-    },
-    {
-      "url": "./images/mushaf-indopak-plain.svg",
-      "bytes": 23768
-    },
-    {
-      "url": "./images/mushaf-indopak-star.svg",
-      "bytes": 24823
-    },
-    {
-      "url": "./index.html",
-      "bytes": 39205
-    },
-    {
-      "url": "./js/apps.js",
-      "bytes": 516717
-    },
-    {
-      "url": "./js/cloud-sync.js",
-      "bytes": 28853
-    },
-    {
-      "url": "./js/core.js",
-      "bytes": 258353
-    },
-    {
-      "url": "./js/doqx.js",
-      "bytes": 93087
-    },
-    {
-      "url": "./js/download-manager.js",
-      "bytes": 121466
-    },
-    {
-      "url": "./js/mushaf.js",
-      "bytes": 70916
-    },
-    {
-      "url": "./js/quran.js",
-      "bytes": 207549
-    },
-    {
-      "url": "./js/tafsir.js",
-      "bytes": 24475
-    },
-    {
-      "url": "./js/tracker.js",
-      "bytes": 65077
-    },
-    {
-      "url": "./libs/pdf.min.mjs",
-      "bytes": 474284
-    },
-    {
-      "url": "./libs/pdf.worker.min.mjs",
-      "bytes": 1271915
-    },
-    {
-      "url": "./libs/wasm/jbig2.wasm",
-      "bytes": 103671
-    },
-    {
-      "url": "./libs/wasm/openjpeg.wasm",
-      "bytes": 220817
-    },
-    {
-      "url": "./libs/wasm/qcms_bg.wasm",
-      "bytes": 96589
-    },
-    {
-      "url": "./manifest.json",
-      "bytes": 3629
-    },
-    {
-      "url": "./quran-data.js",
-      "bytes": 3537706
-    },
-    {
-      "url": "./sw.js",
-      "bytes": 18420
-    },
-    {
-      "url": "./themes.json",
-      "bytes": 3383
-    }
+    {"url":"./audio/surah-audio-manifest.json","bytes":16424},
+    {"url":"./css/features.css","bytes":191731},
+    {"url":"./css/library.css","bytes":13423},
+    {"url":"./css/settings.css","bytes":130381},
+    {"url":"./data/district.js","bytes":33748},
+    {"url":"./data/hadith.js","bytes":138300},
+    {"url":"./data/hadith/bukhari/chapters.json","bytes":14407},
+    {"url":"./data/hadith/muslim/chapters.json","bytes":7450},
+    {"url":"./data/hadith/muslim/meta.json","bytes":6884},
+    {"url":"./data/hadith/tirmidhi/chapter-32.js","bytes":114164},
+    {"url":"./data/hadith/tirmidhi/chapter-35.js","bytes":40429},
+    {"url":"./data/hadith/tirmidhi/chapter-39.js","bytes":128372},
+    {"url":"./data/hadith/tirmidhi/chapter-43.js","bytes":428767},
+    {"url":"./data/mushaf-indopak-15.json","bytes":1502499},
+    {"url":"./data/mushaf-meta.json","bytes":99489},
+    {"url":"./data/tafsir-groups.js","bytes":14012},
+    {"url":"./data/topics-dictionary.js","bytes":125488},
+    {"url":"./fonts/amiri-quran.woff2","bytes":65408},
+    {"url":"./fonts/digitalkhatt-indopak-vf.woff2","bytes":130144},
+    {"url":"./fonts/hind-siliguri-300.woff","bytes":53864},
+    {"url":"./fonts/hind-siliguri-400.woff","bytes":60060},
+    {"url":"./fonts/hind-siliguri-500.woff","bytes":59932},
+    {"url":"./fonts/hind-siliguri-600.woff","bytes":59188},
+    {"url":"./fonts/hind-siliguri-700.woff","bytes":54328},
+    {"url":"./fonts/islamic-icons.ttf","bytes":71288},
+    {"url":"./fonts/kalpurush.woff2","bytes":105108},
+    {"url":"./fonts/material-symbols-rounded-w300.woff2","bytes":26588},
+    {"url":"./fonts/noorehuda.ttf","bytes":187176},
+    {"url":"./fonts/noto-naskh-arabic.woff","bytes":121644},
+    {"url":"./fonts/noto-serif-bengali-400.woff2","bytes":72632},
+    {"url":"./fonts/noto-serif-bengali-700.woff2","bytes":86472},
+    {"url":"./fonts/scheherazade-new.ttf","bytes":331504},
+    {"url":"./fonts/TiroBangla-Italic-bn.woff2","bytes":126048},
+    {"url":"./fonts/TiroBangla-Regular-bn.woff2","bytes":120464},
+    {"url":"./icons/apple-touch-icon.png","bytes":36623},
+    {"url":"./icons/favicon.ico","bytes":16839},
+    {"url":"./icons/icon-192x192.png","bytes":58255},
+    {"url":"./images/mushaf-indopak-plain.svg","bytes":23768},
+    {"url":"./images/mushaf-indopak-star.svg","bytes":24823},
+    {"url":"./index.html","bytes":39205},
+    {"url":"./js/apps.js","bytes":516717},
+    {"url":"./js/cloud-sync.js","bytes":28853},
+    {"url":"./js/core.js","bytes":258353},
+    {"url":"./js/doqx.js","bytes":93087},
+    {"url":"./js/download-manager.js","bytes":121466},
+    {"url":"./js/mushaf.js","bytes":70916},
+    {"url":"./js/quran.js","bytes":207549},
+    {"url":"./js/tafsir.js","bytes":24475},
+    {"url":"./js/tracker.js","bytes":65077},
+    {"url":"./libs/pdf.min.mjs","bytes":474284},
+    {"url":"./libs/pdf.worker.min.mjs","bytes":1271915},
+    {"url":"./libs/wasm/jbig2.wasm","bytes":103671},
+    {"url":"./libs/wasm/openjpeg.wasm","bytes":220817},
+    {"url":"./libs/wasm/qcms_bg.wasm","bytes":96589},
+    {"url":"./manifest.json","bytes":3629},
+    {"url":"./quran-data.js","bytes":3537706},
+    {"url":"./sw.js","bytes":18420},
+    {"url":"./themes.json","bytes":3383}
   ],
   "size_bytes": 12054236,
   "manifest_version": 2,
@@ -256,9 +82,9 @@
       "package_name": "com.dipu.quranix",
       "version": "2.0.384",
       "version_code": 384,
-      "download_url": "https://github.com/quranix/quranix.github.io/releases/latest",
-      "size_bytes": null,
-      "sha256": null
+      "download_url": "https://github.com/quranix/quranix.github.io/releases/download/v2.0.384/Quranix-v2.0.384.apk",
+      "size_bytes": 8130980,
+      "sha256": "24b169acd6673e6ce8db41e1b5bc4f6219e557e88d047b7357195b2d0e321e6e"
     }
   }
 }
