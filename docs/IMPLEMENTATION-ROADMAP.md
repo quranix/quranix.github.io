@@ -106,6 +106,7 @@
 - [ ] **47.** ছোট automated repository consistency checker তৈরি করা: `index.html`-এর JavaScript/CSS loading order প্রত্যাশিত ক্রমের সঙ্গে মেলে কি না, `sw.js`-এর asset list-এর প্রতিটি path repo-তে আছে কি না, এবং `update.json`/`sw.js`-এর version ও cache-version সম্পর্ক নির্ধারিত নিয়মে মেলে কি না যাচাই। ব্যর্থ হলে path/কারণসহ non-zero exit code দিতে হবে; বিদ্যমান validator-এর কাজ duplicate করা যাবে না।
 - [x] **48.** Network policy-এর user-facing message ও documentation এক করা: Wi-Fi/Ethernet-এ Ask prompt ছাড়াই চলবে; Cellular ও Unknown-এ অনুমতি চাইবে; অনুমতি না দিলে download কেন থেমেছে তা স্পষ্টভাবে দেখাবে। `README.md`-এর পুরোনো Wi-Fi-only/fail-closed বর্ণনাও বাস্তব policy অনুযায়ী সংশোধন করতে হবে।
 - [x] **49.** `css/settings.css` ও `css/features.css`-এর duplicate selector inventory তৈরি করা; selector, দুই ফাইলের অবস্থান, specificity, cascade/override ঝুঁকি ও phased cleanup plan `docs/CSS-DUPLICATION-AUDIT.md`-এ নথিভুক্ত। CSS cleanup এখনো করা হয়নি; একবারে mass-merge নয়, প্রতিটি phase-এর পর visual/regression test করতে হবে।
+- [x] **50.** Phase 1 CSS cleanup: 12টি base-conflict selector review করে `settings.css` থেকে কেবল পরের `features.css` rule দিয়ে superseded declaration সরানো; formatting অক্ষত রাখা, `sw.js` cache bump এবং audit note আপডেট। Browser visual regression এখনো pending।
 
 
 - **Task 48 implementation (2026-12-18):** Download Manager-এ Ask decline করলে কারণসহ toast, Ask mode-এ চলমান download-এর network Unknown হলে pause এবং Unknown-network-specific prompt title/message যোগ হয়েছে। README-তে Download Manager policy ও Service Worker/app-update policy আলাদা করে লেখা হয়েছে। R01/R12 runtime acceptance এখনো pending।
@@ -133,3 +134,6 @@
 
 
 - **Pending task/test consolidation (2026-12-17):** Library JSON backup-এর সীমাবদ্ধতা এখন শুধু progress note নয়, implementation task **16** এবং runtime test **R11** হিসেবেও অন্তর্ভুক্ত। Task 16-এ UI/documentation warning ও future file-blob backup design decision আছে; R11-এ same-device restore, cross-device metadata-only restore, missing-file state এবং re-import behavior যাচাই করতে হবে।
+
+
+- **Task 50 Phase 1 cleanup (2026-12-18):** 12টি base-conflict selector-এর superseded declaration `settings.css` থেকে সরানো হয়েছে; `features.css`-এর winning declarations অপরিবর্তিত। `sw.js` cache `quranix-v2.0.386-r3` করা হয়েছে। CSS formatting/minification করা হয়নি। Visual/browser regression এখনো pending.
