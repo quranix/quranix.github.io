@@ -221,7 +221,7 @@ jobs:
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Quranix-Android-APK-v2.0.385
+          name: Quranix-Android-APK-v2.0.386
           path: android/app/build/outputs/apk/release/Quranix-v*.apk
           if-no-files-found: error
           retention-days: 14
