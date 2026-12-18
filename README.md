@@ -15,6 +15,12 @@ Live: <https://quranix.github.io/>
 * Dictionary, Topics, Download Manager ও Backup/Restore
 * Google Account sign-in ও ঐচ্ছিক Cloud Backup/Restore; Google Drive-এর সীমিত `drive.appdata` scope ব্যবহার করে
 
+## Backup & Restore সীমাবদ্ধতা
+
+Local JSON Backup-এ Library-এর বইয়ের তালিকা, বুকমার্ক, নোট, পড়ার অগ্রগতি ও Collection-এর metadata থাকে; কিন্তু Library-তে যোগ করা মূল PDF/EPUB/TXT/Markdown/audio ফাইল বা IndexedDB-তে থাকা file blob থাকে না। তাই অন্য ডিভাইসে এই JSON Restore করলে বইয়ের metadata ফিরলেও মূল ফাইলগুলো আবার Import করতে হবে। একইভাবে Download Manager-এর অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ JSON backup-এর অংশ নয়; প্রয়োজন হলে সেগুলো পুনরায় download করতে হবে।
+
+ভবিষ্যতে Library file backup আলাদা, versioned archive হিসেবে বিবেচনা করা হবে—JSON backup-এর ৫ MB সীমার মধ্যে file blob ঢোকানো হবে না। Archive export/import-এর আগে মোট size ও storage quota যাচাই, schema/version migration এবং import failure হলে partial restore ঠেকানোর ব্যবস্থা নির্ধারণ করতে হবে। এটি বর্তমান feature নয়।
+
 ## Network & Browser Compatibility
 
 ### Download Manager
