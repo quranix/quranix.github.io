@@ -215,7 +215,7 @@
     } catch (error) {}
   }
 
-  // 'ask' mode: set when the person approves a download on a non-Wi-Fi network.
+  // 'ask' mode: set when the person approves a download on cellular data.
   var askMeteredApproved = false;
 
   function networkMode() {
@@ -1972,7 +1972,7 @@
       // Downloads
       content.appendChild(makeSectionHeader('ডাউনলোড'));
       var downloadList = makeListContainer();
-      var NET_OPTIONS = [['wifi', 'Wi-Fi'], ['mobile', 'মোবাইল ডেটা'], ['ask', 'প্রতিবার জিজ্ঞাসা']];
+      var NET_OPTIONS = [['wifi', 'Wi-Fi'], ['mobile', 'মোবাইল ডেটা'], ['ask', 'মোবাইল ডেটায় জিজ্ঞাসা']];
       var NET_DESC = {
         wifi: 'শুধু Wi-Fi-তে ডাউনলোড হবে। কোনো প্রশ্ন করা হবে না।',
         mobile: 'যেকোনো নেটে ডাউনলোড হবে, মোবাইল ডেটাতেও।',
