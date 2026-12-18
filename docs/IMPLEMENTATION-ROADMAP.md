@@ -137,3 +137,6 @@
 
 
 - **Task 50 Phase 1 cleanup (2026-12-18):** 12টি base-conflict selector-এর superseded declaration `settings.css` থেকে সরানো হয়েছে; `features.css`-এর winning declarations অপরিবর্তিত। `sw.js` cache `quranix-v2.0.386-r3` করা হয়েছে। CSS formatting/minification করা হয়নি। Visual/browser regression এখনো pending.
+
+
+- **Task 50 Phase 2 declaration review (2026-12-18):** 44টি complementary/same-value overlap property-level review করা হয়েছে। তিনটি নিশ্চিত base-context redundancy শুধু settings.css থেকে সরানো হয়েছে: .qx-vw-grid .qx-row-go-এর duplicate display:none, checkbox selector-এর duplicate চারটি sizing declaration, এবং full-audio progress selector-এর duplicate flex declaration (time selector অক্ষত)। features.css-এর winning rules রাখা হয়েছে। Cache quranix-v2.0.386-r4; formatting অপরিবর্তিত, minification হয়নি। Browser visual regression এখনো pending.
