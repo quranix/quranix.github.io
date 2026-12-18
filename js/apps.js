@@ -6457,15 +6457,6 @@ window.openAyahCard = function(label, ar, bn){
   }
 
 
-  /* Automatic update in a normal browser; not in a standalone PWA or Android WebView. */
-  async function autoInstallBrowserUpdate(registration, manifest){
-    if (!registration || !manifest || !appUpdateState.available || window.isInApp() || await qxIsCellularNetwork()) return;
-    try {
-      await applyAppUpdate(registration, manifest);
-    } catch(error) {
-      console.warn('Quranix browser auto-update failed; current version remains available.', error);
-    }
-  }
 
   window.qxCheckAppUpdate = checkAppUpdate;
   window.qxOpenAppUpdate = openAppUpdatePopup;
@@ -6499,14 +6490,14 @@ window.openAyahCard = function(label, ar, bn){
       }).then(function(registration){
         appUpdateState.registration = registration;
         checkAppUpdate(registration);
-        if (registration && !window.isInApp()) qxIsCellularNetwork().then(function(cellular){ if(!cellular) registration.update().catch(function(){}); });
+        if (registration) qxIsCellularNetwork().then(function(cellular){ if(!cellular) registration.update().catch(function(){}); });
         if (!registration) return;
         registration.addEventListener('updatefound', function(){
           var installing = registration.installing;
           if (!installing) return;
           installing.addEventListener('statechange', function(){
             if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-              checkAppUpdate(registration).then(function(){ if(appUpdateState.available && !window.isInApp()) openAppUpdatePopup(); });
+              checkAppUpdate(registration).then(function(){ if(appUpdateState.available) openAppUpdatePopup(); });
             }
           });
         });
@@ -7576,7 +7567,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       ? ensureRegistration()
       : Promise.resolve(null);
     registrationPromise.then(function(registration){
-      if (registration && !window.isInApp() && typeof registration.update === 'function') {
+      if (registration && typeof registration.update === 'function') {
         registration.update().catch(function(){});
       }
       if (typeof window.qxCheckAppUpdate === 'function') {
