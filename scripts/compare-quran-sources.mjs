@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { join } from 'node:path';
@@ -5,15 +7,20 @@ import { join } from 'node:path';
 const DATA = 'quran-data.js';
 const SNAP = process.argv[2] || 'snapshots/quran-sources';
 const PAIRS = [
-  { key: 'ar', edition: 'quran-uthmani' },
-  { key: 'bn', edition: 'bn.bengali' }
+  { key: 'ar', edition: 'quran-uthmani', url: 'https://api.alquran.cloud/v1/quran/quran-uthmani' },
+  { key: 'bn', edition: 'bn.bengali', url: 'https://api.alquran.cloud/v1/quran/bn.bengali' }
 ];
 const MAX_SHOWN = 40;
 
-// Load window.QURAN without a browser
 const sandbox = { window: {} };
 runInNewContext(await readFile(DATA, 'utf8'), sandbox);
 const app = sandbox.window.QURAN;
+assert.ok(app && Array.isArray(app.ar) && Array.isArray(app.bn), 'quran-data.js must expose Arabic and Bengali arrays');
+
+const manifest = JSON.parse(await readFile(join(SNAP, 'manifest.json'), 'utf8'));
+assert.equal(manifest.schemaVersion, 1, 'Unsupported Quran source manifest schema');
+assert.ok(Number.isFinite(Date.parse(manifest.retrievedAt)), 'Manifest retrieval timestamp is missing or invalid');
+assert.ok(Array.isArray(manifest.editions), 'Manifest editions must be an array');
 
 function firstDiff(a, b) {
   let i = 0;
@@ -21,53 +28,104 @@ function firstDiff(a, b) {
   return i;
 }
 
-function snippet(text, at) {
-  return text.slice(Math.max(0, at - 10), at + 15);
+function snippet(value, at) {
+  return value.slice(Math.max(0, at - 10), at + 25);
 }
 
-const report = {};
+const report = {
+  schemaVersion: 1,
+  sourceRetrievedAt: manifest.retrievedAt,
+  checkedAt: new Date().toISOString(),
+  editions: {}
+};
 let bad = 0;
 
-for (const { key, edition } of PAIRS) {
-  const surahs = JSON.parse(await readFile(join(SNAP, `${edition}.json`), 'utf8')).data.surahs;
-  const res = { exact: 0, prefixOnly: 0, nfcOnly: 0, mismatches: [] };
+for (const { key, edition, url } of PAIRS) {
+  const entry = manifest.editions.find(item => item?.id === edition);
+  assert.ok(entry, `Manifest is missing edition ${edition}`);
+  assert.equal(entry.url, url, `${edition}: unexpected source URL`);
+  assert.equal(entry.file, `${edition}.json`, `${edition}: unexpected snapshot filename`);
 
-  if (surahs.length !== app[key].length) {
-    res.mismatches.push({ ref: '-', note: `surah count ${app[key].length} vs ${surahs.length}` });
+  const raw = await readFile(join(SNAP, entry.file));
+  assert.equal(raw.length, entry.bytes, `${edition}: snapshot byte count does not match manifest`);
+  const sha256 = createHash('sha256').update(raw).digest('hex');
+  assert.equal(sha256, entry.sha256, `${edition}: snapshot SHA-256 does not match manifest`);
+
+  const payload = JSON.parse(raw.toString('utf8'));
+  assert.equal(payload?.code, 200, `${edition}: upstream response code is not 200`);
+  const surahs = payload?.data?.surahs;
+  assert.ok(Array.isArray(surahs), `${edition}: snapshot has no surah array`);
+  const sourceAyahCount = surahs.reduce((count, surah) => count + (Array.isArray(surah?.ayahs) ? surah.ayahs.length : 0), 0);
+  assert.equal(surahs.length, 114, `${edition}: source must contain 114 surahs`);
+  assert.equal(sourceAyahCount, 6236, `${edition}: source must contain 6,236 ayahs`);
+  assert.equal(entry.surahs, 114, `${edition}: manifest surah count is incorrect`);
+  assert.equal(entry.ayahs, 6236, `${edition}: manifest ayah count is incorrect`);
+
+  const localSurahs = app[key];
+  const result = { exact: 0, prefixOnly: 0, nfcOnly: 0, mismatches: [] };
+  if (surahs.length !== localSurahs.length) {
+    result.mismatches.push({ ref: '-', note: `surah count ${localSurahs.length} vs ${surahs.length}` });
   }
 
-  surahs.forEach((s, si) => {
-    const local = app[key][si] || [];
-    if (s.ayahs.length !== local.length) {
-      res.mismatches.push({ ref: `${si + 1}`, note: `ayah count ${local.length} vs ${s.ayahs.length}` });
-      return;
+  const sharedSurahCount = Math.min(surahs.length, localSurahs.length);
+  for (let si = 0; si < sharedSurahCount; si += 1) {
+    const sourceAyahs = surahs[si].ayahs;
+    const localAyahs = localSurahs[si];
+    if (!Array.isArray(localAyahs) || sourceAyahs.length !== localAyahs.length) {
+      result.mismatches.push({
+        ref: `${si + 1}`,
+        note: `ayah count ${Array.isArray(localAyahs) ? localAyahs.length : 'invalid'} vs ${sourceAyahs.length}`
+      });
+      continue;
     }
-    s.ayahs.forEach((a, ai) => {
-      const up = a.text;
-      const mine = local[ai];
-      const head = up.slice(0, up.length - mine.length);
-      if (up === mine) {
-        res.exact++;
-      } else if (up.endsWith(mine) && /\s$/.test(head)) {
-        // Upstream prepends the bismillah to the first ayah
-        res.prefixOnly++;
-      } else if (up.normalize('NFC') === mine.normalize('NFC')) {
-        res.nfcOnly++;
-      } else {
-        const at = firstDiff(up, mine);
-        res.mismatches.push({ ref: `${si + 1}:${ai + 1}`, at, upstream: snippet(up, at), app: snippet(mine, at) });
-      }
-    });
-  });
 
-  bad += res.mismatches.length;
-  report[key] = res;
-  console.log(`${key} vs ${edition}: exact ${res.exact}, bismillah-prefix ${res.prefixOnly}, NFC-only ${res.nfcOnly}, mismatch ${res.mismatches.length}`);
-  res.mismatches.slice(0, MAX_SHOWN).forEach((m) => {
-    console.log(`  ${m.ref}`, m.note || `@${m.at} upstream[${m.upstream}] app[${m.app}]`);
+    for (let ai = 0; ai < sourceAyahs.length; ai += 1) {
+      const upstream = sourceAyahs[ai]?.text;
+      const local = localAyahs[ai];
+      if (typeof upstream !== 'string' || typeof local !== 'string') {
+        result.mismatches.push({ ref: `${si + 1}:${ai + 1}`, note: 'non-string ayah text' });
+      } else if (upstream === local) {
+        result.exact += 1;
+      } else if (
+        key === 'ar' &&
+        ai === 0 &&
+        si !== 0 &&
+        si !== 8 &&
+        upstream.endsWith(local) &&
+        /^بِسْمِ/.test(upstream.slice(0, upstream.length - local.length).trim())
+      ) {
+        // AlQuran Cloud prepends basmala to the first ayah of most surahs.
+        result.prefixOnly += 1;
+      } else if (upstream.normalize('NFC') === local.normalize('NFC')) {
+        result.nfcOnly += 1;
+      } else {
+        const at = firstDiff(upstream, local);
+        result.mismatches.push({
+          ref: `${si + 1}:${ai + 1}`,
+          at,
+          upstream: snippet(upstream, at),
+          app: snippet(local, at)
+        });
+      }
+    }
+  }
+
+  bad += result.mismatches.length;
+  report.editions[key] = {
+    edition,
+    snapshotSha256: sha256,
+    snapshotBytes: raw.length,
+    sourceAyahs: sourceAyahCount,
+    ...result
+  };
+  console.log(`${key} vs ${edition}: exact ${result.exact}, first-ayah basmala-prefix ${result.prefixOnly}, NFC-only ${result.nfcOnly}, mismatch ${result.mismatches.length}`);
+  result.mismatches.slice(0, MAX_SHOWN).forEach(item => {
+    console.log(`  ${item.ref}`, item.note || `@${item.at} upstream[${item.upstream}] app[${item.app}]`);
   });
-  if (res.mismatches.length > MAX_SHOWN) console.log(`  ... ${res.mismatches.length - MAX_SHOWN} more in compare-report.json`);
+  if (result.mismatches.length > MAX_SHOWN) {
+    console.log(`  ... ${result.mismatches.length - MAX_SHOWN} more in compare-report.json`);
+  }
 }
 
 await writeFile(join(SNAP, 'compare-report.json'), JSON.stringify(report, null, 2) + '\n');
-process.exit(bad ? 1 : 0);
+if (bad > 0) process.exitCode = 1;
