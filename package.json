@@ -10,6 +10,9 @@
     "update:sizes": "node scripts/update-sizes.mjs",
     "validate:update": "node scripts/validate-update-manifest.mjs",
     "validate:quran": "node scripts/validate-quran-data.mjs",
+    "fetch:quran-sources": "node scripts/fetch-quran-sources.mjs",
+    "compare:quran-sources": "node scripts/compare-quran-sources.mjs",
+    "validate:quran-sources": "node scripts/compare-quran-sources.mjs",
     "validate:themes": "node scripts/validate-theme-contrast.mjs",
     "validate:repo": "node scripts/validate-repository-consistency.mjs"
   },
