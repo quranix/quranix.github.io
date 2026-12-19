@@ -35,6 +35,7 @@ on:
       - "css/**"
       - "package.json"
       - ".github/workflows/validate-update-manifest.yml"
+      - ".github/workflows/codeql.yml"
   workflow_dispatch:
 
 permissions:
