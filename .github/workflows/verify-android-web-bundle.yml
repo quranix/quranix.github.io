@@ -221,7 +221,7 @@ jobs:
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Quranix-Android-APK-v2.0.386
+          name: Quranix-Android-APK-v2.0.387
           path: android/app/build/outputs/apk/release/Quranix-v*.apk
           if-no-files-found: error
           retention-days: 14
@@ -234,6 +234,16 @@ jobs:
           set -euo pipefail
           APK_PATH="$(find android/app/build/outputs/apk/release -maxdepth 1 -type f -name 'Quranix-v*.apk' -print -quit)"
           test -n "$APK_PATH"
-          gh release create "v2.0.384" "$APK_PATH" \
-            --title "Quranix v2.0.384" \
-            --notes "Android release APK. This version uses the new permanent release signing key. Existing installations signed with the previous certificate must be uninstalled before installing this APK. Back up app data first if needed."
+          APK_NAME="$(basename "$APK_PATH")"
+          VERSION="${APK_NAME#Quranix-v}"
+          VERSION="${VERSION%.apk}"
+          TAG="v${VERSION}"
+          NOTES="Android release APK. This version uses the new permanent release signing key. Existing installations signed with the previous certificate must be uninstalled before installing this APK. Back up app data first if needed."
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --title "Quranix $TAG" \
+              --notes "$NOTES"
+          fi
