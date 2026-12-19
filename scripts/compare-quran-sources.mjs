@@ -120,7 +120,7 @@ for (const { key, edition, url } of PAIRS) {
   };
   console.log(`${key} vs ${edition}: exact ${result.exact}, first-ayah basmala-prefix ${result.prefixOnly}, NFC-only ${result.nfcOnly}, mismatch ${result.mismatches.length}`);
   result.mismatches.slice(0, MAX_SHOWN).forEach(item => {
-    console.log(`  ${item.ref}`, item.note || `@${item.at} upstream[${item.upstream}] app[${item.app}]`);
+    console.log(`  ${item.ref}`, item.note || 'text differs (details are in the local compare-report.json)');
   });
   if (result.mismatches.length > MAX_SHOWN) {
     console.log(`  ... ${result.mismatches.length - MAX_SHOWN} more in compare-report.json`);
