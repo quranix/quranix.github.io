@@ -1500,6 +1500,14 @@ html,body,button,input,select,textarea {
   box-sizing: border-box;
 }
 
+/* Secondary popup button (outlined look) */
+.pp-btn.pp-btn-alt {
+  margin-top: 8px;
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  border: 1px solid var(--qx-border);
+}
+
 .pp-opt {
   display: flex;
   align-items: center;

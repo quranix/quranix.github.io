@@ -1946,6 +1946,58 @@ window.qxBlobToBase64 = function(blob){
   });
 };
 
+// Safety copy of current data, kept before a restore so it can be undone.
+const QX_PRE_RESTORE_KEY = "quranix_pre_restore_snapshot"; // quranix_ prefix: cleared by full reset
+const QX_LAST_BACKUP_KEY = "quranix_last_backup_at";
+const QX_PRE_RESTORE_MAX = 600 * 1024; // chars; small so the restore itself never runs out of space
+function qxClearRestoreSnapshot(){ try{ localStorage.removeItem(QX_PRE_RESTORE_KEY); }catch(e){} }
+function qxSaveRestoreSnapshot(){
+  try{
+    const text = window.qxGetBackupJson();
+    if(text.length > QX_PRE_RESTORE_MAX){ qxClearRestoreSnapshot(); return false; }
+    localStorage.setItem(QX_PRE_RESTORE_KEY, JSON.stringify({ text: text }));
+    return true;
+  }catch(e){ qxClearRestoreSnapshot(); return false; }
+}
+// Last successful backup time (file export or Drive upload).
+window.qxMarkBackupDone = function(){ try{ localStorage.setItem(QX_LAST_BACKUP_KEY, String(Date.now())); }catch(e){} };
+window.qxLastBackupInfo = function(){
+  try{
+    const ts = parseInt(localStorage.getItem(QX_LAST_BACKUP_KEY), 10);
+    if(!Number.isFinite(ts) || ts <= 0 || ts > Date.now() + 864e5) return null;
+    const days = Math.floor((Date.now() - ts) / 864e5);
+    const date = new Date(ts).toLocaleDateString("bn-BD", { day:"numeric", month:"long", year:"numeric" });
+    return { ts: ts, days: days, date: date };
+  }catch(e){ return null; }
+};
+window.qxPreRestoreInfo = function(){
+  try{
+    const r = JSON.parse(localStorage.getItem(QX_PRE_RESTORE_KEY) || "null");
+    if(!r || typeof r.text !== "string") return null;
+    const p = JSON.parse(r.text);
+    return { text: r.text, at: String((p && p.exportedAt) || "").slice(0, 16).replace("T", " ") };
+  }catch(e){ return null; }
+};
+window.qxUndoLastRestore = function(onDone){
+  const info = window.qxPreRestoreInfo();
+  if(!info){ showToast("আগের অবস্থার কপি পাওয়া যায়নি।"); return; }
+  const file = new File([info.text], "quranix-pre-restore.json", { type: "application/json" });
+  importUserBackup(file, function(){ qxClearRestoreSnapshot(); if(onDone) onDone(); }, null, { preview: true, undo: true, noSnapshot: true });
+};
+// Short summary shown before a restore is applied.
+function qxBackupSummary(parsed, undo){
+  const d = parsed.data || {};
+  const n = v => Number(v || 0).toLocaleString("bn-BD");
+  const sv = qxSavedFromBackup(d);
+  const bm = sv && Array.isArray(sv.items) ? sv.items.length : 0;
+  const notes = d.notes && typeof d.notes === "object" ? Object.keys(d.notes).length : 0;
+  const when = String(parsed.exportedAt || "").slice(0, 16).replace("T", " ") || "অজানা";
+  return (undo ? "আগের অবস্থার কপি" : "ব্যাকআপ") + "ের তারিখ: " + when
+    + " · বুকমার্ক: " + n(bm) + " · নোট: " + n(notes) + "। এই ডেটা বর্তমান ডেটার জায়গায় বসবে।"
+    + (undo ? "" : " Restore-এর আগে বর্তমান ডেটার একটি safety copy রাখা হবে, ভুল হলে Backup মেনু থেকে আগের অবস্থায় ফিরতে পারবেন।")
+    + " Library-এর মূল ফাইল ও ডাউনলোড করা প্যাকেজ ব্যাকআপে থাকে না।";
+}
+
 async function exportUserBackup(){
   const text = window.qxGetBackupJson();
   if(new Blob([text]).size > QX_BACKUP_MAX_BYTES){
@@ -1954,6 +2006,7 @@ async function exportUserBackup(){
   }
   const fname = `quranix-backup-${todayStr()}.json`;
   if (await window.qxSaveToDownloads(fname, "application/json", text, false)) {
+    window.qxMarkBackupDone();
     showToast("ব্যাকআপ Downloads ফোল্ডারে সংরক্ষিত: " + fname);
     return;
   }
@@ -1962,6 +2015,7 @@ async function exportUserBackup(){
     try {
       const saved = await CapP.Filesystem.writeFile({ path: fname, data: text, directory: "CACHE", encoding: "utf8" });
       await CapP.Share.share({ title: fname, files: [saved.uri], dialogTitle: "Quranix ব্যাকআপ সংরক্ষণ করুন" });
+      window.qxMarkBackupDone();
       showToast("ব্যাকআপ ফাইল তৈরি হয়েছে");
       return;
     } catch(e) {
@@ -1977,6 +2031,7 @@ async function exportUserBackup(){
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+  window.qxMarkBackupDone();
   showToast("ব্যাকআপ ফাইল ডাউনলোড হয়েছে");
 }
 
@@ -2111,7 +2166,7 @@ window.qxSafeParseBackup = qxSafeParseBackup;
 
 window.importUserBackup = importUserBackup;
 
-function importUserBackup(file, onDone, onFail){
+function importUserBackup(file, onDone, onFail, opts){
   // onFail is called on every path where nothing was restored, so callers awaiting onDone never hang.
   const fail = () => { if(onFail) onFail(); };
   if(!file){ fail(); return; }
@@ -2141,6 +2196,14 @@ function importUserBackup(file, onDone, onFail){
       showToast("ফাইলটি পড়া যায়নি। সঠিক Quranix JSON ব্যাকআপ দিন।");
       fail();
       return;
+    }
+
+    // Optional preview: show what will be restored before touching any data.
+    if(opts && opts.preview){
+      const ok = await window.qxConfirmAsync(qxBackupSummary(parsed, !!opts.undo), {
+        title: opts.undo ? "আগের অবস্থায় ফিরবেন?" : "ব্যাকআপ Restore করবেন?",
+        okLabel: opts.undo ? "ফিরে যান" : "Restore", danger: true });
+      if(!ok){ if(opts.onCancel) opts.onCancel(); else fail(); return; }
     }
 
     const d = parsed.data;
@@ -2225,10 +2288,12 @@ function importUserBackup(file, onDone, onFail){
       fail();
       return;
     }
+    const snapSaved = (opts && opts.noSnapshot) ? false : qxSaveRestoreSnapshot();
     try{
       // Raw keys are plain strings in their own modules, so they must not be JSON-quoted.
       entries.forEach(([key, value]) => localStorage.setItem(key, QX_RAW_BACKUP_KEYS.has(key) ? String(value) : JSON.stringify(value)));
     }catch(e){
+      qxClearRestoreSnapshot();
       // All old values are known; remove the partial import, then restore and verify snapshots.
       let rollbackComplete = true;
       entries.forEach(([key]) => {
@@ -2318,7 +2383,7 @@ function importUserBackup(file, onDone, onFail){
     if(notificationSyncFailed && window.qxHasNativeNotifications && window.qxHasNativeNotifications()) {
       showToast("ব্যাকআপ রিস্টোর হয়েছে; তবে নোটিফিকেশন সময়সূচি আপডেট হয়নি। অনুমতি/Alarms & reminders সেটিংস পরীক্ষা করুন।");
     } else {
-      showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+      showToast(snapSaved ? "ব্যাকআপ রিস্টোর হয়েছে! ভুল হলে Backup মেনু থেকে আগের অবস্থায় ফিরতে পারবেন।" : "ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
     }
     if(onDone) onDone();
     renderHome();
@@ -4789,16 +4854,21 @@ function qxHandleShareTarget(){
   }
 
   // ---- BACKUP / SOURCE ----
-  // ---- BACKUP / SOURCE ----
   function renderBackupPopup(){
+    var undoInfo=typeof window.qxPreRestoreInfo==='function' ? window.qxPreRestoreInfo() : null;
+    var lastBackup=typeof window.qxLastBackupInfo==='function' ? window.qxLastBackupInfo() : null;
     box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর')
       + '<section class="ayah qx-sec-card" id="qxLocalBackupSection">'
       + '<div class="no"><span class="ms">save</span><b>লোকাল ব্যাকআপ</b></div>'
       + '<p class="qx-muted">এই ডিভাইসের ব্যক্তিগত ডেটা JSON ফাইল হিসেবে সংরক্ষণ বা অন্য ডিভাইস থেকে ফিরিয়ে আনুন।</p>'
       + '<button class="pp-btn" id="ppExport" type="button">{{share}} ব্যাকআপ ডাউনলোড</button>'
-      + '<button class="pp-btn" id="ppImport" type="button" style="margin-top:8px;background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{download}} ব্যাকআপ থেকে Restore</button>'
+      + '<button class="pp-btn pp-btn-alt" id="ppImport" type="button">{{download}} ব্যাকআপ থেকে Restore</button>'
+      + (undoInfo ? '<button class="pp-btn pp-btn-alt" id="ppUndo" type="button">{{restore}} আগের অবস্থায় ফিরুন (' + undoInfo.at + ')</button>' : '')
       + '<input type="file" id="ppFile" accept=".json,application/json" style="display:none">'
-      + '<p class="pp-mini" style="margin:4px 0 0">ব্যাকআপে বুকমার্ক, নোট, হিফজ, হাদিসের অগ্রগতি, খতম প্ল্যান এবং Library-এর বইয়ের তালিকা, বুকমার্ক, নোট, পড়ার অগ্রগতি ও Collection-এর মতো metadata থাকবে। কিন্তু Library-তে যোগ করা মূল PDF, EPUB, TXT, Markdown বা audio ফাইল এবং IndexedDB-তে থাকা file blob JSON ব্যাকআপে থাকে না। অন্য ডিভাইসে Restore করলে Library-এর বইয়ের তথ্য দেখা গেলেও মূল ফাইল খুলতে সেগুলো আবার Import করতে হবে। ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজও এতে থাকে না; অন্য ডিভাইসে সেগুলো আবার ডাউনলোড করতে হবে। Restore-এর আগে বর্তমান ডেটার আলাদা Backup রাখুন।</p>'
+      + '<p class="pp-mini">' + (lastBackup ? 'সর্বশেষ ব্যাকআপ: ' + lastBackup.date : 'এখনো কোনো ব্যাকআপ নেওয়া হয়নি।') + '</p>'
+      + '<p class="pp-mini">থাকে: বুকমার্ক, নোট, হিফজ/হাদিসের অগ্রগতি, খতম প্ল্যান এবং Library-এর বইয়ের তালিকা ও metadata।</p>'
+      + '<p class="pp-mini">থাকে না: Library-র মূল PDF, EPUB, TXT, Markdown বা audio ফাইল এবং ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ।</p>'
+      + '<p class="pp-mini">অন্য ডিভাইসে Restore করলে সেগুলো আবার Import বা ডাউনলোড করতে হবে।</p>'
       + '</section>'
       + '<section class="ayah qx-sec-card" id="qxCloudBackupSection">'
       + '<div class="no"><span class="ms">cloud_sync</span><b>Google Account · Cloud Sync</b></div>'
@@ -4815,18 +4885,16 @@ function qxHandleShareTarget(){
     if(exportButton) exportButton.onclick=function(){
       if(typeof exportUserBackup==='function') exportUserBackup();
     };
-    if(importButton && fileInput) importButton.onclick=function(){
-      window.qxShowConfirm(
-        'এই ব্যাকআপে থাকা সংশ্লিষ্ট ব্যক্তিগত ডেটা বর্তমান ডিভাইসের একই ডেটার জায়গায় বসবে। এতে বুকমার্ক, নোট, পড়ার অগ্রগতি, হিফজ/হাদিসের অগ্রগতি, খতম প্ল্যান, তাসবিহ, Tracker, নামাজের সময়/অ্যালার্ট, পছন্দ, Mushaf-এর layout/page এবং Library-এর বইয়ের তালিকা/metadata বদলে যেতে পারে। সতর্কতা: Library-এর মূল PDF/EPUB/TXT/Markdown/audio ফাইল বা IndexedDB file blob JSON ব্যাকআপে থাকে না। অন্য ডিভাইসে Restore করলে প্রয়োজনীয় মূল বই/ফাইল আবার Import করতে হবে। ব্যাকআপে কোনো ক্ষেত্র না থাকলে সেই বর্তমান ক্ষেত্রটি অপরিবর্তিত থাকবে। Restore-এর আগে বর্তমান ডিভাইসের ডেটার আলাদা Backup ডাউনলোড করে রাখুন।',
-        function(){ fileInput.click(); },
-        null,
-        { title:'বর্তমান ডেটা প্রতিস্থাপন হতে পারে', okLabel:'ফাইল বাছাই করুন', danger:true }
-      );
-    };
+    // The restore summary is shown after the file is read, so the picker opens directly.
+    if(importButton && fileInput) importButton.onclick=function(){ fileInput.click(); };
     if(fileInput) fileInput.onchange=function(e){
       var file=e.target.files && e.target.files[0];
-      if(file && typeof importUserBackup==='function') importUserBackup(file,function(){ closePopup(); });
+      if(file && typeof importUserBackup==='function') importUserBackup(file,function(){ closePopup(); },null,{preview:true});
       fileInput.value='';
+    };
+    var undoButton=document.getElementById('ppUndo');
+    if(undoButton) undoButton.onclick=function(){
+      if(typeof window.qxUndoLastRestore==='function') window.qxUndoLastRestore(function(){ closePopup(); });
     };
   }
   function renderSourcePopup(){

@@ -265,6 +265,7 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       const meta=await response.json();
       lastDataSignature=signature;
       autoBackupPending=false;
+      if(typeof window.qxMarkBackupDone==="function") window.qxMarkBackupDone();
       if(!silent) toast("Google Drive-এ Quranix Backup সংরক্ষিত হয়েছে।");
       return meta;
     }finally{busy=false;emit();}
@@ -364,12 +365,13 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       const response=await driveFetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(file.id)+"?alt=media");
       const text=await readBackupResponse(response);
       if(typeof window.qxSafeParseBackup!=="function" || !window.qxSafeParseBackup(text)) throw new Error("Cloud backup ফাইলটি বৈধ Quranix backup নয়।");
-      if(!window.confirm("Google Drive-এর ব্যাকআপ দিয়ে এই ডিভাইসের বর্তমান Quranix ডেটা Restore হবে। আগে বর্তমান ডেটার একটি Backup রাখুন। চালিয়ে যাবেন?")) return;
       const fileObj=new File([text],BACKUP_NAME,{type:"application/json"});
-      await new Promise((resolve,reject)=>{
-        if(typeof window.importUserBackup!=="function"){reject(new Error("Restore module পাওয়া যায়নি।"));return;}
-        try{window.importUserBackup(fileObj,resolve,function(){reject(new Error("Restore সম্পন্ন হয়নি। বর্তমান ডেটা অপরিবর্তিত আছে।"));});}catch(e){reject(e);}
+      // The restore module shows its own preview dialog; cancel resolves with false.
+      const restored=await new Promise((resolve,reject)=>{
+        if(typeof window.importUserBackup!=="function"){reject(new Error("Restore module পাওয়া যায়নি।"));return;}
+        try{window.importUserBackup(fileObj,function(){resolve(true);},function(){reject(new Error("Restore সম্পন্ন হয়নি। বর্তমান ডেটা অপরিবর্তিত আছে।"));},{preview:true,onCancel:function(){resolve(false);}});}catch(e){reject(e);}
       });
+      if(!restored) return;
       lastDataSignature=getDataSignature();
       autoBackupPending=false;
       toast("Google Drive Backup Restore সম্পন্ন হয়েছে।");
@@ -547,11 +549,7 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
 
     const restore=document.createElement("button");
     restore.type="button";
-    restore.className="pp-btn";
-    restore.style.marginTop="8px";
-    restore.style.background="var(--qx-card-bg)";
-    restore.style.color="var(--qx-text-color)";
-    restore.style.border="1px solid var(--qx-border)";
+    restore.className="pp-btn pp-btn-alt";
     restore.textContent="Google Drive থেকে Restore";
     restore.disabled=busy || !user || !driveToken || !CLIENT_ID;
     restore.onclick=async()=>{

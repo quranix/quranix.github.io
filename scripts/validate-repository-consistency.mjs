@@ -18,6 +18,7 @@ const expectedScripts = [
   "quran-data.js",
   "data/topics-dictionary.js",
   "data/district.js",
+  "js/error-log.js",
   "js/quran.js",
   "js/tafsir.js",
   "js/download-manager.js",

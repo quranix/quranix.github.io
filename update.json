@@ -14,7 +14,7 @@
     },
     {
       "url": "./css/settings.css",
-      "bytes": 131206
+      "bytes": 131396
     },
     {
       "url": "./data/district.js",
@@ -162,15 +162,15 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 521831
+      "bytes": 524785
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 30845
+      "bytes": 30644
     },
     {
       "url": "./js/core.js",
-      "bytes": 248147
+      "bytes": 248796
     },
     {
       "url": "./js/doqx.js",
@@ -230,14 +230,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 19222
+      "bytes": 19225
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12062081,
+  "size_bytes": 12065676,
   "manifest_version": 2,
   "platforms": {
     "browser": {

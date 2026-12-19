@@ -1455,7 +1455,12 @@ function renderMySpace(){
         else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
       }));
       app.appendChild(dataList);
-      app.appendChild(_mk("p", "qx-pf-hint", "বুকমার্ক, নোট ও পাঠের ইতিহাস এই ডিভাইসেই থাকে। ডিভাইস বদলানোর আগে একটি Backup রাখুন।"));
+      // Last backup status: a light reminder after 30 days or when none exists.
+      const lastBackup = typeof window.qxLastBackupInfo === "function" ? window.qxLastBackupInfo() : null;
+      const backupStatus = !lastBackup ? "এখনো কোনো ব্যাকআপ নেওয়া হয়নি। "
+        : lastBackup.days >= 30 ? "সর্বশেষ ব্যাকআপ " + lastBackup.date + " (" + lastBackup.days.toLocaleString("bn-BD") + " দিন আগে)। নতুন একটি Backup রাখুন। "
+        : "সর্বশেষ ব্যাকআপ: " + lastBackup.date + "। ";
+      app.appendChild(_mk("p", "qx-pf-hint", backupStatus + "বুকমার্ক, নোট ও পাঠের ইতিহাস এই ডিভাইসেই থাকে। ডিভাইস বদলানোর আগে একটি Backup রাখুন।"));
 
       const aboutList = _mk("div", "qx-list qx-list-spaced");
       aboutList.appendChild(qxRow("info", "Quranix সম্পর্কে", "অ্যাপের পরিচিতি ও তথ্যসূত্র", function(){
