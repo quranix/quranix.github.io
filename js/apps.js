@@ -2978,7 +2978,7 @@ function openSettingsModal() {
   settingsLinks.appendChild(errLink);
 
   // Public privacy policy; open in the same WebView so it works in Android as well as PWA.
-  const privacyLink = qxRow("shield-check", "গোপনীয়তা নীতি", "তথ্য, অনুমতি ও Google Drive ব্যবহারের বিবরণ", () => {
+  const privacyLink = qxRow("info", "গোপনীয়তা নীতি", "তথ্য, অনুমতি ও Google Drive ব্যবহারের বিবরণ", () => {
     window.location.href = "./privacy.html";
   });
   privacyLink.classList.add("qx-settings-card");
