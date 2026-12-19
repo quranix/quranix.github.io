@@ -3056,7 +3056,7 @@ setInterval(checkPrayerAlerts, 5000);
     renderHome();
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
     if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
-    qxHandleLaunchAction() || qxHandleShareTarget();
+    qxHandleLaunchAction() || qxHandleSurahLink() || qxHandleShareTarget();
     window.qxNativeShortcutReady = true;
     if (!appPrefs.onboarded) {
       setTimeout(() => openHelpModal(true), 400);
@@ -3125,6 +3125,33 @@ window.addEventListener("qxNativeShortcut", function(event){
     qxHandleLaunchAction();
   } catch(e){ console.error("Quranix Android shortcut failed:", e); }
 });
+// [SURAH-DEEP-LINK: ?surah=N&ayah=M from the public surah pages opens that surah] start
+/* Only whole numbers are accepted: surah 1-114, ayah 1-286. Anything else is ignored.
+   The parameters are removed from the URL so a refresh does not open the surah again. */
+function qxHandleSurahLink(){
+  let params;
+  try { params = new URLSearchParams(location.search); } catch(e){ return false; }
+  if (!params.has("surah")) return false;
+  const rawSurah = params.get("surah") || "";
+  const rawAyah = params.get("ayah") || "";
+  try {
+    const url = new URL(location.href);
+    url.searchParams.delete("surah");
+    url.searchParams.delete("ayah");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  } catch(e){}
+  if (!/^\d{1,3}$/.test(rawSurah)) return false;
+  const n = Number(rawSurah);
+  if (n < 1 || n > 114) return false;
+  const ayah = /^\d{1,3}$/.test(rawAyah) && Number(rawAyah) >= 1 && Number(rawAyah) <= 286 ? Number(rawAyah) : 0;
+  try {
+    tab = "all"; renderTabs(); setMode("quran");
+    openSurah(n, 0, ayah);
+    return true;
+  } catch(e){ console.error("Quranix surah link failed:", e); return false; }
+}
+// [SURAH-DEEP-LINK: ?surah=N&ayah=M from the public surah pages opens that surah] end
+
 // [PWA-SHARE-TARGET: text shared from other apps (?share_text=...) opens global search] start
 /* When the user shares to Quranix from another app, manifest.json share_target (GET) sends the text in the URL:
    ./?share_title=...&share_text=...&share_url=...
