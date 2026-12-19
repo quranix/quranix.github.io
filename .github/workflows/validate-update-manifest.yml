@@ -24,6 +24,7 @@ on:
     paths:
       - "update.json"
       - "version.json"
+      - "SECURITY.md"
       - "sw.js"
       - "index.html"
       - "scripts/validate-update-manifest.mjs"
