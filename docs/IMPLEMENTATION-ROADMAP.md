@@ -179,3 +179,6 @@
 - Content source table: `docs/source/CONTENT-PERMISSIONS.md`।
 - Local error log (`js/error-log.js`) ও Settings-এ "সমস্যার লগ"।
 - Accessibility Phase A: toast screen reader-এ announce হয়, ৭টি icon-only button-এ নাম যোগ।
+
+
+- **Bengali Quran text audit (2026-12-19):** 24টি অতিরিক্ত mismatch `fawazahmed0/quran-api`-এর Muhiuddin Khan mirror-এর সঙ্গে তুলনা করা হয়েছে; ০/২৪ byte-exact, কিন্তু mirror-এ নিজস্ব malformed character sequence থাকায় এটি নির্ভরযোগ্য correction authority নয় এবং Tanzil-এরই derivative। `quran-data.js` অপরিবর্তিত। বিস্তারিত `docs/source/QURAN-DATA-PROVENANCE.md` §10। Clean direct source snapshot ও redistribution permission ছাড়া এই mismatch-গুলো resolve/close করা যাবে না।
