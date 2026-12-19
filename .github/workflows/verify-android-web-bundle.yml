@@ -52,6 +52,7 @@ on:
       - "libs/**"
       - "audio/surah-audio-manifest.json"
       - ".github/workflows/verify-android-web-bundle.yml"
+      - ".github/workflows/codeql.yml"
   workflow_dispatch:
 
 permissions:
