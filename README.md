@@ -78,12 +78,15 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 | Path | ভূমিকা |
 |---|---|
-| `js/quran.js` | Quran UI layer: home, সূরা/পারা তালিকা, reader, ayah card, audio, ৯৯ নাম, নোট, বুকমার্ক, topics ও dictionary |
+| `js/quran.js` | Quran UI-র প্রথম অংশ: সূরার নাম, ৯৯ নাম, copy/hadith অনুবাদ, নোট/highlight, audio player, auto-scroll |
+| `js/quran-reader.js` | Quran UI-র দ্বিতীয় অংশ (`js/quran.js`-এর ঠিক পরে লোড): tafsir, সূরা/পারা তালিকা ও tab, dictionary, reader render, header ও Quran page |
 | `js/download-manager.js` | Download Manager-এর UI ও logic |
 | `js/error-log.js` | স্থানীয় ত্রুটি লগ; Settings থেকে ফাইল হিসেবে সংরক্ষণ |
 | `js/core.js` | Core UI: picker, navigation, dialog, grid/More menu, search ও app mode |
 | `js/tracker.js` | Tracker-এর সবকিছু: data store (`window.qxTrackerStore`, `localStorage["quranix_tracker"]`, schema v2), UI, home card, পরিসংখ্যান, Iron Will ও backup validator |
 | `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান ও অন্যান্য feature page |
+| `js/library.js` | Library (IndexedDB, metadata, reader, note, collection) ও search/popup সহায়ক |
+| `js/features.js` | PWA, Full-surah audio, Page header, Hifz, Tajweed, Word-by-word, Ayah image card, Khatam planner ও Hijri calendar |
 | `js/cloud-sync.js` | Google Account sign-in, Google Drive authorization, manual ও optional automatic Cloud Backup/Restore; `GOOGLE-CLOUD-CONFIG` block-এ public Web OAuth client ID থাকে |
 | `js/tafsir.js` | Tafsir page: আলাদা পেজ, group loading ও text rendering |
 | `js/mushaf.js` | Mushaf reader: আলাদা renderer ও নিজস্ব style |
@@ -126,14 +129,17 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 3. `data/district.js`
 4. `js/error-log.js`
 5. `js/quran.js`
-6. `js/tafsir.js`
-7. `js/download-manager.js`
-8. `data/hadith.js`
-9. `js/tracker.js`
-10. `js/core.js`
-11. `js/apps.js`
-12. `js/cloud-sync.js`
-13. `js/mushaf.js`
+6. `js/quran-reader.js`
+7. `js/tafsir.js`
+8. `js/download-manager.js`
+9. `data/hadith.js`
+10. `js/tracker.js`
+11. `js/core.js`
+12. `js/apps.js`
+13. `js/library.js`
+14. `js/features.js`
+15. `js/cloud-sync.js`
+16. `js/mushaf.js`
 
 `js/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `js/apps.js` (`qxLoadDocs`) এটি লোড করে।
 
@@ -182,7 +188,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 * **`css/settings.css`:** `:root` block তিনটা ([FONTS-THEMES]-এ ১, [BASE]-এ ২) ইচ্ছা করেই আলাদা; মাঝখানে `[data-theme]` rule আছে, তাই ক্রম বদলাবেন না। Font-এর `url()` `../fonts/...` ধরে, তাই ফাইল `css/` ফোল্ডারেই থাকতে হবে। Fallback আছে কিন্তু CSS-এ সংজ্ঞা নেই এমন variable: `--qx-muted-color`, `--qx-soft-bg`, `--qx-light-mint-2`, `--qx-top-bar`। Settings panel-এর CSS `css/features.css`-এর `[SETTINGS]` অংশে, এই ফাইলে নয়।
 * **`css/features.css`:** `[TOOLS]` তারপর `[SETTINGS]`, এই ক্রম বদলাবেন না। কিছু selector `css/settings.css`-এও আছে; এই ফাইল পরে লোড হয় বলে সমান specificity-তে এখানকার rule জেতে, তাই বদলানোর আগে দুই ফাইলেই খুঁজুন। `.hero` দুইবার আছে; মাঝে landscape `@media` থাকায় একসাথে করলে cascade বদলে যায়। সমান specificity-র rule-এর ক্রম বদলাবেন না। `sw.js`-এর `CORE_ASSETS`-এ দুই CSS ফাইলই থাকতে হবে।
-* **`js/apps.js`:** `DOMContentLoaded` হ্যান্ডলার এখানে; `js/core.js`-এর পরে লোড হয়, আর এর পরে শুধু `js/mushaf.js` লোড হয়। কিছু block ফাইল লোড হওয়ামাত্র চলে; তাদের ক্রম বদলাবেন না।
+* **`js/apps.js`:** `DOMContentLoaded` হ্যান্ডলার এখানে; `js/core.js`-এর পরে লোড হয়, আর এর পরে `js/library.js`, `js/features.js`, `js/cloud-sync.js` ও `js/mushaf.js` লোড হয়। কিছু block ফাইল লোড হওয়ামাত্র চলে; তাদের ক্রম বদলাবেন না।
 * **`js/download-manager.js` ও `js/mushaf.js`:** দুটো ফাইলই নিজের CSS JS থেকে `<style>` হিসেবে বসায়, `css/` ফোল্ডারে নয়। `js/mushaf.js`-এর CSS-এ একই selector একাধিকবার আছে (পরের ব্লক আগেরটাকে override করে); এই ফাইলে নতুন rule যোগ না করে আগের rule edit করুন।
 * **`js/doqx.js`:** শুধু `window.QXDoc` প্রকাশ করে: `open({ file, handle, kind, library })`, `kinds`, `hasUnsaved()`, `version`; বাকি সব একটা IIFE-র ভেতরে। CSS শুধু `[DOQX-STYLES]`-এ থাকে, `<head>`-এ একবার বসে, `!important` নয়। Markdown শুধু DOM node ও `textContent` দিয়ে বানানো হয়; এই ফাইলে `innerHTML` ব্যবহার করবেন না। অফলাইনে প্রথমবার PDF খুলতে হলে `libs/`-এর ফাইলগুলো `sw.js`-এর asset তালিকায় থাকতে হবে।
 * **`data/hadith.js`:** ছোট সংকলনের package key: `nawawi`, `qudsi`, `short`, `masnun`, `shamail`। এর অনুবাদ-সেটিং function (`qxOpenHadithDisplaySettings`, `qxApplyHadithDisplay`) থাকে `js/quran.js`-এর `[CUSTOM-COPY + HADITH-TRANSLATION]` block-এ।

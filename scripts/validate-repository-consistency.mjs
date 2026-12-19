@@ -20,12 +20,15 @@ const expectedScripts = [
   "data/district.js",
   "js/error-log.js",
   "js/quran.js",
+  "js/quran-reader.js",
   "js/tafsir.js",
   "js/download-manager.js",
   "data/hadith.js",
   "js/tracker.js",
   "js/core.js",
   "js/apps.js",
+  "js/library.js",
+  "js/features.js",
   "js/cloud-sync.js",
   "js/mushaf.js"
 ];

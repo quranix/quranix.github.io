@@ -1909,7 +1909,7 @@ nav button.on .dua-ic {
   font-weight: 600;
 }
 
-.qx-saved-hadith-actions>.more-btn {min-width:34px;min-height:34px;width:34px;height:34px;}
+.qx-saved-hadith-actions>.more-btn {min-width:44px;min-height:44px;width:44px;height:44px;}
 
 .hadith-item .ar {
   line-height: 1.65;
@@ -3949,8 +3949,8 @@ body .audio-bar.with-nav {
 /* ---------- Settings panel ---------- */
 
 .fsz button {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -4315,8 +4315,8 @@ nav button {
 }
 
 .home-section-title .home-customize-btn {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--qx-border);
   background: var(--qx-card-bg);
@@ -4677,8 +4677,8 @@ nav button {
 }
 
 .audio-top-actions button {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   flex: none;
   border-radius: 50%;
   border: 1px solid var(--qx-border);
@@ -5187,8 +5187,8 @@ html[data-size="lite"] .g-quick-btn .ms {
 .qx-topic-sort button,.surah-list-heading:has(.qx-topic-sort) .qx-view-btn {width:calc(44px * var(--qx-scale));height:calc(44px * var(--qx-scale));border-radius:14px;}
 
 .qx-topic-sort button {
-  width: 36px;
-  height: 36px;
+  width: calc(44px * var(--qx-scale));
+  height: calc(44px * var(--qx-scale));
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -5358,7 +5358,7 @@ body.inside-page .ayah {
 
 /* ---------- Prayer times, azan & flip clock ---------- */
 
-.qx-district-sheet-close { width:38px; height:38px; border-radius:50%; border:1px solid var(--qx-border); background:var(--qx-card-bg); color:var(--qx-text-color); }
+.qx-district-sheet-close { width:44px; height:44px; border-radius:50%; border:1px solid var(--qx-border); background:var(--qx-card-bg); color:var(--qx-text-color); }
 
 /* ---------- Tracker v2 (phase 1) ---------- */
 .trk2 { display:flex; flex-direction:column; gap:12px; }
@@ -5490,7 +5490,7 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 /* ---------- Shared UI overrides (header, nav, audio bar, buttons, focus, modals) ---------- */
 
 .audio-bar .audio-top-actions button {
-  width:38px;height:38px;min-width:38px;min-height:38px;flex:0 0 38px;
+  width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;
   display:grid;place-items:center;padding:0;line-height:1;
   border-radius:50%;box-sizing:border-box;
 }
@@ -6054,8 +6054,8 @@ label.set-row {
 }
 
 .qx-ios-btn {
-  width:36px;
-  height:32px;
+  width:44px;
+  height:44px;
   border:0;
   border-radius:999px;
   background:var(--qx-main-color);
@@ -7024,7 +7024,7 @@ body.bars-hidden .qx-tfp-scroll-controls { bottom: calc(20px + env(safe-area-ins
 .qx-tfp-scroll-toggle .ms, .qx-tfp-scroll-tools .ms { font-size: 21px; line-height: 1; }
 .qx-tfp-scroll-tools { display: flex; align-items: center; gap: 4px; padding: 4px; border: 0; border-radius: 999px; background: var(--qx-card-bg); box-shadow: 0 3px 12px rgba(0,0,0,.16); }
 .qx-tfp-scroll-tools[hidden] { display: none; }
-.qx-tfp-scroll-tools button { width: 34px; min-width: 34px; height: 34px; min-height: 34px; background: var(--qx-tile-bg); color: var(--qx-text-color); box-shadow: none; }
+.qx-tfp-scroll-tools button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; background: var(--qx-tile-bg); color: var(--qx-text-color); box-shadow: none; }
 .qx-tfp-scroll-tools output { min-width: 32px; color: var(--qx-text-color); font-size: var(--qx-fs-sm); font-weight: 700; text-align: center; }
 .qx-tfp-scroll-tools button:disabled { opacity: .35; cursor: not-allowed; }
 /* ===== Tafsir page (QX-TFP) end ===== */
@@ -7224,7 +7224,7 @@ body:has(.trk2) #widthToggle, body:has(.trk2) #headerSearchBtn { display: none; 
 .trk2-seg.w4 { grid-template-columns: repeat(4, 1fr); }
 body:has(.trk2) #nav { display: none; }
 .trk2-colors { display: flex; flex-wrap: wrap; gap: 10px; }
-.trk2-colors button { width: 32px; height: 32px; border: 3px solid var(--qx-card-bg); border-radius: 50%; cursor: pointer; }
+.trk2-colors button { width: 44px; height: 44px; border: 3px solid var(--qx-card-bg); border-radius: 50%; cursor: pointer; }
 .trk2-colors button.on { box-shadow: 0 0 0 2px var(--qx-text-color); }
 .qx-islah-tabs { justify-content:center; }
 .qx-islah-quote { font-size: var(--qx-fs-xl); line-height: 1.3; max-width: 92%; margin: 0 auto; text-align: center; transition: opacity .45s ease, transform .45s ease; }

@@ -1,0 +1,15 @@
+Quranic Arabic Corpus - Morphology v0.4
+
+Copyright (C) 2011 Kais Dukes, Language Research Group, University of Leeds.
+Official source and licence page: http://corpus.quran.com (see /download and /license.jsp)
+
+Licence: GNU General Public License v3 (full text: the LICENSE file in the repository root).
+Used in Quranix: root and word-count data in data/topics-dictionary.js.
+
+Terms of use stated by the corpus authors, in short:
+- The data may be used in any website or application.
+- The source (the Quranic Arabic Corpus) must be clearly named and a link to http://corpus.quran.com given.
+- The original copyright notice must stay with copies and with works derived from the data.
+
+The app shows the source name and link in the Topics screen (js/quran.js).
+The original notice header is in the official download file; keep it with any copy of that file.
