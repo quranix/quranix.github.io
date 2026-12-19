@@ -741,7 +741,10 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .hero {
   position: relative;
-  background: var(--qx-main-color);
+  background-color: var(--qx-main-color);
+  background-image: var(--qx-hero-img, none);
+  background-size: cover;
+  background-position: center;
   color: var(--qx-on-main);
   border-radius: var(--qx-radius-lg);
   padding: calc(18px * var(--qx-scale)) calc(12px * var(--qx-scale));
@@ -752,30 +755,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .hero small {
   opacity: .85;
-}
-
-.hero-date {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  width: calc(44px * var(--qx-scale));
-  overflow: hidden;
-  border-radius: var(--qx-radius-lg);
-  background: rgba(255,255,255,.18);
-  line-height: 1;
-}
-
-.hero-date .hd-m {
-  display: block;
-  padding: 3px 0;
-  background: rgba(255,255,255,.28);
-  font-size: var(--qx-fs-xs);
-}
-
-.hero-date .hd-d {
-  display: block;
-  padding: calc(5px * var(--qx-scale)) 0 calc(6px * var(--qx-scale));
-  font-size: var(--qx-fs-xl);
 }
 
 .hero .big {
@@ -840,43 +819,15 @@ html[data-reduced-motion] .qx-fd.flip b {
 }
 
 /* ===== Prayer times: flip-clock countdown, calendar icon, sound button ===== */
-.hero-date.hero-date-ic {
-  display: grid;
-  place-items: center;
-  width: calc(40px * var(--qx-scale));
-  height: calc(40px * var(--qx-scale));
-}
-
-.hero-snd {
+.hero-ai {
   position: absolute;
-  top: 10px;
+  bottom: 6px;
   right: 10px;
-  width: calc(40px * var(--qx-scale));
-  height: calc(40px * var(--qx-scale));
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--qx-radius-lg);
-  background: var(--qx-hero-chip);
-  color: var(--qx-on-main);
-  cursor: pointer;
+  font-size: calc(10px * var(--qx-scale));
+  line-height: 1;
+  opacity: .85;
+  pointer-events: none;
 }
-
-.hero-snd.off {
-  opacity: .6;
-}
-
-.hero-snd.off::after {
-  content: "";
-  position: absolute;
-  width: 55%;
-  height: 2px;
-  background: currentColor;
-  border-radius: 2px;
-  transform: rotate(-45deg);
-}
-
 .p3-grid input,.p3-grid select {
   margin: 0;
   padding: calc(8px * var(--qx-scale));
@@ -982,10 +933,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .qx-azan-prayer-info {column-gap:7px}
 
-}
-
-.hero {
-  padding-top: calc(18px * var(--qx-scale));
 }
 
 /* ---------- Hijri calendar ---------- */
@@ -2895,6 +2842,32 @@ body.inside-page .ayah-actions {
 .qx-pt-cfg.open .qx-pt-cfg-body {
   display: block;
 }
+.qx-pt-qibla {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 14px;
+  padding: 0 14px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.qx-pt-qibla > span:not(.ms) { flex: 1; }
+.qx-pt-qibla > .ms:first-child { color: var(--qx-main-color); }
+.qx-pt-qibla > .ms:last-child { color: var(--qx-meta-color); }
+.qx-pt-tick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 2px 0;
+}
 
 /* Home hero: date + resume */
 .qx-home-hero {
@@ -3675,18 +3648,6 @@ body .audio-bar.with-nav {
 .alert-row.active {
   border-color: var(--qx-main-color);
   background: var(--qx-main-soft);
-}
-
-.hero-date.qx-cal-transparent {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  width: calc(56px * var(--qx-scale));
-  height: calc(60px * var(--qx-scale));
-  display:grid;
-  place-items:center;
-  padding:0;
-  overflow: visible;
 }
 
 .district-item.selected {
@@ -4978,19 +4939,9 @@ header .bar {
 
 /* ---------- Prayer times, azan & flip clock ---------- */
 
-.hero-date.hero-date-ic .ms {
-  font-size: calc(22px * var(--qx-scale));
-}
-
 .qx-azan-toggle.on { color:var(--qx-main-color); background:var(--qx-main-soft); border-color:var(--qx-main-color); }
 
-.hero-snd .ms {
-  font-size: calc(22px * var(--qx-scale));
-}
-
 .qx-azan-master-toggle.on { color:#166534; background:#dcfce7; border-color:#86efac; }
-
-.qx-cal-wrap > .ms {font-size:calc(52px * var(--qx-scale)); color:currentColor; opacity:.95; line-height:1;}
 
 /* ---------- Hijri calendar ---------- */
 
