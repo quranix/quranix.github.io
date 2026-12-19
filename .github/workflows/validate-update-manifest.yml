@@ -43,6 +43,7 @@ permissions:
 
 jobs:
   validate:
+    name: Validate update manifest
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
