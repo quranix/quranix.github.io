@@ -1,10 +1,10 @@
-# Quranix v2.0.365 — Consolidated Pending Tasks
+# Quranix v2.0.389 — Consolidated Pending Tasks
 
 **Scope:** অডিও ও হাদিসের কাজ বাদ। PWA, UI, Android APK, Notification, Offline, Quran data integrity, Backup/Restore এবং Runtime verification অন্তর্ভুক্ত।
 
 এই তালিকাটি বর্তমান `main` branch-এর source review করে আপডেট করা হয়েছে। Source-এ implementation পাওয়া গেলে সেটি implementation backlog থেকে বাদ দেওয়া হয়েছে; কিন্তু বাস্তব browser/device-এ চালিয়ে প্রমাণ না পাওয়া পর্যন্ত সংশ্লিষ্ট runtime verification আলাদা checklist-এ রাখা হয়েছে।
 
-## Remaining implementation status — 2026-12-17
+## Remaining implementation status — 2026-12-19
 
 - **Quran data:** Git history থেকে আগের ২৭-entry corruption set শনাক্ত এবং বর্তমান main-এ সংশোধিত form যাচাই হয়েছে। কিন্তু clean authoritative Bengali source snapshot-এর সঙ্গে পূর্ণ comparison এখনো বাকি; তাই Task 01 সম্পূর্ণ নয়।
 - **Translation provenance/license:** AlQuran Cloud ও Tanzil-এর terms পর্যালোচনায় Bengali Muhiuddin Khan translation-এর bundled redistribution permission নিশ্চিত হয়নি। লিখিত permission/provenance evidence এখনো বাকি (Task 02)।
@@ -20,13 +20,15 @@
 - [ ] **01.** `quran-data.js`-এর পূর্বে চিহ্নিত ২৭টি নষ্ট অক্ষর মূল authoritative source-এর সঙ্গে মিলিয়ে শনাক্ত ও সংশোধন করা। হাতে অনুমান করে text replace নয়।
   - **Progress (2026-12-17):** Git history থেকে original ২৭-entry set পুনরুদ্ধার করা হয়েছে: pre-repair `a62d202`, repair commit `1d12946`। Parent বনাম repair snapshot-এ ঠিক ২৭টি Bengali ayah change পাওয়া যায়; current `main`-এ সব ২৭টি corrected form-এ আছে (২৩টি repair commit-এর সঙ্গে অপরিবর্তিত, ৪টিতে পরবর্তী wording/spacing refinement)। আগের ১৯-entry exact-match repair report আলাদা repair pass-এর; সেটিকে ২৭-entry historical repair-এর সঙ্গে গুলিয়ে ফেলা যাবে না। Structural check: 114 surah / 6,236 Arabic-Bengali ayah aligned; Arabic `quran-uthmani` comparison-এ 0 mismatch; known malformed marker scan-এ 0 remaining। Clean authoritative Bengali snapshot/source-version comparison এখনো বাকি, কারণ initial dataset commit-এ upstream snapshot/hash নেই।
 - [ ] **02.** Arabic edition, বাংলা অনুবাদের নির্দিষ্ট উৎস/version, attribution, provenance এবং redistribution license-এর লিখিত প্রমাণ সংরক্ষণ করা। বর্তমান payload-এ মুহিউদ্দীন খান ও alquran.cloud attribution আছে; এটি একা edition/version ও redistribution permission প্রমাণ করে না।
-- [ ] **03.** Quran data-এর reproducible generation workflow তৈরি/পুনরুদ্ধার করা: নির্দিষ্ট source snapshot, transformation script, deterministic output এবং source-to-output validation।
+- [ ] **03.** Quran data-এর reproducible generation workflow সম্পূর্ণ করা: নির্দিষ্ট source snapshot, transformation script, deterministic output এবং source-to-output validation।
+  - **Progress (2026-12-19):** `scripts/fetch-quran-sources.mjs`-এ 30-second timeout, upstream response/schema/ayah checks, raw-byte SHA-256 manifest এবং atomic file writes যোগ হয়েছে। `scripts/compare-quran-sources.mjs` এখন manifest timestamp/schema, exact source URL/file, byte count ও SHA-256 যাচাই করে; source snapshot-এর 114/6,236 counts মিলিয়ে নেয়; basmala-prefix exception শুধু Arabic-এর প্রযোজ্য first ayah-এ সীমিত। `npm run fetch:quran-sources` এবং `npm run validate:quran-sources`/`npm run compare:quran-sources` command যোগ হয়েছে। কিন্তু `snapshots/quran-sources/` এখনো repo-তে নেই; snapshot capture এবং full compare বাস্তবে চালানো বাকি।
 - [ ] **04.** Generation workflow থেকে তৈরি data-এর surah/ayah alignment, Arabic ও Bengali text integrity এবং মোট ৬,২৩৬ আয়াত যাচাই করা। Structural validator একা অনুবাদের পাঠ-শুদ্ধতা বা ২৭টি corruption যাচাই করে না।
+  - **Progress (2026-12-19):** Structural validator (`npm run validate:quran`) আগের মতোই `npm test`-এ চলে। নতুন source comparison command আলাদা রাখা হয়েছে, কারণ clean upstream snapshots এখনো repository-তে নেই; snapshots ছাড়া সেটিকে CI/`npm test`-এ বাধ্যতামূলক করলে বৈধ build-ও ব্যর্থ হবে। Snapshot capture-এর পর `npm run validate:quran-sources` চালিয়ে exact/NFC/prefix/mismatch report ও exit status যাচাই করতে হবে।
 
 ### 2. Release metadata — একেবারে শেষে, একবার
 
 - [ ] **05.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size।
-- [ ] **06.** এরপর `npm run validate:update` চালিয়ে manifest file size, total size, CORE_ASSETS coverage, path এবং HTML/SW/Android version alignment pass করানো।
+- [x] **06.** 2.0.389-এর `npm run validate:update` ও repository consistency validation CI run 171-এ pass করেছে।
 - [ ] **07.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
 
 **কঠোর নিয়ম:** Task 05-এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না। Task 05 ও 06 পরপর একবারই হবে, যদি না পরে source/asset পরিবর্তন বাধ্যতামূলক হয়।
@@ -46,7 +48,7 @@
 - [ ] **13.** EPUB navigation, typography, scrolling, search, resume/progress এবং responsive layout পরীক্ষা।
 - [ ] **14.** Library UI ও reader mobile/tablet/desktop-এ Light/Dark/System theme-এ পরীক্ষা।
 - [ ] **15.** Font scaling, Arabic/Bengali wrapping, safe-area এবং ছোট/বড় viewport-এ clipping/overflow পরীক্ষা।
-- [ ] **16.** Library Backup UI ও documentation-এ স্পষ্টভাবে জানানো যে JSON backup-এ Library metadata/bookmark/note/progress/collection থাকে, কিন্তু IndexedDB-তে থাকা মূল PDF/EPUB/TXT/MD/audio file blob থাকে না; restore-এর পর অনুপস্থিত মূল ফাইল পুনরায় import করতে হবে। Future file-content backup design (size limit, export/import, quota, migration) আলাদা করে নির্ধারণ করা।
+- [x] **16.** Library Backup UI ও documentation-এ স্পষ্টভাবে জানানো যে JSON backup-এ Library metadata/bookmark/note/progress/collection থাকে, কিন্তু IndexedDB-তে থাকা মূল PDF/EPUB/TXT/MD/audio file blob থাকে না; restore-এর পর অনুপস্থিত মূল ফাইল পুনরায় import করতে হবে। Future file-content backup design (size limit, export/import, quota, migration) আলাদা করে নির্ধারণ করা।
 
 ## P1 — Android ও Native acceptance
 
@@ -140,3 +142,39 @@
 
 
 - **Task 50 Phase 2 declaration review (2026-12-18):** 44টি complementary/same-value overlap property-level review করা হয়েছে। তিনটি নিশ্চিত base-context redundancy শুধু settings.css থেকে সরানো হয়েছে: .qx-vw-grid .qx-row-go-এর duplicate display:none, checkbox selector-এর duplicate চারটি sizing declaration, এবং full-audio progress selector-এর duplicate flex declaration (time selector অক্ষত)। features.css-এর winning rules রাখা হয়েছে। Cache quranix-v2.0.386-r4; formatting অপরিবর্তিত, minification হয়নি। Browser visual regression এখনো pending.
+
+- **Task 16 implementation (2026-12-19):** Backup UI ও Restore confirmation-এ Library metadata বনাম original file blob-এর পার্থক্য এবং অন্য device-এ re-import প্রয়োজন—দুটিই স্পষ্ট করা হয়েছে। README ও master document-এ একই সীমা নথিভুক্ত। Future file-content backup-এর সিদ্ধান্ত: বর্তমান ৫ MB JSON backup অপরিবর্তিত থাকবে; file blob-এর জন্য আলাদা versioned archive workflow বিবেচ্য, যেখানে export/import size ও storage quota check, schema migration এবং partial-import recovery আবশ্যক। Archive workflow এখনো implementation নয়। Runtime R11 acceptance pending.
+
+
+## Public release readiness — 2026-12-19
+
+নিচের কাজগুলো অ্যাপ public করার আগের তালিকা। ID `PR-` দিয়ে, যাতে উপরের Task নম্বরের সঙ্গে না মেশে। উৎস ও অনুমতির বিস্তারিত: `docs/source/CONTENT-PERMISSIONS.md`।
+
+### P0 — Public করার আগে বাধ্যতামূলক
+
+- [ ] **PR-1. বাংলা অনুবাদ (মুহিউদ্দীন খান):** Tanzil/উৎসের লিখিত redistribution অনুমতি নিন, নয়তো অনুমোদিত অনুবাদ দিয়ে বদলান (Task 02-এর অংশ)।
+- [ ] **PR-2. বাংলা পূর্ণ সূরা অডিও (১১৪টি mp3):** রেকর্ডিংয়ের উৎস অজানা (ID3-তে কিছু নেই)। উৎস খুঁজে অনুমতি নিন; না পেলে সরান বা বদলান। অ্যাপ `audio/` থেকে download করে, তাই সরালে download feature-ও বদলাতে হবে।
+- [ ] **PR-3. Privacy policy:** `privacy.html` root-এ তুলুন (`https://quranix.github.io/privacy.html`), email বসান, location ও data-সংক্রান্ত বাক্য নিজে যাচাই করুন।
+- [ ] **PR-4. Settings-এ Privacy Policy link:** অ্যাপের ভেতর থেকে policy পাতায় যাওয়ার link।
+
+### P1 — Release-এর আগে করা উচিত
+
+- [ ] **PR-5. Real device test:** (১) install, uninstall ছাড়া update, backup restore; (২) ছোট ও বড় সূরা download ও offline চালানো; (৩) download-এর মাঝে back, notification, app বন্ধ করে খোলা; (৪) নামাজের notification ও exact alarm, location না দিলে আচরণ; (৫) Settings → "সমস্যার লগ"; (৬) back button, rotate, dark/light; (৭) update check popup; (৮) Google sign-in, cloud backup ও restore। Android 8 ও নতুন Android দুটোতেই।
+- [ ] **PR-6. Accessibility Phase B:** touch target ছোট selector-গুলো in-place বড় করা এবং কয়েকটি screen-এ চোখে যাচাই। তালিকা: `.fsz button` (28px), `.trk2-colors button` (32), `.home-customize-btn` (32), `.qx-saved-hadith-actions>.more-btn` (34), `.qx-tfp-scroll-tools button` (34), `.qx-lib-tbtn` (33×34), `.qx-lib-search-nav`/`.qx-lib-search-close` (34), `.qx-lib-toc-close` (34), `.qx-lib-col-modal-close` (36), `.audio-top-actions button` (36–38), `.qx-topic-sort button` (36), `.qx-ios-btn` (36×32), `.qx-district-sheet-close` (38)। এরপর TalkBack দিয়ে প্রধান পাতা, ডায়ালগের focus ও Android-এর system font size বাড়িয়ে layout পরীক্ষা।
+- [ ] **PR-7. হাদিস ও তাফসির:** মূল প্রকাশকের শর্ত দেখা; হাদিসের record-wise উৎস লিখে রাখা।
+- [ ] **PR-8. Font ও corpus license ফাইল:** Kalpurush, Hind Siliguri, Amiri Quran, Noto Serif Bengali, Material Symbols, islamic-icons এবং Quranic Arabic Corpus-এর license `docs/licence/`-এ যোগ ও কোনটা কোন font-এর তা চিহ্নিত করা।
+- [ ] **PR-9. জেলার ছবি (AI-generated):** Meta AI ও Gemini-র বর্তমান terms দেখা; কোন ছবি কোন tool-এর, তারিখ ও prompt লিখে রাখা; অ্যাপে "AI দিয়ে তৈরি" উল্লেখ।
+
+### P2 — পরে
+
+- [ ] **PR-10. `js/apps.js` ভাগ করা:** ৮০০০+ লাইন; feature ধরে phase করে আলাদা ফাইলে (script order, `sw.js` precache, `update.json`, README, Android bundle একসঙ্গে মিলিয়ে)।
+- [ ] **PR-11. Audio hosting:** `audio/` প্রায় ৬৪৯ MB। GitHub Pages-এর সাইট-আকার ও bandwidth সীমা (নথি দেখে যাচাই করুন) ব্যবহারকারী বাড়লে সমস্যা হতে পারে; আলাদা hosting বিবেচনা করুন।
+- [ ] **PR-12. Play Store:** AAB build, screenshot, data safety form; release keystore ও পুরনো keystore একাধিক জায়গায় backup।
+
+### সম্পন্ন (রেকর্ড)
+
+- Release signing key CI-তে চালু; GitHub Release tag এখন APK-র নাম থেকে নেওয়া হয়।
+- Android সূরা audio download bug (`expectedBytes`) ঠিক হয়েছে।
+- Content source table: `docs/source/CONTENT-PERMISSIONS.md`।
+- Local error log (`js/error-log.js`) ও Settings-এ "সমস্যার লগ"।
+- Accessibility Phase A: toast screen reader-এ announce হয়, ৭টি icon-only button-এ নাম যোগ।

@@ -84,6 +84,7 @@ PWA update check, update download এবং নতুন Service Worker registra
 ### Personal data and Cloud Sync
 
 - Local personal data-র একাধিক অংশ localStorage-এ এবং downloaded content IndexedDB-তে থাকে।
+- Local JSON Backup-এ Library-এর book list, bookmark, note, progress ও collection metadata থাকে; কিন্তু Library-তে যোগ করা মূল PDF/EPUB/TXT/Markdown/audio file blob export হয় না। অন্য device-এ JSON restore করলে প্রয়োজনীয় original file পুনরায় import করতে হবে। ভবিষ্যতের file-content backup আলাদা versioned archive হিসেবে design করতে হবে; export/import-এর আগে size/quota, schema migration ও partial-failure recovery নির্ধারণ করতে হবে।
 - Local JSON Backup/Restore flow `js/apps.js`-এ; import করার আগে target keys snapshot নেওয়া হয় এবং write failure হলে rollback চেষ্টা করা হয়। `qx_mushaf_layout` plain string হিসেবে সংরক্ষিত; backup import-এ JSON quote যোগ করা যাবে না। Mushaf page restore validation-এর upper bound 610; Madina dataset-এর বাস্তব page count 604।
 - Google authentication ও Google Drive authorization আলাদা ধাপ।
 - Drive scope: `drive.appdata`; access token `js/cloud-sync.js`-এ memory-তে থাকে, persistent local storage-এ নয়।

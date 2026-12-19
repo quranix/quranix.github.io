@@ -15,6 +15,12 @@ Live: <https://quranix.github.io/>
 * Dictionary, Topics, Download Manager ও Backup/Restore
 * Google Account sign-in ও ঐচ্ছিক Cloud Backup/Restore; Google Drive-এর সীমিত `drive.appdata` scope ব্যবহার করে
 
+## Backup & Restore সীমাবদ্ধতা
+
+Local JSON Backup-এ Library-এর বইয়ের তালিকা, বুকমার্ক, নোট, পড়ার অগ্রগতি ও Collection-এর metadata থাকে; কিন্তু Library-তে যোগ করা মূল PDF/EPUB/TXT/Markdown/audio ফাইল বা IndexedDB-তে থাকা file blob থাকে না। তাই অন্য ডিভাইসে এই JSON Restore করলে বইয়ের metadata ফিরলেও মূল ফাইলগুলো আবার Import করতে হবে। একইভাবে Download Manager-এর অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ JSON backup-এর অংশ নয়; প্রয়োজন হলে সেগুলো পুনরায় download করতে হবে।
+
+ভবিষ্যতে Library file backup আলাদা, versioned archive হিসেবে বিবেচনা করা হবে—JSON backup-এর ৫ MB সীমার মধ্যে file blob ঢোকানো হবে না। Archive export/import-এর আগে মোট size ও storage quota যাচাই, schema/version migration এবং import failure হলে partial restore ঠেকানোর ব্যবস্থা নির্ধারণ করতে হবে। এটি বর্তমান feature নয়।
+
 ## Network & Browser Compatibility
 
 ### Download Manager
@@ -74,6 +80,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 |---|---|
 | `js/quran.js` | Quran UI layer: home, সূরা/পারা তালিকা, reader, ayah card, audio, ৯৯ নাম, নোট, বুকমার্ক, topics ও dictionary |
 | `js/download-manager.js` | Download Manager-এর UI ও logic |
+| `js/error-log.js` | স্থানীয় ত্রুটি লগ; Settings থেকে ফাইল হিসেবে সংরক্ষণ |
 | `js/core.js` | Core UI: picker, navigation, dialog, grid/More menu, search ও app mode |
 | `js/tracker.js` | Tracker-এর সবকিছু: data store (`window.qxTrackerStore`, `localStorage["quranix_tracker"]`, schema v2), UI, home card, পরিসংখ্যান, Iron Will ও backup validator |
 | `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান ও অন্যান্য feature page |
@@ -117,15 +124,16 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 1. `quran-data.js`
 2. `data/topics-dictionary.js`
 3. `data/district.js`
-4. `js/quran.js`
-5. `js/tafsir.js`
-6. `js/download-manager.js`
-7. `data/hadith.js`
-8. `js/tracker.js`
-9. `js/core.js`
-10. `js/apps.js`
-11. `js/cloud-sync.js`
-12. `js/mushaf.js`
+4. `js/error-log.js`
+5. `js/quran.js`
+6. `js/tafsir.js`
+7. `js/download-manager.js`
+8. `data/hadith.js`
+9. `js/tracker.js`
+10. `js/core.js`
+11. `js/apps.js`
+12. `js/cloud-sync.js`
+13. `js/mushaf.js`
 
 `js/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `js/apps.js` (`qxLoadDocs`) এটি লোড করে।
 
@@ -141,6 +149,14 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 * **Material Symbols** (`fonts/material-symbols-rounded*.woff2`): এই তালিকা শুধু রেফারেন্স, কোনো icon লোড করে না। ব্যবহৃত: `add`, `article`, `bedtime`, `calendar_month`, `center_focus_strong`, `chevron_left`, `chevron_right`, `close`, `dashboard_2_edit`, `download`, `explore`, `folder_open`, `format_list_bulleted`, `fullscreen_exit`, `headphones`, `home`, `keyboard_arrow_down`, `menu_book`, `pause`, `play_arrow`, `refresh`, `remove`, `repeat`, `repeat_one`, `search`, `settings`, `share`, `skip_next`, `skip_previous`, `smartphone`, `text_fields`, `tune`, `volume_up`, `volunteer_activism`। নতুন icon ব্যবহারে এলে এই তালিকা হালনাগাদ করুন।
 * **Islamic Icons** (`fonts/islamic-icons.ttf`): আলাদা icon font; এর `data-i` কোড Material Symbols-এর নাম নয়।
+
+## Version Management
+
+- `sw.js`-এর `CACHE` constant-ই app version-এর একমাত্র source of truth। Version পরিবর্তন করতে হলে শুধু এখানে version string পরিবর্তন করুন।
+- Android-এর Gradle `versionName` ও integer `versionCode` স্বয়ংক্রিয়ভাবে `sw.js` থেকে নির্ধারিত হয়; এগুলো আলাদাভাবে hardcode করবেন না।
+- `update.json`-এর `app_version` হলো update metadata-র synchronized copy, আলাদা version source নয়। এটি মূল version-এর সঙ্গে মিলিয়ে রাখতে হবে; সম্ভব হলে validation/generation দিয়ে sync নিশ্চিত করুন।
+- Workflow artifact name ও release tag-এ version আলাদাভাবে hardcode করবেন না; build/release metadata থেকে derive করতে হবে।
+- Version format: `major.minor.patch`; Android `versionCode` এই তিন অংশ থেকে deterministic integer হিসেবে তৈরি হয়।
 
 ## Edit Rules
 

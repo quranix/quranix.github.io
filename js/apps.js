@@ -309,6 +309,21 @@ function handleBackNavigation(){
     }
     return true;
   }
+  if (typeof qxNav.subBack === "function") {
+    const stepBack = qxNav.subBack;
+    qxNav.subBack = null;
+    let handled = false;
+    try { handled = stepBack() !== false; } catch(e){}
+    if (handled) {
+      // back action already popped the history entry, so put this page's entry back
+      if (qxNav.moreChildPushed) {
+        try { history.pushState({ qx: "more-child" }, ""); } catch(e){}
+      } else if (mode !== "quran") {
+        qxNav.pushMode();
+      }
+      return true;
+    }
+  }
   if (qxNav.moreChildPushed && mode !== "more") {
     qxNav.moreChildPushed = false;
     _origSetMode("more");
@@ -338,7 +353,11 @@ var qxNav = {
   modePushed: false,
   moreChildPushed: false,
   moreScrollY: 0,
-  overlays: function(){ return document.querySelectorAll(this.overlaySelector); },
+  // Popups tracked only for Back (kept out of overlaySelector so swipe-dismiss logic is unchanged)
+  extraSelector: ".qx-picker-overlay, .qx-lib-col-modal-overlay, .ww-sheet",
+  // Optional step-back handler for sub-views (e.g. library reader -> library list)
+  subBack: null,
+  overlays: function(){ return document.querySelectorAll(this.overlaySelector + ", " + this.extraSelector); },
   restoreMoreScroll: function(){
     const y = this.moreScrollY || 0;
     requestAnimationFrame(function(){ window.scrollTo(0, y); });
@@ -349,6 +368,11 @@ var qxNav = {
     const el = list[list.length - 1];
     if (el.id === "gridPopupOverlay" || el.classList.contains("hijri-info-overlay")) el.classList.remove("open");
     else if (el.classList.contains("qx-mushaf-overlay") && typeof window.qxCloseMushaf === "function") window.qxCloseMushaf();
+    else if (el.classList.contains("qx-picker-overlay")) {
+      // Same path as a backdrop tap, so the picker cleans up its own listeners
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      setTimeout(function(){ if (el.isConnected) el.remove(); }, 300);
+    }
     else el.remove();
     return true;
   },
@@ -444,6 +468,7 @@ window.addEventListener("popstate", (e) => {
 
 const _origSetMode = setMode;
 setMode = function(m){
+  qxNav.subBack = null;
   const moreChildModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","tracker","saved","hadith","hijri"];
   const isMoreChild = moreChildModes.indexOf(m) !== -1 ||
     (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
@@ -1899,6 +1924,80 @@ function qxBuildBackupData(){
 }
 window.qxGetBackupJson = function(){ return JSON.stringify(qxBuildBackupData(), null, 2); };
 
+// Save a file into the phone's Downloads folder (APK only). Returns true when saved.
+window.qxSaveToDownloads = async function(name, mime, data, isBase64){
+  const cap = window.Capacitor, P = cap && cap.Plugins;
+  if (!P || !P.Filesystem || !P.QuranixFileSave || typeof cap.isPluginAvailable !== "function" ||
+      !cap.isPluginAvailable("QuranixFileSave")) return false;
+  try {
+    const opts = { path: name, data: data, directory: "CACHE" };
+    if (!isBase64) opts.encoding = "utf8";
+    const saved = await P.Filesystem.writeFile(opts);
+    await P.QuranixFileSave.saveToDownloads({ uri: saved.uri, name: name, mime: mime });
+    return true;
+  } catch(e) { return false; }
+};
+window.qxBlobToBase64 = function(blob){
+  return new Promise(function(resolve, reject){
+    const reader = new FileReader();
+    reader.onload = function(){ resolve(String(reader.result || "").split(",")[1] || ""); };
+    reader.onerror = function(){ reject(reader.error || new Error("read failed")); };
+    reader.readAsDataURL(blob);
+  });
+};
+
+// Safety copy of current data, kept before a restore so it can be undone.
+const QX_PRE_RESTORE_KEY = "quranix_pre_restore_snapshot"; // quranix_ prefix: cleared by full reset
+const QX_LAST_BACKUP_KEY = "quranix_last_backup_at";
+const QX_PRE_RESTORE_MAX = 600 * 1024; // chars; small so the restore itself never runs out of space
+function qxClearRestoreSnapshot(){ try{ localStorage.removeItem(QX_PRE_RESTORE_KEY); }catch(e){} }
+function qxSaveRestoreSnapshot(){
+  try{
+    const text = window.qxGetBackupJson();
+    if(text.length > QX_PRE_RESTORE_MAX){ qxClearRestoreSnapshot(); return false; }
+    localStorage.setItem(QX_PRE_RESTORE_KEY, JSON.stringify({ text: text }));
+    return true;
+  }catch(e){ qxClearRestoreSnapshot(); return false; }
+}
+// Last successful backup time (file export or Drive upload).
+window.qxMarkBackupDone = function(){ try{ localStorage.setItem(QX_LAST_BACKUP_KEY, String(Date.now())); }catch(e){} };
+window.qxLastBackupInfo = function(){
+  try{
+    const ts = parseInt(localStorage.getItem(QX_LAST_BACKUP_KEY), 10);
+    if(!Number.isFinite(ts) || ts <= 0 || ts > Date.now() + 864e5) return null;
+    const days = Math.floor((Date.now() - ts) / 864e5);
+    const date = new Date(ts).toLocaleDateString("bn-BD", { day:"numeric", month:"long", year:"numeric" });
+    return { ts: ts, days: days, date: date };
+  }catch(e){ return null; }
+};
+window.qxPreRestoreInfo = function(){
+  try{
+    const r = JSON.parse(localStorage.getItem(QX_PRE_RESTORE_KEY) || "null");
+    if(!r || typeof r.text !== "string") return null;
+    const p = JSON.parse(r.text);
+    return { text: r.text, at: String((p && p.exportedAt) || "").slice(0, 16).replace("T", " ") };
+  }catch(e){ return null; }
+};
+window.qxUndoLastRestore = function(onDone){
+  const info = window.qxPreRestoreInfo();
+  if(!info){ showToast("আগের অবস্থার কপি পাওয়া যায়নি।"); return; }
+  const file = new File([info.text], "quranix-pre-restore.json", { type: "application/json" });
+  importUserBackup(file, function(){ qxClearRestoreSnapshot(); if(onDone) onDone(); }, null, { preview: true, undo: true, noSnapshot: true });
+};
+// Short summary shown before a restore is applied.
+function qxBackupSummary(parsed, undo){
+  const d = parsed.data || {};
+  const n = v => Number(v || 0).toLocaleString("bn-BD");
+  const sv = qxSavedFromBackup(d);
+  const bm = sv && Array.isArray(sv.items) ? sv.items.length : 0;
+  const notes = d.notes && typeof d.notes === "object" ? Object.keys(d.notes).length : 0;
+  const when = String(parsed.exportedAt || "").slice(0, 16).replace("T", " ") || "অজানা";
+  return (undo ? "আগের অবস্থার কপি" : "ব্যাকআপ") + "ের তারিখ: " + when
+    + " · বুকমার্ক: " + n(bm) + " · নোট: " + n(notes) + "। এই ডেটা বর্তমান ডেটার জায়গায় বসবে।"
+    + (undo ? "" : " Restore-এর আগে বর্তমান ডেটার একটি safety copy রাখা হবে, ভুল হলে Backup মেনু থেকে আগের অবস্থায় ফিরতে পারবেন।")
+    + " Library-এর মূল ফাইল ও ডাউনলোড করা প্যাকেজ ব্যাকআপে থাকে না।";
+}
+
 async function exportUserBackup(){
   const text = window.qxGetBackupJson();
   if(new Blob([text]).size > QX_BACKUP_MAX_BYTES){
@@ -1906,11 +2005,17 @@ async function exportUserBackup(){
     return;
   }
   const fname = `quranix-backup-${todayStr()}.json`;
+  if (await window.qxSaveToDownloads(fname, "application/json", text, false)) {
+    window.qxMarkBackupDone();
+    showToast("ব্যাকআপ Downloads ফোল্ডারে সংরক্ষিত: " + fname);
+    return;
+  }
   const CapP = window.Capacitor && window.Capacitor.Plugins;
   if (CapP && CapP.Filesystem && CapP.Share) {
     try {
       const saved = await CapP.Filesystem.writeFile({ path: fname, data: text, directory: "CACHE", encoding: "utf8" });
       await CapP.Share.share({ title: fname, files: [saved.uri], dialogTitle: "Quranix ব্যাকআপ সংরক্ষণ করুন" });
+      window.qxMarkBackupDone();
       showToast("ব্যাকআপ ফাইল তৈরি হয়েছে");
       return;
     } catch(e) {
@@ -1926,6 +2031,7 @@ async function exportUserBackup(){
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+  window.qxMarkBackupDone();
   showToast("ব্যাকআপ ফাইল ডাউনলোড হয়েছে");
 }
 
@@ -2060,7 +2166,7 @@ window.qxSafeParseBackup = qxSafeParseBackup;
 
 window.importUserBackup = importUserBackup;
 
-function importUserBackup(file, onDone, onFail){
+function importUserBackup(file, onDone, onFail, opts){
   // onFail is called on every path where nothing was restored, so callers awaiting onDone never hang.
   const fail = () => { if(onFail) onFail(); };
   if(!file){ fail(); return; }
@@ -2090,6 +2196,14 @@ function importUserBackup(file, onDone, onFail){
       showToast("ফাইলটি পড়া যায়নি। সঠিক Quranix JSON ব্যাকআপ দিন।");
       fail();
       return;
+    }
+
+    // Optional preview: show what will be restored before touching any data.
+    if(opts && opts.preview){
+      const ok = await window.qxConfirmAsync(qxBackupSummary(parsed, !!opts.undo), {
+        title: opts.undo ? "আগের অবস্থায় ফিরবেন?" : "ব্যাকআপ Restore করবেন?",
+        okLabel: opts.undo ? "ফিরে যান" : "Restore", danger: true });
+      if(!ok){ if(opts.onCancel) opts.onCancel(); else fail(); return; }
     }
 
     const d = parsed.data;
@@ -2174,10 +2288,12 @@ function importUserBackup(file, onDone, onFail){
       fail();
       return;
     }
+    const snapSaved = (opts && opts.noSnapshot) ? false : qxSaveRestoreSnapshot();
     try{
       // Raw keys are plain strings in their own modules, so they must not be JSON-quoted.
       entries.forEach(([key, value]) => localStorage.setItem(key, QX_RAW_BACKUP_KEYS.has(key) ? String(value) : JSON.stringify(value)));
     }catch(e){
+      qxClearRestoreSnapshot();
       // All old values are known; remove the partial import, then restore and verify snapshots.
       let rollbackComplete = true;
       entries.forEach(([key]) => {
@@ -2267,7 +2383,7 @@ function importUserBackup(file, onDone, onFail){
     if(notificationSyncFailed && window.qxHasNativeNotifications && window.qxHasNativeNotifications()) {
       showToast("ব্যাকআপ রিস্টোর হয়েছে; তবে নোটিফিকেশন সময়সূচি আপডেট হয়নি। অনুমতি/Alarms & reminders সেটিংস পরীক্ষা করুন।");
     } else {
-      showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+      showToast(snapSaved ? "ব্যাকআপ রিস্টোর হয়েছে! ভুল হলে Backup মেনু থেকে আগের অবস্থায় ফিরতে পারবেন।" : "ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
     }
     if(onDone) onDone();
     renderHome();
@@ -2306,7 +2422,7 @@ function openHelpModal(isFirstTime){
   const header = document.createElement("div"); header.className = "modal-header";
   const h3 = document.createElement("h3"); h3.id = "helpDialogTitle"; h3.textContent = isFirstTime ? "স্বাগতম Quranix-এ" : "ব্যবহার নির্দেশিকা ও সহায়তা";
   header.appendChild(h3);
-  const close = document.createElement("button"); close.className = "close-btn"; close.textContent = "{{close}}";
+  const close = document.createElement("button"); close.className = "close-btn"; close.textContent = "{{close}}"; close.setAttribute("aria-label", "বন্ধ করুন");
   close.onclick = () => {
     appPrefs.onboarded = true;
     lsSet("appPrefs", appPrefs);
@@ -2850,6 +2966,23 @@ function openSettingsModal() {
   const appearanceLink = qxRow("palette", "রং ও থিম", "থিম ও ডিসপ্লে মোড", () => openSettingsItem("appearance"));
   [fontLink, audioLink, tafsirLink, translationLink, appearanceLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
   settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink, appearanceLink);
+  // Exports the local error log so a problem can be reported with details.
+  const errLink = qxRow("info", "সমস্যার লগ", "ত্রুটির তথ্য ফাইল হিসেবে সংরক্ষণ করুন", async () => {
+    if (!window.qxErrorLog) return;
+    if (!window.qxErrorLog.count()) { window.showToast("কোনো ত্রুটি রেকর্ড হয়নি"); return; }
+    const res = await window.qxErrorLog.export();
+    if (res === "saved") window.showToast("লগ Downloads ফোল্ডারে সংরক্ষিত");
+    else if (res === "downloaded") window.showToast("লগ ফাইল ডাউনলোড হয়েছে");
+  });
+  errLink.classList.add("qx-settings-card");
+  settingsLinks.appendChild(errLink);
+
+  // Public privacy policy; open in the same WebView so it works in Android as well as PWA.
+  const privacyLink = qxRow("shield-check", "গোপনীয়তা নীতি", "তথ্য, অনুমতি ও Google Drive ব্যবহারের বিবরণ", () => {
+    window.location.href = "./privacy.html";
+  });
+  privacyLink.classList.add("qx-settings-card");
+  settingsLinks.appendChild(privacyLink);
   body.appendChild(settingsLinks);
 
 
@@ -3461,8 +3594,10 @@ function qxHandleShareTarget(){
   }
   function setActiveHit(hits, idx, countEl){ hits.forEach(function(h){ h.classList.remove('active'); }); if(!hits.length){ if(countEl) countEl.textContent='0/0'; return -1; } if(idx<0) idx=hits.length-1; if(idx>=hits.length) idx=0; var active=hits[idx]; active.classList.add('active'); active.scrollIntoView({block:'center', behavior:'smooth'}); if(countEl) countEl.textContent=(idx+1)+'/'+hits.length; return idx; }
 
+  // Back from a reader or stats page returns to the library list
+  function libStepBack(){ window.renderLibrary(); return true; }
   function openTxtReader(meta, text, isMd){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name);
+    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-txt";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name;
@@ -3494,13 +3629,13 @@ function qxHandleShareTarget(){
   }
 
   function openPdfReader(meta, blob){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name);
+    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-pdf";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name;
     var actions=document.createElement("div"); actions.className="qx-lib-toolbar-actions";
     var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}"; noteBtn.title="নোট"; noteBtn.onclick=function(){ promptNote("", function(val){ if(!val) return; addNote(meta.id, 0, val, "PDF নোট"); if(typeof showToast==="function") showToast("নোট সংরক্ষিত"); renderNoteListPdf(); }); };
-    var openExt=document.createElement("button"); openExt.className="qx-lib-tbtn"; openExt.innerHTML="{{open_in_new}}"; var url=URL.createObjectURL(blob); openExt.onclick=function(){ window.open(url,"_blank"); };
+    var openExt=document.createElement("button"); openExt.className="qx-lib-tbtn"; openExt.innerHTML="{{open_in_new}}"; openExt.setAttribute("aria-label","বাইরে খুলুন"); var url=URL.createObjectURL(blob); openExt.onclick=function(){ window.open(url,"_blank"); };
     actions.appendChild(noteBtn); actions.appendChild(openExt); toolbar.appendChild(title); toolbar.appendChild(actions);
     var hint=document.createElement("div"); hint.className="qx-lib-pdf-hint"; hint.textContent="PDF এর ভিতরে খুঁজতে ব্রাউজারের Find (Ctrl+F) ব্যবহার করুন";
     var frame=document.createElement("iframe"); frame.src=url; frame.className="qx-lib-pdf-frame"; frame.setAttribute("title", meta.name); frame.style.width="100%"; frame.style.height="calc(100vh - 240px)"; frame.style.border="0"; frame.onload=function(){ updateProgress(meta.id, 100, {}); };
@@ -3511,16 +3646,16 @@ function qxHandleShareTarget(){
   }
 
   async function openEpubReader(meta, file){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name);
+    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-epub";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name+" · লোড হচ্ছে…";
     var actions=document.createElement("div"); actions.className="qx-lib-toolbar-actions";
     var searchToggle=document.createElement("button"); searchToggle.className="qx-lib-tbtn"; searchToggle.innerHTML="{{search}}"; searchToggle.title="খুঁজুন";
-    var prevBtn=document.createElement("button"); prevBtn.className="qx-lib-tbtn"; prevBtn.innerHTML="{{chevron_left}}";
-    var nextBtn=document.createElement("button"); nextBtn.className="qx-lib-tbtn"; nextBtn.innerHTML="{{chevron_right}}";
-    var tocBtn=document.createElement("button"); tocBtn.className="qx-lib-tbtn"; tocBtn.innerHTML="{{list_alt}}";
-    var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}";
+    var prevBtn=document.createElement("button"); prevBtn.className="qx-lib-tbtn"; prevBtn.innerHTML="{{chevron_left}}"; prevBtn.setAttribute("aria-label","আগের পাতা");
+    var nextBtn=document.createElement("button"); nextBtn.className="qx-lib-tbtn"; nextBtn.innerHTML="{{chevron_right}}"; nextBtn.setAttribute("aria-label","পরের পাতা");
+    var tocBtn=document.createElement("button"); tocBtn.className="qx-lib-tbtn"; tocBtn.innerHTML="{{list_alt}}"; tocBtn.setAttribute("aria-label","সূচিপত্র");
+    var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}"; noteBtn.setAttribute("aria-label","নোট");
     actions.appendChild(searchToggle); actions.appendChild(prevBtn); actions.appendChild(nextBtn); actions.appendChild(tocBtn); actions.appendChild(noteBtn);
     toolbar.appendChild(title); toolbar.appendChild(actions);
     var searchWrap=document.createElement("div"); searchWrap.className="qx-lib-epub-search-wrap"; searchWrap.style.display="none";
@@ -3567,7 +3702,7 @@ function qxHandleShareTarget(){
   }
 
   function openAudioReader(meta, blob){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name);
+    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-audio";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar"; var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name; wrap.appendChild(toolbar);
     var playerBox=document.createElement("div"); playerBox.className="qx-lib-audio-box"; var audio=document.createElement("audio"); audio.controls=true; audio.style.width="100%"; var url=URL.createObjectURL(blob); audio.src=url; var info=document.createElement("div"); info.className="qx-lib-audio-info"; info.textContent=fmtSize(meta.size)+" · "+kindLabel(meta.kind); playerBox.appendChild(audio); playerBox.appendChild(info);
@@ -3651,7 +3786,7 @@ function qxHandleShareTarget(){
 
   window.qxLibraryShowStats = function(){
     var appEl=ensureApp(); if(!appEl) return;
-    showOther("লাইব্রেরি পরিসংখ্যান");
+    showOther("লাইব্রেরি পরিসংখ্যান"); qxNav.subBack=libStepBack;
     var s=computeStats();
     var list=libList(); var cols=colList(); var notes=noteMap();
     var wrap=document.createElement("div"); wrap.className="qx-lib-page";
@@ -3712,6 +3847,7 @@ function qxHandleShareTarget(){
 
   window.renderLibrary = function(){
     var appEl=ensureApp(); if(!appEl) return;
+    qxNav.subBack=null;
     showOther("লাইব্রেরি");
     var list=libList();
     var cols=colList();
@@ -4725,16 +4861,21 @@ function qxHandleShareTarget(){
   }
 
   // ---- BACKUP / SOURCE ----
-  // ---- BACKUP / SOURCE ----
   function renderBackupPopup(){
+    var undoInfo=typeof window.qxPreRestoreInfo==='function' ? window.qxPreRestoreInfo() : null;
+    var lastBackup=typeof window.qxLastBackupInfo==='function' ? window.qxLastBackupInfo() : null;
     box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর')
       + '<section class="ayah qx-sec-card" id="qxLocalBackupSection">'
       + '<div class="no"><span class="ms">save</span><b>লোকাল ব্যাকআপ</b></div>'
       + '<p class="qx-muted">এই ডিভাইসের ব্যক্তিগত ডেটা JSON ফাইল হিসেবে সংরক্ষণ বা অন্য ডিভাইস থেকে ফিরিয়ে আনুন।</p>'
       + '<button class="pp-btn" id="ppExport" type="button">{{share}} ব্যাকআপ ডাউনলোড</button>'
-      + '<button class="pp-btn" id="ppImport" type="button" style="margin-top:8px;background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border)">{{download}} ব্যাকআপ থেকে Restore</button>'
+      + '<button class="pp-btn pp-btn-alt" id="ppImport" type="button">{{download}} ব্যাকআপ থেকে Restore</button>'
+      + (undoInfo ? '<button class="pp-btn pp-btn-alt" id="ppUndo" type="button">{{restore}} আগের অবস্থায় ফিরুন (' + undoInfo.at + ')</button>' : '')
       + '<input type="file" id="ppFile" accept=".json,application/json" style="display:none">'
-      + '<p class="pp-mini" style="margin:4px 0 0">ব্যাকআপে বুকমার্ক, নোট, হিফজ, হাদিসের অগ্রগতি ও খতম প্ল্যান থাকবে। Restore করলে ব্যাকআপে থাকা সংশ্লিষ্ট ডেটা এই ডিভাইসে বসবে—আগে বর্তমান ডেটার Backup রাখুন। ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ ফাইল এতে থাকে না; অন্য ডিভাইসে সেগুলো আবার ডাউনলোড করতে হবে।</p>'
+      + '<p class="pp-mini">' + (lastBackup ? 'সর্বশেষ ব্যাকআপ: ' + lastBackup.date : 'এখনো কোনো ব্যাকআপ নেওয়া হয়নি।') + '</p>'
+      + '<p class="pp-mini">থাকে: বুকমার্ক, নোট, হিফজ/হাদিসের অগ্রগতি, খতম প্ল্যান এবং Library-এর বইয়ের তালিকা ও metadata।</p>'
+      + '<p class="pp-mini">থাকে না: Library-র মূল PDF, EPUB, TXT, Markdown বা audio ফাইল এবং ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ।</p>'
+      + '<p class="pp-mini">অন্য ডিভাইসে Restore করলে সেগুলো আবার Import বা ডাউনলোড করতে হবে।</p>'
       + '</section>'
       + '<section class="ayah qx-sec-card" id="qxCloudBackupSection">'
       + '<div class="no"><span class="ms">cloud_sync</span><b>Google Account · Cloud Sync</b></div>'
@@ -4751,18 +4892,16 @@ function qxHandleShareTarget(){
     if(exportButton) exportButton.onclick=function(){
       if(typeof exportUserBackup==='function') exportUserBackup();
     };
-    if(importButton && fileInput) importButton.onclick=function(){
-      window.qxShowConfirm(
-        'এই ব্যাকআপে থাকা সংশ্লিষ্ট ব্যক্তিগত ডেটা বর্তমান ডিভাইসের একই ডেটার জায়গায় বসবে। এতে বুকমার্ক, নোট, পড়ার অগ্রগতি, হিফজ/হাদিসের অগ্রগতি, খতম প্ল্যান, তাসবিহ, Tracker, নামাজের সময়/অ্যালার্ট, পছন্দ ও Mushaf-এর layout/page-এর মতো সংরক্ষিত তথ্য বদলে যেতে পারে। ব্যাকআপে কোনো ক্ষেত্র না থাকলে সেই বর্তমান ক্ষেত্রটি অপরিবর্তিত থাকবে। Restore-এর আগে বর্তমান ডিভাইসের ডেটার আলাদা Backup ডাউনলোড করে রাখুন।',
-        function(){ fileInput.click(); },
-        null,
-        { title:'বর্তমান ডেটা প্রতিস্থাপন হতে পারে', okLabel:'ফাইল বাছাই করুন', danger:true }
-      );
-    };
+    // The restore summary is shown after the file is read, so the picker opens directly.
+    if(importButton && fileInput) importButton.onclick=function(){ fileInput.click(); };
     if(fileInput) fileInput.onchange=function(e){
       var file=e.target.files && e.target.files[0];
-      if(file && typeof importUserBackup==='function') importUserBackup(file,function(){ closePopup(); });
+      if(file && typeof importUserBackup==='function') importUserBackup(file,function(){ closePopup(); },null,{preview:true});
       fileInput.value='';
+    };
+    var undoButton=document.getElementById('ppUndo');
+    if(undoButton) undoButton.onclick=function(){
+      if(typeof window.qxUndoLastRestore==='function') window.qxUndoLastRestore(function(){ closePopup(); });
     };
   }
   function renderSourcePopup(){
@@ -5450,7 +5589,7 @@ window.openAyahCard = function(label, ar, bn){
   box.querySelector('#acClose').onclick=function(){ ov.remove(); };
   ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
   async function toBlob(){ return new Promise(function(res){ canvas.toBlob(res, 'image/png'); }); }
-  box.querySelector('#acDl').onclick=async function(){ var blob=await toBlob(); if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; } var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='quranix-ayah.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(url); }, 800); if(typeof showToast==='function') showToast('ছবি ডাউনলোড হয়েছে'); };
+  box.querySelector('#acDl').onclick=async function(){ var blob=await toBlob(); if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; } try{ var b64=await window.qxBlobToBase64(blob); if(b64 && await window.qxSaveToDownloads('quranix-ayah-'+Date.now()+'.png','image/png',b64,true)){ if(typeof showToast==='function') showToast('ছবি Downloads ফোল্ডারে সংরক্ষিত'); return; } }catch(e){} var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='quranix-ayah.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(url); }, 800); if(typeof showToast==='function') showToast('ছবি ডাউনলোড হয়েছে'); };
   box.querySelector('#acShare').onclick=async function(){
     var blob=await toBlob();
     if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; }
