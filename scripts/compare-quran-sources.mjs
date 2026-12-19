@@ -24,13 +24,16 @@ assert.ok(Number.isFinite(Date.parse(manifest.retrievedAt)), 'Manifest retrieval
 assert.ok(Array.isArray(manifest.editions), 'Manifest editions must be an array');
 
 function firstDiff(a, b) {
+  const left = [...a];
+  const right = [...b];
   let i = 0;
-  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  while (i < left.length && i < right.length && left[i] === right[i]) i++;
   return i;
 }
 
-function snippet(value, at) {
-  return value.slice(Math.max(0, at - 10), at + 25);
+function codePointLabel(value, index) {
+  const point = [...value][index];
+  return point === undefined ? 'EOF' : 'U+' + point.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
 }
 
 const report = {
@@ -117,9 +120,11 @@ for (const { key, edition, url } of PAIRS) {
         const at = firstDiff(upstream, local);
         result.mismatches.push({
           ref: `${si + 1}:${ai + 1}`,
-          at,
-          upstream: snippet(upstream, at),
-          app: snippet(local, at)
+          atCodePoint: at,
+          upstreamLength: [...upstream].length,
+          appLength: [...local].length,
+          upstreamCodePoint: codePointLabel(upstream, at),
+          appCodePoint: codePointLabel(local, at)
         });
       }
     }
@@ -135,7 +140,7 @@ for (const { key, edition, url } of PAIRS) {
   };
   console.log(`${key} vs ${edition}: exact ${result.exact}, first-ayah basmala-prefix ${result.prefixOnly}, NFC-only ${result.nfcOnly}, whitespace-only ${result.whitespaceOnly}, mismatch ${result.mismatches.length}`);
   result.mismatches.slice(0, MAX_SHOWN).forEach(item => {
-    console.log(`  ${item.ref}`, item.note || 'text differs (details are in the local compare-report.json)');
+    console.log(`  ${item.ref}`, item.note || `at cp ${item.atCodePoint}: upstream ${item.upstreamCodePoint} / app ${item.appCodePoint}; lengths ${item.upstreamLength}/${item.appLength}`);
   });
   if (result.mismatches.length > MAX_SHOWN) {
     console.log(`  ... ${result.mismatches.length - MAX_SHOWN} more in compare-report.json`);
