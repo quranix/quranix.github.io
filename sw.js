@@ -84,9 +84,8 @@ async function cleanOldCaches() {
   await Promise.all(
     keys
       .filter(key =>
-        key.startsWith(CACHE_PREFIX) &&
-        key !== CACHE &&
-        key !== FULL_SURAH_AUDIO_CACHE
+        key.startsWith('quranix-v') &&
+        key !== CACHE
       )
       .map(key => caches.delete(key))
   );
@@ -283,6 +282,15 @@ self.addEventListener('message', event => {
     if (port) port.postMessage({ version: CACHE.match(/^quranix-(v\d+\.\d+\.\d+)/)?.[1] || '', cacheVersion: CACHE });
     return;
   }
+  if (event.data && event.data.type === 'QX_GET_CACHE') {
+    const port = event.ports && event.ports[0];
+    if (port) port.postMessage({ cache: CACHE });
+    return;
+  }
+  if (event.data && event.data.type === 'QX_SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
   if (!event.data || event.data.type !== 'QX_INSTALL_UPDATE') return;
   const reply = event.ports && event.ports[0];
   if (qxUpdateInProgress) {
@@ -413,7 +421,6 @@ self.addEventListener('message', event => {
       await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
       await cache.put(UPDATE_APPROVED_MARKER, new Response('1'));
       if (qxIsActive()) await cleanOldCaches();
-      else await self.skipWaiting();
       if (reply) reply.postMessage({ ok: true, count: updated.size });
     } catch (error) {
       if (!preserveExistingCache) await caches.delete(CACHE);
