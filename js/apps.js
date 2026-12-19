@@ -2976,6 +2976,13 @@ function openSettingsModal() {
   });
   errLink.classList.add("qx-settings-card");
   settingsLinks.appendChild(errLink);
+
+  // Public privacy policy; open in the same WebView so it works in Android as well as PWA.
+  const privacyLink = qxRow("shield-check", "গোপনীয়তা নীতি", "তথ্য, অনুমতি ও Google Drive ব্যবহারের বিবরণ", () => {
+    window.location.href = "./privacy.html";
+  });
+  privacyLink.classList.add("qx-settings-card");
+  settingsLinks.appendChild(privacyLink);
   body.appendChild(settingsLinks);
 
 
