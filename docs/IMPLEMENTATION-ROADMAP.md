@@ -36,6 +36,7 @@
 ### P2 — পরে
 
 - [ ] **10. `js/apps.js` ভাগ করা:** ৮০০০+ লাইন; feature ধরে phase করে আলাদা ফাইলে (script order, `sw.js` precache, `update.json`, README, Android bundle একসঙ্গে মিলিয়ে)।
+  - **Progress (2026-12-19):** `js/apps.js` তিন ভাগে ভাগ করা হয়েছে: `apps.js` (Settings, backup, prayer), `js/library.js` (Library ও search/popup সহায়ক), `js/features.js` (PWA, audio, page header, Hifz, Tajweed, Word-by-word, Ayah card, Khatam, Hijri); code অপরিবর্তিত। CACHE `-r7`; Checklist-এর runtime test বাকি।
 - [ ] **11. Audio hosting:** `audio/` প্রায় ৬৪৯ MB। GitHub Pages-এর সাইট-আকার ও bandwidth সীমা (নথি দেখে যাচাই করুন) ব্যবহারকারী বাড়লে সমস্যা হতে পারে; আলাদা hosting বিবেচনা করুন।
 - [ ] **12. Play Store:** AAB build, screenshot, data safety form; release keystore ও পুরনো keystore একাধিক জায়গায় backup।
 
