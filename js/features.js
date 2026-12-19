@@ -139,7 +139,7 @@
     }).catch(function(){});
   }
 
-  var appUpdateState = { manifest:null, available:false, registration:null, currentVersion:'', targetVersion:'', targetVersionCode:0, error:'', androidAppInfo:null };
+  var appUpdateState = { manifest:null, available:false, registration:null, currentVersion:'', targetVersion:'', targetVersionCode:0, error:'', androidAppInfo:null, revisionUpdateInProgress:false };
   function appVersion(){ return appUpdateState.currentVersion || ''; }
   function readWorkerVersion(worker){
     if (!worker) return Promise.resolve('');
@@ -278,7 +278,22 @@
       }else{
         appUpdateState.androidAppInfo=null;
         appUpdateState.currentVersion=await readWorkerVersion(registration&&registration.active);
-        appUpdateState.available=!!(registration&&(registration.waiting||(registration.installing&&registration.installing.state==='installed')));
+        // Only a semantic app-version change needs user confirmation.
+        // Cache-revision-only updates are applied silently through the same verified updater.
+        appUpdateState.available=!!(appUpdateState.currentVersion &&
+          compareVersions(appUpdateState.currentVersion,published.version)<0);
+        var waitingWorker=registration&&(registration.waiting||
+          (registration.installing&&registration.installing.state==='installed'));
+        if(waitingWorker && appUpdateState.currentVersion &&
+            compareVersions(appUpdateState.currentVersion,published.version)===0 &&
+            !appUpdateState.revisionUpdateInProgress){
+          appUpdateState.revisionUpdateInProgress=true;
+          applyAppUpdate(registration,manifest).catch(function(error){
+            console.warn('Quranix cache revision update failed',error);
+          }).finally(function(){
+            appUpdateState.revisionUpdateInProgress=false;
+          });
+        }
       }
       appUpdateState.error=''; setAppUpdateMenu();
       var overlay=document.getElementById('gridPopupOverlay'),box=document.getElementById('gridPopupBox');
