@@ -3366,15 +3366,9 @@ function renderPrayer(){
   window.qxCdResync = null;
   stopCompass();
   showOther("নামাজ ও কিবলা");
-  // The adhan alert page now opens from the header bar; pressing the same button returns to the schedule.
-  window.qxTogglePrayerAlerts = function(){
-    prayerSubTab = prayerSubTab === "alerts" ? "times" : "alerts";
-    renderPrayer();
-  };
-
   // Sub-navigation tabs for Prayer Times and Qibla Compass
   const subTabs = mk("div", "p3-tabs");
-  [["learn","{{i_learn}} শিক্ষা"],["times","{{i_mosque}} সময়"],["qibla","{{explore}} কিবলা"]].forEach(([k, label]) => {
+  [["learn","{{i_learn}} শিক্ষা"],["times","{{i_mosque}} সময়"],["alerts","{{notifications_active}} অ্যালার্ট"]].forEach(([k, label]) => {
     const b = mk("button", prayerSubTab === k ? "on" : "", label);
     b.onclick = () => { prayerSubTab = k; renderPrayer(); };
     subTabs.appendChild(b);
@@ -3393,20 +3387,16 @@ function renderPrayer(){
   const cd = qxFlipBuild();
   if (nx.at) qxFlipSet(cd, (Math.floor(nx.at.getTime() / 1000) - Math.floor(now.getTime() / 1000)) * 1000, true); else cd.style.display = "none";
   hero.appendChild(cd);
-  const chip = mk("div", "hero-date hero-date-ic qx-cal-transparent"); chip.title = ds; chip.setAttribute("aria-label", ds);
-  const _todayNum = (function(){ try{ return toBn(String(new Date().getDate())); }catch(e){ return ""; } })();
-  chip.innerHTML = '<span class="qx-cal-wrap"><span class="ms" aria-hidden="true" data-nosnippet>calendar_month</span><small class="qx-cal-date">' + _todayNum + '</small></span>';
-  hero.appendChild(chip);
-  const snd = mk("button", "hero-snd" + (qxTickOn ? "" : " off")); snd.type = "button";
-  snd.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>volume_up</span>';
-  const sndLbl = () => { snd.setAttribute("aria-label", qxTickOn ? "টিক শব্দ বন্ধ করুন" : "টিক শব্দ চালু করুন"); snd.title = snd.getAttribute("aria-label"); snd.setAttribute("aria-pressed", qxTickOn ? "true" : "false"); };
-  sndLbl();
-  snd.onclick = () => {
-    qxTickUnlock(); qxTickOn = !qxTickOn;
-    try{ localStorage.setItem("qxTick", qxTickOn ? "1" : "0"); }catch(e){}
-    snd.classList.toggle("off", !qxTickOn); sndLbl(); if (qxTickOn) qxTick();
-  };
-  hero.appendChild(snd);
+  // District photo: online only; the plain colour stays if it fails to load
+  const heroDist = (typeof BD_DISTRICT_IMAGES !== "undefined") ? [loc.dist, loc.div, loc.n].find(n => n && BD_DISTRICT_IMAGES[n]) : null;
+  if (heroDist && typeof getDistrictImage === "function") {
+    const heroUrl = getDistrictImage(heroDist), heroImg = new Image();
+    heroImg.onload = () => {
+      hero.style.setProperty("--qx-hero-img", 'linear-gradient(color-mix(in srgb, var(--qx-main-color) 70%, transparent), color-mix(in srgb, var(--qx-main-color) 90%, transparent)), url("' + heroUrl + '")');
+      hero.appendChild(mk("span", "hero-ai", "AI Generated"));
+    };
+    heroImg.src = heroUrl;
+  }
   app.appendChild(hero);
 
   // Today's times come first; location and calculation settings sit in one collapsible card below them.
@@ -3429,6 +3419,10 @@ function renderPrayer(){
   };
   cfgCard.append(cfgBtn, cfgBody);
   app.appendChild(cfgCard);
+  const qiblaGo = mk("button", "qx-pt-qibla"); qiblaGo.type = "button";
+  qiblaGo.innerHTML = qxIco("explore") + "<span>কিবলার দিক দেখুন</span>" + qxIco("chevron_right");
+  qiblaGo.onclick = () => { prayerSubTab = "qibla"; renderPrayer(); };
+  app.appendChild(qiblaGo);
 
   // Location & Asr method row
   const row = mk("div","row2");
@@ -3618,6 +3612,27 @@ function renderPrayer(){
 
   settingsCard.appendChild(mRow);
   cfgBody.appendChild(settingsCard);
+
+  // Countdown tick sound switch
+  const tickRow = mk("div", "qx-pt-tick");
+  tickRow.appendChild(mk("span", "", "কাউন্টডাউনের টিক শব্দ"));
+  const tickBtn = mk("button", "qx-azan-toggle"); tickBtn.type = "button";
+  const tickIc = mk("span", "ms"); tickIc.setAttribute("aria-hidden", "true"); tickIc.setAttribute("data-nosnippet", "");
+  const tickSync = () => {
+    tickIc.textContent = qxTickOn ? "volume_up" : "volume_off";
+    tickBtn.classList.toggle("on", qxTickOn);
+    tickBtn.setAttribute("aria-pressed", String(qxTickOn));
+    tickBtn.setAttribute("aria-label", qxTickOn ? "টিক শব্দ বন্ধ করুন" : "টিক শব্দ চালু করুন");
+  };
+  tickSync();
+  tickBtn.appendChild(tickIc);
+  tickBtn.onclick = () => {
+    qxTickUnlock(); qxTickOn = !qxTickOn;
+    try{ localStorage.setItem("qxTick", qxTickOn ? "1" : "0"); }catch(e){}
+    tickSync(); if (qxTickOn) qxTick();
+  };
+  tickRow.appendChild(tickBtn);
+  cfgBody.appendChild(tickRow);
 
   const listHead = mk("div", "qx-pt-head");
   listHead.append(mk("h3", "qx-pt-title", "আজকের নামাজের সময়"), mk("small", "qx-pt-date", ds));

@@ -1,7 +1,8 @@
-const CACHE = 'quranix-v2.0.390-r9';
+const CACHE = 'quranix-v2.0.390-r10';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
+const CACHE_PREFIX = 'quranix-';
 let qxUpdateInProgress = false;
 
 // Cached on first use. Later service worker updates only revalidate copies that are already cached.
@@ -83,8 +84,9 @@ async function cleanOldCaches() {
   await Promise.all(
     keys
       .filter(key =>
-        key.startsWith('quranix-v') &&
-        key !== CACHE
+        key.startsWith(CACHE_PREFIX) &&
+        key !== CACHE &&
+        key !== FULL_SURAH_AUDIO_CACHE
       )
       .map(key => caches.delete(key))
   );
@@ -156,8 +158,9 @@ async function installAsset(cache, url, required, previousCache) {
 /* Newest cache that carries the updater marker; else the newest older cache. */
 async function previousAppCache() {
   const names = (await caches.keys()).filter(key =>
-    key.startsWith('quranix-v') &&
-    key !== CACHE
+    key.startsWith(CACHE_PREFIX) &&
+    key !== CACHE &&
+    key !== FULL_SURAH_AUDIO_CACHE
   );
   for (let i = names.length - 1; i >= 0; i--) {
     const cache = await caches.open(names[i]);
@@ -278,15 +281,6 @@ self.addEventListener('message', event => {
   if (event.data && event.data.type === 'QX_GET_VERSION') {
     const port = event.ports && event.ports[0];
     if (port) port.postMessage({ version: CACHE.match(/^quranix-(v\d+\.\d+\.\d+)/)?.[1] || '', cacheVersion: CACHE });
-    return;
-  }
-  if (event.data && event.data.type === 'QX_GET_CACHE') {
-    const port = event.ports && event.ports[0];
-    if (port) port.postMessage({ cache: CACHE });
-    return;
-  }
-  if (event.data && event.data.type === 'QX_SKIP_WAITING') {
-    self.skipWaiting();
     return;
   }
   if (!event.data || event.data.type !== 'QX_INSTALL_UPDATE') return;
@@ -419,6 +413,7 @@ self.addEventListener('message', event => {
       await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
       await cache.put(UPDATE_APPROVED_MARKER, new Response('1'));
       if (qxIsActive()) await cleanOldCaches();
+      else await self.skipWaiting();
       if (reply) reply.postMessage({ ok: true, count: updated.size });
     } catch (error) {
       if (!preserveExistingCache) await caches.delete(CACHE);
