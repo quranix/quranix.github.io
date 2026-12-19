@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "SECURITY.md"
       - "scripts/prepare-android-web.mjs"
       - "scripts/validate-quran-data.mjs"
       - "scripts/validate-theme-contrast.mjs"
