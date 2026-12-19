@@ -220,11 +220,17 @@ jobs:
           NODE
       - name: Show APK signing SHA-1
         run: |
-          set -euo pipefail
+          set -eu
           # Compare these with the Android clients in Google Cloud Console
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          APKSIGNER="$(ls -d "$SDK"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          test -n "$APKSIGNER" || { echo "apksigner not found in $SDK"; exit 1; }
           for APK in android/app/build/outputs/apk/release/Quranix-v*.apk android/app/build/outputs/apk/debug/*.apk; do
             test -f "$APK" || continue
-            SHA1="$(keytool -printcert -jarfile "$APK" | grep -m1 'SHA1:' | sed 's/.*SHA1: *//')"
+            OUT="$("$APKSIGNER" verify --print-certs "$APK" 2>&1 || true)"
+            RAW="$(printf '%s\n' "$OUT" | grep -m1 'certificate SHA-1 digest' | sed 's/.*: *//' || true)"
+            SHA1="$(printf '%s' "$RAW" | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')"
+            test -n "$SHA1" || { echo "No SHA-1 for $APK"; printf '%s\n' "$OUT"; exit 1; }
             echo "$(basename "$APK") SHA-1: $SHA1"
             echo "- \`$(basename "$APK")\` SHA-1: \`$SHA1\`" >> "$GITHUB_STEP_SUMMARY"
           done
