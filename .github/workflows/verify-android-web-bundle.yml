@@ -60,6 +60,7 @@ permissions:
 
 jobs:
   prepare-and-inspect:
+    name: Verify Android web bundle
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
