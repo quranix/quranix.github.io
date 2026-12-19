@@ -235,8 +235,16 @@ jobs:
           APK_PATH="$(find android/app/build/outputs/apk/release -maxdepth 1 -type f -name 'Quranix-v*.apk' -print -quit)"
           test -n "$APK_PATH"
           APK_NAME="$(basename "$APK_PATH")"
-          VERSION="${APK_NAME#Quranix-v}"
-          VERSION="${VERSION%.apk}"
+          VERSION="$(grep -oE 'quranix-v[0-9]+\\.[0-9]+\\.[0-9]+' sw.js | head -n1 | sed 's/^quranix-v//')"
+          test -n "$VERSION" || {
+            echo "::error::Could not read app version from sw.js"
+            exit 1
+          }
+          EXPECTED_APK="Quranix-v${VERSION}.apk"
+          if [ "$APK_NAME" != "$EXPECTED_APK" ]; then
+            echo "::error::APK filename mismatch. Expected $EXPECTED_APK, got $APK_NAME"
+            exit 1
+          fi
           TAG="v${VERSION}"
           NOTES="Android release APK. This version uses the new permanent release signing key. Existing installations signed with the previous certificate must be uninstalled before installing this APK. Back up app data first if needed."
 
