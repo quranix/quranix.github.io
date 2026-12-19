@@ -10,7 +10,7 @@
 - **Translation provenance/license:** AlQuran Cloud ও Tanzil-এর terms পর্যালোচনায় Bengali Muhiuddin Khan translation-এর bundled redistribution permission নিশ্চিত হয়নি। লিখিত permission/provenance evidence এখনো বাকি (Task 2)।
 - **Quran source comparison:** Fetch/compare scripts-এ raw snapshot hash/size verification আছে; dedicated CI workflow যোগ হয়েছে। Live upstream comparison চালানো হয়েছে, কিন্তু পাঠে mismatch থাকায় check fail করেছে। Raw Bengali translation snapshot public repo/artifact-এ রাখা হয়নি, কারণ redistribution permission নিশ্চিত নয় (Task 2–4)।
 - **Release metadata:** 2.0.390-এর update manifest validation run 181 এবং full `npm test` run 178—দুটিই pass করেছে। Android build run 346 pass করে `v2.0.390` release তৈরি করেছে; সর্বশেষ cache/icon correction-সহ run 353 এখনো চলছে (Task 14)।
-- **Runtime acceptance:** Source-level fixes/guards-এর বাস্তব browser/device verification এখনো হয়নি; নিচের Checklist 1–50 সবই pending।
+- **Runtime acceptance:** 2026-12-19-এ সর্বশেষ Android APK (`v2.0.390`) বাস্তব ডিভাইসে smoke test করা হয়েছে: install/launch, version consistency, Quran Reader-এর মৌলিক ব্যবহার, Back/navigation, Home ও Quran Reader-এ Light/Dark theme, এবং airplane mode-এ app/Quran Reader/কয়েকটি section চালানো—সব pass। এই সীমিত ৬টি test সম্পন্ন; বিস্তৃত regression/edge-case checklist এখনো বাকি।
 
 ## Task list
 
@@ -91,7 +91,7 @@
 
 - [ ] **20.** Android debug APK install/launch এবং release build/package verification করা। Clean dependency install, Android web bundle preparation, Capacitor sync ও debug APK build CI run `49879776756`-এ সফল হয়েছে; device installation/launch এবং release package verification এখনো বাকি।
 - [ ] **21.** Android debug APK clean build, installation, launch এবং native plugin integration acceptance।
-- [ ] **22.** Android Back behavior: Quran reader, Mushaf, Library, Dialog ও Home navigation; modal close, previous screen restore এবং double-back exit পরীক্ষা।
+- [ ] **22.** Android Back behavior-এর বাকি regression: Mushaf, Library, Dialog navigation; modal close, previous screen restore এবং double-back exit পরীক্ষা। Quran Reader থেকে Back ও Home navigation smoke test pass করেছে।
 - [ ] **23.** Android SEND/VIEW intent end-to-end পরীক্ষা: PDF/EPUB/TXT/MD file ও shared text, cold start/already-running app, URI permission, MIME/extension fallback, unsupported/oversized file ও cleanup।
 - [ ] **24.** Android launcher long-press shortcuts-এর প্রতিটি action cold start ও already-running অবস্থায় সঠিক destination-এ যায় কি না পরীক্ষা।
 - [ ] **25.** Location permission granted/denied/permanently denied, approximate/precise location এবং GPS fallback Android device-এ পরীক্ষা।
