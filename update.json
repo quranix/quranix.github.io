@@ -186,7 +186,7 @@
     },
     {
       "url": "./js/features.js",
-      "bytes": 203016
+      "bytes": 203877
     },
     {
       "url": "./js/library.js",
@@ -246,14 +246,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 19314
+      "bytes": 19335
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12083013,
+  "size_bytes": 12083895,
   "manifest_version": 2,
   "platforms": {
     "browser": {
