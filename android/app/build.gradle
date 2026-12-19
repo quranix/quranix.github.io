@@ -26,8 +26,8 @@ def swVersionMatcher = swSource =~ /const\s+CACHE\s*=\s*['"]quranix-(v\d+\.\d+\.
 if (!swVersionMatcher.find()) {
     throw new GradleException("Could not read Quranix app version from ../sw.js CACHE.")
 }
-def quranixVersionName = swVersionMatcher.group(1)
-def quranixVersionParts = quranixVersionName.substring(1).split('\\.')*.toInteger()
+def quranixVersionName = swVersionMatcher.group(1).substring(1)
+def quranixVersionParts = quranixVersionName.split('\\.')*.toInteger()
 if (quranixVersionParts.size() != 3 || quranixVersionParts.any { it < 0 || it > 999 }) {
     throw new GradleException("Quranix version must use major.minor.patch with each part between 0 and 999.")
 }
