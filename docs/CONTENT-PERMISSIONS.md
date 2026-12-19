@@ -15,7 +15,7 @@
 | বাংলা অনুবাদ (ডঃ আবু বকর যাকারিয়া) | online fetch | QuranEnc | শুধু online, bundled নয় | ⚠️ | QuranEnc-এর শর্ত (সূত্রসহ, বদল ছাড়া) UI-তে মেনে চলছে কিনা দেখা |
 | তাফসির (ইবনে কাসীর, আহসানুল বায়ান, আবু বকর যাকারিয়া) | `data/tafsir-groups.js` (index), text online | spa5k/tafsir_api v1.2.3 (MIT) | text online | ⚠️ | MIT শুধু ওই repo-র; মূল তাফসির প্রকাশকের অনুমতির প্রমাণ নেই |
 | হাদিস (ছয় কিতাব, ৩৪,৩২৯টি) | `data/hadith/` | Sunnah.com, HadithBD, Islamic Foundation (মিশ্র) | repo-তে আছে, APK-তে নেই | ⚠️ | record-wise উৎস জানা নেই; প্রতিটি উৎসের শর্ত দেখা |
-| Topics ও word roots | `data/topics-dictionary.js` | Quranic Arabic Corpus, Morphology v0.4 | bundled | ⚠️ | `docs/licence/`-এ license text নেই; corpus.quran.com-এর license যোগ করা |
+| Topics ও word roots | `data/topics-dictionary.js` | Quranic Arabic Corpus, Morphology v0.4 | bundled | ✅ | `Quranic-Arabic-Corpus-NOTICE.txt` (GPL v3 = root `LICENSE`); অ্যাপে উৎস ও link আছে |
 
 ## B. Mushaf ও font
 
@@ -27,10 +27,12 @@
 | Scheherazade New | `fonts/` | SIL (OFL) | ✅ | `OFL-Scheherazade-New.txt` |
 | Tiro Bangla | `fonts/` | OFL | ✅ | `OFL-Tiro-Bangla.txt` |
 | NooreHuda | `fonts/noorehuda.ttf` | Noor-e-Hidayat (ওয়েবসাইটে "free", acknowledgement চায়) | ⚠️ | `NooreHuda-source-notice.txt` (লিখিত license নয়) |
-| Amiri Quran | `fonts/` | — | ⚠️ | নির্দিষ্ট license ফাইল চিহ্নিত নেই (`OFL.txt` কি এটির, দেখুন) |
-| Hind Siliguri, Noto Serif Bengali | `fonts/` | — | ⚠️ | নির্দিষ্ট license ফাইল চিহ্নিত নেই |
-| Kalpurush | `fonts/kalpurush.woff2` | — | ⚠️ | license ফাইল নেই; উৎস ও শর্ত যাচাই করুন |
-| Material Symbols, islamic-icons | `fonts/` | — | ⚠️ | Apache-2.0 ফাইল আছে, কোনটার জন্য তা চিহ্নিত নেই |
+| Amiri Quran | `fonts/` | Amiri Quran Project Authors (OFL 1.1) | ✅ | `OFL-Amiri-Quran.txt` |
+| Hind Siliguri | `fonts/` | Indian Type Foundry (OFL 1.1) | ✅ | `OFL.txt` (এটি Hind Siliguri-র) |
+| Noto Serif Bengali | `fonts/` | Noto Project Authors (OFL 1.1) | ✅ | `OFL-NotoSerifBengali.txt` |
+| Kalpurush | `fonts/kalpurush.woff2` | Tanbin Islam Siyam, OmicronLab (OFL 1.1, Reserved Font Name "Kalpurush") | ✅ | `OFL-Kalpurush.txt` |
+| Material Symbols | `fonts/` | Google (Apache-2.0) | ✅ | `LICENSE-Apache-2.0.txt` |
+| islamic-icons | `fonts/islamic-icons.ttf` | — | ⚠️ | উৎস ও license অজানা; উৎস জানালে ফাইল যোগ হবে |
 
 ## C. Audio ও ছবি
 

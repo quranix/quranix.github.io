@@ -6,7 +6,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 191731
+      "bytes": 191779
     },
     {
       "url": "./css/library.css",
@@ -158,7 +158,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 39197
+      "bytes": 41366
     },
     {
       "url": "./js/apps.js",
@@ -241,7 +241,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12079333,
+  "size_bytes": 12081550,
   "manifest_version": 2,
   "platforms": {
     "browser": {

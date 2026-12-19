@@ -104,9 +104,7 @@
 - [ ] **42.** Offline, backup/restore, data persistence ও app restart regression test।
 - [ ] **43.** Accessibility, keyboard navigation, focus order, screen-reader labels ও visible focus পরীক্ষা।
 - [ ] **44.** Light/Dark/System theme, contrast এবং user font scaling acceptance।
-- [ ] **45.** Release version alignment: `update.json`, `index.html`, `sw.js`, Android `versionName/versionCode` ও APK artifact label।
 - [ ] **46.** সব implementation ও verification pass হওয়ার পর এই roadmap থেকে সম্পন্ন task সরিয়ে শুধু বাস্তবে বাকি task রাখা; সব task শেষ হলে roadmap file সরানো/আর্কাইভ করা।
-- [ ] **47.** ছোট automated repository consistency checker তৈরি করা: `index.html`-এর JavaScript/CSS loading order প্রত্যাশিত ক্রমের সঙ্গে মেলে কি না, `sw.js`-এর asset list-এর প্রতিটি path repo-তে আছে কি না, এবং `update.json`/`sw.js`-এর version ও cache-version সম্পর্ক নির্ধারিত নিয়মে মেলে কি না যাচাই। ব্যর্থ হলে path/কারণসহ non-zero exit code দিতে হবে; বিদ্যমান validator-এর কাজ duplicate করা যাবে না।
 - [x] **48.** Network policy-এর user-facing message ও documentation এক করা: Wi-Fi/Ethernet-এ Ask prompt ছাড়াই চলবে; Cellular ও Unknown-এ অনুমতি চাইবে; অনুমতি না দিলে download কেন থেমেছে তা স্পষ্টভাবে দেখাবে। `README.md`-এর পুরোনো Wi-Fi-only/fail-closed বর্ণনাও বাস্তব policy অনুযায়ী সংশোধন করতে হবে।
 - [x] **49.** `css/settings.css` ও `css/features.css`-এর duplicate selector inventory তৈরি করা; selector, দুই ফাইলের অবস্থান, specificity, cascade/override ঝুঁকি ও phased cleanup plan `docs/CSS-DUPLICATION-AUDIT.md`-এ নথিভুক্ত। CSS cleanup এখনো করা হয়নি; একবারে mass-merge নয়, প্রতিটি phase-এর পর visual/regression test করতে হবে।
 - [x] **50.** Phase 1 CSS cleanup: 12টি base-conflict selector review করে `settings.css` থেকে কেবল পরের `features.css` rule দিয়ে superseded declaration সরানো; formatting অক্ষত রাখা, `sw.js` cache bump এবং audit note আপডেট। Browser visual regression এখনো pending।
@@ -161,9 +159,9 @@
 ### P1 — Release-এর আগে করা উচিত
 
 - [ ] **PR-5. Real device test:** (১) install, uninstall ছাড়া update, backup restore; (২) ছোট ও বড় সূরা download ও offline চালানো; (৩) download-এর মাঝে back, notification, app বন্ধ করে খোলা; (৪) নামাজের notification ও exact alarm, location না দিলে আচরণ; (৫) Settings → "সমস্যার লগ"; (৬) back button, rotate, dark/light; (৭) update check popup; (৮) Google sign-in, cloud backup ও restore। Android 8 ও নতুন Android দুটোতেই।
-- [ ] **PR-6. Accessibility Phase B:** touch target ছোট selector-গুলো in-place বড় করা এবং কয়েকটি screen-এ চোখে যাচাই। তালিকা: `.fsz button` (28px), `.trk2-colors button` (32), `.home-customize-btn` (32), `.qx-saved-hadith-actions>.more-btn` (34), `.qx-tfp-scroll-tools button` (34), `.qx-lib-tbtn` (33×34), `.qx-lib-search-nav`/`.qx-lib-search-close` (34), `.qx-lib-toc-close` (34), `.qx-lib-col-modal-close` (36), `.audio-top-actions button` (36–38), `.qx-topic-sort button` (36), `.qx-ios-btn` (36×32), `.qx-district-sheet-close` (38)। এরপর TalkBack দিয়ে প্রধান পাতা, ডায়ালগের focus ও Android-এর system font size বাড়িয়ে layout পরীক্ষা।
+- [ ] **PR-6. Accessibility Phase B (বাকি পরীক্ষা):** ছোট touch target-গুলো ৪৪px করা হয়েছে (Library, টুলবার, অডিও বার, জেলার শিট, তাফসির স্ক্রল টুল, ট্র্যাকার রং, তালিকার sort বাটন)। এখন চোখে যাচাই: ছোট ফোনে Library রিডারের টুলবার ও অডিও বারের উপরের সারি, ট্র্যাকারের রং বাছাই, হোমের সেকশন শিরোনামের সারি। এরপর TalkBack দিয়ে প্রধান পাতা, ডায়ালগের focus ও Android-এর system font size বাড়িয়ে layout পরীক্ষা।
 - [ ] **PR-7. হাদিস ও তাফসির:** মূল প্রকাশকের শর্ত দেখা; হাদিসের record-wise উৎস লিখে রাখা।
-- [ ] **PR-8. Font ও corpus license ফাইল:** Kalpurush, Hind Siliguri, Amiri Quran, Noto Serif Bengali, Material Symbols, islamic-icons এবং Quranic Arabic Corpus-এর license `docs/licence/`-এ যোগ ও কোনটা কোন font-এর তা চিহ্নিত করা।
+- [ ] **PR-8. Font license (বাকি):** `fonts/islamic-icons.ttf`-এর উৎস ও license জানা এবং `docs/licence/`-এ যোগ করা। `kalpurush.woff2` মূল ফাইল থেকে বদলানো (subset/edit) হলে OFL-এর Reserved Font Name শর্ত (নাম "Kalpurush") যাচাই করা।
 - [ ] **PR-9. জেলার ছবি (AI-generated):** Meta AI ও Gemini-র বর্তমান terms দেখা; কোন ছবি কোন tool-এর, তারিখ ও prompt লিখে রাখা; অ্যাপে "AI দিয়ে তৈরি" উল্লেখ।
 
 ### P2 — পরে
