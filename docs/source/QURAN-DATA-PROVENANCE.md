@@ -96,12 +96,12 @@ Primary-source pages: https://alquran.cloud/terms-and-conditions (updated 2026-1
 
 A CI comparison fetched the live AlQuran Cloud edition endpoints and verified the raw response byte counts and SHA-256 hashes before comparing their ayah text with the current `quran-data.js`.
 
-| Dataset | Edition ID | Snapshot bytes | SHA-256 | Exact matches | Text mismatches |
+| Dataset | Edition ID | Snapshot bytes | SHA-256 | Exact matches | Whitespace-only | Text mismatches |
 |---|---|---:|---|---:|---:|
-| Arabic | `quran-uthmani` | 2,109,200 | `0df03e1d6da4fc8138208fec1688f2b416f0dd4ebbd514179f3e5e0fbaf4195f` | 6,235 | 1 (1:1) |
-| Bengali | `bn.bengali` | 2,870,230 | `1f77ff20c1b1fcbef24fbab1265257fe34dc035934a876ccd11221272333218a` | 6,185 | 51 |
+| Arabic | `quran-uthmani` | 2,109,200 | `0df03e1d6da4fc8138208fec1688f2b416f0dd4ebbd514179f3e5e0fbaf4195f` | 6,235 | 1 (1:1) | 0 |
+| Bengali | `bn.bengali` | 2,870,230 | `1f77ff20c1b1fcbef24fbab1265257fe34dc035934a876ccd11221272333218a` | 6,185 | 0 | 51 |
 
-The comparison classified zero entries as NFC-only matches and zero as the permitted Arabic first-ayah basmala-prefix case. The source comparison therefore exited non-zero because 52 text entries differ. This is a diagnostic result, not an instruction to overwrite the app data: differences must be reviewed against the actual intended edition, correction history and redistribution permission before any text is changed.
+The comparison classified the Arabic 1:1 difference as whitespace-only; it found zero NFC-only matches and zero permitted first-ayah basmala-prefix cases. Bengali had 51 text mismatches, so the source comparison exited non-zero. This is a diagnostic result, not an instruction to overwrite the app data: differences must be reviewed against the actual intended edition, correction history and redistribution permission before any text is changed.
 
 The raw upstream JSON files were used only inside the CI runner and were not committed or uploaded as public artifacts. This avoids publishing another copy of the Bengali translation while its redistribution permission remains unresolved. The hashes identify the fetched responses but do not, by themselves, preserve a reproducible source snapshot. A rights-cleared and safely retainable source snapshot is still needed to close Tasks 01–03.
 
