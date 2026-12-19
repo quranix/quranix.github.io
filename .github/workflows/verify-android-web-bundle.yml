@@ -55,7 +55,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   prepare-and-inspect:
@@ -227,32 +227,37 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  publish-release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: prepare-and-inspect
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Quranix-Android-APK
+          path: apk
       - name: Publish APK to GitHub Releases
-        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          APK_PATH="$(find android/app/build/outputs/apk/release -maxdepth 1 -type f -name 'Quranix-v*.apk' -print -quit)"
+          APK_PATH="$(find apk -type f -name 'Quranix-v*.apk' -print -quit)"
           test -n "$APK_PATH"
           APK_NAME="$(basename "$APK_PATH")"
-          VERSION="$(grep -oE 'quranix-v[0-9]+\.[0-9]+\.[0-9]+' sw.js | head -n1 | sed 's/^quranix-v//')"
+          VERSION="$(printf '%s' "$APK_NAME" | sed -nE 's/^Quranix-v([0-9]+\\.[0-9]+\\.[0-9]+)\\.apk$/\\1/p')"
           test -n "$VERSION" || {
-            echo "::error::Could not read app version from sw.js"
+            echo "::error::APK filename is not canonical: $APK_NAME"
             exit 1
           }
-          EXPECTED_APK="Quranix-v${VERSION}.apk"
-          if [ "$APK_NAME" != "$EXPECTED_APK" ]; then
-            echo "::error::APK filename mismatch. Expected $EXPECTED_APK, got $APK_NAME"
-            exit 1
-          fi
           TAG="v${VERSION}"
           NOTES="Android release APK. This version uses the new permanent release signing key. Existing installations signed with the previous certificate must be uninstalled before installing this APK. Back up app data first if needed."
-
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_PATH" --clobber
           else
-            gh release create "$TAG" "$APK_PATH" \
-              --title "Quranix $TAG" \
+            gh release create "$TAG" "$APK_PATH" \\
+              --title "Quranix $TAG" \\
               --notes "$NOTES"
           fi
