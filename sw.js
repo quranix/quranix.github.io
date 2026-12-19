@@ -2,7 +2,6 @@ const CACHE = 'quranix-v2.0.390-r10';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
-const CACHE_PREFIX = 'quranix-';
 let qxUpdateInProgress = false;
 
 // Cached on first use. Later service worker updates only revalidate copies that are already cached.
@@ -84,9 +83,8 @@ async function cleanOldCaches() {
   await Promise.all(
     keys
       .filter(key =>
-        key.startsWith(CACHE_PREFIX) &&
-        key !== CACHE &&
-        key !== FULL_SURAH_AUDIO_CACHE
+        key.startsWith('quranix-v') &&
+        key !== CACHE
       )
       .map(key => caches.delete(key))
   );
@@ -158,9 +156,8 @@ async function installAsset(cache, url, required, previousCache) {
 /* Newest cache that carries the updater marker; else the newest older cache. */
 async function previousAppCache() {
   const names = (await caches.keys()).filter(key =>
-    key.startsWith(CACHE_PREFIX) &&
-    key !== CACHE &&
-    key !== FULL_SURAH_AUDIO_CACHE
+    key.startsWith('quranix-v') &&
+    key !== CACHE
   );
   for (let i = names.length - 1; i >= 0; i--) {
     const cache = await caches.open(names[i]);
