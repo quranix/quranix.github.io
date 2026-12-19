@@ -73,6 +73,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 |---|---|
 | `css/settings.css` | Core layer: font, theme variable, base style, reader ও audio player, custom picker |
 | `css/features.css` | Feature layer: tools page, settings panel, theme picker, dashboard editor, download ও support |
+| `css/library.css` | Library layer: Library page, file list, reader ও collection-এর style |
 
 ### `js/`
 
@@ -121,6 +122,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 1. `css/settings.css`
 2. `css/features.css`
+3. `css/library.css`
 
 `index.html`-এ JavaScript-এর ক্রম:
 
