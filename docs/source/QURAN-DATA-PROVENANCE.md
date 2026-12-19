@@ -105,4 +105,6 @@ The comparison classified the Arabic 1:1 difference as whitespace-only; it found
 
 The raw upstream JSON files were used only inside the CI runner and were not committed or uploaded as public artifacts. This avoids publishing another copy of the Bengali translation while its redistribution permission remains unresolved. The hashes identify the fetched responses but do not, by themselves, preserve a reproducible source snapshot. A rights-cleared and safely retainable source snapshot is still needed to close Tasks 01–03.
 
+Unicode-only diagnostics on the Bengali mismatches show several unexpected upstream code points in the returned translation, including U+A9A3 (Javanese letter DA MAHAPRANA), U+07A6 (Thaana ABAFILI), U+02E6 (modifier letter high tone bar), U+06E6 (Arabic small yeh), U+0360 (combining double tilde) and U+003F (question mark). These observations do not establish whether the API edition is corrupt or differs from the intended edition; they do establish that blindly copying the API response into Quranix would be unsafe. Review each affected ayah against a rights-cleared authoritative source.
+
 No content in `quran-data.js` was changed by this comparison.
