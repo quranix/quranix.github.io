@@ -1,4 +1,4 @@
-# Quranix v2.0.389 — Consolidated Pending Tasks
+# Quranix v2.0.390 — Consolidated Pending Tasks
 
 **Scope:** অডিও ও হাদিসের কাজ বাদ। PWA, UI, Android APK, Notification, Offline, Quran data integrity, Backup/Restore এবং Runtime verification অন্তর্ভুক্ত।
 
@@ -8,10 +8,10 @@
 
 - **Quran data:** Git history থেকে আগের ২৭-entry corruption set শনাক্ত এবং বর্তমান main-এ সংশোধিত form যাচাই হয়েছে। কিন্তু clean authoritative Bengali source snapshot-এর সঙ্গে পূর্ণ comparison এখনো বাকি; তাই Task 01 সম্পূর্ণ নয়।
 - **Translation provenance/license:** AlQuran Cloud ও Tanzil-এর terms পর্যালোচনায় Bengali Muhiuddin Khan translation-এর bundled redistribution permission নিশ্চিত হয়নি। লিখিত permission/provenance evidence এখনো বাকি (Task 02)।
-- **Generator/data validation:** Reproducible source-snapshot-based generator নেই; Bengali authoritative text comparison-ও সম্পূর্ণ নয় (Task 03–04)।
-- **Release metadata:** Source/asset edit শেষ না হওয়ায় byte-size refresh এবং manifest validation ইচ্ছাকৃতভাবে deferred (Task 05–06)। Final static validation-এর সম্পূর্ণ run-ও বাকি (Task 07)।
-- **Library backup boundary:** JSON backup-এ Library metadata থাকে, কিন্তু IndexedDB-র original file blobs থাকে না। UI/documentation warning ও future blob-backup design decision বাকি (Task 16; runtime R11)।
-- **Runtime acceptance:** Source-level fixes/guards-এর বাস্তব browser/device verification এখনো হয়নি; নিচের R01–R11 এবং সংশ্লিষ্ট numbered acceptance tests pending।
+- **Quran source comparison:** Fetch/compare scripts-এ raw snapshot hash/size verification আছে; dedicated CI workflow যোগ হয়েছে। Live upstream comparison চালানো হয়েছে, কিন্তু পাঠে mismatch থাকায় check fail করেছে। Raw Bengali translation snapshot public repo/artifact-এ রাখা হয়নি, কারণ redistribution permission নিশ্চিত নয় (Task 02–04).
+- **Release metadata:** 2.0.390-এর update manifest/repository consistency validation CI run 176-এ চলছে; pass না দেখা পর্যন্ত Task 05–06 সম্পন্ন বলা হচ্ছে না। Full `npm test` ও Android APK workflow-ও যাচাইাধীন (Task 07).
+- **Library backup boundary:** JSON backup-এ Library metadata থাকে, কিন্তু IndexedDB-র original file blobs থাকে না। UI/documentation warning সম্পন্ন; separate file-archive workflow ভবিষ্যৎ কাজ (Task 16 implementation done; runtime R11 pending).
+- **Runtime acceptance:** Source-level fixes/guards-এর বাস্তব browser/device verification এখনো হয়নি; নিচের R01–R12 এবং সংশ্লিষ্ট numbered acceptance tests pending.
 
 ## P0 — Release blockers
 
@@ -21,9 +21,9 @@
   - **Progress (2026-12-17):** Git history থেকে original ২৭-entry set পুনরুদ্ধার করা হয়েছে: pre-repair `a62d202`, repair commit `1d12946`। Parent বনাম repair snapshot-এ ঠিক ২৭টি Bengali ayah change পাওয়া যায়; current `main`-এ সব ২৭টি corrected form-এ আছে (২৩টি repair commit-এর সঙ্গে অপরিবর্তিত, ৪টিতে পরবর্তী wording/spacing refinement)। আগের ১৯-entry exact-match repair report আলাদা repair pass-এর; সেটিকে ২৭-entry historical repair-এর সঙ্গে গুলিয়ে ফেলা যাবে না। Structural check: 114 surah / 6,236 Arabic-Bengali ayah aligned; Arabic `quran-uthmani` comparison-এ 0 mismatch; known malformed marker scan-এ 0 remaining। Clean authoritative Bengali snapshot/source-version comparison এখনো বাকি, কারণ initial dataset commit-এ upstream snapshot/hash নেই।
 - [ ] **02.** Arabic edition, বাংলা অনুবাদের নির্দিষ্ট উৎস/version, attribution, provenance এবং redistribution license-এর লিখিত প্রমাণ সংরক্ষণ করা। বর্তমান payload-এ মুহিউদ্দীন খান ও alquran.cloud attribution আছে; এটি একা edition/version ও redistribution permission প্রমাণ করে না।
 - [ ] **03.** Quran data-এর reproducible generation workflow সম্পূর্ণ করা: নির্দিষ্ট source snapshot, transformation script, deterministic output এবং source-to-output validation।
-  - **Progress (2026-12-19):** `scripts/fetch-quran-sources.mjs`-এ 30-second timeout, upstream response/schema/ayah checks, raw-byte SHA-256 manifest এবং atomic file writes যোগ হয়েছে। `scripts/compare-quran-sources.mjs` এখন manifest timestamp/schema, exact source URL/file, byte count ও SHA-256 যাচাই করে; source snapshot-এর 114/6,236 counts মিলিয়ে নেয়; basmala-prefix exception শুধু Arabic-এর প্রযোজ্য first ayah-এ সীমিত। `npm run fetch:quran-sources` এবং `npm run validate:quran-sources`/`npm run compare:quran-sources` command যোগ হয়েছে। কিন্তু `snapshots/quran-sources/` এখনো repo-তে নেই; snapshot capture এবং full compare বাস্তবে চালানো বাকি।
+  - **Progress (2026-12-19):** `scripts/fetch-quran-sources.mjs`-এ timeout, upstream schema/ayah checks, raw-byte SHA-256 manifest ও atomic writes যোগ হয়েছে। `scripts/compare-quran-sources.mjs` manifest/hash/byte count এবং 114/6,236 counts যাচাই করে। Dedicated CI workflow-ও যোগ হয়েছে। প্রথম live comparison-এ Arabic `quran-uthmani`: 6,235 exact, 1 mismatch (1:1); Bengali `bn.bengali`: 6,185 exact, 51 mismatch; NFC-only ও basmala-prefix classification—দুটিই 0। Source hashes: Arabic `0df03e1d6da4fc8138208fec1688f2b416f0dd4ebbd514179f3e5e0fbaf4195f`; Bengali `1f77ff20c1b1fcbef24fbab1265257fe34dc035934a876ccd11221272333218a`. Raw snapshots public repo/artifact-এ রাখা হয়নি।
 - [ ] **04.** Generation workflow থেকে তৈরি data-এর surah/ayah alignment, Arabic ও Bengali text integrity এবং মোট ৬,২৩৬ আয়াত যাচাই করা। Structural validator একা অনুবাদের পাঠ-শুদ্ধতা বা ২৭টি corruption যাচাই করে না।
-  - **Progress (2026-12-19):** Structural validator (`npm run validate:quran`) আগের মতোই `npm test`-এ চলে। নতুন source comparison command আলাদা রাখা হয়েছে, কারণ clean upstream snapshots এখনো repository-তে নেই; snapshots ছাড়া সেটিকে CI/`npm test`-এ বাধ্যতামূলক করলে বৈধ build-ও ব্যর্থ হবে। Snapshot capture-এর পর `npm run validate:quran-sources` চালিয়ে exact/NFC/prefix/mismatch report ও exit status যাচাই করতে হবে।
+  - **Progress (2026-12-19):** Structural validator (`npm run validate:quran`) Android CI run 340-এ pass করেছে। Source comparison আলাদা CI job-এ চালানো হয়েছে; 52টি text mismatch-এর কারণে job fail করেছে। Mismatch review ও exact source/version/rights resolution ছাড়া `quran-data.js`-এ কোনো text পরিবর্তন করা হবে না।
 
 ### 2. Release metadata — একেবারে শেষে, একবার
 
