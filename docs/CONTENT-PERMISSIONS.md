@@ -11,7 +11,7 @@
 | Content | Where | Source | Distribution | Status | Next action |
 |---|---|---|---|---|---|
 | আরবি Quran text | `quran-data.js` | alquran.cloud; live `quran-uthmani` comparison-এ 6,235 exact + 1 whitespace-only | bundled | ⚠️ | original import-এর exact edition/source chain নিশ্চিত করা; Tanzil হলে link ও attribution app-এ দেখানো (hash: `QURAN-DATA-PROVENANCE.md`) |
-| বাংলা অনুবাদ (মুহিউদ্দীন খান) | `quran-data.js` | original source chain অনিশ্চিত; live `bn.bengali` comparison-এ 51 ayah mismatch ও অস্বাভাবিক Unicode code point | bundled (repo, PWA, APK) | ❌ | exact edition/source নিশ্চিত করুন; Tanzil-এর terms অনুযায়ী redistribution-এ লিখিত অনুমতি লাগে; অনুমতি নিন, নয়তো অনুবাদ বদলান |
+| বাংলা অনুবাদ (মুহিউদ্দীন খান) | `quran-data.js` | original source chain অনিশ্চিত; live `bn.bengali` comparison-এ 51 ayah mismatch; Tanzil-এর official catalogue-এ Muhiuddin Khan edition `bn.bengali` নামে তালিকাভুক্ত | bundled (repo, PWA, APK) | ❌ | Tanzil official terms: translations non-commercial only; অন্য website-এ redistribution নিষিদ্ধ, যদি না Tanzil Project-এর direct permission থাকে; commercial use-এ translator/publisher permission-ও দরকার। Quranix-এর জন্য written permission সংগ্রহ করুন, না হলে অনুমোদিত বিকল্প নিন। |
 | বাংলা অনুবাদ (ডঃ আবু বকর যাকারিয়া) | online fetch | QuranEnc | শুধু online, bundled নয় | ⚠️ | QuranEnc-এর শর্ত (সূত্রসহ, বদল ছাড়া) UI-তে মেনে চলছে কিনা দেখা |
 | তাফসির (ইবনে কাসীর, আহসানুল বায়ান, আবু বকর যাকারিয়া) | `data/tafsir-groups.js` (index), text online | spa5k/tafsir_api v1.2.3 (MIT) | text online | ⚠️ | MIT শুধু ওই repo-র; মূল তাফসির প্রকাশকের অনুমতির প্রমাণ নেই |
 | হাদিস (ছয় কিতাব, ৩৪,৩২৯টি) | `data/hadith/` | Sunnah.com, HadithBD, Islamic Foundation (মিশ্র) | repo-তে আছে, APK-তে নেই | ⚠️ | record-wise উৎস জানা নেই; প্রতিটি উৎসের শর্ত দেখা |
@@ -51,3 +51,17 @@
 কোনো সারি ✅ করার আগে অনুমতির লেখা, link, তারিখ ও (ডেটার ক্ষেত্রে) upstream file-এর hash `docs/source/`-এ রাখুন।
 
 বিস্তারিত: `QURAN-DATA-PROVENANCE.md`, `MUSHAF-SOURCES.md`, `quranix-report-updated.txt`।
+
+
+## D. Tanzil-এর official Bengali translation terms — 2026-12-19
+
+Tanzil-এর official Translations Repository-তে Bengali **মুহিউদ্দীন খান / Muhiuddin Khan** তালিকাভুক্ত; edition ID হলো `bn.bengali`। Official terms অনুযায়ী:
+
+- অনুবাদগুলো non-commercial purpose-এ ব্যবহারের জন্য।
+- Commercial use হলে translator বা publisher-এর প্রয়োজনীয় permission নিতে হবে।
+- Tanzil-এর তালিকাভুক্ত অনুবাদ অন্য website-এ redistribute করা যাবে না, যদি না Tanzil Project সরাসরি অনুমতি দেয়।
+- তিনটির বেশি অনুবাদ ব্যবহার করলে Tanzil translation repository-তে link দিতে হবে।
+
+Sources: https://tanzil.net/trans/ (Muhiuddin Khan row and Terms of Use); https://tanzil.net/trans/log/bn.bengali (edition changelog); https://tanzil.net/docs/Translations_Resources (source collection overview).
+
+**Quranix decision:** current bundled translation remains blocked for public redistribution until direct written permission is obtained from Tanzil Project and any necessary translator/publisher rights holder. A local/CI-only copy for internal comparison does not grant distribution rights. The `fawazahmed0/quran-api` mirror is derivative and not an independent verification source. No Quran text was changed in this audit.
