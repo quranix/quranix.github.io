@@ -165,6 +165,7 @@ jobs:
           const mustExist = [
             'index.html', 'quran-data.js', 'manifest.json', 'sw.js', 'themes.json',
             'css/library.css', 'js/download-manager.js', 'js/apps.js', 'js/doqx.js',
+            'js/quran-reader.js', 'js/library.js', 'js/features.js',
             'libs/pdf.min.mjs', 'libs/pdf.worker.min.mjs',
             'libs/wasm/jbig2.wasm', 'libs/wasm/openjpeg.wasm', 'libs/wasm/qcms_bg.wasm',
             'fonts/noorehuda.ttf', 'fonts/hind-siliguri-300.woff', 'fonts/hind-siliguri-400.woff',
