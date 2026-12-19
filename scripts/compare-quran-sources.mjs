@@ -10,12 +10,13 @@ const PAIRS = [
   { key: 'ar', edition: 'quran-uthmani', url: 'https://api.alquran.cloud/v1/quran/quran-uthmani' },
   { key: 'bn', edition: 'bn.bengali', url: 'https://api.alquran.cloud/v1/quran/bn.bengali' }
 ];
-const MAX_SHOWN = 40;
+const MAX_SHOWN = 100;
 
 const sandbox = { window: {} };
 runInNewContext(await readFile(DATA, 'utf8'), sandbox);
 const app = sandbox.window.QURAN;
 assert.ok(app && Array.isArray(app.ar) && Array.isArray(app.bn), 'quran-data.js must expose Arabic and Bengali arrays');
+assert.ok(Array.isArray(app.meta) && app.meta.length === 114, 'quran-data.js must expose 114 surah metadata entries');
 
 const manifest = JSON.parse(await readFile(join(SNAP, 'manifest.json'), 'utf8'));
 assert.equal(manifest.schemaVersion, 1, 'Unsupported Quran source manifest schema');
@@ -62,15 +63,22 @@ for (const { key, edition, url } of PAIRS) {
   assert.equal(entry.ayahs, 6236, `${edition}: manifest ayah count is incorrect`);
 
   const localSurahs = app[key];
-  const result = { exact: 0, prefixOnly: 0, nfcOnly: 0, mismatches: [] };
+  const result = { exact: 0, prefixOnly: 0, nfcOnly: 0, whitespaceOnly: 0, mismatches: [] };
   if (surahs.length !== localSurahs.length) {
     result.mismatches.push({ ref: '-', note: `surah count ${localSurahs.length} vs ${surahs.length}` });
   }
 
   const sharedSurahCount = Math.min(surahs.length, localSurahs.length);
   for (let si = 0; si < sharedSurahCount; si += 1) {
-    const sourceAyahs = surahs[si].ayahs;
+    const sourceSurah = surahs[si];
+    const sourceAyahs = sourceSurah.ayahs;
     const localAyahs = localSurahs[si];
+    if (sourceSurah.number !== si + 1 || app.meta[si]?.n !== si + 1) {
+      result.mismatches.push({ ref: `${si + 1}`, note: `surah order mismatch (source ${sourceSurah.number}, app ${app.meta[si]?.n})` });
+    }
+    if (app.meta[si]?.count !== sourceAyahs.length) {
+      result.mismatches.push({ ref: `${si + 1}`, note: `metadata ayah count ${app.meta[si]?.count} vs source ${sourceAyahs.length}` });
+    }
     if (!Array.isArray(localAyahs) || sourceAyahs.length !== localAyahs.length) {
       result.mismatches.push({
         ref: `${si + 1}`,
@@ -80,8 +88,13 @@ for (const { key, edition, url } of PAIRS) {
     }
 
     for (let ai = 0; ai < sourceAyahs.length; ai += 1) {
-      const upstream = sourceAyahs[ai]?.text;
+      const sourceAyah = sourceAyahs[ai];
+      const upstream = sourceAyah?.text;
       const local = localAyahs[ai];
+      if (sourceAyah?.numberInSurah !== ai + 1) {
+        result.mismatches.push({ ref: `${si + 1}:${ai + 1}`, note: `source ayah order mismatch (${sourceAyah?.numberInSurah})` });
+        continue;
+      }
       if (typeof upstream !== 'string' || typeof local !== 'string') {
         result.mismatches.push({ ref: `${si + 1}:${ai + 1}`, note: 'non-string ayah text' });
       } else if (upstream === local) {
@@ -118,7 +131,7 @@ for (const { key, edition, url } of PAIRS) {
     sourceAyahs: sourceAyahCount,
     ...result
   };
-  console.log(`${key} vs ${edition}: exact ${result.exact}, first-ayah basmala-prefix ${result.prefixOnly}, NFC-only ${result.nfcOnly}, mismatch ${result.mismatches.length}`);
+  console.log(`${key} vs ${edition}: exact ${result.exact}, first-ayah basmala-prefix ${result.prefixOnly}, NFC-only ${result.nfcOnly}, whitespace-only ${result.whitespaceOnly}, mismatch ${result.mismatches.length}`);
   result.mismatches.slice(0, MAX_SHOWN).forEach(item => {
     console.log(`  ${item.ref}`, item.note || 'text differs (details are in the local compare-report.json)');
   });
