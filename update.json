@@ -225,19 +225,23 @@
       "bytes": 3629
     },
     {
+      "url": "./privacy.html",
+      "bytes": 13217
+    },
+    {
       "url": "./quran-data.js",
       "bytes": 3537706
     },
     {
       "url": "./sw.js",
-      "bytes": 19225
+      "bytes": 19245
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12066104,
+  "size_bytes": 12079341,
   "manifest_version": 2,
   "platforms": {
     "browser": {
