@@ -6,7 +6,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 191779
+      "bytes": 190970
     },
     {
       "url": "./css/library.css",
@@ -14,7 +14,7 @@
     },
     {
       "url": "./css/settings.css",
-      "bytes": 131396
+      "bytes": 130214
     },
     {
       "url": "./data/district.js",
@@ -162,7 +162,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 185703
+      "bytes": 185704
     },
     {
       "url": "./js/cloud-sync.js",
@@ -170,7 +170,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 248796
+      "bytes": 249430
     },
     {
       "url": "./js/doqx.js",
@@ -186,7 +186,7 @@
     },
     {
       "url": "./js/features.js",
-      "bytes": 205745
+      "bytes": 201148
     },
     {
       "url": "./js/library.js",
@@ -246,14 +246,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 19456
+      "bytes": 19221
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12085884,
+  "size_bytes": 12079696,
   "manifest_version": 2,
   "platforms": {
     "browser": {

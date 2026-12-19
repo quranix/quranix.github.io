@@ -609,7 +609,7 @@ function qxReaderStep(dir){
 
     // Prayer sub-tabs stay inside the same prayer menu.
     if (mode === "prayer") {
-      const prayerTabs = ["learn", "times", "qibla"];
+      const prayerTabs = ["learn", "times", "alerts"];
       const curPrayerTab = prayerTabs.indexOf(prayerSubTab);
       if (curPrayerTab >= 0) {
         const nextPrayerTab = prayerTabs[curPrayerTab + dir];

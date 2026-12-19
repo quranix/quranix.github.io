@@ -190,7 +190,6 @@
   --qx-main-soft: color-mix(in srgb, var(--qx-main-color) 12%, transparent);
   --qx-icon-color: var(--qx-text-color);
   --qx-icon-bg: var(--qx-tile-bg);
-  --qx-hero-chip: rgba(255,255,255,.18);
   --qx-colon-a: #ffffff;
   --qx-colon-b: #99f6e4;
   --qx-on-main: var(--qx-c-white);
@@ -278,7 +277,6 @@ html.qx-booting {
   --qx-main-soft: rgba(76,199,155,.16);
   --qx-icon-color: var(--qx-main-color);
   --qx-icon-bg: var(--qx-main-soft);
-  --qx-hero-chip: color-mix(in srgb, var(--qx-on-main) 14%, transparent);
   --qx-colon-a: #0a1625;
   --qx-colon-b: #0f766e;
   --qx-on-main: var(--qx-c-night-ink);
@@ -3094,31 +3092,7 @@ nav button[data-m="quran"] b {
   inset: -5px;
 }
 
-.qx-cal-wrap {position:relative; display:grid; place-items:center; width:calc(56px * var(--qx-scale)); height:calc(60px * var(--qx-scale)); color: var(--qx-on-main);}
-
-.qx-cal-date {
-  position:absolute; top:64%; left:50%; transform:translate(-50%,-50%);
-  font-size:calc(22px * var(--qx-scale)); font-weight:800; color:currentColor; line-height:1;
-  font-variant-numeric:tabular-nums;
-}
-
 /* With a date, the icon is a drawn calendar: thick top, two rings, date inside */
-.qx-cal-wrap:has(> .qx-cal-date) > .ms {visibility:hidden;}
-
-.qx-cal-wrap:has(> .qx-cal-date)::before {
-  content:""; position:absolute;
-  inset: calc(6px * var(--qx-scale)) calc(2px * var(--qx-scale)) 0;
-  border: 2.5px solid currentColor; border-radius: calc(11px * var(--qx-scale));
-  background: linear-gradient(currentColor, currentColor) top / 100% 30% no-repeat;
-}
-
-.qx-cal-wrap:has(> .qx-cal-date)::after {
-  content:""; position:absolute; top:0; left:calc(14px * var(--qx-scale));
-  width: calc(5px * var(--qx-scale)); height: calc(13px * var(--qx-scale));
-  border-radius: 3px; background: currentColor;
-  box-shadow: calc(22px * var(--qx-scale)) 0 0 currentColor;
-}
-
 html.qx-final-test .qx-debug {
   outline: 1px dashed #e65100;
 }

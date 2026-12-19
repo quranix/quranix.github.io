@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r9';
+const CACHE = 'quranix-v2.0.390-r10';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -280,15 +280,6 @@ self.addEventListener('message', event => {
     if (port) port.postMessage({ version: CACHE.match(/^quranix-(v\d+\.\d+\.\d+)/)?.[1] || '', cacheVersion: CACHE });
     return;
   }
-  if (event.data && event.data.type === 'QX_GET_CACHE') {
-    const port = event.ports && event.ports[0];
-    if (port) port.postMessage({ cache: CACHE });
-    return;
-  }
-  if (event.data && event.data.type === 'QX_SKIP_WAITING') {
-    self.skipWaiting();
-    return;
-  }
   if (!event.data || event.data.type !== 'QX_INSTALL_UPDATE') return;
   const reply = event.ports && event.ports[0];
   if (qxUpdateInProgress) {
@@ -419,6 +410,7 @@ self.addEventListener('message', event => {
       await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
       await cache.put(UPDATE_APPROVED_MARKER, new Response('1'));
       if (qxIsActive()) await cleanOldCaches();
+      else await self.skipWaiting();
       if (reply) reply.postMessage({ ok: true, count: updated.size });
     } catch (error) {
       if (!preserveExistingCache) await caches.delete(CACHE);
