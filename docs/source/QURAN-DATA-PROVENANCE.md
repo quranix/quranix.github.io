@@ -107,4 +107,6 @@ The raw upstream JSON files were used only inside the CI runner and were not com
 
 Unicode-only diagnostics on the Bengali mismatches show several unexpected upstream code points in the returned translation, including U+A9A3 (Javanese letter DA MAHAPRANA), U+07A6 (Thaana ABAFILI), U+02E6 (modifier letter high tone bar), U+06E6 (Arabic small yeh), U+0360 (combining double tilde) and U+003F (question mark). These observations do not establish whether the API edition is corrupt or differs from the intended edition; they do establish that blindly copying the API response into Quranix would be unsafe. Review each affected ayah against a rights-cleared authoritative source.
 
+The 51 Bengali mismatches also have a useful historical intersection: all 27 ayahs in the recovered 2026-11 corruption-repair set are among these 51 mismatches; the other 24 are outside that historical repair set (2:138, 3:97, 3:156, 4:11, 5:64, 6:99, 6:151, 7:181, 9:28, 9:86, 11:79, 16:5, 17:111, 18:95, 22:41, 24:60, 26:211, 27:19, 27:64, 37:35, 40:3, 46:15, 59:23, 65:6). This does not prove that all 27 app forms are correct or that the other 24 are errors; it shows that `bn.bengali` cannot be treated as a drop-in canonical master without an ayah-by-ayah source review.
+
 No content in `quran-data.js` was changed by this comparison.
