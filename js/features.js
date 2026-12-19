@@ -424,7 +424,7 @@
     });
     var channel = new MessageChannel();
     var result = await new Promise(function(resolve, reject){
-      var timer = setTimeout(function(){ reject(new Error('আপডেটের উত্তর পাওয়া যায়নি।')); }, 120000);
+      var timer = setTimeout(function(){ channel.port1.close(); reject(new Error('আপডেটের উত্তর পাওয়া যায়নি।')); }, 120000);
       channel.port1.onmessage = function(event){
         var data = event.data || {};
         if (data.type === 'progress') {
@@ -444,6 +444,7 @@
         worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files, totalBytes: updateBytes(manifest) }, [channel.port2]);
       } catch(error) {
         clearTimeout(timer);
+        channel.port1.close();
         reject(error);
       }
     });
