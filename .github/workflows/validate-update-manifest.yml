@@ -27,6 +27,12 @@ on:
       - "sw.js"
       - "index.html"
       - "scripts/validate-update-manifest.mjs"
+      - "scripts/validate-repository-consistency.mjs"
+      - "scripts/validate-quran-data.mjs"
+      - "scripts/validate-theme-contrast.mjs"
+      - "quran-data.js"
+      - "themes.json"
+      - "css/**"
       - "package.json"
       - ".github/workflows/validate-update-manifest.yml"
   workflow_dispatch:
