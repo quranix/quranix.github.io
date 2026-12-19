@@ -1,6 +1,6 @@
 # Content sources and permissions
 
-**Last checked:** 2026-12-18 (repo `main`, v2.0.386)
+**Last checked:** 2026-12-19 (repo `main`, v2.0.390)
 
 এই তালিকায় শুধু repo-র প্রমাণ থেকে যা জানা যায় তা আছে। এটি আইনি ছাড়পত্র নয়।
 
@@ -10,8 +10,8 @@
 
 | Content | Where | Source | Distribution | Status | Next action |
 |---|---|---|---|---|---|
-| আরবি Quran text | `quran-data.js` | alquran.cloud (Tanzil text হতে পারে, edition অনিশ্চিত) | bundled | ⚠️ | exact edition ও snapshot নিশ্চিত করা; Tanzil হলে link ও attribution app-এ দেখানো |
-| বাংলা অনুবাদ (মুহিউদ্দীন খান) | `quran-data.js` | alquran.cloud / Tanzil `bn.bengali` | bundled (repo, PWA, APK) | ❌ | Tanzil-এর terms অনুযায়ী redistribution-এ লিখিত অনুমতি লাগে; অনুমতি নিন, নয়তো অনুবাদ বদলান |
+| আরবি Quran text | `quran-data.js` | alquran.cloud; live `quran-uthmani` comparison-এ 6,235 exact + 1 whitespace-only | bundled | ⚠️ | original import-এর exact edition/source chain নিশ্চিত করা; Tanzil হলে link ও attribution app-এ দেখানো (hash: `QURAN-DATA-PROVENANCE.md`) |
+| বাংলা অনুবাদ (মুহিউদ্দীন খান) | `quran-data.js` | original source chain অনিশ্চিত; live `bn.bengali` comparison-এ 51 ayah mismatch ও অস্বাভাবিক Unicode code point | bundled (repo, PWA, APK) | ❌ | exact edition/source নিশ্চিত করুন; Tanzil-এর terms অনুযায়ী redistribution-এ লিখিত অনুমতি লাগে; অনুমতি নিন, নয়তো অনুবাদ বদলান |
 | বাংলা অনুবাদ (ডঃ আবু বকর যাকারিয়া) | online fetch | QuranEnc | শুধু online, bundled নয় | ⚠️ | QuranEnc-এর শর্ত (সূত্রসহ, বদল ছাড়া) UI-তে মেনে চলছে কিনা দেখা |
 | তাফসির (ইবনে কাসীর, আহসানুল বায়ান, আবু বকর যাকারিয়া) | `data/tafsir-groups.js` (index), text online | spa5k/tafsir_api v1.2.3 (MIT) | text online | ⚠️ | MIT শুধু ওই repo-র; মূল তাফসির প্রকাশকের অনুমতির প্রমাণ নেই |
 | হাদিস (ছয় কিতাব, ৩৪,৩২৯টি) | `data/hadith/` | Sunnah.com, HadithBD, Islamic Foundation (মিশ্র) | repo-তে আছে, APK-তে নেই | ⚠️ | record-wise উৎস জানা নেই; প্রতিটি উৎসের শর্ত দেখা |
