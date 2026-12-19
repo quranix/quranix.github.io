@@ -9,7 +9,7 @@
 - **Quran data:** Git history থেকে আগের ২৭-entry corruption set শনাক্ত এবং বর্তমান main-এ সংশোধিত form যাচাই হয়েছে। কিন্তু clean authoritative Bengali source snapshot-এর সঙ্গে পূর্ণ comparison এখনো বাকি; তাই Task 01 সম্পূর্ণ নয়।
 - **Translation provenance/license:** AlQuran Cloud ও Tanzil-এর terms পর্যালোচনায় Bengali Muhiuddin Khan translation-এর bundled redistribution permission নিশ্চিত হয়নি। লিখিত permission/provenance evidence এখনো বাকি (Task 02)।
 - **Quran source comparison:** Fetch/compare scripts-এ raw snapshot hash/size verification আছে; dedicated CI workflow যোগ হয়েছে। Live upstream comparison চালানো হয়েছে, কিন্তু পাঠে mismatch থাকায় check fail করেছে। Raw Bengali translation snapshot public repo/artifact-এ রাখা হয়নি, কারণ redistribution permission নিশ্চিত নয় (Task 02–04).
-- **Release metadata:** 2.0.390-এর update manifest/repository consistency validation CI run 176-এ চলছে; pass না দেখা পর্যন্ত Task 05–06 সম্পন্ন বলা হচ্ছে না। Full `npm test` ও Android APK workflow-ও যাচাইাধীন (Task 07).
+- **Release metadata:** 2.0.390-এর update manifest ও repository consistency validation CI run 176-এ pass করেছে। Full Android APK workflow ও runtime/device verification বাকি (Task 07).
 - **Library backup boundary:** JSON backup-এ Library metadata থাকে, কিন্তু IndexedDB-র original file blobs থাকে না। UI/documentation warning সম্পন্ন; separate file-archive workflow ভবিষ্যৎ কাজ (Task 16 implementation done; runtime R11 pending).
 - **Runtime acceptance:** Source-level fixes/guards-এর বাস্তব browser/device verification এখনো হয়নি; নিচের R01–R12 এবং সংশ্লিষ্ট numbered acceptance tests pending.
 
@@ -23,7 +23,7 @@
 - [ ] **03.** Quran data-এর reproducible generation workflow সম্পূর্ণ করা: নির্দিষ্ট source snapshot, transformation script, deterministic output এবং source-to-output validation।
   - **Progress (2026-12-19):** `scripts/fetch-quran-sources.mjs`-এ timeout, upstream schema/ayah checks, raw-byte SHA-256 manifest ও atomic writes যোগ হয়েছে। `scripts/compare-quran-sources.mjs` manifest/hash/byte count এবং 114/6,236 counts যাচাই করে। Dedicated CI workflow-ও যোগ হয়েছে। প্রথম live comparison-এ Arabic `quran-uthmani`: 6,235 exact, 1 mismatch (1:1); Bengali `bn.bengali`: 6,185 exact, 51 mismatch; NFC-only ও basmala-prefix classification—দুটিই 0। Source hashes: Arabic `0df03e1d6da4fc8138208fec1688f2b416f0dd4ebbd514179f3e5e0fbaf4195f`; Bengali `1f77ff20c1b1fcbef24fbab1265257fe34dc035934a876ccd11221272333218a`. Raw snapshots public repo/artifact-এ রাখা হয়নি।
 - [ ] **04.** Generation workflow থেকে তৈরি data-এর surah/ayah alignment, Arabic ও Bengali text integrity এবং মোট ৬,২৩৬ আয়াত যাচাই করা। Structural validator একা অনুবাদের পাঠ-শুদ্ধতা বা ২৭টি corruption যাচাই করে না।
-  - **Progress (2026-12-19):** Structural validator (`npm run validate:quran`) Android CI run 340-এ pass করেছে। Source comparison আলাদা CI job-এ চালানো হয়েছে; 52টি text mismatch-এর কারণে job fail করেছে। Mismatch review ও exact source/version/rights resolution ছাড়া `quran-data.js`-এ কোনো text পরিবর্তন করা হবে না।
+  - **Progress (2026-12-19):** Structural validator (`npm run validate:quran`) Android CI run 340-এ pass করেছে। Source comparison আলাদা CI job-এ চালানো হয়েছে; Arabic-এর 1:1 পার্থক্য whitespace-only হিসেবে চিহ্নিত, কিন্তু Bengali-তে 51টি text mismatch আছে। Mismatch review ও exact source/version/rights resolution ছাড়া `quran-data.js`-এ কোনো text পরিবর্তন করা হবে না।
 
 ### 2. Release metadata — একেবারে শেষে, একবার
 
@@ -155,7 +155,7 @@
 - [ ] **PR-1. বাংলা অনুবাদ (মুহিউদ্দীন খান):** Tanzil/উৎসের লিখিত redistribution অনুমতি নিন, নয়তো অনুমোদিত অনুবাদ দিয়ে বদলান (Task 02-এর অংশ)।
 - [ ] **PR-2. বাংলা পূর্ণ সূরা অডিও (১১৪টি mp3):** রেকর্ডিংয়ের উৎস অজানা (ID3-তে কিছু নেই)। উৎস খুঁজে অনুমতি নিন; না পেলে সরান বা বদলান। অ্যাপ `audio/` থেকে download করে, তাই সরালে download feature-ও বদলাতে হবে।
 - [ ] **PR-3. Privacy policy:** `privacy.html` root-এ তুলুন (`https://quranix.github.io/privacy.html`), email বসান, location ও data-সংক্রান্ত বাক্য নিজে যাচাই করুন।
-- [ ] **PR-4. Settings-এ Privacy Policy link:** অ্যাপের ভেতর থেকে policy পাতায় যাওয়ার link।
+- [x] **PR-4. Settings-এ Privacy Policy link:** Settings-এ Privacy Policy row যোগ হয়েছে; policy page-এ অ্যাপে ফেরার link-ও আছে। Android/PWA runtime navigation test বাকি (PR-5).
 
 ### P1 — Release-এর আগে করা উচিত
 
