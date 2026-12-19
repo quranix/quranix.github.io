@@ -1,4 +1,4 @@
-# Quranix v2.0.365 — Consolidated Pending Tasks
+# Quranix v2.0.389 — Consolidated Pending Tasks
 
 **Scope:** অডিও ও হাদিসের কাজ বাদ। PWA, UI, Android APK, Notification, Offline, Quran data integrity, Backup/Restore এবং Runtime verification অন্তর্ভুক্ত।
 
@@ -28,7 +28,7 @@
 ### 2. Release metadata — একেবারে শেষে, একবার
 
 - [ ] **05.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size।
-- [ ] **06.** এরপর `npm run validate:update` চালিয়ে manifest file size, total size, CORE_ASSETS coverage, path এবং HTML/SW/Android version alignment pass করানো।
+- [x] **06.** 2.0.389-এর `npm run validate:update` ও repository consistency validation CI run 171-এ pass করেছে।
 - [ ] **07.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
 
 **কঠোর নিয়ম:** Task 05-এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না। Task 05 ও 06 পরপর একবারই হবে, যদি না পরে source/asset পরিবর্তন বাধ্যতামূলক হয়।
