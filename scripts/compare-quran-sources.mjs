@@ -111,6 +111,8 @@ for (const { key, edition, url } of PAIRS) {
         result.prefixOnly += 1;
       } else if (upstream.normalize('NFC') === local.normalize('NFC')) {
         result.nfcOnly += 1;
+      } else if (upstream.replace(/\s+/g, ' ').trim() === local.replace(/\s+/g, ' ').trim()) {
+        result.whitespaceOnly += 1;
       } else {
         const at = firstDiff(upstream, local);
         result.mismatches.push({
