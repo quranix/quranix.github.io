@@ -139,16 +139,60 @@
     }).catch(function(){});
   }
 
-  var appUpdateState = { manifest:null, available:false, registration:null, currentVersion:'', targetVersion:'', targetVersionCode:0, error:'', androidAppInfo:null, revisionUpdateInProgress:false };
+  var appUpdateState = { manifest:null, available:false, registration:null, currentVersion:'', targetVersion:'', targetVersionCode:0, error:'', androidAppInfo:null, waitingWorker:null, revisionUpdateInProgress:false };
+  var qxReloadOnControllerChange = false;
+  var qxControllerReloaded = false;
   function appVersion(){ return appUpdateState.currentVersion || ''; }
-  function readWorkerVersion(worker){
+  function readWorkerCacheName(worker){
     if (!worker) return Promise.resolve('');
     return new Promise(function(resolve){
       var channel = new MessageChannel();
-      var timer = setTimeout(function(){ channel.port1.close(); resolve(''); }, 2500);
-      channel.port1.onmessage = function(event){ clearTimeout(timer); channel.port1.close(); resolve(event.data && event.data.version ? String(event.data.version).replace(/^v/,'') : ''); };
-      try { worker.postMessage({type:'QX_GET_VERSION'}, [channel.port2]); } catch(error){ clearTimeout(timer); channel.port1.close(); resolve(''); }
+      var finished = false;
+      var timer = setTimeout(function(){ finish(''); }, 1000);
+      function finish(cacheName){
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        channel.port1.close();
+        resolve(cacheName || '');
+      }
+      channel.port1.onmessage = function(event){
+        finish(event.data && event.data.cache ? String(event.data.cache) : '');
+      };
+      try {
+        worker.postMessage({type:'QX_GET_CACHE'}, [channel.port2]);
+      } catch(error) {
+        finish('');
+      }
     });
+  }
+  function parseCacheVersion(cacheName){
+    var match = String(cacheName || '').match(/v(\d+)\.(\d+)\.(\d+)(?:-r(\d+))?/);
+    if (!match) return null;
+    return {
+      version: match[1] + '.' + match[2] + '.' + match[3],
+      revision: Number(match[4] || 0)
+    };
+  }
+  async function findCurrentAppCacheName(waitingCacheName){
+    try {
+      var names = await caches.keys();
+      var appCaches = names.filter(function(name){
+        return name.startsWith('quranix-v') && name !== waitingCacheName && !!parseCacheVersion(name);
+      });
+      return appCaches.length ? appCaches[appCaches.length - 1] : '';
+    } catch(error) {
+      return '';
+    }
+  }
+  function requestWorkerActivation(worker){
+    if (!worker) return false;
+    try {
+      worker.postMessage({type:'QX_SKIP_WAITING'});
+      return true;
+    } catch(error) {
+      return false;
+    }
   }
   async function fetchPublishedVersion(){
     var url = qxIsNativeAndroidApp() ? 'https://raw.githubusercontent.com/quranix/quranix.github.io/main/sw.js' : './sw.js';
@@ -267,6 +311,8 @@
       var published=results[1];
       appUpdateState.manifest=manifest; appUpdateState.registration=registration||appUpdateState.registration;
       appUpdateState.targetVersion=published.version; appUpdateState.targetVersionCode=published.versionCode;
+      appUpdateState.waitingWorker=null;
+      appUpdateState.available=false;
       if(nativeAndroid){
         var android=manifest.platforms&&manifest.platforms.android, cap=window.Capacitor, updater=cap&&cap.Plugins&&cap.Plugins.QuranixAppUpdate;
         if(!android||android.update_mode!=='apk'||android.delivery!=='separate_apk') throw new Error('Android APK update তথ্য পাওয়া যায়নি।');
@@ -277,22 +323,32 @@
         appUpdateState.available=published.versionCode>Number(installed.versionCode);
       }else{
         appUpdateState.androidAppInfo=null;
-        appUpdateState.currentVersion=await readWorkerVersion(registration&&registration.active);
-        // Only a semantic app-version change needs user confirmation.
-        // Cache-revision-only updates are applied silently through the same verified updater.
-        appUpdateState.available=!!(appUpdateState.currentVersion &&
-          compareVersions(appUpdateState.currentVersion,published.version)<0);
+        appUpdateState.currentVersion='';
         var waitingWorker=registration&&(registration.waiting||
-          (registration.installing&&registration.installing.state==='installed'));
-        if(waitingWorker && appUpdateState.currentVersion &&
-            compareVersions(appUpdateState.currentVersion,published.version)===0 &&
-            !appUpdateState.revisionUpdateInProgress){
-          appUpdateState.revisionUpdateInProgress=true;
-          applyAppUpdate(registration,manifest).catch(function(error){
-            console.warn('Quranix cache revision update failed',error);
-          }).finally(function(){
-            appUpdateState.revisionUpdateInProgress=false;
-          });
+          (registration.installing&&registration.installing.state==='installed'?registration.installing:null));
+        appUpdateState.waitingWorker=waitingWorker||null;
+        if(waitingWorker){
+          var waitingCacheName=await readWorkerCacheName(waitingWorker);
+          var waitingVersion=parseCacheVersion(waitingCacheName);
+          if(waitingCacheName&&waitingVersion){
+            var currentCacheName=await findCurrentAppCacheName(waitingCacheName);
+            var currentVersion=parseCacheVersion(currentCacheName);
+            if(currentVersion){
+              appUpdateState.currentVersion=currentVersion.version;
+              appUpdateState.targetVersion=waitingVersion.version;
+              var versionComparison=compareVersions(waitingVersion.version,currentVersion.version);
+              if(versionComparison===0&&waitingCacheName!==currentCacheName&&!appUpdateState.revisionUpdateInProgress){
+                appUpdateState.revisionUpdateInProgress=true;
+                applyAppUpdate(registration,manifest,false).catch(function(error){
+                  console.warn('Quranix cache revision update failed',error);
+                }).finally(function(){
+                  appUpdateState.revisionUpdateInProgress=false;
+                });
+              }else if(versionComparison>0){
+                appUpdateState.available=true;
+              }
+            }
+          }
         }
       }
       appUpdateState.error=''; setAppUpdateMenu();
@@ -390,9 +446,8 @@
       registration.addEventListener('updatefound', onFound);
       if (registration.installing) watch(registration.installing);
       if (typeof registration.update === 'function') {
-        // No new worker found: the new one may already be active (app was closed before Update).
         registration.update().then(function(){
-          if (!registration.installing && !registration.waiting) finish(registration.active);
+          if (!registration.installing && !registration.waiting) finish(null);
         }).catch(function(){});
       }
     });
@@ -409,8 +464,8 @@
     button.setAttribute('aria-label', percent === null ? 'আপডেট হচ্ছে' : 'আপডেট হচ্ছে ' + percent + ' শতাংশ');
   }
 
-  /* Sends the file list to the waiting worker and reloads when the new version activates; throws an error on failure */
-  async function applyAppUpdate(registration, manifest){
+  /* Downloads and verifies the new cache before asking the waiting worker to activate. */
+  async function applyAppUpdate(registration, manifest, showProgress){
     var worker = await waitForWaitingWorker(registration);
     if (!worker) throw new Error('আপডেট প্রস্তুত হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
     var files = updateFiles(manifest).map(function(file){
@@ -419,20 +474,19 @@
     }).filter(function(file){ return !!file && file.url.length > 0; });
     if (!files.length) throw new Error('আপডেটের ফাইল তালিকা খালি।');
 
-    var controllerChanged = worker.state === 'activated' ? Promise.resolve() : new Promise(function(resolve){
-      navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
-    });
     var channel = new MessageChannel();
     var result = await new Promise(function(resolve, reject){
-      var timer = setTimeout(function(){ reject(new Error('আপডেটের উত্তর পাওয়া যায়নি।')); }, 120000);
+      var timer = setTimeout(function(){ channel.port1.close(); reject(new Error('আপডেটের উত্তর পাওয়া যায়নি।')); }, 120000);
       channel.port1.onmessage = function(event){
         var data = event.data || {};
         if (data.type === 'progress') {
-          renderAppUpdateProgress(document.getElementById('qxAppUpdateNow'), data.loaded, data.totalBytes);
-          var progressStatus = document.getElementById('qxAppUpdateStatus');
-          if (progressStatus) {
-            var fileLabel = data.fileIndex && data.fileCount ? ' · ফাইল ' + data.fileIndex + '/' + data.fileCount : '';
-            progressStatus.textContent = fileLabel ? 'ডাউনলোড হচ্ছে' + fileLabel : 'ফাইল ডাউনলোড হচ্ছে…';
+          if (showProgress) {
+            renderAppUpdateProgress(document.getElementById('qxAppUpdateNow'), data.loaded, data.totalBytes);
+            var progressStatus = document.getElementById('qxAppUpdateStatus');
+            if (progressStatus) {
+              var fileLabel = data.fileIndex && data.fileCount ? ' · ফাইল ' + data.fileIndex + '/' + data.fileCount : '';
+              progressStatus.textContent = fileLabel ? 'ডাউনলোড হচ্ছে' + fileLabel : 'ফাইল ডাউনলোড হচ্ছে…';
+            }
           }
           return;
         }
@@ -441,17 +495,20 @@
         resolve(data);
       };
       try {
-        worker.postMessage({ type: 'QX_INSTALL_UPDATE', files: files, totalBytes: updateBytes(manifest) }, [channel.port2]);
+        worker.postMessage({ type:'QX_INSTALL_UPDATE', files:files, totalBytes:updateBytes(manifest) }, [channel.port2]);
       } catch(error) {
         clearTimeout(timer);
+        channel.port1.close();
         reject(error);
       }
     });
     if (!result.ok) throw new Error(result.error || 'আপডেট সম্পন্ন হয়নি। পুরোনো সংস্করণ অক্ষত আছে।');
-    var status = document.getElementById('qxAppUpdateStatus');
-    if (status) status.textContent = 'আপডেট সম্পন্ন। অ্যাপ চালু হচ্ছে...';
-    await Promise.race([controllerChanged, new Promise(function(resolve){ setTimeout(resolve, 10000); })]);
-    window.location.reload();
+    if (!requestWorkerActivation(worker)) throw new Error('আপডেট প্রস্তুত, কিন্তু Service Worker সক্রিয় করা যায়নি।');
+    if (showProgress) {
+      var status = document.getElementById('qxAppUpdateStatus');
+      if (status) status.textContent = 'আপডেট সম্পন্ন। অ্যাপ চালু হচ্ছে...';
+    }
+    return true;
   }
 
   async function installAppUpdate(){
@@ -484,7 +541,7 @@
       return;
     }
     button.disabled = true;
-    renderAppUpdateProgress(button, 0, 0);
+    qxReloadOnControllerChange = true;
     if (status) status.textContent = 'ফাইলগুলো ডাউনলোড ও যাচাই করা হচ্ছে।';
     try {
       var registration = appUpdateState.registration;
@@ -492,8 +549,9 @@
         registration = await navigator.serviceWorker.getRegistration();
       }
       if (!registration) throw new Error('এই ব্রাউজারে অ্যাপ আপডেট সমর্থিত নয়।');
-      await applyAppUpdate(registration, manifest);
+      await applyAppUpdate(registration, manifest, true);
     } catch(error) {
+      qxReloadOnControllerChange = false;
       if (status) status.textContent = error && error.message ? error.message : 'আপডেট করা যায়নি।';
       button.disabled = false;
       button.style.setProperty('--qx-update-progress', '0%');
@@ -526,6 +584,15 @@
     });
     return qxSwRegistrationPromise;
   };
+
+  // Reload only after the user explicitly accepts an app-version update.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (!qxReloadOnControllerChange || qxControllerReloaded) return;
+      qxControllerReloaded = true;
+      window.location.reload();
+    });
+  }
 
   // Existing registrations are only read here; the worker script is checked after the user taps Update.
   if (!qxIsNativeAndroidApp() && 'serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
