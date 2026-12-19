@@ -162,15 +162,15 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 517717
+      "bytes": 520660
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 30372
+      "bytes": 30845
     },
     {
       "url": "./js/core.js",
-      "bytes": 246469
+      "bytes": 248147
     },
     {
       "url": "./js/doqx.js",
@@ -226,14 +226,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 19202
+      "bytes": 19199
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12051095,
+  "size_bytes": 12056186,
   "manifest_version": 2,
   "platforms": {
     "browser": {
@@ -254,5 +254,5 @@
       "sha256": null
     }
   },
-  "app_version": "2.0.386"
+  "app_version": "2.0.387"
 }

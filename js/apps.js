@@ -309,6 +309,21 @@ function handleBackNavigation(){
     }
     return true;
   }
+  if (typeof qxNav.subBack === "function") {
+    const stepBack = qxNav.subBack;
+    qxNav.subBack = null;
+    let handled = false;
+    try { handled = stepBack() !== false; } catch(e){}
+    if (handled) {
+      // back action already popped the history entry, so put this page's entry back
+      if (qxNav.moreChildPushed) {
+        try { history.pushState({ qx: "more-child" }, ""); } catch(e){}
+      } else if (mode !== "quran") {
+        qxNav.pushMode();
+      }
+      return true;
+    }
+  }
   if (qxNav.moreChildPushed && mode !== "more") {
     qxNav.moreChildPushed = false;
     _origSetMode("more");
@@ -338,7 +353,11 @@ var qxNav = {
   modePushed: false,
   moreChildPushed: false,
   moreScrollY: 0,
-  overlays: function(){ return document.querySelectorAll(this.overlaySelector); },
+  // Popups tracked only for Back (kept out of overlaySelector so swipe-dismiss logic is unchanged)
+  extraSelector: ".qx-picker-overlay, .qx-lib-col-modal-overlay, .ww-sheet",
+  // Optional step-back handler for sub-views (e.g. library reader -> library list)
+  subBack: null,
+  overlays: function(){ return document.querySelectorAll(this.overlaySelector + ", " + this.extraSelector); },
   restoreMoreScroll: function(){
     const y = this.moreScrollY || 0;
     requestAnimationFrame(function(){ window.scrollTo(0, y); });
@@ -349,6 +368,11 @@ var qxNav = {
     const el = list[list.length - 1];
     if (el.id === "gridPopupOverlay" || el.classList.contains("hijri-info-overlay")) el.classList.remove("open");
     else if (el.classList.contains("qx-mushaf-overlay") && typeof window.qxCloseMushaf === "function") window.qxCloseMushaf();
+    else if (el.classList.contains("qx-picker-overlay")) {
+      // Same path as a backdrop tap, so the picker cleans up its own listeners
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      setTimeout(function(){ if (el.isConnected) el.remove(); }, 300);
+    }
     else el.remove();
     return true;
   },
@@ -444,6 +468,7 @@ window.addEventListener("popstate", (e) => {
 
 const _origSetMode = setMode;
 setMode = function(m){
+  qxNav.subBack = null;
   const moreChildModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","tracker","saved","hadith","hijri"];
   const isMoreChild = moreChildModes.indexOf(m) !== -1 ||
     (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
@@ -1899,6 +1924,28 @@ function qxBuildBackupData(){
 }
 window.qxGetBackupJson = function(){ return JSON.stringify(qxBuildBackupData(), null, 2); };
 
+// Save a file into the phone's Downloads folder (APK only). Returns true when saved.
+window.qxSaveToDownloads = async function(name, mime, data, isBase64){
+  const cap = window.Capacitor, P = cap && cap.Plugins;
+  if (!P || !P.Filesystem || !P.QuranixFileSave || typeof cap.isPluginAvailable !== "function" ||
+      !cap.isPluginAvailable("QuranixFileSave")) return false;
+  try {
+    const opts = { path: name, data: data, directory: "CACHE" };
+    if (!isBase64) opts.encoding = "utf8";
+    const saved = await P.Filesystem.writeFile(opts);
+    await P.QuranixFileSave.saveToDownloads({ uri: saved.uri, name: name, mime: mime });
+    return true;
+  } catch(e) { return false; }
+};
+window.qxBlobToBase64 = function(blob){
+  return new Promise(function(resolve, reject){
+    const reader = new FileReader();
+    reader.onload = function(){ resolve(String(reader.result || "").split(",")[1] || ""); };
+    reader.onerror = function(){ reject(reader.error || new Error("read failed")); };
+    reader.readAsDataURL(blob);
+  });
+};
+
 async function exportUserBackup(){
   const text = window.qxGetBackupJson();
   if(new Blob([text]).size > QX_BACKUP_MAX_BYTES){
@@ -1906,6 +1953,10 @@ async function exportUserBackup(){
     return;
   }
   const fname = `quranix-backup-${todayStr()}.json`;
+  if (await window.qxSaveToDownloads(fname, "application/json", text, false)) {
+    showToast("ব্যাকআপ Downloads ফোল্ডারে সংরক্ষিত: " + fname);
+    return;
+  }
   const CapP = window.Capacitor && window.Capacitor.Plugins;
   if (CapP && CapP.Filesystem && CapP.Share) {
     try {
@@ -3461,8 +3512,10 @@ function qxHandleShareTarget(){
   }
   function setActiveHit(hits, idx, countEl){ hits.forEach(function(h){ h.classList.remove('active'); }); if(!hits.length){ if(countEl) countEl.textContent='0/0'; return -1; } if(idx<0) idx=hits.length-1; if(idx>=hits.length) idx=0; var active=hits[idx]; active.classList.add('active'); active.scrollIntoView({block:'center', behavior:'smooth'}); if(countEl) countEl.textContent=(idx+1)+'/'+hits.length; return idx; }
 
+  // Back from a reader or stats page returns to the library list
+  function libStepBack(){ window.renderLibrary(); return true; }
   function openTxtReader(meta, text, isMd){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name);
+    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-txt";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name;
@@ -3494,7 +3547,7 @@ function qxHandleShareTarget(){
   }
 
   function openPdfReader(meta, blob){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name);
+    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-pdf";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name;
@@ -3511,7 +3564,7 @@ function qxHandleShareTarget(){
   }
 
   async function openEpubReader(meta, file){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name);
+    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-epub";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name+" · লোড হচ্ছে…";
@@ -3567,7 +3620,7 @@ function qxHandleShareTarget(){
   }
 
   function openAudioReader(meta, blob){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name);
+    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-audio";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar"; var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name; wrap.appendChild(toolbar);
     var playerBox=document.createElement("div"); playerBox.className="qx-lib-audio-box"; var audio=document.createElement("audio"); audio.controls=true; audio.style.width="100%"; var url=URL.createObjectURL(blob); audio.src=url; var info=document.createElement("div"); info.className="qx-lib-audio-info"; info.textContent=fmtSize(meta.size)+" · "+kindLabel(meta.kind); playerBox.appendChild(audio); playerBox.appendChild(info);
@@ -3651,7 +3704,7 @@ function qxHandleShareTarget(){
 
   window.qxLibraryShowStats = function(){
     var appEl=ensureApp(); if(!appEl) return;
-    showOther("লাইব্রেরি পরিসংখ্যান");
+    showOther("লাইব্রেরি পরিসংখ্যান"); qxNav.subBack=libStepBack;
     var s=computeStats();
     var list=libList(); var cols=colList(); var notes=noteMap();
     var wrap=document.createElement("div"); wrap.className="qx-lib-page";
@@ -3712,6 +3765,7 @@ function qxHandleShareTarget(){
 
   window.renderLibrary = function(){
     var appEl=ensureApp(); if(!appEl) return;
+    qxNav.subBack=null;
     showOther("লাইব্রেরি");
     var list=libList();
     var cols=colList();
@@ -5450,7 +5504,7 @@ window.openAyahCard = function(label, ar, bn){
   box.querySelector('#acClose').onclick=function(){ ov.remove(); };
   ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
   async function toBlob(){ return new Promise(function(res){ canvas.toBlob(res, 'image/png'); }); }
-  box.querySelector('#acDl').onclick=async function(){ var blob=await toBlob(); if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; } var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='quranix-ayah.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(url); }, 800); if(typeof showToast==='function') showToast('ছবি ডাউনলোড হয়েছে'); };
+  box.querySelector('#acDl').onclick=async function(){ var blob=await toBlob(); if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; } try{ var b64=await window.qxBlobToBase64(blob); if(b64 && await window.qxSaveToDownloads('quranix-ayah-'+Date.now()+'.png','image/png',b64,true)){ if(typeof showToast==='function') showToast('ছবি Downloads ফোল্ডারে সংরক্ষিত'); return; } }catch(e){} var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='quranix-ayah.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(url); }, 800); if(typeof showToast==='function') showToast('ছবি ডাউনলোড হয়েছে'); };
   box.querySelector('#acShare').onclick=async function(){
     var blob=await toBlob();
     if(!blob){ if(typeof showToast==='function') showToast('ছবি তৈরি হয়নি'); return; }

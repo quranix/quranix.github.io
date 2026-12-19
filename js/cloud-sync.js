@@ -375,6 +375,11 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       toast("Google Drive Backup Restore সম্পন্ন হয়েছে।");
     }finally{busy=false;emit();}
   }
+  async function confirmSignOut(){
+    const msg="সাইন আউট করবেন? আপনার ফোনের সংরক্ষিত ডেটা মুছবে না।";
+    if(typeof window.qxConfirmAsync==="function") return await window.qxConfirmAsync(msg,{title:"সাইন আউট",okLabel:"সাইন আউট"});
+    return window.confirm(msg);
+  }
   async function signOut(){
     try{
       if(isNative()){
@@ -433,6 +438,7 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       out.type="button";
       out.disabled=busy;
       out.onclick=async()=>{
+        if(!(await confirmSignOut())) return;
         out.disabled=true;
         try{ await signOut(); }
         catch(e){ toast(e.message||"Sign out ব্যর্থ হয়েছে।"); }
@@ -568,6 +574,7 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       out.textContent="Google Account বিচ্ছিন্ন করুন";
       out.disabled=busy;
       out.onclick=async()=>{
+        if(!(await confirmSignOut())) return;
         try{await signOut();}
         catch(e){toast(e.message||"Sign out ব্যর্থ হয়েছে।");}
         render(container);

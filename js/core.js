@@ -2242,6 +2242,17 @@ function gpsNearestPlace(lat, lng){
   }
   return (best && best.km <= 150) ? best : null;
 }
+// Show one clear GPS failure message (note + toast) and reset the location select.
+function qxGpsFail(status, err){
+  const raw = String((err && (err.message || err.errorMessage)) || err || "");
+  let msg;
+  if ((err && err.code === 1) || /denied|permission/i.test(raw)) msg = "লোকেশনের অনুমতি দেওয়া হয়নি। ফোনের সেটিংসে অ্যাপের অনুমতি থেকে লোকেশন চালু করুন, অথবা তালিকা থেকে শহর বেছে নিন।";
+  else if (/timeout|timed out|expired/i.test(raw)) msg = "লোকেশন পেতে বেশি সময় লাগছে। GPS চালু আছে কিনা দেখে আবার চেষ্টা করুন।";
+  else msg = "লোকেশন পাওয়া যায়নি। GPS চালু আছে কিনা দেখুন বা ম্যানুয়াল লোকেশন ব্যবহার করুন।";
+  if (status) status.textContent = msg;
+  if (typeof showToast === "function") showToast(msg);
+  renderPrayerSelectReset();
+}
 function useGps(status){
   if (typeof window.qxGetCurrentPosition !== "function" && !navigator.geolocation) {
     if (status) status.textContent = "এই ডিভাইসে লোকেশন সাপোর্ট নেই। তালিকা থেকে শহর বেছে নিন.";
@@ -2251,7 +2262,9 @@ function useGps(status){
   const getPosition = typeof window.qxGetCurrentPosition === "function"
     ? window.qxGetCurrentPosition({ timeout:12000, maximumAge:600000, enableHighAccuracy:true })
     : new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{ timeout:12000, maximumAge:600000 }));
-  getPosition.then(p => {
+  // Guard against a native permission prompt that never answers.
+  const guarded = Promise.race([getPosition, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 20000))]);
+  guarded.then(p => {
     const lat = Number(p.coords.latitude.toFixed(4)), lng = Number(p.coords.longitude.toFixed(4));
     loc = { n:"আপনার অবস্থান (GPS)", lat:lat, lng:lng, gps:true };
     // In Bangladesh the division, district and thana/upazila fields fill in automatically; prayer times are still calculated from the real GPS position.
@@ -2265,10 +2278,7 @@ function useGps(status){
     lsSet("loc", loc); renderPrayer();
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
     if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
-  }).catch(() => {
-    if (status) status.textContent = "লোকেশন পাওয়া যায়নি। অনুমতি দিন বা ম্যানুয়াল লোকেশন ব্যবহার করুন।";
-    renderPrayerSelectReset();
-  });
+  }).catch(err => qxGpsFail(status, err));
 }
 let prayerSel = null;
 function renderPrayerSelectReset(){
@@ -2677,6 +2687,12 @@ async function qxReminderAskNotify(){
   if (state === "denied" || state === "unsupported") {
     showToast("নোটিফিকেশন বন্ধ আছে; শুধু অ্যাপের ভেতরে বার্তা আসবে");
     return;
+  }
+  // Reminders also need exact alarms, or Android may delay them while the phone is idle.
+  if (window.qxHasNativeNotifications && window.qxHasNativeNotifications() &&
+      typeof window.qxRequestExactNotificationPermission === "function") {
+    const exactOk = await window.qxRequestExactNotificationPermission();
+    if (!exactOk) showToast("সঠিক সময়ের জন্য Android-এর Alarms & reminders অনুমতি দিন; নইলে রিমাইন্ডার দেরিতে আসতে পারে");
   }
   if (typeof window.qxSyncReminderNotifications === "function") {
     const scheduled = await window.qxSyncReminderNotifications();

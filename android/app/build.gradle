@@ -1,14 +1,6 @@
 
 apply plugin: 'com.android.application'
 
-// Single source of truth: version embedded in sw.js CACHE.
-def swSource = rootProject.file('../sw.js').getText('UTF-8')
-def swVersionMatcher = swSource =~ /const\s+CACHE\s*=\s*['\"]quranix-v(\d+\.\d+\.\d+)(?:-r\d+)?['\"]/ 
-if (!swVersionMatcher.find()) throw new GradleException('Could not read Quranix version from sw.js CACHE.')
-def quranixVersionName = swVersionMatcher.group(1)
-def quranixVersionCode = quranixVersionName.tokenize('.').last().toInteger()
-if (quranixVersionCode <= 0) throw new GradleException('Invalid Android version code in sw.js CACHE.')
-
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
@@ -35,8 +27,8 @@ android {
     defaultConfig {
         applicationId "com.dipu.quranix"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode quranixVersionCode
-        versionName quranixVersionName
+        versionCode 386
+        versionName "2.0.386"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         aaptOptions {
