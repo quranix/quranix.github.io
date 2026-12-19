@@ -101,6 +101,11 @@ if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArr
 
 const swVersion = sw.match(/const\s+CACHE\s*=\s*["']quranix-(v\d+\.\d+\.\d+)(?:-r\d+)?["']/)?.[1];
 if (!swVersion) fail("Could not read app version from sw.js CACHE.");
+if (typeof manifest.app_version !== "string" || !/^\d+\.\d+\.\d+$/.test(manifest.app_version)) {
+  fail("app_version must contain only major.minor.patch (no cache revision).");
+} else if (swVersion && manifest.app_version !== swVersion.slice(1)) {
+  fail("app_version must match the semantic app version in sw.js CACHE.");
+}
 if (!/versionCode\s+quranixVersionCode/.test(androidGradle) ||
     !/versionName\s+quranixVersionName/.test(androidGradle) ||
     !/quranixVersionName\s*=\s*swVersionMatcher\.group\(1\)/.test(androidGradle)) {

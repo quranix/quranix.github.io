@@ -158,11 +158,14 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 ## Version Management
 
-- `sw.js`-এর `CACHE` constant-ই app version-এর একমাত্র source of truth। Version পরিবর্তন করতে হলে শুধু এখানে version string পরিবর্তন করুন।
-- Android-এর Gradle `versionName` ও integer `versionCode` স্বয়ংক্রিয়ভাবে `sw.js` থেকে নির্ধারিত হয়; এগুলো আলাদাভাবে hardcode করবেন না।
-- `update.json`-এর `app_version` হলো update metadata-র synchronized copy, আলাদা version source নয়। এটি মূল version-এর সঙ্গে মিলিয়ে রাখতে হবে; সম্ভব হলে validation/generation দিয়ে sync নিশ্চিত করুন।
+- `sw.js`-এর `CACHE` constant-এ semantic app version ও cache revision একসঙ্গে থাকে: `quranix-vMAJOR.MINOR.PATCH-rN`।
+- `MAJOR.MINOR.PATCH` হলো আসল app version। Android Gradle-এর `versionName` ও integer `versionCode` শুধু এই অংশ থেকে তৈরি হয়; `-rN` কখনো Android version-এ যাবে না।
+- শুধু web code/cache বদলালে semantic app version অপরিবর্তিত রেখে revision এক ধাপ বাড়ান: যেমন `v2.0.390-r8` → `v2.0.390-r9`।
+- নতুন app release হলে semantic version বাড়ান এবং cache revision অবশ্যই `r1` থেকে শুরু করুন: যেমন `v2.0.390-r9` → `v2.0.391-r1`।
+- `update.json`-এর `app_version`-এ শুধু `MAJOR.MINOR.PATCH` থাকবে; cache revision থাকবে না। Validation এটি `sw.js`-এর সঙ্গে মিলিয়ে দেখে।
+- Browser/PWA-তে শুধু cache revision বদলালে একই verified updater নীরবে update প্রয়োগ করবে; semantic app version বাড়লে তবেই update popup দেখাবে। Android APK update-ও শুধু semantic version / versionCode পরিবর্তনে পাওয়া যাবে।
 - Workflow artifact name ও release tag-এ version আলাদাভাবে hardcode করবেন না; build/release metadata থেকে derive করতে হবে।
-- Version format: `major.minor.patch`; Android `versionCode` এই তিন অংশ থেকে deterministic integer হিসেবে তৈরি হয়।
+- Android `versionCode` তিনটি semantic version অংশ থেকে deterministic integer হিসেবে তৈরি হয়।
 
 ## Edit Rules
 
@@ -176,7 +179,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 6. ফাইলের নামের বড়-ছোট হাতের অক্ষর হুবহু মেলাতে হবে (GitHub Pages case-sensitive)।
 7. Feature-এর বাইরের কোড বদলাবেন না। Notification, location বা sensor user-এর স্পষ্ট অনুমতি ছাড়া চালু করা যাবে না।
 8. কুরআন ও হাদিসের কনটেন্ট উৎস উল্লেখসহ হতে হবে। উৎস দেখানো যায় না এমন কিছু যোগ করবেন না।
-9. সব পরিবর্তন শেষ হলে `sw.js`-এর cache ভার্সন বাড়ান এবং asset list মেলান।
+9. সব পরিবর্তন শেষে `sw.js`-এর cache revision নিয়ম অনুযায়ী বাড়ান: একই app version হলে `rN` এক ধাপ বাড়বে; app version বাড়লে revision `r1` হবে। `update.json`-এর file size ও asset list-ও মিলিয়ে নিন।
 
 **ডেটা ফাইলের জন্য**
 

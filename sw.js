@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r8';
+const CACHE = 'quranix-v2.0.390-r9';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -280,7 +280,7 @@ self.addEventListener('notificationclick', event => {
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'QX_GET_VERSION') {
     const port = event.ports && event.ports[0];
-    if (port) port.postMessage({ version: CACHE.match(/^quranix-(v\d+\.\d+\.\d+)/)?.[1] || '' });
+    if (port) port.postMessage({ version: CACHE.match(/^quranix-(v\d+\.\d+\.\d+)/)?.[1] || '', cacheVersion: CACHE });
     return;
   }
   if (!event.data || event.data.type !== 'QX_INSTALL_UPDATE') return;
