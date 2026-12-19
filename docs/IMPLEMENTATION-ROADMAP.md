@@ -9,7 +9,7 @@
 - **Quran data:** Git history থেকে আগের ২৭-entry corruption set শনাক্ত এবং বর্তমান main-এ সংশোধিত form যাচাই হয়েছে। কিন্তু clean authoritative Bengali source snapshot-এর সঙ্গে পূর্ণ comparison এখনো বাকি; তাই Task 01 সম্পূর্ণ নয়।
 - **Translation provenance/license:** AlQuran Cloud ও Tanzil-এর terms পর্যালোচনায় Bengali Muhiuddin Khan translation-এর bundled redistribution permission নিশ্চিত হয়নি। লিখিত permission/provenance evidence এখনো বাকি (Task 02)।
 - **Quran source comparison:** Fetch/compare scripts-এ raw snapshot hash/size verification আছে; dedicated CI workflow যোগ হয়েছে। Live upstream comparison চালানো হয়েছে, কিন্তু পাঠে mismatch থাকায় check fail করেছে। Raw Bengali translation snapshot public repo/artifact-এ রাখা হয়নি, কারণ redistribution permission নিশ্চিত নয় (Task 02–04).
-- **Release metadata:** 2.0.390-এর update manifest ও repository consistency validation CI run 176-এ pass করেছে। Full Android APK workflow ও runtime/device verification বাকি (Task 07).
+- **Release metadata:** 2.0.390-এর manifest/repository validation CI run 176 এবং full `npm test` CI run 178—দুটিই pass করেছে। Android APK workflow run 350 এখনো pending (Task 07).
 - **Library backup boundary:** JSON backup-এ Library metadata থাকে, কিন্তু IndexedDB-র original file blobs থাকে না। UI/documentation warning সম্পন্ন; separate file-archive workflow ভবিষ্যৎ কাজ (Task 16 implementation done; runtime R11 pending).
 - **Runtime acceptance:** Source-level fixes/guards-এর বাস্তব browser/device verification এখনো হয়নি; নিচের R01–R12 এবং সংশ্লিষ্ট numbered acceptance tests pending.
 
@@ -30,6 +30,7 @@
 - [ ] **05.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size।
 - [x] **06.** 2.0.389-এর `npm run validate:update` ও repository consistency validation CI run 171-এ pass করেছে।
 - [ ] **07.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
+  - **Progress (2026-12-19):** `npm test` CI run 178-এ pass করেছে। Android web bundle/APK run 350-এর ফল অপেক্ষমাণ; সেটি pass না হওয়া পর্যন্ত Task 07 খোলা থাকবে।
 
 **কঠোর নিয়ম:** Task 05-এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না। Task 05 ও 06 পরপর একবারই হবে, যদি না পরে source/asset পরিবর্তন বাধ্যতামূলক হয়।
 
