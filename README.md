@@ -148,6 +148,14 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 * **Material Symbols** (`fonts/material-symbols-rounded*.woff2`): এই তালিকা শুধু রেফারেন্স, কোনো icon লোড করে না। ব্যবহৃত: `add`, `article`, `bedtime`, `calendar_month`, `center_focus_strong`, `chevron_left`, `chevron_right`, `close`, `dashboard_2_edit`, `download`, `explore`, `folder_open`, `format_list_bulleted`, `fullscreen_exit`, `headphones`, `home`, `keyboard_arrow_down`, `menu_book`, `pause`, `play_arrow`, `refresh`, `remove`, `repeat`, `repeat_one`, `search`, `settings`, `share`, `skip_next`, `skip_previous`, `smartphone`, `text_fields`, `tune`, `volume_up`, `volunteer_activism`। নতুন icon ব্যবহারে এলে এই তালিকা হালনাগাদ করুন।
 * **Islamic Icons** (`fonts/islamic-icons.ttf`): আলাদা icon font; এর `data-i` কোড Material Symbols-এর নাম নয়।
 
+## Version Management
+
+- `sw.js`-এর `CACHE` constant-ই app version-এর একমাত্র source of truth। Version পরিবর্তন করতে হলে শুধু এখানে version string পরিবর্তন করুন।
+- Android-এর Gradle `versionName` ও integer `versionCode` স্বয়ংক্রিয়ভাবে `sw.js` থেকে নির্ধারিত হয়; এগুলো আলাদাভাবে hardcode করবেন না।
+- `update.json`-এর `app_version` হলো update metadata-র synchronized copy, আলাদা version source নয়। এটি মূল version-এর সঙ্গে মিলিয়ে রাখতে হবে; সম্ভব হলে validation/generation দিয়ে sync নিশ্চিত করুন।
+- Workflow artifact name ও release tag-এ version আলাদাভাবে hardcode করবেন না; build/release metadata থেকে derive করতে হবে।
+- Version format: `major.minor.patch`; Android `versionCode` এই তিন অংশ থেকে deterministic integer হিসেবে তৈরি হয়।
+
 ## Edit Rules
 
 **সব ফাইলের জন্য**
