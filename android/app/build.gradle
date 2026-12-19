@@ -20,6 +20,19 @@ def releaseKeyAlias = System.getenv('ANDROID_RELEASE_KEY_ALIAS')
 def releaseKeyPassword = System.getenv('ANDROID_RELEASE_KEY_PASSWORD')
 def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
 
+// sw.js is the single source of truth for the app version.
+def swSource = rootProject.file('../sw.js').getText('UTF-8')
+def swVersionMatcher = swSource =~ /const\\s+CACHE\\s*=\\s*['"]quranix-(v\\d+\\.\\d+\\.\\d+)(?:-r\\d+)?['"]/ 
+if (!swVersionMatcher.find()) {
+    throw new GradleException("Could not read Quranix app version from ../sw.js CACHE.")
+}
+def quranixVersionName = swVersionMatcher.group(1)
+def quranixVersionParts = quranixVersionName.substring(1).split('\\\\.')*.toInteger()
+if (quranixVersionParts.size() != 3 || quranixVersionParts.any { it < 0 || it > 999 }) {
+    throw new GradleException("Quranix version must use major.minor.patch with each part between 0 and 999.")
+}
+def quranixVersionCode = quranixVersionParts[0] * 1000000 + quranixVersionParts[1] * 1000 + quranixVersionParts[2]
+
 android {
     namespace = "com.dipu.quranix"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -27,8 +40,8 @@ android {
     defaultConfig {
         applicationId "com.dipu.quranix"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 387
-        versionName "2.0.387"
+        versionCode quranixVersionCode
+        versionName quranixVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         aaptOptions {
