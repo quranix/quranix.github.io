@@ -80,6 +80,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 |---|---|
 | `js/quran.js` | Quran UI layer: home, সূরা/পারা তালিকা, reader, ayah card, audio, ৯৯ নাম, নোট, বুকমার্ক, topics ও dictionary |
 | `js/download-manager.js` | Download Manager-এর UI ও logic |
+| `js/error-log.js` | স্থানীয় ত্রুটি লগ; Settings থেকে ফাইল হিসেবে সংরক্ষণ |
 | `js/core.js` | Core UI: picker, navigation, dialog, grid/More menu, search ও app mode |
 | `js/tracker.js` | Tracker-এর সবকিছু: data store (`window.qxTrackerStore`, `localStorage["quranix_tracker"]`, schema v2), UI, home card, পরিসংখ্যান, Iron Will ও backup validator |
 | `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান ও অন্যান্য feature page |
@@ -123,15 +124,16 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 1. `quran-data.js`
 2. `data/topics-dictionary.js`
 3. `data/district.js`
-4. `js/quran.js`
-5. `js/tafsir.js`
-6. `js/download-manager.js`
-7. `data/hadith.js`
-8. `js/tracker.js`
-9. `js/core.js`
-10. `js/apps.js`
-11. `js/cloud-sync.js`
-12. `js/mushaf.js`
+4. `js/error-log.js`
+5. `js/quran.js`
+6. `js/tafsir.js`
+7. `js/download-manager.js`
+8. `data/hadith.js`
+9. `js/tracker.js`
+10. `js/core.js`
+11. `js/apps.js`
+12. `js/cloud-sync.js`
+13. `js/mushaf.js`
 
 `js/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `js/apps.js` (`qxLoadDocs`) এটি লোড করে।
 

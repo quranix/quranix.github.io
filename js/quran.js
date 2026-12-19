@@ -3211,7 +3211,17 @@ function qxClickFx(el){
 }
 function showToast(msg){
   const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  t.setAttribute("aria-hidden", "true"); // announced through the live region below
   document.body.appendChild(t);
+  // Persistent live region: screen readers announce text changes in it.
+  let live = document.getElementById("qxLive");
+  if (!live) {
+    live = document.createElement("div"); live.id = "qxLive"; live.className = "qx-sr-only";
+    live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+    document.body.appendChild(live);
+  }
+  live.textContent = "";
+  setTimeout(() => { live.textContent = msg; }, 60);
   setTimeout(() => t.remove(), 2000);
 }
 
@@ -3222,7 +3232,7 @@ function openTodaySheet(){
   const box = document.createElement("div"); box.className = "sheet-box";
   const head = document.createElement("div"); head.className = "sheet-head";
   const t = document.createElement("span"); t.textContent = "আজকের আয়াত";
-  const x = document.createElement("button"); x.textContent = "{{close}}";
+  const x = document.createElement("button"); x.textContent = "{{close}}"; x.setAttribute("aria-label", "বন্ধ করুন");
   const close = (refresh) => { ov.remove(); if (refresh && mode === "quran") renderHome(); };
   x.onclick = () => close(true);
   ov.onclick = (e) => { if (e.target === ov) close(true); };

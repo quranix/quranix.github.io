@@ -14,7 +14,7 @@
     },
     {
       "url": "./css/settings.css",
-      "bytes": 130956
+      "bytes": 131206
     },
     {
       "url": "./data/district.js",
@@ -158,11 +158,11 @@
     },
     {
       "url": "./index.html",
-      "bytes": 39157
+      "bytes": 39197
     },
     {
       "url": "./js/apps.js",
-      "bytes": 520660
+      "bytes": 521831
     },
     {
       "url": "./js/cloud-sync.js",
@@ -181,12 +181,16 @@
       "bytes": 122421
     },
     {
+      "url": "./js/error-log.js",
+      "bytes": 3837
+    },
+    {
       "url": "./js/mushaf.js",
       "bytes": 70916
     },
     {
       "url": "./js/quran.js",
-      "bytes": 207549
+      "bytes": 208123
     },
     {
       "url": "./js/tafsir.js",
@@ -226,14 +230,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 19199
+      "bytes": 19222
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12056186,
+  "size_bytes": 12062081,
   "manifest_version": 2,
   "platforms": {
     "browser": {
@@ -254,5 +258,5 @@
       "sha256": null
     }
   },
-  "app_version": "2.0.387"
+  "app_version": "2.0.389"
 }

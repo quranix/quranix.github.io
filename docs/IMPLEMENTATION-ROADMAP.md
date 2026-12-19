@@ -142,3 +142,37 @@
 - **Task 50 Phase 2 declaration review (2026-12-18):** 44টি complementary/same-value overlap property-level review করা হয়েছে। তিনটি নিশ্চিত base-context redundancy শুধু settings.css থেকে সরানো হয়েছে: .qx-vw-grid .qx-row-go-এর duplicate display:none, checkbox selector-এর duplicate চারটি sizing declaration, এবং full-audio progress selector-এর duplicate flex declaration (time selector অক্ষত)। features.css-এর winning rules রাখা হয়েছে। Cache quranix-v2.0.386-r4; formatting অপরিবর্তিত, minification হয়নি। Browser visual regression এখনো pending.
 
 - **Task 16 implementation (2026-12-19):** Backup UI ও Restore confirmation-এ Library metadata বনাম original file blob-এর পার্থক্য এবং অন্য device-এ re-import প্রয়োজন—দুটিই স্পষ্ট করা হয়েছে। README ও master document-এ একই সীমা নথিভুক্ত। Future file-content backup-এর সিদ্ধান্ত: বর্তমান ৫ MB JSON backup অপরিবর্তিত থাকবে; file blob-এর জন্য আলাদা versioned archive workflow বিবেচ্য, যেখানে export/import size ও storage quota check, schema migration এবং partial-import recovery আবশ্যক। Archive workflow এখনো implementation নয়। Runtime R11 acceptance pending.
+
+
+## Public release readiness — 2026-12-19
+
+নিচের কাজগুলো অ্যাপ public করার আগের তালিকা। ID `PR-` দিয়ে, যাতে উপরের Task নম্বরের সঙ্গে না মেশে। উৎস ও অনুমতির বিস্তারিত: `docs/source/CONTENT-PERMISSIONS.md`।
+
+### P0 — Public করার আগে বাধ্যতামূলক
+
+- [ ] **PR-1. বাংলা অনুবাদ (মুহিউদ্দীন খান):** Tanzil/উৎসের লিখিত redistribution অনুমতি নিন, নয়তো অনুমোদিত অনুবাদ দিয়ে বদলান (Task 02-এর অংশ)।
+- [ ] **PR-2. বাংলা পূর্ণ সূরা অডিও (১১৪টি mp3):** রেকর্ডিংয়ের উৎস অজানা (ID3-তে কিছু নেই)। উৎস খুঁজে অনুমতি নিন; না পেলে সরান বা বদলান। অ্যাপ `audio/` থেকে download করে, তাই সরালে download feature-ও বদলাতে হবে।
+- [ ] **PR-3. Privacy policy:** `privacy.html` root-এ তুলুন (`https://quranix.github.io/privacy.html`), email বসান, location ও data-সংক্রান্ত বাক্য নিজে যাচাই করুন।
+- [ ] **PR-4. Settings-এ Privacy Policy link:** অ্যাপের ভেতর থেকে policy পাতায় যাওয়ার link।
+
+### P1 — Release-এর আগে করা উচিত
+
+- [ ] **PR-5. Real device test:** (১) install, uninstall ছাড়া update, backup restore; (২) ছোট ও বড় সূরা download ও offline চালানো; (৩) download-এর মাঝে back, notification, app বন্ধ করে খোলা; (৪) নামাজের notification ও exact alarm, location না দিলে আচরণ; (৫) Settings → "সমস্যার লগ"; (৬) back button, rotate, dark/light; (৭) update check popup; (৮) Google sign-in, cloud backup ও restore। Android 8 ও নতুন Android দুটোতেই।
+- [ ] **PR-6. Accessibility Phase B:** touch target ছোট selector-গুলো in-place বড় করা এবং কয়েকটি screen-এ চোখে যাচাই। তালিকা: `.fsz button` (28px), `.trk2-colors button` (32), `.home-customize-btn` (32), `.qx-saved-hadith-actions>.more-btn` (34), `.qx-tfp-scroll-tools button` (34), `.qx-lib-tbtn` (33×34), `.qx-lib-search-nav`/`.qx-lib-search-close` (34), `.qx-lib-toc-close` (34), `.qx-lib-col-modal-close` (36), `.audio-top-actions button` (36–38), `.qx-topic-sort button` (36), `.qx-ios-btn` (36×32), `.qx-district-sheet-close` (38)। এরপর TalkBack দিয়ে প্রধান পাতা, ডায়ালগের focus ও Android-এর system font size বাড়িয়ে layout পরীক্ষা।
+- [ ] **PR-7. হাদিস ও তাফসির:** মূল প্রকাশকের শর্ত দেখা; হাদিসের record-wise উৎস লিখে রাখা।
+- [ ] **PR-8. Font ও corpus license ফাইল:** Kalpurush, Hind Siliguri, Amiri Quran, Noto Serif Bengali, Material Symbols, islamic-icons এবং Quranic Arabic Corpus-এর license `docs/licence/`-এ যোগ ও কোনটা কোন font-এর তা চিহ্নিত করা।
+- [ ] **PR-9. জেলার ছবি (AI-generated):** Meta AI ও Gemini-র বর্তমান terms দেখা; কোন ছবি কোন tool-এর, তারিখ ও prompt লিখে রাখা; অ্যাপে "AI দিয়ে তৈরি" উল্লেখ।
+
+### P2 — পরে
+
+- [ ] **PR-10. `js/apps.js` ভাগ করা:** ৮০০০+ লাইন; feature ধরে phase করে আলাদা ফাইলে (script order, `sw.js` precache, `update.json`, README, Android bundle একসঙ্গে মিলিয়ে)।
+- [ ] **PR-11. Audio hosting:** `audio/` প্রায় ৬৪৯ MB। GitHub Pages-এর সাইট-আকার ও bandwidth সীমা (নথি দেখে যাচাই করুন) ব্যবহারকারী বাড়লে সমস্যা হতে পারে; আলাদা hosting বিবেচনা করুন।
+- [ ] **PR-12. Play Store:** AAB build, screenshot, data safety form; release keystore ও পুরনো keystore একাধিক জায়গায় backup।
+
+### সম্পন্ন (রেকর্ড)
+
+- Release signing key CI-তে চালু; GitHub Release tag এখন APK-র নাম থেকে নেওয়া হয়।
+- Android সূরা audio download bug (`expectedBytes`) ঠিক হয়েছে।
+- Content source table: `docs/source/CONTENT-PERMISSIONS.md`।
+- Local error log (`js/error-log.js`) ও Settings-এ "সমস্যার লগ"।
+- Accessibility Phase A: toast screen reader-এ announce হয়, ৭টি icon-only button-এ নাম যোগ।

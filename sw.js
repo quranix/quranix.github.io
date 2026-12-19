@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.387';
+const CACHE = 'quranix-v2.0.389';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -54,6 +54,7 @@ const CORE_ASSETS = [
   './images/mushaf-indopak-star.svg',
   './fonts/digitalkhatt-indopak-vf.woff2',
   './data/tafsir-groups.js',
+  './js/error-log.js',
   './js/quran.js',
   './js/tafsir.js',
   './js/download-manager.js',

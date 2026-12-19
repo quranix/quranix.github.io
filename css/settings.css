@@ -487,6 +487,19 @@ body.bars-hidden > header {
   transform: translateY(-110%);
 }
 
+/* Visually hidden, still read by screen readers (toast live region). */
+.qx-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .toast {
   position: fixed;
   bottom: calc(76px + env(safe-area-inset-bottom));

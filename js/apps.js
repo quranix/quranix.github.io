@@ -2357,7 +2357,7 @@ function openHelpModal(isFirstTime){
   const header = document.createElement("div"); header.className = "modal-header";
   const h3 = document.createElement("h3"); h3.id = "helpDialogTitle"; h3.textContent = isFirstTime ? "স্বাগতম Quranix-এ" : "ব্যবহার নির্দেশিকা ও সহায়তা";
   header.appendChild(h3);
-  const close = document.createElement("button"); close.className = "close-btn"; close.textContent = "{{close}}";
+  const close = document.createElement("button"); close.className = "close-btn"; close.textContent = "{{close}}"; close.setAttribute("aria-label", "বন্ধ করুন");
   close.onclick = () => {
     appPrefs.onboarded = true;
     lsSet("appPrefs", appPrefs);
@@ -2901,6 +2901,16 @@ function openSettingsModal() {
   const appearanceLink = qxRow("palette", "রং ও থিম", "থিম ও ডিসপ্লে মোড", () => openSettingsItem("appearance"));
   [fontLink, audioLink, tafsirLink, translationLink, appearanceLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
   settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink, appearanceLink);
+  // Exports the local error log so a problem can be reported with details.
+  const errLink = qxRow("info", "সমস্যার লগ", "ত্রুটির তথ্য ফাইল হিসেবে সংরক্ষণ করুন", async () => {
+    if (!window.qxErrorLog) return;
+    if (!window.qxErrorLog.count()) { window.showToast("কোনো ত্রুটি রেকর্ড হয়নি"); return; }
+    const res = await window.qxErrorLog.export();
+    if (res === "saved") window.showToast("লগ Downloads ফোল্ডারে সংরক্ষিত");
+    else if (res === "downloaded") window.showToast("লগ ফাইল ডাউনলোড হয়েছে");
+  });
+  errLink.classList.add("qx-settings-card");
+  settingsLinks.appendChild(errLink);
   body.appendChild(settingsLinks);
 
 
@@ -3553,7 +3563,7 @@ function qxHandleShareTarget(){
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name;
     var actions=document.createElement("div"); actions.className="qx-lib-toolbar-actions";
     var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}"; noteBtn.title="নোট"; noteBtn.onclick=function(){ promptNote("", function(val){ if(!val) return; addNote(meta.id, 0, val, "PDF নোট"); if(typeof showToast==="function") showToast("নোট সংরক্ষিত"); renderNoteListPdf(); }); };
-    var openExt=document.createElement("button"); openExt.className="qx-lib-tbtn"; openExt.innerHTML="{{open_in_new}}"; var url=URL.createObjectURL(blob); openExt.onclick=function(){ window.open(url,"_blank"); };
+    var openExt=document.createElement("button"); openExt.className="qx-lib-tbtn"; openExt.innerHTML="{{open_in_new}}"; openExt.setAttribute("aria-label","বাইরে খুলুন"); var url=URL.createObjectURL(blob); openExt.onclick=function(){ window.open(url,"_blank"); };
     actions.appendChild(noteBtn); actions.appendChild(openExt); toolbar.appendChild(title); toolbar.appendChild(actions);
     var hint=document.createElement("div"); hint.className="qx-lib-pdf-hint"; hint.textContent="PDF এর ভিতরে খুঁজতে ব্রাউজারের Find (Ctrl+F) ব্যবহার করুন";
     var frame=document.createElement("iframe"); frame.src=url; frame.className="qx-lib-pdf-frame"; frame.setAttribute("title", meta.name); frame.style.width="100%"; frame.style.height="calc(100vh - 240px)"; frame.style.border="0"; frame.onload=function(){ updateProgress(meta.id, 100, {}); };
@@ -3570,10 +3580,10 @@ function qxHandleShareTarget(){
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name+" · লোড হচ্ছে…";
     var actions=document.createElement("div"); actions.className="qx-lib-toolbar-actions";
     var searchToggle=document.createElement("button"); searchToggle.className="qx-lib-tbtn"; searchToggle.innerHTML="{{search}}"; searchToggle.title="খুঁজুন";
-    var prevBtn=document.createElement("button"); prevBtn.className="qx-lib-tbtn"; prevBtn.innerHTML="{{chevron_left}}";
-    var nextBtn=document.createElement("button"); nextBtn.className="qx-lib-tbtn"; nextBtn.innerHTML="{{chevron_right}}";
-    var tocBtn=document.createElement("button"); tocBtn.className="qx-lib-tbtn"; tocBtn.innerHTML="{{list_alt}}";
-    var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}";
+    var prevBtn=document.createElement("button"); prevBtn.className="qx-lib-tbtn"; prevBtn.innerHTML="{{chevron_left}}"; prevBtn.setAttribute("aria-label","আগের পাতা");
+    var nextBtn=document.createElement("button"); nextBtn.className="qx-lib-tbtn"; nextBtn.innerHTML="{{chevron_right}}"; nextBtn.setAttribute("aria-label","পরের পাতা");
+    var tocBtn=document.createElement("button"); tocBtn.className="qx-lib-tbtn"; tocBtn.innerHTML="{{list_alt}}"; tocBtn.setAttribute("aria-label","সূচিপত্র");
+    var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}"; noteBtn.setAttribute("aria-label","নোট");
     actions.appendChild(searchToggle); actions.appendChild(prevBtn); actions.appendChild(nextBtn); actions.appendChild(tocBtn); actions.appendChild(noteBtn);
     toolbar.appendChild(title); toolbar.appendChild(actions);
     var searchWrap=document.createElement("div"); searchWrap.className="qx-lib-epub-search-wrap"; searchWrap.style.display="none";
