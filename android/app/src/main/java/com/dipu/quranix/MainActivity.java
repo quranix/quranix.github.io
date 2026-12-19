@@ -13,6 +13,9 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResult;
@@ -140,6 +143,26 @@ public class MainActivity extends BridgeActivity {
 
     private File copySharedUri(Uri uri) throws Exception {
         if (uri == null) return null;
+        String scheme = uri.getScheme();
+        if (scheme == null) return null;
+        if (!"content".equalsIgnoreCase(scheme) && !"file".equalsIgnoreCase(scheme)) return null;
+
+        if ("file".equalsIgnoreCase(scheme)) {
+            String rawPath = uri.getPath();
+            if (rawPath == null) return null;
+            try {
+                Path normalized = Paths.get(rawPath).normalize();
+                if (normalized.startsWith("/data")
+                        || normalized.startsWith("/proc")
+                        || normalized.startsWith("/system")
+                        || normalized.startsWith("/vendor")) {
+                    return null;
+                }
+            } catch (Exception pathError) {
+                return null;
+            }
+        }
+
         String name = "shared-file";
         long declaredSize = -1;
         try (Cursor cursor = getContentResolver().query(uri,
