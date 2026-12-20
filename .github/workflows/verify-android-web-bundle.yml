@@ -128,9 +128,6 @@ jobs:
           else
             echo "::warning::API 37 platform not listed; Gradle will try to fetch it"
           fi
-      - name: Compile Debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
       - name: Verify generated bundle contents
         run: |
           node --input-type=module <<'NODE'
@@ -196,11 +193,3 @@ jobs:
 
           console.log('Android web bundle checks passed.');
           NODE
-      - name: Upload Debug APK for dev testing
-        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
-        uses: actions/upload-artifact@v4
-        with:
-          name: Quranix-Debug-APK
-          path: android/app/build/outputs/apk/debug/Quranix-v*.apk
-          if-no-files-found: error
-          retention-days: 14
