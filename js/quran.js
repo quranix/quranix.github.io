@@ -1,4 +1,7 @@
 /* --- Bengali surah names used in Quran lists and navigation --- */
+/* Shared Bengali digit conversion; quran.js loads before quran-reader.js. */
+function toBn(n){ return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
+
 window.QX_BN_SURAH = (Array.isArray(window.QX_BN_SURAH) && window.QX_BN_SURAH.length === 114)
   ? window.QX_BN_SURAH
   : [
