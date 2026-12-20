@@ -24,16 +24,14 @@ import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.JSObject;
 
-import com.dipu.quranix.QuranixAudioDownloadsPlugin;
-import com.dipu.quranix.QuranixAppUpdatePlugin;
-import com.dipu.quranix.QuranixGoogleAuthPlugin;
-
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.Identity;
 import com.google.android.gms.common.api.Scope;
 
 import java.util.Arrays;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends BridgeActivity {
     private ActivityResultLauncher<IntentSenderRequest> driveAuthorizationLauncher;
@@ -41,6 +39,7 @@ public class MainActivity extends BridgeActivity {
     private String signedInEmail = "";
     private String pendingFileOpenPayload;
     private String pendingShortcutAction;
+    private final ExecutorService incomingFileExecutor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,6 +71,12 @@ public class MainActivity extends BridgeActivity {
                 file.delete();
             }
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        incomingFileExecutor.shutdown();
+        super.onDestroy();
     }
 
     @Override
@@ -108,19 +113,28 @@ public class MainActivity extends BridgeActivity {
         } else {
             return;
         }
-        try {
-            File copied = text != null ? copySharedText(text) : copySharedUri(uri);
-            if (copied == null) return;
-            JSONObject payload = new JSONObject();
-            payload.put("uri", Uri.fromFile(copied).toString());
-            payload.put("name", copied.getName().replaceFirst("^qx-open-[0-9]+-", ""));
-            payload.put("type", mime == null ? getMimeFromName(copied.getName()) : mime);
-            payload.put("size", copied.length());
-            pendingFileOpenPayload = payload.toString();
-            dispatchPendingFileOpen(0);
-        } catch (Exception error) {
-            android.util.Log.w("Quranix", "Could not open shared file", error);
-        }
+        final Uri sharedUri = uri;
+        final String sharedText = text;
+        final String sharedMime = mime;
+        // Copy off the main thread; large files can block it and trigger an ANR.
+        incomingFileExecutor.execute(() -> {
+            try {
+                File copied = sharedText != null ? copySharedText(sharedText) : copySharedUri(sharedUri);
+                if (copied == null) return;
+                JSONObject payload = new JSONObject();
+                payload.put("uri", Uri.fromFile(copied).toString());
+                payload.put("name", copied.getName().replaceFirst("^qx-open-[0-9]+-", ""));
+                payload.put("type", sharedMime == null ? getMimeFromName(copied.getName()) : sharedMime);
+                payload.put("size", copied.length());
+                final String payloadText = payload.toString();
+                runOnUiThread(() -> {
+                    pendingFileOpenPayload = payloadText;
+                    dispatchPendingFileOpen(0);
+                });
+            } catch (Exception error) {
+                android.util.Log.w("Quranix", "Could not open shared file", error);
+            }
+        });
     }
 
     private File copySharedText(String text) throws Exception {
