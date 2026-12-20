@@ -72,9 +72,11 @@ android {
 
     buildTypes {
         release {
-            // Order: dedicated release key, then the legacy persistent key (transition only), then plain debug.
-            signingConfig hasReleaseSigning ? signingConfigs.releaseKey
-                    : (hasStableSigning ? signingConfigs.stableDebug : signingConfigs.debug)
+            // Release builds must never fall back to a debug certificate.
+            if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') } && !hasReleaseSigning) {
+                throw new GradleException("Release signing secrets are missing. Refusing to build an unsigned or debug-signed release APK.")
+            }
+            signingConfig hasReleaseSigning ? signingConfigs.releaseKey : signingConfigs.debug
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

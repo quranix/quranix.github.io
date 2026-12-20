@@ -17,6 +17,8 @@ const titleFor = bn => (TITLE_WITH_MEANING ? `সূরা ${bn} বাংলা
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
 const OUT = args.out ? path.resolve(args.out) : ROOT;
 const only = args.only ? args.only.split(',').map(Number) : null;
+// --drafts: preview unapproved intros (the "draft" field) with their sources; never use it for publishing.
+const DRAFTS = 'drafts' in args;
 
 const sandbox = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'quran-data.js'), 'utf8'), sandbox);
@@ -39,9 +41,10 @@ function info(n) {
   const juzText = j1 === j2 ? 'পারা ' + bnDigits(j1) : 'পারা ' + bnDigits(j1) + '–' + bnDigits(j2);
   const type = TYPE[m.type];
   if (!type) throw new Error('unknown revelation type for surah ' + n);
-  const own = intros[n].intro;
+  const own = intros[n].intro || (DRAFTS ? intros[n].draft : '');
+  const sources = own && Array.isArray(intros[n].sources) ? intros[n].sources : [];
   const intro = own || `সূরা ${bn} কুরআনের ${bnDigits(n)} নম্বর সূরা। এটি ${type} সূরা, মোট আয়াত ${bnDigits(m.count)}টি, ${juzText}।`;
-  return { n, bn, ar: m.name, en: intros[n].en || m.en, tr: m.tr, count: m.count, type, juzText, intro };
+  return { n, bn, ar: m.name, en: intros[n].en || m.en, tr: m.tr, count: m.count, type, juzText, intro, sources, own: !!own };
 }
 
 const plain = t => t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/\u0671/g, '\u0627');
@@ -107,6 +110,22 @@ function crumbs(items) {
   return { '@type': 'BreadcrumbList', itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: c[1] })) };
 }
 
+function sourcesHtml(list) {
+  if (!list.length) return '';
+  const items = list.map(x => {
+    if (!x.text) throw new Error('source without text');
+    if (x.url && !/^https:\/\//.test(x.url)) throw new Error('source url must be https: ' + x.url);
+    return `      <li>${x.url ? `<a href="${esc(x.url)}" rel="noopener">${esc(x.text)}</a>` : esc(x.text)}</li>`;
+  }).join('\n');
+  return `
+  <section class="card refs" aria-label="সূত্র">
+    <h2>সূত্র</h2>
+    <ul class="sources">
+${items}
+    </ul>
+  </section>`;
+}
+
 function pageHtml(n) {
   const s = info(n);
   const { list, hasBasmala } = ayahs(n);
@@ -147,7 +166,7 @@ function pageHtml(n) {
       <li>হিফজের জন্য আয়াত ধরে ধরে পড়া</li>
     </ul>
     <a class="button" href="/?surah=${n}">Quranix অ্যাপে সূরা ${esc(s.bn)} পড়ুন</a>
-  </section>
+  </section>${sourcesHtml(s.sources)}
   <nav class="pager" aria-label="সূরা নেভিগেশন">${prev}<a href="/surah/">সব সূরা</a>${next}</nav>
   <footer>আরবি পাঠ: quran-uthmani, <a href="https://alquran.cloud">alquran.cloud</a> · <a href="/">Quranix বাংলা কুরআন</a></footer>
 </main>
@@ -200,6 +219,7 @@ main { max-width: 680px; margin: 0 auto; padding: 24px 20px 48px; }
 a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .sub { margin: 28px 0 10px; font-size: 18px; color: var(--fg); }
 .features { margin: 0 auto; padding-left: 22px; max-width: 360px; text-align: left; line-height: 1.9; }
+.sources { margin: 0; padding-left: 22px; text-align: left; line-height: 1.9; font-size: 15px; }
 .crumbs { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
 .crumbs a, footer a, .pager a { color: var(--accent); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px 24px; margin-bottom: 16px; text-align: center; }
@@ -249,5 +269,9 @@ write('surah/surah.css', CSS);
 if (!only) {
   write('surah/index.html', indexHtml());
   write('sitemap.xml', sitemap());
+}
+if (!DRAFTS) {
+  const noSource = numbers.filter(n => intros[n].intro && !(Array.isArray(intros[n].sources) && intros[n].sources.length));
+  if (noSource.length) console.warn('Intro without sources (surah): ' + noSource.join(', '));
 }
 console.log(`Generated ${numbers.length} surah page(s)${only ? '' : ' + index + sitemap'} in ${OUT}`);
