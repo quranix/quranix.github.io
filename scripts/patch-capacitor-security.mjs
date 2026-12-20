@@ -35,3 +35,38 @@ try {
   }
   throw error;
 }
+
+const restoreReceiver = path.join(
+  root,
+  "node_modules",
+  "@capacitor",
+  "local-notifications",
+  "android",
+  "src",
+  "main",
+  "kotlin",
+  "com",
+  "capacitorjs",
+  "plugins",
+  "localnotifications",
+  "LocalNotificationRestoreReceiver.kt"
+);
+
+try {
+  const source = await readFile(restoreReceiver, "utf8");
+  const receiverEntry = "    override fun onReceive(context: Context, intent: Intent) {";
+  const verifiedEntry = `    override fun onReceive(context: Context, intent: Intent) {
+        val action = intent.action
+        if (action != Intent.ACTION_BOOT_COMPLETED &&
+            action != Intent.ACTION_LOCKED_BOOT_COMPLETED &&
+            action != "android.intent.action.QUICKBOOT_POWERON") return`;
+
+  if (source.includes(receiverEntry) && !source.includes("val action = intent.action")) {
+    await writeFile(restoreReceiver, source.replace(receiverEntry, verifiedEntry), "utf8");
+    console.log("Applied LocalNotificationRestoreReceiver action verification.");
+  } else if (!source.includes("val action = intent.action")) {
+    console.warn("Local notification restore receiver source changed; review its intent validation.");
+  }
+} catch (error) {
+  if (!error || error.code !== "ENOENT") throw error;
+}
