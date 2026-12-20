@@ -1003,7 +1003,7 @@ function qxOpenCardSheet(page, groups, onChange){
     foot.appendChild(done); box.appendChild(foot);
 
     box.scrollTop = top;
-    if (focusId) { const g = box.querySelector('.qx-de-row[data-id="' + String(focusId).replace(/"/g, '\\"') + '"] .qx-de-grip'); if (g) g.focus(); }
+    if (focusId) { const g = Array.from(box.querySelectorAll(".qx-de-row")).find(row => row.dataset.id === String(focusId)); const grip = g && g.querySelector(".qx-de-grip"); if (grip) grip.focus(); }
   }
   draw();
 }
