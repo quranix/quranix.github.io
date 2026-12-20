@@ -2745,7 +2745,7 @@ window.openAyahCard = function(label, ar, bn){
   function setKhatamMarkup(target, markup){
     var parsed=new DOMParser().parseFromString(String(markup||""),"text/html");
     var allowed=new Set(["DIV","SPAN","B","SMALL","BUTTON","LABEL","INPUT","I","SVG","CIRCLE","BR","H3"]);
-    var attrs=new Set(["class","id","type","aria-label","aria-expanded","data-d","data-i","title","role","tabindex","inputmode","min","max","placeholder","value","hidden","width","height","viewBox","cx","cy","r","stroke-dasharray","stroke-dashoffset","transform"]);
+    var attrs=new Set(["class","id","type","aria-label","aria-expanded","data-d","data-i","title","role","tabindex","inputmode","min","max","placeholder","value","hidden","style","width","height","viewbox","cx","cy","r","stroke-dasharray","stroke-dashoffset","transform"]);
     function copy(node,parent){
       if(node.nodeType===Node.TEXT_NODE){ parent.appendChild(document.createTextNode(node.nodeValue||"")); return; }
       if(node.nodeType!==Node.ELEMENT_NODE) return;
@@ -2756,7 +2756,23 @@ window.openAyahCard = function(label, ar, bn){
         : document.createElement(tag.toLowerCase());
       Array.from(node.attributes).forEach(function(attr){
         var name=attr.name.toLowerCase();
-        if(attrs.has(name) && !name.startsWith("on")) el.setAttribute(name,attr.value);
+        if(name==="style"){
+          var safeDeclarations=attr.value.split(";").map(function(part){
+            var pair=part.split(":");
+            if(pair.length<2) return "";
+            var property=pair.shift().trim().toLowerCase(), value=pair.join(":").trim();
+            var rules={
+              display:/^(?:none|block|inline|flex|grid)$/i,
+              "text-align":/^(?:left|right|center)$/i,
+              color:/^var\\(--qx-main-color\\)$/i,
+              "font-weight":/^(?:400|500|600|700|bold)$/i,
+              margin:/^\\d+(?:\\.\\d+)?px(?:\\s+\\d+(?:\\.\\d+)?px){0,3}$/i,
+              width:/^\\d+(?:\\.\\d+)?%$/
+            };
+            return rules[property] && rules[property].test(value) ? property+":"+value : "";
+          }).filter(Boolean);
+          if(safeDeclarations.length) el.setAttribute("style",safeDeclarations.join(";"));
+        } else if(attrs.has(name) && !name.startsWith("on")) el.setAttribute(name,attr.value);
       });
       Array.from(node.childNodes).forEach(function(child){ copy(child,el); });
       parent.appendChild(el);
