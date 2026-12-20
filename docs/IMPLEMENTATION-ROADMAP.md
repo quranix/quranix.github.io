@@ -9,7 +9,7 @@
 - **Quran data:** Git history থেকে আগের ২৭-entry corruption set শনাক্ত এবং বর্তমান main-এ সংশোধিত form যাচাই হয়েছে। কিন্তু clean authoritative Bengali source snapshot-এর সঙ্গে পূর্ণ comparison এখনো বাকি; তাই Task 1 সম্পূর্ণ নয়।
 - **Translation provenance/license:** AlQuran Cloud ও Tanzil-এর terms পর্যালোচনায় Bengali Muhiuddin Khan translation-এর bundled redistribution permission নিশ্চিত হয়নি। লিখিত permission/provenance evidence এখনো বাকি (Task 2)।
 - **Quran source comparison:** Fetch/compare scripts-এ raw snapshot hash/size verification আছে; dedicated CI workflow যোগ হয়েছে। Live upstream comparison চালানো হয়েছে, কিন্তু পাঠে mismatch থাকায় check fail করেছে। Raw Bengali translation snapshot public repo/artifact-এ রাখা হয়নি, কারণ redistribution permission নিশ্চিত নয় (Task 2–4)।
-- **Release metadata:** 2.0.390-এর update manifest validation run 181 এবং full `npm test` run 178—দুটিই pass করেছে। Android build run 346 pass করে `v2.0.390` release তৈরি করেছে; সর্বশেষ cache/icon correction-সহ run 353 এখনো চলছে (Task 27)।
+- **Release metadata:** 2.0.390-এর update manifest validation run 181 এবং full `npm test` run 178—দুটিই pass করেছে। Android build run 346 pass করে `v2.0.390` release তৈরি করেছে; সর্বশেষ cache/icon correction-সহ run 353 এখনো চলছে (Task 29)।
 - **Code review (2026-12-20):** Config, JS, CSS, workflow ও docs পড়া হয়েছে; ফলাফল Task 13–25-এ। কোনো ফাইল বদলানো হয়নি।
 - **Runtime acceptance:** 2026-12-19-এ সর্বশেষ Android APK (`v2.0.390`) বাস্তব ডিভাইসে smoke test করা হয়েছে: install/launch, version consistency, Quran Reader-এর মৌলিক ব্যবহার, Back/navigation, Home ও Quran Reader-এ Light/Dark theme, এবং airplane mode-এ app/Quran Reader/কয়েকটি section চালানো—সব pass। এই সীমিত ৬টি test সম্পন্ন; বিস্তৃত regression/edge-case checklist এখনো বাকি।
 
@@ -60,15 +60,20 @@
 - [ ] **24. Escape function:** `apps.js` (`qxEscapeHtml`), `features.js` (`esc` দুবার) ও `library.js` (`escHtml`)-এ আলাদা কপি; একটি রাখুন।
 - [ ] **25. অব্যবহৃত CSS:** `features.css`-এ ১১৭টি ও `settings.css`-এ ৫৮টি class JS/HTML-এ হুবহু পাওয়া যায়নি। কিছু class JS-এ জোড়া লাগিয়ে বা `data/`-এ ব্যবহৃত হতে পারে, তাই যাচাই ছাড়া মুছবেন না। `css/surah.css` app-এ link করা নেই; README-র `surah/` বর্ণনার সঙ্গে মিলিয়ে নিশ্চিত করুন।
 
+### P2 — PC বাঁ সাইডবার (২০২৬-১২-২০)
+
+- [ ] **26. সাইডবার ধাপ ২:** `.audio-bar`/`.audio-float` (`.with-nav` ৬৬px উঁচু বসা), `#dlBar`, `#hifzBar`, `.qx-auto-scroll-float` ও ভাসমান বোতামগুলো বাঁয়ে সাইডবারের জায়গা ছেড়ে বসান। পূর্ণ-স্ক্রিন অডিও পেজ, পপআপ ও `.ww-sheet` ঠিক আছে কি না যাচাই করুন।
+- [ ] **27. সাইডবার ধাপ ৩:** ≥১২০০px-এ ২২০px সাইডবার, আইকনের পাশে নাম। ট্যাবলেট ও ফোনে (মাউস নেই) নিচের বার অপরিবর্তিত থাকবে।
+
 ### সবশেষে — release metadata, একবার
 
-- [ ] **26.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size।
-- [ ] **27.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
-  - **Progress (2026-12-19):** `npm test` CI run 178-এ pass করেছে। Android web bundle/APK run 350-এর ফল অপেক্ষমাণ; সেটি pass না হওয়া পর্যন্ত Task 27 খোলা থাকবে।
+- [ ] **28.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size।
+- [ ] **29.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
+  - **Progress (2026-12-19):** `npm test` CI run 178-এ pass করেছে। Android web bundle/APK run 350-এর ফল অপেক্ষমাণ; সেটি pass না হওয়া পর্যন্ত Task 29 খোলা থাকবে।
 
-**কঠোর নিয়ম:** Task 26-এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না। Task 26-এর পরপর `npm run validate:update` একবারই হবে, যদি না পরে source/asset পরিবর্তন বাধ্যতামূলক হয়।
+**কঠোর নিয়ম:** Task 28-এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না। Task 28-এর পরপর `npm run validate:update` একবারই হবে, যদি না পরে source/asset পরিবর্তন বাধ্যতামূলক হয়।
 
-- [ ] **28.** সব implementation ও verification pass হওয়ার পর এই roadmap থেকে সম্পন্ন task সরিয়ে শুধু বাস্তবে বাকি task রাখা; সব task শেষ হলে roadmap file সরানো/আর্কাইভ করা।
+- [ ] **30.** সব implementation ও verification pass হওয়ার পর এই roadmap থেকে সম্পন্ন task সরিয়ে শুধু বাস্তবে বাকি task রাখা; সব task শেষ হলে roadmap file সরানো/আর্কাইভ করা।
 
 ## Checklist
 
