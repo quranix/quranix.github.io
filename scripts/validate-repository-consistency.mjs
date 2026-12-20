@@ -158,7 +158,7 @@ function extractStartTagAttributes(source, tagName) {
 }
 
 const actualStyles = extractStartTagAttributes(index, "link")
-  .filter((attributes) => attributes.rel.toLowerCase() === "stylesheet" && attributes.href)
+  .filter((attributes) => (attributes.rel || "").toLowerCase() === "stylesheet" && attributes.href)
   .map((attributes) => attributes.href.replace(/^\.\//, ""));
 const actualScripts = extractStartTagAttributes(index, "script")
   .filter((attributes) => attributes.src)
