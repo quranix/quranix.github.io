@@ -4526,8 +4526,7 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  max-width: 820px;
-  margin: 18px auto 8px;
+  margin: 18px 0 8px;
   padding: 0 2px;
   color: var(--qx-text-color);
 }

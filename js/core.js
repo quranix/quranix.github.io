@@ -775,6 +775,8 @@ function showOther(title){
   const featureControls = document.getElementById("quranFeatureControls");
   if (featureControls) featureControls.style.display = "none";
   document.body.classList.add("inside-page");
+  // Tile-menu pages use the wide column on desktop
+  document.body.classList.toggle("qx-wide", title === "হোম" || title === "সংগ্রহ");
   titleEl.textContent = qxMainHeaderTitle(title);
   qxSyncHeader();
   controls.style.display = "none";
