@@ -2742,6 +2742,34 @@ window.openAyahCard = function(label, ar, bn){
     if(typeof openSurah==='function') openSurah(r.s,0,r.a);
   }
 
+  function setKhatamMarkup(target, markup){
+    var parsed=new DOMParser().parseFromString(String(markup||""),"text/html");
+    var allowed=new Set(["DIV","SPAN","B","SMALL","BUTTON","LABEL","INPUT","I","SVG","CIRCLE","BR"]);
+    var attrs=new Set(["class","id","type","aria-label","aria-expanded","data-d","data-i","title","role","tabindex","inputmode","min","max","placeholder","value","hidden","width","height","viewBox","cx","cy","r","stroke-dasharray","stroke-dashoffset","transform"]);
+    function copy(node,parent){
+      if(node.nodeType===Node.TEXT_NODE){ parent.appendChild(document.createTextNode(node.nodeValue||"")); return; }
+      if(node.nodeType!==Node.ELEMENT_NODE || !allowed.has(node.tagName)) return;
+      var el=node.tagName==="SVG"||node.tagName==="CIRCLE"
+        ? document.createElementNS("http://www.w3.org/2000/svg",node.tagName.toLowerCase())
+        : document.createElement(node.tagName.toLowerCase());
+      Array.from(node.attributes).forEach(function(attr){
+        var name=attr.name.toLowerCase();
+        if(attrs.has(name) && !name.startsWith("on")) el.setAttribute(name,attr.value);
+      });
+      Array.from(node.childNodes).forEach(function(child){ copy(child,el); });
+      parent.appendChild(el);
+    }
+    var fragment=document.createDocumentFragment();
+    Array.from(parsed.body.childNodes).forEach(function(node){ copy(node,fragment); });
+    target.replaceChildren(fragment);
+    target.querySelectorAll(".pp-close").forEach(function(button){
+      button.addEventListener("click",function(){
+        var overlay=document.getElementById("gridPopupOverlay");
+        if(overlay) overlay.classList.remove("open");
+      });
+    });
+  }
+
   function buildKhatamCard(){
     var box=document.createElement('div'); box.className='khatam-card';
     var p=getPlan();
@@ -2764,7 +2792,7 @@ window.openAyahCard = function(label, ar, bn){
      + '<div class="goal-track" style="margin:8px 0"><div class="goal-fill" style="width:'+st.pct+'%"></div></div>'
      + '<div class="khatam-row"><span>'+bn(st.done)+' / '+bn(st.total)+' আয়াত ('+bn(st.pct)+'%)</span><span>আজ পড়া '+bn(st.readToday)+' আয়াত</span></div>'
      + '<div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">'+(st.state==='finished'?'প্ল্যান দেখুন':'আজকের পড়া শুরু করুন {{chevron_right}}')+'</span><span>প্ল্যান দেখুন</span></div>';
-    box.innerHTML=h;
+    setKhatamMarkup(box,h);
     box.onclick=function(){ if(st.state==='finished'||st.state==='future') renderKhatamPopup(); else openAtNext(st); };
     return box;
   }
@@ -2887,7 +2915,7 @@ window.openAyahCard = function(label, ar, bn){
       +'<div class="kh-days"><button type="button" class="kh-days-h" id="khTog" aria-expanded="'+open+'"><b>'+bn(p.days)+' দিনের ছবি</b><span>'+(open?'লুকান':'সব দেখুন')+' <i class="kh-chev'+(open?' up':'')+'">{{chevron_right}}</i></span></button>'
       +(open?'<div class="khatam-dots" id="khDots">'+dots+'</div>':'<div class="kh-strip" id="khStrip">'+bars+'</div>')
       +'<div class="kh-leg"><span class="ok">■ পূর্ণ</span><span class="pt">■ আংশিক</span><span class="bd">■ মিস</span><span>□ আসছে</span></div></div>';
-    box.innerHTML=h;
+    setKhatamMarkup(box,h);
     var mini=document.getElementById('gKhatamMini'); if(mini) mini.textContent=bn(st.pct)+'% {{chevron_right}}';
 
     function rerender(){
