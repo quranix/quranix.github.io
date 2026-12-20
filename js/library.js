@@ -217,9 +217,9 @@
     var allowed=new Set(["A","ABBR","ADDRESS","ARTICLE","ASIDE","B","BLOCKQUOTE","BR","CAPTION","CITE","CODE","DD","DEL","DIV","DL","DT","EM","FIGCAPTION","FIGURE","H1","H2","H3","H4","H5","H6","HR","I","IMG","LI","MAIN","OL","P","PRE","Q","S","SECTION","SMALL","SPAN","STRONG","SUB","SUP","TABLE","TBODY","TD","TFOOT","TH","THEAD","TR","U","UL"]);
     var attrs=new Set(["class","id","title","lang","dir","colspan","rowspan","scope","alt","width","height","href","src"]);
     function safeUrl(value, image){
-      var url=String(value||"").replace(/[\\u0000-\\u0020\\u007f]/g,"");
+      var url=String(value||"").replace(/[\u0000-\u0020\u007f]/g,"");
       if(!url || /^(?:javascript|vbscript|file):/i.test(url) || url.startsWith("//")) return "";
-      if(image) return /^(?:\\.\\.?\\/|[^:?#][^:]*$)/i.test(url) || /^data:image\\/(?:png|jpeg|gif|webp);base64,/i.test(url) ? url : "";
+      if(image) return /^(?:\.\.?\/|[^:?#][^:]*$)/i.test(url) || /^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(url) ? url : "";
       return /^(?:https?:\/\/|mailto:|#|\.\.?\/|[^:?#][^:]*$)/i.test(url) ? url : "";
     }
     function copy(node,parent){
