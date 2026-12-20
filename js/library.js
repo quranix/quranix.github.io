@@ -212,6 +212,43 @@
     var obs=new MutationObserver(function(){ if(!wrap.isConnected){ URL.revokeObjectURL(url); obs.disconnect(); } }); obs.observe(document.body, {childList:true, subtree:true});
   }
 
+  function renderSafeEpubChapter(target, markup){
+    var parsed=new DOMParser().parseFromString(String(markup||""),"text/html");
+    var allowed=new Set(["A","ABBR","ADDRESS","ARTICLE","ASIDE","B","BLOCKQUOTE","BR","CAPTION","CITE","CODE","DD","DEL","DIV","DL","DT","EM","FIGCAPTION","FIGURE","H1","H2","H3","H4","H5","H6","HR","I","IMG","LI","MAIN","OL","P","PRE","Q","S","SECTION","SMALL","SPAN","STRONG","SUB","SUP","TABLE","TBODY","TD","TFOOT","TH","THEAD","TR","U","UL"]);
+    var attrs=new Set(["class","id","title","lang","dir","colspan","rowspan","scope","alt","width","height","href","src"]);
+    function safeUrl(value, image){
+      var url=String(value||"").trim();
+      if(!url || /^(?:javascript|vbscript|file):/i.test(url) || url.startsWith("//")) return "";
+      if(image) return /^(?:https?:\/\/|\.\.?\/|[^:?#][^:]*$)/i.test(url) || /^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(url) ? url : "";
+      return /^(?:https?:\/\/|mailto:|#|\.\.?\/|[^:?#][^:]*$)/i.test(url) ? url : "";
+    }
+    function copy(node,parent){
+      if(node.nodeType===Node.TEXT_NODE){ parent.appendChild(document.createTextNode(node.nodeValue||"")); return; }
+      if(node.nodeType!==Node.ELEMENT_NODE) return;
+      if(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","FORM","INPUT","BUTTON","SVG","MATH","LINK","META","BASE","TEMPLATE"].includes(node.tagName)) return;
+      if(!allowed.has(node.tagName)){
+        Array.from(node.childNodes).forEach(function(child){ copy(child,parent); });
+        return;
+      }
+      var el=document.createElement(node.tagName.toLowerCase());
+      Array.from(node.attributes).forEach(function(attr){
+        var name=attr.name.toLowerCase();
+        if(!attrs.has(name) || name.startsWith("on")) return;
+        if(name==="href" || name==="src"){
+          var url=safeUrl(attr.value,name==="src");
+          if(url) el.setAttribute(name,url);
+          return;
+        }
+        el.setAttribute(name,attr.value);
+      });
+      Array.from(node.childNodes).forEach(function(child){ copy(child,el); });
+      parent.appendChild(el);
+    }
+    var fragment=document.createDocumentFragment();
+    Array.from(parsed.body.childNodes).forEach(function(node){ copy(node,fragment); });
+    target.replaceChildren(fragment);
+  }
+
   async function openEpubReader(meta, file){
     var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-epub";
@@ -249,7 +286,7 @@
     }
     function renderChapter(idx){
       if(!bookRef) return; if(idx<0) idx=0; if(idx>=bookRef.chapters.length) idx=bookRef.chapters.length-1; chIndex=idx;
-      var ch=bookRef.chapters[idx]; var doc=new DOMParser().parseFromString(ch.html, "text/html"); var body=doc.body.innerHTML||ch.html; body=body.replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<iframe[\s\S]*?<\/iframe>/gi,""); content.innerHTML=body; content.scrollTop=0;
+      var ch=bookRef.chapters[idx]; renderSafeEpubChapter(content,ch.html); content.scrollTop=0;
       var pct=Math.round(((idx+1)/bookRef.chapters.length)*100); bar.style.width=pct+"%"; updateProgress(meta.id, pct, {chapterIndex:idx});
       var list=libList(); var f=list.find(function(x){return x.id===meta.id;}); if(f){ f.chapterIndex=idx; libSave(list); } renderNoteListEpub(idx);
       if(searchBar && searchBar._input && searchBar._input.value.trim()){ setTimeout(function(){ doEpubHighlight(searchBar._input.value.trim()); }, 50); }
