@@ -166,7 +166,27 @@ jobs:
           ANDROID_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
           ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
           ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
-        run: ./gradlew assembleDebug assembleRelease --no-daemon
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            ./gradlew assembleDebug assembleRelease --no-daemon
+          else
+            ./gradlew assembleDebug --no-daemon
+          fi
+      - name: Verify release APK signature and generate checksum
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_PATH="$(find android/app/build/outputs/apk/release -type f -name 'Quranix-v*.apk' -print -quit)"
+          test -n "$APK_PATH" || { echo "::error::Release APK not found"; exit 1; }
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)/apksigner"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH"
+          sha256sum "$APK_PATH" > "$APK_PATH.sha256"
+          cat "$APK_PATH.sha256"
       - name: Verify generated bundle contents
         run: |
           node --input-type=module <<'NODE'
@@ -232,11 +252,14 @@ jobs:
 
           console.log('Android web bundle checks passed.');
           NODE
-      - name: Upload release APK
+      - name: Upload release APK and checksum
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: Quranix-Android-APK
-          path: android/app/build/outputs/apk/release/Quranix-v*.apk
+          path: |
+            android/app/build/outputs/apk/release/Quranix-v*.apk
+            android/app/build/outputs/apk/release/Quranix-v*.apk.sha256
           if-no-files-found: error
           retention-days: 14
 
@@ -269,7 +292,13 @@ jobs:
           TAG="v${VERSION}"
           NOTES="Android release APK. This version uses the new permanent release signing key. Existing installations signed with the previous certificate must be uninstalled before installing this APK. Back up app data first if needed."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK_PATH" --clobber
+            CHECKSUM_PATH="$APK_PATH.sha256"
+          test -s "$CHECKSUM_PATH" || {
+            echo "::error::APK SHA-256 checksum is missing"
+            exit 1
+          }
+          sha256sum --check "$CHECKSUM_PATH"
+          gh release upload "$TAG" "$APK_PATH" "$CHECKSUM_PATH" --clobber
           else
             gh release create "$TAG" "$APK_PATH" \\
               --title "Quranix $TAG" \\
