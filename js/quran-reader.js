@@ -115,7 +115,6 @@ const TABS = [["all","সূরা"],["dict","শব্দার্থ"],["topic
 const QX_QURAN_LIST_TABS = ["all", "juz", "Meccan", "Medinan"];
 /* [QURAN-LIST-TABS] end */
 
-function toBn(n){ return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
 
 /* --- Saved: bookmarks and favorites are one feature ---
    items: {c:"quran|hadith|dua", id, f: folder id or null, ts, snap}, folders: {id, name} */
