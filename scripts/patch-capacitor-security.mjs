@@ -19,13 +19,18 @@ const target = path.join(
 
 try {
   const source = await readFile(target, "utf8");
-  const unsafeLog = 'Logger.error("sendResponseMessage: error: " + ex);';
-  const safeLog = 'Logger.error("sendResponseMessage failed");';
-
-  if (source.includes(unsafeLog)) {
-    await writeFile(target, source.replace(unsafeLog, safeLog), "utf8");
+  const replacements = [
+    ['Logger.error("sendResponseMessage: error: " + ex);', 'Logger.error("sendResponseMessage failed");'],
+    ['Logger.error("Post message error:", ex);', 'Logger.error("Post message failed");']
+  ];
+  let updated = source;
+  for (const [unsafeLog, safeLog] of replacements) {
+    updated = updated.replace(unsafeLog, safeLog);
+  }
+  if (updated !== source) {
+    await writeFile(target, updated, "utf8");
     console.log("Applied Capacitor MessageHandler error-log redaction.");
-  } else if (!source.includes(safeLog)) {
+  } else if (!replacements.every(([, safeLog]) => updated.includes(safeLog))) {
     console.warn("Capacitor MessageHandler source changed; review its exception logging.");
   }
 } catch (error) {
