@@ -93,10 +93,64 @@ try {
   process.exit(1);
 }
 
-const actualStyles = [...index.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)]
-  .map((match) => match[1].replace(/^\.\//, ""));
-const actualScripts = [...index.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi)]
-  .map((match) => match[1].replace(/^\.\//, ""));
+function extractTagAttributes(source, wantedTag) {
+  const found = [];
+  let cursor = 0;
+  const isSpace = (char) => char === " " || char === "\\n" || char === "\\r" || char === "\\t" || char === "\\f";
+  const isNameChar = (char) => !!char && !isSpace(char) && char !== "/" && char !== ">" && char !== "=";
+  while ((cursor = source.indexOf("<", cursor)) !== -1) {
+    let pos = cursor + 1;
+    if (source[pos] === "!" || source[pos] === "?") {
+      const end = source.indexOf(">", pos + 1);
+      cursor = end === -1 ? source.length : end + 1;
+      continue;
+    }
+    if (source[pos] === "/") { cursor = pos + 1; continue; }
+    while (isSpace(source[pos])) pos++;
+    const nameStart = pos;
+    while (isNameChar(source[pos])) pos++;
+    const tagName = source.slice(nameStart, pos).toLowerCase();
+    if (!tagName) { cursor++; continue; }
+    const attrs = Object.create(null);
+    let quote = "";
+    while (pos < source.length) {
+      while (isSpace(source[pos]) || source[pos] === "/") pos++;
+      if (source[pos] === ">" || pos >= source.length) { if (source[pos] === ">") pos++; break; }
+      const attrStart = pos;
+      while (isNameChar(source[pos])) pos++;
+      if (pos === attrStart) { pos++; continue; }
+      const attrName = source.slice(attrStart, pos).toLowerCase();
+      while (isSpace(source[pos])) pos++;
+      let value = "";
+      if (source[pos] === "=") {
+        pos++;
+        while (isSpace(source[pos])) pos++;
+        if (source[pos] === "\\"'" || source[pos] === '"') {
+          quote = source[pos++];
+          const valueStart = pos;
+          while (pos < source.length && source[pos] !== quote) pos++;
+          value = source.slice(valueStart, pos);
+          if (source[pos] === quote) pos++;
+        } else {
+          const valueStart = pos;
+          while (pos < source.length && !isSpace(source[pos]) && source[pos] !== ">") pos++;
+          value = source.slice(valueStart, pos);
+        }
+      }
+      if (!(attrName in attrs)) attrs[attrName] = value;
+    }
+    if (tagName === wantedTag.toLowerCase()) found.push(attrs);
+    cursor = pos;
+  }
+  return found;
+}
+
+const actualStyles = extractTagAttributes(index, "link")
+  .filter((attrs) => (attrs.rel || "").toLowerCase().split(/\\s+/).includes("stylesheet") && attrs.href)
+  .map((attrs) => attrs.href.replace(/^\\.\\//, ""));
+const actualScripts = extractTagAttributes(index, "script")
+  .filter((attrs) => attrs.src)
+  .map((attrs) => attrs.src.replace(/^\\.\\//, ""));
 
 compareOrder("CSS stylesheet loading", actualStyles, expectedStyles);
 compareOrder("JavaScript loading", actualScripts, expectedScripts);
