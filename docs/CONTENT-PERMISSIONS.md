@@ -30,7 +30,7 @@
 | Amiri Quran | `fonts/` | Amiri Quran Project Authors (OFL 1.1) | ✅ | `OFL-Amiri-Quran.txt` |
 | Hind Siliguri | `fonts/` | Indian Type Foundry (OFL 1.1) | ✅ | `OFL.txt` (এটি Hind Siliguri-র) |
 | Noto Serif Bengali | `fonts/` | Noto Project Authors (OFL 1.1) | ✅ | `OFL-NotoSerifBengali.txt` |
-| Kalpurush | `fonts/kalpurush.woff2` | Tanbin Islam Siyam, OmicronLab (OFL 1.1, Reserved Font Name "Kalpurush") | ✅ | `OFL-Kalpurush.txt` |
+| Kalpurush | `fonts/kalpurush.ttf` (মূল, অপরিবর্তিত TTF) | Tanbin Islam Siyam, OmicronLab (OFL 1.1, Reserved Font Name "Kalpurush") | ✅ | `OFL-Kalpurush.txt` |
 | Material Symbols | `fonts/` | Google (Apache-2.0) | ✅ | `LICENSE-Apache-2.0.txt` |
 | islamic-icons (বদলানো কপি) | `fonts/islamic-icons.ttf` | Ramazan Erbasaran (BSD-2-Clause), কিছু আইকন Nureddin Haji-র Islamicons (MIT) | ✅ | `IslamicIcons-BSD-2-Clause.txt`, `Islamicons-MIT.txt`; উৎস: erbasaran/flutter_islamic_icons |
 

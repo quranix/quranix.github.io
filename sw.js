@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r12';
+const CACHE = 'quranix-v2.0.390-r13';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -39,7 +39,7 @@ const CORE_ASSETS = [
   './fonts/scheherazade-new.ttf',
   './fonts/noto-serif-bengali-400.woff2',
   './fonts/noto-serif-bengali-700.woff2',
-  './fonts/kalpurush.woff2',
+  './fonts/kalpurush.ttf',
   './icons/icon-192x192.png',
   './icons/favicon.ico',
   './icons/apple-touch-icon.png',

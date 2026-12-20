@@ -147,7 +147,7 @@ jobs:
             'fonts/hind-siliguri-700.woff', 'fonts/noto-naskh-arabic.woff',
             'fonts/amiri-quran.woff2', 'fonts/scheherazade-new.ttf',
             'fonts/noto-serif-bengali-400.woff2', 'fonts/noto-serif-bengali-700.woff2',
-            'fonts/kalpurush.woff2',
+            'fonts/kalpurush.ttf',
             'audio/surah-audio-manifest.json',
             'data/mushaf-indopak-15.json', 'data/mushaf-madina-15.json',
             'data/mushaf-meta.json',

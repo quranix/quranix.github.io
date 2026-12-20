@@ -34,7 +34,7 @@
 ### P1 — Release-এর আগে করা উচিত
 
 - [ ] **7. হাদিস ও তাফসির:** মূল প্রকাশকের শর্ত দেখা; হাদিসের record-wise উৎস লিখে রাখা।
-- [ ] **8. Font license (বাকি):** `kalpurush.woff2` মূল ফাইল থেকে বদলানো (subset/edit) হলে OFL-এর Reserved Font Name শর্ত (নাম "Kalpurush") যাচাই করা।
+- [x] **8. Font license:** OmicronLab-এর মূল, অপরিবর্তিত `kalpurush.ttf` ব্যবহার; OFL 1.1 ও Reserved Font Name "Kalpurush" শর্ত মেনে চলা। WOFF2 conversion বাদ, কারণ OFL-এ format change-ও Modified Version।
 - [ ] **9. জেলার ছবি (AI-generated, ~৮০% Meta AI, বাকি Gemini):** `docs/AI-IMAGES.md`-এ প্রতিটি ছবির tool, তারিখ ও prompt ভরা; Meta AI ও Gemini-র বর্তমান terms দেখে লিংকসহ লেখা। `getDistrictImage()` এখন কোথাও ডাকা হয় না, তাই UI-তে ছবি দেখানো শুরু হলে "AI দিয়ে তৈরি" উল্লেখ বসানো।
 
 ### P2 — পরে

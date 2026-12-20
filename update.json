@@ -101,8 +101,8 @@
       "bytes": 71288
     },
     {
-      "url": "./fonts/kalpurush.woff2",
-      "bytes": 105108
+      "url": "./fonts/kalpurush.ttf",
+      "bytes": 314592
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
@@ -253,7 +253,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12080964,
+  "size_bytes": 12290448,
   "manifest_version": 2,
   "platforms": {
     "browser": {
