@@ -1912,6 +1912,8 @@ function qxBuildBackupData(){
   };
 }
 window.qxGetBackupJson = function(){ return JSON.stringify(qxBuildBackupData(), null, 2); };
+// Data-only signature for auto-backup change checks (skips pretty-print and re-parse)
+window.qxGetBackupDataSignature = function(){ return JSON.stringify(qxBuildBackupData().data); };
 
 // Save a file into the phone's Downloads folder (APK only). Returns true when saved.
 window.qxSaveToDownloads = async function(name, mime, data, isBase64){

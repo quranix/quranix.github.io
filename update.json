@@ -162,11 +162,11 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 185331
+      "bytes": 185516
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 30644
+      "bytes": 30829
     },
     {
       "url": "./js/core.js",
@@ -194,7 +194,7 @@
     },
     {
       "url": "./js/mushaf.js",
-      "bytes": 70916
+      "bytes": 70758
     },
     {
       "url": "./js/quran-reader.js",
@@ -253,7 +253,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12290788,
+  "size_bytes": 12291000,
   "manifest_version": 2,
   "platforms": {
     "browser": {

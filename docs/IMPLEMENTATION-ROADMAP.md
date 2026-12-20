@@ -21,30 +21,27 @@
 
 ### P1 — কোড রিভিউ
 
-- [ ] **6. `js/mushaf.js` লাইন ৬–১১:** CSS ছয় স্তরে জমানো, ২৪টি selector একাধিকবার; পরের স্তর আগেরটা ঢেকে দেয়। পুরনো rule বদলে একবারই লিখুন এবং `css/`-এ সরান (`doqx.js` ও `download-manager.js`-ও JS থেকে CSS ঢোকায়)।
-- [ ] **7. `MainActivity.java`:** আসল Android source `android/app/src/main/java/com/dipu/quranix/MainActivity.java`-তে shared file copy background thread-এ নিন এবং একই package-এর তিনটি অপ্রয়োজনীয় import বাদ দিন। Root-এর `MainActivity.java`-তে পরিবর্তন থাকলেও Android source-এ কাজটি এখনো বাকি।
-- [ ] **8. `js/cloud-sync.js:277` ও `:312`:** প্রতি ১৫ সেকেন্ডে পুরো backup বানিয়ে parse ও stringify করে তুলনা হয়। শুধু text তুলনা করুন, parse বাদ।
 
 ### P1 — PC ও Mobile responsive (পরের কাজ)
 
-- [ ] **9. Home tile grid:** wide column-এ (`qx-wide`, ≥৯০০px) Home-এর tile (দ্রুত প্রবেশ, আরও ব্যবহার করুন) বাঁয়ে জমে ডানে ফাঁকা থাকে। Grid নিয়ম ঠিক করে ছড়িয়ে দিন (CSS)।
-- [ ] **10. বাকি grid page:** নামাজের অধ্যায় তালিকা ও Library তালিকা wide হবে কি না ঠিক করুন; হলে `js/core.js`-এর `showOther()`-এ `qx-wide`-এর শর্তে যোগ করুন (এখন শুধু "হোম" ও "সংগ্রহ")।
-- [ ] **11. Surah card:** ৪ কলামে (≥১১০০px) কিছু card-এ "আয়াত" chip নিচের লাইনে নামে। `css/features.css`-এর `[PAGE-WIDTH]` block-এর `minmax(240px…)` ঠিক করে দেখুন; বাড়ালে ১৪৪০px-এ ৩ কলামে ফিরবে।
-- [ ] **12. Sidebar-এ logo:** `#nav` JS দিয়ে বানানো; শুধু মাউসওয়ালা PC-তে (≥৯০০px) rail-এর উপরে logo/নাম। ফোন ও tablet-এর নিচের bar অপরিবর্তিত।
-- [ ] **13. Inner page audit:** শুধু প্রধান ৫ tab ও Quran reader PC (১০২৪–১৯২০px) ও mobile (৩২০–৫৯৯px)-এ দেখা হয়েছে। Settings, Library reader, Mushaf, Tafsir, Tracker ও Hifz এখনো দেখা বাকি; overflow ও header/fixed bar-এর অবস্থান যাচাই।
-- [ ] **14. Phase 2 — Quran-এ সূরা list panel:** শুধু মাউসওয়ালা PC ও ≥১২০০px (নতুন breakpoint নয়)। Panel ~২৬০–২৮০px, reader fluid, সর্বোচ্চ ~৭৬০px। এখন reader `#app`-এর content বদলায়; তাই render, Back, audio bar ও APK-র প্রভাব আগে যাচাই করুন। আগে `initQuickJump()`-কে PC-তে surah drawer হিসেবে দেখানোর বিকল্পও বিবেচ্য। ১২০০px-এর নিচে panel নয়।
+- [ ] **6. Home tile grid:** wide column-এ (`qx-wide`, ≥৯০০px) Home-এর tile (দ্রুত প্রবেশ, আরও ব্যবহার করুন) বাঁয়ে জমে ডানে ফাঁকা থাকে। Grid নিয়ম ঠিক করে ছড়িয়ে দিন (CSS)।
+- [ ] **7. বাকি grid page:** নামাজের অধ্যায় তালিকা ও Library তালিকা wide হবে কি না ঠিক করুন; হলে `js/core.js`-এর `showOther()`-এ `qx-wide`-এর শর্তে যোগ করুন (এখন শুধু "হোম" ও "সংগ্রহ")।
+- [ ] **8. Surah card:** ৪ কলামে (≥১১০০px) কিছু card-এ "আয়াত" chip নিচের লাইনে নামে। `css/features.css`-এর `[PAGE-WIDTH]` block-এর `minmax(240px…)` ঠিক করে দেখুন; বাড়ালে ১৪৪০px-এ ৩ কলামে ফিরবে।
+- [ ] **9. Sidebar-এ logo:** `#nav` JS দিয়ে বানানো; শুধু মাউসওয়ালা PC-তে (≥৯০০px) rail-এর উপরে logo/নাম। ফোন ও tablet-এর নিচের bar অপরিবর্তিত।
+- [ ] **10. Inner page audit:** শুধু প্রধান ৫ tab ও Quran reader PC (১০২৪–১৯২০px) ও mobile (৩২০–৫৯৯px)-এ দেখা হয়েছে। Settings, Library reader, Mushaf, Tafsir, Tracker ও Hifz এখনো দেখা বাকি; overflow ও header/fixed bar-এর অবস্থান যাচাই।
+- [ ] **11. Phase 2 — Quran-এ সূরা list panel:** শুধু মাউসওয়ালা PC ও ≥১২০০px (নতুন breakpoint নয়)। Panel ~২৬০–২৮০px, reader fluid, সর্বোচ্চ ~৭৬০px। এখন reader `#app`-এর content বদলায়; তাই render, Back, audio bar ও APK-র প্রভাব আগে যাচাই করুন। আগে `initQuickJump()`-কে PC-তে surah drawer হিসেবে দেখানোর বিকল্পও বিবেচ্য। ১২০০px-এর নিচে panel নয়।
 
 ### P2 — সিদ্ধান্ত বা পরে
 
-- [ ] **15. Script `defer`:** `index.html`-এর ১৬টি external script-এর একটিতেও `defer` নেই। দিলে প্রথম screen দ্রুত আসে, কিন্তু load-ক্রমের ওপর অনেক কিছু নির্ভর করে; PWA ও APK-তে ভালো করে পরীক্ষা করে সিদ্ধান্ত নিন।
-- [ ] **16. Timer:** `apps.js:3043` (৫ সেকেন্ড) ও `core.js:2685` (২০ সেকেন্ড) অ্যাপ পেছনে থাকলে এড়িয়ে যায় (`document.hidden`); APK-তে native notification আগেই schedule করা আছে। আচরণটি ঠিক আছে কি না যাচাই করে প্রয়োজনীয় পরিবর্তন করুন।
-- [ ] **17. Escape function:** `apps.js` (`qxEscapeHtml`), `features.js` (`esc` দুবার) ও `library.js` (`escHtml`)-এ আলাদা কপি; একটি shared implementation রাখুন।
-- [ ] **18. অব্যবহৃত CSS:** `features.css`-এ ১১৭টি ও `settings.css`-এ ৫৮টি class JS/HTML-এ হুবহু পাওয়া যায়নি। কিছু class JS-এ জোড়া লাগিয়ে বা `data/`-এ ব্যবহৃত হতে পারে, তাই যাচাই ছাড়া মুছবেন না।
+- [ ] **12. Script `defer`:** `index.html`-এর ১৬টি external script-এর একটিতেও `defer` নেই। দিলে প্রথম screen দ্রুত আসে, কিন্তু load-ক্রমের ওপর অনেক কিছু নির্ভর করে; PWA ও APK-তে ভালো করে পরীক্ষা করে সিদ্ধান্ত নিন।
+- [ ] **13. Timer:** `apps.js:3043` (৫ সেকেন্ড) ও `core.js:2685` (২০ সেকেন্ড) অ্যাপ পেছনে থাকলে এড়িয়ে যায় (`document.hidden`); APK-তে native notification আগেই schedule করা আছে। আচরণটি ঠিক আছে কি না যাচাই করে প্রয়োজনীয় পরিবর্তন করুন।
+- [ ] **14. Escape function:** `apps.js` (`qxEscapeHtml`), `features.js` (`esc` দুবার) ও `library.js` (`escHtml`)-এ আলাদা কপি; একটি shared implementation রাখুন।
+- [ ] **15. অব্যবহৃত CSS:** `features.css`-এ ১১৭টি ও `settings.css`-এ ৫৮টি class JS/HTML-এ হুবহু পাওয়া যায়নি। কিছু class JS-এ জোড়া লাগিয়ে বা `data/`-এ ব্যবহৃত হতে পারে, তাই যাচাই ছাড়া মুছবেন না।
 
 ### সবশেষে — Release metadata
 
-- [ ] **19.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size। এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না।
-- [ ] **20.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
+- [ ] **16.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size। এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না।
+- [ ] **17.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
 
 ## Checklist
 
