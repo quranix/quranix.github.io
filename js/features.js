@@ -2744,14 +2744,16 @@ window.openAyahCard = function(label, ar, bn){
 
   function setKhatamMarkup(target, markup){
     var parsed=new DOMParser().parseFromString(String(markup||""),"text/html");
-    var allowed=new Set(["DIV","SPAN","B","SMALL","BUTTON","LABEL","INPUT","I","SVG","CIRCLE","BR"]);
+    var allowed=new Set(["DIV","SPAN","B","SMALL","BUTTON","LABEL","INPUT","I","SVG","CIRCLE","BR","H3"]);
     var attrs=new Set(["class","id","type","aria-label","aria-expanded","data-d","data-i","title","role","tabindex","inputmode","min","max","placeholder","value","hidden","width","height","viewBox","cx","cy","r","stroke-dasharray","stroke-dashoffset","transform"]);
     function copy(node,parent){
       if(node.nodeType===Node.TEXT_NODE){ parent.appendChild(document.createTextNode(node.nodeValue||"")); return; }
-      if(node.nodeType!==Node.ELEMENT_NODE || !allowed.has(node.tagName)) return;
-      var el=node.tagName==="SVG"||node.tagName==="CIRCLE"
-        ? document.createElementNS("http://www.w3.org/2000/svg",node.tagName.toLowerCase())
-        : document.createElement(node.tagName.toLowerCase());
+      if(node.nodeType!==Node.ELEMENT_NODE) return;
+      var tag=node.tagName.toUpperCase();
+      if(!allowed.has(tag)) return;
+      var el=tag==="SVG"||tag==="CIRCLE"
+        ? document.createElementNS("http://www.w3.org/2000/svg",tag.toLowerCase())
+        : document.createElement(tag.toLowerCase());
       Array.from(node.attributes).forEach(function(attr){
         var name=attr.name.toLowerCase();
         if(attrs.has(name) && !name.startsWith("on")) el.setAttribute(name,attr.value);
