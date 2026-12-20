@@ -746,17 +746,6 @@
 // [READER-PROGRESS bar placement] end
 
 
-// [READ-WIDTH toggle (widthToggle)] start
-(function(){
-  var K='quranix_readwide', b=document.body, btn=document.getElementById('widthToggle');
-  if(!btn) return;
-  function apply(w){ b.classList.toggle('read-wide', w); btn.setAttribute('aria-pressed', w?'true':'false'); }
-  var w=false; try{ w = localStorage.getItem(K)==='1'; }catch(e){}
-  apply(w);
-  btn.onclick=function(){ w=!w; apply(w); try{ localStorage.setItem(K, w?'1':'0'); }catch(e){} };
-})();
-// [READ-WIDTH toggle (widthToggle)] end
-
 // [QUICK-ACTIONS-BN: Bengali names + DOMContentLoaded apply] start
 // Quick Actions Bengali names (grid/list, Home customization and dashboard edit now live in the Home and My Space page toolbar: qxPageTools)
 window.QX_QUICK_ACTIONS_BN = {
@@ -2317,7 +2306,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     var cached=cacheGet(s,a); if(cached) return cached;
     try{
       var url='https://api.quran.com/api/v4/verses/by_key/'+s+':'+a+'?words=true&language=bn&word_fields=text_uthmani,transliteration';
-      var r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
+      var r=await qxFetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
       var j=await r.json(); var verse=j.verse||j;
       var words=verse.words||[];
       // Filter out end markers / pauses, keep real words

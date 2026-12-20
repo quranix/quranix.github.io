@@ -68,9 +68,9 @@ async function qxTfpFetchText(id, surah, ayah){
   }
   const slug = need().getTafsirSlug(id);
   if (!slug) throw new Error("Unknown tafsir edition");
-  let r = await fetch(`${need().TAFSIR_CDN}${slug}/${surah}/${ayah}.json`);
+  let r = await qxFetch(`${need().TAFSIR_CDN}${slug}/${surah}/${ayah}.json`);
   if (r.status === 404) {
-    const r2 = await fetch(`${need().TAFSIR_CDN_MAIN}${slug}/${surah}/${ayah}.json`);
+    const r2 = await qxFetch(`${need().TAFSIR_CDN_MAIN}${slug}/${surah}/${ayah}.json`);
     if (r2.ok) r = r2;
     else if (r2.status !== 404) throw new Error("Tafsir API HTTP " + r2.status);
   }

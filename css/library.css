@@ -98,7 +98,7 @@
 .qx-lib-audio-box audio{display:block;width:100%;max-width:100%}
 .qx-lib-audio-info{color:var(--qx-meta-color,#737373);font-size:13px}
 .qx-lib-audio>.qx-btn{align-self:flex-start;margin:0 14px 12px}
-@media(max-width:600px){
+@media(max-width:599px){
  .qx-lib-page{gap:12px;padding:12px}
  .qx-lib-grid{grid-template-columns:1fr}
  .qx-lib-toolbar{gap:6px;padding:7px 8px}

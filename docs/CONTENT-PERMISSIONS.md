@@ -52,7 +52,7 @@
 
 কোনো সারি ✅ করার আগে অনুমতির লেখা, link, তারিখ ও (ডেটার ক্ষেত্রে) upstream file-এর hash `docs/source/`-এ রাখুন।
 
-বিস্তারিত: `QURAN-DATA-PROVENANCE.md`, `MUSHAF-SOURCES.md`, `quranix-report-updated.txt`।
+বিস্তারিত: `source/QURAN-DATA-PROVENANCE.md`, `source/MUSHAF-SOURCES.md`, `source/quranix-report-updated.txt`।
 
 
 ## D. Tanzil-এর official Bengali translation terms — 2026-12-19

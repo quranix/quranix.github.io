@@ -6,7 +6,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 190782
+      "bytes": 193101
     },
     {
       "url": "./css/library.css",
@@ -14,7 +14,7 @@
     },
     {
       "url": "./css/settings.css",
-      "bytes": 130181
+      "bytes": 129850
     },
     {
       "url": "./data/district.js",
@@ -158,11 +158,11 @@
     },
     {
       "url": "./index.html",
-      "bytes": 41486
+      "bytes": 40904
     },
     {
       "url": "./js/apps.js",
-      "bytes": 185704
+      "bytes": 185263
     },
     {
       "url": "./js/cloud-sync.js",
@@ -170,7 +170,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 249430
+      "bytes": 249651
     },
     {
       "url": "./js/doqx.js",
@@ -186,7 +186,7 @@
     },
     {
       "url": "./js/features.js",
-      "bytes": 201148
+      "bytes": 200650
     },
     {
       "url": "./js/library.js",
@@ -198,15 +198,15 @@
     },
     {
       "url": "./js/quran-reader.js",
-      "bytes": 89253
+      "bytes": 89259
     },
     {
       "url": "./js/quran.js",
-      "bytes": 118870
+      "bytes": 119401
     },
     {
       "url": "./js/tafsir.js",
-      "bytes": 24475
+      "bytes": 24479
     },
     {
       "url": "./js/tracker.js",
@@ -253,7 +253,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12079475,
+  "size_bytes": 12080704,
   "manifest_version": 2,
   "platforms": {
     "browser": {

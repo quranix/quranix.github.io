@@ -1832,17 +1832,6 @@ window.qxAppBadge = (function(){
   return { supported: supported, enabled: enabled, setEnabled: setEnabled, show: show, clear: clear };
 })();
 
-// Show the dot when a prayer alert rings while the app is hidden (wrapped here so core.js triggerPrayerAlert stays unchanged).
-(function(){
-  if (typeof triggerPrayerAlert !== "function") return;
-  const originalTriggerPrayerAlert = triggerPrayerAlert;
-  triggerPrayerAlert = function(){
-    const result = originalTriggerPrayerAlert.apply(this, arguments);
-    if (document.hidden) window.qxAppBadge.show();
-    return result;
-  };
-})();
-
 // [APP-BADGE: plain dot on the installed app icon (no number)] end
 
 // [BACKUP-RESTORE: export, import, reset] start

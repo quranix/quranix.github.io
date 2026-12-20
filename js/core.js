@@ -2063,7 +2063,8 @@ alertCfg.prayers = Object.assign(
   alertCfg.prayers && typeof alertCfg.prayers === "object" ? alertCfg.prayers : {}
 );
 Object.keys(alertCfg.prayers).forEach(k => { alertCfg.prayers[k] = alertCfg.prayers[k] !== false; });
-let lastTriggeredKey = "";
+// Kept in storage so a reopened app does not ring the same prayer twice
+let lastTriggeredKey = lsGet("quranix_lastPrayerAlert", "");
 
 function playAdhanTone(type){
   if (type === "silent") return;
@@ -2130,6 +2131,7 @@ function triggerPrayerAlert(prayerKey, prayerLabel, timeText){
   const trigId = todayStr() + ":" + prayerKey;
   if (lastTriggeredKey === trigId) return;
   lastTriggeredKey = trigId;
+  lsSet("quranix_lastPrayerAlert", trigId);
   playAdhanTone(alertCfg.sound);
   showToast(`এখন ${prayerLabel} নামাজের ওয়াক্ত (${timeText})`);
   qxShowNotification(`Quranix · ${prayerLabel} নামাজের সময়`, {
@@ -2137,6 +2139,7 @@ function triggerPrayerAlert(prayerKey, prayerLabel, timeText){
     tag: "prayer-" + prayerKey,
     url: "./?action=prayer"
   });
+  if (document.hidden && window.qxAppBadge) window.qxAppBadge.show();
 }
 
 function julian(y,m,d){ if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y/100), B = 2 - A + Math.floor(A/4); return Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + d + B - 1524.5; }

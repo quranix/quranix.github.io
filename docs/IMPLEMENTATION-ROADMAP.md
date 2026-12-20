@@ -9,8 +9,11 @@
 - **Quran data:** Git history থেকে আগের ২৭-entry corruption set শনাক্ত এবং বর্তমান main-এ সংশোধিত form যাচাই হয়েছে। কিন্তু clean authoritative Bengali source snapshot-এর সঙ্গে পূর্ণ comparison এখনো বাকি; তাই Task 1 সম্পূর্ণ নয়।
 - **Translation provenance/license:** AlQuran Cloud ও Tanzil-এর terms পর্যালোচনায় Bengali Muhiuddin Khan translation-এর bundled redistribution permission নিশ্চিত হয়নি। লিখিত permission/provenance evidence এখনো বাকি (Task 2)।
 - **Quran source comparison:** Fetch/compare scripts-এ raw snapshot hash/size verification আছে; dedicated CI workflow যোগ হয়েছে। Live upstream comparison চালানো হয়েছে, কিন্তু পাঠে mismatch থাকায় check fail করেছে। Raw Bengali translation snapshot public repo/artifact-এ রাখা হয়নি, কারণ redistribution permission নিশ্চিত নয় (Task 2–4)।
-- **Release metadata:** 2.0.390-এর update manifest validation run 181 এবং full `npm test` run 178—দুটিই pass করেছে। Android build run 346 pass করে `v2.0.390` release তৈরি করেছে; সর্বশেষ cache/icon correction-সহ run 353 এখনো চলছে (Task 29)।
-- **Code review (2026-12-20):** Config, JS, CSS, workflow ও docs পড়া হয়েছে; ফলাফল Task 13–25-এ। কোনো ফাইল বদলানো হয়নি।
+- **Release metadata:** 2.0.390-এর update manifest validation run 181 এবং full `npm test` run 178—দুটিই pass করেছে। Android build run 346 pass করে `v2.0.390` release তৈরি করেছে; সর্বশেষ cache/icon correction-সহ run 353 এখনো চলছে (Task 24)।
+- **PC সাইডবার (2026-12-20):** ধাপ ২ ও ৩ source-এ যোগ হয়েছে (`css/features.css` `[SIDEBAR]`, `[SIDEBAR-WIDE]`); header-এর পড়ার প্রস্থ বাটন (`#widthToggle`) সরানো হয়েছে। বাস্তব পরীক্ষা Checklist 50-এ।
+- **Breakpoint (2026-12-20):** `max-width` ৩৪০/৩৮০→৩৬০, ৪৮০/৫২০/৬০০→৫৯৯ এবং `min-width` ৪৮১/৫২০/৭০০→৬০০ করা হয়েছে; এখন শুধু ৩৬০, ৪২০, ৫৯৯ (max) ও ৬০০, ৯০০, ১২০০ (min)। নিয়ম README-র Maintenance Notes-এ। বাস্তব পরীক্ষা Checklist 14-এ।
+- **Code review follow-up (2026-12-20):** পুরনো Task 16 (fetch timeout), 17 (prayer alert) ও 18 (docs পরিষ্কার) source-এ শেষ। বাস্তব পরীক্ষা Checklist 27, 30 ও 47-এ।
+- **Code review (2026-12-20):** Config, JS, CSS, workflow ও docs পড়া হয়েছে; ফলাফল Task 13–22-এ। কোনো ফাইল বদলানো হয়নি।
 - **Runtime acceptance:** 2026-12-19-এ সর্বশেষ Android APK (`v2.0.390`) বাস্তব ডিভাইসে smoke test করা হয়েছে: install/launch, version consistency, Quran Reader-এর মৌলিক ব্যবহার, Back/navigation, Home ও Quran Reader-এ Light/Dark theme, এবং airplane mode-এ app/Quran Reader/কয়েকটি section চালানো—সব pass। এই সীমিত ৬টি test সম্পন্ন; বিস্তৃত regression/edge-case checklist এখনো বাকি।
 
 ## Task list
@@ -26,7 +29,7 @@
   - **Progress (2026-12-19):** Structural validator (`npm run validate:quran`) Android CI run 340-এ pass করেছে। Source comparison আলাদা CI job-এ চালানো হয়েছে; Arabic-এর 1:1 পার্থক্য whitespace-only হিসেবে চিহ্নিত, কিন্তু Bengali-তে 51টি text mismatch আছে। এই 51টির মধ্যে ঐতিহাসিক 27-entry repair set-এর সবগুলোই আছে; বাকি 24টি অতিরিক্ত ayah mismatch। Unicode diagnostics-এ upstream-এর কিছু অস্বাভাবিক non-Bengali code point-ও ধরা পড়েছে। Exact source/version/rights review ছাড়া `quran-data.js`-এ কোনো text পরিবর্তন করা হবে না।
   - **Bengali Quran text audit (2026-12-19):** 24টি অতিরিক্ত mismatch `fawazahmed0/quran-api`-এর Muhiuddin Khan mirror-এর সঙ্গে তুলনা করা হয়েছে; ০/২৪ byte-exact, কিন্তু mirror-এ নিজস্ব malformed character sequence থাকায় এটি নির্ভরযোগ্য correction authority নয় এবং Tanzil-এরই derivative। `quran-data.js` অপরিবর্তিত। বিস্তারিত `docs/source/QURAN-DATA-PROVENANCE.md` §10। Clean direct source snapshot ও redistribution permission ছাড়া এই mismatch-গুলো resolve/close করা যাবে না।
 - [ ] **5. বাংলা পূর্ণ সূরা অডিও (১১৪টি mp3):** রেকর্ডিংয়ের উৎস অজানা (ID3-তে কিছু নেই)। উৎস খুঁজে অনুমতি নিন; না পেলে সরান বা বদলান। অ্যাপ `audio/` থেকে download করে, তাই সরালে download feature-ও বদলাতে হবে।
-- [ ] **6. Privacy policy:** `privacy.html` root-এ আছে ও email বসানো। বাকি: location ও data-সংক্রান্ত বাক্য নিজে পড়ে যাচাই করা এবং Settings link-এর Android/PWA navigation test (Checklist 50)।
+- [ ] **6. Privacy policy:** `privacy.html` root-এ আছে ও email বসানো। বাকি: location ও data-সংক্রান্ত বাক্য নিজে পড়ে যাচাই করা এবং Settings link-এর Android/PWA navigation test (Checklist 51)।
 
 ### P1 — Release-এর আগে করা উচিত
 
@@ -46,34 +49,25 @@
 - [ ] **13. `js/mushaf.js` লাইন ৬–১১:** CSS ছয় স্তরে জমানো, ২৪টি selector একাধিকবার; পরের স্তর আগেরটা ঢেকে দেয়। পুরনো rule বদলে একবারই লিখুন এবং `css/`-এ সরান (`doqx.js` ও `download-manager.js`-ও JS থেকে CSS ঢোকায়)।
 - [ ] **14. `MainActivity.java`:** শেয়ার করা ফাইল (১০০ MB পর্যন্ত) মূল থ্রেডে copy হয়, ANR-এর ঝুঁকি; background থ্রেডে নিন। একই package-এর তিনটি অপ্রয়োজনীয় import বাদ দিন।
 - [ ] **15. `js/cloud-sync.js:277` ও `:312`:** প্রতি ১৫ সেকেন্ডে পুরো backup বানিয়ে parse ও stringify করে তুলনা হয়। শুধু text তুলনা করুন, parse বাদ।
-- [ ] **16. fetch-এ সময়সীমা:** `quran-reader.js` (৩), `tafsir.js` (২), `features.js:2320`, `quran.js:865`-এ timeout নেই; দুর্বল নেটে ঝুলে থাকে। একটি ছোট helper (~১৫ সেকেন্ড) দিন; `download-manager.js`-এ আছে।
-- [ ] **17. `triggerPrayerAlert`:** `apps.js:1835–1844`-এর মোড়ক সরিয়ে ব্যাজ-ডট দেখানো `core.js:2129`-এর মূল function-এ সরাসরি লিখুন। `lastTriggeredKey` শুধু মেমরিতে, তাই অ্যাপ আবার খুললে ৬০ সেকেন্ডের মধ্যে alert দ্বিতীয়বার বাজতে পারে।
-- [ ] **18. Docs পরিষ্কার (বাকি):** `docs/QURAN-DATA-PROVENANCE.md` মুছুন (`docs/source/`-এরটির হুবহু নকল) এবং `docs/CSS-DUPLICATION-AUDIT.md` মুছুন (পুরনো হিসাব, কাজ শেষ)।
-
 ### P2 — কোড রিভিউ, সিদ্ধান্ত বা পরে
 
-- [ ] **19. Online/offline সিদ্ধান্ত:** তাফসির (jsdelivr, raw.githubusercontent), বাংলা অনুবাদ (quranenc.com, api.quran.com) ও `quran.js:476` (api.alquran.cloud) ইন্টারনেট থেকে আসে। নিয়ম হলো শুধু ১১৪ সূরা অডিও, ৬ হাদিস বই, মাদানি মুসহাফ ও ৬৪ জেলার ছবি online; এগুলো ইচ্ছাকৃত online, নাকি offline করতে হবে ঠিক করুন; কোনটি cache হয়ে অফলাইনে চলে তা যাচাই করুন।
-- [ ] **20. Android manifest:** `allowBackup="true"` রাখবেন কি না (Google backup-এ লোকাল নোট ও প্রোফাইল যায়) ঠিক করুন। `SCHEDULE_EXACT_ALARM`-এ `maxSdkVersion="32"` দিলে `USE_EXACT_ALARM`-এর সঙ্গে ঠিকঠাক মেলে।
-- [ ] **21. `index.html` inline কোড:** "DONATE-POPUP" (লাইন ৩৮৪–৬৪৫, ~১১.৬ KB) `js/`-এ সরান (`sw.js` তালিকা, `update.json`, Android bundle মিলিয়ে) এবং লাইন ১৮৪-এর inline `onclick` `addEventListener` করুন। এরপর CSP বিবেচনা করুন।
-- [ ] **22. Script `defer`:** `index.html`-এর ১৬টি script-এর একটিতেও `defer` নেই। দিলে প্রথম screen দ্রুত আসে, কিন্তু load-ক্রমের ওপর অনেক কিছু নির্ভর করে; PWA ও APK-তে ভালো করে পরীক্ষা করে করুন।
-- [ ] **23. Timer:** `apps.js:3043` (৫ সেকেন্ড) ও `core.js:2685` (২০ সেকেন্ড) অ্যাপ পেছনে থাকলে এড়িয়ে যান (`document.hidden`); APK-তে native notification আগেই schedule করা আছে।
-- [ ] **24. Escape function:** `apps.js` (`qxEscapeHtml`), `features.js` (`esc` দুবার) ও `library.js` (`escHtml`)-এ আলাদা কপি; একটি রাখুন।
-- [ ] **25. অব্যবহৃত CSS:** `features.css`-এ ১১৭টি ও `settings.css`-এ ৫৮টি class JS/HTML-এ হুবহু পাওয়া যায়নি। কিছু class JS-এ জোড়া লাগিয়ে বা `data/`-এ ব্যবহৃত হতে পারে, তাই যাচাই ছাড়া মুছবেন না। `css/surah.css` app-এ link করা নেই; README-র `surah/` বর্ণনার সঙ্গে মিলিয়ে নিশ্চিত করুন।
-
-### P2 — PC বাঁ সাইডবার (২০২৬-১২-২০)
-
-- [ ] **26. সাইডবার ধাপ ২:** `.audio-bar`/`.audio-float` (`.with-nav` ৬৬px উঁচু বসা), `#dlBar`, `#hifzBar`, `.qx-auto-scroll-float` ও ভাসমান বোতামগুলো বাঁয়ে সাইডবারের জায়গা ছেড়ে বসান। পূর্ণ-স্ক্রিন অডিও পেজ, পপআপ ও `.ww-sheet` ঠিক আছে কি না যাচাই করুন।
-- [ ] **27. সাইডবার ধাপ ৩:** ≥১২০০px-এ ২২০px সাইডবার, আইকনের পাশে নাম। ট্যাবলেট ও ফোনে (মাউস নেই) নিচের বার অপরিবর্তিত থাকবে।
+- [ ] **16. Online/offline সিদ্ধান্ত:** তাফসির (jsdelivr, raw.githubusercontent), বাংলা অনুবাদ (quranenc.com, api.quran.com) ও `quran.js:476` (api.alquran.cloud) ইন্টারনেট থেকে আসে। নিয়ম হলো শুধু ১১৪ সূরা অডিও, ৬ হাদিস বই, মাদানি মুসহাফ ও ৬৪ জেলার ছবি online; এগুলো ইচ্ছাকৃত online, নাকি offline করতে হবে ঠিক করুন; কোনটি cache হয়ে অফলাইনে চলে তা যাচাই করুন।
+- [ ] **17. Android manifest:** `allowBackup="true"` রাখবেন কি না (Google backup-এ লোকাল নোট ও প্রোফাইল যায়) ঠিক করুন। `SCHEDULE_EXACT_ALARM`-এ `maxSdkVersion="32"` দিলে `USE_EXACT_ALARM`-এর সঙ্গে ঠিকঠাক মেলে।
+- [ ] **18. `index.html` inline কোড:** "DONATE-POPUP" (লাইন ৩৮৪–৬৪৫, ~১১.৬ KB) `js/`-এ সরান (`sw.js` তালিকা, `update.json`, Android bundle মিলিয়ে) এবং লাইন ১৮৪-এর inline `onclick` `addEventListener` করুন। এরপর CSP বিবেচনা করুন।
+- [ ] **19. Script `defer`:** `index.html`-এর ১৬টি script-এর একটিতেও `defer` নেই। দিলে প্রথম screen দ্রুত আসে, কিন্তু load-ক্রমের ওপর অনেক কিছু নির্ভর করে; PWA ও APK-তে ভালো করে পরীক্ষা করে করুন।
+- [ ] **20. Timer:** `apps.js:3043` (৫ সেকেন্ড) ও `core.js:2685` (২০ সেকেন্ড) অ্যাপ পেছনে থাকলে এড়িয়ে যান (`document.hidden`); APK-তে native notification আগেই schedule করা আছে।
+- [ ] **21. Escape function:** `apps.js` (`qxEscapeHtml`), `features.js` (`esc` দুবার) ও `library.js` (`escHtml`)-এ আলাদা কপি; একটি রাখুন।
+- [ ] **22. অব্যবহৃত CSS:** `features.css`-এ ১১৭টি ও `settings.css`-এ ৫৮টি class JS/HTML-এ হুবহু পাওয়া যায়নি। কিছু class JS-এ জোড়া লাগিয়ে বা `data/`-এ ব্যবহৃত হতে পারে, তাই যাচাই ছাড়া মুছবেন না। `css/surah.css` app-এ link করা নেই; README-র `surah/` বর্ণনার সঙ্গে মিলিয়ে নিশ্চিত করুন।
 
 ### সবশেষে — release metadata, একবার
 
-- [ ] **28.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size।
-- [ ] **29.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
-  - **Progress (2026-12-19):** `npm test` CI run 178-এ pass করেছে। Android web bundle/APK run 350-এর ফল অপেক্ষমাণ; সেটি pass না হওয়া পর্যন্ত Task 29 খোলা থাকবে।
+- [ ] **23.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size।
+- [ ] **24.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
+  - **Progress (2026-12-19):** `npm test` CI run 178-এ pass করেছে। Android web bundle/APK run 350-এর ফল অপেক্ষমাণ; সেটি pass না হওয়া পর্যন্ত Task 24 খোলা থাকবে।
 
-**কঠোর নিয়ম:** Task 28-এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না। Task 28-এর পরপর `npm run validate:update` একবারই হবে, যদি না পরে source/asset পরিবর্তন বাধ্যতামূলক হয়।
+**কঠোর নিয়ম:** Task 23-এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না। Task 23-এর পরপর `npm run validate:update` একবারই হবে, যদি না পরে source/asset পরিবর্তন বাধ্যতামূলক হয়।
 
-- [ ] **30.** সব implementation ও verification pass হওয়ার পর এই roadmap থেকে সম্পন্ন task সরিয়ে শুধু বাস্তবে বাকি task রাখা; সব task শেষ হলে roadmap file সরানো/আর্কাইভ করা।
+- [ ] **25.** সব implementation ও verification pass হওয়ার পর এই roadmap থেকে সম্পন্ন task সরিয়ে শুধু বাস্তবে বাকি task রাখা; সব task শেষ হলে roadmap file সরানো/আর্কাইভ করা।
 
 ## Checklist
 
@@ -103,7 +97,7 @@
 
 - [ ] **12.** EPUB navigation, typography, scrolling, search, resume/progress এবং responsive layout পরীক্ষা।
 - [ ] **13.** Library UI ও reader mobile/tablet/desktop-এ Light/Dark/System theme-এ পরীক্ষা।
-- [ ] **14.** Font scaling, Arabic/Bengali wrapping, safe-area এবং ছোট/বড় viewport-এ clipping/overflow পরীক্ষা।
+- [ ] **14.** Font scaling, Arabic/Bengali wrapping, safe-area এবং ছোট/বড় viewport-এ clipping/overflow পরীক্ষা Breakpoint গোছানোর পর ৩২০, ৩৬০, ৩৭৫, ৩৯০, ৪১২, ৪৩০, ৫৪০, ৬০০, ৬৮০ ও ৭৬৮px-এ বিশেষ করে Home কুইক বাটন, নামাজ সারি, popup box, Library ও reader পরীক্ষা।
 - [ ] **15.** Light/Dark/System theme, contrast এবং user font scaling acceptance।
 - [ ] **16. Library backup boundary:** backup-এ Library metadata থাকে কিন্তু file blob থাকে না—এটি UI-তে দৃশ্যমান কি না; একই browser-এ restore-এর পর IndexedDB blob অক্ষত থাকে কি না; নতুন browser/device-এ metadata-only restore হলে missing-file state ও re-import flow সঠিকভাবে দেখায় কি না।
 
@@ -154,10 +148,11 @@
 
 ### Feature regression
 
-- [ ] **47. Tafsir:** loading, success, missing data, fetch failure, retry, rapid surah switching এবং error-handler recovery।
+- [ ] **47. Tafsir:** loading, success, missing data, fetch failure, retry, rapid surah switching এবং error-handler recovery; ধীর নেটে ১৫ সেকেন্ডের timeout-এর পর retry।
 - [ ] **48. Mushaf Resume/Back:** saved page/layout restore, Quran reader context restore, page boundary ও scroll-position preservation।
 - [ ] **49. Word-by-Word:** diacritics/wasla/prefix normalization, dictionary fallback, cache hit/miss, missing word ও navigation regression।
 
 ### সবশেষে — real device
 
-- [ ] **50. Real device test:** (১) install, uninstall ছাড়া update, backup restore; (২) ছোট ও বড় সূরা download ও offline চালানো; (৩) download-এর মাঝে back, notification, app বন্ধ করে খোলা; (৪) নামাজের notification ও exact alarm, location না দিলে আচরণ; (৫) Settings → "সমস্যার লগ"; (৬) back button, rotate, dark/light; (৭) update check popup; (৮) Google sign-in, cloud backup ও restore। Android 8 ও নতুন Android দুটোতেই।
+- [ ] **50. PC সাইডবার:** মাউসওয়ালা PC-তে ≥৯০০px-এ ৮৮px রেল ও ≥১২০০px-এ ২২০px (নামসহ) সাইডবার; অডিও বার, `.audio-float`, reader-এর নিচের controls, `.reader-progress`, Tracker বার, `.ww-sheet`, toast, `#dlBar`, `#hifzBar`, পূর্ণ-স্ক্রিন অডিও পেজ ও popup বাঁয়ে ঢুকে না পড়ে ঠিক বসে কি না। ট্যাবলেট ও ফোনে নিচের বার অপরিবর্তিত। PWA ও APK দুটোতেই।
+- [ ] **51. Real device test:** (১) install, uninstall ছাড়া update, backup restore; (২) ছোট ও বড় সূরা download ও offline চালানো; (৩) download-এর মাঝে back, notification, app বন্ধ করে খোলা; (৪) নামাজের notification ও exact alarm, location না দিলে আচরণ; (৫) Settings → "সমস্যার লগ"; (৬) back button, rotate, dark/light; (৭) update check popup; (৮) Google sign-in, cloud backup ও restore। Android 8 ও নতুন Android দুটোতেই।

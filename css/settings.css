@@ -1446,7 +1446,7 @@ html,body,button,input,select,textarea {
   font-weight: 650;
 }
 
-@media(max-width:480px){
+@media(max-width:599px){
   #gridPopupBox.qx-global-search {
     width: calc(100vw - 20px);
     max-height: 86vh;
@@ -2638,28 +2638,6 @@ body:not(.inside-page):not(.qx-hdr-inner) #title {
   display: none;
 }
 
-#widthToggle {
-  display: none;
-  margin-right: 6px;
-}
-
-#widthToggle .wt-narrow {
-  display: none;
-}
-
-body.read-wide #widthToggle .wt-wide {
-  display: none;
-}
-
-body.read-wide #widthToggle .wt-narrow {
-  display: block;
-}
-
-#widthToggle[aria-pressed="true"] {
-  color: var(--qx-main-color);
-  border-color: var(--qx-main-color);
-}
-
 .header-btn,
 #back {
   border: 1px solid color-mix(in srgb, var(--qx-border) 50%, transparent);
@@ -2976,8 +2954,8 @@ html:not([data-reduced-motion]) nav button[data-m="more"]:not(.on) b {
 }
 
 /* [MEDIA (max-width: 599px)] end */
-/* [MEDIA (max-width: 480px)] start */
-@media (max-width: 480px) {
+/* [MEDIA (max-width: 599px)] start */
+@media (max-width: 599px) {
 #controls {
     width: calc(100vw - 24px);
     max-height: 84vh;
@@ -2994,7 +2972,7 @@ html:not([data-reduced-motion]) nav button[data-m="more"]:not(.on) b {
   }
 }
 
-/* [MEDIA (max-width: 520px)] end */
+/* [MEDIA (max-width: 599px)] end */
 /* [MEDIA (prefers-reduced-motion: reduce)] start */
 @media (prefers-reduced-motion: reduce) {
 *, *::before, *::after {
@@ -3007,7 +2985,7 @@ html:not([data-reduced-motion]) nav button[data-m="more"]:not(.on) b {
   }
 }
 
-@media(max-width:520px){
+@media(max-width:599px){
 body.inside-page main {
     padding-left: 10px;
     padding-right: 10px;
@@ -3018,17 +2996,17 @@ body.inside-page .icon-btn,body.inside-page .star {
   }
 }
 
-/* [MEDIA media(max-width:480px)] end */
-/* [MEDIA media(min-width:481px) and (max-height:560px)] start */
-@media(min-width:481px) and (max-height:560px) {
+/* [MEDIA media(max-width:599px)] end */
+/* [MEDIA media(min-width:600px) and (max-height:560px)] start */
+@media(min-width:600px) and (max-height:560px) {
 #gridPopupBox {
     max-height: 90vh;
   }
 }
 
 /* [MEDIA (min-width:600px)] end */
-/* [MEDIA (min-width:700px)] start */
-@media (min-width:700px) {
+/* [MEDIA (min-width:600px)] start */
+@media (min-width:600px) {
 #app {
     display: block;
   }
@@ -3256,7 +3234,7 @@ body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:
 
 .row2:has(select[aria-label="বিভাগ নির্বাচন"]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 
-@media (max-width:520px){
+@media (max-width:599px){
 .row2:has(select[aria-label="বিভাগ নির্বাচন"]) { grid-template-columns:1fr; gap:7px; }
 .row2:has(select[aria-label="বিভাগ নির্বাচন"]) select { min-height:42px; }
 }
@@ -4961,8 +4939,8 @@ body.inside-page .ayah .ar {
 }
 
 /* [MEDIA media(max-width:420px)] end */
-/* [MEDIA media(max-width:340px)] start */
-@media(max-width:340px) {
+/* [MEDIA media(max-width:360px)] start */
+@media(max-width:360px) {
 .surah-item .ar-name {
     display: none;
   }
@@ -5343,7 +5321,7 @@ body.inside-page .qx-saved .ayah .no .ayah-actions > button {
 .qx-sb2 .qx-sb-bn-name {font-size:.92em;font-weight:700;line-height:1.35;}
 .qx-sb2 .qx-sb-bn-sub {color:rgba(255,255,255,.8);font-size:.68em;line-height:1.3;}
 
-@media (max-width:520px){
+@media (max-width:599px){
   .qx-surah-banner.qx-sb2 {min-height:138px;padding:14px 14px 12px;}
   .qx-sb2 .qx-sb-top,.qx-sb2 .qx-sb-bottom {gap:8px;}
   .qx-sb2 .qx-sb-ar {font-size:calc(var(--qx-fs-ar) * .68);}
