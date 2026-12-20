@@ -259,7 +259,7 @@ jobs:
           name: Quranix-Android-APK
           path: |
             android/app/build/outputs/apk/release/Quranix-v*.apk
-            android/app/build/outputs/apk/release/Quranix-v*.apk.sha256
+            android/app/build/outputs/apk/release/Quranix-v*.apk.sha256.sha256
           if-no-files-found: error
           retention-days: 14
 
