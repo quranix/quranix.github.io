@@ -8,11 +8,6 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
-def stableSigningStoreFile = System.getenv('ANDROID_DEBUG_KEYSTORE_PATH')
-def stableSigningStorePassword = System.getenv('ANDROID_DEBUG_KEYSTORE_PASSWORD')
-def stableSigningKeyAlias = System.getenv('ANDROID_DEBUG_KEY_ALIAS')
-def hasStableSigning = stableSigningStoreFile && stableSigningStorePassword && stableSigningKeyAlias
-
 // Dedicated release key (never the debug key); set only by CI secrets or a local shell.
 def releaseStoreFile = System.getenv('ANDROID_RELEASE_KEYSTORE_PATH')
 def releaseStorePassword = System.getenv('ANDROID_RELEASE_KEYSTORE_PASSWORD')
@@ -52,14 +47,6 @@ android {
     }
 
     signingConfigs {
-        if (hasStableSigning) {
-            stableDebug {
-                storeFile file(stableSigningStoreFile)
-                storePassword stableSigningStorePassword
-                keyAlias stableSigningKeyAlias
-                keyPassword stableSigningStorePassword
-            }
-        }
         if (hasReleaseSigning) {
             releaseKey {
                 storeFile file(releaseStoreFile)
