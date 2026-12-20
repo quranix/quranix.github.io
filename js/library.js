@@ -116,11 +116,70 @@
   window.qxLibraryAddFile = addFile; window.qxLibraryDetectKind = detectKind;
 
   // ZIP / EPUB
+  // EPUB files are untrusted input. Rebuild their markup from an explicit element/
+  // attribute allowlist; never assign chapter HTML directly to an app DOM node.
+  function safeEpubFragment(source){
+    var parsed=new DOMParser().parseFromString(String(source||""),"text/html");
+    var fragment=document.createDocumentFragment();
+    var allowed=new Set(["p","div","span","h1","h2","h3","h4","h5","h6","br","hr","strong","em","b","i","u","s","sup","sub","blockquote","ul","ol","li","dl","dt","dd","table","thead","tbody","tfoot","tr","th","td","img","a","pre","code","figure","figcaption","section","article","aside","header","footer","small","big","center","address","cite","q","abbr","mark","ruby","rt","rp"]);
+    var blocked=new Set(["script","style","iframe","frame","object","embed","form","input","button","textarea","select","option","link","meta","base","svg","math","audio","video","source","template"]);
+    function copyNode(node,parent){
+      if(node.nodeType===Node.TEXT_NODE){ parent.appendChild(document.createTextNode(node.nodeValue||"")); return; }
+      if(node.nodeType!==Node.ELEMENT_NODE) return;
+      var tag=node.tagName.toLowerCase();
+      if(blocked.has(tag)) return;
+      if(!allowed.has(tag)){ Array.from(node.childNodes).forEach(function(child){copyNode(child,parent);}); return; }
+      var clean=document.createElement(tag);
+      if(tag==="a"){
+        var href=node.getAttribute("href")||"";
+        if(href.charAt(0)==="#" || /^(https?:|mailto:)/i.test(href)){
+          clean.setAttribute("href",href);
+          if(/^https?:/i.test(href)) clean.setAttribute("rel","noopener noreferrer");
+        }
+      } else if(tag==="img"){
+        var src=node.getAttribute("src")||"";
+        if(src.indexOf("blob:")===0) clean.setAttribute("src",src);
+        ["alt","title","width","height"].forEach(function(attr){
+          var value=node.getAttribute(attr);
+          if(value && (attr==="alt"||attr==="title"||/^\d{1,4}$/.test(value))) clean.setAttribute(attr,value);
+        });
+      }
+      if(tag==="td"||tag==="th"){
+        ["colspan","rowspan","scope"].forEach(function(attr){
+          var value=node.getAttribute(attr);
+          if(value && (attr==="scope" || /^\d{1,3}$/.test(value))) clean.setAttribute(attr,value);
+        });
+      }
+      if(tag==="ol"||tag==="li"){
+        var start=node.getAttribute("start")||node.getAttribute("value");
+        if(start && /^-?\d{1,5}$/.test(start)) clean.setAttribute(tag==="ol"?"start":"value",start);
+      }
+      if(node.getAttribute("dir") && /^(ltr|rtl|auto)$/i.test(node.getAttribute("dir"))) clean.setAttribute("dir",node.getAttribute("dir"));
+      if(node.getAttribute("lang") && /^[a-z0-9-]{1,20}$/i.test(node.getAttribute("lang"))) clean.setAttribute("lang",node.getAttribute("lang"));
+      Array.from(node.childNodes).forEach(function(child){copyNode(child,clean);});
+      parent.appendChild(clean);
+    }
+    Array.from(parsed.body.childNodes).forEach(function(node){copyNode(node,fragment);});
+    return fragment;
+  }
+  function appendHighlightedSnippet(row,snippet,query){
+    var value=String(snippet||""), needle=String(query||"").trim();
+    if(!needle){ row.textContent=value; return; }
+    var lower=value.toLocaleLowerCase(), target=needle.toLocaleLowerCase(), cursor=0, at;
+    while((at=lower.indexOf(target,cursor))!==-1){
+      if(at>cursor) row.appendChild(document.createTextNode(value.slice(cursor,at)));
+      var mark=document.createElement("b");
+      mark.textContent=value.slice(at,at+needle.length);
+      row.appendChild(mark);
+      cursor=at+needle.length;
+    }
+    if(cursor<value.length) row.appendChild(document.createTextNode(value.slice(cursor)));
+  }
   function findEOCD(buf){ var view=new DataView(buf); var max=Math.max(0, buf.byteLength-65557); for(var i=buf.byteLength-22; i>=max; i--){ if(view.getUint32(i,true)===0x06054b50){ return i; } } return -1; }
   async function inflateRaw(data, method){ if(method===0) return data; if(method!==8) throw new Error("unsupported compression "+method); if(typeof DecompressionStream!=="undefined"){ try{ var ds=new DecompressionStream("deflate-raw"); var blob=new Blob([data]); var stream=blob.stream().pipeThrough(ds); var ab=await new Response(stream).arrayBuffer(); return new Uint8Array(ab); }catch(e){ try{ var ds2=new DecompressionStream("deflate"); var blob2=new Blob([data]); var stream2=blob2.stream().pipeThrough(ds2); var ab2=await new Response(stream2).arrayBuffer(); return new Uint8Array(ab2); }catch(e2){ throw e2; } } } throw new Error("DecompressionStream not supported"); }
   async function unzipEpub(arrayBuffer){ var eocdPos=findEOCD(arrayBuffer); if(eocdPos<0) throw new Error("ZIP EOCD not found"); var view=new DataView(arrayBuffer); var cdCount=view.getUint16(eocdPos+10,true); var cdOffset=view.getUint32(eocdPos+16,true); var files=[]; var offset=cdOffset; var dec=new TextDecoder(); for(var i=0;i<cdCount;i++){ if(view.getUint32(offset,true)!==0x02014b50) break; var method=view.getUint16(offset+10,true); var compSize=view.getUint32(offset+20,true); var nameLen=view.getUint16(offset+28,true); var extraLen=view.getUint16(offset+30,true); var commentLen=view.getUint16(offset+32,true); var localOff=view.getUint32(offset+42,true); var nameBytes=new Uint8Array(arrayBuffer, offset+46, nameLen); var name=dec.decode(nameBytes); files.push({name:name, method:method, compSize:compSize, localOff:localOff}); offset+=46+nameLen+extraLen+commentLen; } var map=new Map(); for(var f of files){ if(f.name.endsWith("/")) continue; var lView=new DataView(arrayBuffer, f.localOff); if(lView.getUint32(0,true)!==0x04034b50) continue; var lNameLen=lView.getUint16(26,true); var lExtraLen=lView.getUint16(28,true); var dataOff=f.localOff+30+lNameLen+lExtraLen; var comp=new Uint8Array(arrayBuffer, dataOff, f.compSize); var decData; try{ decData=await inflateRaw(comp, f.method); }catch(e){ continue; } map.set(f.name, decData); } return map; }
   function resolvePath(base, rel){ if(!rel) return base; if(rel.startsWith("/")) return rel.slice(1); var b=base.split("/"); b.pop(); var parts=rel.split("/"); for(var p of parts){ if(p==="."||p==="") continue; if(p==="..") b.pop(); else b.push(p); } return b.join("/"); }
-  async function parseEpub(arrayBuffer){ var zip=await unzipEpub(arrayBuffer); var dec=new TextDecoder(); var containerData=zip.get("META-INF/container.xml"); if(!containerData) throw new Error("container.xml missing"); var containerText=dec.decode(containerData); var parser=new DOMParser(); var cDoc=parser.parseFromString(containerText, "application/xml"); var rootfile=cDoc.querySelector("rootfile"); var opfPath=rootfile?rootfile.getAttribute("full-path"):"OEBPS/content.opf"; var opfData=zip.get(opfPath); if(!opfData){ for(var k of zip.keys()){ if(k.endsWith(".opf")){ opfPath=k; opfData=zip.get(k); break; } } } if(!opfData) throw new Error("OPF not found"); var opfText=dec.decode(opfData); var opfDoc=parser.parseFromString(opfText, "application/xml"); var titleEl=opfDoc.querySelector("metadata title"); var title=titleEl?titleEl.textContent.trim():"EPUB বই"; var authorEl=opfDoc.querySelector("metadata creator"); var author=authorEl?authorEl.textContent.trim():""; var manifest={}; opfDoc.querySelectorAll("manifest item").forEach(function(it){ manifest[it.getAttribute("id")]={href:it.getAttribute("href")}; }); var spine=[]; opfDoc.querySelectorAll("spine itemref").forEach(function(ir){ var id=ir.getAttribute("idref"); if(manifest[id]) spine.push(manifest[id].href); }); var opfDir=opfPath.split("/").slice(0,-1).join("/"); var chapters=[]; var imageMap={}; for(var [p, data] of zip.entries()){ if(/\.(jpg|jpeg|png|gif|webp|svg)$/i.test(p)){ var blob=new Blob([data], {type: /\.svg/.test(p)?"image/svg+xml":"image/"+p.split(".").pop()}); var url=URL.createObjectURL(blob); imageMap[p]=url; imageMap[p.split("/").pop()]=url; } } for(var href of spine){ var fullPath=opfDir?resolvePath(opfDir+"/x", href):href; var data=zip.get(fullPath)||zip.get(href)||zip.get(opfDir+"/"+href); if(!data){ for(var [kp, vd] of zip.entries()){ if(kp.endsWith(href)){ data=vd; fullPath=kp; break; } } } if(!data) continue; var html=dec.decode(data); html=html.replace(/src=["']([^"']+)["']/g, function(m, src){ var res=resolvePath(fullPath, src); var u=imageMap[res]||imageMap[src]||imageMap[src.split("/").pop()]; return u? 'src="'+u+'"' : m; }); chapters.push({href:href, fullPath:fullPath, html:html}); } return {title:title, author:author, chapters:chapters}; }
+  async function parseEpub(arrayBuffer){ var zip=await unzipEpub(arrayBuffer); var dec=new TextDecoder(); var containerData=zip.get("META-INF/container.xml"); if(!containerData) throw new Error("container.xml missing"); var containerText=dec.decode(containerData); var parser=new DOMParser(); var cDoc=parser.parseFromString(containerText, "application/xml"); var rootfile=cDoc.querySelector("rootfile"); var opfPath=rootfile?rootfile.getAttribute("full-path"):"OEBPS/content.opf"; var opfData=zip.get(opfPath); if(!opfData){ for(var k of zip.keys()){ if(k.endsWith(".opf")){ opfPath=k; opfData=zip.get(k); break; } } } if(!opfData) throw new Error("OPF not found"); var opfText=dec.decode(opfData); var opfDoc=parser.parseFromString(opfText, "application/xml"); var titleEl=opfDoc.querySelector("metadata title"); var title=titleEl?titleEl.textContent.trim():"EPUB বই"; var authorEl=opfDoc.querySelector("metadata creator"); var author=authorEl?authorEl.textContent.trim():""; var manifest={}; opfDoc.querySelectorAll("manifest item").forEach(function(it){ manifest[it.getAttribute("id")]={href:it.getAttribute("href")}; }); var spine=[]; opfDoc.querySelectorAll("spine itemref").forEach(function(ir){ var id=ir.getAttribute("idref"); if(manifest[id]) spine.push(manifest[id].href); }); var opfDir=opfPath.split("/").slice(0,-1).join("/"); var chapters=[]; var imageMap={}; for(var [p, data] of zip.entries()){ if(/\.(jpg|jpeg|png|gif|webp)$/i.test(p)){ var blob=new Blob([data], {type:"image/"+p.split(".").pop()}); var url=URL.createObjectURL(blob); imageMap[p]=url; imageMap[p.split("/").pop()]=url; } } for(var href of spine){ var fullPath=opfDir?resolvePath(opfDir+"/x", href):href; var data=zip.get(fullPath)||zip.get(href)||zip.get(opfDir+"/"+href); if(!data){ for(var [kp, vd] of zip.entries()){ if(kp.endsWith(href)){ data=vd; fullPath=kp; break; } } } if(!data) continue; var html=dec.decode(data); html=html.replace(/src=["']([^"']+)["']/g, function(m, src){ var res=resolvePath(fullPath, src); var u=imageMap[res]||imageMap[src]||imageMap[src.split("/").pop()]; return u? 'src="'+u+'"' : m; }); chapters.push({href:href, fullPath:fullPath, html:html}); } return {title:title, author:author, chapters:chapters}; }
 
   function ensureApp(){ return document.getElementById("app"); }
   function mdToHtml(md){ if(!md) return ""; var esc=function(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }; var lines=md.split(/\r?\n/); var html=""; var inList=false; var inCode=false; var codeBuf=""; for(var i=0;i<lines.length;i++){ var line=lines[i]; if(/^```/.test(line)){ if(inCode){ html+="<pre><code>"+esc(codeBuf)+"</code></pre>"; codeBuf=""; inCode=false; } else { inCode=true; } continue; } if(inCode){ codeBuf+=line+"\n"; continue; } if(/^#{1,6}\s/.test(line)){ var m=line.match(/^(#{1,6})\s(.*)$/); var lvl=m[1].length; html+="<h"+lvl+">"+esc(m[2])+"</h"+lvl+">"; continue; } if(/^>\s/.test(line)){ html+="<blockquote>"+esc(line.replace(/^>\s?/,""))+"</blockquote>"; continue; } if(/^\s*[-*+]\s/.test(line)){ if(!inList){ html+="<ul>"; inList="ul"; } html+="<li>"+line.replace(/^\s*[-*+]\s/,"")+"</li>"; continue; } if(/^\s*\d+\.\s/.test(line)){ if(inList!=="ol"){ if(inList) html+="</"+inList+">"; html+="<ol>"; inList="ol"; } html+="<li>"+line.replace(/^\s*\d+\.\s/,"")+"</li>"; continue; } if(inList){ html+="</"+inList+">"; inList=false; } if(!line.trim()){ html+="<br>"; continue; } html+="<p>"+line+"</p>"; } if(inList) html+="</"+inList+">"; if(inCode) html+="<pre><code>"+esc(codeBuf)+"</code></pre>"; return html; }
@@ -237,18 +296,18 @@
     function doEpubHighlight(q){ clearSearchHighlights(content); if(!q) { hits=[]; return; } hits=highlightSearch(content, q); curIdx=hits.length?0:-1; setActiveHit(hits, curIdx, searchBar?searchBar._count:null); }
     function buildGlobalSearch(q){
       if(!bookRef || !q || q.trim().length<2){ epubSearchResults.innerHTML=""; return; }
-      var qq=q.trim().toLowerCase(); var esc=escRe(qq); epubSearchResults.innerHTML=""; var total=0;
+      var qq=q.trim().toLowerCase(); epubSearchResults.innerHTML=""; var total=0;
       bookRef.chapters.forEach(function(ch, idx){
         var plain; try{ var d=new DOMParser().parseFromString(ch.html, "text/html"); plain=(d.body.textContent||"").replace(/\s+/g,' ').trim(); }catch(e){ plain=""; }
         if(!plain) return; var low=plain.toLowerCase(); var pos=0; var matches=[]; 
         while((pos=low.indexOf(qq, pos))>=0){ if(matches.length>=5) break; var start=Math.max(0, pos-40); var end=Math.min(plain.length, pos+qq.length+60); matches.push({pos:pos, snippet:plain.slice(start,end)}); pos+=qq.length; total++; }
-        if(matches.length){ var grp=document.createElement("div"); grp.className="qx-lib-epub-search-group"; var ghead=document.createElement("div"); ghead.className="qx-lib-epub-search-ghead"; ghead.textContent="অধ্যায় "+(idx+1)+" · "+matches.length+" টি"; grp.appendChild(ghead); matches.forEach(function(mm){ var row=document.createElement("button"); row.className="qx-lib-epub-search-item"; var sn=mm.snippet.replace(new RegExp('('+esc+')','gi'), '<b>$1</b>'); row.innerHTML=sn; row.onclick=function(){ renderChapter(idx); setTimeout(function(){ doEpubHighlight(q); }, 250); }; grp.appendChild(row); }); epubSearchResults.appendChild(grp); }
+        if(matches.length){ var grp=document.createElement("div"); grp.className="qx-lib-epub-search-group"; var ghead=document.createElement("div"); ghead.className="qx-lib-epub-search-ghead"; ghead.textContent="অধ্যায় "+(idx+1)+" · "+matches.length+" টি"; grp.appendChild(ghead); matches.forEach(function(mm){ var row=document.createElement("button"); row.className="qx-lib-epub-search-item"; appendHighlightedSnippet(row,mm.snippet,q); row.onclick=function(){ renderChapter(idx); setTimeout(function(){ doEpubHighlight(q); }, 250); }; grp.appendChild(row); }); epubSearchResults.appendChild(grp); }
       });
       if(!total){ epubSearchResults.innerHTML="<div style='padding:12px;color:var(--qx-meta-color);font-size:13px'>কোনো ফলাফল পাওয়া যায়নি</div>"; }
     }
     function renderChapter(idx){
       if(!bookRef) return; if(idx<0) idx=0; if(idx>=bookRef.chapters.length) idx=bookRef.chapters.length-1; chIndex=idx;
-      var ch=bookRef.chapters[idx]; var doc=new DOMParser().parseFromString(ch.html, "text/html"); var body=doc.body.innerHTML||ch.html; body=body.replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<iframe[\s\S]*?<\/iframe>/gi,""); content.innerHTML=body; content.scrollTop=0;
+      var ch=bookRef.chapters[idx]; content.replaceChildren(safeEpubFragment(ch.html)); content.scrollTop=0;
       var pct=Math.round(((idx+1)/bookRef.chapters.length)*100); bar.style.width=pct+"%"; updateProgress(meta.id, pct, {chapterIndex:idx});
       var list=libList(); var f=list.find(function(x){return x.id===meta.id;}); if(f){ f.chapterIndex=idx; libSave(list); } renderNoteListEpub(idx);
       if(searchBar && searchBar._input && searchBar._input.value.trim()){ setTimeout(function(){ doEpubHighlight(searchBar._input.value.trim()); }, 50); }
@@ -265,7 +324,7 @@
       noteBtn.onclick=function(){ var snippet=getSelectedSnippet(); promptNote("", function(val){ if(!val) return; addNote(meta.id, content.scrollTop, val, snippet, chIndex); if(typeof showToast==="function") showToast("নোট সংরক্ষিত"); renderNoteListEpub(chIndex); }); };
       renderChapter(chIndex);
       content.addEventListener("scroll", function(){ updateProgress(meta.id, Math.round(((chIndex+1)/book.chapters.length)*100), {scrollTop:content.scrollTop, chapterIndex:chIndex}); });
-    }catch(e){ console.error(e); title.textContent="EPUB পড়া যায়নি"; content.innerHTML="<div style='padding:16px;color:var(--qx-meta-color)'>EPUB পড়া যায়নি: "+(e.message||e)+"</div>"; }
+    }catch(e){ console.error("EPUB reader failed",e); title.textContent="EPUB পড়া যায়নি"; content.replaceChildren(); var errorNotice=document.createElement("div"); errorNotice.style.cssText="padding:16px;color:var(--qx-meta-color)"; errorNotice.textContent="EPUB পড়া যায়নি। ফাইলটি ক্ষতিগ্রস্ত বা সমর্থিত নয়।"; content.appendChild(errorNotice); }
   }
 
   function openAudioReader(meta, blob){
