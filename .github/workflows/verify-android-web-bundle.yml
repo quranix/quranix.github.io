@@ -29,6 +29,7 @@ on:
       - "libs/**"
       - "audio/surah-audio-manifest.json"
       - ".github/workflows/verify-android-web-bundle.yml"
+      - ".github/workflows/build-stable-android-draft.yml"
       - ".github/workflows/codeql.yml"
   pull_request:
     branches: [main]
