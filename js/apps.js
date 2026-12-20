@@ -1026,7 +1026,7 @@ try {
 // Backup & Restore Utilities
 // [UTILS: escape, clean data, timezone, ISO date] start
 function qxEscapeHtml(str){
-  const d=document.createElement('div'); d.textContent=String(str??''); return d.innerHTML;
+  return String(str??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
 }
 function safeHtmlAllowIcons(str){
   const tmp=String(str??'').replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, (_,n,f)=>'%%QXICO_'+n+(f||'')+'%%');
@@ -3021,7 +3021,7 @@ function openSettingsModal() {
 
 // [PRAYER-ALERT-CHECK (+ 5s timer)] start
 function checkPrayerAlerts(){
-  if (!alertCfg.enabled) return;
+  if (!alertCfg.enabled || qxNativeBackground()) return;
   const n = new Date(), t = calcDay(n, loc.lat, loc.lng, asrF);
   for (const [pk, pl] of PRAYERS) {
     if (pk === "sunrise" || !alertCfg.prayers[pk] || !t[pk]) continue;
