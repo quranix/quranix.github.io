@@ -145,6 +145,10 @@ public class MainActivity extends BridgeActivity {
         String scheme = uri.getScheme();
         if (!"content".equalsIgnoreCase(scheme) || uri.getAuthority() == null
                 || uri.getAuthority().trim().isEmpty()) return null;
+        // Require Android's explicit read grant before resolving an external provider URI.
+        if (checkUriPermission(uri, android.os.Process.myPid(), android.os.Process.myUid(),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) return null;
         String name = "shared-file";
         long declaredSize = -1;
         try (Cursor cursor = getContentResolver().query(uri,
