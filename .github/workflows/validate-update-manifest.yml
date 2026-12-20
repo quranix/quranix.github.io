@@ -9,7 +9,6 @@ on:
       - "index.html"
       - "js/download-manager.js"
       - "js/apps.js"
-      - "js/download-manager.js"
       - "scripts/validate-update-manifest.mjs"
       - "scripts/validate-repository-consistency.mjs"
       - "scripts/validate-quran-data.mjs"
@@ -38,6 +37,10 @@ on:
       - ".github/workflows/validate-update-manifest.yml"
       - ".github/workflows/codeql.yml"
   workflow_dispatch:
+
+concurrency:
+  group: validate-update-manifest-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
