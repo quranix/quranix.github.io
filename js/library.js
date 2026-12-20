@@ -242,7 +242,8 @@
         var plain; try{ var d=new DOMParser().parseFromString(ch.html, "text/html"); plain=(d.body.textContent||"").replace(/\s+/g,' ').trim(); }catch(e){ plain=""; }
         if(!plain) return; var low=plain.toLowerCase(); var pos=0; var matches=[]; 
         while((pos=low.indexOf(qq, pos))>=0){ if(matches.length>=5) break; var start=Math.max(0, pos-40); var end=Math.min(plain.length, pos+qq.length+60); matches.push({pos:pos, snippet:plain.slice(start,end)}); pos+=qq.length; total++; }
-        if(matches.length){ var grp=document.createElement("div"); grp.className="qx-lib-epub-search-group"; var ghead=document.createElement("div"); ghead.className="qx-lib-epub-search-ghead"; ghead.textContent="অধ্যায় "+(idx+1)+" · "+matches.length+" টি"; grp.appendChild(ghead); matches.forEach(function(mm){ var row=document.createElement("button"); row.className="qx-lib-epub-search-item"; var sn=mm.snippet.replace(new RegExp('('+esc+')','gi'), '<b>$1</b>'); row.innerHTML=sn; row.onclick=function(){ renderChapter(idx); setTimeout(function(){ doEpubHighlight(q); }, 250); }; grp.appendChild(row); }); epubSearchResults.appendChild(grp); }
+        if(matches.length){ var grp=document.createElement("div"); grp.className="qx-lib-epub-search-group"; var ghead=document.createElement("div"); ghead.className="qx-lib-epub-search-ghead"; ghead.textContent="অধ্যায় "+(idx+1)+" · "+matches.length+" টি"; grp.appendChild(ghead); matches.forEach(function(mm){ var row=document.createElement("button"); row.className="qx-lib-epub-search-item"; var sn=String(mm.snippet || ""); var needle=String(q || ""); var at=needle ? sn.toLocaleLowerCase().indexOf(needle.toLocaleLowerCase()) : -1;
+          if(at>=0){ row.appendChild(document.createTextNode(sn.slice(0,at))); var mark=document.createElement("b"); mark.textContent=sn.slice(at,at+needle.length); row.appendChild(mark); row.appendChild(document.createTextNode(sn.slice(at+needle.length))); } else { row.textContent=sn; } row.onclick=function(){ renderChapter(idx); setTimeout(function(){ doEpubHighlight(q); }, 250); }; grp.appendChild(row); }); epubSearchResults.appendChild(grp); }
       });
       if(!total){ epubSearchResults.innerHTML="<div style='padding:12px;color:var(--qx-meta-color);font-size:13px'>কোনো ফলাফল পাওয়া যায়নি</div>"; }
     }
@@ -265,7 +266,7 @@
       noteBtn.onclick=function(){ var snippet=getSelectedSnippet(); promptNote("", function(val){ if(!val) return; addNote(meta.id, content.scrollTop, val, snippet, chIndex); if(typeof showToast==="function") showToast("নোট সংরক্ষিত"); renderNoteListEpub(chIndex); }); };
       renderChapter(chIndex);
       content.addEventListener("scroll", function(){ updateProgress(meta.id, Math.round(((chIndex+1)/book.chapters.length)*100), {scrollTop:content.scrollTop, chapterIndex:chIndex}); });
-    }catch(e){ console.error(e); title.textContent="EPUB পড়া যায়নি"; content.innerHTML="<div style='padding:16px;color:var(--qx-meta-color)'>EPUB পড়া যায়নি: "+(e.message||e)+"</div>"; }
+    }catch(e){ console.error(e); title.textContent="EPUB পড়া যায়নি"; content.replaceChildren(); var errorMessage=document.createElement("div"); errorMessage.style.padding="16px"; errorMessage.style.color="var(--qx-meta-color)"; errorMessage.textContent="EPUB পড়া যায়নি: "+String(e && e.message ? e.message : "অজানা ত্রুটি"); content.appendChild(errorMessage); }
   }
 
   function openAudioReader(meta, blob){
