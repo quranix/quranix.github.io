@@ -173,10 +173,28 @@ public class MainActivity extends BridgeActivity {
             else if ("text/plain".equals(mime)) ext = "txt";
             else if ("text/markdown".equals(mime) || "text/x-markdown".equals(mime)) ext = "md";
         }
-        if (!java.util.Arrays.asList("pdf","epub","txt","md","markdown","json","mp3","m4a","aac","ogg","oga","wav","flac","weba").contains(ext)) return null;
+        // Map provider-controlled extensions to fixed, known suffixes. Never place
+        // the untrusted display name or extension directly into a filesystem path.
+        String safeSuffix;
+        switch (ext) {
+            case "pdf": safeSuffix = ".pdf"; break;
+            case "epub": safeSuffix = ".epub"; break;
+            case "txt": safeSuffix = ".txt"; break;
+            case "md": safeSuffix = ".md"; break;
+            case "markdown": safeSuffix = ".markdown"; break;
+            case "json": safeSuffix = ".json"; break;
+            case "mp3": safeSuffix = ".mp3"; break;
+            case "m4a": safeSuffix = ".m4a"; break;
+            case "aac": safeSuffix = ".aac"; break;
+            case "ogg": safeSuffix = ".ogg"; break;
+            case "oga": safeSuffix = ".oga"; break;
+            case "wav": safeSuffix = ".wav"; break;
+            case "flac": safeSuffix = ".flac"; break;
+            case "weba": safeSuffix = ".weba"; break;
+            default: return null;
+        }
         if (declaredSize > 100L * 1024L * 1024L) return null;
-        // The provider-controlled display name is metadata only, never a filesystem path.
-        File target = new File(getCacheDir(), "qx-open-" + java.util.UUID.randomUUID() + "." + ext);
+        File target = new File(getCacheDir(), "qx-open-" + java.util.UUID.randomUUID() + safeSuffix);
         try (InputStream input = getContentResolver().openInputStream(uri);
              FileOutputStream output = new FileOutputStream(target)) {
             if (input == null) {
