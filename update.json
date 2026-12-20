@@ -6,7 +6,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 193101
+      "bytes": 194124
     },
     {
       "url": "./css/library.css",
@@ -14,7 +14,7 @@
     },
     {
       "url": "./css/settings.css",
-      "bytes": 129850
+      "bytes": 129828
     },
     {
       "url": "./data/district.js",
@@ -170,7 +170,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 249971
+      "bytes": 250125
     },
     {
       "url": "./js/doqx.js",
@@ -238,7 +238,7 @@
     },
     {
       "url": "./privacy.html",
-      "bytes": 13217
+      "bytes": 9323
     },
     {
       "url": "./quran-data.js",
@@ -253,7 +253,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12291000,
+  "size_bytes": 12288261,
   "manifest_version": 2,
   "platforms": {
     "browser": {
