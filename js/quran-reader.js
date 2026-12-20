@@ -330,6 +330,14 @@ document.addEventListener("keydown", event => {
 function cacheGet(k){ try { const v = localStorage.getItem("c:"+k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
 function cacheSet(k,v){ try { localStorage.setItem("c:"+k, JSON.stringify(v)); } catch(e){} }
 
+// Translation APIs return HTML-marked text. Parse it inertly and extract plain text
+// instead of trying to strip markup with incomplete regular expressions.
+function stripHtmlLikeContent(input){
+  const parsed = new DOMParser().parseFromString(String(input || ""), "text/html");
+  parsed.querySelectorAll("sup, script, style").forEach(node => node.remove());
+  return (parsed.body.textContent || "").trim();
+}
+
 async function getJSON(path){
   const cached = cacheGet(path);
   if (cached) return cached;
@@ -355,7 +363,7 @@ async function getZakariaSurahTranslation(surahNo){
   const j = await r.json();
   const rows = Array.isArray(j) ? j : (Array.isArray(j.result) ? j.result : (Array.isArray(j.translations) ? j.translations : []));
   if (!rows.length) throw new Error("QuranEnc অনুবাদের ডেটা পাওয়া যায়নি");
-  const cleaned = rows.slice().sort((a,b)=>Number(a.aya||a.ayah||0)-Number(b.aya||b.ayah||0)).map(row => String(row.translation || row.text || "").replace(/<sup[^>]*>.*?<\/sup>/gi, "").replace(/<[^>]+>/g, "").trim());
+  const cleaned = rows.slice().sort((a,b)=>Number(a.aya||a.ayah||0)-Number(b.aya||b.ayah||0)).map(row => stripHtmlLikeContent(row.translation || row.text || ""));
   if (cleaned.some(text => !text)) throw new Error("QuranEnc অনুবাদে খালি আয়াত রয়েছে");
   cacheSet(cacheKey, cleaned);
   return cleaned;
@@ -369,7 +377,7 @@ async function getQuranComTrans(endpoint, resourceId){
   if (!r.ok) throw new Error("HTTP " + r.status);
   const j = await r.json();
   if (!j || !j.translations) throw new Error("API error");
-  const cleaned = j.translations.map(t => (t.text || "").replace(/<sup[^>]*>.*?<\/sup>/gi, "").replace(/<[^>]+>/g, "").trim());
+  const cleaned = j.translations.map(t => stripHtmlLikeContent(t.text || ""));
   cacheSet(cacheKey, cleaned);
   return cleaned;
 }
