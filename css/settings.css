@@ -4336,9 +4336,7 @@ body.ww-on .ayah .ar .ww-word {
 
 .ayah.hadith-local .no > .ayah-number {
   position: relative;
-  min-width: 42px;
   min-height: 42px;
-  padding: 0;
   border-radius: 0;
   background: transparent;
   color: var(--qx-text-color);

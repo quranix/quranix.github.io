@@ -2,14 +2,15 @@
 
 **Scope:** অডিও ও হাদিসের কাজ বাদ। PWA, UI, Android APK, Notification, Offline, Quran data integrity, Backup/Restore এবং Runtime verification অন্তর্ভুক্ত।
 
-এই ফাইলে দুটি আলাদা তালিকা, প্রতিটি ১ থেকে শুরু: **Task list** (করার কাজ) ও **Checklist** (বাস্তব browser/device-এ পরীক্ষা)। Source-এ implementation পাওয়া গেলে সেটি Task list থেকে বাদ; কিন্তু বাস্তব browser/device-এ চালিয়ে প্রমাণ না পাওয়া পর্যন্ত Checklist-এ থাকে। উৎস ও অনুমতির বিস্তারিত: `docs/source/CONTENT-PERMISSIONS.md`।
+এই ফাইলে দুটি আলাদা তালিকা, প্রতিটি ১ থেকে শুরু: **Task list** (করার কাজ) ও **Checklist** (বাস্তব browser/device-এ পরীক্ষা)। Source-এ implementation পাওয়া গেলে সেটি Task list থেকে বাদ; কিন্তু বাস্তব browser/device-এ চালিয়ে প্রমাণ না পাওয়া পর্যন্ত Checklist-এ থাকে। উৎস ও অনুমতির বিস্তারিত: `docs/CONTENT-PERMISSIONS.md`।
 
 ## Status — 2026-12-19
 
 - **Quran data:** Git history থেকে আগের ২৭-entry corruption set শনাক্ত এবং বর্তমান main-এ সংশোধিত form যাচাই হয়েছে। কিন্তু clean authoritative Bengali source snapshot-এর সঙ্গে পূর্ণ comparison এখনো বাকি; তাই Task 1 সম্পূর্ণ নয়।
 - **Translation provenance/license:** AlQuran Cloud ও Tanzil-এর terms পর্যালোচনায় Bengali Muhiuddin Khan translation-এর bundled redistribution permission নিশ্চিত হয়নি। লিখিত permission/provenance evidence এখনো বাকি (Task 2)।
 - **Quran source comparison:** Fetch/compare scripts-এ raw snapshot hash/size verification আছে; dedicated CI workflow যোগ হয়েছে। Live upstream comparison চালানো হয়েছে, কিন্তু পাঠে mismatch থাকায় check fail করেছে। Raw Bengali translation snapshot public repo/artifact-এ রাখা হয়নি, কারণ redistribution permission নিশ্চিত নয় (Task 2–4)।
-- **Release metadata:** 2.0.390-এর update manifest validation run 181 এবং full `npm test` run 178—দুটিই pass করেছে। Android build run 346 pass করে `v2.0.390` release তৈরি করেছে; সর্বশেষ cache/icon correction-সহ run 353 এখনো চলছে (Task 14)।
+- **Release metadata:** 2.0.390-এর update manifest validation run 181 এবং full `npm test` run 178—দুটিই pass করেছে। Android build run 346 pass করে `v2.0.390` release তৈরি করেছে; সর্বশেষ cache/icon correction-সহ run 353 এখনো চলছে (Task 27)।
+- **Code review (2026-12-20):** Config, JS, CSS, workflow ও docs পড়া হয়েছে; ফলাফল Task 13–25-এ। কোনো ফাইল বদলানো হয়নি।
 - **Runtime acceptance:** 2026-12-19-এ সর্বশেষ Android APK (`v2.0.390`) বাস্তব ডিভাইসে smoke test করা হয়েছে: install/launch, version consistency, Quran Reader-এর মৌলিক ব্যবহার, Back/navigation, Home ও Quran Reader-এ Light/Dark theme, এবং airplane mode-এ app/Quran Reader/কয়েকটি section চালানো—সব pass। এই সীমিত ৬টি test সম্পন্ন; বিস্তৃত regression/edge-case checklist এখনো বাকি।
 
 ## Task list
@@ -31,7 +32,7 @@
 
 - [ ] **7. হাদিস ও তাফসির:** মূল প্রকাশকের শর্ত দেখা; হাদিসের record-wise উৎস লিখে রাখা।
 - [ ] **8. Font license (বাকি):** `kalpurush.woff2` মূল ফাইল থেকে বদলানো (subset/edit) হলে OFL-এর Reserved Font Name শর্ত (নাম "Kalpurush") যাচাই করা।
-- [ ] **9. জেলার ছবি (AI-generated, ~৮০% Meta AI, বাকি Gemini):** `docs/licence/AI-IMAGES.md`-এ প্রতিটি ছবির tool, তারিখ ও prompt ভরা; Meta AI ও Gemini-র বর্তমান terms দেখে লিংকসহ লেখা। `getDistrictImage()` এখন কোথাও ডাকা হয় না, তাই UI-তে ছবি দেখানো শুরু হলে "AI দিয়ে তৈরি" উল্লেখ বসানো।
+- [ ] **9. জেলার ছবি (AI-generated, ~৮০% Meta AI, বাকি Gemini):** `docs/AI-IMAGES.md`-এ প্রতিটি ছবির tool, তারিখ ও prompt ভরা; Meta AI ও Gemini-র বর্তমান terms দেখে লিংকসহ লেখা। `getDistrictImage()` এখন কোথাও ডাকা হয় না, তাই UI-তে ছবি দেখানো শুরু হলে "AI দিয়ে তৈরি" উল্লেখ বসানো।
 
 ### P2 — পরে
 
@@ -40,15 +41,34 @@
 - [ ] **11. Audio hosting:** `audio/` প্রায় ৬৪৯ MB। GitHub Pages-এর সাইট-আকার ও bandwidth সীমা (নথি দেখে যাচাই করুন) ব্যবহারকারী বাড়লে সমস্যা হতে পারে; আলাদা hosting বিবেচনা করুন।
 - [ ] **12. Play Store:** AAB build, screenshot, data safety form; release keystore ও পুরনো keystore একাধিক জায়গায় backup।
 
+### P1 — কোড রিভিউ, করার কাজ (২০২৬-১২-২০)
+
+- [ ] **13. `js/mushaf.js` লাইন ৬–১১:** CSS ছয় স্তরে জমানো, ২৪টি selector একাধিকবার; পরের স্তর আগেরটা ঢেকে দেয়। পুরনো rule বদলে একবারই লিখুন এবং `css/`-এ সরান (`doqx.js` ও `download-manager.js`-ও JS থেকে CSS ঢোকায়)।
+- [ ] **14. `MainActivity.java`:** শেয়ার করা ফাইল (১০০ MB পর্যন্ত) মূল থ্রেডে copy হয়, ANR-এর ঝুঁকি; background থ্রেডে নিন। একই package-এর তিনটি অপ্রয়োজনীয় import বাদ দিন।
+- [ ] **15. `js/cloud-sync.js:277` ও `:312`:** প্রতি ১৫ সেকেন্ডে পুরো backup বানিয়ে parse ও stringify করে তুলনা হয়। শুধু text তুলনা করুন, parse বাদ।
+- [ ] **16. fetch-এ সময়সীমা:** `quran-reader.js` (৩), `tafsir.js` (২), `features.js:2320`, `quran.js:865`-এ timeout নেই; দুর্বল নেটে ঝুলে থাকে। একটি ছোট helper (~১৫ সেকেন্ড) দিন; `download-manager.js`-এ আছে।
+- [ ] **17. `triggerPrayerAlert`:** `apps.js:1835–1844`-এর মোড়ক সরিয়ে ব্যাজ-ডট দেখানো `core.js:2129`-এর মূল function-এ সরাসরি লিখুন। `lastTriggeredKey` শুধু মেমরিতে, তাই অ্যাপ আবার খুললে ৬০ সেকেন্ডের মধ্যে alert দ্বিতীয়বার বাজতে পারে।
+- [ ] **18. Docs পরিষ্কার (বাকি):** `docs/QURAN-DATA-PROVENANCE.md` মুছুন (`docs/source/`-এরটির হুবহু নকল) এবং `docs/CSS-DUPLICATION-AUDIT.md` মুছুন (পুরনো হিসাব, কাজ শেষ)।
+
+### P2 — কোড রিভিউ, সিদ্ধান্ত বা পরে
+
+- [ ] **19. Online/offline সিদ্ধান্ত:** তাফসির (jsdelivr, raw.githubusercontent), বাংলা অনুবাদ (quranenc.com, api.quran.com) ও `quran.js:476` (api.alquran.cloud) ইন্টারনেট থেকে আসে। নিয়ম হলো শুধু ১১৪ সূরা অডিও, ৬ হাদিস বই, মাদানি মুসহাফ ও ৬৪ জেলার ছবি online; এগুলো ইচ্ছাকৃত online, নাকি offline করতে হবে ঠিক করুন; কোনটি cache হয়ে অফলাইনে চলে তা যাচাই করুন।
+- [ ] **20. Android manifest:** `allowBackup="true"` রাখবেন কি না (Google backup-এ লোকাল নোট ও প্রোফাইল যায়) ঠিক করুন। `SCHEDULE_EXACT_ALARM`-এ `maxSdkVersion="32"` দিলে `USE_EXACT_ALARM`-এর সঙ্গে ঠিকঠাক মেলে।
+- [ ] **21. `index.html` inline কোড:** "DONATE-POPUP" (লাইন ৩৮৪–৬৪৫, ~১১.৬ KB) `js/`-এ সরান (`sw.js` তালিকা, `update.json`, Android bundle মিলিয়ে) এবং লাইন ১৮৪-এর inline `onclick` `addEventListener` করুন। এরপর CSP বিবেচনা করুন।
+- [ ] **22. Script `defer`:** `index.html`-এর ১৬টি script-এর একটিতেও `defer` নেই। দিলে প্রথম screen দ্রুত আসে, কিন্তু load-ক্রমের ওপর অনেক কিছু নির্ভর করে; PWA ও APK-তে ভালো করে পরীক্ষা করে করুন।
+- [ ] **23. Timer:** `apps.js:3043` (৫ সেকেন্ড) ও `core.js:2685` (২০ সেকেন্ড) অ্যাপ পেছনে থাকলে এড়িয়ে যান (`document.hidden`); APK-তে native notification আগেই schedule করা আছে।
+- [ ] **24. Escape function:** `apps.js` (`qxEscapeHtml`), `features.js` (`esc` দুবার) ও `library.js` (`escHtml`)-এ আলাদা কপি; একটি রাখুন।
+- [ ] **25. অব্যবহৃত CSS:** `features.css`-এ ১১৭টি ও `settings.css`-এ ৫৮টি class JS/HTML-এ হুবহু পাওয়া যায়নি। কিছু class JS-এ জোড়া লাগিয়ে বা `data/`-এ ব্যবহৃত হতে পারে, তাই যাচাই ছাড়া মুছবেন না। `css/surah.css` app-এ link করা নেই; README-র `surah/` বর্ণনার সঙ্গে মিলিয়ে নিশ্চিত করুন।
+
 ### সবশেষে — release metadata, একবার
 
-- [ ] **13.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size।
-- [ ] **14.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
-  - **Progress (2026-12-19):** `npm test` CI run 178-এ pass করেছে। Android web bundle/APK run 350-এর ফল অপেক্ষমাণ; সেটি pass না হওয়া পর্যন্ত Task 14 খোলা থাকবে।
+- [ ] **26.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত `js/core.js`, `js/apps.js`, `js/cloud-sync.js` এবং total size।
+- [ ] **27.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
+  - **Progress (2026-12-19):** `npm test` CI run 178-এ pass করেছে। Android web bundle/APK run 350-এর ফল অপেক্ষমাণ; সেটি pass না হওয়া পর্যন্ত Task 27 খোলা থাকবে।
 
-**কঠোর নিয়ম:** Task 13-এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না। Task 13-এর পরপর `npm run validate:update` একবারই হবে, যদি না পরে source/asset পরিবর্তন বাধ্যতামূলক হয়।
+**কঠোর নিয়ম:** Task 26-এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না। Task 26-এর পরপর `npm run validate:update` একবারই হবে, যদি না পরে source/asset পরিবর্তন বাধ্যতামূলক হয়।
 
-- [ ] **15.** সব implementation ও verification pass হওয়ার পর এই roadmap থেকে সম্পন্ন task সরিয়ে শুধু বাস্তবে বাকি task রাখা; সব task শেষ হলে roadmap file সরানো/আর্কাইভ করা।
+- [ ] **28.** সব implementation ও verification pass হওয়ার পর এই roadmap থেকে সম্পন্ন task সরিয়ে শুধু বাস্তবে বাকি task রাখা; সব task শেষ হলে roadmap file সরানো/আর্কাইভ করা।
 
 ## Checklist
 

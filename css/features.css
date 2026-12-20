@@ -29,10 +29,10 @@
 .qx-custom-copy-row span {
   flex: 1;
   min-width: 0;
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1;
+  line-height: 1.4;
 }
 
 .ms {
@@ -1967,10 +1967,6 @@ body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved
   accent-color: var(--qx-main-color);
 }
 
-.qx-custom-copy-row span {
-  white-space: normal;
-  line-height: 1.4;
-}
 
 .qx-custom-copy-action {
   min-height: 46px;
@@ -3280,7 +3276,7 @@ html[data-theme="dark"] .hijri-info-overlay {
   height: calc(22px * var(--qx-scale));
 }
 
-.qx-full-audio-page .qx-fa-search input {padding:0;height:100%;font-size:14px;-webkit-appearance:none;appearance:none;}
+.qx-full-audio-page .qx-fa-search input {padding:0;margin:0;height:100%;font-size:14px;line-height:20px;-webkit-appearance:none;appearance:none;}
 
 .qx-sb2 .qx-sb-div i {
   position: absolute;
@@ -4215,7 +4211,7 @@ nav button {
 }
 
 /* 1) Surah list header: banner radius, padding matching the arrow/icon, 114 tags and search box */
-.qx-full-audio-page .qx-fa-topbar {border-radius:18px;padding:10px 16px 10px 8px;gap:10px;}
+.qx-full-audio-page .qx-fa-topbar {border-radius:18px;padding:10px 16px 10px 8px;gap:6px;}
 
 .qx-sb2 .qx-sb-chip {display:inline-flex;align-items:center;min-height:26px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:var(--qx-c-white);font-size:.7em;line-height:1;white-space:nowrap;}
 
@@ -7120,8 +7116,6 @@ body.bars-hidden .qx-tfp-scroll-controls { bottom: calc(20px + env(safe-area-ins
 /* [APP-UPDATE-UI] end */
 
 /* Full-surah audio list: back arrow close to the edge */
-.qx-full-audio-page .qx-fa-topbar {gap:6px;padding-left:8px;}
-.qx-full-audio-page .qx-fa-search input {margin:0;height:100%;line-height:20px;}
 
 .qx-fa-ring.is-waiting {animation:qxFaRingSpin .9s linear infinite;}
 @keyframes qxFaRingSpin {from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
