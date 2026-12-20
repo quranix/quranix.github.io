@@ -140,6 +140,11 @@ public class MainActivity extends BridgeActivity {
 
     private File copySharedUri(Uri uri) throws Exception {
         if (uri == null) return null;
+        // Only accept content URIs granted by Android's sharing/open-file flow.
+        // Never resolve arbitrary file:// paths supplied by an external intent.
+        String scheme = uri.getScheme();
+        if (!"content".equalsIgnoreCase(scheme) || uri.getAuthority() == null
+                || uri.getAuthority().trim().isEmpty()) return null;
         String name = "shared-file";
         long declaredSize = -1;
         try (Cursor cursor = getContentResolver().query(uri,
@@ -166,7 +171,8 @@ public class MainActivity extends BridgeActivity {
         }
         if (!java.util.Arrays.asList("pdf","epub","txt","md","markdown","json","mp3","m4a","aac","ogg","oga","wav","flac","weba").contains(ext)) return null;
         if (declaredSize > 100L * 1024L * 1024L) return null;
-        File target = new File(getCacheDir(), "qx-open-" + System.nanoTime() + "-" + name);
+        // The provider-controlled display name is metadata only, never a filesystem path.
+        File target = new File(getCacheDir(), "qx-open-" + java.util.UUID.randomUUID() + "." + ext);
         try (InputStream input = getContentResolver().openInputStream(uri);
              FileOutputStream output = new FileOutputStream(target)) {
             if (input == null) {
