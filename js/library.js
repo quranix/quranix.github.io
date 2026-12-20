@@ -871,15 +871,15 @@
   }
   function hl(text, re){
     text = String(text==null?'':text).normalize('NFKC');
-    if(!re) return escHtml(text);
+    if(!re) return qxEscapeHtml(text);
     var out = '', last = 0, m;
     re.lastIndex = 0;
     while((m = re.exec(text)) !== null){
       if(m[0] === ''){ re.lastIndex++; continue; }
-      out += escHtml(text.slice(last,m.index))+'<mark class="pp-hl">'+escHtml(m[0])+'</mark>';
+      out += qxEscapeHtml(text.slice(last,m.index))+'<mark class="pp-hl">'+qxEscapeHtml(m[0])+'</mark>';
       last = m.index+m[0].length;
     }
-    return out+escHtml(text.slice(last));
+    return out+qxEscapeHtml(text.slice(last));
   }
   function hlSnippet(text, re, max){
     text = String(text==null?'':text).normalize('NFKC');

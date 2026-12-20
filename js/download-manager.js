@@ -111,7 +111,7 @@
 .qx-net-seg button { min-width:0; min-height:42px; margin:0; padding:8px 6px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:transparent; color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); font-weight:700; line-height:1.3; cursor:pointer; transition:background .15s ease, color .15s ease, border-color .15s ease; }
 .qx-net-seg button.is-active { border-color:var(--qx-main-color); background:var(--qx-main-soft); color:var(--qx-main-color); }
 .qx-net-seg button:focus-visible { outline:2px solid var(--qx-main-color); outline-offset:2px; }
-@media(max-width:480px) {
+@media(max-width:599px) {
   .qx-file-folder { padding:11px 34px 11px 11px; }
   .qx-file-toolbar { align-items:center; }
   .qx-file-list.is-grid { grid-template-columns:1fr; }

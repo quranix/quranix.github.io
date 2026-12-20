@@ -775,6 +775,8 @@ function showOther(title){
   const featureControls = document.getElementById("quranFeatureControls");
   if (featureControls) featureControls.style.display = "none";
   document.body.classList.add("inside-page");
+  // Tile-menu pages use the wide column on desktop
+  document.body.classList.toggle("qx-wide", title === "হোম" || title === "সংগ্রহ");
   titleEl.textContent = qxMainHeaderTitle(title);
   qxSyncHeader();
   controls.style.display = "none";
@@ -2063,7 +2065,8 @@ alertCfg.prayers = Object.assign(
   alertCfg.prayers && typeof alertCfg.prayers === "object" ? alertCfg.prayers : {}
 );
 Object.keys(alertCfg.prayers).forEach(k => { alertCfg.prayers[k] = alertCfg.prayers[k] !== false; });
-let lastTriggeredKey = "";
+// Kept in storage so a reopened app does not ring the same prayer twice
+let lastTriggeredKey = lsGet("quranix_lastPrayerAlert", "");
 
 function playAdhanTone(type){
   if (type === "silent") return;
@@ -2130,6 +2133,7 @@ function triggerPrayerAlert(prayerKey, prayerLabel, timeText){
   const trigId = todayStr() + ":" + prayerKey;
   if (lastTriggeredKey === trigId) return;
   lastTriggeredKey = trigId;
+  lsSet("quranix_lastPrayerAlert", trigId);
   playAdhanTone(alertCfg.sound);
   showToast(`এখন ${prayerLabel} নামাজের ওয়াক্ত (${timeText})`);
   qxShowNotification(`Quranix · ${prayerLabel} নামাজের সময়`, {
@@ -2137,6 +2141,7 @@ function triggerPrayerAlert(prayerKey, prayerLabel, timeText){
     tag: "prayer-" + prayerKey,
     url: "./?action=prayer"
   });
+  if (document.hidden && window.qxAppBadge) window.qxAppBadge.show();
 }
 
 function julian(y,m,d){ if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y/100), B = 2 - A + Math.floor(A/4); return Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + d + B - 1524.5; }
@@ -2660,7 +2665,14 @@ function qxFireReminder(item){
   if (document.hidden && window.qxAppBadge) window.qxAppBadge.show();
 }
 
+// APK schedules native notifications ahead of time, so the in-page timers can idle while the app is hidden.
+function qxNativeBackground(){
+  const cap = window.Capacitor;
+  return !!(document.hidden && cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+}
+
 function qxCheckReminders(){
+  if (qxNativeBackground()) return;
   if (!window.qxReminders) return;
   const config = window.qxReminders.get();
   if (!config.items.length) return;

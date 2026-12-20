@@ -1026,7 +1026,7 @@ try {
 // Backup & Restore Utilities
 // [UTILS: escape, clean data, timezone, ISO date] start
 function qxEscapeHtml(str){
-  const d=document.createElement('div'); d.textContent=String(str??''); return d.innerHTML;
+  return String(str??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
 }
 function safeHtmlAllowIcons(str){
   const tmp=String(str??'').replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, (_,n,f)=>'%%QXICO_'+n+(f||'')+'%%');
@@ -1830,17 +1830,6 @@ window.qxAppBadge = (function(){
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) clear(); });
   window.addEventListener("focus", clear);
   return { supported: supported, enabled: enabled, setEnabled: setEnabled, show: show, clear: clear };
-})();
-
-// Show the dot when a prayer alert rings while the app is hidden (wrapped here so core.js triggerPrayerAlert stays unchanged).
-(function(){
-  if (typeof triggerPrayerAlert !== "function") return;
-  const originalTriggerPrayerAlert = triggerPrayerAlert;
-  triggerPrayerAlert = function(){
-    const result = originalTriggerPrayerAlert.apply(this, arguments);
-    if (document.hidden) window.qxAppBadge.show();
-    return result;
-  };
 })();
 
 // [APP-BADGE: plain dot on the installed app icon (no number)] end
@@ -3032,7 +3021,7 @@ function openSettingsModal() {
 
 // [PRAYER-ALERT-CHECK (+ 5s timer)] start
 function checkPrayerAlerts(){
-  if (!alertCfg.enabled) return;
+  if (!alertCfg.enabled || qxNativeBackground()) return;
   const n = new Date(), t = calcDay(n, loc.lat, loc.lng, asrF);
   for (const [pk, pl] of PRAYERS) {
     if (pk === "sunrise" || !alertCfg.prayers[pk] || !t[pk]) continue;

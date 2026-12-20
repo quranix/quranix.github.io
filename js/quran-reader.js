@@ -115,7 +115,6 @@ const TABS = [["all","সূরা"],["dict","শব্দার্থ"],["topic
 const QX_QURAN_LIST_TABS = ["all", "juz", "Meccan", "Medinan"];
 /* [QURAN-LIST-TABS] end */
 
-function toBn(n){ return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
 
 /* --- Saved: bookmarks and favorites are one feature ---
    items: {c:"quran|hadith|dua", id, f: folder id or null, ts, snap}, folders: {id, name} */
@@ -333,7 +332,7 @@ function cacheSet(k,v){ try { localStorage.setItem("c:"+k, JSON.stringify(v)); }
 async function getJSON(path){
   const cached = cacheGet(path);
   if (cached) return cached;
-  const r = await fetch(API + path);
+  const r = await qxFetch(API + path);
   if (!r.ok) throw new Error("HTTP " + r.status);
   const j = await r.json();
   if (!j || j.code !== 200) throw new Error("API error");
@@ -350,7 +349,7 @@ async function getZakariaSurahTranslation(surahNo){
   const cacheKey = `quranenc_zakaria:${surahNo}`;
   const cached = cacheGet(cacheKey);
   if (cached) return cached;
-  const r = await fetch(`https://quranenc.com/api/v1/translation/sura/bengali_zakaria/${surahNo}`);
+  const r = await qxFetch(`https://quranenc.com/api/v1/translation/sura/bengali_zakaria/${surahNo}`);
   if (!r.ok) throw new Error("QuranEnc HTTP " + r.status);
   const j = await r.json();
   const rows = Array.isArray(j) ? j : (Array.isArray(j.result) ? j.result : (Array.isArray(j.translations) ? j.translations : []));
@@ -365,7 +364,7 @@ async function getQuranComTrans(endpoint, resourceId){
   const cacheKey = `qcom_tr:${resourceId}:${endpoint}`;
   const cached = cacheGet(cacheKey);
   if (cached) return cached;
-  const r = await fetch(`https://api.quran.com/api/v4/quran/translations/${resourceId}?${endpoint}`);
+  const r = await qxFetch(`https://api.quran.com/api/v4/quran/translations/${resourceId}?${endpoint}`);
   if (!r.ok) throw new Error("HTTP " + r.status);
   const j = await r.json();
   if (!j || !j.translations) throw new Error("API error");

@@ -1,4 +1,7 @@
 /* --- Bengali surah names used in Quran lists and navigation --- */
+/* Shared Bengali digit conversion; quran.js loads before quran-reader.js. */
+function toBn(n){ return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
+
 window.QX_BN_SURAH = (Array.isArray(window.QX_BN_SURAH) && window.QX_BN_SURAH.length === 114)
   ? window.QX_BN_SURAH
   : [
@@ -862,7 +865,7 @@ function qxPreloadNextAyah(){
     qxAudioDb.get(qxAudioDb.keyFor(rec, nextItem.s.number, nextItem.no)).then(blob => {
       if(blob){ apply(URL.createObjectURL(blob)); return; }
       // Online: the whole next ayah is downloaded ahead of time so there is no network wait when the ayah changes.
-      return fetch(remote)
+      return qxFetch(remote)
         .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
         .then(blob2 => apply(URL.createObjectURL(blob2)))
         .catch(() => apply(remote));
@@ -1942,6 +1945,16 @@ function qxScrollBehavior(){
 }
 function lsGet(k,d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
 function lsSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+// fetch with a time limit (until the response starts) so weak networks do not hang the UI
+function qxFetch(url, opts, ms){
+  if (typeof AbortController !== "function") return fetch(url, opts);
+  const ctl = new AbortController();
+  const id = setTimeout(function(){ ctl.abort(); }, ms || 15000);
+  return fetch(url, Object.assign({}, opts, { signal: ctl.signal })).then(
+    function(r){ clearTimeout(id); return r; },
+    function(e){ clearTimeout(id); throw (ctl.signal.aborted ? new Error("Request timed out") : e); }
+  );
+}
 
 /* HTML allowlist sanitizer for tafsir text (no library, works offline).
    Only the tags listed below are kept, and no attributes. Dangerous tags are removed together with their text;
