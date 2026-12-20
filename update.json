@@ -198,11 +198,11 @@
     },
     {
       "url": "./js/quran-reader.js",
-      "bytes": 89259
+      "bytes": 89164
     },
     {
       "url": "./js/quran.js",
-      "bytes": 119401
+      "bytes": 119575
     },
     {
       "url": "./js/tafsir.js",
@@ -234,7 +234,7 @@
     },
     {
       "url": "./manifest.json",
-      "bytes": 3629
+      "bytes": 3681
     },
     {
       "url": "./privacy.html",
@@ -246,14 +246,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 19221
+      "bytes": 19219
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12290448,
+  "size_bytes": 12290577,
   "manifest_version": 2,
   "platforms": {
     "browser": {
