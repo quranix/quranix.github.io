@@ -96,11 +96,11 @@ try {
 function extractTagAttributes(source, wantedTag) {
   const found = [];
   let cursor = 0;
-  const isSpace = (char) => char === " " || char === "\\n" || char === "\\r" || char === "\\t" || char === "\\f";
+  const isSpace = (char) => char === " " || char === "\n" || char === "\r" || char === "\t" || char === "\f";
   const isNameChar = (char) => !!char && !isSpace(char) && char !== "/" && char !== ">" && char !== "=";
   while ((cursor = source.indexOf("<", cursor)) !== -1) {
     let pos = cursor + 1;
-    if (source[pos] === "!" || source[pos] === "?") {
+        if (source[pos] === "'" || source[pos] === '"') {
       const end = source.indexOf(">", pos + 1);
       cursor = end === -1 ? source.length : end + 1;
       continue;
@@ -125,7 +125,7 @@ function extractTagAttributes(source, wantedTag) {
       if (source[pos] === "=") {
         pos++;
         while (isSpace(source[pos])) pos++;
-        if (source[pos] === "\\"'" || source[pos] === '"') {
+        if (source[pos] === "'" || source[pos] === '"') {
           quote = source[pos++];
           const valueStart = pos;
           while (pos < source.length && source[pos] !== quote) pos++;
@@ -146,11 +146,11 @@ function extractTagAttributes(source, wantedTag) {
 }
 
 const actualStyles = extractTagAttributes(index, "link")
-  .filter((attrs) => (attrs.rel || "").toLowerCase().split(/\\s+/).includes("stylesheet") && attrs.href)
-  .map((attrs) => attrs.href.replace(/^\\.\\//, ""));
+  .filter((attrs) => (attrs.rel || "").toLowerCase().split(/\s+/).includes("stylesheet") && attrs.href)
+  .map((attrs) => attrs.href.replace(/^\.\//, ""));
 const actualScripts = extractTagAttributes(index, "script")
   .filter((attrs) => attrs.src)
-  .map((attrs) => attrs.src.replace(/^\\.\\//, ""));
+  .map((attrs) => attrs.src.replace(/^\.\//, ""));
 
 compareOrder("CSS stylesheet loading", actualStyles, expectedStyles);
 compareOrder("JavaScript loading", actualScripts, expectedScripts);
