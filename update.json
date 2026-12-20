@@ -170,7 +170,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 249430
+      "bytes": 249481
     },
     {
       "url": "./js/doqx.js",
@@ -186,11 +186,11 @@
     },
     {
       "url": "./js/features.js",
-      "bytes": 201148
+      "bytes": 201698
     },
     {
       "url": "./js/library.js",
-      "bytes": 137760
+      "bytes": 141528
     },
     {
       "url": "./js/mushaf.js",
@@ -198,11 +198,11 @@
     },
     {
       "url": "./js/quran-reader.js",
-      "bytes": 89253
+      "bytes": 89562
     },
     {
       "url": "./js/quran.js",
-      "bytes": 118870
+      "bytes": 118853
     },
     {
       "url": "./js/tafsir.js",
@@ -253,7 +253,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12079475,
+  "size_bytes": 12084136,
   "manifest_version": 2,
   "platforms": {
     "browser": {

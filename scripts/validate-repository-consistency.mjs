@@ -93,10 +93,76 @@ try {
   process.exit(1);
 }
 
-const actualStyles = [...index.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)]
-  .map((match) => match[1].replace(/^\.\//, ""));
-const actualScripts = [...index.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi)]
-  .map((match) => match[1].replace(/^\.\//, ""));
+function extractStartTagAttributes(source, tagName) {
+  const html = String(source || "");
+  const lower = html.toLowerCase();
+  const needle = "<" + tagName.toLowerCase();
+  const tags = [];
+  let cursor = 0;
+
+  while (cursor < html.length) {
+    const start = lower.indexOf(needle, cursor);
+    if (start < 0) break;
+
+    const commentStart = lower.lastIndexOf("<!--", start);
+    const commentEnd = lower.lastIndexOf("-->", start);
+    if (commentStart > commentEnd) {
+      const closeComment = lower.indexOf("-->", start);
+      if (closeComment < 0) break;
+      cursor = closeComment + 3;
+      continue;
+    }
+
+    const boundary = lower.charAt(start + needle.length);
+    if (boundary && boundary !== ">" && boundary !== "/" && boundary !== " " && boundary !== "\t" && boundary !== "\n" && boundary !== "\r") {
+      cursor = start + needle.length;
+      continue;
+    }
+
+    const end = html.indexOf(">", start + needle.length);
+    if (end < 0) break;
+    const attributes = {};
+    let position = start + needle.length;
+
+    while (position < end) {
+      while (position < end && (html.charAt(position) === " " || html.charAt(position) === "\t" || html.charAt(position) === "\n" || html.charAt(position) === "\r" || html.charAt(position) === "/")) position++;
+      const nameStart = position;
+      while (position < end && html.charAt(position) !== " " && html.charAt(position) !== "\t" && html.charAt(position) !== "\n" && html.charAt(position) !== "\r" && html.charAt(position) !== "=" && html.charAt(position) !== "/" && html.charAt(position) !== ">") position++;
+      if (position === nameStart) { position++; continue; }
+      const name = html.slice(nameStart, position).toLowerCase();
+      while (position < end && (html.charAt(position) === " " || html.charAt(position) === "\t" || html.charAt(position) === "\n" || html.charAt(position) === "\r")) position++;
+      let value = "";
+      if (html.charAt(position) === "=") {
+        position++;
+        while (position < end && (html.charAt(position) === " " || html.charAt(position) === "\t" || html.charAt(position) === "\n" || html.charAt(position) === "\r")) position++;
+        const quote = html.charAt(position);
+        if (quote === "'" || quote === '"') {
+          position++;
+          const valueStart = position;
+          while (position < end && html.charAt(position) !== quote) position++;
+          value = html.slice(valueStart, position);
+          if (html.charAt(position) === quote) position++;
+        } else {
+          const valueStart = position;
+          while (position < end && html.charAt(position) !== " " && html.charAt(position) !== "\t" && html.charAt(position) !== "\n" && html.charAt(position) !== "\r") position++;
+          value = html.slice(valueStart, position);
+        }
+      }
+      attributes[name] = value;
+    }
+
+    tags.push(attributes);
+    cursor = end + 1;
+  }
+  return tags;
+}
+
+const actualStyles = extractStartTagAttributes(index, "link")
+  .filter((attributes) => (attributes.rel || "").toLowerCase() === "stylesheet" && attributes.href)
+  .map((attributes) => attributes.href.replace(/^\.\//, ""));
+const actualScripts = extractStartTagAttributes(index, "script")
+  .filter((attributes) => attributes.src)
+  .map((attributes) => attributes.src.replace(/^\.\//, ""));
 
 compareOrder("CSS stylesheet loading", actualStyles, expectedStyles);
 compareOrder("JavaScript loading", actualScripts, expectedScripts);
