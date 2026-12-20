@@ -2663,7 +2663,14 @@ function qxFireReminder(item){
   if (document.hidden && window.qxAppBadge) window.qxAppBadge.show();
 }
 
+// APK schedules native notifications ahead of time, so the in-page timers can idle while the app is hidden.
+function qxNativeBackground(){
+  const cap = window.Capacitor;
+  return !!(document.hidden && cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+}
+
 function qxCheckReminders(){
+  if (qxNativeBackground()) return;
   if (!window.qxReminders) return;
   const config = window.qxReminders.get();
   if (!config.items.length) return;
