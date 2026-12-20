@@ -2211,7 +2211,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       // Mim sakinah + ba = ikhfa shafawi (pink-ish: use ikhfa)
       else if(hasSukun && b==='م' && next==='ب') klass='tj-ikhfa';
       // Lam of Allah? keep default - skip to avoid false positives
-      if(klass) out+='<span class="'+klass+'">'+esc(cl)+'</span>'; else out+=esc(cl);
+      if(klass) out+='<span class="'+klass+'">'+qxEscapeHtml(cl)+'</span>'; else out+=esc(cl);
     }
     return out;
   }
@@ -2322,13 +2322,13 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   }
   window.quranixFetchWords=fetchWords;
   function renderAyahArabic(ar, surah, ayah){
-    var base = (window.tajweedOn && window.renderTajweed) ? window.renderTajweed(ar) : esc(ar);
+    var base = (window.tajweedOn && window.renderTajweed) ? window.renderTajweed(ar) : qxEscapeHtml(ar);
     // Word-by-word applies only to Quran ayahs (surah + ayah known). Hadith and dua text stays plain.
     if(!ON || !surah || !ayah) return base;
     // Split original Arabic by spaces, apply tajweed per word if on, wrap each word
     var words=String(ar).split(/\s+/);
     var html=words.map(function(w,i){
-      var inner = (window.tajweedOn && window.renderTajweed) ? window.renderTajweed(w) : esc(w);
+      var inner = (window.tajweedOn && window.renderTajweed) ? window.renderTajweed(w) : qxEscapeHtml(w);
       return '<span class="ww-word" data-w="'+i+'" data-s="'+surah+'" data-a="'+ayah+'">'+inner+'</span>';
     }).join(' ');
     return html;
@@ -2373,8 +2373,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     // If API meaning looks like English or empty, prefer dict
     if(!meaning || /^[A-Za-z]/.test(meaning)) { if(dictMean) meaning=dictMean; }
     if(!meaning) meaning='এই শব্দের বাংলা অর্থ ডাটাবেসে পাওয়া যায়নি — পুরো আয়াতের অনুবাদ দেখো।';
-    var html='<div class="ww-detail"><div class="ww-meaning">'+esc(meaning)+'</div><div class="ww-ar">'+esc(wordText)+'</div></div>';
-    if(translit) html+='<div class="ww-pronunciation"><span>উচ্চারণ</span><strong>'+esc(translit)+'</strong></div>';
+    var html='<div class="ww-detail"><div class="ww-meaning">'+qxEscapeHtml(meaning)+'</div><div class="ww-ar">'+qxEscapeHtml(wordText)+'</div></div>';
+    if(translit) html+='<div class="ww-pronunciation"><span>উচ্চারণ</span><strong>'+qxEscapeHtml(translit)+'</strong></div>';
     html+='<div style="margin-top:12px;display:flex;gap:8px;justify-content:space-between"><button class="ac-btn ghost" id="wwPrev">{{chevron_left}} আগের শব্দ</button><button class="ac-btn" id="wwNext">পরের শব্দ {{chevron_right}}</button></div>';
     body.innerHTML=html;
     var prevBtn=body.querySelector('#wwPrev'), nextBtn=body.querySelector('#wwNext');
