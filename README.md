@@ -65,6 +65,8 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 | Path | ভূমিকা |
 |---|---|
 | `scripts/prepare-android-web.mjs` | Android-এর জন্য `www/` বান্ডিল বানায়: `index.html`, `quran-data.js`, `manifest.json`, `sw.js`, `themes.json` এবং `css`, `js`, `data`, `fonts`, `icons`, `images`, `libs` কপি করে। `data/hadith/` ও `data/districts/` বাদ দেয়; `audio/` থেকে শুধু `surah-audio-manifest.json` কপি হয়, অডিও ফাইল নয়। আরও,  IndoPak `.svg.gz` ফ্রেম `.svg` করে খুলে দেয় |
+| `scripts/generate-surah-pages.mjs` | সূরার static SEO পেজ (`surah/`) ও `sitemap.xml` বানায়; বাংলা নাম ও পরিচিতি `scripts/surah-intros.json` থেকে নেয়; চালানো: `node scripts/generate-surah-pages.mjs` (শুধু কয়েকটি: `--only=1,2`) |
+| `surah/` | জেনারেটরে তৈরি public সূরা পেজ ও `surah.css`; হাতে বদলাবেন না, JSON বদলে আবার জেনারেট করুন; অ্যাপ বা APK-র অংশ নয় |
 | `android/` | Capacitor-এর Android প্রজেক্ট (Gradle) |
 
 ### `css/`
