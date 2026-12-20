@@ -100,7 +100,7 @@ function extractTagAttributes(source, wantedTag) {
   const isNameChar = (char) => !!char && !isSpace(char) && char !== "/" && char !== ">" && char !== "=";
   while ((cursor = source.indexOf("<", cursor)) !== -1) {
     let pos = cursor + 1;
-        if (source[pos] === "'" || source[pos] === '"') {
+    if (source[pos] === "!" || source[pos] === "?") {
       const end = source.indexOf(">", pos + 1);
       cursor = end === -1 ? source.length : end + 1;
       continue;
