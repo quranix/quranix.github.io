@@ -14,7 +14,8 @@
     "compare:quran-sources": "node scripts/compare-quran-sources.mjs",
     "validate:quran-sources": "node scripts/compare-quran-sources.mjs",
     "validate:themes": "node scripts/validate-theme-contrast.mjs",
-    "validate:repo": "node scripts/validate-repository-consistency.mjs"
+    "validate:repo": "node scripts/validate-repository-consistency.mjs",
+    "postinstall": "node scripts/patch-capacitor-security.mjs"
   },
   "repository": {
     "type": "git",
@@ -34,7 +35,7 @@
     "@capacitor/core": "9.2.0",
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/geolocation": "^9.0.0",
-    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/local-notifications": "9.0.1",
     "@capacitor/share": "^9.0.2"
   },
   "devDependencies": {
