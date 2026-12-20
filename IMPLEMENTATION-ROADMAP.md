@@ -42,7 +42,7 @@
 
 ### Browser ও PWA smoke
 
-- [ ] **1.** Desktop browser startup, navigation ও console error smoke test।
+- [ ] **1.** Desktop browser startup, navigation ও console error smoke test; বিশেষ করে `toBn is not defined` আর না আসে এবং Manifest-এর `share_target` enctype warning না থাকে।
 - [ ] **2.** Mobile browser responsive layout, navigation, safe-area ও keyboard behavior পরীক্ষা।
 
 ### Service Worker ও update
