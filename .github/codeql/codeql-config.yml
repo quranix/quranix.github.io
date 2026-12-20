@@ -1,0 +1,6 @@
+name: Quranix CodeQL configuration
+
+# Dependencies installed by npm are third-party source, not application code.
+# Keep CodeQL focused on maintained project sources; audit dependency versions separately.
+paths-ignore:
+  - "**/node_modules/**"
