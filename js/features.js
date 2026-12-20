@@ -2211,7 +2211,7 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       // Mim sakinah + ba = ikhfa shafawi (pink-ish: use ikhfa)
       else if(hasSukun && b==='م' && next==='ب') klass='tj-ikhfa';
       // Lam of Allah? keep default - skip to avoid false positives
-      if(klass) out+='<span class="'+klass+'">'+qxEscapeHtml(cl)+'</span>'; else out+=esc(cl);
+      if(klass) out+='<span class="'+klass+'">'+qxEscapeHtml(cl)+'</span>'; else out+=qxEscapeHtml(cl);
     }
     return out;
   }
