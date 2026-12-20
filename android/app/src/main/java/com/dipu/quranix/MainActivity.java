@@ -113,8 +113,12 @@ public class MainActivity extends BridgeActivity {
             if (copied == null) return;
             JSONObject payload = new JSONObject();
             payload.put("uri", Uri.fromFile(copied).toString());
-            payload.put("name", copied.getName().replaceFirst("^qx-open-[0-9]+-", ""));
-            payload.put("type", mime == null ? getMimeFromName(copied.getName()) : mime);
+            String copiedName = copied.getName();
+            int extensionIndex = copiedName.lastIndexOf('.');
+            String extension = extensionIndex >= 0 ? copiedName.substring(extensionIndex + 1).toLowerCase(java.util.Locale.ROOT) : "";
+            payload.put("name", "shared-file" + (extension.isEmpty() ? "" : "." + extension));
+            // Do not trust the sender's MIME type; derive it from the validated copied-file extension.
+            payload.put("type", getMimeFromName(copiedName));
             payload.put("size", copied.length());
             pendingFileOpenPayload = payload.toString();
             dispatchPendingFileOpen(0);
