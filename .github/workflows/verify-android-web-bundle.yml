@@ -29,6 +29,7 @@ on:
       - "libs/**"
       - "audio/surah-audio-manifest.json"
       - ".github/workflows/verify-android-web-bundle.yml"
+      - ".github/workflows/codeql.yml"
   pull_request:
     branches: [main]
     paths:
@@ -36,6 +37,9 @@ on:
       - "scripts/prepare-android-web.mjs"
       - "scripts/validate-quran-data.mjs"
       - "scripts/validate-theme-contrast.mjs"
+      - "scripts/validate-update-manifest.mjs"
+      - "update.json"
+      - ".github/workflows/validate-update-manifest.yml"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
@@ -57,17 +61,18 @@ on:
       - ".github/workflows/codeql.yml"
   workflow_dispatch:
 
-concurrency:
-  group: verify-android-web-bundle-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   prepare-and-inspect:
     name: Verify Android web bundle
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -239,6 +244,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     needs: prepare-and-inspect
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:

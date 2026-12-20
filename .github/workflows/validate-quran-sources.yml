@@ -19,16 +19,17 @@ on:
       - ".github/workflows/validate-quran-sources.yml"
   workflow_dispatch:
 
-concurrency:
-  group: validate-quran-sources-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   compare:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

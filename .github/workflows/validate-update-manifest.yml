@@ -7,8 +7,7 @@ on:
       - "update.json"
       - "sw.js"
       - "index.html"
-      - "js/download-manager.js"
-      - "js/apps.js"
+      - "js/**"
       - "scripts/validate-update-manifest.mjs"
       - "scripts/validate-repository-consistency.mjs"
       - "scripts/validate-quran-data.mjs"
@@ -18,14 +17,15 @@ on:
       - "css/**"
       - "package.json"
       - ".github/workflows/validate-update-manifest.yml"
+      - "SECURITY.md"
+      - ".github/workflows/codeql.yml"
   pull_request:
     branches: [main]
     paths:
       - "update.json"
-      - "version.json"
-      - "SECURITY.md"
       - "sw.js"
       - "index.html"
+      - "js/**"
       - "scripts/validate-update-manifest.mjs"
       - "scripts/validate-repository-consistency.mjs"
       - "scripts/validate-quran-data.mjs"
@@ -35,20 +35,22 @@ on:
       - "css/**"
       - "package.json"
       - ".github/workflows/validate-update-manifest.yml"
+      - "SECURITY.md"
       - ".github/workflows/codeql.yml"
   workflow_dispatch:
 
-concurrency:
-  group: validate-update-manifest-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
     name: Validate update manifest
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
