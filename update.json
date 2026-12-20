@@ -6,7 +6,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 190970
+      "bytes": 190782
     },
     {
       "url": "./css/library.css",
@@ -14,7 +14,7 @@
     },
     {
       "url": "./css/settings.css",
-      "bytes": 130214
+      "bytes": 130181
     },
     {
       "url": "./data/district.js",
@@ -253,7 +253,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12079696,
+  "size_bytes": 12079475,
   "manifest_version": 2,
   "platforms": {
     "browser": {
