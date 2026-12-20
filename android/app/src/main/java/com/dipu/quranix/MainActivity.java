@@ -139,7 +139,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private File copySharedUri(Uri uri) throws Exception {
-        if (uri == null) return null;
+        if (uri == null || !"content".equalsIgnoreCase(uri.getScheme()) || uri.getAuthority() == null || uri.getAuthority().isEmpty()) return null;
         String name = "shared-file";
         long declaredSize = -1;
         try (Cursor cursor = getContentResolver().query(uri,
@@ -166,7 +166,8 @@ public class MainActivity extends BridgeActivity {
         }
         if (!java.util.Arrays.asList("pdf","epub","txt","md","markdown","json","mp3","m4a","aac","ogg","oga","wav","flac","weba").contains(ext)) return null;
         if (declaredSize > 100L * 1024L * 1024L) return null;
-        File target = new File(getCacheDir(), "qx-open-" + System.nanoTime() + "-" + name);
+        // Provider-controlled display names must never be used in filesystem paths.
+        File target = new File(getCacheDir(), "qx-open-" + System.nanoTime() + "." + ext);
         try (InputStream input = getContentResolver().openInputStream(uri);
              FileOutputStream output = new FileOutputStream(target)) {
             if (input == null) {
