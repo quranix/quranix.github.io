@@ -2763,10 +2763,11 @@ window.openAyahCard = function(label, ar, bn){
     return {ticked:true,moved:r.moved};
   }
 
+  function khEscape(value){ return String(value==null?"":value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
   function targetRow(st){
-    var s='<div class="khatam-row"><span>আজকের লক্ষ্য</span><b>'+(st.over?'বাকি সব ':'')+bn(st.target)+' আয়াত'
-         +(st.needToday>0?' · বাকি '+bn(st.needToday):' · পূর্ণ')+'</b></div>';
-    if(st.missed>0 && !st.over) s+='<div class="khatam-row"><span>মিস হওয়া দিন</span><b>'+bn(st.missed)+'টি · বাকি দিনে ভাগ হয়েছে</b></div>';
+    var s='<div class="khatam-row"><span>আজকের লক্ষ্য</span><b>'+(st.over?'বাকি সব ':'')+khEscape(bn(st.target))+' আয়াত'
+         +(st.needToday>0?' · বাকি '+khEscape(bn(st.needToday)):' · পূর্ণ')+'</b></div>';
+    if(st.missed>0 && !st.over) s+='<div class="khatam-row"><span>মিস হওয়া দিন</span><b>'+khEscape(bn(st.missed))+'টি · বাকি দিনে ভাগ হয়েছে</b></div>';
     return s;
   }
   function statusHtml(st){
@@ -2775,7 +2776,7 @@ window.openAyahCard = function(label, ar, bn){
       case 'finished': return '{{check_circle:f}} খতম সম্পন্ন';
       case 'over':     return '{{warning}} মেয়াদ শেষ';
       case 'ok':       return '{{check_circle:f}} আজকের লক্ষ্য পূর্ণ';
-      case 'behind':   return '{{warning}} পিছিয়ে '+bn(st.behind)+' আয়াত';
+      case 'behind':   return '{{warning}} পিছিয়ে '+khEscape(bn(st.behind))+' আয়াত';
       case 'part':     return '{{hourglass_top}} আজ চলছে';
       default:         return '{{hourglass_top}} আজ বাকি';
     }
@@ -2799,18 +2800,18 @@ window.openAyahCard = function(label, ar, bn){
       return box;
     }
     var st=planStats(p), segs=resumeSegs(st);
-    var h='<div class="khatam-row"><b>{{calendar_month}} খতম প্ল্যান — '+bn(st.dayNo)+' / '+bn(st.days)+' দিন</b><span>'+statusHtml(st)+'</span></div>';
+    var h='<div class="khatam-row"><b>{{calendar_month}} খতম প্ল্যান — '+khEscape(bn(st.dayNo))+' / '+khEscape(bn(st.days))+' দিন</b><span>'+statusHtml(st)+'</span></div>';
     if(st.state==='finished'){
       h+='<div class="khatam-row"><span>মাশাআল্লাহ! পুরো কুরআন শেষ হয়েছে</span></div>';
     } else if(st.state==='future'){
-      h+='<div class="khatam-row"><span>শুরু</span><b>'+fmtDate(p.start)+'</b></div>';
+      h+='<div class="khatam-row"><span>শুরু</span><b>'+khEscape(fmtDate(p.start))+'</b></div>';
     } else {
       h+=targetRow(st);
-      if(segs.length) h+='<div class="khatam-row"><span>আজকের পড়া</span><b style="text-align:right">'+segLines(segs).join('<br>')+'</b></div>';
+      if(segs.length) h+='<div class="khatam-row"><span>আজকের পড়া</span><b style="text-align:right">'+segLines(segs).map(khEscape).join('<br>')+'</b></div>';
     }
-    h+='<div class="khatam-row"><span>শেষ হবে</span><b>'+fmtDate(st.endDate)+' · আর '+bn(st.remain)+' দিন</b></div>'
-     + '<div class="goal-track" style="margin:8px 0"><div class="goal-fill" style="width:'+st.pct+'%"></div></div>'
-     + '<div class="khatam-row"><span>'+bn(st.done)+' / '+bn(st.total)+' আয়াত ('+bn(st.pct)+'%)</span><span>আজ পড়া '+bn(st.readToday)+' আয়াত</span></div>'
+    h+='<div class="khatam-row"><span>শেষ হবে</span><b>'+khEscape(fmtDate(st.endDate))+' · আর '+khEscape(bn(st.remain))+' দিন</b></div>'
+     + '<div class="goal-track" style="margin:8px 0"><div class="goal-fill" style="width:'+khEscape(st.pct)+'%'"></div></div>'
+     + '<div class="khatam-row"><span>'+khEscape(bn(st.done))+' / '+khEscape(bn(st.total))+' আয়াত ('+khEscape(bn(st.pct))+'%)</span><span>আজ পড়া '+khEscape(bn(st.readToday))+' আয়াত</span></div>'
      + '<div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">'+(st.state==='finished'?'প্ল্যান দেখুন':'আজকের পড়া শুরু করুন {{chevron_right}}')+'</span><span>প্ল্যান দেখুন</span></div>';
     box.innerHTML=h;
     box.onclick=function(){ if(st.state==='finished'||st.state==='future') renderKhatamPopup(); else openAtNext(st); };
@@ -2915,13 +2916,13 @@ window.openAyahCard = function(label, ar, bn){
     function pos(g){ return 'আয়াত '+bn(g.from); }
     var ring=Math.round(194.8*(1-Math.min(100,st.pct)/100)*10)/10;
     var h='<div class="pp-header"><h3>{{calendar_month}} খতম প্ল্যান</h3><div class="kh-hd-r"><button type="button" class="pp-close" id="khReset" aria-label="প্ল্যান মুছে ফেলুন">{{delete}}</button>'+closeBtn()+'</div></div>'
-      +'<div class="kh-hero"><div><small>দিন '+bn(st.dayNo)+' / '+bn(st.days)+'</small><div class="kh-pct">'+bn(st.pct)+'%</div><small>'+bn(st.done)+' / ৬,২৩৬ আয়াত</small><small>শেষ: '+fmtDate(st.endDate)+'</small></div>'
+      +'<div class="kh-hero"><div><small>দিন '+khEscape(bn(st.dayNo))+' / '+khEscape(bn(st.days))+'</small><div class="kh-pct">'+khEscape(bn(st.pct))+'%</div><small>'+khEscape(bn(st.done))+' / ৬,২৩৬ আয়াত</small><small>শেষ: '+khEscape(fmtDate(st.endDate))+'</small></div>'
       +'<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="31" class="kh-ring-bg"/><circle cx="38" cy="38" r="31" class="kh-ring" stroke-dasharray="194.8" stroke-dashoffset="'+ring+'" transform="rotate(-90 38 38)"/></svg></div>'
       +'<div class="kh-tiles">';
     if(st.state==='finished') h+=tile('ok','অবস্থা','খতম সম্পন্ন','মাশাআল্লাহ');
-    else if(st.state==='future') h+=tile('','শুরু হবে',fmtDate(p.start),'');
-    else h+=tile(st.todayDone?'ok':'','আজকের লক্ষ্য',(st.over?'বাকি সব ':'')+bn(st.target)+' আয়াত','পড়া হয়েছে '+bn(st.readToday));
-    if(st.behind>0 && st.state!=='over') h+=tile('bad','পিছিয়ে',bn(st.behind)+' আয়াত','মিস '+bn(st.missed)+' দিন');
+    else if(st.state==='future') h+=tile('','শুরু হবে',khEscape(fmtDate(p.start)),'');
+    else h+=tile(st.todayDone?'ok':'','আজকের লক্ষ্য',(st.over?'বাকি সব ':'')+khEscape(bn(st.target))+' আয়াত','পড়া হয়েছে '+khEscape(bn(st.readToday)));
+    if(st.behind>0 && st.state!=='over') h+=tile('bad','পিছিয়ে',khEscape(bn(st.behind))+' আয়াত','মিস '+khEscape(bn(st.missed))+' দিন');
     else if(st.over && st.state!=='finished') h+=tile('bad','মেয়াদ শেষ',bn(st.remainNow)+' আয়াত','বাকি আছে');
     else if(st.state!=='future') h+=tile('ok','অবস্থা','ঠিক আছে','পিছিয়ে নেই');
     if(first) h+=tile('','আজ শুরু',first.name,pos(first))+tile('','আজ শেষ',last.name,pos({from:last.to}));
@@ -2936,7 +2937,7 @@ window.openAyahCard = function(label, ar, bn){
       +(open?'<div class="khatam-dots" id="khDots">'+dots+'</div>':'<div class="kh-strip" id="khStrip">'+bars+'</div>')
       +'<div class="kh-leg"><span class="ok">■ পূর্ণ</span><span class="pt">■ আংশিক</span><span class="bd">■ মিস</span><span>□ আসছে</span></div></div>';
     box.innerHTML=h;
-    var mini=document.getElementById('gKhatamMini'); if(mini) mini.textContent=bn(st.pct)+'% {{chevron_right}}';
+    var mini=document.getElementById('gKhatamMini'); if(mini) mini.textContent=khEscape(bn(st.pct))+'% {{chevron_right}}';
 
     function rerender(){
       var sb=box.scrollTop, so=overlay.scrollTop;
