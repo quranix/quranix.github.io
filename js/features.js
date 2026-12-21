@@ -2034,6 +2034,15 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     searchBtn.onclick = function(e){
       if (activeMode === "dua") {
         e.preventDefault(); e.stopPropagation();
+        var duaBar = document.querySelector("#app .qx-dua-headerbar");
+        var duaInput = duaBar && duaBar.querySelector(".qx-page-header-search");
+        if (duaInput && !duaBar.hidden) { // second tap closes and clears
+          duaInput.value = "";
+          duaInput.dispatchEvent(new Event("input"));
+          duaBar.hidden = true;
+          return;
+        }
+        if (duaBar) duaBar.hidden = false;
         focusPageSearch("#app .qx-dua-headerbar .qx-page-header-search", "দোয়ার সার্চ বক্স পাওয়া যায়নি");
         return;
       }

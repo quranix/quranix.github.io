@@ -6,7 +6,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 203642
+      "bytes": 204905
     },
     {
       "url": "./css/library.css",
@@ -170,7 +170,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 258589
+      "bytes": 258806
     },
     {
       "url": "./js/doqx.js",
@@ -186,7 +186,7 @@
     },
     {
       "url": "./js/features.js",
-      "bytes": 201513
+      "bytes": 201927
     },
     {
       "url": "./js/library.js",
@@ -206,7 +206,7 @@
     },
     {
       "url": "./js/tafsir.js",
-      "bytes": 24479
+      "bytes": 26259
     },
     {
       "url": "./js/tracker.js",
@@ -253,7 +253,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12318762,
+  "size_bytes": 12322436,
   "manifest_version": 2,
   "platforms": {
     "browser": {

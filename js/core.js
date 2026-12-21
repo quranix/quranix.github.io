@@ -1485,6 +1485,7 @@ function renderMySpace(){
         : "সর্বশেষ ব্যাকআপ: " + lastBackup.date + "। ";
       app.appendChild(_mk("p", "qx-pf-hint", backupStatus + "বুকমার্ক, নোট ও পাঠের ইতিহাস এই ডিভাইসেই থাকে। ডিভাইস বদলানোর আগে একটি Backup রাখুন।"));
 
+      app.appendChild(_mk("h4", "qx-gh", "অ্যাপ"));
       const aboutList = _mk("div", "qx-list qx-list-spaced");
       aboutList.appendChild(qxRow("info", "Quranix সম্পর্কে", "অ্যাপের পরিচিতি ও তথ্যসূত্র", function(){
         if(typeof window.openGridPopup === "function") window.openGridPopup("about");
@@ -3840,9 +3841,9 @@ function renderPrayer(){
   const ICONS = { fajr:"clear_night", sunrise:"wb_twilight", dhuhr:"light_mode", asr:"wb_sunny", maghrib:"partly_cloudy_night", isha:"bedtime" };
   const list = mk("div", "qx-pt-list"); list.setAttribute("role", "list");
   // End of each prayer time. Isha ends at Fajr (Hanafi) or at midnight, the middle of sunset and Fajr (Shafi'i).
-  const tmr = calcDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), loc.lat, loc.lng, asrF);
-  const midnight = (t.maghrib && tmr.fajr) ? new Date(Math.round((t.maghrib.getTime() + tmr.fajr.getTime()) / 120000) * 60000) : null;
-  const ends = { fajr: t.sunrise, dhuhr: t.asr, asr: t.maghrib, maghrib: t.isha, isha: asrF === 1 ? midnight : tmr.fajr };
+  const tomorrow = calcDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), loc.lat, loc.lng, asrF);
+  const midnight = (t.maghrib && tomorrow.fajr) ? new Date(Math.round((t.maghrib.getTime() + tomorrow.fajr.getTime()) / 120000) * 60000) : null;
+  const ends = { fajr: t.sunrise, dhuhr: t.asr, asr: t.maghrib, maghrib: t.isha, isha: asrF === 1 ? midnight : tomorrow.fajr };
   PRAYERS.forEach(([k, l]) => {
     const isSun = k === "sunrise";
     const isNext = !isSun && nx.today && nx.k === k;
@@ -4142,7 +4143,9 @@ function renderDua(){
   headerBar.appendChild(search);
   const categoryNav = mk("div", "qx-page-header-categories");
   categoryNav.setAttribute("aria-label", "দোয়ার বিভাগ");
+  categoryNav.hidden = true; // picked from the header category sheet
   headerBar.appendChild(categoryNav);
+  headerBar.hidden = true; // opened by the header search button
   app.appendChild(headerBar);
   const page = mk("div", "qx-sec-page qx-dua-page");
   let activeCategory = "*";
