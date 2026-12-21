@@ -288,7 +288,7 @@
     function doEpubHighlight(q){ clearSearchHighlights(content); if(!q) { hits=[]; return; } hits=highlightSearch(content, q); curIdx=hits.length?0:-1; setActiveHit(hits, curIdx, searchBar?searchBar._count:null); }
     function buildGlobalSearch(q){
       if(!bookRef || !q || q.trim().length<2){ epubSearchResults.innerHTML=""; return; }
-      var qq=q.trim().toLowerCase(); var esc=escRe(qq); epubSearchResults.innerHTML=""; var total=0;
+      var qq=q.trim().toLowerCase(); epubSearchResults.innerHTML=""; var total=0;
       bookRef.chapters.forEach(function(ch, idx){
         var plain; try{ var d=new DOMParser().parseFromString(ch.html, "text/html"); plain=(d.body.textContent||"").replace(/\s+/g,' ').trim(); }catch(e){ plain=""; }
         if(!plain) return; var low=plain.toLowerCase(); var pos=0; var matches=[]; 
