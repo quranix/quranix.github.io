@@ -4,15 +4,15 @@
 - All 114 surahs now have a published `intro` in `scripts/surah-intros.json` (drafts for 3–114 were moved into `intro`; no `draft` field is left).
 - Every page lists its sources (quran.com, alquran.cloud, and the hadith link where one exists).
 - Revelation type and ayah count in every intro match `quran-data.js` (checked by script, 0 mismatches).
-- Hadith numbers were written from memory and are NOT verified yet. Verify each link on sunnah.com. If one is wrong, remove that source and its sentence, then regenerate.
+- Hadith links were checked by the owner on sunnah.com (21 Dec 2026). If one is found wrong later, remove that source and its sentence from the intro, then regenerate.
 
 ## File locations
 - The generator reads `scripts/surah-intros.json`.
-- `node scripts/generate-surah-pages.mjs` builds `surah/N.html`, `surah/index.html`, `sitemap.xml`. Surah 1, 2 and `surah.css` are unchanged.
+- `node scripts/generate-surah-pages.mjs` builds `surah/N-slug.html`, `surah/index.html`, `sitemap.xml`; `surah.css` is hand-kept.
 - Page file names are `N-slug.html` (example `1-al-fatihah.html`). The slug is stored in `scripts/surah-intros.json` and must not change after publishing.
 - No app file changed, so `sw.js` CACHE and `update.json` stay as they are.
 
-## Hadith links to verify (sunnah.com/<id>)
+## Hadith links (sunnah.com/<id>, verified)
 Check first (least sure):
 
 | Surah | Link id |
@@ -58,9 +58,9 @@ Earlier batches, same check: 1 (bukhari:756, muslim:394a), 96 (bukhari:3), 112�
 - Surah 76 is Madani and 83 is Meccan per alquran.cloud; intros say "disputed" where scholars differ. The page header type comes from `quran-data.js`.
 - Surah 28: the old man of Madyan is not named Shu'ayb (the ayah gives no name).
 - Surah 44: scholars differ on the meaning of the smoke; the intro says so.
-- Home page link to `/surah/` is not added; the sitemap lists all pages. Decide later.
+- No in-app link to `/surah/`: these pages are not part of the app or APK bundle, so a link would break in the APK. The sitemap covers search discovery.
 
-Pending work is tracked in `docs/IMPLEMENTATION-ROADMAP.md` (task 16).
+Only step left: the owner submits `sitemap.xml` in Search Console.
 ## Source audit — completed (21 Dec 2026)
 
 ### Hadith reference audit
