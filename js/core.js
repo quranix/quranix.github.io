@@ -2723,13 +2723,49 @@ function qxBuildReminderNext(card){
 }
 // [REMINDER-NEXT] end
 
+// [REMINDER-ROW] start
+// Row parts for the reminder timeline: icon, tap-to-edit chip (a transparent native control sits on top), switch.
+const QX_REMINDER_ICONS = { suhoor: "nightlight", iftar: "wb_twilight", quran: "menu_book", dua: "volunteer_activism", dhikr: "self_improvement", custom: "notifications_active" };
+function qxRemIcon(type){
+  const box = mk("span", "qx-rem-ic");
+  const g = document.createElement("span");
+  g.className = "ms";
+  g.setAttribute("data-nosnippet", "");
+  g.setAttribute("aria-hidden", "true");
+  g.textContent = QX_REMINDER_ICONS[type] || QX_REMINDER_ICONS.custom;
+  box.appendChild(g);
+  return box;
+}
+function qxRemSwitch(){
+  const b = mk("button", "qx-al-switch");
+  b.type = "button";
+  b.setAttribute("role", "switch");
+  b.appendChild(mk("span", "qx-al-knob"));
+  return b;
+}
+function qxRemChip(label, control){
+  const chip = mk("span", "qx-rem-chip");
+  const tx = mk("span", null, label);
+  const arrow = mk("span", "qx-rem-chip-arrow", "▾");
+  arrow.setAttribute("aria-hidden", "true");
+  chip.append(tx, arrow, control);
+  chip.setText = function(v){ tx.textContent = v; };
+  return chip;
+}
+// [REMINDER-ROW] end
+
 function qxBuildRemindersCard(){
   if (!window.qxReminders) return null;
-  const card = mk("section", "trk-cat qx-azan-list-card");
+  const card = mk("section", "qx-rem-page");
   card.appendChild(mk("h3", null, "রিমাইন্ডার"));
   card.appendChild(mk("div", "sub", "প্রতিদিন নির্ধারিত সময়ে বার্তা ও নোটিফিকেশন পাবেন"));
   card.appendChild(qxBuildReminderNext(card));
   const stored = window.qxReminders.get().items;
+  const customHead = mk("div", "qx-rem-head");
+  const countEl = mk("span", "qx-rem-count", "");
+  customHead.appendChild(mk("b", null, "আজকের সময়রেখা"));
+  customHead.appendChild(countEl);
+  card.appendChild(customHead);
   const timeline = mk("div", "qx-rem-timeline");
   card.appendChild(timeline);
 
@@ -2750,34 +2786,34 @@ function qxBuildRemindersCard(){
       if (!window.qxReminders.set({ version: 1, items: current })) showToast("রিমাইন্ডার সংরক্ষণ করা যায়নি");
     }
 
-    const row = mk("div", "qx-azan-prayer-row");
-    const info = mk("div", "qx-azan-prayer-info");
+    const row = mk("div", "qx-rem-row");
+    const info = mk("div", "qx-rem-info");
     info.appendChild(mk("b", null, preset.label));
     const timeInput = document.createElement("input");
     timeInput.type = "time";
     timeInput.value = time;
-    timeInput.className = "qx-azan-sound-select";
     timeInput.setAttribute("aria-label", preset.label + " রিমাইন্ডারের সময়");
     timeInput.onchange = function(){
       if (/^([01]\d|2[0-3]):[0-5]\d$/.test(timeInput.value)) { time = timeInput.value; save(); }
       else timeInput.value = time;
     };
-
-    let relText = null;
+    const chips = mk("div", "qx-rem-chips");
+    const timeChip = qxRemChip("প্রতিদিন", timeInput);
+    const relText = mk("small", "qx-rem-note", "");
+    let relChip = null, relSelect = null;
     function refreshRel(){
       const fixed = offset === null;
-      timeInput.style.display = fixed ? "" : "none";
-      if (!relText) return;
-      relText.style.display = fixed ? "none" : "";
+      timeChip.hidden = !!preset.rel && !fixed;
+      relText.hidden = true;
+      if (relChip) relChip.setText(relSelect.options[relSelect.selectedIndex].text);
       if (fixed) return;
-      const t = qxPrayerDateToday(preset.rel, new Date());
-      relText.textContent = t
-        ? "আজ " + fmtTime(new Date(t.getTime() + offset * 60000))
-        : "নামাজের সময় পাওয়া যায়নি; " + toBn(time) + " ব্যবহার হবে";
+      if (!qxPrayerDateToday(preset.rel, new Date())) {
+        relText.hidden = false;
+        relText.textContent = "নামাজের সময় পাওয়া যায়নি; " + toBn(time) + " ব্যবহার হবে";
+      }
     }
     if (preset.rel) {
-      const relSelect = document.createElement("select");
-      relSelect.className = "qx-azan-sound-select";
+      relSelect = document.createElement("select");
       relSelect.setAttribute("aria-label", preset.label + " রিমাইন্ডার কখন আসবে");
       preset.relOptions.forEach(function(o){ addOpt(relSelect, o[0], o[1]); });
       // Keeps the select from looking empty when a value from a backup is not in the list.
@@ -2787,32 +2823,26 @@ function qxBuildRemindersCard(){
       }
       addOpt(relSelect, "fixed", "নির্দিষ্ট সময়");
       relSelect.value = offset === null ? "fixed" : String(offset);
-      relText = mk("small", "qx-azan-prayer-left", "");
       relSelect.onchange = function(){
         offset = relSelect.value === "fixed" ? null : Number(relSelect.value);
         refreshRel();
         save();
       };
-      info.appendChild(relSelect);
-      info.appendChild(relText);
+      relChip = qxRemChip("", relSelect);
+      chips.appendChild(relChip);
     }
-    info.appendChild(timeInput);
+    chips.appendChild(timeChip);
+    info.appendChild(chips);
+    info.appendChild(relText);
     refreshRel();
 
-    const toggle = mk("button", "qx-azan-toggle" + (on ? " on" : ""));
-    toggle.type = "button";
-    const icon = document.createElement("span");
-    icon.className = "ms";
-    icon.setAttribute("data-nosnippet", "");
-    icon.setAttribute("aria-hidden", "true");
+    const toggle = qxRemSwitch();
     const syncToggle = function(){
-      icon.textContent = on ? "notifications_active" : "notifications_off";
       toggle.classList.toggle("on", on);
-      toggle.setAttribute("aria-pressed", String(on));
-      toggle.setAttribute("aria-label", preset.label + " রিমাইন্ডার " + (on ? "চালু" : "বন্ধ"));
+      toggle.setAttribute("aria-checked", String(on));
+      toggle.setAttribute("aria-label", preset.label + " রিমাইন্ডার চালু বা বন্ধ");
     };
     syncToggle();
-    toggle.appendChild(icon);
     toggle.onclick = async function(){
       on = !on;
       syncToggle();
@@ -2820,51 +2850,40 @@ function qxBuildRemindersCard(){
       // Notification permission is requested only when turning on, and only from the user's own tap.
       if (on) await qxReminderAskNotify();
     };
-    row.appendChild(info);
-    row.appendChild(toggle);
+    row.append(qxRemIcon(preset.type), info, toggle);
     timeline.appendChild(qxTimelineItem(row, preset.id, false));
   });
 
   // ---- Custom reminders: add with a name and time, turn on/off, delete ----
-  const customHead = mk("div", "qx-rem-head");
-  const countEl = mk("span", "qx-rem-count", "");
-  customHead.appendChild(mk("b", null, "নিজের রিমাইন্ডার"));
-  customHead.appendChild(countEl);
-  card.appendChild(customHead);
   const customList = timeline;
   function buildCustomRow(item){
     let on = !!item.on;
     let time = item.time;
-    const row = mk("div", "qx-azan-prayer-row");
-    const info = mk("div", "qx-azan-prayer-info");
-    info.appendChild(mk("b", null, item.label || "রিমাইন্ডার"));
+    const label = item.label || "রিমাইন্ডার";
+    const row = mk("div", "qx-rem-row");
+    const info = mk("div", "qx-rem-info");
+    info.appendChild(mk("b", null, label));
     const timeInput = document.createElement("input");
     timeInput.type = "time";
     timeInput.value = time;
-    timeInput.className = "qx-azan-sound-select";
-    timeInput.setAttribute("aria-label", (item.label || "রিমাইন্ডার") + " রিমাইন্ডারের সময়");
+    timeInput.setAttribute("aria-label", label + " রিমাইন্ডারের সময়");
     timeInput.onchange = function(){
       if (/^([01]\d|2[0-3]):[0-5]\d$/.test(timeInput.value)) {
         time = timeInput.value;
         qxReminderUpsert({ id: item.id, type: "custom", time: time, on: on, label: item.label });
       } else timeInput.value = time;
     };
-    info.appendChild(timeInput);
+    const chips = mk("div", "qx-rem-chips");
+    chips.appendChild(qxRemChip("প্রতিদিন", timeInput));
+    info.appendChild(chips);
 
-    const toggle = mk("button", "qx-azan-toggle" + (on ? " on" : ""));
-    toggle.type = "button";
-    const icon = document.createElement("span");
-    icon.className = "ms";
-    icon.setAttribute("data-nosnippet", "");
-    icon.setAttribute("aria-hidden", "true");
+    const toggle = qxRemSwitch();
     const syncToggle = function(){
-      icon.textContent = on ? "notifications_active" : "notifications_off";
       toggle.classList.toggle("on", on);
-      toggle.setAttribute("aria-pressed", String(on));
-      toggle.setAttribute("aria-label", (item.label || "রিমাইন্ডার") + " রিমাইন্ডার " + (on ? "চালু" : "বন্ধ"));
+      toggle.setAttribute("aria-checked", String(on));
+      toggle.setAttribute("aria-label", label + " রিমাইন্ডার চালু বা বন্ধ");
     };
     syncToggle();
-    toggle.appendChild(icon);
     toggle.onclick = async function(){
       on = !on;
       syncToggle();
@@ -2872,7 +2891,7 @@ function qxBuildRemindersCard(){
       if (on) await qxReminderAskNotify();
     };
 
-    const del = mk("button", "qx-azan-toggle");
+    const del = mk("button", "qx-rem-del");
     del.type = "button";
     const delIcon = document.createElement("span");
     delIcon.className = "ms";
@@ -2880,16 +2899,14 @@ function qxBuildRemindersCard(){
     delIcon.setAttribute("aria-hidden", "true");
     delIcon.textContent = "delete";
     del.appendChild(delIcon);
-    del.setAttribute("aria-label", (item.label || "রিমাইন্ডার") + " মুছুন");
+    del.setAttribute("aria-label", label + " মুছুন");
     del.onclick = function(){
       qxReminderRemove(item.id);
       renderCustomList();
       showToast("রিমাইন্ডার মুছে ফেলা হয়েছে");
     };
 
-    row.appendChild(info);
-    row.appendChild(toggle);
-    row.appendChild(del);
+    row.append(qxRemIcon("custom"), info, toggle, del);
     return row;
   }
   function renderCustomList(){
@@ -2897,7 +2914,7 @@ function qxBuildRemindersCard(){
     window.qxReminders.get().items.filter(function(i){ return i.type === "custom"; })
       .forEach(function(item){ customList.appendChild(qxTimelineItem(buildCustomRow(item), item.id, true)); });
     const customTotal = window.qxReminders.get().items.filter(function(i){ return i.type === "custom"; }).length;
-    countEl.textContent = toBn(customTotal) + "/" + toBn(QX_CUSTOM_REMINDER_MAX);
+    countEl.textContent = "নিজের " + toBn(customTotal) + "/" + toBn(QX_CUSTOM_REMINDER_MAX);
     countEl.setAttribute("aria-label", "সর্বোচ্চ " + toBn(QX_CUSTOM_REMINDER_MAX) + "টির মধ্যে " + toBn(customTotal) + "টি");
     qxTimelineSync(timeline);
   }
@@ -3570,7 +3587,7 @@ function renderPrayer(){
   cfgBtn.setAttribute("aria-expanded", qxPrayerCfgOpen ? "true" : "false");
   const cfgIc = mk("span", "qx-pt-cfg-ic"); cfgIc.innerHTML = qxIco("place");
   const cfgTx = mk("span", "qx-pt-cfg-tx");
-  cfgTx.append(mk("strong", "", loc.n), mk("small", "", (asrF === 1 ? "আসর: শাফেয়ি" : "আসর: হানাফি") + " · " + activeMethod.name.split(" (")[0]));
+  cfgTx.append(mk("strong", "", loc.n), mk("small", "", (asrF === 1 ? "মাযহাব: শাফেয়ি" : "মাযহাব: হানাফি") + " · " + activeMethod.name.split(" (")[0]));
   const cfgGo = mk("span", "qx-pt-cfg-go"); cfgGo.innerHTML = qxIco("expand_more");
   cfgBtn.append(cfgIc, cfgTx, cfgGo);
   const cfgBody = mk("div", "qx-pt-cfg-body");
@@ -3612,8 +3629,8 @@ function renderPrayer(){
     if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
   };
   const as = document.createElement("select");
-  as.setAttribute("aria-label", "আসরের হিসাব পদ্ধতি নির্বাচন");
-  addOpt(as, 2, "আসর: হানাফি"); addOpt(as, 1, "আসর: শাফেয়ি");
+  as.setAttribute("aria-label", "মাযহাব নির্বাচন (আসরের শুরু ও এশার শেষ সময়)");
+  addOpt(as, 2, "মাযহাব: হানাফি"); addOpt(as, 1, "মাযহাব: শাফেয়ি");
   as.value = String(asrF);
   as.onchange = () => { asrF = +as.value; lsSet("asr", asrF); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   row.appendChild(sel); row.appendChild(as);
@@ -3801,13 +3818,18 @@ function renderPrayer(){
   listHost.appendChild(listHead);
   const ICONS = { fajr:"clear_night", sunrise:"wb_twilight", dhuhr:"light_mode", asr:"wb_sunny", maghrib:"partly_cloudy_night", isha:"bedtime" };
   const list = mk("div", "qx-pt-list"); list.setAttribute("role", "list");
+  // End of each prayer time. Isha ends at Fajr (Hanafi) or at midnight, the middle of sunset and Fajr (Shafi'i).
+  const tmr = calcDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), loc.lat, loc.lng, asrF);
+  const midnight = (t.maghrib && tmr.fajr) ? new Date(Math.round((t.maghrib.getTime() + tmr.fajr.getTime()) / 120000) * 60000) : null;
+  const ends = { fajr: t.sunrise, dhuhr: t.asr, asr: t.maghrib, maghrib: t.isha, isha: asrF === 1 ? midnight : tmr.fajr };
   PRAYERS.forEach(([k, l]) => {
     const isSun = k === "sunrise";
     const isNext = !isSun && nx.today && nx.k === k;
     const passed = !isNext && !!t[k] && t[k] <= now;
     const row = mk("div", "qx-pt-row" + (isNext ? " next" : "") + (passed ? " past" : "") + (isSun ? " minor" : ""));
     row.setAttribute("role", "listitem");
-    row.setAttribute("aria-label", l + " : " + fmtTime(t[k]) + (isNext ? " · পরবর্তী নামাজ" : ""));
+    const endText = ends[k] ? "শেষ " + fmtTime(ends[k]) + (k === "isha" ? (asrF === 1 ? " (মধ্যরাত)" : " (ফজর)") : "") : "";
+    row.setAttribute("aria-label", l + " : " + fmtTime(t[k]) + (endText ? " · " + endText : "") + (isNext ? " · পরবর্তী নামাজ" : ""));
     if (isNext) row.setAttribute("aria-current", "time");
     const parts = fmtTime(t[k]).split(" ");
     const when = mk("div", "qx-pt-when");
@@ -3816,7 +3838,7 @@ function renderPrayer(){
     const ic = mk("span", "qx-pt-ic"); ic.innerHTML = qxIco(ICONS[k]);
     const nm = mk("span", "qx-pt-name"); nm.appendChild(mk("b", "", l));
     if (isSun) nm.appendChild(mk("small", "", "ফজরের ওয়াক্ত শেষ"));
-    else if (isNext) nm.appendChild(mk("small", "", "পরবর্তী নামাজ"));
+    else nm.appendChild(mk("small", "", (isNext ? "পরবর্তী নামাজ · " : "") + endText));
     card.append(ic, nm);
     if (!isSun) card.appendChild(qxPrayerBell(k, l));
     row.append(when, mk("div", "qx-pt-rail"), card);

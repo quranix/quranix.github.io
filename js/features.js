@@ -1967,6 +1967,12 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     trkOpenCalendar(trkLoad(), root, trkSel.slice(0, 7));
   });
 
+  // Prayer alerts: switch, sound and test live in a sheet behind this header button.
+  makeButton("qxHeaderAlertSettingsBtn", "tune", "অ্যালার্ট সেটিংস", "অ্যালার্ট সেটিংস", function(){
+    if (typeof window.qxOpenAlertSettings === "function") window.qxOpenAlertSettings();
+    else showToast("অ্যালার্ট সেটিংস এখন খোলা যাচ্ছে না");
+  });
+
   // Dictionary: existing word-type filter and existing search field.
   makeButton("qxHeaderDictTypeBtn", "category", "শব্দের ধরন বাছাই", "শব্দের ধরন", function(){
     var sortButton = document.querySelector("#app .qx-topic-sort button[aria-label^='শব্দের ধরন']");
@@ -2015,6 +2021,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       buttons.qxHeaderTrackerCalendarBtn.hidden = false;
     } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {
       buttons.qxHeaderDictTypeBtn.hidden = false;
+    } else if (activeMode === "prayer" && hasPageElement(".qx-azan-head")) {
+      buttons.qxHeaderAlertSettingsBtn.hidden = false;
     }
   }
 

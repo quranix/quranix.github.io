@@ -6,7 +6,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 200300
+      "bytes": 203679
     },
     {
       "url": "./css/library.css",
@@ -14,7 +14,7 @@
     },
     {
       "url": "./css/settings.css",
-      "bytes": 129828
+      "bytes": 129808
     },
     {
       "url": "./data/district.js",
@@ -158,7 +158,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 40904
+      "bytes": 41039
     },
     {
       "url": "./js/apps.js",
@@ -170,7 +170,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 256719
+      "bytes": 258018
     },
     {
       "url": "./js/doqx.js",
@@ -253,7 +253,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12301624,
+  "size_bytes": 12306417,
   "manifest_version": 2,
   "platforms": {
     "browser": {
