@@ -113,6 +113,9 @@ public class MainActivity extends BridgeActivity {
         } else {
             return;
         }
+        // Do not pass arbitrary external schemes (for example http/https/javascript) to ContentResolver.
+        if (uri != null && !isSupportedIncomingUri(uri)) return;
+        if (uri == null && (text == null || text.isEmpty())) return;
         final Uri sharedUri = uri;
         final String sharedText = text;
         final String sharedMime = mime;
@@ -135,6 +138,14 @@ public class MainActivity extends BridgeActivity {
                 android.util.Log.w("Quranix", "Could not open shared file", error);
             }
         });
+    }
+
+    private boolean isSupportedIncomingUri(Uri uri) {
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        if (!"content".equalsIgnoreCase(scheme) && !"file".equalsIgnoreCase(scheme)) return false;
+        return !"content".equalsIgnoreCase(scheme)
+                || (uri.getAuthority() != null && !uri.getAuthority().isEmpty());
     }
 
     private File copySharedText(String text) throws Exception {
