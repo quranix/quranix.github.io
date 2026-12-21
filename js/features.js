@@ -2810,7 +2810,7 @@ window.openAyahCard = function(label, ar, bn){
       if(segs.length) h+='<div class="khatam-row"><span>আজকের পড়া</span><b style="text-align:right">'+segLines(segs).map(khEscape).join('<br>')+'</b></div>';
     }
     h+='<div class="khatam-row"><span>শেষ হবে</span><b>'+khEscape(fmtDate(st.endDate))+' · আর '+khEscape(bn(st.remain))+' দিন</b></div>'
-     + '<div class="goal-track" style="margin:8px 0"><div class="goal-fill" style="width:'+khEscape(st.pct)+'%'"></div></div>'
+     + '<div class="goal-track" style="margin:8px 0"><div class="goal-fill" style="width:'+khEscape(st.pct)+'%"></div></div>'
      + '<div class="khatam-row"><span>'+khEscape(bn(st.done))+' / '+khEscape(bn(st.total))+' আয়াত ('+khEscape(bn(st.pct))+'%)</span><span>আজ পড়া '+khEscape(bn(st.readToday))+' আয়াত</span></div>'
      + '<div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">'+(st.state==='finished'?'প্ল্যান দেখুন':'আজকের পড়া শুরু করুন {{chevron_right}}')+'</span><span>প্ল্যান দেখুন</span></div>';
     box.innerHTML=h;
