@@ -3158,8 +3158,29 @@ body #app {
     max-width: var(--qx-page-w);
   }
 
-body:not(.inside-page):not(.reader-active) .surah-grid:not(.is-list) {
+body:not(.inside-page):not(.reader-active) .surah-grid:not(.is-list),
+body.qx-wide .surah-grid:not(.is-list) {
     grid-template-columns: repeat(auto-fill,minmax(calc(240px * var(--qx-scale)),1fr));
+  }
+
+body:not(.inside-page):not(.reader-active) .surah-grid:not(.is-list) .surah-meta {
+    flex-wrap: nowrap;
+  }
+
+body:not(.inside-page):not(.reader-active) .surah-grid:not(.is-list) .surah-meaning {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+body:not(.inside-page):not(.reader-active) .surah-grid:not(.is-list) .surah-revelation,
+body:not(.inside-page):not(.reader-active) .surah-grid:not(.is-list) .surah-ayah-count {
+    flex: 0 0 auto;
+  }
+
+body.qx-wide .qx-list.qx-vw-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
   }
 
 body.inside-page #app {
@@ -7336,6 +7357,8 @@ body:has(.trk2) #nav { display: none; }
 .trk2-two[hidden], .trk2-two [hidden] { display: none; }
 .trk2-confetti { position: fixed; top: 0; z-index: 2000; pointer-events: none; font-style: normal; }
 
+nav .nav-brand { display: none; }
+
 /* [SIDEBAR] Left rail on desktop with a mouse; touch screens keep the bottom bar */
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
   :root { --qx-side-w: calc(88px * var(--qx-scale)); }
@@ -7358,6 +7381,23 @@ body:has(.trk2) #nav { display: none; }
   }
   body.bars-hidden nav { transform: none; }
   nav::before, nav::after { display: none; }
+  /* Brand block matches the header bar height; items start below it */
+  nav .nav-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    height: 66px;
+    margin: -12px -6px 12px calc(-6px - env(safe-area-inset-left));
+    border-bottom: 1px solid var(--qx-border);
+  }
+  nav .nav-brand img {
+    width: calc(36px * var(--qx-scale));
+    height: calc(36px * var(--qx-scale));
+    border-radius: var(--qx-radius);
+  }
+  nav .nav-brand span { display: none; }
   nav button {
     flex: 0 0 auto;
     min-height: calc(64px * var(--qx-scale));
@@ -7385,12 +7425,27 @@ body:has(.trk2) #nav { display: none; }
   .audio-float.with-nav { bottom: calc(12px + env(safe-area-inset-bottom)); }
   .qx-tfp-scroll-controls { bottom: calc(20px + env(safe-area-inset-bottom)); }
   .ww-sheet, .toast, .qx-ptr { left: calc(50% + var(--qx-side-w) / 2); }
+  /* Rail shows the brand, so the header drops its logo and the landing title */
+  .app-logo { display: none; }
+  body:not(.inside-page):not(.reader-active) #title { display: none; }
+  .header-tools { margin-left: auto; }
 }
 
 /* [SIDEBAR-WIDE] 220px rail with the label beside the icon */
 @media (min-width:1200px) and (hover:hover) and (pointer:fine){
   :root { --qx-side-w: calc(220px * var(--qx-scale)); }
   nav { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+  nav .nav-brand {
+    justify-content: flex-start;
+    padding-left: calc(24px + env(safe-area-inset-left));
+    margin: -12px -10px 12px calc(-10px - env(safe-area-inset-left));
+  }
+  nav .nav-brand span {
+    display: block;
+    color: var(--qx-main-color);
+    font-size: calc(19px * var(--qx-scale));
+    font-weight: 700;
+  }
   nav button {
     flex-direction: row;
     justify-content: flex-start;

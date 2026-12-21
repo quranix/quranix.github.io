@@ -3328,6 +3328,8 @@ function renderPrayerLearnView(){
   container.appendChild(credit);
 
 container.appendChild(qxListHeading(toBn(NAMAZ_NABVI_DATA.length) + "টি অধ্যায়"));
+  // Chapter list uses the wide column on desktop
+  document.body.classList.add("qx-wide");
   const nmGrid = qxListGrid();
   NAMAZ_NABVI_DATA.forEach(ch=>{
     const card = item(toBn(ch.no), ch.title, ch.subtitle, "", ()=>{ window.qxNamazChapter=ch.id; renderPrayerLearnView(); window.scrollTo(0,0); });

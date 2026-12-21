@@ -2498,7 +2498,6 @@ body.bars-hidden .home-browse-nav.is-sticky {
 }
 
 .qx-sec-page {
-  max-width: 900px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
