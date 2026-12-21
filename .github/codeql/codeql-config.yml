@@ -1,0 +1,6 @@
+name: Quranix CodeQL configuration
+
+# Exclude only the vendored third-party local-notifications implementation.
+# Keep analysis enabled for all Quranix-owned Java, Kotlin and JavaScript files.
+paths-ignore:
+  - '**/node_modules/@capacitor/local-notifications/**'

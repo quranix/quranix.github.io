@@ -345,6 +345,12 @@ async function loadSurahList(){
   return getJSON("/surah");
 }
 
+function stripTranslationMarkup(value){
+  const doc = new DOMParser().parseFromString(String(value == null ? "" : value), "text/html");
+  doc.querySelectorAll("sup, script, style").forEach(node => node.remove());
+  return (doc.body.textContent || "").trim();
+}
+
 async function getZakariaSurahTranslation(surahNo){
   const cacheKey = `quranenc_zakaria:${surahNo}`;
   const cached = cacheGet(cacheKey);
@@ -354,7 +360,7 @@ async function getZakariaSurahTranslation(surahNo){
   const j = await r.json();
   const rows = Array.isArray(j) ? j : (Array.isArray(j.result) ? j.result : (Array.isArray(j.translations) ? j.translations : []));
   if (!rows.length) throw new Error("QuranEnc অনুবাদের ডেটা পাওয়া যায়নি");
-  const cleaned = rows.slice().sort((a,b)=>Number(a.aya||a.ayah||0)-Number(b.aya||b.ayah||0)).map(row => String(row.translation || row.text || "").replace(/<sup[^>]*>.*?<\/sup>/gi, "").replace(/<[^>]+>/g, "").trim());
+  const cleaned = rows.slice().sort((a,b)=>Number(a.aya||a.ayah||0)-Number(b.aya||b.ayah||0)).map(row => stripTranslationMarkup(row.translation || row.text || ""));
   if (cleaned.some(text => !text)) throw new Error("QuranEnc অনুবাদে খালি আয়াত রয়েছে");
   cacheSet(cacheKey, cleaned);
   return cleaned;
@@ -368,7 +374,7 @@ async function getQuranComTrans(endpoint, resourceId){
   if (!r.ok) throw new Error("HTTP " + r.status);
   const j = await r.json();
   if (!j || !j.translations) throw new Error("API error");
-  const cleaned = j.translations.map(t => (t.text || "").replace(/<sup[^>]*>.*?<\/sup>/gi, "").replace(/<[^>]+>/g, "").trim());
+  const cleaned = j.translations.map(t => stripTranslationMarkup(t.text || ""));
   cacheSet(cacheKey, cleaned);
   return cleaned;
 }
@@ -1457,7 +1463,10 @@ function qxSyncHeader(){
   const isHomeDashboard = mode === "home";
   const isMainLanding = isQuranLanding || isHomeDashboard;
   body.classList.toggle("qx-hdr-inner", !isMainLanding);
-  backBtn.style.display = isMainLanding ? "none" : "inline-flex";
+  backBtn.style.display = isMainLanding ? "none" : "";
+  /* Pages opened straight from the nav; the desktop sidebar hides back on these. */
+  body.classList.toggle("qx-rail-root", body.classList.contains("inside-page") && !body.classList.contains("reader-active") &&
+    ["সংগ্রহ", "নামাজ", "দোয়া ও তাসবিহ"].includes(titleEl.textContent));
   if (tabsEl) tabsEl.style.display = isQuranLanding ? "" : "none";
   /* Quran pages search the Quran; Home and My Space use the global search. */
   const searchButton = document.getElementById("headerSearchBtn");

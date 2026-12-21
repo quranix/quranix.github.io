@@ -1025,9 +1025,6 @@ try {
 
 // Backup & Restore Utilities
 // [UTILS: escape, clean data, timezone, ISO date] start
-function qxEscapeHtml(str){
-  return String(str??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
-}
 function safeHtmlAllowIcons(str){
   const tmp=String(str??'').replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, (_,n,f)=>'%%QXICO_'+n+(f||'')+'%%');
   const esc=qxEscapeHtml(tmp);
@@ -1912,6 +1909,8 @@ function qxBuildBackupData(){
   };
 }
 window.qxGetBackupJson = function(){ return JSON.stringify(qxBuildBackupData(), null, 2); };
+// Data-only signature for auto-backup change checks (skips pretty-print and re-parse)
+window.qxGetBackupDataSignature = function(){ return JSON.stringify(qxBuildBackupData().data); };
 
 // Save a file into the phone's Downloads folder (APK only). Returns true when saved.
 window.qxSaveToDownloads = async function(name, mime, data, isBase64){
@@ -2955,23 +2954,6 @@ function openSettingsModal() {
   const appearanceLink = qxRow("palette", "রং ও থিম", "থিম ও ডিসপ্লে মোড", () => openSettingsItem("appearance"));
   [fontLink, audioLink, tafsirLink, translationLink, appearanceLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
   settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink, appearanceLink);
-  // Exports the local error log so a problem can be reported with details.
-  const errLink = qxRow("info", "সমস্যার লগ", "ত্রুটির তথ্য ফাইল হিসেবে সংরক্ষণ করুন", async () => {
-    if (!window.qxErrorLog) return;
-    if (!window.qxErrorLog.count()) { window.showToast("কোনো ত্রুটি রেকর্ড হয়নি"); return; }
-    const res = await window.qxErrorLog.export();
-    if (res === "saved") window.showToast("লগ Downloads ফোল্ডারে সংরক্ষিত");
-    else if (res === "downloaded") window.showToast("লগ ফাইল ডাউনলোড হয়েছে");
-  });
-  errLink.classList.add("qx-settings-card");
-  settingsLinks.appendChild(errLink);
-
-  // Public privacy policy; open in the same WebView so it works in Android as well as PWA.
-  const privacyLink = qxRow("info", "গোপনীয়তা নীতি", "তথ্য, অনুমতি ও Google Drive ব্যবহারের বিবরণ", () => {
-    window.location.href = "./privacy.html";
-  });
-  privacyLink.classList.add("qx-settings-card");
-  settingsLinks.appendChild(privacyLink);
   body.appendChild(settingsLinks);
 
 

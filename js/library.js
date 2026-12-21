@@ -120,6 +120,57 @@
   async function inflateRaw(data, method){ if(method===0) return data; if(method!==8) throw new Error("unsupported compression "+method); if(typeof DecompressionStream!=="undefined"){ try{ var ds=new DecompressionStream("deflate-raw"); var blob=new Blob([data]); var stream=blob.stream().pipeThrough(ds); var ab=await new Response(stream).arrayBuffer(); return new Uint8Array(ab); }catch(e){ try{ var ds2=new DecompressionStream("deflate"); var blob2=new Blob([data]); var stream2=blob2.stream().pipeThrough(ds2); var ab2=await new Response(stream2).arrayBuffer(); return new Uint8Array(ab2); }catch(e2){ throw e2; } } } throw new Error("DecompressionStream not supported"); }
   async function unzipEpub(arrayBuffer){ var eocdPos=findEOCD(arrayBuffer); if(eocdPos<0) throw new Error("ZIP EOCD not found"); var view=new DataView(arrayBuffer); var cdCount=view.getUint16(eocdPos+10,true); var cdOffset=view.getUint32(eocdPos+16,true); var files=[]; var offset=cdOffset; var dec=new TextDecoder(); for(var i=0;i<cdCount;i++){ if(view.getUint32(offset,true)!==0x02014b50) break; var method=view.getUint16(offset+10,true); var compSize=view.getUint32(offset+20,true); var nameLen=view.getUint16(offset+28,true); var extraLen=view.getUint16(offset+30,true); var commentLen=view.getUint16(offset+32,true); var localOff=view.getUint32(offset+42,true); var nameBytes=new Uint8Array(arrayBuffer, offset+46, nameLen); var name=dec.decode(nameBytes); files.push({name:name, method:method, compSize:compSize, localOff:localOff}); offset+=46+nameLen+extraLen+commentLen; } var map=new Map(); for(var f of files){ if(f.name.endsWith("/")) continue; var lView=new DataView(arrayBuffer, f.localOff); if(lView.getUint32(0,true)!==0x04034b50) continue; var lNameLen=lView.getUint16(26,true); var lExtraLen=lView.getUint16(28,true); var dataOff=f.localOff+30+lNameLen+lExtraLen; var comp=new Uint8Array(arrayBuffer, dataOff, f.compSize); var decData; try{ decData=await inflateRaw(comp, f.method); }catch(e){ continue; } map.set(f.name, decData); } return map; }
   function resolvePath(base, rel){ if(!rel) return base; if(rel.startsWith("/")) return rel.slice(1); var b=base.split("/"); b.pop(); var parts=rel.split("/"); for(var p of parts){ if(p==="."||p==="") continue; if(p==="..") b.pop(); else b.push(p); } return b.join("/"); }
+  // Render imported EPUB markup through a strict element allowlist.
+  // Attributes are discarded; only app-created blob image URLs are retained.
+  function sanitizeEpubHtml(html){
+    var parsed=new DOMParser().parseFromString(String(html==null?"":html),"text/html");
+    var fragment=document.createDocumentFragment();
+    var safeTags=new Set(["p","br","b","strong","i","em","u","ul","ol","li","blockquote","span","div","sub","sup","small","h1","h2","h3","h4","h5","h6","pre","code","hr","table","thead","tbody","tfoot","tr","th","td","caption","figure","figcaption"]);
+    var dropTags=new Set(["script","style","iframe","frame","frameset","object","embed","link","meta","base","form","input","button","textarea","select","option","svg","math","template","noscript","audio","video","source","track"]);
+    function copyChildren(source,target){
+      Array.prototype.forEach.call(source.childNodes,function(node){
+        if(node.nodeType===3){ target.appendChild(document.createTextNode(node.nodeValue||"")); return; }
+        if(node.nodeType!==1) return;
+        var tag=node.tagName.toLowerCase();
+        if(dropTags.has(tag)) return;
+        if(tag==="img"){
+          var src=node.getAttribute("src")||"";
+          if(/^blob:/i.test(src)){
+            var img=document.createElement("img");
+            img.setAttribute("src",src);
+            img.setAttribute("alt",node.getAttribute("alt")||"");
+            target.appendChild(img);
+          }
+          return;
+        }
+        if(safeTags.has(tag)){
+          var clean=document.createElement(tag);
+          copyChildren(node,clean);
+          target.appendChild(clean);
+        } else {
+          copyChildren(node,target);
+        }
+      });
+    }
+    copyChildren(parsed.body,fragment);
+    return fragment;
+  }
+
+  // Build highlighted snippets as DOM text, never as parsed HTML.
+  function appendSearchSnippet(target,text,query){
+    var value=String(text==null?"":text), needle=String(query==null?"":query).toLowerCase();
+    if(!needle){ target.textContent=value; return; }
+    var lower=value.toLowerCase(), from=0, at;
+    while((at=lower.indexOf(needle,from))!==-1){
+      if(at>from) target.appendChild(document.createTextNode(value.slice(from,at)));
+      var mark=document.createElement("b");
+      mark.textContent=value.slice(at,at+needle.length);
+      target.appendChild(mark);
+      from=at+needle.length;
+    }
+    if(from<value.length) target.appendChild(document.createTextNode(value.slice(from)));
+  }
+
   async function parseEpub(arrayBuffer){ var zip=await unzipEpub(arrayBuffer); var dec=new TextDecoder(); var containerData=zip.get("META-INF/container.xml"); if(!containerData) throw new Error("container.xml missing"); var containerText=dec.decode(containerData); var parser=new DOMParser(); var cDoc=parser.parseFromString(containerText, "application/xml"); var rootfile=cDoc.querySelector("rootfile"); var opfPath=rootfile?rootfile.getAttribute("full-path"):"OEBPS/content.opf"; var opfData=zip.get(opfPath); if(!opfData){ for(var k of zip.keys()){ if(k.endsWith(".opf")){ opfPath=k; opfData=zip.get(k); break; } } } if(!opfData) throw new Error("OPF not found"); var opfText=dec.decode(opfData); var opfDoc=parser.parseFromString(opfText, "application/xml"); var titleEl=opfDoc.querySelector("metadata title"); var title=titleEl?titleEl.textContent.trim():"EPUB বই"; var authorEl=opfDoc.querySelector("metadata creator"); var author=authorEl?authorEl.textContent.trim():""; var manifest={}; opfDoc.querySelectorAll("manifest item").forEach(function(it){ manifest[it.getAttribute("id")]={href:it.getAttribute("href")}; }); var spine=[]; opfDoc.querySelectorAll("spine itemref").forEach(function(ir){ var id=ir.getAttribute("idref"); if(manifest[id]) spine.push(manifest[id].href); }); var opfDir=opfPath.split("/").slice(0,-1).join("/"); var chapters=[]; var imageMap={}; for(var [p, data] of zip.entries()){ if(/\.(jpg|jpeg|png|gif|webp|svg)$/i.test(p)){ var blob=new Blob([data], {type: /\.svg/.test(p)?"image/svg+xml":"image/"+p.split(".").pop()}); var url=URL.createObjectURL(blob); imageMap[p]=url; imageMap[p.split("/").pop()]=url; } } for(var href of spine){ var fullPath=opfDir?resolvePath(opfDir+"/x", href):href; var data=zip.get(fullPath)||zip.get(href)||zip.get(opfDir+"/"+href); if(!data){ for(var [kp, vd] of zip.entries()){ if(kp.endsWith(href)){ data=vd; fullPath=kp; break; } } } if(!data) continue; var html=dec.decode(data); html=html.replace(/src=["']([^"']+)["']/g, function(m, src){ var res=resolvePath(fullPath, src); var u=imageMap[res]||imageMap[src]||imageMap[src.split("/").pop()]; return u? 'src="'+u+'"' : m; }); chapters.push({href:href, fullPath:fullPath, html:html}); } return {title:title, author:author, chapters:chapters}; }
 
   function ensureApp(){ return document.getElementById("app"); }
@@ -237,18 +288,18 @@
     function doEpubHighlight(q){ clearSearchHighlights(content); if(!q) { hits=[]; return; } hits=highlightSearch(content, q); curIdx=hits.length?0:-1; setActiveHit(hits, curIdx, searchBar?searchBar._count:null); }
     function buildGlobalSearch(q){
       if(!bookRef || !q || q.trim().length<2){ epubSearchResults.innerHTML=""; return; }
-      var qq=q.trim().toLowerCase(); var esc=escRe(qq); epubSearchResults.innerHTML=""; var total=0;
+      var qq=q.trim().toLowerCase(); epubSearchResults.innerHTML=""; var total=0;
       bookRef.chapters.forEach(function(ch, idx){
         var plain; try{ var d=new DOMParser().parseFromString(ch.html, "text/html"); plain=(d.body.textContent||"").replace(/\s+/g,' ').trim(); }catch(e){ plain=""; }
         if(!plain) return; var low=plain.toLowerCase(); var pos=0; var matches=[]; 
         while((pos=low.indexOf(qq, pos))>=0){ if(matches.length>=5) break; var start=Math.max(0, pos-40); var end=Math.min(plain.length, pos+qq.length+60); matches.push({pos:pos, snippet:plain.slice(start,end)}); pos+=qq.length; total++; }
-        if(matches.length){ var grp=document.createElement("div"); grp.className="qx-lib-epub-search-group"; var ghead=document.createElement("div"); ghead.className="qx-lib-epub-search-ghead"; ghead.textContent="অধ্যায় "+(idx+1)+" · "+matches.length+" টি"; grp.appendChild(ghead); matches.forEach(function(mm){ var row=document.createElement("button"); row.className="qx-lib-epub-search-item"; var sn=mm.snippet.replace(new RegExp('('+esc+')','gi'), '<b>$1</b>'); row.innerHTML=sn; row.onclick=function(){ renderChapter(idx); setTimeout(function(){ doEpubHighlight(q); }, 250); }; grp.appendChild(row); }); epubSearchResults.appendChild(grp); }
+        if(matches.length){ var grp=document.createElement("div"); grp.className="qx-lib-epub-search-group"; var ghead=document.createElement("div"); ghead.className="qx-lib-epub-search-ghead"; ghead.textContent="অধ্যায় "+(idx+1)+" · "+matches.length+" টি"; grp.appendChild(ghead); matches.forEach(function(mm){ var row=document.createElement("button"); row.className="qx-lib-epub-search-item"; appendSearchSnippet(row, mm.snippet, qq); row.onclick=function(){ renderChapter(idx); setTimeout(function(){ doEpubHighlight(q); }, 250); }; grp.appendChild(row); }); epubSearchResults.appendChild(grp); }
       });
       if(!total){ epubSearchResults.innerHTML="<div style='padding:12px;color:var(--qx-meta-color);font-size:13px'>কোনো ফলাফল পাওয়া যায়নি</div>"; }
     }
     function renderChapter(idx){
       if(!bookRef) return; if(idx<0) idx=0; if(idx>=bookRef.chapters.length) idx=bookRef.chapters.length-1; chIndex=idx;
-      var ch=bookRef.chapters[idx]; var doc=new DOMParser().parseFromString(ch.html, "text/html"); var body=doc.body.innerHTML||ch.html; body=body.replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<iframe[\s\S]*?<\/iframe>/gi,""); content.innerHTML=body; content.scrollTop=0;
+      var ch=bookRef.chapters[idx]; content.replaceChildren(sanitizeEpubHtml(ch.html)); content.scrollTop=0;
       var pct=Math.round(((idx+1)/bookRef.chapters.length)*100); bar.style.width=pct+"%"; updateProgress(meta.id, pct, {chapterIndex:idx});
       var list=libList(); var f=list.find(function(x){return x.id===meta.id;}); if(f){ f.chapterIndex=idx; libSave(list); } renderNoteListEpub(idx);
       if(searchBar && searchBar._input && searchBar._input.value.trim()){ setTimeout(function(){ doEpubHighlight(searchBar._input.value.trim()); }, 50); }
@@ -441,8 +492,9 @@
     var searchInput=document.createElement("input"); searchInput.type="search"; searchInput.placeholder="লাইব্রেরিতে খুঁজুন…";
     var deepChk=document.createElement("label"); deepChk.className="qx-lib-deep-chk"; deepChk.innerHTML="<input type='checkbox'> <span>বইয়ের ভিতরেও</span>";
     var deepInput=deepChk.querySelector("input");
-    searchBox.appendChild(searchIc); searchBox.appendChild(searchInput); searchBox.appendChild(deepChk);
+    searchBox.appendChild(searchIc); searchBox.appendChild(searchInput);
     wrap.appendChild(searchBox);
+    wrap.appendChild(deepChk);
 
     var deepResults=document.createElement("div"); deepResults.className="qx-lib-deep-results"; deepResults.style.display="none";
     wrap.appendChild(deepResults);
@@ -732,9 +784,19 @@
         +'<div style="border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);padding:12px 9px;background:var(--qx-card-bg)"><div style="font-size:25px;text-align:center;color:var(--qx-main-color);margin-bottom:5px">{{mobile}}</div><b style="display:block;text-align:center;font-size:var(--qx-fs-md);margin-bottom:6px">মোবাইল</b>'+mobileSteps+'</div>'
         +'<div style="border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);padding:12px 9px;background:var(--qx-card-bg)"><div style="font-size:25px;text-align:center;color:var(--qx-main-color);margin-bottom:5px"><svg class="ms-svg" viewBox="0 0 24 24" style="font-size:1em" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><b style="display:block;text-align:center;font-size:var(--qx-fs-md);margin-bottom:6px">ল্যাপটপ</b>'+pcSteps+'</div>'
         +'</div><p class="pp-mini" style="margin:0 0 10px">*ইনস্টল বাটন কাজ করতে ব্রাউজারে PWA install সমর্থিত হতে হবে।</p>';
-    box.innerHTML=head(title)+'<div style="text-align:center;padding:8px 0 4px"><div style="width:54px;height:54px;margin:0 auto 9px;border-radius:var(--qx-radius-lg);background:var(--qx-main-color);color:var(--qx-on-main);display:grid;place-items:center;font-size:26px">{{download}}</div><b>অফলাইনে পড়ুন</b><p class="pp-mini">মোবাইল বা ডেস্কটপে Quranix ইনস্টল করে অ্যাপের মতো ব্যবহার করুন।</p></div>'+content+(!installed?'<button class="pp-btn" id="quranixPopupInstall">{{download}} ইনস্টল করুন</button>':'<button class="pp-btn" id="quranixPopupOpen">{{mobile}} অ্যাপ খুলুন</button>')+'<div style="height:10px"></div><button class="pp-btn" id="quranixPopupAbout" type="button">{{info}} Quranix সম্পর্কে</button><div style="height:7px"></div><button class="pp-btn" id="quranixPopupSource" type="button">{{menu_book}} উৎস ও তথ্যসূত্র</button>';
+    box.innerHTML=head(title)+'<div style="text-align:center;padding:8px 0 4px"><div style="width:54px;height:54px;margin:0 auto 9px;border-radius:var(--qx-radius-lg);background:var(--qx-main-color);color:var(--qx-on-main);display:grid;place-items:center;font-size:26px">{{download}}</div><b>অফলাইনে পড়ুন</b><p class="pp-mini">মোবাইল বা ডেস্কটপে Quranix ইনস্টল করে অ্যাপের মতো ব্যবহার করুন।</p></div>'+content+(!installed?'<button class="pp-btn" id="quranixPopupInstall">{{download}} ইনস্টল করুন</button>':'<button class="pp-btn" id="quranixPopupOpen">{{mobile}} অ্যাপ খুলুন</button>')+'<div style="height:10px"></div><button class="pp-btn" id="quranixPopupAbout" type="button">{{info}} Quranix সম্পর্কে</button><div style="height:7px"></div><button class="pp-btn" id="quranixPopupSource" type="button">{{menu_book}} উৎস ও তথ্যসূত্র</button><div style="height:7px"></div><button class="pp-btn" id="quranixPopupLog" type="button">{{info}} সমস্যার লগ</button><div style="height:7px"></div><button class="pp-btn" id="quranixPopupPrivacy" type="button">{{info}} গোপনীয়তা নীতি</button>';
     box.querySelector('#quranixPopupAbout').onclick=function(){ renderAboutPopup(); };
     box.querySelector('#quranixPopupSource').onclick=function(){ renderSourcePopup(); };
+    // Export the local error log so a problem can be reported with details.
+    box.querySelector('#quranixPopupLog').onclick=async function(){
+      if(!window.qxErrorLog) return;
+      if(!window.qxErrorLog.count()){ window.showToast('কোনো ত্রুটি রেকর্ড হয়নি'); return; }
+      var res=await window.qxErrorLog.export();
+      if(res==='saved') window.showToast('লগ Downloads ফোল্ডারে সংরক্ষিত');
+      else if(res==='downloaded') window.showToast('লগ ফাইল ডাউনলোড হয়েছে');
+    };
+    // Same-window navigation works in both the PWA and the Android WebView.
+    box.querySelector('#quranixPopupPrivacy').onclick=function(){ window.location.href='./privacy.html'; };
     var openButton=box.querySelector('#quranixPopupOpen');
     if(openButton) openButton.onclick=function(){ if(window.quranixOpenApp) window.quranixOpenApp(); };
     var installButton=box.querySelector('#quranixPopupInstall');
@@ -849,9 +911,6 @@
 
   }
   // ---- Gray highlight of the typed word / number inside results ----
-  function escHtml(t){
-    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
   function buildHighlightRegex(query){
     var tokens = String(query==null?'':query).normalize('NFKC').split(/[\s:,\-]+/).filter(Boolean);
     tokens.sort(function(a,b){ return b.length-a.length; });

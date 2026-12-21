@@ -1,6 +1,6 @@
 # Quranix — Project Rules & Architecture
 
-> এই নথিতে Quranix-এর স্থায়ী project rules, architecture এবং development/build/validation reference থাকবে। Pending implementation ও verification checklist থাকবে `docs/IMPLEMENTATION-ROADMAP.md`-এ। Source পরিবর্তনের ইতিহাস Git commit history-তে।
+> এই নথিতে Quranix-এর স্থায়ী project rules, architecture এবং development/build/validation reference থাকবে। Pending implementation ও verification checklist থাকবে `docs/roadmap.md`-এ। Source পরিবর্তনের ইতিহাস Git commit history-তে।
 
 ## 1. Project principles
 
@@ -49,8 +49,8 @@
 
 ## 10. Documentation ownership
 
-- `QURANIX-MASTER-DOCUMENT.md`: স্থায়ী project rules, architecture, development setup, build ও validation reference।
-- `IMPLEMENTATION-ROADMAP.md`: একমাত্র pending work checklist ও cross-check list।
+- `document.md`: স্থায়ী project rules, architecture, development setup, build ও validation reference।
+- `roadmap.md`: একমাত্র pending work checklist ও cross-check list।
 - `qx-hadith-review.md`: Hadith audit evidence, source references ও record-level review summary।
 - `source/`: source ও provenance reference; অস্থায়ী scan output repository-তে স্থায়ীভাবে রাখা হয় না।
 - Git commit history: completed source changes-এর ইতিহাস; আলাদা duplicate changelog/task register নয়।
@@ -98,7 +98,7 @@ PWA update check, update download এবং নতুন Service Worker registra
 - Geolocation foreground-only এবং user-triggered; background location permission নেই।
 - Prayer/reminder notification local device-এ schedule হয়। Notification ও Android exact-alarm permission user action-এর সময় request হয়; exact-alarm access না থাকলে inexact schedule ব্যবহার হয়।
 - Android launcher long-press shortcuts: Resume, Prayer, Qibla ও Tasbih; `quranix://app/?action=...` route allowlist দিয়ে dispatch হয়।
-- Public সূরা পেজ (`surah/N.html`) থেকে `./?surah=N` (ঐচ্ছিক `&ayah=M`) দিয়ে অ্যাপে সূরা খোলে; শুধু সূরা ১–১১৪ ও আয়াত ১–২৮৬ পূর্ণসংখ্যা গ্রহণযোগ্য, URL থেকে param মুছে যায়।
+- Public সূরা পেজ (`surah/N-slug.html`, যেমন `surah/1-al-fatihah.html`; slug `scripts/surah-intros.json`-এ থাকে এবং প্রকাশের পর বদলানো যাবে না) থেকে `./?surah=N` (ঐচ্ছিক `&ayah=M`) দিয়ে অ্যাপে সূরা খোলে; শুধু সূরা ১–১১৪ ও আয়াত ১–২৮৬ পূর্ণসংখ্যা গ্রহণযোগ্য, URL থেকে param মুছে যায়।
 - Android `VIEW`/`SEND` intents এবং PWA `launchQueue`/file handlers external documents reader-এ পাঠায়। Temporary incoming/shared files app cache-এ থাকে এবং পরবর্তী launch-এ ২৪ ঘণ্টার বেশি পুরোনো copies পরিষ্কার হয়।
 - Local backup ও ayah image native Share sheet-এ file attachment হিসেবে পাঠানো হয়; web fallback অক্ষুণ্ণ থাকে।
 
@@ -126,7 +126,7 @@ npm run validate:update
 
 Validator `update.json`-এর schema, duplicate/unsafe/missing path, actual file size, declared total size, Service Worker core asset coverage এবং app/cache/manifest version alignment পরীক্ষা করে। সংশ্লিষ্ট GitHub Actions workflow-ও validation চালায়।
 
-Source বা asset file পরিবর্তনের পরে, release metadata চূড়ান্ত করার একদম শেষ ধাপে `npm run update:sizes` চালিয়ে manifest size refresh করতে হবে; এরপর `npm run validate:update` চালিয়ে schema, path, byte size, total size ও version alignment যাচাই করতে হবে। Pending কাজের ক্রম docs/IMPLEMENTATION-ROADMAP.md-এ রাখা হয়।
+Source বা asset file পরিবর্তনের পরে, release metadata চূড়ান্ত করার একদম শেষ ধাপে `npm run update:sizes` চালিয়ে manifest size refresh করতে হবে; এরপর `npm run validate:update` চালিয়ে schema, path, byte size, total size ও version alignment যাচাই করতে হবে। Pending কাজের ক্রম docs/roadmap.md-এ রাখা হয়।
 
 এটি static validation; Service Worker install, update interruption, browser offline behavior বা Android runtime test-এর বিকল্প নয়।
 

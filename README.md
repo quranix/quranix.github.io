@@ -116,7 +116,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 | `libs/` | PDF.js (offline); `js/doqx.js` প্রথমবার PDF খোলার সময় `import()` করে। প্রতিটি অংশের license ফাইল সাথেই আছে |
 | `fonts/` | Font ও icon-font ফাইল |
 | `icons/` | Favicon ও PWA icon |
-| `docs/` | প্রকল্পের নথি, মুসহাফের উৎস ও font license (`docs/licence/`); স্থায়ী নিয়ম, architecture ও development/build নির্দেশিকা `QURANIX-MASTER-DOCUMENT.md`, implementation roadmap ও একমাত্র pending checklist `IMPLEMENTATION-ROADMAP.md` |
+| `docs/` | প্রকল্পের নথি, মুসহাফের উৎস ও font license (`docs/licence/`); স্থায়ী নিয়ম, architecture ও development/build নির্দেশিকা `document.md`, implementation roadmap ও একমাত্র pending checklist `roadmap.md` |
 
 ## Loading Order
 

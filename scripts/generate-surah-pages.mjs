@@ -1,4 +1,4 @@
-// Builds the static surah pages for search engines: surah/N.html, surah/index.html, surah/surah.css, sitemap.xml.
+// Builds the static surah pages for search engines: surah/N-slug.html, surah/index.html, surah/surah.css, sitemap.xml.
 // Usage: node scripts/generate-surah-pages.mjs [--only=1,2] [--out=DIR]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +25,10 @@ vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'quran-data.js'), 'utf8'), sa
 const Q = sandbox.window.QURAN;
 const intros = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'surah-intros.json'), 'utf8'));
 if (!Q || Q.meta.length !== 114 || Q.ar.length !== 114) throw new Error('quran-data.js: expected 114 surahs');
+// Page file name: surah number + slug (slug is stored in surah-intros.json; never change it after publishing).
+const slugs = Q.meta.map((_, i) => intros[i + 1] && intros[i + 1].slug);
+if (slugs.some(s => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s || '')) || new Set(slugs).size !== 114) throw new Error('surah-intros.json: every surah needs a unique slug (a-z, 0-9, hyphen)');
+const pageFile = n => `${n}-${slugs[n - 1]}.html`;
 const BASMALA = Q.ar[0][0]; // surah 1 ayah 1 is the basmala itself
 
 const bnDigits = s => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
@@ -131,7 +135,7 @@ function pageHtml(n) {
   const { list, hasBasmala } = ayahs(n);
   const preview = s.count > LONG_SURAH;
   const shown = preview ? list.slice(0, PREVIEW) : list;
-  const canon = `${SITE}/surah/${n}.html`;
+  const canon = `${SITE}/surah/${pageFile(n)}`;
   const title = titleFor(s.bn);
   const desc = cut(`সূরা ${s.bn} (${s.en}) সম্পর্কে জানুন। আরবি পাঠ ও পরিচিতি দেখুন, আর বাংলা অর্থ, শব্দে শব্দে অর্থ, তাজভিদ, তাফসির ও অডিওসহ Quranix অ্যাপে পড়ুন।`, 160);
   const ogDesc = `বাংলা অর্থ, শব্দে শব্দে অর্থ, তাজভিদ, তাফসির ও অডিওসহ সূরা ${s.bn} পড়ুন Quranix অ্যাপে।`;
@@ -140,8 +144,8 @@ function pageHtml(n) {
     { '@type': 'WebPage', '@id': canon + '#webpage', url: canon, name: title, alternateName: 'Surah ' + s.en, description: desc, inLanguage: 'bn', isPartOf: { '@id': SITE + '/#website' } }
   ] };
   const text = shown.map((a, i) => `${a} <span class="no">\uFD3F${arDigits(i + 1)}\uFD3E</span>`).join(' ');
-  const prev = n > 1 ? `<a href="/surah/${n - 1}.html" rel="prev">← সূরা ${esc(info(n - 1).bn)}</a>` : '<span></span>';
-  const next = n < 114 ? `<a href="/surah/${n + 1}.html" rel="next">সূরা ${esc(info(n + 1).bn)} →</a>` : '<span></span>';
+  const prev = n > 1 ? `<a href="/surah/${pageFile(n - 1)}" rel="prev">← সূরা ${esc(info(n - 1).bn)}</a>` : '<span></span>';
+  const next = n < 114 ? `<a href="/surah/${pageFile(n + 1)}" rel="next">সূরা ${esc(info(n + 1).bn)} →</a>` : '<span></span>';
   return head({ title, desc, ogDesc, canon, extra: ld }) + `<body>
 <main>
   ${TOP}
@@ -185,7 +189,7 @@ function indexHtml() {
   ] };
   const rows = Q.meta.map((_, i) => {
     const s = info(i + 1);
-    return `    <li><a href="/surah/${s.n}.html"><span class="num">${bnDigits(s.n)}</span><span class="name">${esc(s.bn)}</span><span class="info">${s.type} · ${bnDigits(s.count)} আয়াত</span></a></li>`;
+    return `    <li><a href="/surah/${pageFile(s.n)}"><span class="num">${bnDigits(s.n)}</span><span class="name">${esc(s.bn)}</span><span class="info">${s.type} · ${bnDigits(s.count)} আয়াত</span></a></li>`;
   }).join('\n');
   return head({ title, desc, ogDesc: desc, canon, extra: ld }) + `<body>
 <main>
@@ -244,7 +248,7 @@ footer { margin-top: 20px; text-align: center; color: var(--muted); font-size: 1
 `;
 
 function sitemap() {
-  const urls = [SITE + '/', SITE + '/surah/', ...Q.meta.map((_, i) => `${SITE}/surah/${i + 1}.html`)];
+  const urls = [SITE + '/', SITE + '/surah/', ...Q.meta.map((_, i) => `${SITE}/surah/${pageFile(i + 1)}`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -264,7 +268,7 @@ function write(rel, content) {
 }
 
 const numbers = only || Q.meta.map((_, i) => i + 1);
-numbers.forEach(n => write(`surah/${n}.html`, pageHtml(n)));
+numbers.forEach(n => write(`surah/${pageFile(n)}`, pageHtml(n)));
 write('surah/surah.css', CSS);
 if (!only) {
   write('surah/index.html', indexHtml());

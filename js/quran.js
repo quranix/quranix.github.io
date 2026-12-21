@@ -2,6 +2,11 @@
 /* Shared Bengali digit conversion; quran.js loads before quran-reader.js. */
 function toBn(n){ return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
 
+/* Shared HTML escape; loads before every caller. */
+function qxEscapeHtml(str){
+  return String(str??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
 window.QX_BN_SURAH = (Array.isArray(window.QX_BN_SURAH) && window.QX_BN_SURAH.length === 114)
   ? window.QX_BN_SURAH
   : [

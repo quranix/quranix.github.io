@@ -217,7 +217,7 @@ A-01 কেবল schema issue metadata পরিষ্কার করেছে
 
 ### 3.5 বর্তমান unresolved data scope
 
-Tirmidhi collection-এ ১২৯টি issue-flagged record, ৭৪টি Arabic-empty record এবং Bengali fallback/pending ও auto-filled provenance marker-যুক্ত record রয়েছে। এগুলো পৃথক data-quality signal; কোনো একটি signal-কে একা পাঠ ভুল হওয়ার প্রমাণ ধরা যাবে না। নির্দিষ্ট record-এর Arabic, sanad, Bengali/English translation বা grading সংশোধিত বলে দাবি করার আগে authoritative record-level source প্রয়োজন। Pending verification-এর কাজের তালিকা একমাত্র docs/IMPLEMENTATION-ROADMAP.md-এর Part D-এ থাকবে.
+Tirmidhi collection-এ ১২৯টি issue-flagged record, ৭৪টি Arabic-empty record এবং Bengali fallback/pending ও auto-filled provenance marker-যুক্ত record রয়েছে। এগুলো পৃথক data-quality signal; কোনো একটি signal-কে একা পাঠ ভুল হওয়ার প্রমাণ ধরা যাবে না। নির্দিষ্ট record-এর Arabic, sanad, Bengali/English translation বা grading সংশোধিত বলে দাবি করার আগে authoritative record-level source প্রয়োজন। Pending verification-এর কাজের তালিকা একমাত্র docs/roadmap.md-এ থাকবে.
 
 ### 3.6 প্রাথমিক অডিটে সংশোধনযোগ্য ভুল নোট
 
@@ -335,7 +335,7 @@ Tirmidhi collection-এ ১২৯টি issue-flagged record, ৭৪টি Arabi
 - Record শনাক্তের key: collection, chapter, hadith number ও local index। Text, sanad, grading বা reference কেবল authoritative record-level source মিলিয়ে পরিবর্তন করা যাবে।
 - ভবিষ্যৎ scan-এ scan date, script/criteria ও row count নথিভুক্ত করতে হবে; নতুন ফল পুরোনো audit evidence-এর অর্থ নষ্ট করে overwrite করা যাবে না।
 
-Record-level verification ও প্রয়োজনীয় correction-এর pending কাজ `docs/IMPLEMENTATION-ROADMAP.md`-এর Part D-তে থাকবে।
+Record-level verification ও প্রয়োজনীয় correction-এর pending কাজ `docs/roadmap.md`-এ থাকবে।
 
 
 ---

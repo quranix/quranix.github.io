@@ -207,6 +207,14 @@
     var updateMenuItem = document.querySelector('[data-popup="app-update"]');
     if (updateMenuItem) updateMenuItem.classList.toggle('qx-has-update', !!appUpdateState.available);
     if (updateMenuItem) updateMenuItem.hidden = false;
+    var side = document.getElementById('navUpdate');
+    if (side) {
+      var label = appUpdateState.available ? 'আপডেট আছে' : 'অ্যাপ আপডেট';
+      side.classList.toggle('qx-has-update', !!appUpdateState.available);
+      side.lastElementChild.textContent = label;
+      side.setAttribute('aria-label', label);
+      side.title = label;
+    }
   }
 
   function validateUpdateManifest(manifest){
@@ -506,6 +514,8 @@
 
   window.qxCheckAppUpdate = checkAppUpdate;
   window.qxOpenAppUpdate = openAppUpdatePopup;
+  var sideUpdate = document.getElementById('navUpdate');
+  if (sideUpdate) sideUpdate.addEventListener('click', openAppUpdatePopup);
 
   // Recover first-time Service Worker registration for browser/PWA installs only.
   var qxSwRegistrationPromise = null;
@@ -1540,7 +1550,10 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   });
   audio.addEventListener("loadedmetadata", function(){ if (pendingSeek && pendingSeek < audio.duration - 2) audio.currentTime = pendingSeek; pendingSeek = 0; updateFullSurahMediaMetadata(); updateFullSurahPosition(); });
   audio.addEventListener("durationchange", function(){ updateFullSurahPosition(); syncButtons(); });
-  audio.addEventListener("play", function(){ savePlaybackSession(); activateFullSurahMediaSession(); syncButtons(); });
+  audio.addEventListener("play", function(){
+    // Home card shows whichever came last: reading or listening.
+    try{ if(currentSurah) localStorage.setItem("qx_last_audio", JSON.stringify({s:currentSurah, full:true, at:Date.now()})); }catch(e){}
+    savePlaybackSession(); activateFullSurahMediaSession(); syncButtons(); });
   audio.addEventListener("playing", function(){ loading = false; try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(e){} updateFullSurahMediaMetadata(); syncButtons(); });
   audio.addEventListener("pause", function(){ if (!unloading) savePosition(); savePlaybackSession(); try{ if('mediaSession' in navigator && currentSurah) navigator.mediaSession.playbackState='paused'; }catch(e){} syncButtons(); });
   audio.addEventListener("ended", function(){
@@ -1967,6 +1980,12 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     trkOpenCalendar(trkLoad(), root, trkSel.slice(0, 7));
   });
 
+  // Prayer alerts: switch, sound and test live in a sheet behind this header button.
+  makeButton("qxHeaderAlertSettingsBtn", "tune", "অ্যালার্ট সেটিংস", "অ্যালার্ট সেটিংস", function(){
+    if (typeof window.qxOpenAlertSettings === "function") window.qxOpenAlertSettings();
+    else showToast("অ্যালার্ট সেটিংস এখন খোলা যাচ্ছে না");
+  });
+
   // Dictionary: existing word-type filter and existing search field.
   makeButton("qxHeaderDictTypeBtn", "category", "শব্দের ধরন বাছাই", "শব্দের ধরন", function(){
     var sortButton = document.querySelector("#app .qx-topic-sort button[aria-label^='শব্দের ধরন']");
@@ -2015,6 +2034,8 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
       buttons.qxHeaderTrackerCalendarBtn.hidden = false;
     } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {
       buttons.qxHeaderDictTypeBtn.hidden = false;
+    } else if (activeMode === "prayer" && hasPageElement(".qx-azan-head")) {
+      buttons.qxHeaderAlertSettingsBtn.hidden = false;
     }
   }
 
@@ -2023,6 +2044,15 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     searchBtn.onclick = function(e){
       if (activeMode === "dua") {
         e.preventDefault(); e.stopPropagation();
+        var duaBar = document.querySelector("#app .qx-dua-headerbar");
+        var duaInput = duaBar && duaBar.querySelector(".qx-page-header-search");
+        if (duaInput && !duaBar.hidden) { // second tap closes and clears
+          duaInput.value = "";
+          duaInput.dispatchEvent(new Event("input"));
+          duaBar.hidden = true;
+          return;
+        }
+        if (duaBar) duaBar.hidden = false;
         focusPageSearch("#app .qx-dua-headerbar .qx-page-header-search", "দোয়ার সার্চ বক্স পাওয়া যায়নি");
         return;
       }
@@ -2167,7 +2197,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   var ON = localStorage.getItem('quranix_tajweed')==='1';
   window.tajweedOn = ON;
   function isComb(ch){ var c=ch.charCodeAt(0); return (c>=0x064B && c<=0x0652) || c===0x0670 || c===0x0653 || c===0x0654 || c===0x0655; }
-  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   // Split into clusters: base char + following combining marks
   function clusters(text){
     var out=[]; var cur='';
@@ -2298,7 +2327,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     }
     return null;
   }
-  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   // Cache: ww:Surah:Ayah -> [{word, translit, meaning}]
   function cacheGet(s,a){ try{ return JSON.parse(localStorage.getItem('ww:'+s+':'+a)||'null'); }catch(e){ return null; } }
   function cacheSet(s,a,v){ try{ localStorage.setItem('ww:'+s+':'+a, JSON.stringify(v)); }catch(e){} }
@@ -2562,7 +2590,12 @@ window.openAyahCard = function(label, ar, bn){
   function pad(n){ return String(n).padStart(2,'0'); }
   function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
   function todayStr2(){ return ymd(new Date()); }
-  function parse(s){ var a=String(s||'').split('-'); if(a.length<3) return null; var d=new Date(+a[0],(+a[1])-1,+a[2]); return isNaN(d.getTime())?null:d; }
+  function validDateString(s){
+    if(typeof s!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var a=s.split('-'), d=new Date(+a[0],(+a[1])-1,+a[2]);
+    return !isNaN(d.getTime()) && ymd(d)===s;
+  }
+  function parse(s){ if(!validDateString(s)) return null; var a=s.split('-'); return new Date(+a[0],(+a[1])-1,+a[2]); }
   function daysBetween(a,b){ var x=parse(a), y=parse(b); if(!x||!y) return 0; return Math.round((y-x)/86400000); }
   function addDays(s,n){ var d=parse(s)||new Date(); d.setDate(d.getDate()+n); return ymd(d); }
   function fmtDate(s){ var d=parse(s); if(!d) return '—'; try{ return d.toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return s; } }
@@ -2602,12 +2635,38 @@ window.openAyahCard = function(label, ar, bn){
 
   /* Reading record: bits = a 6236-character string of 0/1, whether each ayah has been read */
   function ensure(p){
-    if(typeof p.bits!=='string' || p.bits.length!==TOTAL){
-      var c=Math.max(0,Math.min(TOTAL,p.current||0));
+    if(!p || typeof p!=='object' || Array.isArray(p)) return null;
+    // Local storage is untrusted: constrain every value later rendered into HTML.
+    if(!Number.isInteger(p.days) || p.days<1 || p.days>730) p.days=30;
+    if(!validDateString(p.start)) p.start=todayStr2();
+    if(typeof p.bits!=='string' || !/^[01]{6236}$/.test(p.bits)){
+      var current=Number(p.current), c=Number.isFinite(current)?Math.max(0,Math.min(TOTAL,Math.floor(current))):0;
       p.bits=new Array(c+1).join('1')+new Array(TOTAL-c+1).join('0');
     }
-    if(!p.log) p.log={};
-    if(!p.ticks || typeof p.ticks!=='object') p.ticks={};   // day number -> {n: ayahs added, runs: [[from,to)...]}
+    var safeLog=Object.create(null);
+    if(p.log && typeof p.log==='object' && !Array.isArray(p.log)){
+      Object.keys(p.log).forEach(function(key){
+        if(!validDateString(key)) return;
+        var value=Number(p.log[key]);
+        if(Number.isFinite(value)) safeLog[key]=Math.max(0,Math.min(TOTAL,Math.floor(value)));
+      });
+    }
+    p.log=safeLog;
+    var safeTicks=Object.create(null);
+    if(p.ticks && typeof p.ticks==='object' && !Array.isArray(p.ticks)){
+      Object.keys(p.ticks).forEach(function(key){
+        var day=Number(key), tick=p.ticks[key];
+        if(!Number.isInteger(day) || day<1 || day>p.days || !tick || typeof tick!=='object' || !Array.isArray(tick.runs)) return;
+        var runs=[];
+        tick.runs.forEach(function(run){
+          if(!Array.isArray(run) || run.length!==2) return;
+          var from=Number(run[0]), to=Number(run[1]);
+          if(Number.isInteger(from) && Number.isInteger(to) && from>=0 && to>from && to<=TOTAL) runs.push([from,to]);
+        });
+        safeTicks[day]={n:runs.reduce(function(sum,run){return sum+run[1]-run[0];},0),runs:runs};
+      });
+    }
+    p.ticks=safeTicks;
     return p;
   }
   function countOnes(bits,a,b){ var n=0; for(var i=a;i<b;i++) if(bits.charCodeAt(i)===49) n++; return n; }
@@ -2704,10 +2763,11 @@ window.openAyahCard = function(label, ar, bn){
     return {ticked:true,moved:r.moved};
   }
 
+  function khEscape(value){ return String(value==null?"":value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
   function targetRow(st){
-    var s='<div class="khatam-row"><span>আজকের লক্ষ্য</span><b>'+(st.over?'বাকি সব ':'')+bn(st.target)+' আয়াত'
-         +(st.needToday>0?' · বাকি '+bn(st.needToday):' · পূর্ণ')+'</b></div>';
-    if(st.missed>0 && !st.over) s+='<div class="khatam-row"><span>মিস হওয়া দিন</span><b>'+bn(st.missed)+'টি · বাকি দিনে ভাগ হয়েছে</b></div>';
+    var s='<div class="khatam-row"><span>আজকের লক্ষ্য</span><b>'+(st.over?'বাকি সব ':'')+khEscape(bn(st.target))+' আয়াত'
+         +(st.needToday>0?' · বাকি '+khEscape(bn(st.needToday)):' · পূর্ণ')+'</b></div>';
+    if(st.missed>0 && !st.over) s+='<div class="khatam-row"><span>মিস হওয়া দিন</span><b>'+khEscape(bn(st.missed))+'টি · বাকি দিনে ভাগ হয়েছে</b></div>';
     return s;
   }
   function statusHtml(st){
@@ -2716,7 +2776,7 @@ window.openAyahCard = function(label, ar, bn){
       case 'finished': return '{{check_circle:f}} খতম সম্পন্ন';
       case 'over':     return '{{warning}} মেয়াদ শেষ';
       case 'ok':       return '{{check_circle:f}} আজকের লক্ষ্য পূর্ণ';
-      case 'behind':   return '{{warning}} পিছিয়ে '+bn(st.behind)+' আয়াত';
+      case 'behind':   return '{{warning}} পিছিয়ে '+khEscape(bn(st.behind))+' আয়াত';
       case 'part':     return '{{hourglass_top}} আজ চলছে';
       default:         return '{{hourglass_top}} আজ বাকি';
     }
@@ -2740,18 +2800,18 @@ window.openAyahCard = function(label, ar, bn){
       return box;
     }
     var st=planStats(p), segs=resumeSegs(st);
-    var h='<div class="khatam-row"><b>{{calendar_month}} খতম প্ল্যান — '+bn(st.dayNo)+' / '+bn(st.days)+' দিন</b><span>'+statusHtml(st)+'</span></div>';
+    var h='<div class="khatam-row"><b>{{calendar_month}} খতম প্ল্যান — '+khEscape(bn(st.dayNo))+' / '+khEscape(bn(st.days))+' দিন</b><span>'+statusHtml(st)+'</span></div>';
     if(st.state==='finished'){
       h+='<div class="khatam-row"><span>মাশাআল্লাহ! পুরো কুরআন শেষ হয়েছে</span></div>';
     } else if(st.state==='future'){
-      h+='<div class="khatam-row"><span>শুরু</span><b>'+fmtDate(p.start)+'</b></div>';
+      h+='<div class="khatam-row"><span>শুরু</span><b>'+khEscape(fmtDate(p.start))+'</b></div>';
     } else {
       h+=targetRow(st);
-      if(segs.length) h+='<div class="khatam-row"><span>আজকের পড়া</span><b style="text-align:right">'+segLines(segs).join('<br>')+'</b></div>';
+      if(segs.length) h+='<div class="khatam-row"><span>আজকের পড়া</span><b style="text-align:right">'+segLines(segs).map(khEscape).join('<br>')+'</b></div>';
     }
-    h+='<div class="khatam-row"><span>শেষ হবে</span><b>'+fmtDate(st.endDate)+' · আর '+bn(st.remain)+' দিন</b></div>'
-     + '<div class="goal-track" style="margin:8px 0"><div class="goal-fill" style="width:'+st.pct+'%"></div></div>'
-     + '<div class="khatam-row"><span>'+bn(st.done)+' / '+bn(st.total)+' আয়াত ('+bn(st.pct)+'%)</span><span>আজ পড়া '+bn(st.readToday)+' আয়াত</span></div>'
+    h+='<div class="khatam-row"><span>শেষ হবে</span><b>'+khEscape(fmtDate(st.endDate))+' · আর '+khEscape(bn(st.remain))+' দিন</b></div>'
+     + '<div class="goal-track" style="margin:8px 0"><div class="goal-fill" style="width:'+khEscape(st.pct)+'%"></div></div>'
+     + '<div class="khatam-row"><span>'+khEscape(bn(st.done))+' / '+khEscape(bn(st.total))+' আয়াত ('+khEscape(bn(st.pct))+'%)</span><span>আজ পড়া '+khEscape(bn(st.readToday))+' আয়াত</span></div>'
      + '<div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">'+(st.state==='finished'?'প্ল্যান দেখুন':'আজকের পড়া শুরু করুন {{chevron_right}}')+'</span><span>প্ল্যান দেখুন</span></div>';
     box.innerHTML=h;
     box.onclick=function(){ if(st.state==='finished'||st.state==='future') renderKhatamPopup(); else openAtNext(st); };
@@ -2856,13 +2916,13 @@ window.openAyahCard = function(label, ar, bn){
     function pos(g){ return 'আয়াত '+bn(g.from); }
     var ring=Math.round(194.8*(1-Math.min(100,st.pct)/100)*10)/10;
     var h='<div class="pp-header"><h3>{{calendar_month}} খতম প্ল্যান</h3><div class="kh-hd-r"><button type="button" class="pp-close" id="khReset" aria-label="প্ল্যান মুছে ফেলুন">{{delete}}</button>'+closeBtn()+'</div></div>'
-      +'<div class="kh-hero"><div><small>দিন '+bn(st.dayNo)+' / '+bn(st.days)+'</small><div class="kh-pct">'+bn(st.pct)+'%</div><small>'+bn(st.done)+' / ৬,২৩৬ আয়াত</small><small>শেষ: '+fmtDate(st.endDate)+'</small></div>'
+      +'<div class="kh-hero"><div><small>দিন '+khEscape(bn(st.dayNo))+' / '+khEscape(bn(st.days))+'</small><div class="kh-pct">'+khEscape(bn(st.pct))+'%</div><small>'+khEscape(bn(st.done))+' / ৬,২৩৬ আয়াত</small><small>শেষ: '+khEscape(fmtDate(st.endDate))+'</small></div>'
       +'<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="31" class="kh-ring-bg"/><circle cx="38" cy="38" r="31" class="kh-ring" stroke-dasharray="194.8" stroke-dashoffset="'+ring+'" transform="rotate(-90 38 38)"/></svg></div>'
       +'<div class="kh-tiles">';
     if(st.state==='finished') h+=tile('ok','অবস্থা','খতম সম্পন্ন','মাশাআল্লাহ');
-    else if(st.state==='future') h+=tile('','শুরু হবে',fmtDate(p.start),'');
-    else h+=tile(st.todayDone?'ok':'','আজকের লক্ষ্য',(st.over?'বাকি সব ':'')+bn(st.target)+' আয়াত','পড়া হয়েছে '+bn(st.readToday));
-    if(st.behind>0 && st.state!=='over') h+=tile('bad','পিছিয়ে',bn(st.behind)+' আয়াত','মিস '+bn(st.missed)+' দিন');
+    else if(st.state==='future') h+=tile('','শুরু হবে',khEscape(fmtDate(p.start)),'');
+    else h+=tile(st.todayDone?'ok':'','আজকের লক্ষ্য',(st.over?'বাকি সব ':'')+khEscape(bn(st.target))+' আয়াত','পড়া হয়েছে '+khEscape(bn(st.readToday)));
+    if(st.behind>0 && st.state!=='over') h+=tile('bad','পিছিয়ে',khEscape(bn(st.behind))+' আয়াত','মিস '+khEscape(bn(st.missed))+' দিন');
     else if(st.over && st.state!=='finished') h+=tile('bad','মেয়াদ শেষ',bn(st.remainNow)+' আয়াত','বাকি আছে');
     else if(st.state!=='future') h+=tile('ok','অবস্থা','ঠিক আছে','পিছিয়ে নেই');
     if(first) h+=tile('','আজ শুরু',first.name,pos(first))+tile('','আজ শেষ',last.name,pos({from:last.to}));
@@ -2877,7 +2937,7 @@ window.openAyahCard = function(label, ar, bn){
       +(open?'<div class="khatam-dots" id="khDots">'+dots+'</div>':'<div class="kh-strip" id="khStrip">'+bars+'</div>')
       +'<div class="kh-leg"><span class="ok">■ পূর্ণ</span><span class="pt">■ আংশিক</span><span class="bd">■ মিস</span><span>□ আসছে</span></div></div>';
     box.innerHTML=h;
-    var mini=document.getElementById('gKhatamMini'); if(mini) mini.textContent=bn(st.pct)+'% {{chevron_right}}';
+    var mini=document.getElementById('gKhatamMini'); if(mini) mini.textContent=khEscape(bn(st.pct))+'% {{chevron_right}}';
 
     function rerender(){
       var sb=box.scrollTop, so=overlay.scrollTop;

@@ -6,19 +6,19 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 193101
+      "bytes": 205915
     },
     {
       "url": "./css/library.css",
-      "bytes": 13423
+      "bytes": 13512
     },
     {
       "url": "./css/settings.css",
-      "bytes": 129850
+      "bytes": 129808
     },
     {
       "url": "./data/district.js",
-      "bytes": 33748
+      "bytes": 29349
     },
     {
       "url": "./data/hadith.js",
@@ -106,7 +106,7 @@
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
-      "bytes": 30548
+      "bytes": 42252
     },
     {
       "url": "./fonts/noorehuda.ttf",
@@ -158,19 +158,19 @@
     },
     {
       "url": "./index.html",
-      "bytes": 40904
+      "bytes": 41346
     },
     {
       "url": "./js/apps.js",
-      "bytes": 185331
+      "bytes": 184130
     },
     {
       "url": "./js/cloud-sync.js",
-      "bytes": 30644
+      "bytes": 30829
     },
     {
       "url": "./js/core.js",
-      "bytes": 249971
+      "bytes": 259218
     },
     {
       "url": "./js/doqx.js",
@@ -186,31 +186,31 @@
     },
     {
       "url": "./js/features.js",
-      "bytes": 200713
+      "bytes": 204185
     },
     {
       "url": "./js/library.js",
-      "bytes": 137780
+      "bytes": 140974
     },
     {
       "url": "./js/mushaf.js",
-      "bytes": 70916
+      "bytes": 70808
     },
     {
       "url": "./js/quran-reader.js",
-      "bytes": 89164
+      "bytes": 89647
     },
     {
       "url": "./js/quran.js",
-      "bytes": 119575
+      "bytes": 119795
     },
     {
       "url": "./js/tafsir.js",
-      "bytes": 24479
+      "bytes": 26259
     },
     {
       "url": "./js/tracker.js",
-      "bytes": 65077
+      "bytes": 64896
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -238,7 +238,7 @@
     },
     {
       "url": "./privacy.html",
-      "bytes": 13217
+      "bytes": 9323
     },
     {
       "url": "./quran-data.js",
@@ -246,14 +246,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 19219
+      "bytes": 19519
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12290788,
+  "size_bytes": 12324893,
   "manifest_version": 2,
   "platforms": {
     "browser": {

@@ -274,6 +274,8 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
     try { return localStorage.getItem(AUTO_BACKUP_KEY) === "1"; } catch(e){ return false; }
   }
   function getDataSignature(){
+    // Same string as uploadBackup() builds, without a full backup text round-trip
+    if(typeof window.qxGetBackupDataSignature==="function") return window.qxGetBackupDataSignature();
     const parsed=JSON.parse(getBackupText());
     return JSON.stringify(parsed && parsed.data ? parsed.data : null);
   }

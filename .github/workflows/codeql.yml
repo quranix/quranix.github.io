@@ -8,6 +8,7 @@ on:
       - "scripts/**"
       - "android/**"
       - ".github/workflows/**"
+      - ".github/codeql/**"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
@@ -64,6 +65,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
+          config-file: ./.github/codeql/codeql-config.yml
 
       - name: Set up Node.js
         if: matrix.language == 'java-kotlin'

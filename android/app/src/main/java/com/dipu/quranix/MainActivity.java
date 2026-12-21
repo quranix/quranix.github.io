@@ -24,16 +24,14 @@ import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.JSObject;
 
-import com.dipu.quranix.QuranixAudioDownloadsPlugin;
-import com.dipu.quranix.QuranixAppUpdatePlugin;
-import com.dipu.quranix.QuranixGoogleAuthPlugin;
-
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.Identity;
 import com.google.android.gms.common.api.Scope;
 
 import java.util.Arrays;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends BridgeActivity {
     private ActivityResultLauncher<IntentSenderRequest> driveAuthorizationLauncher;
@@ -41,6 +39,7 @@ public class MainActivity extends BridgeActivity {
     private String signedInEmail = "";
     private String pendingFileOpenPayload;
     private String pendingShortcutAction;
+    private final ExecutorService incomingFileExecutor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,6 +74,12 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onDestroy() {
+        incomingFileExecutor.shutdown();
+        super.onDestroy();
+    }
+
+    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
@@ -85,7 +90,6 @@ public class MainActivity extends BridgeActivity {
         if (intent == null) return;
         String action = intent.getAction();
         Uri uri = null;
-        String mime = intent.getType();
         String text = null;
         if (Intent.ACTION_VIEW.equals(action)) {
             uri = intent.getData();
@@ -108,19 +112,41 @@ public class MainActivity extends BridgeActivity {
         } else {
             return;
         }
-        try {
-            File copied = text != null ? copySharedText(text) : copySharedUri(uri);
-            if (copied == null) return;
-            JSONObject payload = new JSONObject();
-            payload.put("uri", Uri.fromFile(copied).toString());
-            payload.put("name", copied.getName().replaceFirst("^qx-open-[0-9]+-", ""));
-            payload.put("type", mime == null ? getMimeFromName(copied.getName()) : mime);
-            payload.put("size", copied.length());
-            pendingFileOpenPayload = payload.toString();
-            dispatchPendingFileOpen(0);
-        } catch (Exception error) {
-            android.util.Log.w("Quranix", "Could not open shared file", error);
-        }
+        // Do not pass arbitrary external schemes (for example http/https/javascript) to ContentResolver.
+        if (uri != null && !isSupportedIncomingUri(uri)) return;
+        if (uri == null && (text == null || text.isEmpty())) return;
+        final Uri sharedUri = uri;
+        final String sharedText = text;
+        // Copy off the main thread; large files can block it and trigger an ANR.
+        incomingFileExecutor.execute(() -> {
+            try {
+                File copied = sharedText != null ? copySharedText(sharedText) : copySharedUri(sharedUri);
+                if (copied == null) return;
+                JSONObject payload = new JSONObject();
+                payload.put("uri", Uri.fromFile(copied).toString());
+                String copiedName = copied.getName();
+                int extensionIndex = copiedName.lastIndexOf('.');
+                String extension = extensionIndex >= 0 ? copiedName.substring(extensionIndex + 1).toLowerCase(java.util.Locale.ROOT) : "";
+                payload.put("name", "shared-file" + (extension.isEmpty() ? "" : "." + extension));
+                // Derive MIME from the validated copied-file extension, not sender-controlled MIME.
+                payload.put("type", getMimeFromName(copiedName));
+                payload.put("size", copied.length());
+                final String payloadText = payload.toString();
+                runOnUiThread(() -> {
+                    pendingFileOpenPayload = payloadText;
+                    dispatchPendingFileOpen(0);
+                });
+            } catch (Exception error) {
+                android.util.Log.w("Quranix", "Could not open shared file", error);
+            }
+        });
+    }
+
+    private boolean isSupportedIncomingUri(Uri uri) {
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        return "content".equalsIgnoreCase(scheme)
+                && uri.getAuthority() != null && !uri.getAuthority().trim().isEmpty();
     }
 
     private File copySharedText(String text) throws Exception {
@@ -139,7 +165,11 @@ public class MainActivity extends BridgeActivity {
     }
 
     private File copySharedUri(Uri uri) throws Exception {
-        if (uri == null) return null;
+        if (uri == null || !isSupportedIncomingUri(uri)) return null;
+        // Require an explicit Android read grant before resolving an external provider URI.
+        if (checkUriPermission(uri, android.os.Process.myPid(), android.os.Process.myUid(),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) return null;
         String name = "shared-file";
         long declaredSize = -1;
         try (Cursor cursor = getContentResolver().query(uri,
@@ -164,9 +194,27 @@ public class MainActivity extends BridgeActivity {
             else if ("text/plain".equals(mime)) ext = "txt";
             else if ("text/markdown".equals(mime) || "text/x-markdown".equals(mime)) ext = "md";
         }
-        if (!java.util.Arrays.asList("pdf","epub","txt","md","markdown","json","mp3","m4a","aac","ogg","oga","wav","flac","weba").contains(ext)) return null;
+        // Provider-controlled names/extensions never become filesystem paths.
+        String safeSuffix;
+        switch (ext) {
+            case "pdf": safeSuffix = ".pdf"; break;
+            case "epub": safeSuffix = ".epub"; break;
+            case "txt": safeSuffix = ".txt"; break;
+            case "md": safeSuffix = ".md"; break;
+            case "markdown": safeSuffix = ".markdown"; break;
+            case "json": safeSuffix = ".json"; break;
+            case "mp3": safeSuffix = ".mp3"; break;
+            case "m4a": safeSuffix = ".m4a"; break;
+            case "aac": safeSuffix = ".aac"; break;
+            case "ogg": safeSuffix = ".ogg"; break;
+            case "oga": safeSuffix = ".oga"; break;
+            case "wav": safeSuffix = ".wav"; break;
+            case "flac": safeSuffix = ".flac"; break;
+            case "weba": safeSuffix = ".weba"; break;
+            default: return null;
+        }
         if (declaredSize > 100L * 1024L * 1024L) return null;
-        File target = new File(getCacheDir(), "qx-open-" + System.nanoTime() + "-" + name);
+        File target = new File(getCacheDir(), "qx-open-" + java.util.UUID.randomUUID() + safeSuffix);
         try (InputStream input = getContentResolver().openInputStream(uri);
              FileOutputStream output = new FileOutputStream(target)) {
             if (input == null) {

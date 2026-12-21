@@ -324,7 +324,6 @@ function trkSave(d){
   try{ localStorage.setItem('quranix_tracker', JSON.stringify(d)); return true; }
   catch(e){ if(typeof showToast==='function') showToast('ডিভাইসের স্টোরেজ পূর্ণ — ট্র্যাকার সংরক্ষণ হয়নি'); return false; }
 }
-function trkEscapeHtml(value){ return String(value==null?'':value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];}); }
 function trkDateOffset(n){ var d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function trkBn(n){ return (typeof toBn==='function'?toBn(n):String(n)); }
 function trkBars(vals, color){
@@ -376,7 +375,7 @@ var trkSel=null;
 /* Habit icons are Material icon names; older entries may be emoji. */
 function trkIcon(h){
   if(!h.icon) return '{{star:f}}';
-  return /^[a-z_]+$/.test(h.icon)?'{{'+h.icon+'}}':trkEscapeHtml(h.icon);
+  return /^[a-z_]+$/.test(h.icon)?'{{'+h.icon+'}}':qxEscapeHtml(h.icon);
 }
 function trkKey(dt){ return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
 function trkShift(ds,n){ var dt=new Date(ds+'T00:00:00'); dt.setDate(dt.getDate()+n); return trkKey(dt); }
@@ -763,7 +762,7 @@ function trkPaint(root){
   var hc=trkCard('habits','{{star:f}}','আমল ও হ্যাবিট',dueH.length?trkBn(st.h)+'/'+trkBn(dueH.length):'','');
   if(!dueH.length){ var e=document.createElement('div'); e.className='trk2-empty'; e.textContent=d.habits.length?'এই দিনে কোনো হ্যাবিট নির্ধারিত নেই':'এখনো কিছু যোগ করা হয়নি'; hc.appendChild(e); }
   dueH.forEach(function(h){
-    var row=trkItem(trkIcon(h),trkEscapeHtml(h.name),'স্ট্রিক: '+trkBn(trkHabitStreak(h,ds))+' দিন'+(h.trackVal&&h.track!=='task'?' · লক্ষ্য '+trkBn(h.trackVal)+' '+trkEscapeHtml(h.trackUnit||''):''),!!(h.days&&h.days[ds]),
+    var row=trkItem(trkIcon(h),qxEscapeHtml(h.name),'স্ট্রিক: '+trkBn(trkHabitStreak(h,ds))+' দিন'+(h.trackVal&&h.track!=='task'?' · লক্ষ্য '+trkBn(h.trackVal)+' '+qxEscapeHtml(h.trackUnit||''):''),!!(h.days&&h.days[ds]),
       function(v){ h.days=h.days||{}; if(v) h.days[ds]=1; else delete h.days[ds]; trkSave(d); trkPaint(root); },
       function(){ window.qxShowConfirm('“'+h.name+'” মুছে ফেলতে চান?',function(){ d.habits=d.habits.filter(function(x){ return x.id!==h.id; }); trkSave(d); trkPaint(root); },null,{ title:'মুছে ফেলুন', okLabel:'মুছে ফেলুন', danger:true }); });
     if(h.color) row.querySelector('.trk2-ico').style.boxShadow='inset 0 0 0 2px '+h.color;
@@ -845,7 +844,7 @@ function trkOpenStats(){
       var c30=0, streak, j;
       for(j=0;j<30;j++){ if(h.days && h.days[trkShift(td,-j)]) c30++; }
       streak=trkHabitStreak(h,td);
-      html+=kv(trkIcon(h)+' '+trkEscapeHtml(h.name),trkBn(c30)+'/'+trkBn(30)+' · স্ট্রিক '+trkBn(streak));
+      html+=kv(trkIcon(h)+' '+qxEscapeHtml(h.name),trkBn(c30)+'/'+trkBn(30)+' · স্ট্রিক '+trkBn(streak));
     });
   }
   if(!d.habits.length) html+='<div class="trk2-empty">এখনো কোনো হ্যাবিট যোগ করা হয়নি</div>';
