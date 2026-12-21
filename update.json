@@ -6,7 +6,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 203679
+      "bytes": 203642
     },
     {
       "url": "./css/library.css",
@@ -106,7 +106,7 @@
     },
     {
       "url": "./fonts/material-symbols-rounded-w300.woff2",
-      "bytes": 30548
+      "bytes": 42252
     },
     {
       "url": "./fonts/noorehuda.ttf",
@@ -162,7 +162,7 @@
     },
     {
       "url": "./js/apps.js",
-      "bytes": 185516
+      "bytes": 184296
     },
     {
       "url": "./js/cloud-sync.js",
@@ -170,7 +170,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 258018
+      "bytes": 258589
     },
     {
       "url": "./js/doqx.js",
@@ -186,15 +186,15 @@
     },
     {
       "url": "./js/features.js",
-      "bytes": 201306
+      "bytes": 201513
     },
     {
       "url": "./js/library.js",
-      "bytes": 137780
+      "bytes": 138850
     },
     {
       "url": "./js/mushaf.js",
-      "bytes": 70758
+      "bytes": 70808
     },
     {
       "url": "./js/quran-reader.js",
@@ -253,7 +253,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12306417,
+  "size_bytes": 12318762,
   "manifest_version": 2,
   "platforms": {
     "browser": {

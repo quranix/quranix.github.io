@@ -1540,7 +1540,10 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   });
   audio.addEventListener("loadedmetadata", function(){ if (pendingSeek && pendingSeek < audio.duration - 2) audio.currentTime = pendingSeek; pendingSeek = 0; updateFullSurahMediaMetadata(); updateFullSurahPosition(); });
   audio.addEventListener("durationchange", function(){ updateFullSurahPosition(); syncButtons(); });
-  audio.addEventListener("play", function(){ savePlaybackSession(); activateFullSurahMediaSession(); syncButtons(); });
+  audio.addEventListener("play", function(){
+    // Home card shows whichever came last: reading or listening.
+    try{ if(currentSurah) localStorage.setItem("qx_last_audio", JSON.stringify({s:currentSurah, full:true, at:Date.now()})); }catch(e){}
+    savePlaybackSession(); activateFullSurahMediaSession(); syncButtons(); });
   audio.addEventListener("playing", function(){ loading = false; try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(e){} updateFullSurahMediaMetadata(); syncButtons(); });
   audio.addEventListener("pause", function(){ if (!unloading) savePosition(); savePlaybackSession(); try{ if('mediaSession' in navigator && currentSurah) navigator.mediaSession.playbackState='paused'; }catch(e){} syncButtons(); });
   audio.addEventListener("ended", function(){

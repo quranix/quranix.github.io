@@ -2957,23 +2957,6 @@ function openSettingsModal() {
   const appearanceLink = qxRow("palette", "রং ও থিম", "থিম ও ডিসপ্লে মোড", () => openSettingsItem("appearance"));
   [fontLink, audioLink, tafsirLink, translationLink, appearanceLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
   settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink, appearanceLink);
-  // Exports the local error log so a problem can be reported with details.
-  const errLink = qxRow("info", "সমস্যার লগ", "ত্রুটির তথ্য ফাইল হিসেবে সংরক্ষণ করুন", async () => {
-    if (!window.qxErrorLog) return;
-    if (!window.qxErrorLog.count()) { window.showToast("কোনো ত্রুটি রেকর্ড হয়নি"); return; }
-    const res = await window.qxErrorLog.export();
-    if (res === "saved") window.showToast("লগ Downloads ফোল্ডারে সংরক্ষিত");
-    else if (res === "downloaded") window.showToast("লগ ফাইল ডাউনলোড হয়েছে");
-  });
-  errLink.classList.add("qx-settings-card");
-  settingsLinks.appendChild(errLink);
-
-  // Public privacy policy; open in the same WebView so it works in Android as well as PWA.
-  const privacyLink = qxRow("info", "গোপনীয়তা নীতি", "তথ্য, অনুমতি ও Google Drive ব্যবহারের বিবরণ", () => {
-    window.location.href = "./privacy.html";
-  });
-  privacyLink.classList.add("qx-settings-card");
-  settingsLinks.appendChild(privacyLink);
   body.appendChild(settingsLinks);
 
 

@@ -38,7 +38,7 @@
     ".qx-mushaf-sura{width:90%;margin-inline:auto;background-position:top;background-repeat:no-repeat;background-size:contain;background-origin:content-box;background-clip:content-box;box-sizing:content-box;padding-block:.20em}",
     ".qx-mushaf-madina .qx-mushaf-sura{background-image:url(../images/sura-heading-madani.svg)}",
     ".qx-mushaf-indopak .qx-mushaf-sura{background-image:url(../images/sura-heading-indopak.svg)}",
-    ".qx-mushaf-sura-text{position:relative;top:-.15em;font-size:.88em}",
+    ".qx-mushaf-sura-text{position:relative;font-size:.88em}",
     ".qx-mushaf-initial .qx-mushaf-sura{grid-row:auto;margin-block:0}",
     ".qx-mushaf-initial .qx-mushaf-sura-text{display:inline-block}",
     ".qx-mushaf-page:not(.qx-mushaf-initial) .qx-mushaf-sura{height:100%;margin-block:0;padding:.20em 0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background-position:center}",
@@ -108,7 +108,7 @@
     ".qx-mushaf-header .qx-mushaf-pagebox{min-height:40px;border:0;border-radius:999px;background:var(--qx-bg);padding:0 12px}",
     ".qx-mushaf-iconbtn{width:40px;height:40px;border:0;background:transparent}",
     ".qx-mushaf-iconbtn:hover,.qx-mushaf-iconbtn:active{background:var(--qx-bg)}",
-    ".qx-mushaf-navigation{gap:2px;margin-top:8px;padding:6px 12px calc(6px + 2px);border-top:1px solid var(--qx-border);box-shadow:none}",
+    ".qx-mushaf-navigation{gap:2px;padding:6px 12px calc(6px + 2px);border-top:1px solid var(--qx-border);box-shadow:none}",
     ".qx-mushaf-navbtn{width:40px;height:40px;background:var(--qx-bg)}",
     ".qx-mushaf-navbtn svg{width:22px;height:22px}",
     ".qx-mushaf-navrow{gap:10px}",
@@ -133,8 +133,7 @@
     ".qx-mushaf-overlay .qx-mushaf-info-icon{justify-self:center}",
     ".qx-mushaf-overlay .qx-mushaf-info-surah{justify-self:end;justify-content:flex-end;min-width:0}",
     "/* Gap between the page and the footer */",
-    ".qx-mushaf-overlay .qx-mushaf-viewport{margin-bottom:14px;padding-bottom:8px}",
-    ".qx-mushaf-overlay .qx-mushaf-navigation{margin-top:0}"
+    ".qx-mushaf-overlay .qx-mushaf-viewport{padding-bottom:8px}"
   ].join("\n");
   document.head.appendChild(style);
 })();
@@ -233,16 +232,18 @@
       root.style.padding = "";
       root.style.fontSize = Math.max(12,Math.min(30,pageWidth * .055)) + "px";
     }
-    /* Keep the surah name inside the banner's name cell (up to about 34% of its width); shrink the font if wider */
+    /* Keep the surah name clear of the name cell edges: cap its width and font size */
     root.querySelectorAll(".qx-mushaf-sura").forEach(function(line){
       const title = line.querySelector(".qx-mushaf-sura-text");
       if(!title) return;
       title.style.fontSize = "";
       title.style.marginTop = "";
       const bannerWidth = Math.min(line.clientWidth, line.clientHeight * MUSHAF_SURA_FRAME_RATIO);
-      const room = bannerWidth * .34;
+      const room = bannerWidth * .29;
       const natural = title.getBoundingClientRect().width;
       if(natural > room && natural > 0) title.style.fontSize = (parseFloat(getComputedStyle(title).fontSize) * room / natural) + "px";
+      const maxSize = bannerWidth / MUSHAF_SURA_FRAME_RATIO * .34;
+      if(maxSize > 0 && parseFloat(getComputedStyle(title).fontSize) > maxSize) title.style.fontSize = maxSize + "px";
       /* On the first two pages the banner spans 3 rows but the image sits at the top; center the text on the banner */
       if(root.classList.contains("qx-mushaf-initial")){
         const bannerHeight = bannerWidth / MUSHAF_SURA_FRAME_RATIO;

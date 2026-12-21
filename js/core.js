@@ -1029,24 +1029,45 @@ function qxPageTools(page, groups, onChange){
 }
 // [PAGE-TOOLS: grid/list + card show/hide sheet] end
 // [PAGE: Home Dashboard] start
-// Home hero: resume card with today's Hijri date
-function qxHomeHero(){
-  const MONTHS = ["মুহাররম","সফর","রবিউল আউয়াল","রবিউল আখির","জুমাদাল উলা","জুমাদাল আখিরা","রজব","শাবান","রমজান","শাওয়াল","জিলকদ","জিলহজ"];
-  const pos = (typeof last !== "undefined" && last) ? last : null;
-  let dateText = "";
-  try{
-    const h = typeof window.quranixHijriParts === "function" ? window.quranixHijriParts(new Date()) : null;
-    if(h && MONTHS[h.month - 1]) dateText = toBn(h.day) + " " + MONTHS[h.month - 1] + " " + toBn(h.year) + " হিজরি";
-  }catch(e){}
+// Home hero: resume reading or listening, whichever was last, with live date and time
+function qxHomeNowText(){
+  const d = new Date();
+  return d.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) +
+    " · " + d.toLocaleTimeString("en-US", {hour:"2-digit", minute:"2-digit", hour12:true});
+}
+function qxHomeClockTick(){
+  if(document.hidden) return;
+  const el = document.querySelector(".qx-home-hero-date");
+  if(!el) return;
+  const text = qxHomeNowText();
+  if(el.textContent !== text) el.textContent = text;
+}
+setInterval(qxHomeClockTick, 5000);
+document.addEventListener("visibilitychange", qxHomeClockTick);
 
+function qxHomeHero(){
+  const pos = (typeof last !== "undefined" && last) ? last : null;
+  let heard = null;
+  try{ heard = JSON.parse(localStorage.getItem("qx_last_audio")); }catch(e){}
+  const listening = !!(heard && heard.s && (heard.at || 0) > ((pos && pos.at) || 0));
+
+  let title = pos ? "পড়া চালিয়ে যান" : "কুরআন পড়া শুরু করুন";
   let sub = "সূরা, পারা বা মুসহাফ থেকে শুরু করুন";
-  if(pos){
+  if(listening){
+    title = "শোনা চালিয়ে যান";
+    sub = "সূরা " + toBn(heard.s) + (heard.a ? " · আয়াত " + toBn(heard.a) : "");
+  } else if(pos){
     if(pos.t === "s") sub = "সূরা " + toBn(pos.n) + (pos.y ? " · আয়াত " + toBn(pos.y) : "");
     else if(pos.t === "j") sub = "পারা " + toBn(pos.n);
     else if(pos.t === "m") sub = "মুসহাফ · পৃষ্ঠা " + toBn(pos.n);
     else sub = "শেষ যেখানে পড়া থেমেছে";
   }
-  const resume = function(){
+  const listen = async function(){
+    if(heard.full) return window.qxToggleFullSurahAudio(heard.s, true);
+    await openSurah(heard.s, 0, heard.a);
+    playAyahFromList(window._activeAyahList || [], heard.s, heard.a);
+  };
+  const read = function(){
     if(pos && pos.t === "s") return openSurah(pos.n, pos.y, pos.ayah || null);
     if(pos && pos.t === "j") return openJuz(pos.n, pos.y);
     if(pos && pos.t === "m" && typeof window.qxShowMushafPage === "function") return window.qxShowMushafPage(pos.n);
@@ -1055,14 +1076,14 @@ function qxHomeHero(){
 
   const hero = mk("section", "qx-home-hero");
   const tx = mk("div", "qx-home-hero-tx");
-  if(dateText) tx.appendChild(mk("small", "qx-home-hero-date", dateText));
-  tx.appendChild(mk("b", "", pos ? "পড়া চালিয়ে যান" : "কুরআন পড়া শুরু করুন"));
+  tx.appendChild(mk("small", "qx-home-hero-date", qxHomeNowText()));
+  tx.appendChild(mk("b", "", title));
   tx.appendChild(mk("span", "qx-home-hero-sub", sub));
   const btn = mk("button", "qx-home-hero-btn");
   btn.type = "button";
-  btn.setAttribute("aria-label", pos ? "পড়া চালিয়ে যান" : "কুরআন পড়া শুরু করুন");
-  btn.innerHTML = qxIco("play_arrow", true);
-  btn.onclick = resume;
+  btn.setAttribute("aria-label", title);
+  btn.innerHTML = qxIco(listening ? "play_arrow" : "menu_book", true);
+  btn.onclick = listening ? listen : read;
   hero.append(tx, btn);
   return hero;
 }

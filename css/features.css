@@ -4299,7 +4299,6 @@ nav button {
 
 .qx-view-btn .ms {
   font-size: calc(22px * var(--qx-scale));
-  font-variation-settings: 'FILL' 1;
 }
 
 .loc-box .loc-options button {
