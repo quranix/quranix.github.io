@@ -2591,7 +2591,7 @@ window.openAyahCard = function(label, ar, bn){
   function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
   function todayStr2(){ return ymd(new Date()); }
   function validDateString(s){
-    if(typeof s!=='string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(s)) return false;
+    if(typeof s!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
     var a=s.split('-'), d=new Date(+a[0],(+a[1])-1,+a[2]);
     return !isNaN(d.getTime()) && ymd(d)===s;
   }
