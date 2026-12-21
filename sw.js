@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r24';
+const CACHE = 'quranix-v2.0.390-r25';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -8,6 +8,14 @@ let qxUpdateInProgress = false;
 const LAZY_ASSETS = [
   './images/mushaf-madina-plain.svg',
   './images/mushaf-madina-rosette.svg',
+  './images/divisions/dhaka.webp',
+  './images/divisions/chattogram.webp',
+  './images/divisions/rajshahi.webp',
+  './images/divisions/khulna.webp',
+  './images/divisions/barishal.webp',
+  './images/divisions/sylhet.webp',
+  './images/divisions/rangpur.webp',
+  './images/divisions/mymensingh.webp',
   './icons/icon-32x32.png',
   './icons/icon-48x48.png',
   './icons/icon-180x180.png',

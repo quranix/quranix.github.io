@@ -818,6 +818,7 @@ html[data-reduced-motion] .qx-fd.flip b {
   text-align: center;
   margin: 8px 0;
   box-shadow: var(--qx-shadow);
+  overflow: hidden;
 }
 
 /* [HERO-PRAYER] start */
@@ -828,6 +829,13 @@ html[data-reduced-motion] .qx-fd.flip b {
 .hero[data-prayer="maghrib"] { --qx-hero-bg: linear-gradient(118deg, #8a2d3b 0%, #c0432f 55%, #d4602a 100%); }
 .hero[data-prayer="isha"] { --qx-hero-bg: linear-gradient(118deg, #0b1230 0%, #17255a 55%, #243a7a 100%); }
 /* [HERO-PRAYER] end */
+
+/* [HERO-PIC] start */
+.hero.has-pic { padding-bottom: calc(30px * var(--qx-scale)); }
+.hero.has-pic::before { content: ""; position: absolute; inset: 0; background: var(--qx-hero-pic) center bottom / contain no-repeat; opacity: .4; -webkit-mask-image: radial-gradient(ellipse at center, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse at center, #000 50%, transparent 100%); pointer-events: none; }
+.hero.has-pic > :not(.qx-hero-ai) { position: relative; }
+.hero > .qx-hero-ai { position: absolute; right: 10px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, .32); color: #fff; font-size: 11px; line-height: 1.5; }
+/* [HERO-PIC] end */
 
 .hero small {
   opacity: .85;

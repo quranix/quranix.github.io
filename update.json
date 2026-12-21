@@ -6,7 +6,7 @@
     },
     {
       "url": "./css/features.css",
-      "bytes": 205208
+      "bytes": 205915
     },
     {
       "url": "./css/library.css",
@@ -18,7 +18,7 @@
     },
     {
       "url": "./data/district.js",
-      "bytes": 33748
+      "bytes": 29349
     },
     {
       "url": "./data/hadith.js",
@@ -170,7 +170,7 @@
     },
     {
       "url": "./js/core.js",
-      "bytes": 258806
+      "bytes": 259218
     },
     {
       "url": "./js/doqx.js",
@@ -246,14 +246,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 19219
+      "bytes": 19519
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12323482,
+  "size_bytes": 12320502,
   "manifest_version": 2,
   "platforms": {
     "browser": {

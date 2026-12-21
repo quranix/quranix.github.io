@@ -3598,6 +3598,13 @@ function renderPrayer(){
   hero.appendChild(cd);
   // The hero colour follows the next prayer (see .hero[data-prayer] in features.css).
   hero.dataset.prayer = nx.k;
+  // Division picture (bundled in the app) with an AI notice; skipped when the division is unknown.
+  const heroPic = loc.div ? getDivisionImage(loc.div) : "";
+  if (heroPic) {
+    hero.classList.add("has-pic");
+    hero.style.setProperty("--qx-hero-pic", 'url("' + new URL(heroPic, document.baseURI).href + '")');
+    hero.appendChild(mk("span", "qx-hero-ai", "AI দিয়ে তৈরি ছবি"));
+  }
   app.appendChild(hero);
 
   // Today's times come first; location and calculation settings sit in one collapsible card below them.
