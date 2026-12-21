@@ -2590,7 +2590,12 @@ window.openAyahCard = function(label, ar, bn){
   function pad(n){ return String(n).padStart(2,'0'); }
   function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
   function todayStr2(){ return ymd(new Date()); }
-  function parse(s){ var a=String(s||'').split('-'); if(a.length<3) return null; var d=new Date(+a[0],(+a[1])-1,+a[2]); return isNaN(d.getTime())?null:d; }
+  function validDateString(s){
+    if(typeof s!=='string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(s)) return false;
+    var a=s.split('-'), d=new Date(+a[0],(+a[1])-1,+a[2]);
+    return !isNaN(d.getTime()) && ymd(d)===s;
+  }
+  function parse(s){ if(!validDateString(s)) return null; var a=s.split('-'); return new Date(+a[0],(+a[1])-1,+a[2]); }
   function daysBetween(a,b){ var x=parse(a), y=parse(b); if(!x||!y) return 0; return Math.round((y-x)/86400000); }
   function addDays(s,n){ var d=parse(s)||new Date(); d.setDate(d.getDate()+n); return ymd(d); }
   function fmtDate(s){ var d=parse(s); if(!d) return '—'; try{ return d.toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}); }catch(e){ return s; } }
@@ -2630,12 +2635,38 @@ window.openAyahCard = function(label, ar, bn){
 
   /* Reading record: bits = a 6236-character string of 0/1, whether each ayah has been read */
   function ensure(p){
-    if(typeof p.bits!=='string' || p.bits.length!==TOTAL){
-      var c=Math.max(0,Math.min(TOTAL,p.current||0));
+    if(!p || typeof p!=='object' || Array.isArray(p)) return null;
+    // Local storage is untrusted: constrain every value later rendered into HTML.
+    if(!Number.isInteger(p.days) || p.days<1 || p.days>730) p.days=30;
+    if(!validDateString(p.start)) p.start=todayStr2();
+    if(typeof p.bits!=='string' || !/^[01]{6236}$/.test(p.bits)){
+      var current=Number(p.current), c=Number.isFinite(current)?Math.max(0,Math.min(TOTAL,Math.floor(current))):0;
       p.bits=new Array(c+1).join('1')+new Array(TOTAL-c+1).join('0');
     }
-    if(!p.log) p.log={};
-    if(!p.ticks || typeof p.ticks!=='object') p.ticks={};   // day number -> {n: ayahs added, runs: [[from,to)...]}
+    var safeLog=Object.create(null);
+    if(p.log && typeof p.log==='object' && !Array.isArray(p.log)){
+      Object.keys(p.log).forEach(function(key){
+        if(!validDateString(key)) return;
+        var value=Number(p.log[key]);
+        if(Number.isFinite(value)) safeLog[key]=Math.max(0,Math.min(TOTAL,Math.floor(value)));
+      });
+    }
+    p.log=safeLog;
+    var safeTicks=Object.create(null);
+    if(p.ticks && typeof p.ticks==='object' && !Array.isArray(p.ticks)){
+      Object.keys(p.ticks).forEach(function(key){
+        var day=Number(key), tick=p.ticks[key];
+        if(!Number.isInteger(day) || day<1 || day>p.days || !tick || typeof tick!=='object' || !Array.isArray(tick.runs)) return;
+        var runs=[];
+        tick.runs.forEach(function(run){
+          if(!Array.isArray(run) || run.length!==2) return;
+          var from=Number(run[0]), to=Number(run[1]);
+          if(Number.isInteger(from) && Number.isInteger(to) && from>=0 && to>from && to<=TOTAL) runs.push([from,to]);
+        });
+        safeTicks[day]={n:runs.reduce(function(sum,run){return sum+run[1]-run[0];},0),runs:runs};
+      });
+    }
+    p.ticks=safeTicks;
     return p;
   }
   function countOnes(bits,a,b){ var n=0; for(var i=a;i<b;i++) if(bits.charCodeAt(i)===49) n++; return n; }
