@@ -98,7 +98,7 @@ PWA update check, update download এবং নতুন Service Worker registra
 - Geolocation foreground-only এবং user-triggered; background location permission নেই।
 - Prayer/reminder notification local device-এ schedule হয়। Notification ও Android exact-alarm permission user action-এর সময় request হয়; exact-alarm access না থাকলে inexact schedule ব্যবহার হয়।
 - Android launcher long-press shortcuts: Resume, Prayer, Qibla ও Tasbih; `quranix://app/?action=...` route allowlist দিয়ে dispatch হয়।
-- Public সূরা পেজ (`surah/N.html`) থেকে `./?surah=N` (ঐচ্ছিক `&ayah=M`) দিয়ে অ্যাপে সূরা খোলে; শুধু সূরা ১–১১৪ ও আয়াত ১–২৮৬ পূর্ণসংখ্যা গ্রহণযোগ্য, URL থেকে param মুছে যায়।
+- Public সূরা পেজ (`surah/N-slug.html`, যেমন `surah/1-al-fatihah.html`; slug `scripts/surah-intros.json`-এ থাকে এবং প্রকাশের পর বদলানো যাবে না) থেকে `./?surah=N` (ঐচ্ছিক `&ayah=M`) দিয়ে অ্যাপে সূরা খোলে; শুধু সূরা ১–১১৪ ও আয়াত ১–২৮৬ পূর্ণসংখ্যা গ্রহণযোগ্য, URL থেকে param মুছে যায়।
 - Android `VIEW`/`SEND` intents এবং PWA `launchQueue`/file handlers external documents reader-এ পাঠায়। Temporary incoming/shared files app cache-এ থাকে এবং পরবর্তী launch-এ ২৪ ঘণ্টার বেশি পুরোনো copies পরিষ্কার হয়।
 - Local backup ও ayah image native Share sheet-এ file attachment হিসেবে পাঠানো হয়; web fallback অক্ষুণ্ণ থাকে।
 

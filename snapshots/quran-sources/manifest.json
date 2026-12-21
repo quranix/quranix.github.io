@@ -1,0 +1,23 @@
+{
+  "retrievedAt": "2026-12-18T16:28:18.476Z",
+  "editions": [
+    {
+      "id": "quran-uthmani",
+      "url": "https://api.alquran.cloud/v1/quran/quran-uthmani",
+      "file": "quran-uthmani.json",
+      "bytes": 2109200,
+      "sha256": "0df03e1d6da4fc8138208fec1688f2b416f0dd4ebbd514179f3e5e0fbaf4195f",
+      "surahs": 114,
+      "ayahs": 6236
+    },
+    {
+      "id": "bn.bengali",
+      "url": "https://api.alquran.cloud/v1/quran/bn.bengali",
+      "file": "bn.bengali.json",
+      "bytes": 2870230,
+      "sha256": "1f77ff20c1b1fcbef24fbab1265257fe34dc035934a876ccd11221272333218a",
+      "surahs": 114,
+      "ayahs": 6236
+    }
+  ]
+}
