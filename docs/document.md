@@ -31,7 +31,7 @@
 - Service Worker core assets install-এর সময় cache হয়; lazy assets প্রথম ব্যবহারে cache হয়।
 - Full-surah audio আলাদা quranix-full-surah-audio-v1 cache ব্যবহার করে; audio files Android APK-তে bundle করা হয় না। User download আলাদাভাবে পরিচালিত হয়।
 - Hadith chapter data data/hadith/<collection>/-এ; Android preparation bundle থেকে এই data বাদ দেয়। Offline use-এর জন্য existing package/download path পরীক্ষা করতে হবে।
-- District images data/districts/-এ; Android preparation bundle থেকে বাদ দেয়।
+- Division images images/divisions/-এ (৮টি); Android bundle-এ থাকে।
 - Indo-Pak Mushaf data/font lazy assets।
 - Madina Mushaf data/font user download করলে quranix-content IndexedDB store-এ রাখা হয়।
 - Tafsir data flow: cache → local downloaded package → CDN fallback।
@@ -75,7 +75,7 @@ PWA update check, update download এবং নতুন Service Worker registra
 
 - Core Quran data ও app shell source repository-তে থাকে।
 - Full-surah audio files APK bundle-এ থাকে না; Android bundle-এ audio manifest কপি হয়।
-- Hadith chapter dataset ও district image directory Android web bundle থেকে বাদ দেওয়া হয়; Hadith-এর জন্য local package-store lookup এবং runtime fetch path আছে।
+- Hadith chapter dataset Android web bundle থেকে বাদ দেওয়া হয়; Hadith-এর জন্য local package-store lookup এবং runtime fetch path আছে।
 - Indo-Pak Mushaf data/font lazy assets হিসেবে ব্যবহৃত হয়।
 - Madina Mushaf text/font online reading-এর জন্য fetch করা যায়; Download Manager দিয়ে ব্যবহারকারী download করলে data/font `quranix-content` IndexedDB-তে রাখা হয়।
 - Tafsir text cache/package lookup-এর পর CDN fallback ব্যবহার করে; ayah group index `data/tafsir-groups.js` থেকে আসে।
@@ -107,7 +107,7 @@ PWA update check, update download এবং নতুন Service Worker registra
 `scripts/prepare-android-web.mjs`:
 1. `www/` output তৈরি করে প্রয়োজনীয় root files ও asset folders কপি করে।
 2. Audio থেকে শুধু `surah-audio-manifest.json` কপি করে; audio files নয়।
-3. `data/hadith/` এবং `data/districts/` Android web bundle থেকে বাদ দেয়।
+3. `data/hadith/` Android web bundle থেকে বাদ দেয়।
 4. Compressed Indo-Pak SVG source থাকলে plain SVG তৈরি করে compressed copy সরায়; compressed source না থাকলে আগে থেকে থাকা plain SVG রাখে।
 
 Commands:
