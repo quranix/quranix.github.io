@@ -143,9 +143,8 @@ public class MainActivity extends BridgeActivity {
     private boolean isSupportedIncomingUri(Uri uri) {
         if (uri == null) return false;
         String scheme = uri.getScheme();
-        if (!"content".equalsIgnoreCase(scheme) && !"file".equalsIgnoreCase(scheme)) return false;
-        return !"content".equalsIgnoreCase(scheme)
-                || (uri.getAuthority() != null && !uri.getAuthority().isEmpty());
+        return "content".equalsIgnoreCase(scheme)
+                && uri.getAuthority() != null && !uri.getAuthority().isEmpty();
     }
 
     private File copySharedText(String text) throws Exception {
