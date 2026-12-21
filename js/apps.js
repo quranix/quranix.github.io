@@ -3008,10 +3008,16 @@ function checkPrayerAlerts(){
   for (const [pk, pl] of PRAYERS) {
     if (pk === "sunrise" || !alertCfg.prayers[pk] || !t[pk]) continue;
     const diff = n.getTime() - t[pk].getTime();
-    if (diff >= 0 && diff < 60000) triggerPrayerAlert(pk, pl, fmtTime(t[pk]));
+    if (diff >= 0 && diff < QX_REMINDER_WINDOW_MIN * 60000) triggerPrayerAlert(pk, pl, fmtTime(t[pk]));
   }
 }
 setInterval(checkPrayerAlerts, 5000);
+// Hidden tabs throttle timers, so catch up as soon as the app is visible again.
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) return;
+  checkPrayerAlerts();
+  qxCheckReminders();
+});
 // [PRAYER-ALERT-CHECK (+ 5s timer)] end
 
 // [APP-INIT (restore view/nav)] start
