@@ -347,7 +347,7 @@ async function loadSurahList(){
 
 function stripTranslationMarkup(value){
   const doc = new DOMParser().parseFromString(String(value == null ? "" : value), "text/html");
-  doc.querySelectorAll("sup").forEach(node => node.remove());
+  doc.querySelectorAll("sup, script, style").forEach(node => node.remove());
   return (doc.body.textContent || "").trim();
 }
 
