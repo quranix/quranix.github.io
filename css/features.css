@@ -7193,7 +7193,8 @@ body.bars-hidden .qx-tfp-scroll-controls { bottom: calc(20px + env(safe-area-ins
 
 [data-popup="app-update"] > span:first-child > .ms { position: relative; }
 
-[data-popup="app-update"].qx-has-update > span:first-child > .ms::after {
+[data-popup="app-update"].qx-has-update > span:first-child > .ms::after,
+nav .nav-update.qx-has-update b::after {
   content: "";
   position: absolute;
   top: -2px;
@@ -7404,7 +7405,7 @@ body:has(.trk2) #nav { display: none; }
 .trk2-two[hidden], .trk2-two [hidden] { display: none; }
 .trk2-confetti { position: fixed; top: 0; z-index: 2000; pointer-events: none; font-style: normal; }
 
-nav .nav-brand { display: none; }
+nav .nav-brand, nav .nav-update { display: none; }
 
 /* [SIDEBAR] Left rail on desktop with a mouse; touch screens keep the bottom bar */
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
@@ -7445,6 +7446,9 @@ nav .nav-brand { display: none; }
     border-radius: var(--qx-radius);
   }
   nav .nav-brand span { display: none; }
+  nav .nav-update { display: flex; margin-top: auto; }
+  nav .nav-update > span { display: none; }
+  nav .nav-update b { position: relative; }
   nav button {
     flex: 0 0 auto;
     min-height: calc(64px * var(--qx-scale));
@@ -7476,6 +7480,7 @@ nav .nav-brand { display: none; }
   /* Rail shows the brand, so the header drops its logo and the landing title */
   .app-logo { display: none; }
   body:not(.inside-page):not(.reader-active) #title { display: none; }
+  body.qx-rail-root.inside-page #back { display: none; }
   .header-tools { margin-left: auto; }
 }
 
@@ -7503,4 +7508,5 @@ nav .nav-brand { display: none; }
     font-size: calc(15px * var(--qx-scale));
   }
   nav button span { font-size: calc(15px * var(--qx-scale)); text-align: left; }
+  nav .nav-update > span { display: inline; }
 }

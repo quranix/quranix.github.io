@@ -1025,9 +1025,6 @@ try {
 
 // Backup & Restore Utilities
 // [UTILS: escape, clean data, timezone, ISO date] start
-function qxEscapeHtml(str){
-  return String(str??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
-}
 function safeHtmlAllowIcons(str){
   const tmp=String(str??'').replace(/\{\{([a-z_0-9]+)(:f)?\}\}/g, (_,n,f)=>'%%QXICO_'+n+(f||'')+'%%');
   const esc=qxEscapeHtml(tmp);

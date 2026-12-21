@@ -25,21 +25,15 @@
 
 - [ ] **5. Play Store:** AAB build, screenshot, data safety form; release keystore ও পুরনো keystore একাধিক জায়গায় backup।
 
-### P1 — UI সমস্যা (live check থেকে)
-
-- [ ] **8. PC-তে inner page-এর back ও title:** "সংগ্রহ"-এর মতো inner page-এ গোল back button ও ছোট title mobile-এর ধাঁচে PC-তে মানায় না: back button ও title দুটোর কোনোটিই PC-র page-এর সাথে মেলে না (user-এর নিশ্চিতকরণ)। কোন অংশ ঠিক কেন বেমানান (জায়গা, মাপ না আকৃতি), কাজের আগে PC screenshot দেখে ঠিক করুন। PC-তে বাঁ rail আছে ও browser-এর নিজস্ব back আছে। প্রস্তাব: rail-এর tab থেকে খোলা page-এ (সংগ্রহ, দোয়া ও তাসবিহ ইত্যাদি) PC-তে back button লুকিয়ে title-কে page heading হিসেবে column-এর বাঁ কিনারায় রাখা; গভীর page-এ (Settings-এর ভেতরের page, reader) back থাকবে। সিদ্ধান্ত বাকি: কোন page-এ back থাকবে। Mobile ও APK-র back অপরিবর্তিত; PWA-তে PC browser-এর back-ও যাচাই। (প্রস্তাবের উত্তর এখনো পাওয়া যায়নি।)
-
 ### P1 — PC ও Mobile responsive
 
-- [ ] **9. Inner page audit:** বাকি: Settings popup, Library reader, Mushaf-এর পাতা, Hifz ও "বাংলা কুরআন" popup PC (১০২৪–১৯২০px) ও mobile (৩২০–৫৯৯px)-এ দেখা। PC-তে লাইব্রেরির সার্চ সারি (সার্চ বক্স ও "বইয়ের ভিতরেও") এলোমেলো দেখায়।
+- [ ] **9. Inner page audit:** সিদ্ধান্ত বাকি: PC-তে সূরা পড়ার পাতায় সাইডবার লুকানো থাকলেও বাঁয়ে তার জায়গা ফাঁকা থাকে; সাইডবার দেখানো হবে, না জায়গা বাদ যাবে। লাইব্রেরি পাতার তিনটি বোতাম PC-তে ওপর-নিচে বসে।
 - [ ] **10. Phase 2 — Quran-এ সূরা list panel:** শুধু মাউসওয়ালা PC ও ≥১২০০px (নতুন breakpoint নয়)। Panel ~২৬০–২৮০px, reader fluid, সর্বোচ্চ ~৭৬০px। এখন reader `#app`-এর content বদলায়; তাই render, Back, audio bar ও APK-র প্রভাব আগে যাচাই করুন। আগে `initQuickJump()`-কে PC-তে surah drawer হিসেবে দেখানোর বিকল্পও বিবেচ্য। ১২০০px-এর নিচে panel নয়।
-- [ ] **14. PC সাইডবার — অ্যাপ আপডেট:** PC-তে অ্যাপ আপডেটের অবস্থা/বোতাম সাইডবারের footer-এ থাকবে। ৮৮px rail ও ২২০px sidebar দুই অবস্থায় মাপে মেলান (rail-এ শুধু আইকন/badge)। বর্তমানে আপডেট কোথায় দেখায় ও কীভাবে চলে, কাজের আগে code পড়ে দেখুন; PWA ও APK-র আচরণ আলাদা হতে পারে, দুটোই ভাবুন। Checklist ৩২-এর সাইডবার পরীক্ষার সঙ্গে মেলে।
 
 ### P2 — সিদ্ধান্ত বা পরে
 
 - [ ] **15. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
 - [ ] **16. Timer:** `apps.js:3034` (`checkPrayerAlerts`, ৫ সেকেন্ড) ও `core.js:2584` (`qxCheckReminders`, ২০ সেকেন্ড)-এ `document.hidden` guard নেই; background tab ও WebView-এ timer ধীর বা বন্ধ হতে পারে। PWA-তে অ্যাপ পেছনে থাকলে alert ও reminder সময়মতো আসে কি না পরীক্ষা করে সিদ্ধান্ত নিন। APK-তে native notification আগেই schedule করা আছে।
-- [ ] **17. Escape function:** `apps.js:1028` (`qxEscapeHtml`), `features.js:2178` ও `:2309` (`esc`), `library.js:852` (`escHtml`)-এ আলাদা কপি। কপিগুলোর আচরণ এক নয় (null-handling ও quote escape); সবার আগে load হওয়া file-এ একটি shared function রেখে null ও quote আচরণ মিলিয়ে বদলান।
 - [ ] **18. অব্যবহৃত CSS:** সব layout কাজ শেষে করুন, এর আগে নয়, কারণ class বদলায়। আগের ১১৭ ও ৫৮ গণনা পুরনো, আবার চালিয়ে নিন। কিছু class JS-এ জোড়া লাগিয়ে বা `data/`-এ ব্যবহৃত হতে পারে, তাই যাচাই ছাড়া মুছবেন না। `docs/CSS-DUPLICATION-AUDIT.md`-ও দেখুন।
 
 ### সবশেষে — Release metadata
@@ -111,7 +105,7 @@
 
 ### সবশেষে — real device
 
-- [ ] **32. PC সাইডবার:** মাউসওয়ালা PC-তে ≥৯০০px-এ ৮৮px rail ও ≥১২০০px-এ ২২০px (নামসহ) sidebar; audio bar, `.audio-float`, reader-এর নিচের controls, `.reader-progress`, Tracker bar, `.ww-sheet`, toast, `#dlBar`, `#hifzBar`, পূর্ণ-স্ক্রিন audio page ও popup বাঁয়ে ঢুকে না পড়ে ঠিক বসে কি না। Tablet ও phone-এ নিচের bar অপরিবর্তিত। PWA ও APK দুটোতেই পরীক্ষা।
+- [ ] **32. PC সাইডবার:** মাউসওয়ালা PC-তে ≥৯০০px-এ ৮৮px rail ও ≥১২০০px-এ ২২০px (নামসহ) sidebar; audio bar, `.audio-float`, reader-এর নিচের controls, `.reader-progress`, Tracker bar, `.ww-sheet`, toast, `#dlBar`, `#hifzBar`, পূর্ণ-স্ক্রিন audio page ও popup বাঁয়ে ঢুকে না পড়ে ঠিক বসে কি না। Tablet ও phone-এ নিচের bar অপরিবর্তিত। সাইডবারের নিচের অ্যাপ আপডেট বোতাম, badge ও popup-ও দেখা। সংগ্রহ, নামাজ, দোয়া পাতায় back লুকানো ও title-এর অবস্থান; গভীর পাতা থেকে ফেরা। PWA ও APK দুটোতেই পরীক্ষা।
 - [ ] **33. PC page width:** মাউসওয়ালা PC-তে Quran list ৪ কলাম, reader ও তাফসির ~৭৬০px, বাকি সব পাতা পর্দা জুড়ে (সর্বোচ্চ ~১৬০০px) এবং ৯৯ নাম, শব্দার্থ, হাদিস সংকলন, রমজান ও ট্র্যাকারের কার্ড বহু কলামে কি না; header ও fixed bar column-এর সাথে মেলে কি না। PWA ও APK দুটোতেই।
 - [ ] **34. Mobile/tablet regression:** ৩২০–৫৯৯px-এ সূরা তালিকার count/toggle সারি (`.surah-list-heading`-এর `max-width` সরানোর পর) ও header ঠিক আছে কি না; touch tablet-এ (≥৯০০px) নিচের nav ও header অপরিবর্তিত।
 - [ ] **35. দোয়া ও নামাজ পাতা:** header-এর search icon-এ দোয়ার সার্চ বক্স খোলে ও আবার চাপলে বন্ধ হয় কি না, বিভাগ icon-এ বাছাই হয় কি না, PC-তে পাতার পেছনে আলাদা প্যানেল নেই কি না, নামাজের কাউন্টডাউন app পেছন থেকে ফিরলে ঠিক চলে কি না। PWA ও APK দুটোতেই।

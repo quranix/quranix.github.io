@@ -207,6 +207,14 @@
     var updateMenuItem = document.querySelector('[data-popup="app-update"]');
     if (updateMenuItem) updateMenuItem.classList.toggle('qx-has-update', !!appUpdateState.available);
     if (updateMenuItem) updateMenuItem.hidden = false;
+    var side = document.getElementById('navUpdate');
+    if (side) {
+      var label = appUpdateState.available ? 'আপডেট আছে' : 'অ্যাপ আপডেট';
+      side.classList.toggle('qx-has-update', !!appUpdateState.available);
+      side.lastElementChild.textContent = label;
+      side.setAttribute('aria-label', label);
+      side.title = label;
+    }
   }
 
   function validateUpdateManifest(manifest){
@@ -506,6 +514,8 @@
 
   window.qxCheckAppUpdate = checkAppUpdate;
   window.qxOpenAppUpdate = openAppUpdatePopup;
+  var sideUpdate = document.getElementById('navUpdate');
+  if (sideUpdate) sideUpdate.addEventListener('click', openAppUpdatePopup);
 
   // Recover first-time Service Worker registration for browser/PWA installs only.
   var qxSwRegistrationPromise = null;
@@ -2187,7 +2197,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
   var ON = localStorage.getItem('quranix_tajweed')==='1';
   window.tajweedOn = ON;
   function isComb(ch){ var c=ch.charCodeAt(0); return (c>=0x064B && c<=0x0652) || c===0x0670 || c===0x0653 || c===0x0654 || c===0x0655; }
-  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   // Split into clusters: base char + following combining marks
   function clusters(text){
     var out=[]; var cur='';
@@ -2318,7 +2327,6 @@ setTimeout(() => { try{ qxApplyQuickActionsBN(); }catch(e){} }, 800);
     }
     return null;
   }
-  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   // Cache: ww:Surah:Ayah -> [{word, translit, meaning}]
   function cacheGet(s,a){ try{ return JSON.parse(localStorage.getItem('ww:'+s+':'+a)||'null'); }catch(e){ return null; } }
   function cacheSet(s,a,v){ try{ localStorage.setItem('ww:'+s+':'+a, JSON.stringify(v)); }catch(e){} }

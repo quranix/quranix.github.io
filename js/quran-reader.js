@@ -1457,7 +1457,10 @@ function qxSyncHeader(){
   const isHomeDashboard = mode === "home";
   const isMainLanding = isQuranLanding || isHomeDashboard;
   body.classList.toggle("qx-hdr-inner", !isMainLanding);
-  backBtn.style.display = isMainLanding ? "none" : "inline-flex";
+  backBtn.style.display = isMainLanding ? "none" : "";
+  /* Pages opened straight from the nav; the desktop sidebar hides back on these. */
+  body.classList.toggle("qx-rail-root", body.classList.contains("inside-page") && !body.classList.contains("reader-active") &&
+    ["সংগ্রহ", "নামাজ", "দোয়া ও তাসবিহ"].includes(titleEl.textContent));
   if (tabsEl) tabsEl.style.display = isQuranLanding ? "" : "none";
   /* Quran pages search the Quran; Home and My Space use the global search. */
   const searchButton = document.getElementById("headerSearchBtn");

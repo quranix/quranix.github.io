@@ -441,8 +441,9 @@
     var searchInput=document.createElement("input"); searchInput.type="search"; searchInput.placeholder="লাইব্রেরিতে খুঁজুন…";
     var deepChk=document.createElement("label"); deepChk.className="qx-lib-deep-chk"; deepChk.innerHTML="<input type='checkbox'> <span>বইয়ের ভিতরেও</span>";
     var deepInput=deepChk.querySelector("input");
-    searchBox.appendChild(searchIc); searchBox.appendChild(searchInput); searchBox.appendChild(deepChk);
+    searchBox.appendChild(searchIc); searchBox.appendChild(searchInput);
     wrap.appendChild(searchBox);
+    wrap.appendChild(deepChk);
 
     var deepResults=document.createElement("div"); deepResults.className="qx-lib-deep-results"; deepResults.style.display="none";
     wrap.appendChild(deepResults);
@@ -859,9 +860,6 @@
 
   }
   // ---- Gray highlight of the typed word / number inside results ----
-  function escHtml(t){
-    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
   function buildHighlightRegex(query){
     var tokens = String(query==null?'':query).normalize('NFKC').split(/[\s:,\-]+/).filter(Boolean);
     tokens.sort(function(a,b){ return b.length-a.length; });
