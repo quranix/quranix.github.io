@@ -8,6 +8,7 @@ on:
       - "scripts/**"
       - "android/**"
       - ".github/workflows/**"
+      - ".github/codeql/**"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
