@@ -90,7 +90,6 @@ public class MainActivity extends BridgeActivity {
         if (intent == null) return;
         String action = intent.getAction();
         Uri uri = null;
-        String mime = intent.getType();
         String text = null;
         if (Intent.ACTION_VIEW.equals(action)) {
             uri = intent.getData();
@@ -118,7 +117,6 @@ public class MainActivity extends BridgeActivity {
         if (uri == null && (text == null || text.isEmpty())) return;
         final Uri sharedUri = uri;
         final String sharedText = text;
-        final String sharedMime = mime;
         // Copy off the main thread; large files can block it and trigger an ANR.
         incomingFileExecutor.execute(() -> {
             try {
