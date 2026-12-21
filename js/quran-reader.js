@@ -97,6 +97,13 @@ const controls = document.getElementById("controls");
 const qEl = document.getElementById("q");
 const tabsEl = document.getElementById("tabs");
 const navEl = document.getElementById("nav");
+// Same query as [SIDEBAR] in features.css: the desktop rail stays visible in the reader.
+const qxRailMq = window.matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)");
+qxRailMq.addEventListener("change", () => {
+  if (!document.body.classList.contains("reader-active")) return;
+  navEl.style.display = qxRailMq.matches ? "flex" : "none";
+  updateAudioBarPos();
+});
 let mode = "quran";
 let tmr = null;
 function stopTimer(){ if (tmr) { clearInterval(tmr); tmr = null; } }
@@ -1519,7 +1526,7 @@ function showReader(title){
   const featureControls = document.getElementById("quranFeatureControls");
   if (featureControls) featureControls.style.display = "";
   titleEl.textContent = "আল-কুরআন";
-  navEl.style.display = "none";
+  navEl.style.display = qxRailMq.matches ? "flex" : "none";
   updateAudioBarPos();
   qxSyncHeader();
   controls.style.display = "none";

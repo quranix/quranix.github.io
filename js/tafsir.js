@@ -195,9 +195,9 @@ function renderTafsirPage(){
   root.className = "qx-tfp" + (qxTfpRoomy ? " is-roomy" : "");
   root.style.setProperty("--qx-tfp-size", qxTfpFont + "px");
   root.innerHTML =
-    '<div class="qx-tfp-head"><span class="qx-tfp-orn" aria-hidden="true">۞</span><button type="button" class="qx-tfp-pick" data-r="meta" aria-haspopup="dialog"></button><button type="button" class="qx-tfp-more" data-r="toggle"></button></div>' +
+    '<div class="qx-tfp-head"><span class="qx-tfp-orn" aria-hidden="true">۞</span><button type="button" class="qx-tfp-pick" data-r="meta" aria-haspopup="dialog"></button><button type="button" class="qx-tfp-hide" data-r="toggle"></button></div>' +
     '<div class="qx-tfp-verses" data-r="verses"></div>' +
-    '<section class="qx-tfp-panel"><div class="qx-tfp-panel-head"><h3>ব্যাখ্যা</h3><span class="qx-tfp-chip" data-r="chip"></span></div><div class="qx-tfp-copy" data-r="copy" aria-live="polite"></div><div class="qx-tfp-foot"><button type="button" class="qx-btn ghost" data-r="copybtn">কপি</button><button type="button" class="qx-btn ghost" data-r="sharebtn">শেয়ার</button></div></section>' +
+    '<section class="qx-tfp-panel"><div class="qx-tfp-panel-head"><span class="qx-tfp-chip" data-r="chip"></span><div class="qx-tfp-acts"><button type="button" class="qx-tfp-act" data-r="copybtn" aria-label="কপি" title="কপি">{{content_copy}}</button><button type="button" class="qx-tfp-act" data-r="sharebtn" aria-label="শেয়ার" title="শেয়ার">{{share}}</button></div></div><div class="qx-tfp-copy" data-r="copy" aria-live="polite"></div></section>' +
     '<div class="qx-tfp-nav"><button type="button" class="qx-btn ghost" data-r="prev">{{chevron_left}} আগের অংশ</button><button type="button" class="qx-btn ghost" data-r="next">পরের অংশ {{chevron_right}}</button></div>' +
     '<p class="qx-tfp-credit" data-r="credit"></p>';
   need().app.appendChild(root);
