@@ -126,8 +126,12 @@ public class MainActivity extends BridgeActivity {
                 if (copied == null) return;
                 JSONObject payload = new JSONObject();
                 payload.put("uri", Uri.fromFile(copied).toString());
-                payload.put("name", copied.getName().replaceFirst("^qx-open-[0-9]+-", ""));
-                payload.put("type", sharedMime == null ? getMimeFromName(copied.getName()) : sharedMime);
+                String copiedName = copied.getName();
+                int extensionIndex = copiedName.lastIndexOf('.');
+                String extension = extensionIndex >= 0 ? copiedName.substring(extensionIndex + 1).toLowerCase(java.util.Locale.ROOT) : "";
+                payload.put("name", "shared-file" + (extension.isEmpty() ? "" : "." + extension));
+                // Derive MIME from the validated copied-file extension, not sender-controlled MIME.
+                payload.put("type", getMimeFromName(copiedName));
                 payload.put("size", copied.length());
                 final String payloadText = payload.toString();
                 runOnUiThread(() -> {
@@ -144,7 +148,7 @@ public class MainActivity extends BridgeActivity {
         if (uri == null) return false;
         String scheme = uri.getScheme();
         return "content".equalsIgnoreCase(scheme)
-                && uri.getAuthority() != null && !uri.getAuthority().isEmpty();
+                && uri.getAuthority() != null && !uri.getAuthority().trim().isEmpty();
     }
 
     private File copySharedText(String text) throws Exception {
@@ -163,7 +167,11 @@ public class MainActivity extends BridgeActivity {
     }
 
     private File copySharedUri(Uri uri) throws Exception {
-        if (uri == null) return null;
+        if (uri == null || !isSupportedIncomingUri(uri)) return null;
+        // Require an explicit Android read grant before resolving an external provider URI.
+        if (checkUriPermission(uri, android.os.Process.myPid(), android.os.Process.myUid(),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) return null;
         String name = "shared-file";
         long declaredSize = -1;
         try (Cursor cursor = getContentResolver().query(uri,
@@ -188,9 +196,27 @@ public class MainActivity extends BridgeActivity {
             else if ("text/plain".equals(mime)) ext = "txt";
             else if ("text/markdown".equals(mime) || "text/x-markdown".equals(mime)) ext = "md";
         }
-        if (!java.util.Arrays.asList("pdf","epub","txt","md","markdown","json","mp3","m4a","aac","ogg","oga","wav","flac","weba").contains(ext)) return null;
+        // Provider-controlled names/extensions never become filesystem paths.
+        String safeSuffix;
+        switch (ext) {
+            case "pdf": safeSuffix = ".pdf"; break;
+            case "epub": safeSuffix = ".epub"; break;
+            case "txt": safeSuffix = ".txt"; break;
+            case "md": safeSuffix = ".md"; break;
+            case "markdown": safeSuffix = ".markdown"; break;
+            case "json": safeSuffix = ".json"; break;
+            case "mp3": safeSuffix = ".mp3"; break;
+            case "m4a": safeSuffix = ".m4a"; break;
+            case "aac": safeSuffix = ".aac"; break;
+            case "ogg": safeSuffix = ".ogg"; break;
+            case "oga": safeSuffix = ".oga"; break;
+            case "wav": safeSuffix = ".wav"; break;
+            case "flac": safeSuffix = ".flac"; break;
+            case "weba": safeSuffix = ".weba"; break;
+            default: return null;
+        }
         if (declaredSize > 100L * 1024L * 1024L) return null;
-        File target = new File(getCacheDir(), "qx-open-" + System.nanoTime() + "-" + name);
+        File target = new File(getCacheDir(), "qx-open-" + java.util.UUID.randomUUID() + safeSuffix);
         try (InputStream input = getContentResolver().openInputStream(uri);
              FileOutputStream output = new FileOutputStream(target)) {
             if (input == null) {
