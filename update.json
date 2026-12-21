@@ -186,7 +186,7 @@
     },
     {
       "url": "./js/features.js",
-      "bytes": 203745
+      "bytes": 204186
     },
     {
       "url": "./js/library.js",
@@ -198,7 +198,7 @@
     },
     {
       "url": "./js/quran-reader.js",
-      "bytes": 89632
+      "bytes": 89647
     },
     {
       "url": "./js/quran.js",
@@ -253,7 +253,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12324438,
+  "size_bytes": 12324894,
   "manifest_version": 2,
   "platforms": {
     "browser": {
