@@ -108,7 +108,20 @@ jobs:
       - name: Build Android app for CodeQL
         if: matrix.language == 'java-kotlin'
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          for attempt in 1 2 3; do
+            echo "Android CodeQL build attempt $attempt/3"
+            if ./gradlew assembleDebug --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Gradle build failed; retrying in ${delay}s (transient repository throttling/network errors may clear)."
+              sleep "$delay"
+            fi
+          done
+          echo "Android CodeQL build failed after 3 attempts."
+          exit 1
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
