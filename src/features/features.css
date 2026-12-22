@@ -1,5 +1,5 @@
 /* Feature stylesheet: [TOOLS] feature pages and shared UI, [SETTINGS] settings panel, themes, downloads and support.
- * Must load after css/settings.css. Edit rules: see README.md. */
+ * Must load after src/styles/base.css. Edit rules: see README.md. */
 
 /* [TOOLS] start - feature pages and shared UI overrides: home, prayer and azan, hijri, tasbih/qibla/zakat,
    tracker, asma-ul-husna/dua, hadith/topics/dictionary, header/nav/audio bar.
@@ -458,10 +458,6 @@ nav {
 
 /* ---------- Home page, hero & quick actions ---------- */
 
-.g-quick-btn {
-  min-height: 52px;
-}
-
 /* ---------- Prayer times, azan & flip clock ---------- */
 
 html[data-reduced-motion] .qx-fd.flip b {
@@ -469,43 +465,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 }
 
 .qx-azan-list-card { margin-top:12px; }
-
-/* [REMINDER-NEXT] start */
-.qx-rem-next { --qx-rem-ring: var(--qx-gold); --qx-rem-track: var(--qx-border); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; padding: 14px 16px; border: 1px solid var(--qx-border); border-radius: 16px; background: var(--qx-main-soft); }
-.qx-rem-next[hidden] { display: none; }
-.qx-rem-next-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--qx-text-color); }
-.qx-rem-next-text small { font-size: 12px; opacity: .75; }
-.qx-rem-next-name { font-size: 22px; color: var(--qx-rem-ring); overflow-wrap: anywhere; }
-.qx-rem-next-when { font-size: 13px; }
-.qx-rem-ring { --qx-deg: 0deg; position: relative; flex: 0 0 92px; width: 92px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--qx-text-color); }
-.qx-rem-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--qx-rem-ring) 0deg var(--qx-deg), var(--qx-rem-track) var(--qx-deg) 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); }
-.qx-rem-ring b { position: relative; font-size: 19px; line-height: 1.1; }
-.qx-rem-ring small { position: relative; font-size: 11px; opacity: .75; }
-/* [REMINDER-NEXT] end */
-
-/* [REMINDER-TIMELINE] start */
-.qx-rem-timeline { display: flex; flex-direction: column; }
-.qx-rem-tl-item { --qx-rem-dot: var(--qx-main-color); display: flex; align-items: stretch; gap: 10px; }
-.qx-rem-tl-time { flex: 0 0 58px; padding-top: 16px; text-align: right; color: var(--qx-text-color); font-size: 13px; line-height: 1.2; }
-.qx-rem-tl-time b { display: block; }
-.qx-rem-tl-time small { font-size: 11px; opacity: .75; }
-.qx-rem-tl-rail { position: relative; flex: 0 0 12px; }
-.qx-rem-tl-rail::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; background: var(--qx-border); }
-.qx-rem-tl-rail::after { content: ""; position: absolute; left: 1px; top: 20px; width: 10px; height: 10px; border-radius: 50%; background: var(--qx-rem-dot); }
-.qx-rem-tl-body { flex: 1; min-width: 0; padding-bottom: 8px; }
-.qx-rem-tl-item.is-past { opacity: .62; }
-.qx-rem-tl-item.is-off .qx-rem-tl-rail::after { background: var(--qx-border); }
-.qx-rem-tl-item.is-next { --qx-rem-dot: var(--qx-gold); }
-.qx-rem-tl-item.is-next .qx-rem-row { box-shadow: 0 0 0 1px var(--qx-gold); }
-/* [REMINDER-TIMELINE] end */
-
-/* [REMINDER-ADD] start */
-.qx-rem-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; color: var(--qx-text-color); }
-.qx-rem-count { font-size: 12px; opacity: .75; }
-.qx-rem-add-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 1px dashed var(--qx-main-color); border-radius: 14px; background: none; color: var(--qx-main-color); font: inherit; font-weight: 600; cursor: pointer; }
-.qx-rem-add-toggle:focus-visible { outline: 3px solid var(--qx-main-soft); outline-offset: 2px; }
-.qx-azan-list-card .qx-azan-prayer-row[hidden] { display: none; }
-/* [REMINDER-ADD] end */
 
 /* [ALERT-SHEET] start */
 .qx-al-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 12px; color: var(--qx-text-color); }
@@ -523,23 +482,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 .qx-al-chip { flex: 1; min-height: 44px; padding: 0 6px; border: 1px solid var(--qx-border); border-radius: 12px; background: none; color: var(--qx-text-color); font: inherit; font-weight: 600; cursor: pointer; }
 .qx-al-chip.on { border-color: var(--qx-main-color); background: var(--qx-main-soft); color: var(--qx-main-color); }
 /* [ALERT-SHEET] end */
-
-/* [REMINDER-ROW] start */
-.qx-rem-page { margin-top: 16px; color: var(--qx-text-color); }
-.qx-rem-page .qx-azan-prayer-row[hidden] { display: none; }
-.qx-rem-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--qx-border); border-radius: 14px; background: var(--qx-card-bg); }
-.qx-rem-ic { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--qx-main-soft); color: var(--qx-main-color); }
-.qx-rem-info { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
-.qx-rem-info b { font-size: var(--qx-fs-lg); color: var(--qx-text-color); }
-.qx-rem-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.qx-rem-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border-radius: 999px; background: var(--qx-main-soft); color: var(--qx-main-color); font-size: var(--qx-fs-xs); overflow: hidden; }
-.qx-rem-chip[hidden] { display: none; }
-.qx-rem-chip input, .qx-rem-chip select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; }
-.qx-rem-chip:focus-within { outline: 2px solid var(--qx-main-color); outline-offset: 1px; }
-.qx-rem-note { font-size: var(--qx-fs-xs); color: var(--qx-meta-color); }
-.qx-rem-del { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--qx-meta-color); cursor: pointer; }
-.qx-rem-del:focus-visible { outline: 3px solid var(--qx-main-soft); outline-offset: 2px; }
-/* [REMINDER-ROW] end */
 
 .prayer-edu-header, .prayer-header {
   display: flex;
@@ -688,7 +630,7 @@ html[data-reduced-motion] .qx-fd.flip b {
 
 .qx-azan-toggle { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; padding:0; border-radius:50%; border:1px solid var(--qx-border); background:var(--qx-card-bg); color:var(--qx-meta-color); font-size:18px; cursor:pointer; }
 
-.qx-azan-test-btn { width:100%; min-height:44px; border-radius:12px; border:1px solid var(--qx-border); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; font-weight:700; margin:8px 0; cursor:pointer; }
+.qx-azan-test-btn { width:100%; min-height:44px; border-radius:12px; border:1px solid var(--qx-border); background:var(--qx-card-bg); font:inherit; font-weight:700; margin:8px 0; cursor:pointer; }
 
 .qx-azan-sound-select { width:100%; min-height:44px; padding:0 12px; border:1px solid var(--qx-border); border-radius:12px; background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; }
 
@@ -926,17 +868,6 @@ html body .g-menu-item:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::b
   top: 12px;
   right: 12px;
   margin: 0;
-  width: calc(34px * var(--qx-scale));
-  height: calc(34px * var(--qx-scale));
-  border: 1px solid var(--qx-border);
-  border-radius: 50%;
-  background: var(--qx-hover);
-  color: var(--qx-text-color);
-  font-size: calc(20px * var(--qx-scale));
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
 }
 
 .hijri-info-title {
@@ -1796,9 +1727,6 @@ html[data-qx-theme]:not([data-qx-flat]) .set-row { background:var(--qx-card-bg);
 .qx-settings-card {
   margin: 0;
   padding: 0;
-  border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius-lg);
-  background: var(--qx-card-bg);
   overflow: hidden;
 }
 
@@ -1942,12 +1870,6 @@ body.inside-page .ayah .no > .ayah-number {
     min-width: 0;
   }
 
-body.inside-page .ayah-actions {
-    flex: 0 0 auto;
-    flex-wrap: nowrap;
-    width: auto;
-  }
-
 }
 
 /* Settings panel and grid navigation cards share one class */
@@ -2040,8 +1962,6 @@ body.inside-page .ayah-actions {
   border: 1px solid var(--qx-border);
   background: var(--qx-main-color);
   color: var(--qx-on-main);
-  border-radius: var(--qx-radius-lg);
-  padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
   font-weight: 600;
   line-height: 1.35;
   cursor: pointer;
@@ -2051,7 +1971,6 @@ body.inside-page .ayah-actions {
   text-align: center;
   white-space: normal;
   word-break: break-word;
-  box-sizing: border-box;
 }
 
 .dl-btn.ghost {
@@ -4189,7 +4108,6 @@ nav button {
 body .qx-saved .ayah .no,body.inside-page .qx-saved .ayah .no {
   min-height: 0;
   border-bottom: 1px solid var(--qx-border);
-  row-gap: 8px;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;

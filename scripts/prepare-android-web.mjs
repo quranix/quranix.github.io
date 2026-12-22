@@ -15,7 +15,6 @@ const files = [
 ];
 
 const folders = [
-  'css',
   'src',
   'data',
   'fonts',

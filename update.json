@@ -146,7 +146,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 43061
+      "bytes": 43373
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -230,7 +230,7 @@
     },
     {
       "url": "./src/features/features.css",
-      "bytes": 125939
+      "bytes": 120278
     },
     {
       "url": "./src/features/secondary.css",
@@ -290,7 +290,7 @@
     },
     {
       "url": "./src/picker/picker.css",
-      "bytes": 9185
+      "bytes": 9195
     },
     {
       "url": "./src/picker/picker.js",
@@ -314,11 +314,15 @@
     },
     {
       "url": "./src/quran-reader/quran-reader.css",
-      "bytes": 47280
+      "bytes": 47145
     },
     {
       "url": "./src/quran-reader/quran-reader.js",
       "bytes": 72045
+    },
+    {
+      "url": "./src/reminders/reminders.css",
+      "bytes": 4919
     },
     {
       "url": "./src/reminders/reminders.js",
@@ -334,7 +338,7 @@
     },
     {
       "url": "./src/settings/settings.css",
-      "bytes": 30077
+      "bytes": 30043
     },
     {
       "url": "./src/settings/settings.js",
@@ -342,7 +346,7 @@
     },
     {
       "url": "./src/styles/base.css",
-      "bytes": 63079
+      "bytes": 63075
     },
     {
       "url": "./src/surah-audio/surah-audio.js",
@@ -386,14 +390,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 20695
+      "bytes": 20887
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12289987,
+  "size_bytes": 12289176,
   "manifest_version": 2,
   "platforms": {
     "browser": {

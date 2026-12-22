@@ -9,9 +9,14 @@ const fail = (message) => errors.push(message);
 const read = (file) => readFile(path.join(root, file), "utf8");
 
 const expectedStyles = [
-  "css/settings.css",
-  "css/features.css",
-  "css/library.css"
+  "src/styles/base.css",
+  "src/quran-reader/quran-reader.css",
+  "src/picker/picker.css",
+  "src/features/features.css",
+  "src/reminders/reminders.css",
+  "src/settings/settings.css",
+  "src/features/secondary.css",
+  "src/library/library.css"
 ];
 
 const expectedScripts = [
@@ -74,6 +79,15 @@ function compareOrder(label, actual, expected) {
   }
   pass(label + " order is correct (" + actual.length + " entries)");
   return true;
+}
+
+// Every url() in a stylesheet resolves from that file's own folder.
+for (const style of expectedStyles) {
+  for (const [, url] of (await read(style)).matchAll(/url\(\s*["']?([^"')]+)/g)) {
+    if (/^(data:|https?:|#)/.test(url)) continue;
+    const target = path.join(path.dirname(style), url.split(/[?#]/)[0]);
+    await access(path.join(root, target)).catch(() => fail(style + " has a broken url(): " + url));
+  }
 }
 
 function readSwArray(source, name) {

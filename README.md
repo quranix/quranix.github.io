@@ -64,36 +64,42 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 | Path | ভূমিকা |
 |---|---|
-| `scripts/prepare-android-web.mjs` | Android-এর জন্য `www/` বান্ডিল বানায়: `index.html`, `quran-data.js`, `manifest.json`, `sw.js`, `themes.json` এবং `css`, `js`, `data`, `fonts`, `icons`, `images`, `libs` কপি করে। `data/hadith/` বাদ দেয়; `audio/` থেকে শুধু `surah-audio-manifest.json` কপি হয়, অডিও ফাইল নয়। আরও,  IndoPak `.svg.gz` ফ্রেম `.svg` করে খুলে দেয় |
+| `scripts/prepare-android-web.mjs` | Android-এর জন্য `www/` বান্ডিল বানায়: `index.html`, `quran-data.js`, `manifest.json`, `sw.js`, `themes.json` এবং `src`, `data`, `fonts`, `icons`, `images`, `libs` কপি করে। `data/hadith/` বাদ দেয়; `audio/` থেকে শুধু `surah-audio-manifest.json` কপি হয়, অডিও ফাইল নয়। আরও,  IndoPak `.svg.gz` ফ্রেম `.svg` করে খুলে দেয় |
 | `scripts/generate-surah-pages.mjs` | সূরার static SEO পেজ (`surah/`) ও `sitemap.xml` বানায়; বাংলা নাম ও পরিচিতি `scripts/surah-intros.json` থেকে নেয়; চালানো: `node scripts/generate-surah-pages.mjs` (শুধু কয়েকটি: `--only=1,2`) |
 | `surah/` | জেনারেটরে তৈরি public সূরা পেজ ও `surah.css`; হাতে বদলাবেন না, JSON বদলে আবার জেনারেট করুন; অ্যাপ বা APK-র অংশ নয় |
 | `android/` | Capacitor-এর Android প্রজেক্ট (Gradle) |
 
-### `css/`
+### `src/`: কোন বিষয় কোন ফোল্ডারে
 
-| Path | ভূমিকা |
+প্রতিটা বিষয়ের JS (ও থাকলে CSS) `src/<বিষয়>/<বিষয়>.js`-এ থাকে।
+
+| ফোল্ডার | কী আছে |
 |---|---|
-| `css/settings.css` | Core layer: font, theme variable, base style, reader ও audio player, custom picker |
-| `css/features.css` | Feature layer: tools page, settings panel, theme picker, dashboard editor, download ও support |
-| `css/library.css` | Library layer: Library page, file list, reader ও collection-এর style |
-
-### `js/`
-
-| Path | ভূমিকা |
-|---|---|
-| `js/quran.js` | Quran UI-র প্রথম অংশ: সূরার নাম, ৯৯ নাম, copy/hadith অনুবাদ, নোট/highlight, audio player, auto-scroll |
-| `js/quran-reader.js` | Quran UI-র দ্বিতীয় অংশ (`js/quran.js`-এর ঠিক পরে লোড): tafsir, সূরা/পারা তালিকা ও tab, dictionary, reader render, header ও Quran page |
-| `js/download-manager.js` | Download Manager-এর UI ও logic |
-| `js/error-log.js` | স্থানীয় ত্রুটি লগ; Settings থেকে ফাইল হিসেবে সংরক্ষণ |
-| `js/core.js` | Core UI: picker, navigation, dialog, grid/More menu, search ও app mode |
-| `js/tracker.js` | Tracker-এর সবকিছু: data store (`window.qxTrackerStore`, `localStorage["quranix_tracker"]`, schema v2), UI, home card, পরিসংখ্যান, Iron Will ও backup validator |
-| `js/apps.js` | Settings, backup/restore, PWA, নামাজ, দোয়া, তাসবিহ, রমজান ও অন্যান্য feature page |
-| `js/library.js` | Library (IndexedDB, metadata, reader, note, collection) ও search/popup সহায়ক |
-| `js/features.js` | PWA, Full-surah audio, Page header, Hifz, Tajweed, Word-by-word, Ayah image card, Khatam planner ও Hijri calendar |
-| `js/cloud-sync.js` | Google Account sign-in, Google Drive authorization, manual ও optional automatic Cloud Backup/Restore; `GOOGLE-CLOUD-CONFIG` block-এ public Web OAuth client ID থাকে |
-| `js/tafsir.js` | Tafsir page: আলাদা পেজ, group loading ও text rendering |
-| `js/mushaf.js` | Mushaf reader: আলাদা renderer ও নিজস্ব style |
-| `js/doqx.js` | Document viewer (PDF, TXT, Markdown) ও TXT/Markdown editor; `index.html`-এ নেই, `js/apps.js` দরকারমতো লোড করে |
+| `quran-reader` | সূরা/পারা তালিকা ও tab, reader, auto-scroll, পড়ার অবস্থান, সূরার বাংলা নাম; CSS: reader, banner, audio player |
+| `ayah-audio` | আয়াত ধরে অডিও ও background playback |
+| `surah-audio` | পুরো সূরার অডিও পেজ ও player |
+| `mushaf` | Mushaf reader ও তার নিজস্ব style |
+| `tafsir` | `tafsir-pages.js` (reader-এর tafsir পেজ) ও `tafsir.js` (আলাদা Tafsir পেজ) |
+| `tajweed`, `word-by-word`, `hifz` | তাজউইদ, শব্দে-শব্দে, হিফজ mode |
+| `ayah-cards` | আজকের আয়াত, নোট/highlight, কপি, আয়াতের ছবি, হাদিস অনুবাদ সেটিং |
+| `topics-dictionary` | বিষয় ও শব্দার্থ পেজ |
+| `prayer-times` | নামাজের হিসাব, পেজ, alert, আযান, flip clock |
+| `prayer-learn`, `qibla`, `reminders`, `hijri-calendar` | নামাজ শিক্ষা, কিবলা, reminder, হিজরি ক্যালেন্ডার |
+| `tasbih`, `dua`, `asma-ul-husna` | তাসবিহ, দোয়া, ৯৯ নাম |
+| `tracker`, `khatam-planner` | Tracker (data store `localStorage["quranix_tracker"]`, schema v2) ও খতম পরিকল্পনা |
+| `home`, `my-space`, `saved`, `search` | হোম, আমার পাতা, সংগ্রহ, search |
+| `more-menu` | More/grid menu ও popup |
+| `library` | Library (IndexedDB, reader, note, collection); CSS আলাদা |
+| `doqx` | Document viewer ও TXT/Markdown editor; দরকার হলে লোড হয় |
+| `downloads` | Download Manager |
+| `cloud-sync` | Google sign-in ও Cloud Backup/Restore; `GOOGLE-CLOUD-CONFIG` block-এ public Web OAuth client ID |
+| `backup-restore` | Local JSON backup/restore |
+| `settings`, `themes`, `gestures`, `permissions` | Settings, theme, gesture, অনুমতি |
+| `navigation`, `dialogs`, `picker`, `list-ui`, `accessibility` | পেজ বদল ও back, popup/sheet, সূরা-আয়াত picker, তালিকার উপাদান, keyboard সুবিধা |
+| `pwa` | Install, update, reset, file handling |
+| `utils`, `error-log`, `app-init` | সবার কাজের ছোট function, ত্রুটি লগ, চালুর কাজ (সবার শেষে) |
+| `styles` | `base.css`: font, theme variable, base style |
+| `features` | `features.css` (feature পেজ ও shared UI) ও `secondary.css` (Tafsir পেজ, update UI, reduced motion) |
 
 ### `data/`
 
@@ -113,7 +119,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 |---|---|
 | `audio/` | সূরা অডিও ও `surah-audio-manifest.json` (`sw.js`-এর core asset) |
 | `images/` | মুসহাফের পেজ-ফ্রেম ও অলংকরণ (SVG) |
-| `libs/` | PDF.js (offline); `js/doqx.js` প্রথমবার PDF খোলার সময় `import()` করে। প্রতিটি অংশের license ফাইল সাথেই আছে |
+| `libs/` | PDF.js (offline); `src/doqx/doqx.js` প্রথমবার PDF খোলার সময় `import()` করে। প্রতিটি অংশের license ফাইল সাথেই আছে |
 | `fonts/` | Font ও icon-font ফাইল |
 | `icons/` | Favicon ও PWA icon |
 | `docs/` | প্রকল্পের নথি, মুসহাফের উৎস ও font license (`docs/licence/`); স্থায়ী নিয়ম, architecture ও development/build নির্দেশিকা `document.md`, implementation roadmap ও একমাত্র pending checklist `roadmap.md` |
@@ -122,30 +128,66 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 `index.html`-এ CSS-এর ক্রম:
 
-1. `css/settings.css`
-2. `css/features.css`
-3. `css/library.css`
+1. `src/styles/base.css`
+2. `src/quran-reader/quran-reader.css`
+3. `src/picker/picker.css`
+4. `src/features/features.css`
+5. `src/reminders/reminders.css`
+6. `src/settings/settings.css`
+7. `src/features/secondary.css`
+8. `src/library/library.css`
 
 `index.html`-এ JavaScript-এর ক্রম:
 
 1. `quran-data.js`
 2. `data/topics-dictionary.js`
 3. `data/district.js`
-4. `js/error-log.js`
-5. `js/quran.js`
-6. `js/quran-reader.js`
-7. `js/tafsir.js`
-8. `js/download-manager.js`
-9. `data/hadith.js`
-10. `js/tracker.js`
-11. `js/core.js`
-12. `js/apps.js`
-13. `js/library.js`
-14. `js/features.js`
-15. `js/cloud-sync.js`
-16. `js/mushaf.js`
+4. `src/error-log/error-log.js`
+5. `src/utils/utils.js`
+6. `src/picker/picker.js`
+7. `src/dialogs/dialogs.js`
+8. `src/list-ui/list-ui.js`
+9. `src/accessibility/accessibility.js`
+10. `src/themes/themes.js`
+11. `src/permissions/permissions.js`
+12. `src/quran-reader/quran-reader.js`
+13. `src/navigation/navigation.js`
+14. `src/settings/settings.js`
+15. `src/gestures/gestures.js`
+16. `src/tafsir/tafsir-pages.js`
+17. `src/tafsir/tafsir.js`
+18. `src/downloads/downloads.js`
+19. `data/hadith.js`
+20. `src/tracker/tracker.js`
+21. `src/asma-ul-husna/asma-ul-husna.js`
+22. `src/ayah-audio/ayah-audio.js`
+23. `src/ayah-cards/ayah-cards.js`
+24. `src/tajweed/tajweed.js`
+25. `src/word-by-word/word-by-word.js`
+26. `src/hifz/hifz.js`
+27. `src/topics-dictionary/topics-dictionary.js`
+28. `src/surah-audio/surah-audio.js`
+29. `src/mushaf/mushaf.js`
+30. `src/prayer-times/prayer-times.js`
+31. `src/prayer-learn/prayer-learn.js`
+32. `src/qibla/qibla.js`
+33. `src/reminders/reminders.js`
+34. `src/hijri-calendar/hijri-calendar.js`
+35. `src/tasbih/tasbih.js`
+36. `src/dua/dua.js`
+37. `src/khatam-planner/khatam-planner.js`
+38. `src/home/home.js`
+39. `src/my-space/my-space.js`
+40. `src/saved/saved.js`
+41. `src/search/search.js`
+42. `src/backup-restore/backup-restore.js`
+43. `src/pwa/pwa.js`
+44. `src/library/library.js`
+45. `src/more-menu/more-menu.js`
+46. `src/cloud-sync/cloud-sync.js`
+47. `src/app-init/app-init.js`
 
-`js/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `js/apps.js` (`qxLoadDocs`) এটি লোড করে।
+`src/doqx/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `src/pwa/pwa.js` (`qxLoadDocs`) এটি লোড করে।
 
 ## Data & Content Sources
 
@@ -179,7 +221,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 2. কোনো rule বা function বদলাতে হলে যেখানে আছে সেখানেই বদলান। পুরোনোটা রেখে একই নামে নতুন যোগ করবেন না।
 3. CSS-এ `!important` ব্যবহার করবেন না। সব CSS variable-এর নাম `--qx-` দিয়ে শুরু হবে।
 4. `[NAME] start/end` marker, block-এর ক্রম এবং CSS/JavaScript-এর লোড-ক্রম বদলাবেন না। নতুন block যোগ করলে marker দিন। কোন ফাইলে কোন কোন block আছে, তা দেখতে `] start` সার্চ করুন।
-5. কোনো function বা `window.*` নাম বদলানোর আগে সব JS ফাইলে (বিশেষ করে `js/apps.js`-এ) খুঁজে দেখুন। বড় ডেটা তালিকা `data/` ফোল্ডারে রাখুন।
+5. কোনো function বা `window.*` নাম বদলানোর আগে সব JS ফাইলে (বিশেষ করে `src/` জুড়ে) খুঁজে দেখুন। বড় ডেটা তালিকা `data/` ফোল্ডারে রাখুন।
 6. ফাইলের নামের বড়-ছোট হাতের অক্ষর হুবহু মেলাতে হবে (GitHub Pages case-sensitive)।
 7. Feature-এর বাইরের কোড বদলাবেন না। Notification, location বা sensor user-এর স্পষ্ট অনুমতি ছাড়া চালু করা যাবে না।
 8. কুরআন ও হাদিসের কনটেন্ট উৎস উল্লেখসহ হতে হবে। উৎস দেখানো যায় না এমন কিছু যোগ করবেন না।
@@ -193,13 +235,14 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 ## Maintenance Notes
 
-* **`css/settings.css`:** `:root` block তিনটা ([FONTS-THEMES]-এ ১, [BASE]-এ ২) ইচ্ছা করেই আলাদা; মাঝখানে `[data-theme]` rule আছে, তাই ক্রম বদলাবেন না। Font-এর `url()` `../fonts/...` ধরে, তাই ফাইল `css/` ফোল্ডারেই থাকতে হবে। Fallback আছে কিন্তু CSS-এ সংজ্ঞা নেই এমন variable: `--qx-muted-color`, `--qx-soft-bg`, `--qx-light-mint-2`, `--qx-top-bar`। Settings panel-এর CSS `css/features.css`-এর `[SETTINGS]` অংশে, এই ফাইলে নয়।
-* **`css/features.css`:** `[TOOLS]` তারপর `[SETTINGS]`, এই ক্রম বদলাবেন না। কিছু selector `css/settings.css`-এও আছে; এই ফাইল পরে লোড হয় বলে সমান specificity-তে এখানকার rule জেতে, তাই বদলানোর আগে দুই ফাইলেই খুঁজুন। `.hero` দুইবার আছে; মাঝে landscape `@media` থাকায় একসাথে করলে cascade বদলে যায়। সমান specificity-র rule-এর ক্রম বদলাবেন না। `sw.js`-এর `CORE_ASSETS`-এ দুই CSS ফাইলই থাকতে হবে।
-* **Breakpoint:** শুধু এই মান চলবে: `max-width` ৩৬০, ৪২০, ৫৯৯; `min-width` ৬০০, ৯০০ ও ১২০০ (মাউসওয়ালা PC সাইডবার); `max-height` ৪৮০ (landscape)। `js/core.js`-এর `(max-width: 899px)` CSS-এর `min-width:900px`-এর সঙ্গে মেলে। নতুন মান যোগ করবেন না, এগুলোর একটা বেছে নিন।
-* **`js/apps.js`:** `DOMContentLoaded` হ্যান্ডলার এখানে; `js/core.js`-এর পরে লোড হয়, আর এর পরে `js/library.js`, `js/features.js`, `js/cloud-sync.js` ও `js/mushaf.js` লোড হয়। কিছু block ফাইল লোড হওয়ামাত্র চলে; তাদের ক্রম বদলাবেন না।
-* **`js/download-manager.js` ও `js/mushaf.js`:** দুটো ফাইলই নিজের CSS JS থেকে `<style>` হিসেবে বসায়, `css/` ফোল্ডারে নয়। `js/mushaf.js`-এর CSS-এ একই selector একাধিকবার আছে (পরের ব্লক আগেরটাকে override করে); এই ফাইলে নতুন rule যোগ না করে আগের rule edit করুন।
-* **`js/doqx.js`:** শুধু `window.QXDoc` প্রকাশ করে: `open({ file, handle, kind, library })`, `kinds`, `hasUnsaved()`, `version`; বাকি সব একটা IIFE-র ভেতরে। CSS শুধু `[DOQX-STYLES]`-এ থাকে, `<head>`-এ একবার বসে, `!important` নয়। Markdown শুধু DOM node ও `textContent` দিয়ে বানানো হয়; এই ফাইলে `innerHTML` ব্যবহার করবেন না। অফলাইনে প্রথমবার PDF খুলতে হলে `libs/`-এর ফাইলগুলো `sw.js`-এর asset তালিকায় থাকতে হবে।
-* **`data/hadith.js`:** ছোট সংকলনের package key: `nawawi`, `qudsi`, `short`, `masnun`, `shamail`। এর অনুবাদ-সেটিং function (`qxOpenHadithDisplaySettings`, `qxApplyHadithDisplay`) থাকে `js/quran.js`-এর `[CUSTOM-COPY + HADITH-TRANSLATION]` block-এ।
+* **লোডের ক্রম:** কিছু block ফাইল লোড হওয়ামাত্র চলে, আর কিছু ফাইল আগের ফাইলের function মুড়ে দেয়। নতুন ফাইল যোগ করলে `index.html`, `sw.js`-এর `CORE_ASSETS`, `update.json` ও `scripts/validate-repository-consistency.mjs`-এর তালিকায় যোগ করুন।
+* **CSS path:** `url()` ধরা হয় CSS ফাইলের নিজের ফোল্ডার থেকে। `src/<বিষয়>/` থেকে font-এর পথ `../../fonts/...`; `npm test` ভাঙা path ধরে।
+* **`src/styles/base.css`:** `:root` block তিনটা ইচ্ছা করেই আলাদা; মাঝখানে `[data-theme]` rule আছে, তাই ক্রম বদলাবেন না। Fallback আছে কিন্তু CSS-এ সংজ্ঞা নেই এমন variable: `--qx-muted-color`, `--qx-soft-bg`, `--qx-light-mint-2`, `--qx-top-bar`।
+* **CSS cascade:** Settings panel-এর CSS `src/settings/settings.css`-এ। কিছু selector একাধিক ফাইলে আছে; সমান specificity-তে পরে লোড হওয়া ফাইল জেতে, তাই বদলানোর আগে সব CSS ফাইলে খুঁজুন। `src/features/features.css`-এ `.hero` দুইবার আছে; মাঝে landscape `@media` থাকায় একসাথে করলে cascade বদলে যায়।
+* **Breakpoint:** শুধু এই মান চলবে: `max-width` ৩৬০, ৪২০, ৫৯৯; `min-width` ৬০০, ৯০০ ও ১২০০ (মাউসওয়ালা PC সাইডবার); `max-height` ৪৮০ (landscape)। `src/picker/picker.js`-এর `(max-width: 899px)` CSS-এর `min-width:900px`-এর সঙ্গে মেলে। নতুন মান যোগ করবেন না, এগুলোর একটা বেছে নিন।
+* **`src/downloads/downloads.js` ও `src/mushaf/mushaf.js`:** দুটো ফাইলই নিজের CSS JS থেকে `<style>` হিসেবে বসায়। `mushaf.js`-এর CSS-এ একই selector একাধিকবার আছে (পরের ব্লক আগেরটাকে override করে); নতুন rule যোগ না করে আগের rule edit করুন।
+* **`src/doqx/doqx.js`:** শুধু `window.QXDoc` প্রকাশ করে: `open({ file, handle, kind, library })`, `kinds`, `hasUnsaved()`, `version`; বাকি সব একটা IIFE-র ভেতরে। CSS শুধু `[DOQX-STYLES]`-এ থাকে, `<head>`-এ একবার বসে, `!important` নয়। Markdown শুধু DOM node ও `textContent` দিয়ে বানানো হয়; এই ফাইলে `innerHTML` ব্যবহার করবেন না। অফলাইনে প্রথমবার PDF খুলতে হলে `libs/`-এর ফাইলগুলো `sw.js`-এর asset তালিকায় থাকতে হবে।
+* **`data/hadith.js`:** ছোট সংকলনের package key: `nawawi`, `qudsi`, `short`, `masnun`, `shamail`। এর অনুবাদ-সেটিং function (`qxOpenHadithDisplaySettings`, `qxApplyHadithDisplay`) থাকে `src/ayah-cards/ayah-cards.js`-এ।
 * **`data/topics-dictionary.js`:** `QX_TOPICS`-এর ক্রমই serial; `QX_DICT150`-এর প্রতি সারিতে ৮টা আইটেম।
 * **`data/tafsir-groups.js`:** `"a-b"` = a থেকে b একটাই গুচ্ছ, `"a~b"` = প্রতিটা আয়াত আলাদা অংশ, `"a"` = একটা আয়াত। উৎস: spa5k/tafsir_api v1.2.3।
 

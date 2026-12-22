@@ -11,5 +11,5 @@ Terms of use stated by the corpus authors, in short:
 - The source (the Quranic Arabic Corpus) must be clearly named and a link to http://corpus.quran.com given.
 - The original copyright notice must stay with copies and with works derived from the data.
 
-The app shows the source name and link in the Topics screen (js/quran.js).
+The app shows the source name and link in the Topics screen (src/topics-dictionary/topics-dictionary.js).
 The original notice header is in the official download file; keep it with any copy of that file.
