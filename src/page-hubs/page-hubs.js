@@ -1,0 +1,71 @@
+/* [TOP-LEVEL-PAGES] start
+ * Five primary destinations. Existing feature modes remain intact as child pages.
+ */
+(function(){
+  function page(title, groups){
+    showOther(title);
+    var root=mk("div","qx-nm qx-top-page");
+    groups.forEach(function(group){
+      var section=mk("section","qx-home-group");
+      section.appendChild(mk("h2","qx-more-tools-divider",group.title));
+      var list=mk("div","qx-list qx-list-spaced qx-home-dashboard-grid");
+      group.items.forEach(function(item){
+        list.appendChild(qxRow(item.icon,item.title,item.sub,item.action));
+      });
+      section.appendChild(list); root.appendChild(section);
+    });
+    app.innerHTML=""; app.appendChild(root);
+  }
+  function go(mode){ setMode(mode); }
+  window.renderStudyHub=function(){
+    page("স্টাডি",[
+      {title:"অধ্যয়ন",items:[
+        {icon:"library_books",title:"হাদিস",sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ",action:function(){go("hadith");}},
+        {icon:"menu_book",title:"বই ও আর্টিকেল",sub:"বই, প্রবন্ধ ও নির্বাচিত লেখা",action:function(){go("books");}}
+      ]}
+    ]);
+  };
+  window.renderPrayerHub=function(){
+    page("নামাজ ও ক্যালেন্ডার",[
+      {title:"ইবাদত ও সময়",items:[
+        {icon:"mosque",title:"নামাজের সময়",sub:"সময়সূচি, কিবলা ও নামাজ শিক্ষা",action:function(){go("prayer");}},
+        {icon:"calendar_month",title:"হিজরি ক্যালেন্ডার",sub:"হিজরি তারিখ ও মাস",action:function(){go("hijri");}},
+        {icon:"i_dua",title:"দোয়া ও তাসবিহ",sub:"দোয়া পড়ুন ও তাসবিহ গণনা করুন",action:function(){go("dua");}},
+        {icon:"i_asma",title:"আসমাউল হুসনা",sub:"আল্লাহর সুন্দর নামসমূহ",action:function(){go("asma");}},
+        {icon:"nightlight",title:"রমজান",sub:"রোজা ও রমজানের আমল",action:function(){go("ramadan");}}
+      ]}
+    ]);
+  };
+  window.renderLibraryHub=function(){
+    page("লাইব্রেরি",[
+      {title:"আমার সংগ্রহ",items:[
+        {icon:"bookmark",title:"বুকমার্ক ও সংরক্ষিত",sub:"সংরক্ষিত আয়াত, হাদিস ও ফোল্ডার",action:function(){go("saved");}},
+        {icon:"edit_note",title:"নোট, হাইলাইট ও ইতিহাস",sub:"ব্যক্তিগত নোট, মার্কিং ও পাঠের ইতিহাস",action:function(){go("more");}},
+        {icon:"bar_chart",title:"আমল ট্র্যাকার",sub:"দৈনন্দিন আমলের অগ্রগতি",action:function(){go("tracker");}},
+        {icon:"library_books",title:"বই ও ফাইল",sub:"PDF, EPUB, TXT, Markdown ও অডিও",action:function(){go("library");}},
+        {icon:"calendar_month",title:"খতম প্ল্যান",sub:"কুরআন পড়ার পরিকল্পনা",action:function(){if(typeof window.renderKhatamPopup==="function")window.renderKhatamPopup();}}
+      ]}
+    ]);
+  };
+  window.renderSettingsHub=function(){
+    page("সেটিংস",[
+      {title:"অ্যাপ কাস্টমাইজ",items:[
+        {icon:"settings",title:"সকল সেটিংস",sub:"থিম, পাঠ, ফন্ট, অডিও ও নোটিফিকেশন",action:function(){
+          var button=document.querySelector('.g-menu-item[data-popup="settings"]');
+          if(button) button.click();
+        }},
+        {icon:"backup",title:"ব্যাকআপ ও রিস্টোর",sub:"নিজের ডেটা সংরক্ষণ ও পুনরুদ্ধার",action:function(){
+          if(typeof window.qxOpenBackupRestore==="function") window.qxOpenBackupRestore();
+          else { var b=document.querySelector('.g-menu-item[data-popup="settings"]'); if(b)b.click(); }
+        }},
+        {icon:"help",title:"ব্যবহার নির্দেশিকা",sub:"Quranix ব্যবহারের সহায়তা",action:function(){
+          var button=document.querySelector('.g-menu-item[data-popup="help"]'); if(button)button.click();
+        }},
+        {icon:"system_update",title:"অ্যাপ আপডেট",sub:"সর্বশেষ সংস্করণ পরীক্ষা",action:function(){
+          var button=document.getElementById("navUpdate"); if(button)button.click();
+        }}
+      ]}
+    ]);
+  };
+})();
+/* [TOP-LEVEL-PAGES] end */
