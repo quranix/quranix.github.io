@@ -20,7 +20,6 @@ on:
       - "manifest.json"
       - "sw.js"
       - "themes.json"
-      - "css/**"
       - "src/**"
       - "data/**"
       - "fonts/**"
@@ -50,7 +49,6 @@ on:
       - "manifest.json"
       - "sw.js"
       - "themes.json"
-      - "css/**"
       - "src/**"
       - "data/**"
       - "fonts/**"
@@ -138,7 +136,7 @@ jobs:
           const root = 'www';
           const mustExist = [
             'index.html', 'quran-data.js', 'manifest.json', 'sw.js', 'themes.json',
-            'css/library.css', 'src/downloads/downloads.js', 'src/pwa/pwa.js', 'src/doqx/doqx.js',
+            'src/library/library.css', 'src/downloads/downloads.js', 'src/pwa/pwa.js', 'src/doqx/doqx.js',
             'src/quran-reader/quran-reader.js', 'src/library/library.js', 'src/settings/settings.js',
             'libs/pdf.min.mjs', 'libs/pdf.worker.min.mjs',
             'libs/wasm/jbig2.wasm', 'libs/wasm/openjpeg.wasm', 'libs/wasm/qcms_bg.wasm',
