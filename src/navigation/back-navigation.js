@@ -2,6 +2,7 @@
  * Loaded after navigation.js (router) and before launch handlers/app-init.
  */
 
+/* ===========================================================================
  * [NAV-HISTORY] start - Reading navigation history (back stack)
  * =========================================================================== */
 (function(){
