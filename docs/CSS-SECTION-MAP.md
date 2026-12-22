@@ -1,9 +1,9 @@
 # CSS Section Map
 
 **Scope:** `index.html`-এ load হওয়া CSS-এর মধ্যে বড় দুইটি stylesheet: `src/features/features.css` এবং `src/styles/base.css`।
-**নীতি:** এই map source order ধরে তৈরি। একই feature-এর পরের override-কে মূল block থেকে আলাদা করে নতুন stylesheet-এ সরানো যাবে না, যদি না load order হুবহু সংরক্ষিত থাকে। এই ধাপে কোনো CSS rule সরানো বা পরিবর্তন করা হয়নি।
+**নীতি:** এই map source order ধরে তৈরি। একই feature-এর পরের override-কে মূল block থেকে আলাদা করে নতুন stylesheet-এ সরানো যাবে না, যদি না load order হুবহু সংরক্ষিত থাকে। একটি contiguous final shared-override block নতুন stylesheet-এ সরানো হয়েছে; exact source block ও load position যাচাই করা হয়েছে।
 
-## `src/features/features.css` — 1,533 lines
+## `src/features/features.css` — 1,474 lines
 
 | Lines | Section / content | Treatment |
 |---|---|---|
@@ -27,14 +27,20 @@
 | 1347–1412 | Asma-ul-Husna, Dua and Learn | Contiguous topic block; inspect cross-feature dependencies before extraction |
 | 1413–1462 | Hadith, topics and dictionary (later override pass) | Must remain later than 814–829 |
 | 1463–1475 | Settings panel (later override pass) | Must remain later than 830–859 |
-| 1476–1533 | Shared UI overrides (final cascade pass) and small responsive fixes | Keep last; moving it risks global regressions |
+
 
 ### `features.css` extraction decision
 
 - Do not merge each feature's early and late blocks into one new file: that would change their cascade position relative to shared UI and other features.
 - A future split may create separate *cascade-pass* files, loaded at the exact original positions, or extract a contiguous block without changing its relative position. The latter requires editing the stylesheet import list at the matching point.
 - The repeated topic sections are not automatically duplicate CSS. They are explicit later override passes.
-- No safe move is approved from line-range mapping alone. Declaration/context review and browser/PWA/APK regression are still required.
+- The former final block (old lines 1476–1533; 58 CSS lines) now lives in `src/features/features-shared-final.css`, loaded immediately after `features.css` and included in the Service Worker core asset list. Exact block equality and balanced braces were checked.
+- Remaining `features.css` sections and `base.css` still need further safe extraction. Browser/PWA/APK visual regression is not yet complete.
+
+## `src/features/features-shared-final.css` — 59 lines
+
+- Contains the exact former final shared-UI cascade pass from `features.css` (including its final responsive fixes).
+- Must remain loaded immediately after `features.css`; moving it later would change its order relative to the topic/final override layers.
 
 ## `src/styles/base.css` — 858 lines
 
