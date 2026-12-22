@@ -82,7 +82,7 @@
 
 ### `base.css` extraction decision
 
-- The P3/compass block (484–638) is not a single-feature block: `.p3-tabs` is consumed by Tasbih, Prayer Times and Prayer Learn; `.p3-card`/`.p3-grid` are used by Prayer Times and Qibla; `.compass-dial` has a later responsive override in `src/tasbih/tasbih.css`. Do not move this whole block into one feature stylesheet. Any future extraction must split by verified ownership and preserve the current `base.css`-before-feature-module cascade.
+- The P3/compass block (484–638) is not a single-feature block: `.p3-tabs` is consumed by Tasbih, Prayer Times and Prayer Learn; `.p3-card`/`.p3-grid` are used by Prayer Times and Qibla; `.compass-dial` has a later responsive override in `src/prayer-calendar/tasbih/tasbih.css`. Do not move this whole block into one feature stylesheet. Any future extraction must split by verified ownership and preserve the current `base.css`-before-feature-module cascade.
 - The Home tile rules (639–674) are contiguous but share the base cascade with grid-dropdown behavior; don't move them without checking their consumers and overrides.
 - The final 685–858 region mixes help, global font, popup, grid dropdown and close-button behavior; splitting by selector name alone is unsafe.
 - The base foundation (1–139 and 391–483) should not be moved merely to reduce line count.
@@ -100,7 +100,7 @@
 The former `src/styles/base.css` was divided at the original contiguous shared prayer-tools block. Load order in `index.html` preserves the exact original sequence:
 
 1. `src/styles/base.css` — foundational header, row, utility and global layout rules (former prefix).
-2. `src/prayer-tools/prayer-tools.css` — shared `.p3-*`, compass and `.switch-btn` rules (verbatim block).
+2. `src/prayer-calendar/prayer-tools/prayer-tools.css` — shared `.p3-*`, compass and `.switch-btn` rules (verbatim block).
 3. `src/styles/base-surfaces.css` — home tile, help, dropdown and popup surface rules (verbatim suffix).
 4. Existing `base-search.css`, `base-components.css` and `base-responsive.css` follow unchanged.
 

@@ -11,18 +11,18 @@
 - `src/styles/tokens.css` — font ও theme variables
 - `src/styles/base.css`, `base-search.css`, `base-components.css`, `base-responsive.css` — মূল source order বজায় রেখে base UI layers
 - `src/features/shared-ui.css`, `src/features/icon-map.css`, `src/features/features-shared-final.css`
-- `src/prayer-times/prayer-times.css`
-- `src/hijri-calendar/hijri-calendar.css`
-- `src/tasbih/tasbih.css`
-- `src/tracker/tracker.css`
-- `src/dua/dua.css`
-- `src/topics-dictionary/topics-dictionary.css`
+- `src/prayer-calendar/prayer-times/prayer-times.css`
+- `src/prayer-calendar/hijri-calendar/hijri-calendar.css`
+- `src/prayer-calendar/tasbih/tasbih.css`
+- `src/library/tracker/tracker.css`
+- `src/prayer-calendar/dua/dua.css`
+- `src/quran/topics-dictionary/topics-dictionary.css`
 - `src/settings/settings-panel.css`
 - `src/home/dashboard-editor.css`
 - `src/downloads/downloads.css`
 - `src/support/support.css`
 - `src/features/features.css`, `features-shared-final.css`, `features-topic-overrides.css`, `features-final-overrides.css` — মূল source order বজায় রাখা feature/cross-feature layers
-- `src/features/secondary.css`, `src/quran-reader/quran-reader.css`, `src/picker/picker.css`, `src/reminders/reminders.css`, `src/settings/settings.css`, `src/library/library.css`
+- `src/features/secondary.css`, `src/quran-reader/quran-reader.css`, `src/picker/picker.css`, `src/prayer-calendar/reminders/reminders.css`, `src/settings/settings.css`, `src/library/library.css`
 
 
 ## Latest duplicate scan (2026-12-22)
