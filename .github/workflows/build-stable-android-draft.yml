@@ -38,7 +38,7 @@ jobs:
           npx cap sync android
           test -s android/app/src/main/assets/public/index.html
           test -s android/app/src/main/assets/public/quran-data.js
-          test -s android/app/src/main/assets/public/src/downloads/downloads.js
+          test -s android/app/src/main/assets/public/src/library/downloads/downloads.js
 
       - name: Set up Java
         uses: actions/setup-java@v4
