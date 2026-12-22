@@ -21,7 +21,7 @@
     page("স্টাডি",[
       {title:"অধ্যয়ন",items:[
         {icon:"library_books",title:"হাদিস",sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ",action:function(){go("hadith");}},
-        {icon:"menu_book",title:"বই ও আর্টিকেল",sub:"বই, প্রবন্ধ ও নির্বাচিত লেখা",action:function(){go("books");}}
+        {icon:"menu_book",title:"বই ও আর্টিকেল",sub:"PDF, EPUB ও নিজের সংরক্ষিত পাঠযোগ্য ফাইল",action:function(){go("library");}}
       ]}
     ]);
   };
