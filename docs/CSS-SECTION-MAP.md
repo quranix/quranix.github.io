@@ -53,7 +53,7 @@
 
 ### `base.css` extraction decision
 
-- The P3/compass block (484–638) is the clearest contiguous candidate, but it must be checked against existing feature styles and the exact stylesheet load order before moving.
+- The P3/compass block (484–638) is not a single-feature block: `.p3-tabs` is consumed by Tasbih, Prayer Times and Prayer Learn; `.p3-card`/`.p3-grid` are used by Prayer Times and Qibla; `.compass-dial` has a later responsive override in `src/tasbih/tasbih.css`. Do not move this whole block into one feature stylesheet. Any future extraction must split by verified ownership and preserve the current `base.css`-before-feature-module cascade.
 - The Home tile rules (639–674) are contiguous but share the base cascade with grid-dropdown behavior; don't move them without checking their consumers and overrides.
 - The final 685–858 region mixes help, global font, popup, grid dropdown and close-button behavior; splitting by selector name alone is unsafe.
 - The base foundation (1–139 and 391–483) should not be moved merely to reduce line count.
@@ -62,5 +62,5 @@
 
 1. Inspect `index.html` stylesheet order and the existing CSS modules for the proposed P3/compass block.
 2. Trace every selector in a proposed block to its HTML/JS consumers and later overrides.
-3. If safe, move only one contiguous block and preserve its exact cascade position.
+3. If safe, move only one contiguous block and preserve its exact cascade position. The P3/compass block is currently rejected as a whole-block extraction candidate.
 4. Run the full static suite and inspect browser/PWA/APK layouts before marking the extraction complete.
