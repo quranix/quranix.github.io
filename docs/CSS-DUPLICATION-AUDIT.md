@@ -3,8 +3,8 @@
 **Status:** stylesheet inventory refresh করা হয়েছে; full declaration-level duplicate review এখনো অসম্পূর্ণ। Selector match-কে duplicate ধরে কোনো rule মোছা হয়নি।
 
 **Current base:** `main` (2026-12-22)  
-**Runtime scope:** `index.html`-এ load হওয়া ২৭টি stylesheet।  
-**Repository inventory:** মোট ২৮টি `.css` file; `surah/surah.css` এই `index.html`-এ load হয় না, তাই runtime cascade audit-এর বাইরে।
+**Runtime scope:** `index.html`-এ load হওয়া ৪৩টি stylesheet।  
+**Repository inventory:** মোট ৪৫টি `.css` file; এর মধ্যে ৪৩টি `index.html`-এ load হয়। বাকি ২টি runtime cascade-এর বাইরে।
 
 ## Current split
 
@@ -65,3 +65,12 @@
 - `features.css`-এ shared UI, Home/Prayer/Hijri/Tracker/Hadith/Settings এবং audio-player block একাধিক cascade pass-এ ছড়ানো; একই topic-এর পরের override পরে এসেছে। Topic ধরে block একত্র করলে source order বদলাতে পারে।
 - `base.css`-এ generic base, dialog/chips, list/card, grid-dropdown এবং button/help block আছে; এর কিছু অংশ ইতিমধ্যে `base-search.css`, `base-components.css` ও `base-responsive.css`-এ আলাদা হয়েছে।
 - তাই পরবর্তী split কেবল contiguous block-এ করা যাবে এবং `index.html`-এ split files-এর অবস্থান original source order-এর ঠিক জায়গায় রাখতে হবে। Browser/PWA/APK visual regression ছাড়া cascade-sensitive extraction merge করা হবে না।
+
+
+## Latest module split (2026-12-22)
+
+- `src/home/home-layout.css` added for the contiguous Home hero/dashboard block. It is loaded immediately after `features.css` to preserve the former cascade position.
+- `src/navigation/launch-handlers.js` added for PWA manifest shortcuts, public Surah deep links and share-target handling. It is loaded immediately after `navigation.js` and before `app-init.js`.
+- Runtime stylesheet inventory is now 43; repository CSS inventory is 45. The duplicate-selector audit conclusions were not changed by this file move.
+- No CSS declarations were deleted or consolidated. No service-worker or update-manifest files were changed in this pass.
+- JS syntax checks, CSS brace-balance checks, stylesheet/script load-order checks and launch-handler reference checks passed. Browser/PWA/APK regression remains pending.
