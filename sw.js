@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r38';
+const CACHE = 'quranix-v2.0.390-r39';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -123,6 +123,7 @@ const CORE_ASSETS = [
   './src/quran/tafsir/tafsir-pages.js',
   './src/quran/tafsir/tafsir.js',
   './src/library/downloads/downloads.js',
+  './data/hadith-data.js',
   './src/study/hadith/hadith.js',
   './src/library/tracker/tracker.js',
   './src/quran/asma-ul-husna/asma-ul-husna.js',
@@ -135,9 +136,11 @@ const CORE_ASSETS = [
   './src/quran/surah-audio/surah-audio.js',
   './src/quran/mushaf/mushaf.js',
   './src/prayer-calendar/prayer-times/prayer-times.js',
+  './data/prayer-learn-data.js',
   './src/prayer-calendar/prayer-learn/prayer-learn.js',
   './src/prayer-calendar/qibla/qibla.js',
   './src/prayer-calendar/reminders/reminders.js',
+  './data/hijri-events-data.js',
   './src/prayer-calendar/hijri-calendar/hijri-calendar.js',
   './src/prayer-calendar/tasbih/tasbih.js',
   './src/prayer-calendar/dua/dua.js',

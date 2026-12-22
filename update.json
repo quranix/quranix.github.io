@@ -9,8 +9,12 @@
       "bytes": 29349
     },
     {
+      "url": "./data/hadith-data.js",
+      "bytes": 63480
+    },
+    {
       "url": "./src/study/hadith/hadith.js",
-      "bytes": 138311
+      "bytes": 74927
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -146,7 +150,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 46235
+      "bytes": 46379
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -305,8 +309,12 @@
       "bytes": 5587
     },
     {
+      "url": "./data/hijri-events-data.js",
+      "bytes": 12552
+    },
+    {
       "url": "./src/prayer-calendar/hijri-calendar/hijri-calendar.js",
-      "bytes": 28499
+      "bytes": 15927
     },
     {
       "url": "./src/home/dashboard-editor.css",
@@ -385,8 +393,12 @@
       "bytes": 25245
     },
     {
+      "url": "./data/prayer-learn-data.js",
+      "bytes": 20488
+    },
+    {
       "url": "./src/prayer-calendar/prayer-learn/prayer-learn.js",
-      "bytes": 27407
+      "bytes": 7030
     },
     {
       "url": "./src/prayer-calendar/prayer-times/prayer-times-early-pass.css",
@@ -542,14 +554,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 22983
+      "bytes": 23076
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12304283,
+  "size_bytes": 12304707,
   "manifest_version": 2,
   "platforms": {
     "browser": {
