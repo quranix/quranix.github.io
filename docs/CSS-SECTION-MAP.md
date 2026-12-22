@@ -115,7 +115,7 @@ The page-specific header controls IIFE was also extracted verbatim from the end 
 - `home-layout.css` is loaded immediately after `features.css`, the same cascade position as the extracted block. The remaining splash/responsive rules stay in `features.css`.
 - Original PWA launch block (manifest shortcuts, Surah deep links and share target; 118 lines including section markers) moved to `src/navigation/launch-handlers.js`.
 - `launch-handlers.js` is loaded immediately after `navigation.js` and before `app-init.js`, which calls the three launch handlers. No handler logic was duplicated.
-- The navigation module now retains routing, navigation history, back handling, Android back handling and bars auto-hide behavior.
+- `navigation.js` retains routing, Android hardware-back handling and bars auto-hide; history and in-app Back handling live in `back-navigation.js`.
 - During the extraction work, `sw.js` and `update.json` were left untouched; after the file moves were complete, both were refreshed once in the final cache/manifest pass. The cache revision is now `r35`.
 - Static syntax and source-order checks passed. Browser/PWA/APK visual regression remains pending.
 
