@@ -1,0 +1,100 @@
+/* ---------- Tracker, khatam & reading goal ---------- */
+
+.khatam-card {
+  background: var(--qx-card-bg);
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  padding: calc(14px * var(--qx-scale));
+  margin: 10px 0;
+  cursor: pointer;
+}
+
+.khatam-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--qx-fs-md);
+  margin: 4px 0;
+}
+
+.khatam-setup label {
+  font-size: var(--qx-fs-sm);
+  color: var(--qx-meta-color);
+  display: block;
+  margin: 10px 0 4px;
+}
+
+.khatam-dots {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+.khatam-dot {
+  width: 28px;
+  height: calc(30px * var(--qx-scale));
+  border-radius: 50%;
+  border: 1px solid var(--qx-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--qx-fs-xs);
+  background: var(--qx-card-bg);
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.khatam-dot.today {
+  box-shadow: 0 0 0 2px var(--qx-main-color);
+}
+
+.qx-tracker-home-card { position:relative; padding-bottom:42px; }
+
+.qx-tracker-open-label { color:var(--qx-main-color); font-weight:700; }
+
+.qx-tracker-card-edit { position:absolute; right:10px; bottom:12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-card-bg); color:var(--qx-text-color); padding:5px 10px; font:inherit; font-size:var(--qx-fs-xs); cursor:pointer; }
+
+.asma-card .trk-mini {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.khatam-dot.ticked {
+  font-weight: 700;
+}
+
+.khatam-dot.ticked::after {
+  content: "\2713";
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: calc(9px * var(--qx-scale));
+  line-height: 1;
+  background: var(--qx-card-bg);
+  color: var(--qx-main-color);
+  border: 1px solid var(--qx-border-accent);
+}
+
+.trk-mini {
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-xs);
+}
+
+.trk-bars { display: flex; align-items: flex-end; gap: 8px; height: 96px; margin: 0 0 6px; }
+
+.trk-bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; min-width: 0; }
+
+.trk-bar-col { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+
+html[data-theme="dark"] .trk-cat {
+  box-shadow: 0 1px 8px rgba(0,0,0,.2);
+}
+

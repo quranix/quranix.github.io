@@ -1,0 +1,92 @@
+/* Cascade pass from features.css; keep this exact load position. */
+
+/* Ayah audio player (#audioBar): styled completely separately from the full audio Quran player (.qx-fa-*) */
+/* 1) Background: a single solid surface, so the ayah cards behind it no longer show through */
+.audio-bar,
+[data-theme="dark"] .audio-bar {
+  background: color-mix(in srgb, var(--qx-main-color) 12%, var(--qx-card-bg));
+  border-top: 1px solid var(--qx-border-accent-mid);
+  box-shadow: 0 -6px 18px rgba(0,0,0,.18);
+}
+
+.qx-row {
+  border: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: var(--qx-gap);
+  width: 100%;
+  padding: var(--qx-item-padding);
+  min-height: var(--qx-item-min-height);
+  text-align: left;
+  background: none;
+  color: var(--qx-text-color);
+  cursor: pointer;
+  border-top: 1px solid var(--qx-border);
+}
+
+.qx-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--qx-pad-xl);
+  text-align: center;
+}
+
+.qx-fa-player {
+  text-align: center;
+  min-height: min(680px,calc(100svh - 220px));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--qx-border-accent-subtle);
+  background: linear-gradient(180deg,color-mix(in srgb,var(--qx-main-color) 8%,var(--qx-card-bg)),var(--qx-card-bg));
+  border-radius: 20px;
+  padding: 16px 14px 14px;
+  box-shadow: 0 7px 22px rgba(10,74,58,.07);
+}
+
+.qx-fa-empty {
+  text-align: center;
+  color: var(--qx-meta-color);
+  padding: 20px;
+}
+
+@media (max-height:480px) and (orientation:landscape){
+body .audio-bar.with-nav {
+    bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+
+.ww-sheet .ww-detail {
+    gap: 8px;
+    padding: 12px 8px;
+  }
+
+}
+
+/* 2) Top row, time row and control row are parts of one surface, not separate colored bars */
+.audio-bar .audio-top-row,
+[data-theme="dark"] .audio-bar .audio-top-row {
+  background: transparent;
+  color: var(--qx-text-color);
+  border-bottom: 0;
+  padding: 12px 12px 4px;
+}
+
+@media (max-width: 420px){
+.header-btn svg {
+    width: calc(20px * var(--qx-scale));
+    height: calc(20px * var(--qx-scale));
+  }
+
+.qx-fa-player {
+    padding: 16px 12px 12px;
+  }
+
+}
+
+@media(max-width:420px){
+.qx-fa-player {min-height:min(680px,calc(100svh - 205px));padding:14px 12px 12px}
+
+}

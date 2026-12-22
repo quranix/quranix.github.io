@@ -1,0 +1,49 @@
+/* ---------- Dashboard editor & gestures ---------- */
+
+/* ===== Customize dashboard (Home and More pages) ===== */
+.qx-de-ov {
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.35);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  z-index:130;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+}
+
+.qx-de-grip i {
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:var(--qx-c-meta);
+}
+
+.qx-ptr {
+  position: fixed;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  border: 1px solid var(--qx-border);
+  border-radius: 50%;
+  background: var(--qx-card-bg);
+  color: var(--qx-main-color);
+  box-shadow: var(--qx-shadow);
+  opacity: 0;
+  transform: translateY(-70px);
+  pointer-events: none;
+}
+
+.qx-de-ttl p {
+  margin:4px 0 0;
+  font-size:13px;
+  color:var(--qx-meta-color);
+  line-height:1.3;
+}
+

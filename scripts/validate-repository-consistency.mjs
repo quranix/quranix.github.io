@@ -9,9 +9,46 @@ const fail = (message) => errors.push(message);
 const read = (file) => readFile(path.join(root, file), "utf8");
 
 const expectedStyles = [
-  "css/settings.css",
-  "css/features.css",
-  "css/library.css"
+  "src/styles/tokens.css",
+  "src/styles/base.css",
+  "src/styles/base-search.css",
+  "src/styles/base-components.css",
+  "src/styles/base-responsive.css",
+  "src/quran-reader/quran-reader.css",
+  "src/picker/picker.css",
+  "src/features/shared-ui.css",
+  "src/features/icon-map.css",
+  "src/prayer-times/prayer-times.css",
+  "src/hijri-calendar/hijri-calendar.css",
+  "src/tasbih/tasbih.css",
+  "src/tracker/tracker.css",
+  "src/dua/dua.css",
+  "src/topics-dictionary/topics-dictionary.css",
+  "src/settings/settings-panel.css",
+  "src/home/dashboard-editor.css",
+  "src/downloads/downloads.css",
+  "src/support/support.css",
+  "src/features/features.css",
+  "src/home/home-early-pass.css",
+  "src/prayer-times/prayer-times-early-pass.css",
+  "src/hijri-calendar/hijri-calendar-early-pass.css",
+  "src/tracker/tracker-early-pass.css",
+  "src/topics-dictionary/topics-dictionary-early-pass.css",
+  "src/settings/settings-early-pass.css",
+  "src/gestures/gestures-early-pass.css",
+  "src/features/features-shared-second-pass.css",
+  "src/ayah-audio/ayah-audio.css",
+  "src/home/home-late-pass.css",
+  "src/features/features-tail-overrides.css",
+  "src/features/features-asma-dua-pass.css",
+  "src/features/features-hadith-settings-pass.css",
+  "src/features/features-shared-final.css",
+  "src/features/features-topic-overrides.css",
+  "src/features/features-final-overrides.css",
+  "src/reminders/reminders.css",
+  "src/settings/settings.css",
+  "src/features/secondary.css",
+  "src/library/library.css",
 ];
 
 const expectedScripts = [
@@ -74,6 +111,15 @@ function compareOrder(label, actual, expected) {
   }
   pass(label + " order is correct (" + actual.length + " entries)");
   return true;
+}
+
+// Every url() in a stylesheet resolves from that file's own folder.
+for (const style of expectedStyles) {
+  for (const [, url] of (await read(style)).matchAll(/url\(\s*["']?([^"')]+)/g)) {
+    if (/^(data:|https?:|#)/.test(url)) continue;
+    const target = path.join(path.dirname(style), url.split(/[?#]/)[0]);
+    await access(path.join(root, target)).catch(() => fail(style + " has a broken url(): " + url));
+  }
 }
 
 function readSwArray(source, name) {

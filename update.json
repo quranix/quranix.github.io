@@ -146,7 +146,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 43061
+      "bytes": 45462
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -214,11 +214,19 @@
     },
     {
       "url": "./src/doqx/doqx.js",
-      "bytes": 93095
+      "bytes": 93620
+    },
+    {
+      "url": "./src/downloads/downloads.css",
+      "bytes": 532
     },
     {
       "url": "./src/downloads/downloads.js",
       "bytes": 124360
+    },
+    {
+      "url": "./src/dua/dua.css",
+      "bytes": 1895
     },
     {
       "url": "./src/dua/dua.js",
@@ -229,12 +237,72 @@
       "bytes": 3837
     },
     {
+      "url": "./src/features/features-final-overrides.css",
+      "bytes": 16931
+    },
+    {
+      "url": "./src/features/features-shared-final.css",
+      "bytes": 1341
+    },
+    {
+      "url": "./src/features/features-topic-overrides.css",
+      "bytes": 23588
+    },
+    {
       "url": "./src/features/features.css",
-      "bytes": 125939
+      "bytes": 14870
+    },
+    {
+      "url": "./src/home/home-early-pass.css",
+      "bytes": 867
+    },
+    {
+      "url": "./src/prayer-times/prayer-times-early-pass.css",
+      "bytes": 280
+    },
+    {
+      "url": "./src/hijri-calendar/hijri-calendar-early-pass.css",
+      "bytes": 1084
+    },
+    {
+      "url": "./src/tracker/tracker-early-pass.css",
+      "bytes": 440
+    },
+    {
+      "url": "./src/topics-dictionary/topics-dictionary-early-pass.css",
+      "bytes": 421
+    },
+    {
+      "url": "./src/settings/settings-early-pass.css",
+      "bytes": 732
+    },
+    {
+      "url": "./src/gestures/gestures-early-pass.css",
+      "bytes": 243
+    },
+    {
+      "url": "./src/features/features-shared-second-pass.css",
+      "bytes": 3020
+    },
+    {
+      "url": "./src/ayah-audio/ayah-audio.css",
+      "bytes": 2304
+    },
+    {
+      "url": "./src/home/home-late-pass.css",
+      "bytes": 2600
+    },
+    {
+      "url": "./src/features/icon-map.css",
+      "bytes": 909
     },
     {
       "url": "./src/features/secondary.css",
       "bytes": 21693
+    },
+    {
+      "url": "./src/features/shared-ui.css",
+      "bytes": 6637
     },
     {
       "url": "./src/gestures/gestures.js",
@@ -245,8 +313,16 @@
       "bytes": 4690
     },
     {
+      "url": "./src/hijri-calendar/hijri-calendar.css",
+      "bytes": 5587
+    },
+    {
       "url": "./src/hijri-calendar/hijri-calendar.js",
       "bytes": 28499
+    },
+    {
+      "url": "./src/home/dashboard-editor.css",
+      "bytes": 969
     },
     {
       "url": "./src/home/home.js",
@@ -258,11 +334,11 @@
     },
     {
       "url": "./src/library/library.css",
-      "bytes": 13409
+      "bytes": 15378
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 68560
+      "bytes": 72487
     },
     {
       "url": "./src/list-ui/list-ui.js",
@@ -270,7 +346,7 @@
     },
     {
       "url": "./src/more-menu/more-menu.js",
-      "bytes": 71560
+      "bytes": 71281
     },
     {
       "url": "./src/mushaf/mushaf.js",
@@ -282,7 +358,7 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 47928
+      "bytes": 48857
     },
     {
       "url": "./src/permissions/permissions.js",
@@ -290,7 +366,7 @@
     },
     {
       "url": "./src/picker/picker.css",
-      "bytes": 9185
+      "bytes": 9195
     },
     {
       "url": "./src/picker/picker.js",
@@ -301,12 +377,16 @@
       "bytes": 27407
     },
     {
+      "url": "./src/prayer-times/prayer-times.css",
+      "bytes": 9104
+    },
+    {
       "url": "./src/prayer-times/prayer-times.js",
       "bytes": 51024
     },
     {
       "url": "./src/pwa/pwa.js",
-      "bytes": 51413
+      "bytes": 52767
     },
     {
       "url": "./src/qibla/qibla.js",
@@ -314,11 +394,15 @@
     },
     {
       "url": "./src/quran-reader/quran-reader.css",
-      "bytes": 47280
+      "bytes": 47145
     },
     {
       "url": "./src/quran-reader/quran-reader.js",
       "bytes": 72045
+    },
+    {
+      "url": "./src/reminders/reminders.css",
+      "bytes": 4919
     },
     {
       "url": "./src/reminders/reminders.js",
@@ -333,16 +417,40 @@
       "bytes": 3100
     },
     {
+      "url": "./src/settings/settings-panel.css",
+      "bytes": 5519
+    },
+    {
       "url": "./src/settings/settings.css",
-      "bytes": 30077
+      "bytes": 30043
     },
     {
       "url": "./src/settings/settings.js",
       "bytes": 45388
     },
     {
+      "url": "./src/styles/base-components.css",
+      "bytes": 20316
+    },
+    {
+      "url": "./src/styles/base-responsive.css",
+      "bytes": 6968
+    },
+    {
+      "url": "./src/styles/base-search.css",
+      "bytes": 7319
+    },
+    {
       "url": "./src/styles/base.css",
-      "bytes": 63079
+      "bytes": 17859
+    },
+    {
+      "url": "./src/styles/tokens.css",
+      "bytes": 10610
+    },
+    {
+      "url": "./src/support/support.css",
+      "bytes": 382
     },
     {
       "url": "./src/surah-audio/surah-audio.js",
@@ -361,6 +469,10 @@
       "bytes": 5083
     },
     {
+      "url": "./src/tasbih/tasbih.css",
+      "bytes": 4030
+    },
+    {
       "url": "./src/tasbih/tasbih.js",
       "bytes": 7110
     },
@@ -369,8 +481,16 @@
       "bytes": 9595
     },
     {
+      "url": "./src/topics-dictionary/topics-dictionary.css",
+      "bytes": 6247
+    },
+    {
       "url": "./src/topics-dictionary/topics-dictionary.js",
       "bytes": 14013
+    },
+    {
+      "url": "./src/tracker/tracker.css",
+      "bytes": 2377
     },
     {
       "url": "./src/tracker/tracker.js",
@@ -386,14 +506,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 20695
+      "bytes": 22059
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12289987,
+  "size_bytes": 12293490,
   "manifest_version": 2,
   "platforms": {
     "browser": {

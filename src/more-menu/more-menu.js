@@ -47,10 +47,6 @@
     gridBtn.setAttribute('aria-expanded', 'true');
   };
   window.addEventListener('resize', function(){ if(dd.classList.contains('open')) positionDropdown(); }, {passive:true});
-  const headerSearchBtn = document.getElementById('headerSearchBtn');
-  if(headerSearchBtn){
-    headerSearchBtn.onclick=function(e){ e.stopPropagation(); if(typeof openPopup==='function') openPopup('search'); else if(window.openGridPopup) window.openGridPopup('search'); };
-  }
   const headerQuranSettingsBtn = document.getElementById("headerQuranSettingsBtn");
   if(headerQuranSettingsBtn){
     headerQuranSettingsBtn.onclick = function(e){

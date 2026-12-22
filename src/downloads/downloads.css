@@ -1,0 +1,27 @@
+/* ---------- Downloads & file manager ---------- */
+
+#dlBar .dl-txt small {
+  color: var(--qx-meta-color);
+  display: block;
+}
+
+.dl-btn {
+  border: 1px solid var(--qx-border);
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.dl-btn.ghost {
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+}
+

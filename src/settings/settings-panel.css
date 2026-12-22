@@ -1,0 +1,220 @@
+/* ---------- Themes & theme picker ---------- */
+
+.qx-theme-new {position:absolute;top:6px;left:6px;padding:2px 9px;border-radius:999px;background:var(--qx-main-color);color:var(--qx-on-main,var(--qx-c-white));font-size:11px;font-weight:700;line-height:1.5;}
+
+html[data-qx-theme]:not([data-qx-flat]) .home-tile,
+html[data-qx-theme]:not([data-qx-flat]) .set-row { background:var(--qx-card-bg); }
+
+/* ---------- Settings panel ---------- */
+
+/* tools-settings.css — tools + settings styles (+ later order-sensitive patches). Must be linked LAST: these rules override earlier files. */
+/* ==========================================================
+   Tools + Settings (kept inline in index.html)
+   Sections are grouped by feature. The "later patches" part keeps
+   its original order on purpose: those rules override earlier ones
+   (including rules now in base.css / txt-audio.css).
+   ========================================================== */
+.settings-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(4px * var(--qx-scale)) calc(12px * var(--qx-scale)) calc(10px * var(--qx-scale));
+  background-color: var(--qx-card-bg);
+  background-image: linear-gradient(var(--qx-tile-bg), var(--qx-tile-bg));
+  border-bottom: 1px solid var(--qx-border);
+}
+
+/* Dedicated settings sub-pages; original settings sections remain in place. */
+
+.qx-settings-page-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 10px;
+  padding: 12px 0 calc(8px + env(safe-area-inset-bottom));
+  margin-top: 10px;
+  background: var(--qx-tile-bg);
+}
+
+.qx-settings-card {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.qx-settings-card.qx-row,
+.g-menu-item.qx-settings-card {
+  min-height: calc(68px * var(--qx-scale));
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+}
+
+.qx-settings-links .qx-row:first-child {
+  border-top: 1px solid var(--qx-border);
+}
+
+summary.set-title {
+  list-style: none;
+  cursor: pointer;
+  min-height: calc(68px * var(--qx-scale));
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  border-radius: 0;
+  box-sizing: border-box;
+  transition: background-color .18s ease;
+}
+
+summary.set-title::after {
+  content: "";
+  flex-shrink: 0;
+  width: calc(8px * var(--qx-scale));
+  height: calc(8px * var(--qx-scale));
+  margin: 0 calc(6px * var(--qx-scale)) 0 auto;
+  border-right: 2px solid var(--qx-meta-color);
+  border-bottom: 2px solid var(--qx-meta-color);
+  transform: rotate(45deg);
+  transition: transform .2s ease;
+}
+
+.set-title .ms,
+.set-ico {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(24px * var(--qx-scale));
+  height: calc(24px * var(--qx-scale));
+  color: var(--qx-main-color);
+  font-size: calc(24px * var(--qx-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+.set-stepper button:hover{
+  background: var(--qx-main-soft);
+  color: var(--qx-main-color);
+}
+}
+
+.set-stepper button:focus-visible {
+  outline: 2px solid var(--qx-main-color);
+  outline-offset: -2px;
+}
+
+.set-switch {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: calc(42px * var(--qx-scale));
+  height: calc(26px * var(--qx-scale));
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color .22s ease;
+  background: var(--qx-border);
+}
+
+.set-switch:focus-visible {
+  outline: 2px solid var(--qx-main-color);
+  outline-offset: 2px;
+}
+
+/* Compact choice controls use the same row/card language as the grid menu. */
+.settings-body .set-row {
+  gap: 8px;
+  margin: 0 0 calc(8px * var(--qx-scale));
+  padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
+}
+
+.set-choice-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 28%;
+  width: 28%;
+  min-width: 96px;
+  max-width: 36%;
+  margin-left: auto;
+}
+
+.set-choice-value small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.g-settings-panel {
+  color: var(--qx-text-color);
+  text-align: left;
+}
+
+#gridDropdown.g-settings-view > :not(.g-settings-panel) {
+  display: none;
+}
+
+.set-stepper button {
+  min-width: calc(48px * var(--qx-scale));
+  min-height: calc(42px * var(--qx-scale));
+  padding: 0 calc(10px * var(--qx-scale));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--qx-text-color);
+  font-size: var(--qx-fs-lg);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+@media(max-width:599px){
+.surah-item .ar-name {
+    font-size: var(--qx-fs-xl);
+  }
+
+body.inside-page .ayah .no {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+body.inside-page .ayah .no > .ayah-number {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+}
+
+/* Settings panel and grid navigation cards share one class */
+.qx-settings-card,
+.g-menu-item.qx-settings-card,
+.g-menu-item {
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+}
+
+.qx-settings-card.qx-row {
+  min-height: calc(68px * var(--qx-scale));
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+}
+
+.set-ico .ms {
+  font-size: 1em;
+}
+
+.g-menu-item[data-popup="settings"] {
+  margin-top: 4px;
+  padding-top: calc(12px * var(--qx-scale));
+}
+
+.qx-seg button.on {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+}
+
+.qx-font-option .ms { color: var(--qx-main-color); }
+

@@ -1,0 +1,67 @@
+/* ---------- Icon font glyph map ---------- */
+
+.ms.qi[data-i="asma"] {
+  --qi-o: "\e800";
+  --qi-s: "\e825";
+}
+
+.ms.qi[data-i="quran"] {
+  --qi-o: "\e851";
+  --qi-s: "\e851";
+}
+
+.ms.qi[data-i="hadith"] {
+  --qi-o: "\e815";
+  --qi-s: "\e82f";
+}
+
+.ms.qi[data-i="mosque"] {
+  --qi-o: "\e839";
+  --qi-s: "\e830";
+}
+
+.ms.qi[data-i="learn"] {
+  --qi-o: "\e81b";
+  --qi-s: "\e83b";
+}
+
+.ms.qi[data-i="dua"] {
+  --qi-o: "\e817";
+  --qi-s: "\e835";
+}
+
+.ms.qi[data-i="tasbih"] {
+  --qi-o: "\e84a";
+  --qi-s: "\e83f";
+}
+
+.ms.qi[data-i="ramadan"] {
+  --qi-o: "\e81c";
+  --qi-s: "\e82a";
+}
+
+.ms.qi[data-i="kalima"] {
+  --qi-o: "\e847";
+  --qi-s: "\e843";
+}
+
+.ms.qi[data-i="hajj"] {
+  --qi-o: "\e810";
+  --qi-s: "\e829";
+}
+
+.ms.qi[data-i="zakat"] {
+  --qi-o: "\e848";
+  --qi-s: "\e845";
+}
+
+.ms.qi[data-i="qibla"] {
+  --qi-o: "\e854";
+  --qi-s: "\e854";
+}
+
+.ms.qi[data-i="hijri"] {
+  --qi-o: "\e806";
+  --qi-s: "\e806";
+}
+

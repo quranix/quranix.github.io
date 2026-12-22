@@ -304,7 +304,7 @@
 
 /* [QX-PICKER] end */
 
-/* [SURAH-AYAH-PICKER] start - two-column picker built by QXPicker.openSurahAyah in js/core.js */
+/* [SURAH-AYAH-PICKER] start - two-column picker built by QXPicker.openSurahAyah in src/picker/picker.js */
 .qx-sa .qx-picker-panel,
 .qx-sa .qx-picker-panel:focus-visible { height: min(72vh, 540px); outline: 0; }
 .qx-sa-tag { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; min-height: 40px; margin: 0 0 8px; padding: 0 12px; border: 1px solid var(--qx-border, var(--qx-c-line)); border-radius: 12px; background: transparent; color: var(--qx-main-color); font: inherit; text-align: start; cursor: pointer; }

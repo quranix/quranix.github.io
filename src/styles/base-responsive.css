@@ -1,0 +1,260 @@
+/* [MEDIA (max-width: 599px)] start */
+@media (max-width: 599px) {
+html:not([data-reduced-motion]) nav button[data-m="more"]:not(.on) b {
+    animation: qxMorePulse 2.4s ease-in-out infinite;
+  }
+}
+
+/* [MEDIA (max-width: 599px)] end */
+/* [MEDIA (max-width: 599px)] start */
+@media (max-width: 599px) {
+#controls {
+    width: calc(100vw - 24px);
+    max-height: 84vh;
+    padding: calc(16px * var(--qx-scale));
+    border-radius: var(--qx-radius-lg);
+  }
+#gridDropdown {
+    width: min(360px, calc(100vw - 24px));
+    right: 12px;
+  }
+#gridPopupBox, #gridPopupBox.wide {
+    width: calc(100vw - 20px);
+    padding: calc(16px * var(--qx-scale));
+  }
+}
+
+/* [MEDIA (max-width: 599px)] end */
+/* [MEDIA (prefers-reduced-motion: reduce)] start */
+@media (prefers-reduced-motion: reduce) {
+*, *::before, *::after {
+    animation-duration: .01ms;
+    animation-iteration-count: 1;
+    transition-duration: .01ms;
+  }
+.p3-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width:599px){
+body.inside-page main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+body.inside-page .icon-btn,body.inside-page .star {
+    min-width: calc(40px * var(--qx-scale));
+    min-height: calc(40px * var(--qx-scale));
+  }
+}
+
+/* [MEDIA media(max-width:599px)] end */
+/* [MEDIA media(min-width:600px) and (max-height:560px)] start */
+@media(min-width:600px) and (max-height:560px) {
+#gridPopupBox {
+    max-height: 90vh;
+  }
+}
+
+/* [MEDIA (min-width:600px)] end */
+/* [MEDIA (min-width:600px)] start */
+@media (min-width:600px) {
+#app {
+    display: block;
+  }
+.modal-content {
+    padding: calc(24px * var(--qx-scale));
+  }
+.p3-card {
+    padding: calc(18px * var(--qx-scale));
+  }
+}
+
+/* [MEDIA (min-width: 900px)] end */
+/* [MEDIA (max-height: 480px) and (orientation: landscape)] start */
+@media (max-height: 480px) and (orientation: landscape) {
+nav::after {
+    display: none;
+  }
+nav::before {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+nav button[data-m="quran"] b {
+    transform: none;
+  }
+}
+
+/* [MEDIA (max-height: 480px) and (orientation: landscape)] end */
+/* Home / More menu: separate roles */
+/* ===== Page toolbar and card view (Home and More): qxPageTools in apps.js ===== */
+.qx-page-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+
+.qx-tool-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--qx-border);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+}
+
+/* 44px touch area around the 36px button */
+.qx-tool-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+/* With a date, the icon is a drawn calendar: thick top, two rings, date inside */
+
+/* ===== Gestures: pull to refresh, double-tap effect, settings hint ===== */
+body.qx-g-ptr {
+  overscroll-behavior-y: contain;
+}
+
+/* [ANIMATION qxPtrSpin] start */
+@keyframes qxPtrSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* [ANIMATION qxPtrSpin] end */
+/* [ANIMATION qxDblPulse] start */
+@keyframes qxDblPulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--qx-main-color) 55%, transparent); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}
+
+/* [ANIMATION qxDblPulse] end */
+
+/* Small size setting: scale fix */
+html[data-size="small"] {
+  --qx-scale: 1.04;
+}
+
+html[data-size="medium"] {
+  --qx-scale: 1.12;
+}
+
+html[data-size="lite"] {
+  --qx-scale: 1.20;
+}
+
+html[data-size="lite"] .g-menu-item,
+html[data-size="lite"] .g-quick-btn,
+html[data-size="lite"] .home-quick-btn,
+html[data-size="lite"] .home-tile {
+  min-height: var(--qx-btn-h);
+}
+
+/* [CLASS qx-g-*] start */
+
+[data-theme="dark"] .g-menu-item + .g-menu-item {
+  border-top-color: rgba(255,255,255,.08);
+}
+
+.qx-saved-act {
+  padding: 8px 4px 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.qx-saved-act .qx-link {white-space:nowrap;}
+
+body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:center;justify-content:center;}
+
+:root {--qx-banner-bg:linear-gradient(118deg,#0a6044 0%,#07513f 52%,#063b35 100%);--qx-banner-mid:#07513f;--qx-gold:#f3d38a;--qx-banner-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='white' stroke-opacity='.14' stroke-width='1.2'%3E%3Crect x='16' y='16' width='40' height='40'/%3E%3Crect x='16' y='16' width='40' height='40' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3C/g%3E%3C/svg%3E");--qx-pat-size:72px;}
+
+/* Back button: icon centered in the button */
+#back {align-items:center;justify-content:center;}
+
+/* Prayer page: 4 equal-width tabs, icon above label, nothing clipped */
+/* Shared button size, padding, radius and color in one place; changes here apply site-wide */
+:root {
+  --qx-ibtn-size:calc(40px * var(--qx-scale));
+  --qx-ibtn-radius:var(--qx-radius-lg);
+  --qx-ibtn-bg:var(--qx-card-bg);
+  --qx-ibtn-border:var(--qx-border);
+  --qx-ibtn-color:var(--qx-meta-color);
+  --qx-ibtn-hover:var(--qx-hover);
+  --qx-btn-pad-y:calc(12px * var(--qx-scale));
+  --qx-btn-pad-x:calc(16px * var(--qx-scale));
+  --qx-btn-min-h:calc(48px * var(--qx-scale));
+}
+
+
+.qx-gps-btn {
+  width: 100%;
+  height: 44px;
+  margin: 12px 0 10px;
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  border-radius: 999px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.row2:has(select[aria-label="বিভাগ নির্বাচন"]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+
+@media (max-width:599px){
+.row2:has(select[aria-label="বিভাগ নির্বাচন"]) { grid-template-columns:1fr; gap:7px; }
+.row2:has(select[aria-label="বিভাগ নির্বাচন"]) select { min-height:42px; }
+}
+
+/* Menu item alignment: same icon box, labels on one line, trailing part on the same edge */
+#gridDropdown .g-menu-item > span:first-child {
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+#gridDropdown .g-menu-item > span:first-child > .ms,
+#gridDropdown .g-menu-item > span:first-child > .ms-svg {
+  flex:0 0 calc(24px * var(--qx-scale));
+  width:calc(24px * var(--qx-scale));
+  height:calc(24px * var(--qx-scale));
+  font-size:calc(24px * var(--qx-scale));
+  display:inline-grid;
+  place-items:center;
+  line-height:1;
+  vertical-align:middle;
+  margin:0;
+}
+
+#gridDropdown .g-menu-item .ms-svg { padding:1px; box-sizing:border-box; font-size:calc(24px * var(--qx-scale)); }
+
+#gridDropdown .g-menu-item > small {
+  margin-left:auto;
+  justify-content:flex-end;
+  align-items:center;
+  white-space:nowrap;
+}
+
+#gridDropdown .g-menu-item > small .ms {
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 auto;
+}
+
+/* After Play is pressed, the button pulses until audio actually starts */
+@keyframes qxPlayPulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.65; transform:scale(.94); } }
+
+/* [BASE] end */
+
+

@@ -1,0 +1,270 @@
+/* ---------- Prayer times, azan & flip clock ---------- */
+
+html[data-reduced-motion] .qx-fd.flip b {
+  animation: none;
+}
+
+.qx-azan-list-card { margin-top:12px; }
+
+/* [ALERT-SHEET] start */
+.qx-al-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 12px; color: var(--qx-text-color); }
+.qx-al-row-tx { display: flex; flex-direction: column; min-width: 0; }
+.qx-al-row-tx b { font-size: var(--qx-fs-lg); }
+.qx-al-row-tx small { font-size: var(--qx-fs-xs); color: var(--qx-meta-color); }
+.qx-al-switch { position: relative; flex: 0 0 56px; width: 56px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; }
+.qx-al-switch::before { content: ""; position: absolute; top: 8px; left: 0; width: 56px; height: 28px; border-radius: 14px; background: var(--qx-border); }
+.qx-al-switch.on::before { background: var(--qx-main-color); }
+.qx-al-knob { position: absolute; top: 11px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--qx-card-bg); transition: left .15s; }
+.qx-al-switch.on .qx-al-knob { left: 31px; }
+.qx-al-switch:focus-visible, .qx-al-chip:focus-visible { outline: 3px solid var(--qx-main-soft); outline-offset: 2px; }
+.qx-al-label { margin: 4px 0 8px; font-size: var(--qx-fs-sm); color: var(--qx-meta-color); }
+.qx-al-chips { display: flex; gap: 8px; margin-bottom: 10px; }
+.qx-al-chip { flex: 1; min-height: 44px; padding: 0 6px; border: 1px solid var(--qx-border); border-radius: 12px; background: none; color: var(--qx-text-color); font: inherit; font-weight: 600; cursor: pointer; }
+.qx-al-chip.on { border-color: var(--qx-main-color); background: var(--qx-main-soft); color: var(--qx-main-color); }
+/* [ALERT-SHEET] end */
+
+.prayer-edu-header, .prayer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+@keyframes qxFlip {
+  0% { transform: rotateX(0);
+  } 50% { transform: rotateX(90deg);
+  } 100% { transform: rotateX(0);
+  }
+}
+
+.prayer-next-card .countdown .flip-box {
+  min-width: 56px;
+  padding: 10px 8px;
+  background: var(--qx-card-bg);
+  border: 1px solid var(--qx-border);
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: transform .3s;
+}
+
+.prayer-next-card .countdown .flip-box small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--qx-meta-color);
+  margin-top: 4px;
+}
+
+.prayer-next-card .countdown .flip-box.flip {
+  animation: qxFlip .3s ease;
+}
+
+.prayer-next-card .countdown .flip-box b {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+@keyframes qxFlipDigit {
+  0% { transform: perspective(320px) rotateX(-90deg); transform-origin: top; opacity: .2; }
+  45% { transform: perspective(320px) rotateX(18deg); transform-origin: top; opacity: .85; }
+  100% { transform: perspective(320px) rotateX(0); transform-origin: top; opacity: 1; }
+}
+
+.qx-flip {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 12px 0 2px;
+}
+
+.qx-flip-grp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.qx-flip-digs {
+  display: flex;
+  gap: 4px;
+}
+
+.qx-fd {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(34px * var(--qx-scale));
+  height: calc(48px * var(--qx-scale));
+  background-image: linear-gradient(var(--qx-c-white) 50%, var(--qx-c-gray) 50%);
+  color: var(--qx-c-navy);
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,.28);
+  overflow: hidden;
+}
+
+.qx-fd::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0,0,0,.06);
+  box-shadow: none;
+}
+
+.qx-flip-colon {
+  display: grid;
+  place-items: center;
+  height: calc(48px * var(--qx-scale));
+  font-size: calc(28px * var(--qx-scale));
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(180deg, var(--qx-colon-a) 25%, var(--qx-colon-b) 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.qx-fd.flip {
+  transform-style: preserve-3d;
+}
+
+.qx-fd.flip b {
+  animation: qxFlipDigit .36s cubic-bezier(.2,.7,.3,1) both;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* District picker popup: search icon centered, ✓ of the selected card in the top-right corner */
+.qx-district-sheet-head {
+  gap: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.qx-district-sheet-ov { display:none; position:fixed; inset:0; z-index:1400; background:rgba(0,0,0,.45); align-items:flex-end; justify-content:center; }
+
+.qx-azan-head { margin-bottom:12px; }
+
+.qx-azan-note {display:flex;align-items:flex-start;gap:7px;color:inherit;background:var(--qx-card-bg);border:1px solid var(--qx-border);}
+
+.qx-azan-note-mark {flex:0 0 auto;color:inherit;font-weight:700;}
+
+.qx-azan-note-text {color:inherit;}
+
+.qx-azan-status { font-size:13px; opacity:.9; margin-top:5px; }
+
+.qx-azan-prayer-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 13px; margin-top:8px; border:1px solid var(--qx-border); border-radius:14px; background:var(--qx-card-bg); transition:border-color .15s,background .15s; }
+
+.qx-azan-prayer-info { min-width:0; display:grid; grid-template-columns:auto auto; align-items:center; column-gap:10px; row-gap:2px; }
+
+.qx-azan-toggle { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; padding:0; border-radius:50%; border:1px solid var(--qx-border); background:var(--qx-card-bg); color:var(--qx-meta-color); font-size:18px; cursor:pointer; }
+
+.qx-azan-test-btn { width:100%; min-height:44px; border-radius:12px; border:1px solid var(--qx-border); background:var(--qx-card-bg); font:inherit; font-weight:700; margin:8px 0; cursor:pointer; }
+
+.qx-azan-sound-select { width:100%; min-height:44px; padding:0 12px; border:1px solid var(--qx-border); border-radius:12px; background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; }
+
+/* ===== 99 Names popup: Bengali on the left, vertical divider in the middle, Arabic on the right ===== */
+.qx-asma-hero {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 1px minmax(0,1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0 14px;
+}
+
+.hero {
+  position: relative;
+  background-color: var(--qx-main-color);
+  background-image: var(--qx-banner-pattern), var(--qx-hero-bg, none);
+  background-size: var(--qx-pat-size, 72px), cover;
+  background-position: 0 0, center;
+  color: var(--qx-on-main);
+  border-radius: var(--qx-radius-lg);
+  padding: calc(18px * var(--qx-scale)) calc(12px * var(--qx-scale));
+  text-align: center;
+  margin: 8px 0;
+  box-shadow: var(--qx-shadow);
+  overflow: hidden;
+}
+
+/* [HERO-PRAYER] start */
+.hero[data-prayer] { color: #fff; }
+.hero[data-prayer="fajr"] { --qx-hero-bg: linear-gradient(118deg, #2a4ba6 0%, #5b6fc4 55%, #7d62b5 100%); }
+.hero[data-prayer="dhuhr"] { --qx-hero-bg: linear-gradient(118deg, #0a6044 0%, #0f7f62 55%, #13957a 100%); }
+.hero[data-prayer="asr"] { --qx-hero-bg: linear-gradient(118deg, #85500a 0%, #a8670d 55%, #bd7a14 100%); }
+.hero[data-prayer="maghrib"] { --qx-hero-bg: linear-gradient(118deg, #8a2d3b 0%, #c0432f 55%, #d4602a 100%); }
+.hero[data-prayer="isha"] { --qx-hero-bg: linear-gradient(118deg, #0b1230 0%, #17255a 55%, #243a7a 100%); }
+/* [HERO-PRAYER] end */
+
+/* [HERO-PIC] start */
+.hero.has-pic { padding-bottom: calc(30px * var(--qx-scale)); }
+.hero.has-pic::before { content: ""; position: absolute; inset: 0; background: var(--qx-hero-pic) center bottom / contain no-repeat; opacity: .4; -webkit-mask-image: radial-gradient(ellipse at center, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse at center, #000 50%, transparent 100%); pointer-events: none; }
+.hero.has-pic > :not(.qx-hero-ai) { position: relative; }
+.hero > .qx-hero-ai { position: absolute; right: 10px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, .32); color: #fff; font-size: 11px; line-height: 1.5; }
+/* [HERO-PIC] end */
+
+.hero small {
+  opacity: .85;
+}
+
+.hero .big {
+  font-size: calc(26px * var(--qx-scale));
+  font-weight: 700;
+  margin: 4px 0;
+}
+
+.hero .cd {
+  font-size: calc(20px * var(--qx-scale));
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Prayer times: flip-clock countdown, calendar icon, sound button ===== */
+.p3-grid input,.p3-grid select {
+  margin: 0;
+  padding: calc(8px * var(--qx-scale));
+  border-radius: var(--qx-radius);
+  border: 1px solid var(--qx-border);
+  background: var(--qx-bg);
+  color: var(--qx-text-color);
+  font: inherit;
+}
+
+@media(max-width:420px){
+.qx-fa-hero-art {min-height:240px}
+
+}
+
+@media (prefers-reduced-motion: reduce){
+.qx-fd.flip b {
+    animation: none;
+  }
+
+}
+
+.qx-azan-test-btn { color:var(--qx-main-color); }
+
+@media (max-height:480px) and (orientation:landscape){
+.hero {
+    padding: calc(10px * var(--qx-scale));
+  }
+
+}
+
+@media(max-width:360px){
+.qx-azan-prayer-row {padding:10px}
+
+.qx-azan-prayer-info {column-gap:7px}
+
+}
+

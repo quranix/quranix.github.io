@@ -1,0 +1,11 @@
+/* Cascade pass from features.css; keep this exact load position. */
+
+/* ---------- Dashboard editor & gestures ---------- */
+
+.qx-de-ttl h3 {
+  margin:0;
+  font-size:20px;
+  font-weight:700;
+  color:var(--qx-text-color);
+  line-height:1.2;
+}

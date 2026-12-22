@@ -1408,19 +1408,28 @@ function createLibraryTools(library, api){
   function saveNote(){
     var text = area.value.trim();
     if (!text) { area.focus(); return; }
-    library.addNote(pending ? pending.pos : api.getPos(), text, pending ? pending.snippet : "");
+    if (library.addNote(pending ? pending.pos : api.getPos(), text, pending ? pending.snippet : "") === false) return;
+    syncKeep();
     hideForm();
     render();
   }
 
   var bookmarkBtn = button("বুকমার্ক যোগ করুন", function(){
-    library.addBookmark(api.getPos(), api.getLabel());
+    if (library.addBookmark(api.getPos(), api.getLabel()) === false) return;
+    syncKeep();
     flashButton(bookmarkBtn);
     if (!panel.hidden) render();
   }, { icon: "bookmark" });
   var panelBtn = button("বুকমার্ক ও নোট", function(){ if (panel.hidden) open(); else close(); }, { icon: "edit_note" });
 
+  var keepBtn = null;
+  function syncKeep(){ if (keepBtn && library.saved()) keepBtn.remove(); }
+  if (library.keep && !library.saved()) {
+    keepBtn = button("লাইব্রেরিতে রাখুন", function(){ library.keep(); syncKeep(); }, { text: "রাখুন" });
+  }
+
   return {
+    keepBtn: keepBtn,
     panel: panel,
     bookmarkBtn: bookmarkBtn,
     panelBtn: panelBtn,
@@ -1598,6 +1607,7 @@ function openText(ctx, isMarkdown){
       });
       viewTools.appendChild(libTools.bookmarkBtn);
       viewTools.appendChild(libTools.panelBtn);
+      if (libTools.keepBtn) viewTools.appendChild(libTools.keepBtn);
       wrap.addEventListener("scroll", function(){
         if (!ready || saveTimer || mode !== "view") return;
         saveTimer = setTimeout(function(){
@@ -1840,6 +1850,7 @@ function startPdfUi(shell, lib, doc, firstPage, library){
     shell.sub.appendChild(el("span", "qx-doc-sep"));
     shell.sub.appendChild(libTools.bookmarkBtn);
     shell.sub.appendChild(libTools.panelBtn);
+    if (libTools.keepBtn) shell.sub.appendChild(libTools.keepBtn);
     shell.body.appendChild(libTools.panel);
   }
   shell.sub.hidden = false;

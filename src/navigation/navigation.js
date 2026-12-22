@@ -903,6 +903,11 @@ function qxHandleShareTarget(){
     else showToast("শব্দের ধরন বাছাই এখন পাওয়া যাচ্ছে না");
   });
 
+  // Library: the header carries statistics on phones.
+  makeButton("qxHeaderLibStatsBtn", "query_stats", "লাইব্রেরি পরিসংখ্যান", "পরিসংখ্যান", function(){
+    if (typeof window.qxLibraryShowStats === "function") window.qxLibraryShowStats();
+  });
+
   function syncHeader(nextMode){
     // Source of truth is the app's global `mode` (it can change without qxNavHighlight, e.g. refresh restore).
     activeMode = nextMode || (typeof mode !== "undefined" && mode ? mode : activeMode);
@@ -919,7 +924,8 @@ function qxHandleShareTarget(){
       more: !hasPageElement(".qx-more-group"),
       dua: hasPageElement(".qx-dua-headerbar"),
       hadith: typeof window.qxOpenHadithSearch === "function",
-      dict: hasPageElement(".qx-search input")
+      dict: hasPageElement(".qx-search input"),
+      library: hasPageElement(".qx-lib-tools")
     };
     var searchAllowed = pageSearchReady[activeMode] === true;
     if (searchBtn) searchBtn.hidden = !searchAllowed;
@@ -927,7 +933,9 @@ function qxHandleShareTarget(){
     var gridMenu = document.getElementById("gridMenu");
     if (gridMenu) gridMenu.hidden = !(isHomeDashboard || activeMode === "more");
 
-    if (activeMode === "more" && hasPageElement(".qx-more-group")) {
+    if (activeMode === "library" && hasPageElement(".qx-lib-tools")) {
+      buttons.qxHeaderLibStatsBtn.hidden = false;
+    } else if (activeMode === "more" && hasPageElement(".qx-more-group")) {
       buttons.qxHeaderMoreProfileBtn.hidden = false;
     } else if (activeMode === "dua" && hasPageElement(".qx-dua-headerbar")) {
       buttons.qxHeaderDuaCategoryBtn.hidden = false;
@@ -950,7 +958,6 @@ function qxHandleShareTarget(){
   }
 
   if (searchBtn) {
-    var previousSearchHandler = searchBtn.onclick;
     searchBtn.onclick = function(e){
       if (activeMode === "dua") {
         e.preventDefault(); e.stopPropagation();
@@ -966,6 +973,16 @@ function qxHandleShareTarget(){
         focusPageSearch("#app .qx-dua-headerbar .qx-page-header-search", "দোয়ার সার্চ বক্স পাওয়া যায়নি");
         return;
       }
+      if (activeMode === "library") {
+        e.preventDefault(); e.stopPropagation();
+        var libTools = document.querySelector("#app .qx-lib-tools");
+        var libInput = libTools && libTools.querySelector("input");
+        if (!libInput) return;
+        if (libTools.classList.toggle("search-open")) { libInput.focus(); return; }
+        libInput.value = ""; // second tap closes and clears
+        libInput.dispatchEvent(new Event("input"));
+        return;
+      }
       if (activeMode === "hadith") {
         e.preventDefault(); e.stopPropagation();
         window.qxOpenHadithSearch();
@@ -976,7 +993,8 @@ function qxHandleShareTarget(){
         focusPageSearch("#app .qx-search input", "শব্দার্থের সার্চ বক্স পাওয়া যায়নি");
         return;
       }
-      if (typeof previousSearchHandler === "function") previousSearchHandler.call(this, e);
+      e.stopPropagation();
+      if (typeof window.openGridPopup === "function") window.openGridPopup("search");
     };
   }
 

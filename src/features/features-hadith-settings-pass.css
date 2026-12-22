@@ -1,0 +1,14 @@
+/* Hadith, topics, dictionary and final settings cascade pass; keep after the Asma/Dua pass. */
+
+/* ---------- Settings panel ---------- */
+
+@media(max-width:599px){
+body.inside-page .ayah-actions {
+    gap: 5px;
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+}

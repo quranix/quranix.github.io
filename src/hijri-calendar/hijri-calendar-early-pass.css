@@ -1,0 +1,32 @@
+/* Cascade pass from features.css; keep this exact load position. */
+
+/* ---------- Hijri calendar ---------- */
+
+.ms.f:where(:not([data-i="hijri"], .he-ic .ms)),
+nav button.on .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button:active .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button:focus-visible .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button.on .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button.active .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+button[aria-pressed="true"] .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+[role="button"]:active .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+.g-menu-item:active .ms:where(:not([data-i="hijri"], .he-ic .ms)){
+  font-variation-settings: 'FILL' 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+button:hover .ms:where(:not([data-i="hijri"], .he-ic .ms)),
+[role="button"]:hover .ms:where(:not([data-i="hijri"], .he-ic .ms)){
+  font-variation-settings: 'FILL' 1;
+}
+}
+
+html[data-theme="dark"] .hijri-info-overlay {
+  background: rgba(0,0,0,.62);
+}
+
+.he-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

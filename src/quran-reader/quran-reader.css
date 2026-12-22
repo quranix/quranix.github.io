@@ -54,7 +54,6 @@ body.reader-active #app {
 }
 
 .ayah {
-  background: var(--qx-card-bg);
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);
   padding: clamp(15px,2.4vw,calc(22px * var(--qx-scale)));
@@ -84,7 +83,6 @@ body.reader-active #app {
 
 .ayah .ar {
   font-size: clamp(20px,var(--qx-fs-ar),48px);
-  line-height: var(--qx-ar-lh);
   text-align: right;
   overflow-wrap: anywhere;
   padding: calc(5px * var(--qx-scale)) 1px calc(10px * var(--qx-scale));
@@ -175,13 +173,11 @@ body.reader-active #app {
   padding: 16px 18px;
   border: 0;
   color: var(--qx-c-white);
-  background: var(--qx-banner-bg);
   border-radius: var(--qx-radius-lg);
   box-shadow: 0 8px 22px color-mix(in srgb, var(--qx-banner-mid) 26%, transparent);
 }
 
 .qx-surah-banner.madani {
-  background: var(--qx-banner-bg);
   box-shadow: 0 8px 22px color-mix(in srgb, var(--qx-banner-mid) 26%, transparent);
 }
 

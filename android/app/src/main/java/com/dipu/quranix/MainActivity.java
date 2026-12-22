@@ -127,7 +127,8 @@ public class MainActivity extends BridgeActivity {
                 String copiedName = copied.getName();
                 int extensionIndex = copiedName.lastIndexOf('.');
                 String extension = extensionIndex >= 0 ? copiedName.substring(extensionIndex + 1).toLowerCase(java.util.Locale.ROOT) : "";
-                payload.put("name", "shared-file" + (extension.isEmpty() ? "" : "." + extension));
+                String displayName = sharedUri != null ? readDisplayName(sharedUri) : "";
+                payload.put("name", incomingDisplayName(displayName, extension));
                 // Derive MIME from the validated copied-file extension, not sender-controlled MIME.
                 payload.put("type", getMimeFromName(copiedName));
                 payload.put("size", copied.length());
@@ -147,6 +148,30 @@ public class MainActivity extends BridgeActivity {
         String scheme = uri.getScheme();
         return "content".equalsIgnoreCase(scheme)
                 && uri.getAuthority() != null && !uri.getAuthority().trim().isEmpty();
+    }
+
+    // The real file name is shown in the reader title only; it never becomes a filesystem path.
+    private String readDisplayName(Uri uri) {
+        try (Cursor cursor = getContentResolver().query(uri,
+                new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (index >= 0 && !cursor.isNull(index)) {
+                    String name = cursor.getString(index).replaceAll("[\\p{Cntrl}/\\\\]", "_").trim();
+                    return name.length() > 120 ? name.substring(0, 120) : name;
+                }
+            }
+        } catch (Exception ignored) {}
+        return "";
+    }
+
+    // Keep the real name only when its extension matches the validated copied file.
+    private String incomingDisplayName(String displayName, String extension) {
+        String fallback = "shared-file" + (extension.isEmpty() ? "" : "." + extension);
+        if (displayName == null || displayName.isEmpty() || extension.isEmpty()) return displayName == null || displayName.isEmpty() ? fallback : displayName;
+        String lower = displayName.toLowerCase(java.util.Locale.ROOT);
+        if (lower.endsWith("." + extension)) return displayName;
+        return displayName.contains(".") ? fallback : displayName + "." + extension;
     }
 
     private File copySharedText(String text) throws Exception {

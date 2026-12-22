@@ -5,6 +5,11 @@ QURANIX FINAL COMPREHENSIVE REPORT - UPDATED AFTER CHUNK SPLIT
 Generated: 6 collections, 34329 hadith total, 337 chapter files (chapter-0 included)
 Date: 2026-12-15 (record-level repository audit)
 
+Historical snapshot note: this report preserves the repository structure and paths as they
+were recorded on 2026-12-15. The JavaScript paths listed in section 6 (including js/core.js
+and js/apps.js) are historical and are not the current source layout; current application
+source is organized under src/. Do not use this report's old paths as current file references.
+
 --------------------------------------------------------------------------------
 1. CHUNK STRUCTURE REPORT - NEW (After split into data/hadith/)
 --------------------------------------------------------------------------------

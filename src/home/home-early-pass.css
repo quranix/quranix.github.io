@@ -1,0 +1,36 @@
+/* Cascade pass from features.css; keep this exact load position. */
+
+/* ---------- Home page, hero & quick actions ---------- */
+
+.g-menu-item,
+.g-quick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 1px solid var(--qx-border);
+  background: var(--qx-tile-bg);
+  color: var(--qx-text-color);
+  font: inherit;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.4;
+  gap: 10px;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .15s ease, box-shadow .18s ease;
+}
+
+.g-quick-btn {
+  flex: 1 1 30%;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 6px;
+  font-size: 12px;
+  text-align: center;
+  border-radius: var(--qx-radius-lg);
+  align-items: center;
+  font-weight: 500;
+  line-height: 1.3;
+}

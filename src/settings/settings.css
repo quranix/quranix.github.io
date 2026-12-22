@@ -44,7 +44,7 @@ html[data-qx-theme="adha"],.qx-settings-theme-card[data-theme-id="adha"],.qx-pop
 .qx-pop-note {display:block;margin:12px 2px 8px;color:var(--qx-meta-color);font-size:12px;line-height:1.5;}
 
 /* Choosing a theme tints the whole UI, not just the outer background.
-   The theme color is set on --qx-home-accent by js/apps.js; a theme with flat: true does not tint the UI (it keeps the earlier teal look). */
+   The theme color is set on --qx-home-accent by src/themes/themes.js; a theme with flat: true does not tint the UI (it keeps the earlier teal look). */
 html[data-qx-theme]:not([data-qx-flat]):not([data-theme="dark"]):not([data-hc]) {
   --qx-main-color: var(--qx-home-accent, var(--qx-c-teal));
   --qx-outer-bg: color-mix(in srgb, var(--qx-main-color) 10%, var(--qx-c-white));
@@ -712,7 +712,6 @@ body.inside-page .ayah .bn {
 }
 
 .pp-btn, .dl-btn {
-  min-height: calc(50px * var(--qx-scale));
   font-size: var(--qx-fs-lg);
 }
 

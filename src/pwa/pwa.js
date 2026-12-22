@@ -90,7 +90,34 @@ window.qxAppBadge = (function(){
     return QX_DOC_LOADER.promise;
   };
 
-  function openFileViewer(file, kind){
+  // Opened from outside (file manager): closing the reader goes back there, not to Home.
+  function leaveToFileManager(){
+    const cap = window.Capacitor;
+    if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) {
+      const app = cap.Plugins && cap.Plugins.App;
+      if (app && typeof app.minimizeApp === "function") app.minimizeApp();
+      return;
+    }
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+      try { window.close(); } catch(e){}
+    }
+  }
+
+  function watchExternalClose(overlay){
+    if (!overlay) return;
+    const watcher = new MutationObserver(function(){
+      if (overlay.isConnected) return;
+      watcher.disconnect();
+      // A newer reader may have replaced this one; leave only when none is open.
+      setTimeout(function(){
+        if (document.querySelector(".qx-doc-overlay,[data-qx-external-viewer]")) return;
+        leaveToFileManager();
+      }, 150);
+    });
+    watcher.observe(document.body, { childList: true });
+  }
+
+  function openFileViewer(file, kind, external){
     const isBlob = kind === "pdf" || kind === "audio";
     const url = isBlob ? URL.createObjectURL(file) : "";
     const overlay = mk("div", "modal-overlay");
@@ -146,17 +173,22 @@ window.qxAppBadge = (function(){
       if (!overlay.isConnected) { if (url) URL.revokeObjectURL(url); watcher.disconnect(); }
     });
     watcher.observe(document.body, { childList: true });
+    if (external) {
+      overlay.setAttribute("data-qx-external-viewer", "1");
+      watchExternalClose(overlay);
+    }
     content.focus();
   }
 
   // Detects the file type and routes it to the right viewer. Returns true if opened, false if unsupported.
   function openDocFile(file, handle, extra){
     const kind = fileKind(file);
+    const external = !!(extra && extra.external);
     if (!kind) {
       toastMsg("এই ধরনের ফাইল খোলা যাবে না। সমর্থিত: PDF, EPUB, TXT, MD ও অডিও।");
       return Promise.resolve(false);
     }
-    if (kind === "audio") { openFileViewer(file, kind); return Promise.resolve(true); }
+    if (kind === "audio") { openFileViewer(file, kind, external); return Promise.resolve(true); }
     if (kind === "epub" && typeof window.qxOpenEpubFile === "function") {
       window.qxOpenEpubFile(file);
       return Promise.resolve(true);
@@ -164,6 +196,7 @@ window.qxAppBadge = (function(){
     return window.qxLoadDocs().then(function(doc){
       return doc.open({ file: file, handle: handle || null, kind: kind, library: (extra && extra.library) || null });
     }).then(function(){
+      if (external) watchExternalClose(document.querySelector(".qx-doc-overlay"));
       return true;
     }).catch(function(err){
       console.warn("Quranix doqx.js unavailable, using basic viewer:", err);
@@ -171,7 +204,7 @@ window.qxAppBadge = (function(){
         toastMsg("EPUB খোলা গেল না: ডক ভিউয়ার লোড হয়নি।");
         return false;
       }
-      openFileViewer(file, kind);
+      openFileViewer(file, kind, external);
       return true;
     });
   }
@@ -211,7 +244,7 @@ window.qxAppBadge = (function(){
         );
         return true;
       }
-      return window.qxOpenDocFile(file, null);
+      return window.qxOpenDocFile(file, null, { external: true });
     }).catch(function(error){
       console.warn("Quranix Android file open failed", error);
       toastMsg("শেয়ার করা ফাইলটি খোলা যায়নি।");
@@ -269,7 +302,7 @@ window.qxAppBadge = (function(){
       try {
         const handle = launchParams.files[0];
         const file = await handle.getFile();
-        const opened = await window.qxOpenDocFile(file, handle);
+        const opened = await window.qxOpenDocFile(file, handle, { external: true });
         if (opened && launchParams.files.length > 1) toastMsg("একাধিক ফাইল থেকে শুধু প্রথমটি খোলা হয়েছে।");
       } catch(e){
         console.error("Quranix file handling failed:", e);
