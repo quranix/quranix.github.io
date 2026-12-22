@@ -42,7 +42,7 @@ for i,t in enumerate(targets):
 # Reject any split boundary inside a block comment.
 state=False; comment_start=None; ranges=[]
 for i,line in enumerate(lines):
- masked=re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'','""',line); pos=0
+ masked=re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'','""',line).split("//",1)[0]; pos=0
  while pos<len(masked):
   if not state:
    j=masked.find("/*",pos)
