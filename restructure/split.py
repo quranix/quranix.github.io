@@ -15,9 +15,8 @@ for n,line in enumerate(lines,1):
  x=marker.match(line)
  if x:
   m,k=x.group(1).strip(),x.group(2)
-  if (n,m,k) not in ignore:
-   if k=="start": stack.append(m)
-  owners.append(stack[-1] if stack else None)
+  if (n,m,k) not in ignore and k=="start": stack.append(m)
+ owners.append(stack[-1] if stack else None)
  if x and (n,m,k) not in ignore and k=="end":
   m=spec.get("end_aliases",{}).get(m,m)
   if not stack:
