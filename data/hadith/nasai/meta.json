@@ -1,0 +1,272 @@
+{
+  "collection": "nasai",
+  "totalChapters": 52,
+  "chapterRange": "1-52",
+  "totalHadith": 5765,
+  "hasChapterZero": false,
+  "chapters": [
+    {
+      "id": 1,
+      "name_en": "The Book of Purification",
+      "name_bn": "পবিত্রতা"
+    },
+    {
+      "id": 2,
+      "name_en": "The Book of Water",
+      "name_bn": "পানি"
+    },
+    {
+      "id": 3,
+      "name_en": "The Book of Menstruation and Istihadah",
+      "name_bn": "হায়েয ও ইস্তিহাযা"
+    },
+    {
+      "id": 4,
+      "name_en": "The Book of Ghusl and Tayammum",
+      "name_bn": "গোসল ও তায়াম্মুম"
+    },
+    {
+      "id": 5,
+      "name_en": "The Book of Salah",
+      "name_bn": "সালাত"
+    },
+    {
+      "id": 6,
+      "name_en": "The Book of the Times (of Prayer)",
+      "name_bn": "সালাতের ওয়াক্ত"
+    },
+    {
+      "id": 7,
+      "name_en": "The Book of the Adhan",
+      "name_bn": "আযান"
+    },
+    {
+      "id": 8,
+      "name_en": "The Book of the Masjids",
+      "name_bn": "মসজিদ"
+    },
+    {
+      "id": 9,
+      "name_en": "The Book of the Qiblah",
+      "name_bn": "কিবলা"
+    },
+    {
+      "id": 10,
+      "name_en": "The Book of Leading the Prayer (Al-Imamah)",
+      "name_bn": "ইমামতি"
+    },
+    {
+      "id": 11,
+      "name_en": "The Book of the Commencement of the Prayer",
+      "name_bn": "সালাত শুরু"
+    },
+    {
+      "id": 12,
+      "name_en": "The Book of At-Tatbiq",
+      "name_bn": "তাতবীক"
+    },
+    {
+      "id": 13,
+      "name_en": "The Book of Forgetfulness (In Prayer)",
+      "name_bn": "সাহু সিজদা"
+    },
+    {
+      "id": 14,
+      "name_en": "The Book of Jumu'ah",
+      "name_bn": "জুমুআ"
+    },
+    {
+      "id": 15,
+      "name_en": "The Book of Shortening the Prayer When Traveling",
+      "name_bn": "সফরে সালাত কসর"
+    },
+    {
+      "id": 16,
+      "name_en": "The Book of Eclipses",
+      "name_bn": "চন্দ্র ও সূর্য গ্রহণ"
+    },
+    {
+      "id": 17,
+      "name_en": "The Book of Al-Istisqa (Praying for Rain)",
+      "name_bn": "বৃষ্টির জন্য সালাত"
+    },
+    {
+      "id": 18,
+      "name_en": "The Book of the Fear Prayer",
+      "name_bn": "ভয়ের সালাত"
+    },
+    {
+      "id": 19,
+      "name_en": "The Book of the Two 'Eids",
+      "name_bn": "দুই ঈদের সালাত"
+    },
+    {
+      "id": 20,
+      "name_en": "The Book of Qiyam Al-Lail and Voluntary Prayers During the Day",
+      "name_bn": "কিয়ামুল লাইল ও দিনের নফল সালাত"
+    },
+    {
+      "id": 21,
+      "name_en": "The Book of Funerals",
+      "name_bn": "জানাযা"
+    },
+    {
+      "id": 22,
+      "name_en": "The Book of Fasting",
+      "name_bn": "সাওম"
+    },
+    {
+      "id": 23,
+      "name_en": "The Book of Zakah",
+      "name_bn": "যাকাত"
+    },
+    {
+      "id": 24,
+      "name_en": "The Book of Hajj",
+      "name_bn": "হজ্জ"
+    },
+    {
+      "id": 25,
+      "name_en": "The Book of Jihad",
+      "name_bn": "জিহাদ"
+    },
+    {
+      "id": 26,
+      "name_en": "The Book of Marriage",
+      "name_bn": "বিবাহ"
+    },
+    {
+      "id": 27,
+      "name_en": "The Book of Divorce",
+      "name_bn": "তালাক"
+    },
+    {
+      "id": 28,
+      "name_en": "The Book of Horses, Races and Shooting",
+      "name_bn": "ঘোড়া, প্রতিযোগিতা ও তীর নিক্ষেপ"
+    },
+    {
+      "id": 29,
+      "name_en": "The Book of Endowments",
+      "name_bn": "ওয়াকফ"
+    },
+    {
+      "id": 30,
+      "name_en": "The Book of Wills",
+      "name_bn": "ওসিয়ত"
+    },
+    {
+      "id": 31,
+      "name_en": "The Book of Presents",
+      "name_bn": "উপহার প্রদান"
+    },
+    {
+      "id": 32,
+      "name_en": "The Book of Gifts",
+      "name_bn": "হেবা"
+    },
+    {
+      "id": 33,
+      "name_en": "The Book of ar-Ruqba",
+      "name_bn": "রুকবা"
+    },
+    {
+      "id": 34,
+      "name_en": "The Book of 'Umra",
+      "name_bn": "উমরা"
+    },
+    {
+      "id": 35,
+      "name_en": "The Book of Oaths and Vows",
+      "name_bn": "কসম ও মানত"
+    },
+    {
+      "id": 36,
+      "name_en": "The Book of Agriculture",
+      "name_bn": "কৃষি"
+    },
+    {
+      "id": 37,
+      "name_en": "The Book of the Kind Treatment of Women",
+      "name_bn": "নারীদের সাথে সদ্ব্যবহার"
+    },
+    {
+      "id": 38,
+      "name_en": "The Book of Fighting [Prohibition of Bloodshed]",
+      "name_bn": "রক্তপাত হারাম"
+    },
+    {
+      "id": 39,
+      "name_en": "The Book of Distribution of Al-Fay'",
+      "name_bn": "ফাই বণ্টন"
+    },
+    {
+      "id": 40,
+      "name_en": "The Book of al-Bay'ah",
+      "name_bn": "বাইআত"
+    },
+    {
+      "id": 41,
+      "name_en": "The Book of al-'Aqiqah",
+      "name_bn": "আকীকা"
+    },
+    {
+      "id": 42,
+      "name_en": "The Book of al-Fara' and al-'Atirah",
+      "name_bn": "ফারা ও আতীরা"
+    },
+    {
+      "id": 43,
+      "name_en": "The Book of Hunting and Slaughtering",
+      "name_bn": "শিকার ও জবাই"
+    },
+    {
+      "id": 44,
+      "name_en": "The Book of ad-Dahaya (Sacrifice)",
+      "name_bn": "কুরবানী"
+    },
+    {
+      "id": 45,
+      "name_en": "The Book of Financial Transactions",
+      "name_bn": "বেচাকেনা ও লেনদেন"
+    },
+    {
+      "id": 46,
+      "name_en": "The Book of Oaths (Qasamah), Retaliation and Blood Money",
+      "name_bn": "কাসামা, কিসাস ও দিয়াত"
+    },
+    {
+      "id": 47,
+      "name_en": "The Book of Cutting off the Hand of the Thief",
+      "name_bn": "চোরের হাত কাটা"
+    },
+    {
+      "id": 48,
+      "name_en": "The Book of Faith and its Signs",
+      "name_bn": "ঈমান ও তার নিদর্শন"
+    },
+    {
+      "id": 49,
+      "name_en": "The Book of Adornment",
+      "name_bn": "সাজসজ্জা"
+    },
+    {
+      "id": 50,
+      "name_en": "The Book of the Etiquette of Judges",
+      "name_bn": "বিচারকের আদব"
+    },
+    {
+      "id": 51,
+      "name_en": "The Book of Seeking Refuge with Allah",
+      "name_bn": "আল্লাহর আশ্রয় প্রার্থনা"
+    },
+    {
+      "id": 52,
+      "name_en": "The Book of Drinks",
+      "name_bn": "পানীয়"
+    }
+  ],
+  "generatedAt": "2026-05-13",
+  "source": "nasai.json (5765 hadith)",
+  "verified": false
+}

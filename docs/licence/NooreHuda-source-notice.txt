@@ -1,0 +1,13 @@
+NooreHuda (Noor-e-Hidayat) font source notice
+
+Font file: fonts/noorehuda.ttf
+Original source: https://www.noorehidayat.org/noorehidaya
+Mirror used to retrieve the same named font file: https://github.com/GlobalQuran/mushaf/blob/master/noorehuda.ttf
+
+The Noor-e-Hidayat website labels noorehuda.ttf as a free font and states:
+"No Copyright Notice. Please feel free to download and use them as you would like.
+Acknowledgement / a link to www.noorehidayat.org will be appreciated."
+
+Quranix includes the font with attribution to Noor-e-Hidayat. The original source page's
+stated terms are the basis for this inclusion. If the rights holder publishes a more
+specific license, replace this notice with that license and follow its conditions.

@@ -1,0 +1,314 @@
+[
+  {
+    "id": 1,
+    "name_en": "The Book of Purification",
+    "name_bn": "পবিত্রতা",
+    "hadith_count": 324
+  },
+  {
+    "id": 2,
+    "name_en": "The Book of Water",
+    "name_bn": "পানি",
+    "hadith_count": 23
+  },
+  {
+    "id": 3,
+    "name_en": "The Book of Menstruation and Istihadah",
+    "name_bn": "হায়েয ও ইস্তিহাযা",
+    "hadith_count": 49
+  },
+  {
+    "id": 4,
+    "name_en": "The Book of Ghusl and Tayammum",
+    "name_bn": "গোসল ও তায়াম্মুম",
+    "hadith_count": 53
+  },
+  {
+    "id": 5,
+    "name_en": "The Book of Salah",
+    "name_bn": "সালাত",
+    "hadith_count": 46
+  },
+  {
+    "id": 6,
+    "name_en": "The Book of the Times (of Prayer)",
+    "name_bn": "সালাতের ওয়াক্ত",
+    "hadith_count": 132
+  },
+  {
+    "id": 7,
+    "name_en": "The Book of the Adhan",
+    "name_bn": "আযান",
+    "hadith_count": 62
+  },
+  {
+    "id": 8,
+    "name_en": "The Book of the Masjids",
+    "name_bn": "মসজিদ",
+    "hadith_count": 54
+  },
+  {
+    "id": 9,
+    "name_en": "The Book of the Qiblah",
+    "name_bn": "কিবলা",
+    "hadith_count": 35
+  },
+  {
+    "id": 10,
+    "name_en": "The Book of Leading the Prayer (Al-Imamah)",
+    "name_bn": "ইমামতি",
+    "hadith_count": 99
+  },
+  {
+    "id": 11,
+    "name_en": "The Book of the Commencement of the Prayer",
+    "name_bn": "সালাত শুরু",
+    "hadith_count": 153
+  },
+  {
+    "id": 12,
+    "name_en": "The Book of At-Tatbiq",
+    "name_bn": "তাতবীক",
+    "hadith_count": 150
+  },
+  {
+    "id": 13,
+    "name_en": "The Book of Forgetfulness (In Prayer)",
+    "name_bn": "সাহু সিজদা",
+    "hadith_count": 188
+  },
+  {
+    "id": 14,
+    "name_en": "The Book of Jumu'ah",
+    "name_bn": "জুমুআ",
+    "hadith_count": 66
+  },
+  {
+    "id": 15,
+    "name_en": "The Book of Shortening the Prayer When Traveling",
+    "name_bn": "সফরে সালাত কসর",
+    "hadith_count": 26
+  },
+  {
+    "id": 16,
+    "name_en": "The Book of Eclipses",
+    "name_bn": "চন্দ্র ও সূর্য গ্রহণ",
+    "hadith_count": 45
+  },
+  {
+    "id": 17,
+    "name_en": "The Book of Al-Istisqa (Praying for Rain)",
+    "name_bn": "বৃষ্টির জন্য সালাত",
+    "hadith_count": 25
+  },
+  {
+    "id": 18,
+    "name_en": "The Book of the Fear Prayer",
+    "name_bn": "ভয়ের সালাত",
+    "hadith_count": 27
+  },
+  {
+    "id": 19,
+    "name_en": "The Book of the Two 'Eids",
+    "name_bn": "দুই ঈদের সালাত",
+    "hadith_count": 42
+  },
+  {
+    "id": 20,
+    "name_en": "The Book of Qiyam Al-Lail and Voluntary Prayers During the Day",
+    "name_bn": "কিয়ামুল লাইল ও দিনের নফল সালাত",
+    "hadith_count": 220
+  },
+  {
+    "id": 21,
+    "name_en": "The Book of Funerals",
+    "name_bn": "জানাযা",
+    "hadith_count": 272
+  },
+  {
+    "id": 22,
+    "name_en": "The Book of Fasting",
+    "name_bn": "সাওম",
+    "hadith_count": 345
+  },
+  {
+    "id": 23,
+    "name_en": "The Book of Zakah",
+    "name_bn": "যাকাত",
+    "hadith_count": 184
+  },
+  {
+    "id": 24,
+    "name_en": "The Book of Hajj",
+    "name_bn": "হজ্জ",
+    "hadith_count": 467
+  },
+  {
+    "id": 25,
+    "name_en": "The Book of Jihad",
+    "name_bn": "জিহাদ",
+    "hadith_count": 111
+  },
+  {
+    "id": 26,
+    "name_en": "The Book of Marriage",
+    "name_bn": "বিবাহ",
+    "hadith_count": 193
+  },
+  {
+    "id": 27,
+    "name_en": "The Book of Divorce",
+    "name_bn": "তালাক",
+    "hadith_count": 174
+  },
+  {
+    "id": 28,
+    "name_en": "The Book of Horses, Races and Shooting",
+    "name_bn": "ঘোড়া, প্রতিযোগিতা ও তীর নিক্ষেপ",
+    "hadith_count": 33
+  },
+  {
+    "id": 29,
+    "name_en": "The Book of Endowments",
+    "name_bn": "ওয়াকফ",
+    "hadith_count": 17
+  },
+  {
+    "id": 30,
+    "name_en": "The Book of Wills",
+    "name_bn": "ওসিয়ত",
+    "hadith_count": 61
+  },
+  {
+    "id": 31,
+    "name_en": "The Book of Presents",
+    "name_bn": "উপহার প্রদান",
+    "hadith_count": 16
+  },
+  {
+    "id": 32,
+    "name_en": "The Book of Gifts",
+    "name_bn": "হেবা",
+    "hadith_count": 18
+  },
+  {
+    "id": 33,
+    "name_en": "The Book of ar-Ruqba",
+    "name_bn": "রুকবা",
+    "hadith_count": 14
+  },
+  {
+    "id": 34,
+    "name_en": "The Book of 'Umra",
+    "name_bn": "উমরা",
+    "hadith_count": 42
+  },
+  {
+    "id": 35,
+    "name_en": "The Book of Oaths and Vows",
+    "name_bn": "কসম ও মানত",
+    "hadith_count": 96
+  },
+  {
+    "id": 36,
+    "name_en": "The Book of Agriculture",
+    "name_bn": "কৃষি",
+    "hadith_count": 82
+  },
+  {
+    "id": 37,
+    "name_en": "The Book of the Kind Treatment of Women",
+    "name_bn": "নারীদের সাথে সদ্ব্যবহার",
+    "hadith_count": 27
+  },
+  {
+    "id": 38,
+    "name_en": "The Book of Fighting [Prohibition of Bloodshed]",
+    "name_bn": "রক্তপাত হারাম",
+    "hadith_count": 167
+  },
+  {
+    "id": 39,
+    "name_en": "The Book of Distribution of Al-Fay'",
+    "name_bn": "ফাই বণ্টন",
+    "hadith_count": 16
+  },
+  {
+    "id": 40,
+    "name_en": "The Book of al-Bay'ah",
+    "name_bn": "বাইআত",
+    "hadith_count": 63
+  },
+  {
+    "id": 41,
+    "name_en": "The Book of al-'Aqiqah",
+    "name_bn": "আকীকা",
+    "hadith_count": 10
+  },
+  {
+    "id": 42,
+    "name_en": "The Book of al-Fara' and al-'Atirah",
+    "name_bn": "ফারা ও আতীরা",
+    "hadith_count": 41
+  },
+  {
+    "id": 43,
+    "name_en": "The Book of Hunting and Slaughtering",
+    "name_bn": "শিকার ও জবাই",
+    "hadith_count": 98
+  },
+  {
+    "id": 44,
+    "name_en": "The Book of ad-Dahaya (Sacrifice)",
+    "name_bn": "কুরবানী",
+    "hadith_count": 88
+  },
+  {
+    "id": 45,
+    "name_en": "The Book of Financial Transactions",
+    "name_bn": "বেচাকেনা ও লেনদেন",
+    "hadith_count": 257
+  },
+  {
+    "id": 46,
+    "name_en": "The Book of Oaths (Qasamah), Retaliation and Blood Money",
+    "name_bn": "কাসামা, কিসাস ও দিয়াত",
+    "hadith_count": 164
+  },
+  {
+    "id": 47,
+    "name_en": "The Book of Cutting off the Hand of the Thief",
+    "name_bn": "চোরের হাত কাটা",
+    "hadith_count": 115
+  },
+  {
+    "id": 48,
+    "name_en": "The Book of Faith and its Signs",
+    "name_bn": "ঈমান ও তার নিদর্শন",
+    "hadith_count": 55
+  },
+  {
+    "id": 49,
+    "name_en": "The Book of Adornment",
+    "name_bn": "সাজসজ্জা",
+    "hadith_count": 339
+  },
+  {
+    "id": 50,
+    "name_en": "The Book of the Etiquette of Judges",
+    "name_bn": "বিচারকের আদব",
+    "hadith_count": 49
+  },
+  {
+    "id": 51,
+    "name_en": "The Book of Seeking Refuge with Allah",
+    "name_bn": "আল্লাহর আশ্রয় প্রার্থনা",
+    "hadith_count": 112
+  },
+  {
+    "id": 52,
+    "name_en": "The Book of Drinks",
+    "name_bn": "পানীয়",
+    "hadith_count": 220
+  }
+]
