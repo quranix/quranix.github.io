@@ -1,0 +1,59 @@
+/* Final shared UI cascade pass extracted from features.css. Keep loaded immediately after features.css. */
+
+/* ---------- Shared UI overrides (header, nav, audio bar, buttons, focus, modals) ---------- */
+
+.qx-fa-list-head h3 {
+  font-size: 16px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.ac-head button {
+  border: 0;
+  background: none;
+  font-size: calc(20px * var(--qx-scale));
+  cursor: pointer;
+  color: var(--qx-meta-color);
+}
+
+.qx-grid-tag {
+  position:absolute; top:6px; right:8px; z-index:2;
+  font-size:9px; padding:2px 6px; border-radius:999px;
+  background:var(--qx-main-soft); color:var(--qx-main-color);
+  font-weight:600; line-height:1.2; opacity:.88; pointer-events:none;
+}
+
+.pp-opt.on {
+  border-color: var(--qx-main-color);
+  color: var(--qx-main-color);
+  font-weight: 600;
+}
+
+.ayah-menu button:active {
+  background: var(--qx-border);
+}
+
+/* P final fixes: divider very light, gesture icon 28px fixed, small toggle 44x26 teal like screenshot - cleaned */
+.g-menu-item + .g-menu-item {
+  border-top: 1px solid rgba(0,0,0,.06);
+}
+
+@media(max-width:360px){
+body.inside-page .ayah-actions {
+    justify-content: flex-end;
+  }
+
+}
+
+@media (max-width: 420px){
+.qx-fa-list-head h3 {
+    font-size: 15px;
+  }
+
+}
+
+.ac-chip.on {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  border-color: var(--qx-main-color);
+}
