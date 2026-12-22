@@ -57,7 +57,7 @@ const CORE_ASSETS = [
   './src/library/tracker/tracker-early-pass.css',
   './src/quran/topics-dictionary/topics-dictionary-early-pass.css',
   './src/settings/settings-early-pass.css',
-  './src/gestures/gestures-early-pass.css',
+  './src/home/dashboard-editor-early-pass.css',
   './src/features/features-shared-second-pass.css',
   './src/quran/ayah-audio/ayah-audio.css',
   './src/home/home-late-pass.css',
