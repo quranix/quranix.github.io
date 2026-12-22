@@ -308,6 +308,13 @@ function createShell(title){
 
   bar.appendChild(button("বন্ধ করুন", function(){ shell.requestClose(); }, { icon: "close" }));
   bar.appendChild(titleEl);
+  // Keep the Reader usable as a standalone file opener while providing a clear route
+  // back to Quranix's own Library.
+  bar.appendChild(button("লাইব্রেরি খুলুন", function(){
+    if (shell.isDirty()) { shell.requestClose(); return; }
+    shell.close();
+    if (typeof setMode === "function") setMode("library");
+  }, { icon: "library_books", text: "লাইব্রেরি" }));
   bar.appendChild(tools);
   dialog.appendChild(bar);
   dialog.appendChild(sub);
