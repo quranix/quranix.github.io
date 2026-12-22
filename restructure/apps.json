@@ -1,1 +1,56 @@
-{"first": "settings", "map": {"APP-SETTINGS": "settings", "APP-PREFS": "settings", "THEMES": "themes", "BACK-NAVIGATION": "navigation", "GESTURES": "gestures", "POPUP-SWIPE-DISMISS": "gestures", "ANDROID-BACK": "navigation", "UTILS": "utils", "PERMISSIONS": "permissions", "REMINDER-STORE": "reminders", "APP-BADGE": "pwa", "BACKUP-RESTORE": "backup-restore", "MODAL: Help": "settings", "MODAL: Settings": "settings", "SETTINGS-POPUP": "settings", "PRAYER-ALERT-CHECK": "prayer-times", "APP-INIT": "app-init", "PWA-SHORTCUTS": "navigation", "SURAH-DEEP-LINK": "navigation", "PWA-SHARE-TARGET": "navigation", "PWA-FILE-HANDLING": "pwa"}, "override": [], "unclosed": ["PERMISSIONS: central device permission status + user-triggered requests"]}
+{
+  "first": "settings",
+  "map": {
+    "APP-SETTINGS": "settings",
+    "APP-PREFS": "settings",
+    "THEMES": "themes",
+    "BACK-NAVIGATION": "navigation",
+    "GESTURES": "gestures",
+    "POPUP-SWIPE-DISMISS": "gestures",
+    "ANDROID-BACK": "navigation",
+    "UTILS": "utils",
+    "PERMISSIONS": "permissions",
+    "REMINDER-STORE": "reminders",
+    "APP-BADGE": "pwa",
+    "BACKUP-RESTORE": "backup-restore",
+    "MODAL: Help": "settings",
+    "MODAL: Settings": "settings",
+    "SETTINGS-POPUP": "settings",
+    "PRAYER-ALERT-CHECK": "prayer-times",
+    "APP-INIT": "app-init",
+    "PWA-SHORTCUTS": "navigation",
+    "SURAH-DEEP-LINK": "navigation",
+    "PWA-SHARE-TARGET": "navigation",
+    "PWA-FILE-HANDLING": "pwa"
+  },
+  "close_before": [
+    {
+      "line": 8,
+      "marker": "APP-SETTINGS"
+    },
+    {
+      "line": 1752,
+      "marker": "PERMISSIONS: central device permission status + user-triggered requests"
+    }
+  ],
+  "end_aliases": {
+    "PWA-FILE-HANDLING: PDF, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker": "PWA-FILE-HANDLING: PDF, EPUB, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker"
+  },
+  "override": [
+    [
+      1027,
+      1034,
+      "utils"
+    ],
+    [
+      1035,
+      1385,
+      "backup-restore"
+    ],
+    [
+      1386,
+      1394,
+      "utils"
+    ]
+  ]
+}
