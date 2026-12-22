@@ -1,0 +1,43 @@
+name: Validate Quran source comparison
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "quran-data.js"
+      - "scripts/fetch-quran-sources.mjs"
+      - "scripts/compare-quran-sources.mjs"
+      - "package.json"
+      - ".github/workflows/validate-quran-sources.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "quran-data.js"
+      - "scripts/fetch-quran-sources.mjs"
+      - "scripts/compare-quran-sources.mjs"
+      - "package.json"
+      - ".github/workflows/validate-quran-sources.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Capture upstream source fingerprints
+        run: npm run fetch:quran-sources
+      - name: Compare Quran data with upstream editions
+        run: npm run validate:quran-sources

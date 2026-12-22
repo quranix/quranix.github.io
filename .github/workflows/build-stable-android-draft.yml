@@ -1,0 +1,125 @@
+name: Build Stable Android Draft Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quranix-stable-apk-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-create-draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout stable main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies and validate source
+        run: |
+          set -euo pipefail
+          npm ci
+          npm audit --audit-level=high
+          node scripts/validate-quran-data.mjs
+          node scripts/validate-theme-contrast.mjs
+          npm run prepare:android
+          npx cap sync android
+          test -s android/app/src/main/assets/public/index.html
+          test -s android/app/src/main/assets/public/quran-data.js
+          test -s android/app/src/main/assets/public/src/downloads/downloads.js
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        run: |
+          set -euo pipefail
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools"
+          PLATFORM="$("$SDKM" --list 2>/dev/null | grep -oE 'platforms;android-37[0-9.]*' | sort -u | head -n1 || true)"
+          if [ -n "$PLATFORM" ]; then
+            "$SDKM" "$PLATFORM"
+          else
+            echo "::warning::API 37 platform not listed; Gradle will try to fetch it"
+          fi
+
+      - name: Prepare release signing key
+        env:
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_RELEASE_KEYSTORE_BASE64" || {
+            echo "::error::ANDROID_RELEASE_KEYSTORE_BASE64 secret is missing"
+            exit 1
+          }
+          KEYSTORE="$RUNNER_TEMP/quranix-release.jks"
+          printf '%s' "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          echo "ANDROID_RELEASE_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+
+      - name: Build signed Release APK exactly once
+        working-directory: android
+        env:
+          ANDROID_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Verify signature and create SHA-256 checksum
+        id: apk
+        run: |
+          set -euo pipefail
+          APK_PATH="$(find android/app/build/outputs/apk/release -type f -name 'Quranix-v*.apk' -print -quit)"
+          test -n "$APK_PATH" || { echo "::error::Release APK not found"; exit 1; }
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)/apksigner"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH"
+          sha256sum "$APK_PATH" > "$APK_PATH.sha256"
+          cat "$APK_PATH.sha256"
+          APK_NAME="$(basename "$APK_PATH")"
+          VERSION="$(printf '%s' "$APK_NAME" | sed -nE 's/^Quranix-v([0-9]+\.[0-9]+\.[0-9]+)\.apk$/\1/p')"
+          test -n "$VERSION" || { echo "::error::Unexpected APK filename: $APK_NAME"; exit 1; }
+          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
+          echo "checksum_path=$APK_PATH.sha256" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Create private draft release (do not publish)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v${{ steps.apk.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::A release already exists for $TAG. Refusing to overwrite or rebuild a stable release."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Tag $TAG already exists. Refusing to reuse it."
+            exit 1
+          fi
+          gh release create "$TAG" \
+            "${{ steps.apk.outputs.apk_path }}" \
+            "${{ steps.apk.outputs.checksum_path }}" \
+            --draft \
+            --target "$GITHUB_SHA" \
+            --title "Quranix $TAG" \
+            --notes "Stable Android APK built from main commit $GITHUB_SHA. Awaiting installation tests and explicit approval before publication."
