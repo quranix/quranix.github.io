@@ -30,7 +30,7 @@
     },
     {
       "line": 1752,
-      "marker": "PERMISSIONS"
+      "marker": "PERMISSIONS: central device permission status + user-triggered requests"
     }
   ],
   "end_aliases": {
