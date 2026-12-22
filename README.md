@@ -122,7 +122,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 |---|---|
 | `audio/` | সূরা অডিও ও `surah-audio-manifest.json` (`sw.js`-এর core asset) |
 | `images/` | মুসহাফের পেজ-ফ্রেম ও অলংকরণ (SVG) |
-| `libs/` | PDF.js (offline); `src/doqx/doqx.js` প্রথমবার PDF খোলার সময় `import()` করে। প্রতিটি অংশের license ফাইল সাথেই আছে |
+| `libs/` | PDF.js (offline); `src/study/document-reader/doqx.js` প্রথমবার PDF খোলার সময় `import()` করে। প্রতিটি অংশের license ফাইল সাথেই আছে |
 | `fonts/` | Font ও icon-font ফাইল |
 | `icons/` | Favicon ও PWA icon |
 | `docs/` | প্রকল্পের নথি, মুসহাফের উৎস ও font license (`docs/licence/`); স্থায়ী নিয়ম, architecture ও development/build নির্দেশিকা `document.md`, implementation roadmap ও একমাত্র pending checklist `roadmap.md` |
@@ -222,7 +222,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 46. `src/cloud-sync/cloud-sync.js`
 47. `src/app-init/app-init.js`
 
-`src/doqx/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `src/pwa/pwa.js` (`qxLoadDocs`) এটি লোড করে।
+`src/study/document-reader/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `src/pwa/pwa.js` (`qxLoadDocs`) এটি লোড করে।
 
 ## Data & Content Sources
 
@@ -276,7 +276,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 * **CSS cascade:** Settings panel-এর CSS `src/settings/settings.css`-এ। কিছু selector একাধিক ফাইলে আছে; সমান specificity-তে পরে লোড হওয়া ফাইল জেতে, তাই বদলানোর আগে সব CSS ফাইলে খুঁজুন। `src/features/features.css` ও পরের দুই override layer-এ `.hero`-সহ repeated selector আছে; মাঝে landscape `@media` থাকায় একসাথে করলে cascade বদলে যায়।
 * **Breakpoint:** শুধু এই মান চলবে: `max-width` ৩৬০, ৪২০, ৫৯৯; `min-width` ৬০০, ৯০০ ও ১২০০ (মাউসওয়ালা PC সাইডবার); `max-height` ৪৮০ (landscape)। `src/picker/picker.js`-এর `(max-width: 899px)` CSS-এর `min-width:900px`-এর সঙ্গে মেলে। নতুন মান যোগ করবেন না, এগুলোর একটা বেছে নিন।
 * **`src/downloads/downloads.js` ও `src/mushaf/mushaf.js`:** দুটো ফাইলই নিজের CSS JS থেকে `<style>` হিসেবে বসায়। `mushaf.js`-এর CSS-এ একই selector একাধিকবার আছে (পরের ব্লক আগেরটাকে override করে); নতুন rule যোগ না করে আগের rule edit করুন।
-* **`src/doqx/doqx.js`:** শুধু `window.QXDoc` প্রকাশ করে: `open({ file, handle, kind, library })`, `kinds`, `hasUnsaved()`, `version`; বাকি সব একটা IIFE-র ভেতরে। CSS শুধু `[DOQX-STYLES]`-এ থাকে, `<head>`-এ একবার বসে, `!important` নয়। Markdown শুধু DOM node ও `textContent` দিয়ে বানানো হয়; এই ফাইলে `innerHTML` ব্যবহার করবেন না। অফলাইনে প্রথমবার PDF খুলতে হলে `libs/`-এর ফাইলগুলো `sw.js`-এর asset তালিকায় থাকতে হবে।
+* **`src/study/document-reader/doqx.js`:** শুধু `window.QXDoc` প্রকাশ করে: `open({ file, handle, kind, library })`, `kinds`, `hasUnsaved()`, `version`; বাকি সব একটা IIFE-র ভেতরে। CSS শুধু `[DOQX-STYLES]`-এ থাকে, `<head>`-এ একবার বসে, `!important` নয়। Markdown শুধু DOM node ও `textContent` দিয়ে বানানো হয়; এই ফাইলে `innerHTML` ব্যবহার করবেন না। অফলাইনে প্রথমবার PDF খুলতে হলে `libs/`-এর ফাইলগুলো `sw.js`-এর asset তালিকায় থাকতে হবে।
 * **`src/study/hadith/hadith.js`:** ছোট সংকলনের package key: `nawawi`, `qudsi`, `short`, `masnun`, `shamail`। এর অনুবাদ-সেটিং function (`qxOpenHadithDisplaySettings`, `qxApplyHadithDisplay`) থাকে `src/ayah-cards/ayah-cards.js`-এ।
 * **`data/topics-dictionary.js`:** `QX_TOPICS`-এর ক্রমই serial; `QX_DICT150`-এর প্রতি সারিতে ৮টা আইটেম।
 * **`data/tafsir-groups.js`:** `"a-b"` = a থেকে b একটাই গুচ্ছ, `"a~b"` = প্রতিটা আয়াত আলাদা অংশ, `"a"` = একটা আয়াত। উৎস: spa5k/tafsir_api v1.2.3।

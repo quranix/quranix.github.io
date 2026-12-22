@@ -153,7 +153,7 @@ const CORE_ASSETS = [
   './src/more-menu/more-menu.js',
   './src/cloud-sync/cloud-sync.js',
   './src/app-init/app-init.js',
-  './src/doqx/doqx.js',
+  './src/study/document-reader/doqx.js',
   './libs/pdf.min.mjs',
   './libs/pdf.worker.min.mjs',
   './libs/wasm/jbig2.wasm',
