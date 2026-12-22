@@ -1,9 +1,10 @@
 # CSS Duplicate Selector Audit
 
-**Status:** আগের ১০৪টি cross-file selector candidate ছিল আট-file stylesheet layout-এর প্রাথমিক lexical scan। CSS topic split-এর পর সেই সংখ্যা ও selector তালিকা বর্তমান layout-এর জন্য প্রযোজ্য নয়।
+**Status:** stylesheet inventory refresh করা হয়েছে; full declaration-level duplicate review এখনো অসম্পূর্ণ। Selector match-কে duplicate ধরে কোনো rule মোছা হয়নি।
 
-**Current base:** `main` at `391d39f73e93706d9d552d159d39ca3236693ef2`  
-**Current scope:** `index.html`-এ load হওয়া ২১টি stylesheet।
+**Current base:** `main` (2026-12-22)  
+**Runtime scope:** `index.html`-এ load হওয়া ২৬টি stylesheet।  
+**Repository inventory:** মোট ২৭টি `.css` file; `surah/surah.css` এই `index.html`-এ load হয় না, তাই runtime cascade audit-এর বাইরে।
 
 ## Current split
 
@@ -26,7 +27,7 @@
 
 ## Latest duplicate scan (2026-12-22)
 
-Topic CSS-এর নির্বাচিত cross-file scan-এ তিনটি selector একাধিক stylesheet-এ পাওয়া গেছে। Declaration পরীক্ষা করে এগুলোকে intentional cascade override হিসেবে চিহ্নিত করা হয়েছে; redundant duplicate হিসেবে delete করা হয়নি।
+আগের topic-only scan-এ তিনটি selector-এর declaration context যাচাই করা হয়েছিল। নতুন inventory-তে feature, shared UI, reader, base ও responsive layer-এ আরও বহু cross-file selector match দেখা গেছে। এই নতুন match-গুলো এখনো declaration-level review পায়নি; সেগুলোকে duplicate বা intentional—কোনোটিই ধরে নেওয়া হচ্ছে না।
 
 | Selector | Files | Assessment |
 |---|---|---|
@@ -34,13 +35,14 @@ Topic CSS-এর নির্বাচিত cross-file scan-এ তিনটি
 | `.qx-ptr` | `dashboard-editor.css`, `secondary.css` | `secondary.css`-এ sidebar-aware horizontal position override করা হয়েছে। |
 | `.dl-btn` | `downloads.css`, `settings.css` | Download button-এর base appearance এবং settings context-এর sizing/layout declarations আলাদা। |
 
-এই scan পূর্ণ ২৬-file selector inventory নয়; base, reader, picker এবং feature override layers-এর সব selector pair exhaustive ভাবে compare করা হয়নি। তাই এই তিনটি result-কে complete duplicate count বলা যাবে না।
+আগের scan পূর্ণ inventory ছিল না। বর্তমান inventory-তে `index.html`-এর ২৬টি stylesheet অন্তর্ভুক্ত; কিন্তু সব repeated selector-এর declaration, specificity, source order এবং nested at-rule context এখনো exhaustively compare করা হয়নি। তাই candidate সংখ্যা duplicate count নয়।
 
 ## Next audit
 
-১. বর্তমান ২১টি stylesheet থেকে selector inventory নতুন করে তৈরি করতে হবে।  
+১. বর্তমান ২৬টি loaded stylesheet-এর selector inventory পুনরায় তৈরি ও সংরক্ষণ করতে হবে।  
 ২. একই selector দেখলেই duplicate ধরে মুছবে না; declaration, specificity, state এবং media/supports context তুলনা করতে হবে।  
 ৩. কেবল প্রমাণিত redundancy ছোট batch-এ consolidate করতে হবে।  
-৪. প্রতিটি batch-এর পর static validation ও browser/Android visual regression করতে হবে।
+৪. প্রতিটি batch-এর পর static validation ও browser/Android visual regression করতে হবে।  
+৫. `surah/surah.css`-এর load/reference status আলাদাভাবে যাচাই করতে হবে; loaded stylesheet-এর count-এ এটি যোগ করা যাবে না।
 
 পুরোনো আট-file scan-এর counts ও line references ইচ্ছাকৃতভাবে এখানে পুনরাবৃত্তি করা হয়নি, কারণ সেগুলো বর্তমান source layout-এ আর নির্ভরযোগ্য নয়।
