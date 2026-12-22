@@ -35,5 +35,22 @@
   ],
   "end_aliases": {
     "PWA-FILE-HANDLING: PDF, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker": "PWA-FILE-HANDLING: PDF, EPUB, audio, TXT and MD files opened with the installed app (launchQueue) or the file picker"
-  }
+  },
+  "override": [
+    [
+      1027,
+      1034,
+      "utils"
+    ],
+    [
+      1035,
+      1385,
+      "backup-restore"
+    ],
+    [
+      1386,
+      1394,
+      "utils"
+    ]
+  ]
 }
