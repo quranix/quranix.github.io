@@ -28,12 +28,13 @@
 
 - [ ] **7. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
 
-- [ ] **8. ছড়ানো CSS rule গোছানো:** একই selector একাধিক ফাইল বা জায়গায় থাকলে cascade না বদলে এক জায়গায় আনা।
+- [ ] **8. CSS module split — remaining:** `src/features/features.css` (২,৭৯২ লাইন) ও `src/styles/base.css` (২,৫২৭ লাইন)-এর বাকি cross-feature/responsive block topic অনুযায়ী ভাগ করা; cascade order অক্ষত রাখা; `index.html`, `sw.js`, `update.json`, validator ও README আপডেট করা।
 
 ### সবশেষে — Release metadata
 
-- [ ] **9.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত বদলানো `src/` ফাইল এবং total size। এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না।
-- [ ] **10. Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
+- [ ] **9. CSS duplication audit:** আগের ১০৪টি cross-file selector candidate আট-file layout-এর; নতুন ২১টি stylesheet-এ আবার scan করে declaration ও at-rule context যাচাই করা। প্রমাণ ছাড়া duplicate rule মুছবে না।
+- [ ] **10.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা।
+- [ ] **11. Release-এর আগে full static validation চালানো: `npm test` এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization সবশেষে আবার করতে হবে।
 
 ## Checklist
 

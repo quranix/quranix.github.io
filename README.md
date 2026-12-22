@@ -83,23 +83,26 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 | `tajweed`, `word-by-word`, `hifz` | তাজউইদ, শব্দে-শব্দে, হিফজ mode |
 | `ayah-cards` | আজকের আয়াত, নোট/highlight, কপি, আয়াতের ছবি, হাদিস অনুবাদ সেটিং |
 | `topics-dictionary` | বিষয় ও শব্দার্থ পেজ |
-| `prayer-times` | নামাজের হিসাব, পেজ, alert, আযান, flip clock |
-| `prayer-learn`, `qibla`, `reminders`, `hijri-calendar` | নামাজ শিক্ষা, কিবলা, reminder, হিজরি ক্যালেন্ডার |
-| `tasbih`, `dua`, `asma-ul-husna` | তাসবিহ, দোয়া, ৯৯ নাম |
-| `tracker`, `khatam-planner` | Tracker (data store `localStorage["quranix_tracker"]`, schema v2) ও খতম পরিকল্পনা |
-| `home`, `my-space`, `saved`, `search` | হোম, আমার পাতা, সংগ্রহ, search |
+| `prayer-times` | নামাজের হিসাব, পেজ, alert, আযান, flip clock; CSS: `prayer-times.css` |
+| `prayer-learn`, `qibla`, `reminders`, `hijri-calendar` | নামাজ শিক্ষা, কিবলা, reminder, হিজরি ক্যালেন্ডার; CSS: `hijri-calendar.css`, `reminders.css` |
+| `tasbih`, `dua`, `asma-ul-husna` | তাসবিহ, দোয়া, ৯৯ নাম; CSS: `tasbih.css`, `dua.css` ও ৯৯ নামের styles feature overrides-এ |
+| `tracker`, `khatam-planner` | Tracker (data store `localStorage["quranix_tracker"]`, schema v2) ও খতম পরিকল্পনা; CSS: `tracker.css` |
+| `home`, `my-space`, `saved`, `search` | হোম, আমার পাতা, সংগ্রহ, search; CSS: `dashboard-editor.css` (home) |
 | `more-menu` | More/grid menu ও popup |
 | `library` | Library (IndexedDB, reader, note, collection); CSS আলাদা |
 | `doqx` | Document viewer ও TXT/Markdown editor; দরকার হলে লোড হয় |
-| `downloads` | Download Manager |
+| `downloads` | Download Manager; CSS: `downloads.css` |
 | `cloud-sync` | Google sign-in ও Cloud Backup/Restore; `GOOGLE-CLOUD-CONFIG` block-এ public Web OAuth client ID |
 | `backup-restore` | Local JSON backup/restore |
-| `settings`, `themes`, `gestures`, `permissions` | Settings, theme, gesture, অনুমতি |
+| `settings`, `themes`, `gestures`, `permissions` | Settings, theme, gesture, অনুমতি; CSS: `settings-panel.css` ও `settings.css` |
 | `navigation`, `dialogs`, `picker`, `list-ui`, `accessibility` | পেজ বদল ও back, popup/sheet, সূরা-আয়াত picker, তালিকার উপাদান, keyboard সুবিধা |
 | `pwa` | Install, update, reset, file handling |
 | `utils`, `error-log`, `app-init` | সবার কাজের ছোট function, ত্রুটি লগ, চালুর কাজ (সবার শেষে) |
-| `styles` | `tokens.css`: font ও theme variable; `base.css`: global base UI |
+| `styles` | `tokens.css`: font ও theme variable; `base.css`: global base UI (বাকি split pending) |
 | `features` | `shared-ui.css`, `icon-map.css`, `features.css` (অবশিষ্ট responsive ও cross-feature overrides), `secondary.css` |
+| `topics-dictionary` | Hadith/topics/dictionary styles: `topics-dictionary.css` |
+| `settings` | Settings panel-specific feature block: `settings-panel.css` |
+| `support` | Support/donate styles: `support.css` |
 
 ### `data/`
 

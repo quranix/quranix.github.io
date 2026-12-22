@@ -1,48 +1,33 @@
-# CSS Duplicate Selector Audit — Current `src/` Layout
+# CSS Duplicate Selector Audit
 
-**Audit date:** 2026-12-22  
-**Branch / base:** `main` at `62dde96f1c0e7666e96a2fefeed40d395f5ef9ef`  
-**Scope:** All eight CSS files currently loaded by the application under `src/`.
+**Status:** আগের ১০৪টি cross-file selector candidate ছিল আট-file stylesheet layout-এর প্রাথমিক lexical scan। CSS topic split-এর পর সেই সংখ্যা ও selector তালিকা বর্তমান layout-এর জন্য প্রযোজ্য নয়।
 
-## Files scanned
+**Current base:** `main` at `391d39f73e93706d9d552d159d39ca3236693ef2`  
+**Current scope:** `index.html`-এ load হওয়া ২১টি stylesheet।
 
-| File | Unique selector tokens* | Rule occurrences* |
-|---|---:|---:|
-| `src/features/features.css` | 901 | 1,019 |
-| `src/features/secondary.css` | 176 | 197 |
-| `src/library/library.css` | 123 | 135 |
-| `src/picker/picker.css` | 62 | 66 |
-| `src/quran-reader/quran-reader.css` | 336 | 374 |
-| `src/reminders/reminders.css` | 43 | 43 |
-| `src/settings/settings.css` | 180 | 186 |
-| `src/styles/base.css` | 339 | 393 |
+## Current split
 
-## Findings
+- `src/styles/tokens.css` — font ও theme variables
+- `src/styles/base.css` — global base UI; আরও topic split বাকি
+- `src/features/shared-ui.css`, `src/features/icon-map.css`
+- `src/prayer-times/prayer-times.css`
+- `src/hijri-calendar/hijri-calendar.css`
+- `src/tasbih/tasbih.css`
+- `src/tracker/tracker.css`
+- `src/dua/dua.css`
+- `src/topics-dictionary/topics-dictionary.css`
+- `src/settings/settings-panel.css`
+- `src/home/dashboard-editor.css`
+- `src/downloads/downloads.css`
+- `src/support/support.css`
+- `src/features/features.css` — অবশিষ্ট responsive ও cross-feature overrides; আরও split বাকি
+- `src/features/secondary.css`, `src/quran-reader/quran-reader.css`, `src/picker/picker.css`, `src/reminders/reminders.css`, `src/settings/settings.css`, `src/library/library.css`
 
-A preliminary lexical scan found **107 selector tokens appearing in more than one file**. Three tokens (`0%`, `50%`, `100%`) are keyframe step labels rather than CSS selectors, leaving **104 cross-file selector candidates** for manual review.
+## Next audit
 
-Examples of repeated selectors:
+১. বর্তমান ২১টি stylesheet থেকে selector inventory নতুন করে তৈরি করতে হবে।  
+২. একই selector দেখলেই duplicate ধরে মুছবে না; declaration, specificity, state এবং media/supports context তুলনা করতে হবে।  
+৩. কেবল প্রমাণিত redundancy ছোট batch-এ consolidate করতে হবে।  
+৪. প্রতিটি batch-এর পর static validation ও browser/Android visual regression করতে হবে।
 
-| Selector | Files containing it |
-|---|---|
-| `#gridPopupBox` | `src/features/features.css`, `src/styles/base.css` |
-| `.ayah .ar` | `src/features/features.css`, `src/quran-reader/quran-reader.css` |
-| `.audio-bar` | `src/features/features.css`, `src/features/secondary.css`, `src/quran-reader/quran-reader.css` |
-| `.audio-bar.with-nav` | `src/features/features.css`, `src/features/secondary.css`, `src/quran-reader/quran-reader.css` |
-| `.surah-item` | `src/features/features.css`, `src/quran-reader/quran-reader.css` |
-| `.header-tools` | `src/features/features.css`, `src/features/secondary.css`, `src/styles/base.css` |
-| `:root` | `src/features/features.css`, `src/features/secondary.css`, `src/styles/base.css` |
-| `nav button` | `src/features/features.css`, `src/features/secondary.css`, `src/styles/base.css` |
-| `.dl-btn` | `src/features/features.css`, `src/settings/settings.css` |
-| `.set-choice-control` | `src/features/features.css`, `src/settings/settings.css` |
-
-## Interpretation and limitations
-
-- A repeated selector is **not automatically duplicate or removable**. It may define different states, breakpoints, component variants, or intentional overrides.
-- This scan is lexical, not a standards-complete CSS parse. It does not calculate selector specificity, compare declarations under matching media/supports conditions, or prove that two declarations are simultaneously active.
-- The previous audit of root-level `css/settings.css` and `css/features.css` is historical; its selector counts and line numbers must not be applied to the current `src/` files.
-- No CSS was changed during this audit.
-
-## Next safe step
-
-Review candidate selectors in small groups, comparing declarations and at-rule context. Consolidate only when the rules are demonstrably equivalent and the cascade/load order remains unchanged. Keep intentional responsive/state overrides separate. Run visual regression in browser and Android after each batch.
+পুরোনো আট-file scan-এর counts ও line references ইচ্ছাকৃতভাবে এখানে পুনরাবৃত্তি করা হয়নি, কারণ সেগুলো বর্তমান source layout-এ আর নির্ভরযোগ্য নয়।
