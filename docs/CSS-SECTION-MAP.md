@@ -39,12 +39,12 @@
 - Both pass files are loaded immediately after the remaining `features.css`, in their original source order and before `features-shared-final.css`. The extracted source slices were moved verbatim.
 - Remaining `features.css` sections and `base.css` still need further safe extraction. Browser/PWA/APK visual regression is not yet complete.
 
-## `src/features/features-asma-dua-pass.css` — 116 lines (header included)
+## `src/features/features-asma-dua-pass.css` — 117 lines (header included)
 
 - Holds the original Asma-ul-Husna, Dua, Learn, Hadith, topics and dictionary cascade pass.
 - Must load immediately after the remaining `features.css` and before `features-hadith-settings-pass.css`.
 
-## `src/features/features-hadith-settings-pass.css` — 13 lines (header included)
+## `src/features/features-hadith-settings-pass.css` — 14 lines (header included)
 
 - Holds the original final Settings responsive override block.
 - Must load immediately after `features-asma-dua-pass.css` and before `features-shared-final.css`.
