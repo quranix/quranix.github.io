@@ -241,8 +241,16 @@
       "bytes": 3837
     },
     {
+      "url": "./src/features/features-asma-dua-pass.css",
+      "bytes": 2357
+    },
+    {
       "url": "./src/features/features-final-overrides.css",
       "bytes": 16931
+    },
+    {
+      "url": "./src/features/features-hadith-settings-pass.css",
+      "bytes": 311
     },
     {
       "url": "./src/features/features-shared-final.css",
@@ -251,6 +259,10 @@
     {
       "url": "./src/features/features-shared-second-pass.css",
       "bytes": 3020
+    },
+    {
+      "url": "./src/features/features-tail-overrides.css",
+      "bytes": 5721
     },
     {
       "url": "./src/features/features-topic-overrides.css",
@@ -357,6 +369,14 @@
       "bytes": 9346
     },
     {
+      "url": "./src/navigation/page-header-controls.js",
+      "bytes": 22916
+    },
+    {
+      "url": "./src/page-hubs/page-hubs.js",
+      "bytes": 6312
+    },
+    {
       "url": "./src/permissions/permissions.js",
       "bytes": 17794
     },
@@ -383,6 +403,10 @@
     {
       "url": "./src/prayer-times/prayer-times.js",
       "bytes": 51024
+    },
+    {
+      "url": "./src/prayer-tools/prayer-tools.css",
+      "bytes": 2983
     },
     {
       "url": "./src/pwa/pwa.js",
@@ -443,6 +467,10 @@
     {
       "url": "./src/styles/base-search.css",
       "bytes": 7319
+    },
+    {
+      "url": "./src/styles/base-surfaces.css",
+      "bytes": 5017
     },
     {
       "url": "./src/styles/base.css",
@@ -518,14 +546,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 22173
+      "bytes": 22593
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12272532,
+  "size_bytes": 12318569,
   "manifest_version": 2,
   "platforms": {
     "browser": {
