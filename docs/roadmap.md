@@ -21,20 +21,19 @@
 
 ### P1 — PC ও Mobile responsive
 
-- [ ] **9. Inner page audit:** লাইব্রেরি পাতার তিনটি বোতাম PC-তে ওপর-নিচে বসে।
-- [ ] **10. Phase 2 — Quran-এ সূরা list panel:** শুধু মাউসওয়ালা PC ও ≥১২০০px (নতুন breakpoint নয়)। Panel ~২৬০–২৮০px, reader fluid, সর্বোচ্চ ~৭৬০px। এখন reader `#app`-এর content বদলায়; তাই render, Back, audio bar ও APK-র প্রভাব আগে যাচাই করুন। আগে `initQuickJump()`-কে PC-তে surah drawer হিসেবে দেখানোর বিকল্পও বিবেচ্য। ১২০০px-এর নিচে panel নয়।
+- [ ] **5. Inner page audit:** লাইব্রেরি পাতার তিনটি বোতাম PC-তে ওপর-নিচে বসে।
+- [ ] **6. Phase 2 — Quran-এ সূরা list panel:** শুধু মাউসওয়ালা PC ও ≥১২০০px (নতুন breakpoint নয়)। Panel ~২৬০–২৮০px, reader fluid, সর্বোচ্চ ~৭৬০px। এখন reader `#app`-এর content বদলায়; তাই render, Back, audio bar ও APK-র প্রভাব আগে যাচাই করুন। আগে `initQuickJump()`-কে PC-তে surah drawer হিসেবে দেখানোর বিকল্পও বিবেচ্য। ১২০০px-এর নিচে panel নয়।
 
 ### P2 — সিদ্ধান্ত বা পরে
 
-- [ ] **15. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
+- [ ] **7. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
 
-- [ ] **16. বিষয় ধরে CSS ভাগ (ছোট ছোট অংশে):** `src/features/features.css`, `src/settings/settings.css` ও `src/styles/base.css`-এর বিষয়ভিত্তিক block গুলো `src/<বিষয়>/<বিষয়>.css`-এ সরানো (`reminders`-এর মতো)। নতুন ফাইল `index.html`, `sw.js` `CORE_ASSETS`, `update.json`, `validate-repository-consistency.mjs` ও README-র লোড ক্রমে যোগ করা। `url()` CSS ফাইলের নিজের ফোল্ডার থেকে ধরা হয়; আগে-পরে চেহারা মিলিয়ে দেখা, `!important` নয়।
-- [ ] **17. ছড়ানো CSS rule গোছানো:** একই selector একাধিক ফাইল বা জায়গায় থাকলে cascade না বদলে এক জায়গায় আনা।
+- [ ] **8. ছড়ানো CSS rule গোছানো:** একই selector একাধিক ফাইল বা জায়গায় থাকলে cascade না বদলে এক জায়গায় আনা।
 
 ### সবশেষে — Release metadata
 
-- [ ] **19.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত বদলানো `src/` ফাইল এবং total size। এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না।
-- [ ] **20.** Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
+- [ ] **9.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত বদলানো `src/` ফাইল এবং total size। এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না।
+- [ ] **10. Release-এর আগে full static validation চালানো: `npm test` (Quran data, theme contrast ও update manifest validators) এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization আবার একবার, সবশেষে করতে হবে।
 
 ## Checklist
 
@@ -60,7 +59,7 @@
 
 ### Accessibility
 
-- [ ] **10.** Accessibility, keyboard navigation, focus order, screen-reader labels, visible focus, contrast, Light/Dark/System এবং font scaling পরীক্ষা। `settings.css`/`features.css` CSS cleanup-এর পর visual regression-ও এখানে।
+- [ ] **10.** Accessibility, keyboard navigation, focus order, screen-reader labels, visible focus, contrast, Light/Dark/System এবং font scaling পরীক্ষা। `src/settings/settings.css`/`src/features/features.css` CSS cleanup-এর পর visual regression-ও এখানে।
 - [ ] **11. Accessibility Phase B:** ছোট touch target-গুলো ৪৪px করা হয়েছে (Library, toolbar, audio bar, জেলার sheet, Tafsir scroll tool, tracker color, তালিকার sort button)। ছোট ফোনে Library reader-এর toolbar ও audio bar-এর উপরের সারি, tracker-এর রং বাছাই, Home-এর section heading-এর সারি চোখে যাচাই করুন। এরপর TalkBack দিয়ে প্রধান পাতা, dialog-এর focus ও Android-এর system font size বাড়িয়ে layout পরীক্ষা।
 
 ### Android
