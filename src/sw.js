@@ -111,7 +111,7 @@ const CORE_ASSETS = [
   './src/quran/tafsir/tafsir-pages.js',
   './src/quran/tafsir/tafsir.js',
   './src/library/downloads/downloads.js',
-  './data/hadith.js',
+  './src/study/hadith/hadith.js',
   './src/library/tracker/tracker.js',
   './src/quran/asma-ul-husna/asma-ul-husna.js',
   './src/quran/ayah-audio/ayah-audio.js',

@@ -110,7 +110,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 |---|---|
 | `data/topics-dictionary.js` | বিষয়ভিত্তিক আয়াত (`QX_TOPICS`) ও ১৫০ শব্দের অভিধান (`QX_DICT150`) |
 | `data/district.js` | বিভাগ, জেলা, থানা/উপজেলা, স্থানাঙ্ক ও ৮ বিভাগের ছবির তালিকা |
-| `data/hadith.js` | ছোট হাদিস সংকলন, হাদিস পেজ ও কুতুবুস সিত্তাহর chunk loader |
+| `src/study/hadith/hadith.js` | ছোট হাদিস সংকলন, হাদিস পেজ ও কুতুবুস সিত্তাহর chunk loader |
 | `data/hadith/` | ছয় গ্রন্থের হাদিসের chunk ফাইল (প্রতি গ্রন্থের আলাদা ফোল্ডার) |
 | `data/tafsir-groups.js` | তাফসিরের আয়াত-গুচ্ছের সূচি (তাফসিরের লেখা নেই, শুধু কোন আয়াত একসাথে) |
 | `data/mushaf-*.json` | মুসহাফের পেজ-লাইন ডেটা ও meta |
@@ -192,7 +192,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 16. `src/tafsir/tafsir-pages.js`
 17. `src/tafsir/tafsir.js`
 18. `src/downloads/downloads.js`
-19. `data/hadith.js`
+19. `src/study/hadith/hadith.js`
 20. `src/tracker/tracker.js`
 21. `src/asma-ul-husna/asma-ul-husna.js`
 22. `src/ayah-audio/ayah-audio.js`
@@ -277,7 +277,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 * **Breakpoint:** শুধু এই মান চলবে: `max-width` ৩৬০, ৪২০, ৫৯৯; `min-width` ৬০০, ৯০০ ও ১২০০ (মাউসওয়ালা PC সাইডবার); `max-height` ৪৮০ (landscape)। `src/picker/picker.js`-এর `(max-width: 899px)` CSS-এর `min-width:900px`-এর সঙ্গে মেলে। নতুন মান যোগ করবেন না, এগুলোর একটা বেছে নিন।
 * **`src/downloads/downloads.js` ও `src/mushaf/mushaf.js`:** দুটো ফাইলই নিজের CSS JS থেকে `<style>` হিসেবে বসায়। `mushaf.js`-এর CSS-এ একই selector একাধিকবার আছে (পরের ব্লক আগেরটাকে override করে); নতুন rule যোগ না করে আগের rule edit করুন।
 * **`src/doqx/doqx.js`:** শুধু `window.QXDoc` প্রকাশ করে: `open({ file, handle, kind, library })`, `kinds`, `hasUnsaved()`, `version`; বাকি সব একটা IIFE-র ভেতরে। CSS শুধু `[DOQX-STYLES]`-এ থাকে, `<head>`-এ একবার বসে, `!important` নয়। Markdown শুধু DOM node ও `textContent` দিয়ে বানানো হয়; এই ফাইলে `innerHTML` ব্যবহার করবেন না। অফলাইনে প্রথমবার PDF খুলতে হলে `libs/`-এর ফাইলগুলো `sw.js`-এর asset তালিকায় থাকতে হবে।
-* **`data/hadith.js`:** ছোট সংকলনের package key: `nawawi`, `qudsi`, `short`, `masnun`, `shamail`। এর অনুবাদ-সেটিং function (`qxOpenHadithDisplaySettings`, `qxApplyHadithDisplay`) থাকে `src/ayah-cards/ayah-cards.js`-এ।
+* **`src/study/hadith/hadith.js`:** ছোট সংকলনের package key: `nawawi`, `qudsi`, `short`, `masnun`, `shamail`। এর অনুবাদ-সেটিং function (`qxOpenHadithDisplaySettings`, `qxApplyHadithDisplay`) থাকে `src/ayah-cards/ayah-cards.js`-এ।
 * **`data/topics-dictionary.js`:** `QX_TOPICS`-এর ক্রমই serial; `QX_DICT150`-এর প্রতি সারিতে ৮টা আইটেম।
 * **`data/tafsir-groups.js`:** `"a-b"` = a থেকে b একটাই গুচ্ছ, `"a~b"` = প্রতিটা আয়াত আলাদা অংশ, `"a"` = একটা আয়াত। উৎস: spa5k/tafsir_api v1.2.3।
 

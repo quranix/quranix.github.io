@@ -123,7 +123,7 @@ const CORE_ASSETS = [
   './src/tafsir/tafsir-pages.js',
   './src/tafsir/tafsir.js',
   './src/downloads/downloads.js',
-  './data/hadith.js',
+  './src/study/hadith/hadith.js',
   './src/tracker/tracker.js',
   './src/asma-ul-husna/asma-ul-husna.js',
   './src/ayah-audio/ayah-audio.js',
