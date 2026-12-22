@@ -71,38 +71,21 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 ### `src/`: কোন বিষয় কোন ফোল্ডারে
 
-প্রতিটা বিষয়ের JS (ও থাকলে CSS) `src/<বিষয়>/<বিষয়>.js`-এ থাকে।
-
 | ফোল্ডার | কী আছে |
 |---|---|
-| `quran-reader` | সূরা/পারা তালিকা ও tab, reader, auto-scroll, পড়ার অবস্থান, সূরার বাংলা নাম; CSS: reader, banner, audio player |
-| `ayah-audio` | আয়াত ধরে অডিও ও background playback; CSS: `ayah-audio.css` (audio bar) |
-| `surah-audio` | পুরো সূরার অডিও পেজ ও player |
-| `mushaf` | Mushaf reader ও তার নিজস্ব style |
-| `tafsir` | `tafsir-pages.js` (reader-এর tafsir পেজ) ও `tafsir.js` (আলাদা Tafsir পেজ) |
-| `tajweed`, `word-by-word`, `hifz` | তাজউইদ, শব্দে-শব্দে, হিফজ mode |
-| `ayah-cards` | আজকের আয়াত, নোট/highlight, কপি, আয়াতের ছবি, হাদিস অনুবাদ সেটিং |
-| `topics-dictionary` | বিষয় ও শব্দার্থ পেজ |
-| `prayer-times` | নামাজের হিসাব, পেজ, alert, আযান, flip clock; CSS: `prayer-times.css`, `prayer-times-early-pass.css` |
-| `prayer-learn`, `qibla`, `reminders`, `hijri-calendar` | নামাজ শিক্ষা, কিবলা, reminder, হিজরি ক্যালেন্ডার; CSS: `hijri-calendar.css`, `hijri-calendar-early-pass.css`, `reminders.css` |
-| `tasbih`, `dua`, `asma-ul-husna` | তাসবিহ, দোয়া, ৯৯ নাম; CSS: `tasbih.css`, `dua.css` ও ৯৯ নামের styles feature overrides-এ |
-| `tracker`, `khatam-planner` | Tracker (data store `localStorage["quranix_tracker"]`, schema v2) ও খতম পরিকল্পনা; CSS: `tracker.css`, `tracker-early-pass.css` |
-| `home`, `my-space`, `saved`, `search` | হোম, আমার পাতা, সংগ্রহ, search; CSS: `dashboard-editor.css`, `home-early-pass.css`, `home-late-pass.css` (home) |
-| `more-menu` | More/grid menu ও popup |
-| `library` | Library (IndexedDB, reader, note, collection); CSS আলাদা |
-| `doqx` | Document viewer ও TXT/Markdown editor; দরকার হলে লোড হয় |
-| `downloads` | Download Manager; CSS: `downloads.css` |
-| `cloud-sync` | Google sign-in ও Cloud Backup/Restore; `GOOGLE-CLOUD-CONFIG` block-এ public Web OAuth client ID |
-| `backup-restore` | Local JSON backup/restore |
-| `settings`, `themes`, `gestures`, `permissions` | Settings, theme, gesture, অনুমতি; CSS: `settings-panel.css`, `settings-early-pass.css` ও `settings.css`; gestures: `gestures-early-pass.css` |
-| `navigation`, `dialogs`, `picker`, `list-ui`, `accessibility` | পেজ বদল ও back, popup/sheet, সূরা-আয়াত picker, তালিকার উপাদান, keyboard সুবিধা |
-| `pwa` | Install, update, reset, file handling |
-| `utils`, `error-log`, `app-init` | সবার কাজের ছোট function, ত্রুটি লগ, চালুর কাজ (সবার শেষে) |
-| `styles` | `tokens.css`: font ও theme variable; `base.css`, `base-search.css`, `base-components.css`, `base-responsive.css`: ক্রমানুসারে base UI ও search/components/responsive layers |
-| `features` | `shared-ui.css`, `icon-map.css`, `features.css`, `features-shared-second-pass.css`, `features-tail-overrides.css`, `features-asma-dua-pass.css`, `features-hadith-settings-pass.css`, `features-shared-final.css`, `features-topic-overrides.css`, `features-final-overrides.css (ক্রম অপরিবর্তিত cross-feature cascade layers), `secondary.css` |
-| `topics-dictionary` | Hadith/topics/dictionary styles: `topics-dictionary.css`, `topics-dictionary-early-pass.css` |
-| `settings` | Settings panel-specific feature block: `settings-panel.css` |
-| `support` | Support/donate styles: `support.css` |
+| `core` | App initialization, shared utilities, permissions, PWA lifecycle ও error logging |
+| `navigation` | Routing, browser history, Back handling, launch handlers ও page-header controls |
+| `ui` | Dialogs, picker, list UI, accessibility, gestures, page hubs, search ও More menu |
+| `quran` | Quran reader, Mushaf, tafsir, tajweed, word-by-word, hifz, ayah audio/cards, surah audio ও topics/dictionary |
+| `prayer-calendar` | Prayer times, prayer learning, Qibla, reminders, Hijri calendar, Tasbih, Dua ও prayer tools |
+| `home` | Home page, dashboard editor ও home layout |
+| `library` | Library, downloads, tracker, Khatam planner, My Space, Saved, backup/restore ও cloud sync |
+| `settings` | Settings page, theme ও settings panel |
+| `features` | Cross-feature UI, icon map, feature styles ও secondary styles |
+| `styles` | Design tokens, base layers ও legacy cascade layers |
+| `study` | Hadith এবং document reader-এর মতো study tools |
+
+প্রতিটি feature-এর নিজস্ব JS/CSS সাধারণত সংশ্লিষ্ট feature folder-এ থাকে। Shared startup ও UI code যথাক্রমে `core/`, `navigation/` ও `ui/`-তে রাখা হয়।
 
 ### `data/`
 
@@ -129,50 +112,55 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 ## Loading Order
 
-`index.html`-এ CSS-এর ক্রম:
+`index.html`-এ বর্তমানে 43টি stylesheet ও 51টি external JavaScript file load হয়। ক্রমটি cascade ও startup dependency-এর অংশ; অকারণে বদলাবেন না।
+
+CSS load order:
 
 1. `src/styles/tokens.css`
 2. `src/styles/base.css`
-3. `src/styles/base-search.css`
-4. `src/styles/base-components.css`
-5. `src/styles/base-responsive.css`
-6. `src/quran/quran-reader/quran-reader.css`
-7. `src/ui/picker.css`
-8. `src/features/shared-ui.css`
-9. `src/features/icon-map.css`
-10. `src/prayer-calendar/prayer-times/prayer-times.css`
-11. `src/prayer-calendar/hijri-calendar/hijri-calendar.css`
-12. `src/prayer-calendar/tasbih/tasbih.css`
-13. `src/library/tracker/tracker.css`
-14. `src/prayer-calendar/dua/dua.css`
-15. `src/quran/topics-dictionary/topics-dictionary.css`
-16. `src/settings/settings-panel.css`
-17. `src/home/dashboard-editor.css`
-18. `src/library/downloads/downloads.css`
-19. `src/ui/support.css`
-20. `src/features/features.css`
-21. `src/home/home-early-pass.css`
-22. `src/prayer-calendar/prayer-times/prayer-times-early-pass.css`
-23. `src/prayer-calendar/hijri-calendar/hijri-calendar-early-pass.css`
-24. `src/library/tracker/tracker-early-pass.css`
-25. `src/quran/topics-dictionary/topics-dictionary-early-pass.css`
-26. `src/settings/settings-early-pass.css`
-27. `src/home/dashboard-editor-early-pass.css`
-28. `src/styles/legacy/features-shared-second-pass.css`
-29. `src/quran/ayah-audio/ayah-audio.css`
-30. `src/home/home-late-pass.css`
-31. `src/styles/legacy/features-tail-overrides.css`
-32. `src/styles/legacy/features-asma-dua-pass.css`
-33. `src/styles/legacy/features-hadith-settings-pass.css`
-34. `src/styles/legacy/features-shared-final.css`
-35. `src/styles/legacy/features-topic-overrides.css`
-36. `src/styles/legacy/features-final-overrides.css`
-37. `src/prayer-calendar/reminders/reminders.css`
-38. `src/settings/settings.css`
-39. `src/features/secondary.css`
-40. `src/library/library.css`
+3. `src/prayer-calendar/prayer-tools/prayer-tools.css`
+4. `src/styles/base-surfaces.css`
+5. `src/styles/base-search.css`
+6. `src/styles/base-components.css`
+7. `src/styles/base-responsive.css`
+8. `src/quran/quran-reader/quran-reader.css`
+9. `src/ui/picker.css`
+10. `src/features/shared-ui.css`
+11. `src/features/icon-map.css`
+12. `src/prayer-calendar/prayer-times/prayer-times.css`
+13. `src/prayer-calendar/hijri-calendar/hijri-calendar.css`
+14. `src/prayer-calendar/tasbih/tasbih.css`
+15. `src/library/tracker/tracker.css`
+16. `src/prayer-calendar/dua/dua.css`
+17. `src/quran/topics-dictionary/topics-dictionary.css`
+18. `src/settings/settings-panel.css`
+19. `src/home/dashboard-editor.css`
+20. `src/library/downloads/downloads.css`
+21. `src/ui/support.css`
+22. `src/features/features.css`
+23. `src/home/home-layout.css`
+24. `src/home/home-early-pass.css`
+25. `src/prayer-calendar/prayer-times/prayer-times-early-pass.css`
+26. `src/prayer-calendar/hijri-calendar/hijri-calendar-early-pass.css`
+27. `src/library/tracker/tracker-early-pass.css`
+28. `src/quran/topics-dictionary/topics-dictionary-early-pass.css`
+29. `src/settings/settings-early-pass.css`
+30. `src/home/dashboard-editor-early-pass.css`
+31. `src/styles/legacy/features-shared-second-pass.css`
+32. `src/quran/ayah-audio/ayah-audio.css`
+33. `src/home/home-late-pass.css`
+34. `src/styles/legacy/features-tail-overrides.css`
+35. `src/styles/legacy/features-asma-dua-pass.css`
+36. `src/styles/legacy/features-hadith-settings-pass.css`
+37. `src/styles/legacy/features-shared-final.css`
+38. `src/styles/legacy/features-topic-overrides.css`
+39. `src/styles/legacy/features-final-overrides.css`
+40. `src/prayer-calendar/reminders/reminders.css`
+41. `src/settings/settings.css`
+42. `src/features/secondary.css`
+43. `src/library/library.css`
 
-`index.html`-এ JavaScript-এর ক্রম:
+JavaScript load order:
 
 1. `quran-data.js`
 2. `data/topics-dictionary.js`
@@ -187,42 +175,44 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 11. `src/core/permissions.js`
 12. `src/quran/quran-reader/quran-reader.js`
 13. `src/navigation/navigation.js`
-14. `src/settings/settings.js`
-15. `src/ui/gestures.js`
-16. `src/quran/tafsir/tafsir-pages.js`
-17. `src/quran/tafsir/tafsir.js`
-18. `src/library/downloads/downloads.js`
-19. `src/study/hadith/hadith.js`
-20. `src/library/tracker/tracker.js`
-21. `src/quran/asma-ul-husna/asma-ul-husna.js`
-22. `src/quran/ayah-audio/ayah-audio.js`
-23. `src/quran/ayah-cards/ayah-cards.js`
-24. `src/quran/tajweed/tajweed.js`
-25. `src/quran/word-by-word/word-by-word.js`
-26. `src/quran/hifz/hifz.js`
-27. `src/quran/topics-dictionary/topics-dictionary.js`
-28. `src/quran/surah-audio/surah-audio.js`
-29. `src/quran/mushaf/mushaf.js`
-30. `src/prayer-calendar/prayer-times/prayer-times.js`
-31. `src/prayer-calendar/prayer-learn/prayer-learn.js`
-32. `src/prayer-calendar/qibla/qibla.js`
-33. `src/prayer-calendar/reminders/reminders.js`
-34. `src/prayer-calendar/hijri-calendar/hijri-calendar.js`
-35. `src/prayer-calendar/tasbih/tasbih.js`
-36. `src/prayer-calendar/dua/dua.js`
-37. `src/library/khatam-planner/khatam-planner.js`
-38. `src/home/home.js`
-39. `src/library/my-space/my-space.js`
-40. `src/library/saved/saved.js`
-41. `src/ui/search.js`
-42. `src/library/backup-restore/backup-restore.js`
-43. `src/core/pwa.js`
-44. `src/library/library.js`
-45. `src/ui/more-menu.js`
-46. `src/library/cloud-sync/cloud-sync.js`
-47. `src/core/app-init.js`
-
-`src/study/document-reader/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `src/core/pwa.js` (`qxLoadDocs`) এটি লোড করে।
+14. `src/navigation/back-navigation.js`
+15. `src/navigation/launch-handlers.js`
+16. `src/navigation/page-header-controls.js`
+17. `src/settings/settings.js`
+18. `src/ui/gestures.js`
+19. `src/quran/tafsir/tafsir-pages.js`
+20. `src/quran/tafsir/tafsir.js`
+21. `src/library/downloads/downloads.js`
+22. `src/study/hadith/hadith.js`
+23. `src/library/tracker/tracker.js`
+24. `src/quran/asma-ul-husna/asma-ul-husna.js`
+25. `src/quran/ayah-audio/ayah-audio.js`
+26. `src/quran/ayah-cards/ayah-cards.js`
+27. `src/quran/tajweed/tajweed.js`
+28. `src/quran/word-by-word/word-by-word.js`
+29. `src/quran/hifz/hifz.js`
+30. `src/quran/topics-dictionary/topics-dictionary.js`
+31. `src/quran/surah-audio/surah-audio.js`
+32. `src/quran/mushaf/mushaf.js`
+33. `src/prayer-calendar/prayer-times/prayer-times.js`
+34. `src/prayer-calendar/prayer-learn/prayer-learn.js`
+35. `src/prayer-calendar/qibla/qibla.js`
+36. `src/prayer-calendar/reminders/reminders.js`
+37. `src/prayer-calendar/hijri-calendar/hijri-calendar.js`
+38. `src/prayer-calendar/tasbih/tasbih.js`
+39. `src/prayer-calendar/dua/dua.js`
+40. `src/library/khatam-planner/khatam-planner.js`
+41. `src/home/home.js`
+42. `src/ui/page-hubs.js`
+43. `src/library/my-space/my-space.js`
+44. `src/library/saved/saved.js`
+45. `src/ui/search.js`
+46. `src/library/backup-restore/backup-restore.js`
+47. `src/core/pwa.js`
+48. `src/library/library.js`
+49. `src/ui/more-menu.js`
+50. `src/library/cloud-sync/cloud-sync.js`
+51. `src/core/app-init.js`
 
 ## Data & Content Sources
 
