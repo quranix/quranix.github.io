@@ -1,3 +1,73 @@
-{"first":"tafsir","map":{
-"QURAN-LIST-TABS":"quran-reader","QURAN-PAGES":"quran-reader","TABS: Quran":"quran-reader","ROUTER: renderHome":"navigation","PAGE: Topics":"topics-dictionary","PAGE: Dictionary":"topics-dictionary","PAGE: Topic Detail":"topics-dictionary","PAGE: Quran Home":"quran-reader","PAGE: Tafsir":"tafsir","SHEET: Today":"home","HEADER-STATE":"quran-reader","READER:":"quran-reader","WAKE-LOCK":"quran-reader","PAGE: Surah Reader":"quran-reader","PAGE: Juz Reader":"quran-reader","PAGE: Mushaf Reader":"quran-reader","PAGE: Reader shell":"quran-reader"},
-"override":[[18,81,"utils"],[82,123,"quran-reader"],[124,227,"saved"],[228,512,"quran-reader"],[630,757,"list-ui"],[914,960,"topics-dictionary"],[1186,1230,"utils"],[1721,1767,"downloads"]]}
+{
+  "first": "tafsir",
+  "map": {
+    "QURAN-LIST-TABS": "quran-reader",
+    "QURAN-PAGES": "quran-reader",
+    "TABS: Quran": "quran-reader",
+    "ROUTER: renderHome": "navigation",
+    "PAGE: Topics": "topics-dictionary",
+    "PAGE: Dictionary": "topics-dictionary",
+    "PAGE: Topic Detail": "topics-dictionary",
+    "PAGE: Quran Home": "quran-reader",
+    "PAGE: Tafsir": "tafsir",
+    "SHEET: Today": "home",
+    "HEADER-STATE": "quran-reader",
+    "READER:": "quran-reader",
+    "WAKE-LOCK": "quran-reader",
+    "PAGE: Surah Reader": "quran-reader",
+    "PAGE: Juz Reader": "quran-reader",
+    "PAGE: Mushaf Reader": "quran-reader",
+    "PAGE: Reader shell": "quran-reader"
+  },
+  "override": [
+    [
+      18,
+      81,
+      "utils"
+    ],
+    [
+      82,
+      123,
+      "quran-reader"
+    ],
+    [
+      124,
+      227,
+      "saved"
+    ],
+    [
+      228,
+      512,
+      "quran-reader"
+    ],
+    [
+      630,
+      757,
+      "list-ui"
+    ],
+    [
+      914,
+      960,
+      "topics-dictionary"
+    ],
+    [
+      1186,
+      1230,
+      "utils"
+    ],
+    [
+      1721,
+      1767,
+      "downloads"
+    ]
+  ],
+  "external_ends": [
+    "QURAN-CARDS"
+  ],
+  "extra_targets": [
+    "utils",
+    "saved",
+    "list-ui",
+    "downloads"
+  ]
+}
