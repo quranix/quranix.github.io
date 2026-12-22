@@ -8,7 +8,7 @@
 ## Current split
 
 - `src/styles/tokens.css` — font ও theme variables
-- `src/styles/base.css` — global base UI; আরও topic split বাকি
+- `src/styles/base.css`, `base-search.css`, `base-components.css`, `base-responsive.css` — মূল source order বজায় রেখে base UI layers
 - `src/features/shared-ui.css`, `src/features/icon-map.css`
 - `src/prayer-times/prayer-times.css`
 - `src/hijri-calendar/hijri-calendar.css`
@@ -20,8 +20,21 @@
 - `src/home/dashboard-editor.css`
 - `src/downloads/downloads.css`
 - `src/support/support.css`
-- `src/features/features.css` — অবশিষ্ট responsive ও cross-feature overrides; আরও split বাকি
+- `src/features/features.css`, `features-topic-overrides.css`, `features-final-overrides.css` — মূল source order বজায় রাখা feature/cross-feature layers
 - `src/features/secondary.css`, `src/quran-reader/quran-reader.css`, `src/picker/picker.css`, `src/reminders/reminders.css`, `src/settings/settings.css`, `src/library/library.css`
+
+
+## Latest duplicate scan (2026-12-22)
+
+Topic CSS-এর নির্বাচিত cross-file scan-এ তিনটি selector একাধিক stylesheet-এ পাওয়া গেছে। Declaration পরীক্ষা করে এগুলোকে intentional cascade override হিসেবে চিহ্নিত করা হয়েছে; redundant duplicate হিসেবে delete করা হয়নি।
+
+| Selector | Files | Assessment |
+|---|---|---|
+| `.set-choice-control` | `settings-panel.css`, `settings.css` | `settings.css`-এ flex-basis/width 36% দিয়ে panel-এর 28% base width override করা হয়েছে। |
+| `.qx-ptr` | `dashboard-editor.css`, `secondary.css` | `secondary.css`-এ sidebar-aware horizontal position override করা হয়েছে। |
+| `.dl-btn` | `downloads.css`, `settings.css` | Download button-এর base appearance এবং settings context-এর sizing/layout declarations আলাদা। |
+
+এই scan পূর্ণ ২৬-file selector inventory নয়; base, reader, picker এবং feature override layers-এর সব selector pair exhaustive ভাবে compare করা হয়নি। তাই এই তিনটি result-কে complete duplicate count বলা যাবে না।
 
 ## Next audit
 
