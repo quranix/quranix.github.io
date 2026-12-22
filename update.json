@@ -146,7 +146,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 45462
+      "bytes": 45722
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -191,6 +191,10 @@
     {
       "url": "./src/asma-ul-husna/asma-ul-husna.js",
       "bytes": 27592
+    },
+    {
+      "url": "./src/ayah-audio/ayah-audio.css",
+      "bytes": 2304
     },
     {
       "url": "./src/ayah-audio/ayah-audio.js",
@@ -245,52 +249,16 @@
       "bytes": 1341
     },
     {
+      "url": "./src/features/features-shared-second-pass.css",
+      "bytes": 3020
+    },
+    {
       "url": "./src/features/features-topic-overrides.css",
       "bytes": 23588
     },
     {
       "url": "./src/features/features.css",
-      "bytes": 14870
-    },
-    {
-      "url": "./src/home/home-early-pass.css",
-      "bytes": 867
-    },
-    {
-      "url": "./src/prayer-times/prayer-times-early-pass.css",
-      "bytes": 280
-    },
-    {
-      "url": "./src/hijri-calendar/hijri-calendar-early-pass.css",
-      "bytes": 1084
-    },
-    {
-      "url": "./src/tracker/tracker-early-pass.css",
-      "bytes": 440
-    },
-    {
-      "url": "./src/topics-dictionary/topics-dictionary-early-pass.css",
-      "bytes": 421
-    },
-    {
-      "url": "./src/settings/settings-early-pass.css",
-      "bytes": 732
-    },
-    {
-      "url": "./src/gestures/gestures-early-pass.css",
-      "bytes": 243
-    },
-    {
-      "url": "./src/features/features-shared-second-pass.css",
-      "bytes": 3020
-    },
-    {
-      "url": "./src/ayah-audio/ayah-audio.css",
-      "bytes": 2304
-    },
-    {
-      "url": "./src/home/home-late-pass.css",
-      "bytes": 2600
+      "bytes": 13343
     },
     {
       "url": "./src/features/icon-map.css",
@@ -305,12 +273,20 @@
       "bytes": 6637
     },
     {
+      "url": "./src/gestures/gestures-early-pass.css",
+      "bytes": 243
+    },
+    {
       "url": "./src/gestures/gestures.js",
       "bytes": 24973
     },
     {
       "url": "./src/hifz/hifz.js",
       "bytes": 4690
+    },
+    {
+      "url": "./src/hijri-calendar/hijri-calendar-early-pass.css",
+      "bytes": 1084
     },
     {
       "url": "./src/hijri-calendar/hijri-calendar.css",
@@ -323,6 +299,18 @@
     {
       "url": "./src/home/dashboard-editor.css",
       "bytes": 969
+    },
+    {
+      "url": "./src/home/home-early-pass.css",
+      "bytes": 867
+    },
+    {
+      "url": "./src/home/home-late-pass.css",
+      "bytes": 2600
+    },
+    {
+      "url": "./src/home/home-layout.css",
+      "bytes": 1676
     },
     {
       "url": "./src/home/home.js",
@@ -357,8 +345,16 @@
       "bytes": 22699
     },
     {
+      "url": "./src/navigation/back-navigation.js",
+      "bytes": 11094
+    },
+    {
+      "url": "./src/navigation/launch-handlers.js",
+      "bytes": 6857
+    },
+    {
       "url": "./src/navigation/navigation.js",
-      "bytes": 48857
+      "bytes": 9425
     },
     {
       "url": "./src/permissions/permissions.js",
@@ -375,6 +371,10 @@
     {
       "url": "./src/prayer-learn/prayer-learn.js",
       "bytes": 27407
+    },
+    {
+      "url": "./src/prayer-times/prayer-times-early-pass.css",
+      "bytes": 280
     },
     {
       "url": "./src/prayer-times/prayer-times.css",
@@ -415,6 +415,10 @@
     {
       "url": "./src/search/search.js",
       "bytes": 3100
+    },
+    {
+      "url": "./src/settings/settings-early-pass.css",
+      "bytes": 732
     },
     {
       "url": "./src/settings/settings-panel.css",
@@ -481,12 +485,20 @@
       "bytes": 9595
     },
     {
+      "url": "./src/topics-dictionary/topics-dictionary-early-pass.css",
+      "bytes": 421
+    },
+    {
       "url": "./src/topics-dictionary/topics-dictionary.css",
       "bytes": 6247
     },
     {
       "url": "./src/topics-dictionary/topics-dictionary.js",
       "bytes": 14013
+    },
+    {
+      "url": "./src/tracker/tracker-early-pass.css",
+      "bytes": 440
     },
     {
       "url": "./src/tracker/tracker.css",
@@ -506,14 +518,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 22059
+      "bytes": 22173
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12293490,
+  "size_bytes": 12272532,
   "manifest_version": 2,
   "platforms": {
     "browser": {
