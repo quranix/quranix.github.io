@@ -529,11 +529,10 @@
     return prog;
   }
 
-  // PDF and text open straight in the reader; EPUB and audio readers still need a stored copy.
+  // Opening a file is temporary by default; the Reader offers an explicit "keep" action.
   function openPicked(f){
-    var k=detectKind(f);
-    if((k==='pdf'||k==='txt'||k==='md') && typeof window.qxOpenDocFile==='function') return window.qxOpenDocFile(f, null);
-    addFile(f,k).then(function(meta){ window.renderLibrary(); if(meta) window.qxOpenLibraryFile(meta.id); });
+    if(typeof window.qxOpenDocFile==='function') return window.qxOpenDocFile(f, null);
+    if(typeof showToast==='function') showToast("রিডার লোড হয়নি।");
   }
 
   window.renderLibrary = function(){
@@ -548,7 +547,11 @@
     var headActions=document.createElement("div"); headActions.className="qx-lib-page-actions";
     var statBtn=document.createElement("button"); statBtn.className="qx-btn qx-lib-col-create"; statBtn.innerHTML="{{query_stats}} পরিসংখ্যান"; statBtn.type="button"; statBtn.onclick=function(){ window.qxLibraryShowStats(); };
     var importBtn=document.createElement("button"); importBtn.className="qx-btn qx-lib-import"; importBtn.innerHTML="{{upload}} ফাইল খুলুন"; importBtn.type="button";
-    importBtn.onclick=function(){ var input=document.createElement("input"); input.type="file"; input.accept=".pdf,.txt,.md,.markdown,.epub,.mp3,.m4a,.ogg,.wav"; input.onchange=function(){ var f=input.files[0]; if(f) openPicked(f); }; input.click(); };
+    importBtn.onclick=function(){
+      if(typeof window.qxPickDocFile==='function') return window.qxPickDocFile();
+      var input=document.createElement("input"); input.type="file"; input.accept=".pdf,.txt,.md,.markdown,.epub,.mp3,.m4a,.aac,.ogg,.oga,.wav,.flac,.weba";
+      input.onchange=function(){ var f=input.files[0]; if(f) openPicked(f); }; input.click();
+    };
     var newColBtn=document.createElement("button"); newColBtn.className="qx-btn qx-lib-col-create"; newColBtn.innerHTML="{{create_new_folder}} ফোল্ডার"; newColBtn.type="button"; newColBtn.onclick=function(){ promptCollection(function(name){ createCollection(name); window.renderLibrary(); }); };
     statBtn.classList.add("qx-lib-stats-btn");
     headActions.appendChild(importBtn); headActions.appendChild(newColBtn); headActions.appendChild(statBtn);
@@ -710,9 +713,9 @@
       // Strict check: unsupported files must not be added to the Library
       var k=window.qxFileKind(file);
       if(["pdf","txt","md","epub","audio"].indexOf(k)>=0){
-        if(k==="epub"){ var epubArgs=arguments, ctx=this; return addFile(file, k).then(function(meta){ return idbGet(meta.id).then(function(blob){ if(!blob) return orig.apply(ctx, epubArgs); window.qxOpenLibraryFile(meta.id); return true; }); }).catch(function(){ return orig.apply(ctx, epubArgs); }); }
         if(k==="pdf"||k==="md"||k==="txt"){ var restArgs=arguments; var self=this; return orig.call(self, file, restArgs[1], {library: readerAdapter(file, k)}); }
-        addFile(file, k).then(function(){});
+        // EPUB and audio are also opened without silently copying them into Library.
+        // Their permanent storage remains an explicit user action, not a side effect of opening.
       }
       return orig.apply(this, arguments);
     };
