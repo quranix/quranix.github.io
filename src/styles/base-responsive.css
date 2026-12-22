@@ -1,6 +1,6 @@
 /* [MEDIA (max-width: 599px)] start */
 @media (max-width: 599px) {
-html:not([data-reduced-motion]) nav button[data-m="more"]:not(.on) b {
+html:not([data-reduced-motion]) nav button[data-m="libraryhub"]:not(.on) b {
     animation: qxMorePulse 2.4s ease-in-out infinite;
   }
 }
