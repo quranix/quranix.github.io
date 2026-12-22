@@ -292,3 +292,35 @@ git checkout -q
 - `quran-reader.js`-এ `showToast` ও `item` (সূরার সারি) আসল সংজ্ঞা পাওয়া গেছে ১১৮৬-১২৩০ লাইনে; দুটোই এখন `utils`-এ গেছে। `list-ui` পেয়েছে ৬৩০-৭৫৭ (তালিকার view, heading, grid, sort, search)।
 - `quran.js`-এ `lsGet`, `lsSet`, `qxFetch`, `safeHtml` (১৯৪৪-২০২৮), `toBn`, `qxEscapeHtml` (১-১৩৩), `todayStr` (৫৬৮-৫৭৩) `utils`-এ। রিডিং গোল (৫৭৪-৬৬৪) `tracker`-এ। আয়াত ধরে অডিও (৮০৭-১১৮৬, ১৪০৬-১৯৪৩) `ayah-audio`-এ।
 - সিদ্ধান্ত বাকি: `quran.js`-এর হাদিস অনুবাদ অংশ (`qxApplyHadithDisplay` ইত্যাদি, ৩১৭-৩৩৬) এখন `ayah-cards`-এ। চাইলে আলাদা `hadith` ফোল্ডারে নেওয়া যায়।
+
+
+---
+
+## ১০. Split-tool audit corrections (2026-12-22)
+
+এই অংশটি split চালানোর আগে বাধ্যতামূলক। Source JS-এ marker comment-এর কিছু অসঙ্গতি আছে; restructure branch-এ spec দিয়ে সেগুলো স্পষ্টভাবে সামলানো হয়েছে। Source JS এখনো পরিবর্তন করা হয়নি।
+
+- `split.py` এখন শুধু comment-line marker পড়ে; marker-এর নাম না মিললে, unmatched end থাকলে, unclosed marker থাকলে বা mapping না থাকলে থেমে যায়।
+- `close_before`, `ignore_events`, `end_aliases`, `external_ends` ও `close_at_eof` দিয়ে ব্যতিক্রমগুলো spec-এ স্পষ্টভাবে লেখা যায়। নীরবে ভুল marker pop করা যাবে না।
+- End-marker-এর লাইনটি যে section শেষ করছে, সেই section-এরই অংশ হিসেবে গণ্য হবে।
+- Override range ও destination যাচাই হবে। Manifest-এ source line range এবং output file/line count থাকবে। Output লেখার পর পুনরায় পড়ে যাচাই হবে এবং সব source line ঠিক একবার output inventory-তে আছে কি না পরীক্ষা হবে।
+- Block comment-এর মাঝখানে split boundary পড়লে comment-টি পরের section-এর সঙ্গে রাখা হবে।
+
+### Source marker repairs captured in specs
+
+- `core.js`: line 1519-এর duplicate `PAGE: Section` start marker উপেক্ষা করা হয়েছে; line 1517-এর আগে `PAGE: My Space` scope বন্ধ করা হয়েছে।
+- `apps.js`: `APP-SETTINGS` wrapper line 8-এর আগে বন্ধ; `PERMISSIONS` section line 1752-এর আগে বন্ধ; PWA file-handling end-marker-এর সংক্ষিপ্ত নাম start-marker-এর সঙ্গে alias করা হয়েছে।
+- `quran.js`: `QURAN-CARDS` section এই source file-এর শেষে বন্ধ করা হয়েছে।
+- `quran-reader.js`: `QURAN-CARDS` end-marker আগের source file থেকে আসা external marker হিসেবে ধরা হয়েছে।
+- `apps.json`: `qxClean*` backup sanitizers line 1035-1385 `backup-restore`-এ; `safeHtmlAllowIcons`, `qxNormTz` ও `getLocalISO` `utils`-এ।
+- `library.json`, `tracker.json` যোগ হয়েছে। Library-র MORE-MENU block-এ search/filter/settings popup একসাথে আছে; IIFE scope না দেখে এটিকে আরও ভাগ করা যাবে না। ISLAH আপাতত tracker-এর সঙ্গে থাকবে।
+
+### Split চালানোর আগে বাকি বাধ্যতামূলক যাচাই
+
+1. এই branch-এর spec ও script দিয়ে পাঁচটি source split dry-run করে সব marker validation pass করাতে হবে।
+2. `library.js` ও `tracker.js`-এর split dry-run করতে হবে।
+3. Generated JS-এর প্রতিটি file-এ `node --check` চালাতে হবে।
+4. Source/output line inventory-এর পাশাপাশি source order ও chunk order মিলিয়ে দেখতে হবে; শুধু line multiset equality যথেষ্ট নয়।
+5. `apps.js`-এর backup helper dependency এবং `library.js`-এর IIFE scope যাচাই না করে generated output live script list-এ যোগ করা যাবে না।
+
+এই audit-fix branch-এ কেবল `restructure/`-এর পরিকল্পনা, splitter ও spec ফাইল বদলানো হয়েছে। Live source, `index.html`, `sw.js`, `update.json`, Android build file বা CSS পরিবর্তন করা হয়নি।
