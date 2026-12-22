@@ -4,8 +4,11 @@
   function goHome(){
     try{
       if(qEl) qEl.value='';
-      if(typeof setMode==='function') setMode('home');
-      else if(typeof renderHome==='function'){ mode='home'; renderHome(); }
+      if(typeof setMode==='function'){
+        tab='all';
+        if(typeof renderTabs==='function') renderTabs();
+        setMode('quran');
+      } else if(typeof renderHome==='function'){ mode='quran'; renderHome(); }
     }catch(e){}
     window.scrollTo(0,0);
   }
@@ -42,7 +45,7 @@ function renderHome(){
   stopTimer();
   qxSaveNav();
 
-  if (mode === "home") return renderHomeDashboard();
+  if (mode === "home") mode = "quran";
   if (mode === "study") return window.renderStudyHub();
   if (mode === "prayerhub") return window.renderPrayerHub();
   if (mode === "libraryhub") return window.renderLibraryHub();
