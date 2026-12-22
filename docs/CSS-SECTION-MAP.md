@@ -116,5 +116,9 @@ The page-specific header controls IIFE was also extracted verbatim from the end 
 - Original PWA launch block (manifest shortcuts, Surah deep links and share target; 118 lines including section markers) moved to `src/navigation/launch-handlers.js`.
 - `launch-handlers.js` is loaded immediately after `navigation.js` and before `app-init.js`, which calls the three launch handlers. No handler logic was duplicated.
 - The navigation module now retains routing, navigation history, back handling, Android back handling and bars auto-hide behavior.
-- `sw.js` and `update.json` were intentionally left untouched during this implementation. Update the service-worker asset list only in the final cache/update-manifest pass.
+- During the extraction work, `sw.js` and `update.json` were left untouched; after the file moves were complete, both were refreshed once in the final cache/manifest pass. The cache revision is now `r35`.
 - Static syntax and source-order checks passed. Browser/PWA/APK visual regression remains pending.
+
+
+- Original navigation history and Back behavior block (283 lines including section markers) moved to `src/navigation/back-navigation.js`.
+- It loads immediately after `navigation.js`; PWA launch handlers load after it, while `app-init.js` remains later. This keeps router definitions available before history/back setup and all launch handlers available before app initialization.
