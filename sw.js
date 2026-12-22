@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r31';
+const CACHE = 'quranix-v2.0.390-r32';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -51,6 +51,7 @@ const CORE_ASSETS = [
   './src/downloads/downloads.css',
   './src/support/support.css',
   './src/features/features.css',
+  './src/features/features-shared-final.css',
   './src/features/features-topic-overrides.css',
   './src/features/features-final-overrides.css',
   './src/reminders/reminders.css',
