@@ -13,28 +13,20 @@
 - [ ] **1. Bengali Quran text mismatch:** `quran-data.js`-এর Bengali text-এ বর্তমান comparison-এ ৫১টি mismatch আছে—ঐতিহাসিক ২৭-entry set (আগে সংশোধিত) ও আরও ২৪টি। ২৭টি clean authoritative Bengali source snapshot-এর সঙ্গে মিলিয়ে যাচাই করা এবং বাকি ২৪টি resolve করা। হাতে অনুমান করে text পরিবর্তন নয়। `fawazahmed0/quran-api`-এর Muhiuddin Khan mirror নির্ভরযোগ্য correction authority নয়; clean direct source snapshot ও redistribution permission ছাড়া text পরিবর্তন বা mismatch resolve করা যাবে না। বিস্তারিত: `docs/source/QURAN-DATA-PROVENANCE.md` §10।
 - [ ] **2. Translation provenance/license:** Arabic edition, বাংলা অনুবাদের নির্দিষ্ট উৎস/version, attribution, provenance এবং redistribution license-এর লিখিত প্রমাণ সংরক্ষণ করা। বর্তমান payload-এ মুহিউদ্দীন খান ও alquran.cloud attribution আছে; এটি একা edition/version ও redistribution permission প্রমাণ করে না। বাংলা অনুবাদের bundled redistribution permission লিখিতভাবে নিশ্চিত করুন, নয়তো অনুমোদিত অনুবাদ দিয়ে বদলান।
 - [ ] **3. Reproducible Quran data generation:** নির্দিষ্ট source snapshot, transformation script, deterministic output এবং source-to-output validation-সহ workflow সম্পূর্ণ করা। Generation-এর output-এ surah/ayah alignment, Arabic ও Bengali text integrity এবং মোট ৬,২৩৬ আয়াত যাচাই করা।
-- [ ] **4. বিভাগের ছবি (AI-generated, প্রায় ৮০% Meta AI, বাকি Gemini):** ৬৫টি জেলার ছবির বদলে ৮ বিভাগের ৮টি ছবি, অ্যাপের ভেতরে (offline)। কাজ ছোট ব্লকে:
-  - [x] **ব্লক ১ — ছবি:** ৮টি ছবি ৬৪০px webp, মোট প্রায় ৩২৬ KB, `images/divisions/`-এ (`dhaka`, `chattogram`, `rajshahi`, `khulna`, `barishal`, `sylhet`, `rangpur`, `mymensingh`)। ঢাকা, চট্টগ্রাম ও বরিশাল নতুন ছবি; বাকি পাঁচটি আগের ৬৫-এর মধ্য থেকে। ব্রাশ-কিনারার ছবি (চাঁপাইনবাবগঞ্জ, দিনাজপুর) বাদ। খুলনার বাইরের সাদা ব্যাকগ্রাউন্ড স্বচ্ছ করা হয়েছে; গাছের ফাঁকের সাদা অংশ রয়ে গেছে (চাইলে স্বচ্ছ করা যায়)।
-  - [x] **ব্লক ২ — `data/district.js`:** ম্যাপ `BD_DIVISION_IMAGES` (৮টি), ফাংশন `getDivisionImage(name)`, পথ আপেক্ষিক। পুরনো `BD_DISTRICT_IMAGES`, `BD_DEFAULT_DISTRICT_IMAGE`, `getDistrictImage()` বাদ।
-  - [ ] **ব্লক ৩ — হিরোতে ছবি:** `renderPrayer()`-এর হিরোতে `getDivisionImage(loc.div)` (বিভাগ না মিললে ছবি ছাড়া, এখনকার রঙ-প্যাটার্ন থাকবে)। নামাজের রঙের আবরণের নিচে ছবি; আয়তক্ষেত্রের ছবি (ঢাকা, চট্টগ্রাম, বরিশাল) ও স্বচ্ছ cutout (বাকি পাঁচটি) যেন পাশাপাশি অসমান না দেখায়, সেজন্য CSS mask বা একই বসানোর নিয়ম। হিরোর কাঠামো, কাউন্টডাউন ও টিক-শব্দ অপরিবর্তিত। বাংলা লেবেল "AI দিয়ে তৈরি" পড়ার মতো আকারে, `.hero-ai`-এর জায়গায় নতুন class। আগে ডেমো দেখে নেওয়া।
-  - [x] **ব্লক ৪ — `sw.js`, `update.json`, CACHE:** ৮টি ছবি `sw.js`-এর `LAZY_ASSETS`-এ (প্রথম ব্যবহারে cache হয়, CACHE বদলালেও আগের কপি থাকে; mushaf-madina ছবির মতো), তাই `update.json`-এর তালিকায় নেই (precache `CORE_ASSETS` ও `update.json` মেলে)। `core.js`, `features.css` ও `data/district.js`-এর নতুন bytes মিলিয়ে `size_bytes` ঠিক করা; CACHE `r25`। Android বান্ডিলে `images/` আপনা থেকেই যায়; `verify-android-web-bundle.yml`-এর `data/districts` নিষেধ-পরীক্ষা ভাঙবে না। `scripts/`-এর কোনো টেস্ট `BD_DISTRICT_IMAGES` বা `data/districts/` খুঁজলে সেটাও ঠিক করা বাকি (`scripts/` sparse-clone-এ নেই, মালিকের `npm test` ফল দেখে)।
-  - [ ] **ব্লক ৫ — ডকুমেন্ট ও মোছা:** `docs/AI-IMAGES.md`-এর ৬৫ সারির খালি টেবিল বদলে ৮ সারি (মালিকের রেকর্ড-নথির ভিত্তিতে; নথিতে ভাঙা `【entity-…】` চিহ্ন সাধারণ লেখায় ঠিক করে)। প্রতি ছবির tool (Meta AI/Gemini), তারিখ ও prompt মালিক পূরণ করবেন, prompt না থাকলে ফাঁকা। commit hash ও SHA-256 ছবি ঢোকানোর পর বসবে। Meta AI ও Gemini-র বর্তমান terms লিংক ও তারিখসহ নথিভুক্ত। `docs/AI-IMAGES.md:7`-এর "getDistrictImage কোথাও ডাকা হয় না" লাইন ভুল ছিল; হিরোতে ছবি ফেরার পর নতুন বাক্যে বদলানো। `README.md`-এর `data/district.js` সারি ও লাইন ১৯১ (তিন ম্যাপের নিয়ম), `docs/document.md` (`data/districts/` উল্লেখ), `docs/CONTENT-PERMISSIONS.md`-এর জেলার ছবির সারি ও রোডম্যাপের এই আইটেম ঠিক করা। শেষে `data/districts/`-এর পুরনো ৫৭টি ছবি মোছা (git ইতিহাসে থাকবে); আটটি নতুন ছবির উৎস-ফাইল আলাদা রাখা।
-  - মালিকের সিদ্ধান্ত বাকি: খুলনার ছবির গাছের ফাঁকের সাদা অংশ স্বচ্ছ হবে কি না; খুলনা, সিলেট ও ময়মনসিংহের জন্য নতুন ছবি বানানো হবে, না আগেরগুলোই থাকবে।
-
-### P1 — Release-এর আগে করা উচিত
-
-- [ ] **5. Play Store:** AAB build, screenshot, data safety form; release keystore ও পুরনো keystore একাধিক জায়গায় backup।
+- [ ] **4. বিভাগের ছবির বাকি কাজ:**
+  - `docs/AI-IMAGES.md`-এ প্রতি ছবির tool, তারিখ, prompt ও SHA-256 পূরণ; Meta AI ও Gemini-র প্রযোজ্য terms যাচাই।
+  - পুরনো `data/districts/` (৬৫টি ছবি) মোছা; আটটি নতুন ছবির উৎস-ফাইল আলাদা রাখা।
+  - মোছার পর `npm test` চালানো; `scripts/`-এ `data/districts/` বা `BD_DISTRICT_IMAGES`-এর উল্লেখ থাকলে ঠিক করা।
+  - মালিকের সিদ্ধান্ত: খুলনার ছবির গাছের ফাঁকের সাদা অংশ স্বচ্ছ হবে কি না; খুলনা, সিলেট ও ময়মনসিংহের নতুন ছবি হবে কি না।
 
 ### P1 — PC ও Mobile responsive
 
-- [ ] **9. Inner page audit:** সিদ্ধান্ত বাকি: PC-তে সূরা পড়ার পাতায় সাইডবার লুকানো থাকলেও বাঁয়ে তার জায়গা ফাঁকা থাকে; সাইডবার দেখানো হবে, না জায়গা বাদ যাবে। লাইব্রেরি পাতার তিনটি বোতাম PC-তে ওপর-নিচে বসে।
+- [ ] **9. Inner page audit:** লাইব্রেরি পাতার তিনটি বোতাম PC-তে ওপর-নিচে বসে।
 - [ ] **10. Phase 2 — Quran-এ সূরা list panel:** শুধু মাউসওয়ালা PC ও ≥১২০০px (নতুন breakpoint নয়)। Panel ~২৬০–২৮০px, reader fluid, সর্বোচ্চ ~৭৬০px। এখন reader `#app`-এর content বদলায়; তাই render, Back, audio bar ও APK-র প্রভাব আগে যাচাই করুন। আগে `initQuickJump()`-কে PC-তে surah drawer হিসেবে দেখানোর বিকল্পও বিবেচ্য। ১২০০px-এর নিচে panel নয়।
 
 ### P2 — সিদ্ধান্ত বা পরে
 
 - [ ] **15. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
-- [ ] **16. Timer:** `apps.js:3034` (`checkPrayerAlerts`, ৫ সেকেন্ড) ও `core.js:2584` (`qxCheckReminders`, ২০ সেকেন্ড)-এ `document.hidden` guard নেই; background tab ও WebView-এ timer ধীর বা বন্ধ হতে পারে। PWA-তে অ্যাপ পেছনে থাকলে alert ও reminder সময়মতো আসে কি না পরীক্ষা করে সিদ্ধান্ত নিন। APK-তে native notification আগেই schedule করা আছে।
-- [ ] **18. অব্যবহৃত CSS:** সব layout কাজ শেষে করুন, এর আগে নয়, কারণ class বদলায়। আগের ১১৭ ও ৫৮ গণনা পুরনো, আবার চালিয়ে নিন। কিছু class JS-এ জোড়া লাগিয়ে বা `data/`-এ ব্যবহৃত হতে পারে, তাই যাচাই ছাড়া মুছবেন না। `docs/CSS-DUPLICATION-AUDIT.md`-ও দেখুন।
 
 ### সবশেষে — Release metadata
 
@@ -105,10 +97,13 @@
 
 ### সবশেষে — real device
 
-- [ ] **32. PC সাইডবার:** মাউসওয়ালা PC-তে ≥৯০০px-এ ৮৮px rail ও ≥১২০০px-এ ২২০px (নামসহ) sidebar; audio bar, `.audio-float`, reader-এর নিচের controls, `.reader-progress`, Tracker bar, `.ww-sheet`, toast, `#dlBar`, `#hifzBar`, পূর্ণ-স্ক্রিন audio page ও popup বাঁয়ে ঢুকে না পড়ে ঠিক বসে কি না। Tablet ও phone-এ নিচের bar অপরিবর্তিত। সাইডবারের নিচের অ্যাপ আপডেট বোতাম, badge ও popup-ও দেখা। সংগ্রহ, নামাজ, দোয়া পাতায় back লুকানো ও title-এর অবস্থান; গভীর পাতা থেকে ফেরা। PWA ও APK দুটোতেই পরীক্ষা।
+- [ ] **32. PC সাইডবার:** সূরা পড়ার পাতায় সাইডবার থাকে ও সেখান থেকে অন্য পাতায় গিয়ে Back ঠিক চলে কি না। মাউসওয়ালা PC-তে ≥৯০০px-এ ৮৮px rail ও ≥১২০০px-এ ২২০px (নামসহ) sidebar; audio bar, `.audio-float`, reader-এর নিচের controls, `.reader-progress`, Tracker bar, `.ww-sheet`, toast, `#dlBar`, `#hifzBar`, পূর্ণ-স্ক্রিন audio page ও popup বাঁয়ে ঢুকে না পড়ে ঠিক বসে কি না। Tablet ও phone-এ নিচের bar অপরিবর্তিত। সাইডবারের নিচের অ্যাপ আপডেট বোতাম, badge ও popup-ও দেখা। সংগ্রহ, নামাজ, দোয়া পাতায় back লুকানো ও title-এর অবস্থান; গভীর পাতা থেকে ফেরা। PWA ও APK দুটোতেই পরীক্ষা।
 - [ ] **33. PC page width:** মাউসওয়ালা PC-তে Quran list ৪ কলাম, reader ও তাফসির ~৭৬০px, বাকি সব পাতা পর্দা জুড়ে (সর্বোচ্চ ~১৬০০px) এবং ৯৯ নাম, শব্দার্থ, হাদিস সংকলন, রমজান ও ট্র্যাকারের কার্ড বহু কলামে কি না; header ও fixed bar column-এর সাথে মেলে কি না। PWA ও APK দুটোতেই।
 - [ ] **34. Mobile/tablet regression:** ৩২০–৫৯৯px-এ সূরা তালিকার count/toggle সারি (`.surah-list-heading`-এর `max-width` সরানোর পর) ও header ঠিক আছে কি না; touch tablet-এ (≥৯০০px) নিচের nav ও header অপরিবর্তিত।
 - [ ] **35. দোয়া ও নামাজ পাতা:** header-এর search icon-এ দোয়ার সার্চ বক্স খোলে ও আবার চাপলে বন্ধ হয় কি না, বিভাগ icon-এ বাছাই হয় কি না, PC-তে পাতার পেছনে আলাদা প্যানেল নেই কি না, নামাজের কাউন্টডাউন app পেছন থেকে ফিরলে ঠিক চলে কি না। PWA ও APK দুটোতেই।
 - [ ] **36. তাফসিরে আরবি ও অনুবাদ:** লুকান/দেখান বোতাম ও সেটিংসের তিনটি switch কাজ করে কি না; "মনে রাখো" চালু ও বন্ধ অবস্থায় app নতুন করে খুলে দেখা। PWA ও APK দুটোতেই।
 - [ ] **37. তাফসিরের বাছাই:** header-এর তাফসির বাছাই, সূরা-আয়াত picker, আগের/পরের অংশ, নিচে scroll করলে header লুকানো ও উপরে scroll করলে ফেরা, পাতা ছাড়লে header আগের মতো হওয়া। ছোট ফোন, PC, PWA ও APK-তে।
 - [ ] **38. প্রোফাইল ও ট্র্যাকার:** প্রোফাইলে "ব্যাকআপ ও ডেটা" আর "অ্যাপ" আলাদা অংশ, sign-in অবস্থায় কার্ড; PC-তে ট্র্যাকারের নিচের bar column-এর সাথে মেলে কি না। PWA ও APK-তে।
+- [ ] **39. হিরোর বিভাগের ছবি:** ৮ বিভাগে সঠিক ছবি আসে কি না, বিভাগ অজানা হলে শুধু রঙ থাকে কি না, আয়তক্ষেত্র ও cutout ছবি সমান দেখায় কি না, লেখা ও "AI দিয়ে তৈরি ছবি" লেবেল পড়া যায় কি না, offline-এ দেখা। PWA ও APK দুটোতেই।
+- [ ] **40. পেছনে থাকা অ্যাপের alert:** PWA পেছনে রেখে নামাজের alert ও reminder সময়মতো আসে কি না; না এলে ৫ মিনিটের মধ্যে ফিরলে একবারই আসে কি না।
+- [ ] **41. CSS পরিষ্কারের পরে:** হোম, সেটিংস, নামাজ, ডাউনলোড, ৯৯ নাম ও ট্র্যাকার পাতা আগের মতো দেখায় কি না। PWA ও APK দুটোতেই।

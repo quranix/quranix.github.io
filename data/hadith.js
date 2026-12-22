@@ -1,5 +1,5 @@
 /* Hadith module: short collections (nawawi, qudsi, short, masnun, shamail), hadith pages and the six-book local loader.
- * Loads after js/quran.js and before js/core.js. Edit rules: see README.md. */
+ * Loads after src/downloads and before src/tracker. Edit rules: see README.md. */
 
 /* ===== [UTIL: Animation] start ===== */
 /* ===== Click animations: the button itself shows that the click worked, instead of a toast =====
@@ -109,7 +109,7 @@ function hadithRingHtml(total, done){
   return '<div role="img" aria-label="মুখস্থ '+bn(done)+'/'+bn(total)+'" style="position:relative;width:96px;height:96px;flex:none"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="'+R+'" fill="none" stroke="var(--qx-main-color)" stroke-opacity=".22" stroke-width="8"/>'+arc+'</svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;text-align:center"><small style="font-size:11px;color:var(--qx-meta-color)">'+bn(total)+'টি হাদিস</small><b style="font-size:17px;color:var(--qx-main-color)">'+bn(done)+'/'+bn(total)+'</b><small style="font-size:11px;color:var(--qx-meta-color)">মুখস্থ</small></div></div>';
 }
 // ===== Tajweed colors: hadith cards only, toggled from the ⋯ menu =====
-// The Quran Tajweed button (apps.js) does not apply to hadith; hadith has its own setting here.
+// The Quran Tajweed button (settings) does not apply to hadith; hadith has its own setting here.
 var HADITH_TAJWEED_KEY = 'quranix_hadith_tajweed';
 function hadithTajweedOn(){ try{ return localStorage.getItem(HADITH_TAJWEED_KEY)==='1'; }catch(e){ return false; } }
 function hadithTajweedApply(root){
@@ -456,7 +456,7 @@ window.qxOpenHadithSearch = function(){
 };
 window.qxHadithView = 'main';
 window.qxHadithCtx = {};
-// Called by handleBackNavigation in apps.js: goes one step back from a page inside hadith; returns true when handled.
+// Called by handleBackNavigation in src/navigation: goes one step back from a page inside hadith; returns true when handled.
 window.qxHadithBack = function(){
   var v = window.qxHadithView;
   if(v === 'chapter' && window.qxHadithCtx.bookId){ openLocalHadithBook(window.qxHadithCtx.bookId); return true; }

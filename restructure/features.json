@@ -1,0 +1,3 @@
+{"first":"dialogs","map":{
+"APP-FEATURES":"dialogs","TRANSIENT-PANELS":"dialogs","PWA":"pwa","FULL-RESET":"pwa","KEYBOARD":"accessibility","READER-PROGRESS":"quran-reader","QUICK-ACTIONS-BN":"home","FULL-SURAH-AUDIO":"surah-audio","ONLINE-UPDATE-CHECK":"pwa","SURAH-NAMES-BN":"quran-reader","PAGE-HEADER-CONTROLS":"navigation","READER-PLAYER-MINIMIZE-ON-EXIT":"ayah-audio","HIFZ-MODE":"hifz","TAJWEED":"tajweed","WORD-BY-WORD":"word-by-word","AYAH-IMAGE-CARD":"ayah-cards","KHATAM-PLANNER":"khatam-planner","HIJRI-CALENDAR":"hijri-calendar"},
+"override":[]}

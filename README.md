@@ -64,7 +64,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 | Path | ভূমিকা |
 |---|---|
-| `scripts/prepare-android-web.mjs` | Android-এর জন্য `www/` বান্ডিল বানায়: `index.html`, `quran-data.js`, `manifest.json`, `sw.js`, `themes.json` এবং `css`, `js`, `data`, `fonts`, `icons`, `images`, `libs` কপি করে। `data/hadith/` ও `data/districts/` বাদ দেয়; `audio/` থেকে শুধু `surah-audio-manifest.json` কপি হয়, অডিও ফাইল নয়। আরও,  IndoPak `.svg.gz` ফ্রেম `.svg` করে খুলে দেয় |
+| `scripts/prepare-android-web.mjs` | Android-এর জন্য `www/` বান্ডিল বানায়: `index.html`, `quran-data.js`, `manifest.json`, `sw.js`, `themes.json` এবং `css`, `js`, `data`, `fonts`, `icons`, `images`, `libs` কপি করে। `data/hadith/` বাদ দেয়; `audio/` থেকে শুধু `surah-audio-manifest.json` কপি হয়, অডিও ফাইল নয়। আরও,  IndoPak `.svg.gz` ফ্রেম `.svg` করে খুলে দেয় |
 | `scripts/generate-surah-pages.mjs` | সূরার static SEO পেজ (`surah/`) ও `sitemap.xml` বানায়; বাংলা নাম ও পরিচিতি `scripts/surah-intros.json` থেকে নেয়; চালানো: `node scripts/generate-surah-pages.mjs` (শুধু কয়েকটি: `--only=1,2`) |
 | `surah/` | জেনারেটরে তৈরি public সূরা পেজ ও `surah.css`; হাতে বদলাবেন না, JSON বদলে আবার জেনারেট করুন; অ্যাপ বা APK-র অংশ নয় |
 | `android/` | Capacitor-এর Android প্রজেক্ট (Gradle) |
@@ -100,12 +100,12 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 | Path | ভূমিকা |
 |---|---|
 | `data/topics-dictionary.js` | বিষয়ভিত্তিক আয়াত (`QX_TOPICS`) ও ১৫০ শব্দের অভিধান (`QX_DICT150`) |
-| `data/district.js` | বিভাগ, জেলা, থানা/উপজেলা, স্থানাঙ্ক ও জেলার ছবির তালিকা |
+| `data/district.js` | বিভাগ, জেলা, থানা/উপজেলা, স্থানাঙ্ক ও ৮ বিভাগের ছবির তালিকা |
 | `data/hadith.js` | ছোট হাদিস সংকলন, হাদিস পেজ ও কুতুবুস সিত্তাহর chunk loader |
 | `data/hadith/` | ছয় গ্রন্থের হাদিসের chunk ফাইল (প্রতি গ্রন্থের আলাদা ফোল্ডার) |
 | `data/tafsir-groups.js` | তাফসিরের আয়াত-গুচ্ছের সূচি (তাফসিরের লেখা নেই, শুধু কোন আয়াত একসাথে) |
 | `data/mushaf-*.json` | মুসহাফের পেজ-লাইন ডেটা ও meta |
-| `data/districts/` | জেলার WebP ছবি; কোন জেলার কোন ছবি তা `data/district.js`-এ ঠিক করা; ব্রাউজারে প্রয়োজনমতো lazy-load হয়, Android bundle-এ থাকে না |
+| `images/divisions/` | ৮ বিভাগের AI-সৃষ্ট WebP ছবি; কোন বিভাগের কোন ছবি তা `data/district.js`-এ ঠিক করা; প্রথম ব্যবহারে cache হয়, Android bundle-এ থাকে |
 
 ### Assets ও docs
 
@@ -188,7 +188,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 **ডেটা ফাইলের জন্য**
 
 * `data/topics-dictionary.js`: `QX_TOPICS` ও `QX_DICT150`-এর নাম বদলাবেন না; নতুন topic বা শব্দ শুধু শেষে যোগ করুন (ক্রমই serial)।
-* `data/district.js`: জেলার নানান বানান তিন জায়গায় (`BD_DISTRICTS`, `BD_THANAS`, `BD_DISTRICT_IMAGES`) হুবহু এক হতে হবে।
+* `data/district.js`: জেলার নাম `BD_DISTRICTS` ও `BD_THANAS`-এ হুবহু এক হতে হবে; `BD_DIVISION_IMAGES`-এর key হবে `BD_DISTRICTS`-এর বিভাগের নাম।
 * `quran-data.js`: হাতে এডিট করবেন না।
 
 ## Maintenance Notes
