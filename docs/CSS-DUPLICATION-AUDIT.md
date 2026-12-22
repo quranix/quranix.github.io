@@ -46,3 +46,20 @@
 ৫. `surah/surah.css`-এর load/reference status আলাদাভাবে যাচাই করতে হবে; loaded stylesheet-এর count-এ এটি যোগ করা যাবে না।
 
 পুরোনো আট-file scan-এর counts ও line references ইচ্ছাকৃতভাবে এখানে পুনরাবৃত্তি করা হয়নি, কারণ সেগুলো বর্তমান source layout-এ আর নির্ভরযোগ্য নয়।
+
+## Declaration-level review notes
+
+নতুন ২৬-file runtime scan-এ একই selector একাধিক stylesheet-এ পাওয়া গেলেও অধিকাংশ match আলাদা layer/context-এর কাজ করছে। উদাহরণ:
+
+- **Base → shared UI override:** `body > header`, `.bar`, `.header-tools`, `.item`, `main`, `#app`, `.p3-grid`, `#gridPopupBox`, `.sheet-ov`, `.ac-ov`। Base layout-এর ওপর shared UI layer spacing, width বা alignment বদলায়; এগুলোকে সরাসরি duplicate বলা যাবে না।
+- **Responsive/state override:** `nav`, `nav::before`, `nav::after`, `#controls`, `#gridDropdown`, `.modal-content`, `.sheet-box`, `.ac-box`, `.audio-bar.with-nav`, `body .audio-bar.with-nav`। এগুলোর কিছু viewport বা desktop sidebar অনুযায়ী বদলায়।
+- **Reader/audio shared styling:** `.ayah .ar`, `.ayah .bn`, `.surah-item`, `.quick-jump`, `.qx-fa-controls`, `.qx-fa-search`, `.ww-sheet .ww-ar`, `.ww-sheet .ww-meaning`। Reader ও shared-ui stylesheet-এ typography, wrapping, size বা spacing আলাদা layer-এ আছে।
+- **আগে যাচাইকৃত intentional override:** `.set-choice-control`, `.qx-ptr`, `.dl-btn`—আগের table-এর assessment অপরিবর্তিত।
+
+কিছু match-এ একই declaration পুনরায় আছে (যেমন `.qx-global-search-field > .ms`-এর `flex: 0 0 auto`, এবং Surah metadata badge-এর font-size)। তবে selector-এর enclosing media/supports context ও source-order effect না মিলিয়ে এগুলো consolidate করা নিরাপদ নয়। এই পর্যায়ে কোনো CSS rule মুছিনি।
+
+## Remaining module-boundary review
+
+- `features.css`-এ shared UI, Home/Prayer/Hijri/Tracker/Hadith/Settings এবং audio-player block একাধিক cascade pass-এ ছড়ানো; একই topic-এর পরের override পরে এসেছে। Topic ধরে block একত্র করলে source order বদলাতে পারে।
+- `base.css`-এ generic base, dialog/chips, list/card, grid-dropdown এবং button/help block আছে; এর কিছু অংশ ইতিমধ্যে `base-search.css`, `base-components.css` ও `base-responsive.css`-এ আলাদা হয়েছে।
+- তাই পরবর্তী split কেবল contiguous block-এ করা যাবে এবং `index.html`-এ split files-এর অবস্থান original source order-এর ঠিক জায়গায় রাখতে হবে। Browser/PWA/APK visual regression ছাড়া cascade-sensitive extraction merge করা হবে না।
