@@ -8,7 +8,6 @@ const output = join(root, 'www');
 
 const files = [
   'index.html',
-  'quran-data.js',
   'manifest.json',
   'sw.js',
   'themes.json'
@@ -53,6 +52,9 @@ await rm(join(output, 'data', 'districts'), {
   recursive: true,
   force: true
 });
+
+// Surah intros are only used to generate the public web pages.
+await rm(join(output, 'data', 'surah-intros.json'), { force: true });
 
 // Decompress IndoPak SVG frames when compressed sources exist.
 // If a plain SVG is already present, keep it unchanged.

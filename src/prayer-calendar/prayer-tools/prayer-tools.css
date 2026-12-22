@@ -1,0 +1,155 @@
+/* Shared prayer-tool surfaces: prayer times, prayer learning, Qibla and Tasbih. */
+/* [CLASS p3-*] start */
+.p3-tabs {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+  padding: 4px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-tile-bg);
+  overflow-x: visible;
+}
+
+.p3-tabs button.on {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  border-color: var(--qx-main-color);
+}
+
+.p3-card {
+  background: var(--qx-card-bg);
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  padding: calc(14px * var(--qx-scale));
+  margin: 8px 0;
+  box-shadow: var(--qx-shadow);
+}
+
+.p3-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.p3-grid label {
+  font-size: var(--qx-fs-sm);
+  color: var(--qx-meta-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compass-dial {
+  position: relative;
+  width: min(80vw, 300px);
+  height: min(80vw, 300px);
+  border-radius: 50%;
+  border: 3px solid var(--qx-main-color);
+  outline: 3px solid var(--qx-border-accent);
+  outline-offset: 4px;
+  background: var(--qx-card-bg);
+  box-shadow: var(--qx-shadow);
+  margin: 14px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 300px;
+  max-height: 300px;
+}
+
+.compass-ring {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.15s ease-out;
+}
+
+.compass-mark {
+  position: absolute;
+  font-size: var(--qx-fs-md);
+  font-weight: 700;
+  color: var(--qx-text-color);
+}
+
+.compass-mark.n {
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--qx-danger);
+}
+
+.compass-mark.s {
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.compass-mark.e {
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.compass-mark.w {
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.kaaba-pointer {
+  position: absolute;
+  inset: 14px;
+  transition: transform 0.2s ease-out;
+}
+
+.kaaba-badge {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  padding: 0;
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: var(--qx-shadow);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+
+.kaaba-needle {
+  position: absolute;
+  top: 30px;
+  bottom: 50%;
+  left: 50%;
+  width: 8px;
+  margin-left: -4px;
+  background: var(--qx-main-color);
+  border-radius: 5px;
+}
+
+.compass-center {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--qx-main-color);
+  z-index: 2;
+  border: 2px solid var(--qx-card-bg);
+}
+
+.switch-btn {
+  padding: calc(8px * var(--qx-scale)) calc(13px * var(--qx-scale));
+  border-radius: var(--qx-radius-lg);
+  font-size: var(--qx-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 88px;
+  border: 1px solid var(--qx-border);
+  background: var(--qx-tile-bg);
+  color: var(--qx-text-color);
+}

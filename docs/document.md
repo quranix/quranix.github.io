@@ -85,9 +85,9 @@ PWA update check, update download এবং নতুন Service Worker registra
 
 - Local personal data-র একাধিক অংশ localStorage-এ এবং downloaded content IndexedDB-তে থাকে।
 - Local JSON Backup-এ Library-এর book list, bookmark, note, progress ও collection metadata থাকে; কিন্তু Library-তে যোগ করা মূল PDF/EPUB/TXT/Markdown/audio file blob export হয় না। অন্য device-এ JSON restore করলে প্রয়োজনীয় original file পুনরায় import করতে হবে। ভবিষ্যতের file-content backup আলাদা versioned archive হিসেবে design করতে হবে; export/import-এর আগে size/quota, schema migration ও partial-failure recovery নির্ধারণ করতে হবে।
-- Local JSON Backup/Restore flow `src/backup-restore/backup-restore.js`-এ; import করার আগে target keys snapshot নেওয়া হয় এবং write failure হলে rollback চেষ্টা করা হয়। `qx_mushaf_layout` plain string হিসেবে সংরক্ষিত; backup import-এ JSON quote যোগ করা যাবে না। Mushaf page restore validation-এর upper bound 610; Madina dataset-এর বাস্তব page count 604।
+- Local JSON Backup/Restore flow `src/library/backup-restore/backup-restore.js`-এ; import করার আগে target keys snapshot নেওয়া হয় এবং write failure হলে rollback চেষ্টা করা হয়। `qx_mushaf_layout` plain string হিসেবে সংরক্ষিত; backup import-এ JSON quote যোগ করা যাবে না। Mushaf page restore validation-এর upper bound 610; Madina dataset-এর বাস্তব page count 604।
 - Google authentication ও Google Drive authorization আলাদা ধাপ।
-- Drive scope: `drive.appdata`; access token `src/cloud-sync/cloud-sync.js`-এ memory-তে থাকে, persistent local storage-এ নয়।
+- Drive scope: `drive.appdata`; access token `src/library/cloud-sync/cloud-sync.js`-এ memory-তে থাকে, persistent local storage-এ নয়।
 - Auto-backup preference key: `qx_cloud_auto_backup_v1`। Auto Backup ব্যবহারকারীর opt-in ছাড়া চালু করা যাবে না।
 - Android OAuth/native authorization ও cloud backup runtime test আলাদাভাবে করতে হবে; source inspection একা end-to-end success প্রমাণ করে না।
 
@@ -98,7 +98,7 @@ PWA update check, update download এবং নতুন Service Worker registra
 - Geolocation foreground-only এবং user-triggered; background location permission নেই।
 - Prayer/reminder notification local device-এ schedule হয়। Notification ও Android exact-alarm permission user action-এর সময় request হয়; exact-alarm access না থাকলে inexact schedule ব্যবহার হয়।
 - Android launcher long-press shortcuts: Resume, Prayer, Qibla ও Tasbih; `quranix://app/?action=...` route allowlist দিয়ে dispatch হয়।
-- Public সূরা পেজ (`surah/N-slug.html`, যেমন `surah/1-al-fatihah.html`; slug `scripts/surah-intros.json`-এ থাকে এবং প্রকাশের পর বদলানো যাবে না) থেকে `./?surah=N` (ঐচ্ছিক `&ayah=M`) দিয়ে অ্যাপে সূরা খোলে; শুধু সূরা ১–১১৪ ও আয়াত ১–২৮৬ পূর্ণসংখ্যা গ্রহণযোগ্য, URL থেকে param মুছে যায়।
+- Public সূরা পেজ (`surah/N-slug.html`, যেমন `surah/1-al-fatihah.html`; slug `data/surah-intros.json`-এ থাকে এবং প্রকাশের পর বদলানো যাবে না) থেকে `./?surah=N` (ঐচ্ছিক `&ayah=M`) দিয়ে অ্যাপে সূরা খোলে; শুধু সূরা ১–১১৪ ও আয়াত ১–২৮৬ পূর্ণসংখ্যা গ্রহণযোগ্য, URL থেকে param মুছে যায়।
 - Android `VIEW`/`SEND` intents এবং PWA `launchQueue`/file handlers external documents reader-এ পাঠায়। Temporary incoming/shared files app cache-এ থাকে এবং পরবর্তী launch-এ ২৪ ঘণ্টার বেশি পুরোনো copies পরিষ্কার হয়।
 - Local backup ও ayah image native Share sheet-এ file attachment হিসেবে পাঠানো হয়; web fallback অক্ষুণ্ণ থাকে।
 

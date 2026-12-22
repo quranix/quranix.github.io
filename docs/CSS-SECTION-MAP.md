@@ -14,7 +14,7 @@
 |---|---|---|
 | 1–175 | File header, tools/shared UI overrides; header, nav, audio, buttons, focus, modals | Shared cascade layer; keep in place |
 | 176–445 | My Space count chips, prayer list/location card and related feature rules | Mixed feature blocks; inspect exact boundaries before extraction |
-| 447–603 | Home hero/date/resume, splash behavior and responsive rules | Home-related, but responsive context must remain intact |
+| 447–603 (original) | Home hero/date/resume, splash behavior and responsive rules | Original Home hero/dashboard block (447–525) extracted to `src/home/home-layout.css`; remaining splash/responsive rules stay in `features.css`. Original source position preserved. |
 | 604–714 | Wide-screen page-width rules and related layout behavior | Global layout layer; do not move into a feature file |
 | 715–749 | Home page, hero and quick actions | Topic block, but later Home overrides occur at 1084–1212 |
 | 750–762 | Prayer times, azan and flip clock | Topic block; later overrides occur at 1213–1226 |
@@ -39,28 +39,28 @@
 - Do not merge each feature's early and late blocks into one new file: that would change their cascade position relative to shared UI and other features.
 - A future split may create separate *cascade-pass* files, loaded at the exact original positions, or extract a contiguous block without changing its relative position. The latter requires editing the stylesheet import list at the matching point.
 - The repeated topic sections are not automatically duplicate CSS. They are explicit later override passes.
-- The former final Prayer times, Hijri and Tracker pass (old lines 1213–1345) now lives in `src/features/features-tail-overrides.css`, immediately after `features.css`.
-- The former Asma-ul-Husna/Dua/Learn block plus later Hadith/topics/dictionary overrides (old lines 1347–1462) now lives in `src/features/features-asma-dua-pass.css`.
-- The final Settings responsive block (old lines 1463–1474) now lives in `src/features/features-hadith-settings-pass.css`.
+- The former final Prayer times, Hijri and Tracker pass (old lines 1213–1345) now lives in `src/styles/legacy/features-tail-overrides.css`, immediately after `features.css`.
+- The former Asma-ul-Husna/Dua/Learn block plus later Hadith/topics/dictionary overrides (old lines 1347–1462) now lives in `src/styles/legacy/features-asma-dua-pass.css`.
+- The final Settings responsive block (old lines 1463–1474) now lives in `src/styles/legacy/features-hadith-settings-pass.css`.
 - Both pass files are loaded immediately after the remaining `features.css`, in their original source order and before `features-shared-final.css`. The extracted source slices were moved verbatim.
 - Remaining `features.css` sections and `base.css` still need further safe extraction. Browser/PWA/APK visual regression is not yet complete.
 
-## `src/features/features-tail-overrides.css` — 134 lines (header included)
+## `src/styles/legacy/features-tail-overrides.css` — 134 lines (header included)
 
 - Holds the original final Prayer times, Hijri calendar and Tracker cascade pass.
 - Must load immediately after `features.css`, before all later feature passes.
 
-## `src/features/features-asma-dua-pass.css` — 117 lines (header included)
+## `src/styles/legacy/features-asma-dua-pass.css` — 117 lines (header included)
 
 - Holds the original Asma-ul-Husna, Dua, Learn, Hadith, topics and dictionary cascade pass.
 - Must load immediately after the remaining `features.css` and before `features-hadith-settings-pass.css`.
 
-## `src/features/features-hadith-settings-pass.css` — 14 lines (header included)
+## `src/styles/legacy/features-hadith-settings-pass.css` — 14 lines (header included)
 
 - Holds the original final Settings responsive override block.
 - Must load immediately after `features-asma-dua-pass.css` and before `features-shared-final.css`.
 
-## `src/features/features-shared-final.css` — 59 lines
+## `src/styles/legacy/features-shared-final.css` — 59 lines
 
 - Contains the exact former final shared-UI cascade pass from `features.css` (including its final responsive fixes).
 - Must remain loaded immediately after `features.css`; moving it later would change its order relative to the topic/final override layers.
@@ -82,7 +82,7 @@
 
 ### `base.css` extraction decision
 
-- The P3/compass block (484–638) is not a single-feature block: `.p3-tabs` is consumed by Tasbih, Prayer Times and Prayer Learn; `.p3-card`/`.p3-grid` are used by Prayer Times and Qibla; `.compass-dial` has a later responsive override in `src/tasbih/tasbih.css`. Do not move this whole block into one feature stylesheet. Any future extraction must split by verified ownership and preserve the current `base.css`-before-feature-module cascade.
+- The P3/compass block (484–638) is not a single-feature block: `.p3-tabs` is consumed by Tasbih, Prayer Times and Prayer Learn; `.p3-card`/`.p3-grid` are used by Prayer Times and Qibla; `.compass-dial` has a later responsive override in `src/prayer-calendar/tasbih/tasbih.css`. Do not move this whole block into one feature stylesheet. Any future extraction must split by verified ownership and preserve the current `base.css`-before-feature-module cascade.
 - The Home tile rules (639–674) are contiguous but share the base cascade with grid-dropdown behavior; don't move them without checking their consumers and overrides.
 - The final 685–858 region mixes help, global font, popup, grid dropdown and close-button behavior; splitting by selector name alone is unsafe.
 - The base foundation (1–139 and 391–483) should not be moved merely to reduce line count.
@@ -93,3 +93,32 @@
 2. Trace every selector in a proposed block to its HTML/JS consumers and later overrides.
 3. If safe, move only one contiguous block and preserve its exact cascade position. The P3/compass block is currently rejected as a whole-block extraction candidate.
 4. Run the full static suite and inspect browser/PWA/APK layouts before marking the extraction complete.
+
+
+## Additional safe split (2026-12-22)
+
+The former `src/styles/base.css` was divided at the original contiguous shared prayer-tools block. Load order in `index.html` preserves the exact original sequence:
+
+1. `src/styles/base.css` — foundational header, row, utility and global layout rules (former prefix).
+2. `src/prayer-calendar/prayer-tools/prayer-tools.css` — shared `.p3-*`, compass and `.switch-btn` rules (verbatim block).
+3. `src/styles/base-surfaces.css` — home tile, help, dropdown and popup surface rules (verbatim suffix).
+4. Existing `base-search.css`, `base-components.css` and `base-responsive.css` follow unchanged.
+
+The prayer-tools module is shared by Prayer Times, Prayer Learn, Qibla and Tasbih; it is deliberately not nested under one feature's stylesheet. The later Tasbih compass responsive override remains later in the cascade.
+
+The page-specific header controls IIFE was also extracted verbatim from the end of `src/navigation/navigation.js` into `src/navigation/page-header-controls.js`, loaded immediately after `navigation.js`. This preserves its runtime position before Settings and all subsequent scripts.
+
+
+## Additional safe split (2026-12-22, Home + navigation)
+
+- Original contiguous Home layout block (former `features.css` lines 447–525) moved verbatim to `src/home/home-layout.css`.
+- `home-layout.css` is loaded immediately after `features.css`, the same cascade position as the extracted block. The remaining splash/responsive rules stay in `features.css`.
+- Original PWA launch block (manifest shortcuts, Surah deep links and share target; 118 lines including section markers) moved to `src/navigation/launch-handlers.js`.
+- `launch-handlers.js` is loaded immediately after `navigation.js` and before `app-init.js`, which calls the three launch handlers. No handler logic was duplicated.
+- `navigation.js` retains routing, Android hardware-back handling and bars auto-hide; history and in-app Back handling live in `back-navigation.js`.
+- During the extraction work, `sw.js` and `update.json` were left untouched; after the file moves were complete, both were refreshed once in the final cache/manifest pass. The cache revision is now `r35`.
+- Static syntax and source-order checks passed. Browser/PWA/APK visual regression remains pending.
+
+
+- Original navigation history and Back behavior block (283 lines including section markers) moved to `src/navigation/back-navigation.js`.
+- It loads immediately after `navigation.js`; PWA launch handlers load after it, while `app-init.js` remains later. This keeps router definitions available before history/back setup and all launch handlers available before app initialization.

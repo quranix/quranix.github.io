@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "quran-data.js"
+      - "data/quran-data.js"
       - "scripts/fetch-quran-sources.mjs"
       - "scripts/compare-quran-sources.mjs"
       - "package.json"
@@ -12,7 +12,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "quran-data.js"
+      - "data/quran-data.js"
       - "scripts/fetch-quran-sources.mjs"
       - "scripts/compare-quran-sources.mjs"
       - "package.json"

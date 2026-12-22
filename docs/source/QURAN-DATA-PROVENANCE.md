@@ -1,14 +1,14 @@
 # Quran data provenance and redistribution review
 
 **Review date:** 2026-12-16  
-**Repository file:** `quran-data.js`  
+**Repository file:** `data/quran-data.js`  
 **Payload attribution currently embedded:** `অনুবাদ: মুহিউদ্দীন খান (Muhiuddin Khan) · সূত্র: alquran.cloud`
 
 This note records what can be established from the current payload and the upstream publishers' public terms. It does not claim legal clearance.
 
 ## 1. Current payload and editions
 
-The current `quran-data.js` is a single `window.QURAN` JSON payload with 114 surah metadata entries, Arabic text arrays, Bengali text arrays and the attribution string above.
+The current `data/quran-data.js` is a single `window.QURAN` JSON payload with 114 surah metadata entries, Arabic text arrays, Bengali text arrays and the attribution string above.
 
 Git history shows the current single-file data payload was first added to this repository in commit `673668770f4ffb6c2242c2946412c98d0145ef4a` on 2026-11-17. That initial repository snapshot already contains the same attribution string; the commit does not preserve an upstream source file, edition identifier, retrieval record or license grant.
 
@@ -94,7 +94,7 @@ Primary-source pages: https://alquran.cloud/terms-and-conditions (updated 2026-1
 
 ## 9. Live upstream comparison fingerprints — 2026-12-19
 
-A CI comparison fetched the live AlQuran Cloud edition endpoints and verified the raw response byte counts and SHA-256 hashes before comparing their ayah text with the current `quran-data.js`.
+A CI comparison fetched the live AlQuran Cloud edition endpoints and verified the raw response byte counts and SHA-256 hashes before comparing their ayah text with the current `data/quran-data.js`.
 
 | Dataset | Edition ID | Snapshot bytes | SHA-256 | Exact matches | Whitespace-only | Text mismatches |
 |---|---|---:|---|---:|---:|
@@ -109,7 +109,7 @@ Unicode-only diagnostics on the Bengali mismatches show several unexpected upstr
 
 The 51 Bengali mismatches also have a useful historical intersection: all 27 ayahs in the recovered 2026-11 corruption-repair set are among these 51 mismatches; the other 24 are outside that historical repair set (2:138, 3:97, 3:156, 4:11, 5:64, 6:99, 6:151, 7:181, 9:28, 9:86, 11:79, 16:5, 17:111, 18:95, 22:41, 24:60, 26:211, 27:19, 27:64, 37:35, 40:3, 46:15, 59:23, 65:6). This does not prove that all 27 app forms are correct or that the other 24 are errors; it shows that `bn.bengali` cannot be treated as a drop-in canonical master without an ayah-by-ayah source review.
 
-No content in `quran-data.js` was changed by this comparison.
+No content in `data/quran-data.js` was changed by this comparison.
 
 
 ## 10. Cross-check of the 24 additional Bengali differences — 2026-12-19
@@ -118,14 +118,14 @@ A second publicly accessible copy was inspected: `fawazahmed0/quran-api`, file `
 
 The 24 ayahs outside the historical 27-entry repair set were compared against the current Quranix Bengali strings. **0 of 24 were byte-for-byte exact** against this mirror. The differences are not reliable evidence that Quranix is wrong: the mirror itself contains visibly malformed sequences in several entries (for example literal fragments resembling `?2480;`, `?2470;` and other broken character substitutions), as well as apparent spelling/spacing defects. Other differences may be punctuation, spacing, orthography or genuine wording variation and cannot be classified from this mirror alone.
 
-**Audit decision:** no changes were made to `quran-data.js`. Do not copy this mirror into Quranix or use it as a correction authority. The result strengthens the need for a clean, directly obtained Tanzil source snapshot with its checksum and edition/revision metadata, followed by a rights review. Tanzil's published terms still restrict redistribution of its listed translations on another website unless direct permission is granted; this cross-check does not alter Task 02's unresolved status.
+**Audit decision:** no changes were made to `data/quran-data.js`. Do not copy this mirror into Quranix or use it as a correction authority. The result strengthens the need for a clean, directly obtained Tanzil source snapshot with its checksum and edition/revision metadata, followed by a rights review. Tanzil's published terms still restrict redistribution of its listed translations on another website unless direct permission is granted; this cross-check does not alter Task 02's unresolved status.
 
 Source records checked: [fawazahmed0/quran-api edition metadata and file](https://github.com/fawazahmed0/quran-api/blob/1/editions.json), [Muhiuddin Khan edition JSON](https://github.com/fawazahmed0/quran-api/blob/1/editions/ben-muhiuddinkhan.json), and [Tanzil translation terms/catalogue](https://tanzil.net/trans/). The mirror's reported source is Tanzil; it should not be counted as an independent second witness.
 
 
 ## 11. Direct comparison with Tanzil's own Bengali file — 2026-12-19
 
-The developer downloaded the Bengali translation file directly from Tanzil's translations repository and compared it with the Bengali array in `quran-data.js`. The raw file was used only for this comparison and was not committed.
+The developer downloaded the Bengali translation file directly from Tanzil's translations repository and compared it with the Bengali array in `data/quran-data.js`. The raw file was used only for this comparison and was not committed.
 
 | Item | Value |
 |---|---|
@@ -140,5 +140,5 @@ The developer downloaded the Bengali translation file directly from Tanzil's tra
 - The 51 differing ayahs are the same 51 listed in section 9. The damaged characters therefore exist in Tanzil's own file and were not introduced by AlQuran Cloud.
 - 27 of the 51 contain unexpected code points. The other 24 contain ASCII fragments (a `?` followed by digits and `;`) that resemble damaged numeric character references. In many of them the digits match the Bengali code point of the letter in the Quranix form (for example 2480 is U+09B0), which is consistent with the repaired text.
 - This was checked by pattern only. Cases that are not entity fragments (for example 3:156, 6:99, 7:181, 11:79, 37:35) have repaired forms that are not independently verified.
-- Result: the Bengali array is derived from Tanzil `bn.bengali`, with the 51 repairs above. No change was made to `quran-data.js`.
+- Result: the Bengali array is derived from Tanzil `bn.bengali`, with the 51 repairs above. No change was made to `data/quran-data.js`.
 - Redistribution permission is unchanged and still open (section 3). A permission request was sent through the Tanzil website contact form on 2026-12-19; no reply is recorded yet. Keep the reply, with its date, as written evidence.
