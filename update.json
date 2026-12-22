@@ -146,7 +146,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 43373
+      "bytes": 44090
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -217,8 +217,16 @@
       "bytes": 93095
     },
     {
+      "url": "./src/downloads/downloads.css",
+      "bytes": 532
+    },
+    {
       "url": "./src/downloads/downloads.js",
       "bytes": 124360
+    },
+    {
+      "url": "./src/dua/dua.css",
+      "bytes": 1895
     },
     {
       "url": "./src/dua/dua.js",
@@ -233,8 +241,16 @@
       "bytes": 120278
     },
     {
+      "url": "./src/features/icon-map.css",
+      "bytes": 909
+    },
+    {
       "url": "./src/features/secondary.css",
       "bytes": 21693
+    },
+    {
+      "url": "./src/features/shared-ui.css",
+      "bytes": 6637
     },
     {
       "url": "./src/gestures/gestures.js",
@@ -245,8 +261,16 @@
       "bytes": 4690
     },
     {
+      "url": "./src/hijri-calendar/hijri-calendar.css",
+      "bytes": 5587
+    },
+    {
       "url": "./src/hijri-calendar/hijri-calendar.js",
       "bytes": 28499
+    },
+    {
+      "url": "./src/home/dashboard-editor.css",
+      "bytes": 969
     },
     {
       "url": "./src/home/home.js",
@@ -301,6 +325,10 @@
       "bytes": 27407
     },
     {
+      "url": "./src/prayer-times/prayer-times.css",
+      "bytes": 9104
+    },
+    {
       "url": "./src/prayer-times/prayer-times.js",
       "bytes": 51024
     },
@@ -337,6 +365,10 @@
       "bytes": 3100
     },
     {
+      "url": "./src/settings/settings-panel.css",
+      "bytes": 5519
+    },
+    {
       "url": "./src/settings/settings.css",
       "bytes": 30043
     },
@@ -347,6 +379,10 @@
     {
       "url": "./src/styles/base.css",
       "bytes": 63075
+    },
+    {
+      "url": "./src/support/support.css",
+      "bytes": 382
     },
     {
       "url": "./src/surah-audio/surah-audio.js",
@@ -365,6 +401,10 @@
       "bytes": 5083
     },
     {
+      "url": "./src/tasbih/tasbih.css",
+      "bytes": 4030
+    },
+    {
       "url": "./src/tasbih/tasbih.js",
       "bytes": 7110
     },
@@ -373,8 +413,16 @@
       "bytes": 9595
     },
     {
+      "url": "./src/topics-dictionary/topics-dictionary.css",
+      "bytes": 6247
+    },
+    {
       "url": "./src/topics-dictionary/topics-dictionary.js",
       "bytes": 14013
+    },
+    {
+      "url": "./src/tracker/tracker.css",
+      "bytes": 2377
     },
     {
       "url": "./src/tracker/tracker.js",
@@ -390,14 +438,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 20887
+      "bytes": 21316
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12289176,
+  "size_bytes": 12334510,
   "manifest_version": 2,
   "platforms": {
     "browser": {

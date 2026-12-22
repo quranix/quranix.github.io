@@ -1,0 +1,108 @@
+/* ---------- Asma-ul-Husna, Dua & Learn ---------- */
+
+.asma-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.asma-card {
+  background: var(--qx-card-bg);
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  line-height: 1.6;
+}
+
+.asma-search {
+  width: 100%;
+  padding: calc(11px * var(--qx-scale));
+  border-radius: var(--qx-radius-lg);
+  border: 1px solid var(--qx-border);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  font: inherit;
+  margin: 8px 0;
+}
+
+.asma-top {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  border-radius: var(--qx-radius-lg);
+  padding: 14px;
+  text-align: center;
+  margin: 8px 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.6;
+}
+
+.qx-dua-act {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.qx-dua-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 8px;
+}
+
+.qx-dua-foot .qx-dua-act {
+  margin: 0 0 0 auto;
+  flex: 0 0 auto;
+}
+
+.asma-top:active .asma-arrow {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+}
+
+.asma-top.open .asma-arrow {
+  transform: rotate(90deg);
+}
+
+.qx-asma-div {
+  align-self: stretch;
+  width: 1px;
+  background: var(--qx-border);
+}
+
+.qx-asma-bn span {
+  display: block;
+  margin-top: 4px;
+  color: var(--qx-meta-color);
+  overflow-wrap: anywhere;
+}
+
+.asma-card, .asma-top {
+  border-bottom: 1px solid color-mix(in srgb, var(--qx-border) 80%, transparent);
+}
+
+@media (min-width:900px){
+.asma-grid {
+    grid-template-columns: repeat(4,1fr);
+  }
+
+}
+
+@media (min-width:600px){
+.asma-grid {
+    grid-template-columns: repeat(3,1fr);
+  }
+
+}
+

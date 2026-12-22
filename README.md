@@ -99,7 +99,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 | `pwa` | Install, update, reset, file handling |
 | `utils`, `error-log`, `app-init` | সবার কাজের ছোট function, ত্রুটি লগ, চালুর কাজ (সবার শেষে) |
 | `styles` | `base.css`: font, theme variable, base style |
-| `features` | `features.css` (feature পেজ ও shared UI) ও `secondary.css` (Tafsir পেজ, update UI, reduced motion) |
+| `features` | `shared-ui.css`, `icon-map.css`, `features.css` (অবশিষ্ট responsive ও cross-feature overrides), `secondary.css` |
 
 ### `data/`
 

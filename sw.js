@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r28';
+const CACHE = 'quranix-v2.0.390-r29';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -34,6 +34,18 @@ const CORE_ASSETS = [
   './src/styles/base.css',
   './src/quran-reader/quran-reader.css',
   './src/picker/picker.css',
+  './src/features/shared-ui.css',
+  './src/features/icon-map.css',
+  './src/prayer-times/prayer-times.css',
+  './src/hijri-calendar/hijri-calendar.css',
+  './src/tasbih/tasbih.css',
+  './src/tracker/tracker.css',
+  './src/dua/dua.css',
+  './src/topics-dictionary/topics-dictionary.css',
+  './src/settings/settings-panel.css',
+  './src/home/dashboard-editor.css',
+  './src/downloads/downloads.css',
+  './src/support/support.css',
   './src/features/features.css',
   './src/reminders/reminders.css',
   './src/settings/settings.css',

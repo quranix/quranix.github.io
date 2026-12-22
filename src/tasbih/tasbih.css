@@ -1,0 +1,219 @@
+/* ---------- Tasbih, Qibla, Zakat, Hajj, Kalima ---------- */
+
+.qx-tsb-phrase {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+}
+
+.qx-tsb-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0;
+}
+
+.qx-tsb-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(240px, 70vw);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--qx-card-bg);
+  box-shadow: var(--qx-shadow);
+  color: var(--qx-text-color);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, box-shadow .2s ease;
+  overflow: hidden;
+  will-change: transform;
+  -webkit-touch-callout: none;
+}
+
+.qx-tsb-btn:active {
+  transform: scale(.96);
+}
+
+.qx-tsb-btn svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.qx-tsb-track,
+.qx-tsb-arc {
+  fill: none;
+  stroke-width: 10;
+}
+
+.qx-tsb-track {
+  stroke: var(--qx-border);
+}
+
+.qx-tsb-arc {
+  stroke: var(--qx-main-color);
+  stroke-linecap: round;
+  transition: stroke-dashoffset .3s cubic-bezier(.22,.8,.3,1), opacity .15s ease;
+}
+
+.qx-tsb-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 1;
+  max-width: 74%;
+  text-align: center;
+}
+
+.qx-tsb-count {
+  font-size: calc(56px * var(--qx-scale));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--qx-main-color);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  min-width: 2ch;
+}
+
+.qx-tsb-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.qx-tsb-opt {
+  padding: calc(8px * var(--qx-scale)) calc(16px * var(--qx-scale));
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-pill);
+  background: var(--qx-card-bg);
+  color: var(--qx-text-color);
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: calc(44px * var(--qx-scale));
+  min-width: calc(44px * var(--qx-scale));
+  line-height: 1;
+  transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
+}
+
+.qx-tsb-count.tap {
+  animation: qxTsbTap .18s ease-out;
+}
+
+.qx-tsb-btn.cycle-done {
+  animation: qxTsbDone .6s ease-out;
+}
+
+.qx-tsb-opt:active {
+  transform: scale(.96);
+}
+
+.qx-tsb-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--qx-main-color) 30%, transparent) 0, transparent 70%);
+  opacity: 0;
+  transform: scale(.6);
+  pointer-events: none;
+}
+
+.qx-tsb-btn.ripple::after {
+  animation: qxTsbRipple .38s ease-out;
+}
+
+.qx-tsb-arc.empty {
+  opacity: 0;
+}
+
+.qx-tsb-phrase .qx-tsb-opt {
+  flex: 1 1 58px;
+}
+
+.qibla-box {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px var(--qx-gutter);
+  text-align: center;
+  gap: 8px;
+}
+
+.qibla-aligned {
+  border-color: var(--qx-success);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--qx-success) 25%, transparent);
+}
+
+.qibla-box .note {
+  max-width: 42rem;
+  line-height: 1.55;
+}
+
+.qibla-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.qx-tsb-phrase > .ar,
+.qx-tsb-phrase > .bn {
+  width: 100%;
+  text-align: center;
+}
+
+@media (max-height:480px) and (orientation:landscape){
+
+.compass-dial {
+    width: 170px;
+  }
+
+}
+
+.qx-tsb-in small {
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-md);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.qx-tsb-opt.on {
+  background: var(--qx-main-color);
+  border-color: var(--qx-main-color);
+  color: var(--qx-on-main);
+}
+
+@media (max-width:360px){
+.compass-dial {
+    width: min(76vw,230px);
+    height: min(76vw,230px);
+  }
+
+}
+
+.qx-tsb-opt.danger {
+  color: var(--qx-danger);
+  border-color: var(--qx-danger);
+}
+
