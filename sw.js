@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r34';
+const CACHE = 'quranix-v2.0.390-r35';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -51,6 +51,7 @@ const CORE_ASSETS = [
   './src/downloads/downloads.css',
   './src/support/support.css',
   './src/features/features.css',
+  './src/home/home-layout.css',
   './src/home/home-early-pass.css',
   './src/prayer-times/prayer-times-early-pass.css',
   './src/hijri-calendar/hijri-calendar-early-pass.css',
@@ -106,6 +107,8 @@ const CORE_ASSETS = [
   './src/permissions/permissions.js',
   './src/quran-reader/quran-reader.js',
   './src/navigation/navigation.js',
+  './src/navigation/back-navigation.js',
+  './src/navigation/launch-handlers.js',
   './src/settings/settings.js',
   './src/gestures/gestures.js',
   './src/tafsir/tafsir-pages.js',
