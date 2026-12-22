@@ -175,7 +175,6 @@ function showOther(title){
   window.scrollTo(0,0);
 }
 // [NAV: setMode / nav highlight / showOther] end
-/* ===========================================================================
 // [ANDROID-BACK (Capacitor)] start
 // Android hardware back: inner pages first, then double-back to exit from Home.
 try {
