@@ -76,13 +76,17 @@ function qxNavHighlight(m){
     else homeButton.removeAttribute("aria-current");
   }
 
-  const moreModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","khatam","tracker","saved","hadith","hijri","study","prayerhub","libraryhub","settingshub"];
-  const isMorePage = moreModes.indexOf(m) !== -1 ||
-    (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
+  const rootMode = (function(){
+    if(m === "quran" || m === "home" || (typeof QX_SECTIONS === "undefined" ? false : false)) return "quran";
+    if(m === "study" || m === "hadith" || m === "books") return "study";
+    if(m === "prayerhub" || m === "prayer" || m === "hijri" || m === "dua" || m === "tasbih" || m === "asma" || m === "ramadan" || m === "kalima" || m === "zakat" || m === "hajj") return "prayerhub";
+    if(m === "libraryhub" || m === "more" || m === "saved" || m === "tracker" || m === "library" || m === "khatam" || m === "dict") return "libraryhub";
+    if(m === "settingshub") return "settingshub";
+    if(typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[m]) return "study";
+    return m;
+  })();
   document.querySelectorAll("#nav button[data-m]").forEach(function(button){
-    const active = button.dataset.m === m ||
-      (m === "tasbih" && button.dataset.m === "dua") ||
-      (isMorePage && button.dataset.m === "more");
+    const active = button.dataset.m === rootMode;
     button.classList.toggle("on", active);
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
