@@ -153,11 +153,11 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 20. `src/features/features.css`
 21. `src/features/features-shared-final.css` (final shared override pass; immediately after `features.css`)
 22. `src/features/features-topic-overrides.css`
-22. `src/features/features-final-overrides.css`
-23. `src/reminders/reminders.css`
-24. `src/settings/settings.css`
-25. `src/features/secondary.css`
-26. `src/library/library.css`
+23. `src/features/features-final-overrides.css`
+24. `src/reminders/reminders.css`
+25. `src/settings/settings.css`
+26. `src/features/secondary.css`
+27. `src/library/library.css`
 
 1. `src/styles/tokens.css`
 2. `src/styles/base.css`
