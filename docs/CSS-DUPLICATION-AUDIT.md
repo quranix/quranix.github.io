@@ -72,5 +72,8 @@
 - `src/home/home-layout.css` added for the contiguous Home hero/dashboard block. It is loaded immediately after `features.css` to preserve the former cascade position.
 - `src/navigation/launch-handlers.js` added for PWA manifest shortcuts, public Surah deep links and share-target handling. It is loaded immediately after `navigation.js` and before `app-init.js`.
 - Runtime stylesheet inventory is now 43; repository CSS inventory is 45. The duplicate-selector audit conclusions were not changed by this file move.
-- No CSS declarations were deleted or consolidated. No service-worker or update-manifest files were changed in this pass.
+- No CSS declarations were deleted or consolidated. After all extraction commits, `sw.js` was updated once (cache revision `r35`, new core assets) and `update.json` was regenerated once with exact Git blob byte sizes.
 - JS syntax checks, CSS brace-balance checks, stylesheet/script load-order checks and launch-handler reference checks passed. Browser/PWA/APK regression remains pending.
+
+- JS navigation split now also includes `src/navigation/back-navigation.js` for history and Back behavior, loaded immediately after `navigation.js`.
+- The final service-worker core list includes `home-layout.css`, `back-navigation.js` and `launch-handlers.js`; the update manifest was refreshed once after all file moves.
