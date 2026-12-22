@@ -14,7 +14,7 @@
 |---|---|---|
 | 1–175 | File header, tools/shared UI overrides; header, nav, audio, buttons, focus, modals | Shared cascade layer; keep in place |
 | 176–445 | My Space count chips, prayer list/location card and related feature rules | Mixed feature blocks; inspect exact boundaries before extraction |
-| 447–603 | Home hero/date/resume, splash behavior and responsive rules | Home-related, but responsive context must remain intact |
+| 447–603 (original) | Home hero/date/resume, splash behavior and responsive rules | Original Home hero/dashboard block (447–525) extracted to `src/home/home-layout.css`; remaining splash/responsive rules stay in `features.css`. Original source position preserved. |
 | 604–714 | Wide-screen page-width rules and related layout behavior | Global layout layer; do not move into a feature file |
 | 715–749 | Home page, hero and quick actions | Topic block, but later Home overrides occur at 1084–1212 |
 | 750–762 | Prayer times, azan and flip clock | Topic block; later overrides occur at 1213–1226 |
@@ -107,3 +107,14 @@ The former `src/styles/base.css` was divided at the original contiguous shared p
 The prayer-tools module is shared by Prayer Times, Prayer Learn, Qibla and Tasbih; it is deliberately not nested under one feature's stylesheet. The later Tasbih compass responsive override remains later in the cascade.
 
 The page-specific header controls IIFE was also extracted verbatim from the end of `src/navigation/navigation.js` into `src/navigation/page-header-controls.js`, loaded immediately after `navigation.js`. This preserves its runtime position before Settings and all subsequent scripts.
+
+
+## Additional safe split (2026-12-22, Home + navigation)
+
+- Original contiguous Home layout block (former `features.css` lines 447–525) moved verbatim to `src/home/home-layout.css`.
+- `home-layout.css` is loaded immediately after `features.css`, the same cascade position as the extracted block. The remaining splash/responsive rules stay in `features.css`.
+- Original PWA launch block (manifest shortcuts, Surah deep links and share target; 118 lines including section markers) moved to `src/navigation/launch-handlers.js`.
+- `launch-handlers.js` is loaded immediately after `navigation.js` and before `app-init.js`, which calls the three launch handlers. No handler logic was duplicated.
+- The navigation module now retains routing, navigation history, back handling, Android back handling and bars auto-hide behavior.
+- `sw.js` and `update.json` were intentionally left untouched during this implementation. Update the service-worker asset list only in the final cache/update-manifest pass.
+- Static syntax and source-order checks passed. Browser/PWA/APK visual regression remains pending.
