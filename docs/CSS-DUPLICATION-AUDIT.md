@@ -4,7 +4,7 @@
 
 **Current base:** `main` (2026-12-22)  
 **Runtime scope:** `index.html`-এ load হওয়া ৪৩টি stylesheet।  
-**Repository inventory:** মোট ৪৪টি `.css` file; এর মধ্যে ৪৩টি `index.html`-এ load হয়। বাকি ২টি runtime cascade-এর বাইরে।
+**Repository inventory:** মোট ৪৪টি `.css` file; এর মধ্যে ৪৩টি `index.html`-এ load হয়। বাকি ১টি runtime cascade-এর বাইরে।
 
 ## Current split
 
