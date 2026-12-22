@@ -131,14 +131,27 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 
 `index.html`-এ CSS-এর ক্রম:
 
-1. `src/styles/base.css`
-2. `src/quran-reader/quran-reader.css`
-3. `src/picker/picker.css`
-4. `src/features/features.css`
-5. `src/reminders/reminders.css`
-6. `src/settings/settings.css`
-7. `src/features/secondary.css`
-8. `src/library/library.css`
+1. `src/styles/tokens.css`
+2. `src/styles/base.css`
+3. `src/quran-reader/quran-reader.css`
+4. `src/picker/picker.css`
+5. `src/features/shared-ui.css`
+6. `src/features/icon-map.css`
+7. `src/prayer-times/prayer-times.css`
+8. `src/hijri-calendar/hijri-calendar.css`
+9. `src/tasbih/tasbih.css`
+10. `src/tracker/tracker.css`
+11. `src/dua/dua.css`
+12. `src/topics-dictionary/topics-dictionary.css`
+13. `src/settings/settings-panel.css`
+14. `src/home/dashboard-editor.css`
+15. `src/downloads/downloads.css`
+16. `src/support/support.css`
+17. `src/features/features.css`
+18. `src/reminders/reminders.css`
+19. `src/settings/settings.css`
+20. `src/features/secondary.css`
+21. `src/library/library.css`
 
 `index.html`-এ JavaScript-এর ক্রম:
 
