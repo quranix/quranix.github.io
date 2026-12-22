@@ -63,5 +63,11 @@
   ],
   "external_ends": [
     "QURAN-CARDS"
+  ],
+  "extra_targets": [
+    "utils",
+    "saved",
+    "list-ui",
+    "downloads"
   ]
 }
