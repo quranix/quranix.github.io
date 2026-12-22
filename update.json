@@ -238,7 +238,7 @@
     },
     {
       "url": "./src/features/features.css",
-      "bytes": 120278
+      "bytes": 76029
     },
     {
       "url": "./src/features/icon-map.css",
@@ -445,7 +445,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12334510,
+  "size_bytes": 12290261,
   "manifest_version": 2,
   "platforms": {
     "browser": {
