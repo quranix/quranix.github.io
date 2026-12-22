@@ -257,4 +257,109 @@ body.inside-page #back,body.qx-hdr-inner #back {display:inline-flex;align-items:
 
 /* [BASE] end */
 
+/* [TOP-LEVEL-HUBS] start
+ * Responsive card layout for the five primary destination pages.
+ */
+.qx-top-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-bottom: calc(18px * var(--qx-scale));
+}
+
+.qx-top-page .qx-home-group {
+  margin: 0 0 calc(22px * var(--qx-scale));
+}
+
+.qx-top-page .qx-more-tools-divider {
+  margin: 12px 2px 10px;
+  font-size: var(--qx-fs-md);
+}
+
+.qx-top-page .qx-home-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(9px * var(--qx-scale));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.qx-top-page .qx-row {
+  min-width: 0;
+  min-height: calc(76px * var(--qx-scale));
+  grid-template-columns: calc(36px * var(--qx-scale)) minmax(0, 1fr);
+  gap: calc(10px * var(--qx-scale));
+  padding: calc(11px * var(--qx-scale));
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+  box-shadow: 0 1px 3px rgba(0,0,0,.035);
+}
+
+.qx-top-page .qx-row:first-child {
+  border-top: 1px solid var(--qx-border);
+}
+
+.qx-top-page .qx-row-ic {
+  width: calc(36px * var(--qx-scale));
+  height: calc(36px * var(--qx-scale));
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--qx-radius);
+  background: var(--qx-icon-bg);
+}
+
+.qx-top-page .qx-row-ic .ms {
+  font-size: calc(21px * var(--qx-scale));
+}
+
+.qx-top-page .qx-row-tx b {
+  font-size: var(--qx-fs-md);
+  line-height: 1.35;
+}
+
+.qx-top-page .qx-row-tx small {
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-xs);
+  line-height: 1.35;
+}
+
+.qx-top-page .qx-row-go {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .qx-top-page .qx-home-dashboard-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .qx-top-page .qx-home-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qx-top-page .qx-row {
+    transition: border-color .18s ease, background .18s ease, transform .18s ease;
+  }
+  .qx-top-page .qx-row:hover {
+    border-color: var(--qx-main-color);
+    background: var(--qx-hover);
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qx-top-page .qx-row {
+    transition: none;
+  }
+}
+/* [TOP-LEVEL-HUBS] end */
 
