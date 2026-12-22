@@ -60,15 +60,16 @@
     page("সেটিংস",[
       {title:"অ্যাপ কাস্টমাইজ",items:[
         {icon:"settings",title:"সকল সেটিংস",sub:"থিম, পাঠ, ফন্ট, অডিও ও নোটিফিকেশন",action:function(){
-          var button=document.querySelector('.g-menu-item[data-popup="settings"]');
-          if(button) button.click();
+          if(typeof window.openGridPopup==="function") window.openGridPopup("settings");
+          else { var button=document.querySelector('.g-menu-item[data-popup="settings"]'); if(button) button.click(); }
         }},
         {icon:"backup",title:"ব্যাকআপ ও রিস্টোর",sub:"নিজের ডেটা সংরক্ষণ ও পুনরুদ্ধার",action:function(){
-          if(typeof window.qxOpenBackupRestore==="function") window.qxOpenBackupRestore();
-          else { var b=document.querySelector('.g-menu-item[data-popup="settings"]'); if(b)b.click(); }
+          if(typeof window.openGridPopup==="function") window.openGridPopup("backup");
+          else if(typeof window.qxOpenBackupRestore==="function") window.qxOpenBackupRestore();
         }},
         {icon:"help",title:"ব্যবহার নির্দেশিকা",sub:"Quranix ব্যবহারের সহায়তা",action:function(){
-          var button=document.querySelector('.g-menu-item[data-popup="help"]'); if(button)button.click();
+          if(typeof window.openGridPopup==="function") window.openGridPopup("help");
+          else { var button=document.querySelector('.g-menu-item[data-popup="help"]'); if(button)button.click(); }
         }},
         {icon:"system_update",title:"অ্যাপ আপডেট",sub:"সর্বশেষ সংস্করণ পরীক্ষা",action:function(){
           var button=document.getElementById("navUpdate"); if(button)button.click();
