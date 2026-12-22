@@ -28,6 +28,9 @@
 
 - [ ] **15. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
 
+- [ ] **16. বিষয় ধরে CSS ভাগ (ছোট ছোট অংশে):** `src/features/features.css`, `src/settings/settings.css` ও `src/styles/base.css`-এর বিষয়ভিত্তিক block গুলো `src/<বিষয়>/<বিষয়>.css`-এ সরানো (`reminders`-এর মতো)। নতুন ফাইল `index.html`, `sw.js` `CORE_ASSETS`, `update.json`, `validate-repository-consistency.mjs` ও README-র লোড ক্রমে যোগ করা। `url()` CSS ফাইলের নিজের ফোল্ডার থেকে ধরা হয়; আগে-পরে চেহারা মিলিয়ে দেখা, `!important` নয়।
+- [ ] **17. ছড়ানো CSS rule গোছানো:** একই selector একাধিক ফাইল বা জায়গায় থাকলে cascade না বদলে এক জায়গায় আনা।
+
 ### সবশেষে — Release metadata
 
 - [ ] **19.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা—বিশেষত বদলানো `src/` ফাইল এবং total size। এর আগে byte size ম্যানুয়ালি বা আলাদা করে হিসাব/পরিবর্তন করা যাবে না।
@@ -107,3 +110,4 @@
 - [ ] **39. হিরোর বিভাগের ছবি:** ৮ বিভাগে সঠিক ছবি আসে কি না, বিভাগ অজানা হলে শুধু রঙ থাকে কি না, আয়তক্ষেত্র ও cutout ছবি সমান দেখায় কি না, লেখা ও "AI দিয়ে তৈরি ছবি" লেবেল পড়া যায় কি না, offline-এ দেখা। PWA ও APK দুটোতেই।
 - [ ] **40. পেছনে থাকা অ্যাপের alert:** PWA পেছনে রেখে নামাজের alert ও reminder সময়মতো আসে কি না; না এলে ৫ মিনিটের মধ্যে ফিরলে একবারই আসে কি না।
 - [ ] **41. CSS পরিষ্কারের পরে:** হোম, সেটিংস, নামাজ, ডাউনলোড, ৯৯ নাম ও ট্র্যাকার পাতা আগের মতো দেখায় কি না। PWA ও APK দুটোতেই।
+- [ ] **42. ফাইল গোছানোর পরে:** ফোনে সব icon ও বাংলা-আরবি font ঠিক আসে কি না, offline-এ খোলে কি না; নতুন APK build করে install করে দেখা।
