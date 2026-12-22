@@ -151,7 +151,8 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 18. `src/downloads/downloads.css`
 19. `src/support/support.css`
 20. `src/features/features.css`
-21. `src/features/features-topic-overrides.css`
+21. `src/features/features-shared-final.css` (final shared override pass; immediately after `features.css`)
+22. `src/features/features-topic-overrides.css`
 22. `src/features/features-final-overrides.css`
 23. `src/reminders/reminders.css`
 24. `src/settings/settings.css`
@@ -175,10 +176,11 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 15. `src/downloads/downloads.css`
 16. `src/support/support.css`
 17. `src/features/features.css`
-18. `src/reminders/reminders.css`
-19. `src/settings/settings.css`
-20. `src/features/secondary.css`
-21. `src/library/library.css`
+18. `src/features/features-shared-final.css`
+19. `src/reminders/reminders.css`
+20. `src/settings/settings.css`
+21. `src/features/secondary.css`
+22. `src/library/library.css`
 
 `index.html`-এ JavaScript-এর ক্রম:
 
