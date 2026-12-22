@@ -346,7 +346,7 @@
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 11094
+      "bytes": 11173
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -354,7 +354,7 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 9425
+      "bytes": 9346
     },
     {
       "url": "./src/permissions/permissions.js",
