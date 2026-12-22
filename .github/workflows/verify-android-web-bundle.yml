@@ -16,7 +16,7 @@ on:
       - "capacitor.config.json"
       - "android/**"
       - "index.html"
-      - "quran-data.js"
+      - "data/quran-data.js"
       - "manifest.json"
       - "sw.js"
       - "themes.json"
@@ -45,7 +45,7 @@ on:
       - "capacitor.config.json"
       - "android/**"
       - "index.html"
-      - "quran-data.js"
+      - "data/quran-data.js"
       - "manifest.json"
       - "sw.js"
       - "themes.json"
@@ -102,7 +102,7 @@ jobs:
           npm run prepare:android
           npx cap sync android
           test -s android/app/src/main/assets/public/index.html
-          test -s android/app/src/main/assets/public/quran-data.js
+          test -s android/app/src/main/assets/public/data/quran-data.js
           test -s android/app/src/main/assets/public/src/library/downloads/downloads.js
           grep -q "window.renderDownloadsPopup = renderDownloadsPopup" android/app/src/main/assets/public/src/library/downloads/downloads.js
       - name: Set up Java
@@ -135,7 +135,7 @@ jobs:
 
           const root = 'www';
           const mustExist = [
-            'index.html', 'quran-data.js', 'manifest.json', 'sw.js', 'themes.json',
+            'index.html', 'data/quran-data.js', 'manifest.json', 'sw.js', 'themes.json',
             'src/library/library.css', 'src/library/downloads/downloads.js', 'src/core/pwa.js', 'src/study/document-reader/doqx.js',
             'src/quran/quran-reader/quran-reader.js', 'src/library/library.js', 'src/settings/settings.js',
             'libs/pdf.min.mjs', 'libs/pdf.worker.min.mjs',
