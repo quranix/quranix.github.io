@@ -324,3 +324,12 @@ git checkout -q
 5. `apps.js`-এর backup helper dependency এবং `library.js`-এর IIFE scope যাচাই না করে generated output live script list-এ যোগ করা যাবে না।
 
 এই audit-fix branch-এ কেবল `restructure/`-এর পরিকল্পনা, splitter ও spec ফাইল বদলানো হয়েছে। Live source, `index.html`, `sw.js`, `update.json`, Android build file বা CSS পরিবর্তন করা হয়নি।
+
+
+### Follow-up validation (2026-12-22)
+
+- Seven-source marker/destination dry-run was repeated against baseline `38fae36`; all seven passed after the quran-reader spec correction.
+- `quran-reader.json` now explicitly allows the override-only destinations `utils`, `saved`, `list-ui`, and `downloads` through `extra_targets`. Without this, the strict splitter correctly rejected the spec.
+- Source-order inventory was checked in the dry-run: each planned output receives source lines in their original relative order. This is a planner-level check, not a substitute for running the actual Python splitter and checking generated files.
+- Scope spot-check: `library.js` has separate IIFEs for LIBRARY, MORE-MENU, and BARS-AUTO-HIDE, so its three destinations do not divide one shared IIFE. `tracker.js` remains wholly assigned to tracker.
+- Still not verified in this environment: actual `split.py` execution, generated-file `node --check`, cross-file global/lexical dependencies, and browser smoke tests. Do not wire generated files into the live app until those checks pass.
