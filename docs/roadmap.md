@@ -28,7 +28,7 @@
 
 - [ ] **7. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
 
-- [ ] **8. CSS module split — remaining:** `src/features/features.css` (১,৫৩৩ লাইন) ও `src/styles/base.css` (৮৫৮ লাইন)-এর section map তৈরি করে কেবল contiguous, topic-coherent block আলাদা করা। একই feature-এর পুরোনো ও পরের override আলাদা cascade layer-এ থাকলে তাদের source order অক্ষুণ্ণ রাখতে হবে; শুধু ফাইল ছোট করার জন্য block সরানো যাবে না। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা।
+- [ ] **8. CSS module split — remaining:** Section map তৈরি; `features.css`-এর শেষ shared override pass আলাদা `features-shared-final.css`-এ সরানো হয়েছে এবং আগের cascade position বজায় রাখা হয়েছে। এখন `features.css` ১,৪৭৪ লাইন। বাকি `features.css` (১,৪৭৪ লাইন) ও `base.css` (৮৫৮ লাইন)-এর কেবল contiguous, topic-coherent block আলাদা করা। একই feature-এর পুরোনো ও পরের override আলাদা cascade layer-এ থাকলে তাদের source order অক্ষুণ্ণ রাখতে হবে; শুধু ফাইল ছোট করার জন্য block সরানো যাবে না। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা।
 
 ### সবশেষে — Release metadata
 
