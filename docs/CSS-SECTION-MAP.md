@@ -1,0 +1,66 @@
+# CSS Section Map
+
+**Scope:** `index.html`-এ load হওয়া CSS-এর মধ্যে বড় দুইটি stylesheet: `src/features/features.css` এবং `src/styles/base.css`।
+**নীতি:** এই map source order ধরে তৈরি। একই feature-এর পরের override-কে মূল block থেকে আলাদা করে নতুন stylesheet-এ সরানো যাবে না, যদি না load order হুবহু সংরক্ষিত থাকে। এই ধাপে কোনো CSS rule সরানো বা পরিবর্তন করা হয়নি।
+
+## `src/features/features.css` — 1,533 lines
+
+| Lines | Section / content | Treatment |
+|---|---|---|
+| 1–175 | File header, tools/shared UI overrides; header, nav, audio, buttons, focus, modals | Shared cascade layer; keep in place |
+| 176–445 | My Space count chips, prayer list/location card and related feature rules | Mixed feature blocks; inspect exact boundaries before extraction |
+| 447–603 | Home hero/date/resume, splash behavior and responsive rules | Home-related, but responsive context must remain intact |
+| 604–714 | Wide-screen page-width rules and related layout behavior | Global layout layer; do not move into a feature file |
+| 715–749 | Home page, hero and quick actions | Topic block, but later Home overrides occur at 1084–1212 |
+| 750–762 | Prayer times, azan and flip clock | Topic block; later overrides occur at 1213–1226 |
+| 763–793 | Hijri calendar and pointer/hover behavior | Topic block; later overrides occur at 1227–1261 |
+| 794–813 | Tracker, khatam and reading goal | Topic block; later overrides occur at 1262–1346 |
+| 814–829 | Hadith, topics and dictionary | Topic block; later related rules occur at 1413–1462 |
+| 830–859 | Settings panel | Topic block; later settings rules occur at 1463–1475 |
+| 860–869 | Dashboard editor and gestures | Candidate for separate topic file only after confirming no later coupled overrides |
+| 870–992 | Shared UI overrides (second cascade pass) | Keep as a distinct later shared-override layer |
+| 993–1083 | Ayah audio player `#audioBar` | Candidate contiguous audio block; preserve its current position |
+| 1084–1212 | Home page, hero and quick actions (later override pass) | Must remain later than 715–749 |
+| 1213–1226 | Prayer times, azan and flip clock (later override pass) | Must remain later than 750–762 |
+| 1227–1261 | Hijri calendar (later override pass) | Must remain later than 763–793 |
+| 1262–1346 | Tracker, khatam and reading goal (later override pass) | Must remain later than 794–813 |
+| 1347–1412 | Asma-ul-Husna, Dua and Learn | Contiguous topic block; inspect cross-feature dependencies before extraction |
+| 1413–1462 | Hadith, topics and dictionary (later override pass) | Must remain later than 814–829 |
+| 1463–1475 | Settings panel (later override pass) | Must remain later than 830–859 |
+| 1476–1533 | Shared UI overrides (final cascade pass) and small responsive fixes | Keep last; moving it risks global regressions |
+
+### `features.css` extraction decision
+
+- Do not merge each feature's early and late blocks into one new file: that would change their cascade position relative to shared UI and other features.
+- A future split may create separate *cascade-pass* files, loaded at the exact original positions, or extract a contiguous block without changing its relative position. The latter requires editing the stylesheet import list at the matching point.
+- The repeated topic sections are not automatically duplicate CSS. They are explicit later override passes.
+- No safe move is approved from line-range mapping alone. Declaration/context review and browser/PWA/APK regression are still required.
+
+## `src/styles/base.css` — 858 lines
+
+| Lines | Section / content | Treatment |
+|---|---|---|
+| 1–139 | Header, base layout primitives, toast and screen-reader utility | Core base; keep foundational rules early |
+| 140–239 | Suggestion chips, list items, icons, headings and message styles | Mixed shared components; avoid broad extraction |
+| 240–249 | `qxMorePulse` animation | Small isolated block; extraction has little value |
+| 250–321 | Search controls, tabs and select styles | Shared controls; check dependencies with base-components/base-search |
+| 322–390 | Row, note, source and related small utility classes | Mixed utilities; low-value split |
+| 391–483 | Global box sizing, body/button/input/main/#app, page transition and responsive foundation | Core base; keep foundational rules early |
+| 484–638 | P3 tabs/cards/grid and compass/Qibla component rules | Contiguous component block; possible extraction candidate after confirming selector ownership and load order |
+| 639–674 | Grid-dropdown item and Home tile icon/arrow rules | Home-specific but currently part of base cascade; candidate only if exact load position is preserved |
+| 675–684 | Accent button | Shared component; likely belongs with button system, but verify existing module ownership first |
+| 685–858 | Help steps, font family, hidden controls, grid dropdown, popup overlay/box and close controls | Mixed shared UI and popup rules; not one coherent topic block |
+
+### `base.css` extraction decision
+
+- The P3/compass block (484–638) is the clearest contiguous candidate, but it must be checked against existing feature styles and the exact stylesheet load order before moving.
+- The Home tile rules (639–674) are contiguous but share the base cascade with grid-dropdown behavior; don't move them without checking their consumers and overrides.
+- The final 685–858 region mixes help, global font, popup, grid dropdown and close-button behavior; splitting by selector name alone is unsafe.
+- The base foundation (1–139 and 391–483) should not be moved merely to reduce line count.
+
+## Next implementation gate
+
+1. Inspect `index.html` stylesheet order and the existing CSS modules for the proposed P3/compass block.
+2. Trace every selector in a proposed block to its HTML/JS consumers and later overrides.
+3. If safe, move only one contiguous block and preserve its exact cascade position.
+4. Run the full static suite and inspect browser/PWA/APK layouts before marking the extraction complete.
