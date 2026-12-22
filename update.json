@@ -146,7 +146,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44471
+      "bytes": 44541
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -239,6 +239,10 @@
     {
       "url": "./src/features/features-final-overrides.css",
       "bytes": 16931
+    },
+    {
+      "url": "./src/features/features-shared-final.css",
+      "bytes": 1341
     },
     {
       "url": "./src/features/features-topic-overrides.css",
@@ -462,14 +466,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 21553
+      "bytes": 21599
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12290874,
+  "size_bytes": 12292331,
   "manifest_version": 2,
   "platforms": {
     "browser": {
