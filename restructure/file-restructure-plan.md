@@ -342,3 +342,35 @@ git checkout -q
 - Source-order inventory was checked in the dry-run: each planned output receives source lines in their original relative order. This is a planner-level check, not a substitute for running the actual Python splitter and checking generated files.
 - Scope spot-check: `library.js` has separate IIFEs for LIBRARY, MORE-MENU, and BARS-AUTO-HIDE, so its three destinations do not divide one shared IIFE. `tracker.js` remains wholly assigned to tracker.
 - Still not verified in this environment: actual `split.py` execution, generated-file `node --check`, cross-file global/lexical dependencies, and browser smoke tests. Do not wire generated files into the live app until those checks pass.
+
+
+---
+
+# বর্তমান বাস্তব অবস্থা — 2026-12-22 (এই অংশই authoritative)
+
+আগের অংশের baseline line number, pending checklist এবং dry-run warning বর্তমান repo-র অবস্থা বোঝায় না। নিচের status বর্তমান `main` branch-এর বাস্তব file tree দেখে লেখা। পুরোনো অংশটি historical planning/audit record হিসেবে রাখা হয়েছে।
+
+## বাস্তবায়নের অবস্থা
+
+- [x] **Phase 1 — JS restructure:** সম্পন্ন। পুরোনো root `js/` directory আর নেই; JS এখন `src/<topic>/<topic>.js`-এ। ৪৭টি topic JS file রয়েছে। `tafsir-pages.js` ও lazy-loaded `doqx.js` আলাদা রাখা হয়েছে।
+- [x] **Phase 2 — CSS split:** সম্পন্ন। CSS এখন topic অনুযায়ী `src/`-এ: `styles/base.css`, `quran-reader/quran-reader.css`, `picker/picker.css`, `features/features.css`, `features/secondary.css`, `settings/settings.css`, `library/library.css`। পুরোনো root `css/` directory নেই।
+- [ ] **Phase 3 — CSS consolidation:** এখনো করা হয়নি। একই selector-এর duplicate rule audit করে cascade না বদলে consolidate করতে হবে।
+- [ ] **Phase 4 — Documentation cleanup/final audit:** README ও docs-এ পুরোনো path reference খুঁজে ঠিক করা, final validation এবং cache revision review বাকি।
+
+## বর্তমান src tree
+
+বর্তমানে `src/`-এ ৫১টি file: ৪৪টি topic JavaScript file এবং ৭টি CSS file। Topic directory-গুলোর মধ্যে রয়েছে `accessibility`, `app-init`, `asma-ul-husna`, `ayah-audio`, `ayah-cards`, `backup-restore`, `cloud-sync`, `dialogs`, `doqx`, `downloads`, `dua`, `error-log`, `features`, `gestures`, `hifz`, `hijri-calendar`, `home`, `khatam-planner`, `library`, `list-ui`, `more-menu`, `mushaf`, `my-space`, `navigation`, `permissions`, `picker`, `prayer-learn`, `prayer-times`, `pwa`, `qibla`, `quran-reader`, `reminders`, `saved`, `search`, `settings`, `surah-audio`, `tafsir`, `tajweed`, `tasbih`, `themes`, `topics-dictionary`, `tracker`, `utils`, `word-by-word`।
+
+## Restructure support files
+
+- `apps.json`, `core.json`, `features.json`, `library.json`, `quran-reader.json`, `quran.json`, `tracker.json`, `split.py` এবং `smoke.py` হলো split/audit-এর supporting artifacts; এগুলো live runtime asset নয়।
+- এই folder-এর spec-গুলো original JS split করার সময়কার planning record। Live `src/` tree-কে এগুলো দিয়ে আবার generate বা overwrite করা যাবে না। নতুন split দরকার হলে আগে বর্তমান source-এর সঙ্গে spec মিলিয়ে নিতে হবে।
+- পুরোনো line number ও baseline commit কেবল historical reference; বর্তমান source-এ line-number ধরে edit করা যাবে না। Marker ও actual file content দেখে কাজ করতে হবে।
+
+## পরবর্তী কাজের সঠিক ক্রম
+
+1. Phase 3-এর CSS duplication audit পুনরায় বর্তমান `src/**/*.css`-এর ওপর চালানো।
+2. CSS consolidate করার আগে/পরে cascade ও page appearance যাচাই করা; `!important` যোগ না করা।
+3. README, docs, workflow ও script-এ পুরোনো `js/`/ `css/` path reference আছে কি না audit করে প্রয়োজনীয়গুলো update করা।
+4. `npm test`, Android web-bundle validation এবং browser smoke test চালিয়ে ফল নথিভুক্ত করা।
+5. সবশেষে প্রয়োজন হলে service-worker cache revision ও update manifest size মিলিয়ে দেখা; app version অকারণে পরিবর্তন নয়।
