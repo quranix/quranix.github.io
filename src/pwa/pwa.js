@@ -104,6 +104,14 @@ window.qxAppBadge = (function(){
     const header = mk("div", "modal-header");
     const title = mk("h3", "", file.name || fallbackNames[kind]);
     header.appendChild(title);
+    const library = mk("button", "close-btn", "লাইব্রেরি");
+    library.type = "button";
+    library.setAttribute("aria-label", "লাইব্রেরি খুলুন");
+    library.onclick = function(){
+      overlay.remove();
+      if (typeof setMode === "function") setMode("library");
+    };
+    header.appendChild(library);
     const close = mk("button", "close-btn", "{{close}}");
     close.type = "button";
     close.setAttribute("aria-label", "বন্ধ করুন");
