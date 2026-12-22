@@ -22,18 +22,18 @@
 ### P1 — PC ও Mobile responsive
 
 - [ ] **5. Phase 2 — Quran-এ সূরা list panel:** শুধু মাউসওয়ালা PC ও ≥১২০০px (নতুন breakpoint নয়)। Panel ~২৬০–২৮০px, reader fluid, সর্বোচ্চ ~৭৬০px। এখন reader `#app`-এর content বদলায়; তাই render, Back, audio bar ও APK-র প্রভাব আগে যাচাই করুন। আগে `initQuickJump()`-কে PC-তে surah drawer হিসেবে দেখানোর বিকল্পও বিবেচ্য। ১২০০px-এর নিচে panel নয়।
-- [ ] **6. Reader UI ("Open with", আগে এটা):** মূল ব্যবহার file manager থেকে সরাসরি ফাইল খোলা; home/library পাতা নয়, সোজা reader। অনুমোদিত mockup (`reader-openwith-design.png`): উপরে বন্ধ, নাম ও পাতা নম্বর, সার্চ, ⋮; নিচে সূচি, বুকমার্ক, নোট, রাখুন; পাতায় চাপ দিলে দুই বারই লুকাবে; ⋮-এ শেয়ার, সম্পাদনা, লেখার আকার, রাতের রং, পূর্ণ পর্দা, লাইব্রেরি খুলুন। ×/Back-এ file manager-এ ফেরা (APK; PWA-তে browser-এর সীমা যাচাই)। শেয়ার, রাতের রং ও সূচি আছে কি না আগে `src/doqx/doqx.js`-এ দেখুন। PWA ও APK দুটোতেই।
+- [ ] **6. Reader UI ("Open with", আগে এটা):** Phase ১ সম্পন্ন: বাইরে থেকে ফাইল এলে সরাসরি reader, ×/Back-এ ফাইল ম্যানেজারে ফেরা, Android-এ আসল নাম। বাকি: Phase ২ উপরে-নিচে বার ও পাতায় চাপলে লুকানো, Phase ৩ ⋮ মেনু (শেয়ার, রাতের রং ইত্যাদি), Phase ৪ EPUB ও অডিও। মূল বর্ণনা: মূল ব্যবহার file manager থেকে সরাসরি ফাইল খোলা; home/library পাতা নয়, সোজা reader। অনুমোদিত mockup (`reader-openwith-design.png`): উপরে বন্ধ, নাম ও পাতা নম্বর, সার্চ, ⋮; নিচে সূচি, বুকমার্ক, নোট, রাখুন; পাতায় চাপ দিলে দুই বারই লুকাবে; ⋮-এ শেয়ার, সম্পাদনা, লেখার আকার, রাতের রং, পূর্ণ পর্দা, লাইব্রেরি খুলুন। ×/Back-এ file manager-এ ফেরা (APK; PWA-তে browser-এর সীমা যাচাই)। শেয়ার, রাতের রং ও সূচি আছে কি না আগে `src/doqx/doqx.js`-এ দেখুন। PWA ও APK দুটোতেই।
 - [ ] **7. লাইব্রেরি Phase 2:** EPUB ও অডিওতেও আগে পড়া/শোনা, পরে "রাখুন"।
 
 ### P2 — সিদ্ধান্ত বা পরে
 
 - [ ] **8. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
 
-- [ ] **9. CSS module split — remaining:** Section map তৈরি; `features.css`-এর শেষ shared override pass আলাদা `features-shared-final.css`-এ সরানো হয়েছে এবং আগের cascade position বজায় রাখা হয়েছে। এখন `features.css` ১,৪৭৪ লাইন। বাকি `features.css` (১,৪৭৪ লাইন) ও `base.css` (৮৫৮ লাইন)-এর কেবল contiguous, topic-coherent block আলাদা করা। একই feature-এর পুরোনো ও পরের override আলাদা cascade layer-এ থাকলে তাদের source order অক্ষুণ্ণ রাখতে হবে; শুধু ফাইল ছোট করার জন্য block সরানো যাবে না। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা।
+- [ ] **9. CSS module split — remaining:** `features.css`-এর topic ও override pass-গুলো `src/`-এর বিষয়ভিত্তিক ফোল্ডারে আগের cascade position-এ সরানো হয়েছে (`docs/CSS-SECTION-MAP.md`)। এখন `features.css` ৭১৫ লাইন ও `base.css` ৮৫৭ লাইন। বাকি অংশ মিশ্র shared/foundation ব্লক; কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা।
 
 ### সবশেষে — Release metadata
 
-- [ ] **10. CSS duplication audit — final pass:** ২৬টি loaded stylesheet-এর remaining selector candidate-গুলো enclosing `@media`/`@supports` context, specificity এবং source order ধরে pairwise যাচাই করা; কেবল context-সহ একই কাজ করা redundant declaration প্রমাণিত হলে consolidate করা। আগের ৩টি intentional override ও base/shared-ui/reader layer-গুলোর override অক্ষত রাখতে হবে। Repo-র `surah/surah.css` runtime ২৬টির বাইরে।
+- [ ] **10. CSS duplication audit — final pass:** ৪০টি loaded stylesheet-এর remaining selector candidate-গুলো enclosing `@media`/`@supports` context, specificity এবং source order ধরে pairwise যাচাই করা; কেবল context-সহ একই কাজ করা redundant declaration প্রমাণিত হলে consolidate করা। আগের ৩টি intentional override ও base/shared-ui/reader layer-গুলোর override অক্ষত রাখতে হবে। Repo-র `surah/surah.css` runtime ২৬টির বাইরে।
 - [ ] **11.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা।
 - [ ] **12. Release-এর আগে full static validation চালানো: `npm test` এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization সবশেষে আবার করতে হবে।
 
@@ -114,3 +114,4 @@
 - [ ] **42. ফাইল গোছানোর পরে:** ফোনে সব icon ও বাংলা-আরবি font ঠিক আসে কি না, offline-এ খোলে কি না; নতুন APK build করে install করে দেখা।
 - [ ] **43. লাইব্রেরির নতুন পাতা:** মোবাইলে header-এর search ও পরিসংখ্যান, সাজানো, ⋮ মেনু (খুলুন, ফোল্ডার, মুছুন), Dark theme, এবং দোয়া, হাদিস ও শব্দার্থে header search নিজ নিজ বক্স খোলে কি না। PWA ও APK দুটোতেই।
 - [ ] **44. আগে পড়া, পরে রাখা:** PDF/TXT/MD খুললে জমা হয় না; "রাখুন", bookmark ও note-এ রাখার প্রশ্ন, আবার খুললে আগের জায়গা, বাইরে থেকে খোলা ফাইল। PWA ও APK দুটোতেই।
+- [ ] **45. বাইরে থেকে ফাইল খোলা:** Android file manager থেকে PDF/TXT/MD/অডিও খুললে হোম ছাড়াই reader আসে, উপরে আসল নাম (বাংলা নামসহ) দেখায়, × ও Back-এ ফাইল ম্যানেজারে ফেরে; অ্যাপ আগে থেকে চালু থাকলেও একই। দ্বিতীয় ফাইল খুললে প্রথমটা বদলায়, অ্যাপ বের হয় না। PWA-তে installed window-এ × চাপলে window বন্ধ হয় কি না (না হলে হোমে থাকবে)। EPUB এখনো আগের মতো (Phase ৪)।

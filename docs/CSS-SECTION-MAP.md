@@ -3,7 +3,12 @@
 **Scope:** `index.html`-এ load হওয়া CSS-এর মধ্যে বড় দুইটি stylesheet: `src/features/features.css` এবং `src/styles/base.css`।
 **নীতি:** এই map source order ধরে তৈরি। একই feature-এর পরের override-কে মূল block থেকে আলাদা করে নতুন stylesheet-এ সরানো যাবে না, যদি না load order হুবহু সংরক্ষিত থাকে। একটি contiguous final shared-override block নতুন stylesheet-এ সরানো হয়েছে; exact source block ও load position যাচাই করা হয়েছে।
 
-## `src/features/features.css` — 1,211 lines
+## `src/features/features.css` — 715 lines
+
+> নিচের টেবিলের লাইন নম্বর আগের ১,২১১ লাইনের ফাইল অনুযায়ী। ৭১৫–১,২১১ লাইনের ব্লকগুলো এখন নিচের ফাইলগুলোতে, `index.html`-এ ঠিক একই ক্রমে (`features.css`-এর ঠিক পরে):
+>
+> `home-early-pass.css` (৭১৫–৭৪৯), `prayer-times-early-pass.css` (৭৫০–৭৬২), `hijri-calendar-early-pass.css` (৭৬৩–৭৯৩), `tracker-early-pass.css` (৭৯৪–৮১৩), `topics-dictionary-early-pass.css` (৮১৪–৮২৯), `settings-early-pass.css` (৮৩০–৮৫৯), `gestures-early-pass.css` (৮৬০–৮৬৯), `features-shared-second-pass.css` (৮৭০–৯৯২), `ayah-audio.css` (৯৯৩–১,০৮৩), `home-late-pass.css` (১,০৮৪–১,২১১)। এরপর আগের `features-tail-overrides.css` ইত্যাদি।
+> প্রতিটি ফাইলের নিয়মগুলো অক্ষরে অক্ষরে সরানো, শুধু উপরে একটি ছোট মন্তব্য যোগ হয়েছে।
 
 | Lines | Section / content | Treatment |
 |---|---|---|

@@ -37,7 +37,7 @@
 | `.qx-ptr` | `dashboard-editor.css`, `secondary.css` | `secondary.css`-এ sidebar-aware horizontal position override করা হয়েছে। |
 | `.dl-btn` | `downloads.css`, `settings.css` | Download button-এর base appearance এবং settings context-এর sizing/layout declarations আলাদা। |
 
-আগের scan পূর্ণ inventory ছিল না। বর্তমান inventory-তে `index.html`-এর ২৬টি stylesheet অন্তর্ভুক্ত; কিন্তু সব repeated selector-এর declaration, specificity, source order এবং nested at-rule context এখনো exhaustively compare করা হয়নি। তাই candidate সংখ্যা duplicate count নয়।
+আগের scan পূর্ণ inventory ছিল না। বর্তমান inventory-তে `index.html`-এর ৪০টি stylesheet অন্তর্ভুক্ত; কিন্তু সব repeated selector-এর declaration, specificity, source order এবং nested at-rule context এখনো exhaustively compare করা হয়নি। তাই candidate সংখ্যা duplicate count নয়।
 
 ## Next audit
 
@@ -51,7 +51,7 @@
 
 ## Declaration-level review notes
 
-নতুন ২৬-file runtime scan-এ একই selector একাধিক stylesheet-এ পাওয়া গেলেও অধিকাংশ match আলাদা layer/context-এর কাজ করছে। উদাহরণ:
+নতুন ৪০-file runtime scan-এ একই selector একাধিক stylesheet-এ পাওয়া গেলেও অধিকাংশ match আলাদা layer/context-এর কাজ করছে। উদাহরণ:
 
 - **Base → shared UI override:** `body > header`, `.bar`, `.header-tools`, `.item`, `main`, `#app`, `.p3-grid`, `#gridPopupBox`, `.sheet-ov`, `.ac-ov`। Base layout-এর ওপর shared UI layer spacing, width বা alignment বদলায়; এগুলোকে সরাসরি duplicate বলা যাবে না।
 - **Responsive/state override:** `nav`, `nav::before`, `nav::after`, `#controls`, `#gridDropdown`, `.modal-content`, `.sheet-box`, `.ac-box`, `.audio-bar.with-nav`, `body .audio-bar.with-nav`। এগুলোর কিছু viewport বা desktop sidebar অনুযায়ী বদলায়।

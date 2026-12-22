@@ -1,0 +1,17 @@
+/* Cascade pass from features.css; keep this exact load position. */
+
+/* ---------- Hadith, topics & dictionary ---------- */
+
+.qx-topic-sort button.on {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  border-color: var(--qx-main-color);
+  filter: brightness(.9);
+}
+
+.qx-topic-sort button .ms {
+  font-size: calc(24px * var(--qx-scale));
+  color: inherit;
+  font-weight: 500;
+  transform: scaleX(-1);
+}

@@ -1,0 +1,124 @@
+/* Cascade pass from features.css; keep this exact load position. */
+
+/* ---------- Shared UI overrides (header, nav, audio bar, buttons, focus, modals) ---------- */
+
+.audio-top-row .audio-info small {
+  color: var(--qx-c-teal-deep);
+}
+
+.g-menu-item {
+  margin: 4px 0;
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  font-size: var(--qx-fs-lg);
+}
+
+.ww-sheet .ww-pronunciation span {
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-sm);
+}
+
+[dir="rtl"] {
+  text-align: right;
+}
+
+.header-btn svg {
+  width: calc(22px * var(--qx-scale));
+  height: calc(22px * var(--qx-scale));
+}
+
+.qx-full-audio-page .qx-fa-search input {padding:0;margin:0;height:100%;font-size:14px;line-height:20px;-webkit-appearance:none;appearance:none;}
+
+.qx-sb2 .qx-sb-div i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%,-50%) rotate(45deg);
+  background: var(--qx-gold);
+  box-shadow: 0 0 0 5px var(--qx-banner-mid);
+}
+
+.ayah-menu button {
+  display: block;
+  margin: calc(2px * var(--qx-scale)) calc(4px * var(--qx-scale));
+  text-align: left;
+  border: 0;
+  background: var(--qx-tile-bg);
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  min-height: calc(44px * var(--qx-scale));
+  font-size: var(--qx-fs);
+  word-spacing: 2px;
+  border-radius: var(--qx-radius);
+  color: var(--qx-text-color);
+  cursor: pointer;
+}
+
+.ayah.hifz-memorized {
+  border-left: 3px solid var(--qx-border-accent);
+}
+
+.ww-sheet .ww-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-card-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.surah-item:hover{
+  border-color: var(--qx-main-color);
+  background: var(--qx-tile-bg);
+}
+}
+
+.qx-row:first-child {
+  border-top: 0;
+}
+
+.qx-btn.ghost {
+  background: var(--qx-tile-bg);
+  color: var(--qx-text-color);
+  border: 1px solid var(--qx-border);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.header-btn:hover,
+#back:hover{
+  border-color: var(--qx-main-color);
+  color: var(--qx-main-color);
+}
+}
+
+.qx-custom-copy-action.primary {
+  border-color: var(--qx-main-color);
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+}
+
+[data-theme="dark"] .audio-top-row {
+  background: color-mix(in srgb, var(--qx-card-bg) 88%, var(--qx-main-color));
+  color: var(--qx-text-color);
+  border-bottom: 1px solid var(--qx-border);
+}
+
+[data-theme="dark"] .qx-center-btn {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  border: 1px solid var(--qx-border-accent-strong);
+  box-shadow: 0 2px 10px rgba(0,0,0,.35);
+}
+
+.qx-fa-controls .qx-fa-main-play {
+  border-color: var(--qx-main-color);
+}
+
+.qx-fa-topbar .qx-fa-back {width:36px;height:36px;flex:0 0 36px;border:0;background:transparent;color:var(--qx-on-main,var(--qx-c-white));font-size:22px;}
+
+.qx-fa-row.current {
+  border-color: var(--qx-main-color);
+}

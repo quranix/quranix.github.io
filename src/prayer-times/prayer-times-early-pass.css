@@ -1,0 +1,14 @@
+/* Cascade pass from features.css; keep this exact load position. */
+
+/* ---------- Prayer times, azan & flip clock ---------- */
+
+.qx-district-sheet-ov.open {
+  overscroll-behavior:contain;
+  display:flex;
+}
+
+.prayer-edu-header h3 {
+  text-align: left;
+  flex: 1;
+  margin: 0;
+}

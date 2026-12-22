@@ -146,7 +146,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44541
+      "bytes": 45462
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -250,7 +250,47 @@
     },
     {
       "url": "./src/features/features.css",
-      "bytes": 34275
+      "bytes": 14870
+    },
+    {
+      "url": "./src/home/home-early-pass.css",
+      "bytes": 867
+    },
+    {
+      "url": "./src/prayer-times/prayer-times-early-pass.css",
+      "bytes": 280
+    },
+    {
+      "url": "./src/hijri-calendar/hijri-calendar-early-pass.css",
+      "bytes": 1084
+    },
+    {
+      "url": "./src/tracker/tracker-early-pass.css",
+      "bytes": 440
+    },
+    {
+      "url": "./src/topics-dictionary/topics-dictionary-early-pass.css",
+      "bytes": 421
+    },
+    {
+      "url": "./src/settings/settings-early-pass.css",
+      "bytes": 732
+    },
+    {
+      "url": "./src/gestures/gestures-early-pass.css",
+      "bytes": 243
+    },
+    {
+      "url": "./src/features/features-shared-second-pass.css",
+      "bytes": 3020
+    },
+    {
+      "url": "./src/ayah-audio/ayah-audio.css",
+      "bytes": 2304
+    },
+    {
+      "url": "./src/home/home-late-pass.css",
+      "bytes": 2600
     },
     {
       "url": "./src/features/icon-map.css",
@@ -346,7 +386,7 @@
     },
     {
       "url": "./src/pwa/pwa.js",
-      "bytes": 51413
+      "bytes": 52767
     },
     {
       "url": "./src/qibla/qibla.js",
@@ -466,14 +506,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 21599
+      "bytes": 22059
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12298169,
+  "size_bytes": 12293490,
   "manifest_version": 2,
   "platforms": {
     "browser": {

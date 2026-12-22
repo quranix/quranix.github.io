@@ -1,0 +1,130 @@
+/* Cascade pass from features.css; keep this exact load position. */
+
+/* ---------- Home page, hero & quick actions ---------- */
+
+.home-tile .t-ic .ms {
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+.g-menu-item:hover,
+.g-quick-btn:hover{
+  background: var(--qx-hover);
+  border-color: var(--qx-main-color);
+  color: var(--qx-text-color);
+  box-shadow: 0 2px 7px rgba(0,0,0,.07);
+}
+}
+
+.g-quick-btn .ms {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  font-size: 28px;
+  line-height: 28px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+.home-quick-btn:hover,
+.home-tile:hover{
+  background: var(--qx-card-bg);
+  border-color: var(--qx-main-color);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+}
+}
+
+.home-quick-btn,
+.home-tile {
+  min-width: 0;
+  min-height: calc(68px * var(--qx-scale));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: transparent;
+  color: var(--qx-text-color);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.qx-tool-btn:active{
+  border-color: var(--qx-main-color);
+  color: var(--qx-main-color);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.qx-tool-btn:hover{
+  border-color: var(--qx-main-color);
+  color: var(--qx-main-color);
+}
+}
+
+.qx-tool-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.g-menu-item:active,
+.g-quick-btn:active {
+  background: var(--qx-tile-bg);
+  transform: scale(.98);
+  box-shadow: none;
+}
+
+#gridDropdown .g-menu-item:focus-visible{
+  background: var(--qx-tile-bg);
+  border-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+#gridDropdown .g-menu-item:hover{
+  background: var(--qx-tile-bg);
+  border-color: transparent;
+}
+}
+
+.home-quick-btn:active,
+.home-tile:active {
+  background: var(--qx-card-bg);
+  border-color: var(--qx-main-color);
+  transform: translateY(0) scale(.985);
+}
+
+@media (min-width:600px){
+.home-quick-btn,
+  .home-tile {
+    min-height: 88px;
+    padding: calc(14px * var(--qx-scale));
+  }
+
+}
+
+.g-quick-btn.on {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  border-color: var(--qx-main-color);
+}
+
+@media (max-width:360px){
+.home-quick-btn {
+    padding: calc(8px * var(--qx-scale)) calc(7px * var(--qx-scale));
+    gap: 6px;
+  }
+
+}
+
+@media (hover: hover) and (pointer: fine) {
+.pp-opt:hover,
+.pp-result:hover,
+.g-quick-btn:hover,
+.ayah-menu button:hover{
+  background: var(--qx-hover);
+}
+}

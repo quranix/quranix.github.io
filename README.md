@@ -76,31 +76,31 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 | ফোল্ডার | কী আছে |
 |---|---|
 | `quran-reader` | সূরা/পারা তালিকা ও tab, reader, auto-scroll, পড়ার অবস্থান, সূরার বাংলা নাম; CSS: reader, banner, audio player |
-| `ayah-audio` | আয়াত ধরে অডিও ও background playback |
+| `ayah-audio` | আয়াত ধরে অডিও ও background playback; CSS: `ayah-audio.css` (audio bar) |
 | `surah-audio` | পুরো সূরার অডিও পেজ ও player |
 | `mushaf` | Mushaf reader ও তার নিজস্ব style |
 | `tafsir` | `tafsir-pages.js` (reader-এর tafsir পেজ) ও `tafsir.js` (আলাদা Tafsir পেজ) |
 | `tajweed`, `word-by-word`, `hifz` | তাজউইদ, শব্দে-শব্দে, হিফজ mode |
 | `ayah-cards` | আজকের আয়াত, নোট/highlight, কপি, আয়াতের ছবি, হাদিস অনুবাদ সেটিং |
 | `topics-dictionary` | বিষয় ও শব্দার্থ পেজ |
-| `prayer-times` | নামাজের হিসাব, পেজ, alert, আযান, flip clock; CSS: `prayer-times.css` |
-| `prayer-learn`, `qibla`, `reminders`, `hijri-calendar` | নামাজ শিক্ষা, কিবলা, reminder, হিজরি ক্যালেন্ডার; CSS: `hijri-calendar.css`, `reminders.css` |
+| `prayer-times` | নামাজের হিসাব, পেজ, alert, আযান, flip clock; CSS: `prayer-times.css`, `prayer-times-early-pass.css` |
+| `prayer-learn`, `qibla`, `reminders`, `hijri-calendar` | নামাজ শিক্ষা, কিবলা, reminder, হিজরি ক্যালেন্ডার; CSS: `hijri-calendar.css`, `hijri-calendar-early-pass.css`, `reminders.css` |
 | `tasbih`, `dua`, `asma-ul-husna` | তাসবিহ, দোয়া, ৯৯ নাম; CSS: `tasbih.css`, `dua.css` ও ৯৯ নামের styles feature overrides-এ |
-| `tracker`, `khatam-planner` | Tracker (data store `localStorage["quranix_tracker"]`, schema v2) ও খতম পরিকল্পনা; CSS: `tracker.css` |
-| `home`, `my-space`, `saved`, `search` | হোম, আমার পাতা, সংগ্রহ, search; CSS: `dashboard-editor.css` (home) |
+| `tracker`, `khatam-planner` | Tracker (data store `localStorage["quranix_tracker"]`, schema v2) ও খতম পরিকল্পনা; CSS: `tracker.css`, `tracker-early-pass.css` |
+| `home`, `my-space`, `saved`, `search` | হোম, আমার পাতা, সংগ্রহ, search; CSS: `dashboard-editor.css`, `home-early-pass.css`, `home-late-pass.css` (home) |
 | `more-menu` | More/grid menu ও popup |
 | `library` | Library (IndexedDB, reader, note, collection); CSS আলাদা |
 | `doqx` | Document viewer ও TXT/Markdown editor; দরকার হলে লোড হয় |
 | `downloads` | Download Manager; CSS: `downloads.css` |
 | `cloud-sync` | Google sign-in ও Cloud Backup/Restore; `GOOGLE-CLOUD-CONFIG` block-এ public Web OAuth client ID |
 | `backup-restore` | Local JSON backup/restore |
-| `settings`, `themes`, `gestures`, `permissions` | Settings, theme, gesture, অনুমতি; CSS: `settings-panel.css` ও `settings.css` |
+| `settings`, `themes`, `gestures`, `permissions` | Settings, theme, gesture, অনুমতি; CSS: `settings-panel.css`, `settings-early-pass.css` ও `settings.css`; gestures: `gestures-early-pass.css` |
 | `navigation`, `dialogs`, `picker`, `list-ui`, `accessibility` | পেজ বদল ও back, popup/sheet, সূরা-আয়াত picker, তালিকার উপাদান, keyboard সুবিধা |
 | `pwa` | Install, update, reset, file handling |
 | `utils`, `error-log`, `app-init` | সবার কাজের ছোট function, ত্রুটি লগ, চালুর কাজ (সবার শেষে) |
 | `styles` | `tokens.css`: font ও theme variable; `base.css`, `base-search.css`, `base-components.css`, `base-responsive.css`: ক্রমানুসারে base UI ও search/components/responsive layers |
-| `features` | `shared-ui.css`, `icon-map.css`, `features.css`, `features-topic-overrides.css`, `features-final-overrides.css (ক্রম অপরিবর্তিত cross-feature cascade layers), `secondary.css` |
-| `topics-dictionary` | Hadith/topics/dictionary styles: `topics-dictionary.css` |
+| `features` | `shared-ui.css`, `icon-map.css`, `features.css`, `features-shared-second-pass.css`, `features-tail-overrides.css`, `features-asma-dua-pass.css`, `features-hadith-settings-pass.css`, `features-shared-final.css`, `features-topic-overrides.css`, `features-final-overrides.css (ক্রম অপরিবর্তিত cross-feature cascade layers), `secondary.css` |
+| `topics-dictionary` | Hadith/topics/dictionary styles: `topics-dictionary.css`, `topics-dictionary-early-pass.css` |
 | `settings` | Settings panel-specific feature block: `settings-panel.css` |
 | `support` | Support/donate styles: `support.css` |
 
@@ -151,36 +151,26 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 18. `src/downloads/downloads.css`
 19. `src/support/support.css`
 20. `src/features/features.css`
-21. `src/features/features-shared-final.css` (final shared override pass; immediately after `features.css`)
-22. `src/features/features-topic-overrides.css`
-23. `src/features/features-final-overrides.css`
-24. `src/reminders/reminders.css`
-25. `src/settings/settings.css`
-26. `src/features/secondary.css`
-27. `src/library/library.css`
-
-1. `src/styles/tokens.css`
-2. `src/styles/base.css`
-3. `src/quran-reader/quran-reader.css`
-4. `src/picker/picker.css`
-5. `src/features/shared-ui.css`
-6. `src/features/icon-map.css`
-7. `src/prayer-times/prayer-times.css`
-8. `src/hijri-calendar/hijri-calendar.css`
-9. `src/tasbih/tasbih.css`
-10. `src/tracker/tracker.css`
-11. `src/dua/dua.css`
-12. `src/topics-dictionary/topics-dictionary.css`
-13. `src/settings/settings-panel.css`
-14. `src/home/dashboard-editor.css`
-15. `src/downloads/downloads.css`
-16. `src/support/support.css`
-17. `src/features/features.css`
-18. `src/features/features-shared-final.css`
-19. `src/reminders/reminders.css`
-20. `src/settings/settings.css`
-21. `src/features/secondary.css`
-22. `src/library/library.css`
+21. `src/home/home-early-pass.css`
+22. `src/prayer-times/prayer-times-early-pass.css`
+23. `src/hijri-calendar/hijri-calendar-early-pass.css`
+24. `src/tracker/tracker-early-pass.css`
+25. `src/topics-dictionary/topics-dictionary-early-pass.css`
+26. `src/settings/settings-early-pass.css`
+27. `src/gestures/gestures-early-pass.css`
+28. `src/features/features-shared-second-pass.css`
+29. `src/ayah-audio/ayah-audio.css`
+30. `src/home/home-late-pass.css`
+31. `src/features/features-tail-overrides.css`
+32. `src/features/features-asma-dua-pass.css`
+33. `src/features/features-hadith-settings-pass.css`
+34. `src/features/features-shared-final.css`
+35. `src/features/features-topic-overrides.css`
+36. `src/features/features-final-overrides.css`
+37. `src/reminders/reminders.css`
+38. `src/settings/settings.css`
+39. `src/features/secondary.css`
+40. `src/library/library.css`
 
 `index.html`-এ JavaScript-এর ক্রম:
 
