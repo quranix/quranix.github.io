@@ -310,6 +310,14 @@
     var nextBtn=document.createElement("button"); nextBtn.className="qx-lib-tbtn"; nextBtn.innerHTML="{{chevron_right}}"; nextBtn.setAttribute("aria-label","পরের পাতা");
     var tocBtn=document.createElement("button"); tocBtn.className="qx-lib-tbtn"; tocBtn.innerHTML="{{list_alt}}"; tocBtn.setAttribute("aria-label","সূচিপত্র");
     var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}"; noteBtn.setAttribute("aria-label","নোট");
+    if(String(meta.id).indexOf("external-")===0){
+      var keepBtn=document.createElement("button"); keepBtn.className="qx-lib-tbtn"; keepBtn.textContent="লাইব্রেরিতে রাখুন";
+      keepBtn.onclick=function(){
+        keepBtn.disabled=true;
+        addFile(file,"epub").then(function(saved){ if(saved){ meta.id=saved.id; keepBtn.textContent="সংরক্ষিত"; if(typeof showToast==="function") showToast("লাইব্রেরিতে রাখা হয়েছে"); } else { keepBtn.disabled=false; } });
+      };
+      actions.appendChild(keepBtn);
+    }
     var libraryBtn=document.createElement("button"); libraryBtn.className="qx-lib-tbtn"; libraryBtn.textContent="লাইব্রেরি"; libraryBtn.setAttribute("aria-label","লাইব্রেরি খুলুন");
     libraryBtn.onclick=function(){ if(typeof setMode==="function") setMode("library"); else window.renderLibrary(); };
     actions.appendChild(searchToggle); actions.appendChild(prevBtn); actions.appendChild(nextBtn); actions.appendChild(tocBtn); actions.appendChild(noteBtn); actions.appendChild(libraryBtn);
