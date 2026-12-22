@@ -93,3 +93,17 @@
 2. Trace every selector in a proposed block to its HTML/JS consumers and later overrides.
 3. If safe, move only one contiguous block and preserve its exact cascade position. The P3/compass block is currently rejected as a whole-block extraction candidate.
 4. Run the full static suite and inspect browser/PWA/APK layouts before marking the extraction complete.
+
+
+## Additional safe split (2026-12-22)
+
+The former `src/styles/base.css` was divided at the original contiguous shared prayer-tools block. Load order in `index.html` preserves the exact original sequence:
+
+1. `src/styles/base.css` — foundational header, row, utility and global layout rules (former prefix).
+2. `src/prayer-tools/prayer-tools.css` — shared `.p3-*`, compass and `.switch-btn` rules (verbatim block).
+3. `src/styles/base-surfaces.css` — home tile, help, dropdown and popup surface rules (verbatim suffix).
+4. Existing `base-search.css`, `base-components.css` and `base-responsive.css` follow unchanged.
+
+The prayer-tools module is shared by Prayer Times, Prayer Learn, Qibla and Tasbih; it is deliberately not nested under one feature's stylesheet. The later Tasbih compass responsive override remains later in the cascade.
+
+The page-specific header controls IIFE was also extracted verbatim from the end of `src/navigation/navigation.js` into `src/navigation/page-header-controls.js`, loaded immediately after `navigation.js`. This preserves its runtime position before Settings and all subsequent scripts.
