@@ -112,6 +112,21 @@ window.qxAppBadge = (function(){
       if (typeof setMode === "function") setMode("library");
     };
     header.appendChild(library);
+    if (kind === "audio" && typeof window.qxLibraryAddFile === "function") {
+      const keep = mk("button", "close-btn", "লাইব্রেরিতে রাখুন");
+      keep.type = "button";
+      keep.onclick = function(){
+        keep.disabled = true;
+        window.qxLibraryAddFile(file, kind).then(function(){
+          keep.textContent = "সংরক্ষিত";
+          toastMsg("লাইব্রেরিতে রাখা হয়েছে");
+        }).catch(function(){
+          keep.disabled = false;
+          toastMsg("লাইব্রেরিতে রাখা যায়নি।");
+        });
+      };
+      header.appendChild(keep);
+    }
     const close = mk("button", "close-btn", "{{close}}");
     close.type = "button";
     close.setAttribute("aria-label", "বন্ধ করুন");
