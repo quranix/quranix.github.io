@@ -28,11 +28,11 @@
 
 - [ ] **7. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
 
-- [ ] **8. CSS module split — remaining:** `src/features/features.css` ও `src/styles/base.css`-এর বাকি block-গুলো আরও অর্থবহ topic অনুযায়ী refine করা; CSS duplication audit করা; browser/PWA/APK-তে cascade ও visual regression পরীক্ষা।
+- [ ] **8. CSS module split — remaining:** `src/features/features.css` (১,৫৩৩ লাইন) ও `src/styles/base.css` (৮৫৮ লাইন)-এর section map তৈরি করে কেবল contiguous, topic-coherent block আলাদা করা। একই feature-এর পুরোনো ও পরের override আলাদা cascade layer-এ থাকলে তাদের source order অক্ষুণ্ণ রাখতে হবে; শুধু ফাইল ছোট করার জন্য block সরানো যাবে না। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা।
 
 ### সবশেষে — Release metadata
 
-- [ ] **9. CSS duplication audit:** আগের ১০৪টি cross-file selector candidate আট-file layout-এর; নতুন ২১টি stylesheet-এ আবার scan করে declaration ও at-rule context যাচাই করা। প্রমাণ ছাড়া duplicate rule মুছবে না।
+- [ ] **9. CSS duplication audit:** `index.html`-এ load হওয়া ২৬টি stylesheet-এর cross-file selector candidate-গুলো declaration, specificity, source order এবং `@media`/`@supports` context ধরে পর্যালোচনা করা। Repo-তে থাকা অতিরিক্ত `surah/surah.css` বর্তমানে `index.html`-এ load হয় না—এটিকে runtime audit-এর ২৬টির সঙ্গে মেশানো যাবে না। কেবল প্রমাণিত redundant declaration সরানো যাবে; scan-এর selector count-কে duplicate count বলা যাবে না।
 - [ ] **10.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা।
 - [ ] **11. Release-এর আগে full static validation চালানো: `npm test` এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization সবশেষে আবার করতে হবে।
 
