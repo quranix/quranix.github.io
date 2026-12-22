@@ -17,13 +17,13 @@ for n,line in enumerate(lines,1):
   m,k=x.group(1).strip(),x.group(2)
   if (n,m,k) not in ignore:
    if k=="start": stack.append(m)
-   else:
-    m=spec.get("end_aliases",{}).get(m,m)
-    if not stack:
-     if m not in spec.get("external_ends",[]): raise SystemExit(f"{src}:{n}: unmatched end {m}")
-    elif stack[-1]!=m: raise SystemExit(f"{src}:{n}: end {m} mismatches {stack[-1]}")
-    else: stack.pop()
- owners.append(stack[-1] if stack else None)
+  owners.append(stack[-1] if stack else None)
+ if x and (n,m,k) not in ignore and k=="end":
+  m=spec.get("end_aliases",{}).get(m,m)
+  if not stack:
+   if m not in spec.get("external_ends",[]): raise SystemExit(f"{src}:{n}: unmatched end {m}")
+  elif stack[-1]!=m: raise SystemExit(f"{src}:{n}: end {m} mismatches {stack[-1]}")
+  else: stack.pop()
 for m in spec.get("close_at_eof",[]): close(m,len(lines)+1)
 if stack: raise SystemExit(f"{src}: unclosed: {' > '.join(stack)}")
 prefixes=sorted(spec["map"].items(),key=lambda x:-len(x[0])); targets=[]
