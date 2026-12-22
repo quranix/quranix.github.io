@@ -310,7 +310,9 @@
     var nextBtn=document.createElement("button"); nextBtn.className="qx-lib-tbtn"; nextBtn.innerHTML="{{chevron_right}}"; nextBtn.setAttribute("aria-label","পরের পাতা");
     var tocBtn=document.createElement("button"); tocBtn.className="qx-lib-tbtn"; tocBtn.innerHTML="{{list_alt}}"; tocBtn.setAttribute("aria-label","সূচিপত্র");
     var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}"; noteBtn.setAttribute("aria-label","নোট");
-    actions.appendChild(searchToggle); actions.appendChild(prevBtn); actions.appendChild(nextBtn); actions.appendChild(tocBtn); actions.appendChild(noteBtn);
+    var libraryBtn=document.createElement("button"); libraryBtn.className="qx-lib-tbtn"; libraryBtn.textContent="লাইব্রেরি"; libraryBtn.setAttribute("aria-label","লাইব্রেরি খুলুন");
+    libraryBtn.onclick=function(){ if(typeof setMode==="function") setMode("library"); else window.renderLibrary(); };
+    actions.appendChild(searchToggle); actions.appendChild(prevBtn); actions.appendChild(nextBtn); actions.appendChild(tocBtn); actions.appendChild(noteBtn); actions.appendChild(libraryBtn);
     toolbar.appendChild(title); toolbar.appendChild(actions);
     var searchWrap=document.createElement("div"); searchWrap.className="qx-lib-epub-search-wrap"; searchWrap.style.display="none";
     var searchBar, epubSearchResults;
