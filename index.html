@@ -144,7 +144,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="src/styles/tokens.css">
 <link rel="stylesheet" href="src/styles/base.css">
-<link rel="stylesheet" href="src/prayer-tools/prayer-tools.css">
+<link rel="stylesheet" href="src/prayer-calendar/prayer-tools/prayer-tools.css">
 <link rel="stylesheet" href="src/styles/base-surfaces.css">
 <link rel="stylesheet" href="src/styles/base-search.css">
 <link rel="stylesheet" href="src/styles/base-components.css">
@@ -153,24 +153,24 @@
 <link rel="stylesheet" href="src/picker/picker.css">
 <link rel="stylesheet" href="src/features/shared-ui.css">
 <link rel="stylesheet" href="src/features/icon-map.css">
-<link rel="stylesheet" href="src/prayer-times/prayer-times.css">
-<link rel="stylesheet" href="src/hijri-calendar/hijri-calendar.css">
-<link rel="stylesheet" href="src/tasbih/tasbih.css">
-<link rel="stylesheet" href="src/tracker/tracker.css">
-<link rel="stylesheet" href="src/dua/dua.css">
+<link rel="stylesheet" href="src/prayer-calendar/prayer-times/prayer-times.css">
+<link rel="stylesheet" href="src/prayer-calendar/hijri-calendar/hijri-calendar.css">
+<link rel="stylesheet" href="src/prayer-calendar/tasbih/tasbih.css">
+<link rel="stylesheet" href="src/library/tracker/tracker.css">
+<link rel="stylesheet" href="src/prayer-calendar/dua/dua.css">
 <link rel="stylesheet" href="src/quran/topics-dictionary/topics-dictionary.css">
-<link rel="stylesheet" href="src/settings/settings-panel.css">
+<link rel="stylesheet" href="src/settings/settings/settings-panel.css">
 <link rel="stylesheet" href="src/home/dashboard-editor.css">
-<link rel="stylesheet" href="src/downloads/downloads.css">
+<link rel="stylesheet" href="src/library/downloads/downloads.css">
 <link rel="stylesheet" href="src/support/support.css">
 <link rel="stylesheet" href="src/features/features.css">
 <link rel="stylesheet" href="src/home/home-layout.css">
 <link rel="stylesheet" href="src/home/home-early-pass.css">
-<link rel="stylesheet" href="src/prayer-times/prayer-times-early-pass.css">
-<link rel="stylesheet" href="src/hijri-calendar/hijri-calendar-early-pass.css">
-<link rel="stylesheet" href="src/tracker/tracker-early-pass.css">
+<link rel="stylesheet" href="src/prayer-calendar/prayer-times/prayer-times-early-pass.css">
+<link rel="stylesheet" href="src/prayer-calendar/hijri-calendar/hijri-calendar-early-pass.css">
+<link rel="stylesheet" href="src/library/tracker/tracker-early-pass.css">
 <link rel="stylesheet" href="src/quran/topics-dictionary/topics-dictionary-early-pass.css">
-<link rel="stylesheet" href="src/settings/settings-early-pass.css">
+<link rel="stylesheet" href="src/settings/settings/settings-early-pass.css">
 <link rel="stylesheet" href="src/gestures/gestures-early-pass.css">
 <link rel="stylesheet" href="src/features/features-shared-second-pass.css">
 <link rel="stylesheet" href="src/quran/ayah-audio/ayah-audio.css">
@@ -181,10 +181,10 @@
 <link rel="stylesheet" href="src/features/features-shared-final.css">
 <link rel="stylesheet" href="src/features/features-topic-overrides.css">
 <link rel="stylesheet" href="src/features/features-final-overrides.css">
-<link rel="stylesheet" href="src/reminders/reminders.css">
-<link rel="stylesheet" href="src/settings/settings.css">
+<link rel="stylesheet" href="src/prayer-calendar/reminders/reminders.css">
+<link rel="stylesheet" href="src/settings/settings/settings.css">
 <link rel="stylesheet" href="src/features/secondary.css">
-<link rel="stylesheet" href="src/library/library.css">
+<link rel="stylesheet" href="src/library/library/library.css">
 
 </head>
 <body class="quran-mode">
@@ -390,20 +390,20 @@
 <script src="src/dialogs/dialogs.js"></script>
 <script src="src/list-ui/list-ui.js"></script>
 <script src="src/accessibility/accessibility.js"></script>
-<script src="src/themes/themes.js"></script>
+<script src="src/settings/themes/themes.js"></script>
 <script src="src/permissions/permissions.js"></script>
 <script src="src/quran/quran-reader/quran-reader.js"></script>
 <script src="src/navigation/navigation.js"></script>
 <script src="src/navigation/back-navigation.js"></script>
 <script src="src/navigation/launch-handlers.js"></script>
 <script src="src/navigation/page-header-controls.js"></script>
-<script src="src/settings/settings.js"></script>
+<script src="src/settings/settings/settings.js"></script>
 <script src="src/gestures/gestures.js"></script>
 <script src="src/quran/tafsir/tafsir-pages.js"></script>
 <script src="src/quran/tafsir/tafsir.js"></script>
-<script src="src/downloads/downloads.js"></script>
+<script src="src/library/downloads/downloads.js"></script>
 <script src="data/hadith.js"></script>
-<script src="src/tracker/tracker.js"></script>
+<script src="src/library/tracker/tracker.js"></script>
 <script src="src/quran/asma-ul-husna/asma-ul-husna.js"></script>
 <script src="src/quran/ayah-audio/ayah-audio.js"></script>
 <script src="src/quran/ayah-cards/ayah-cards.js"></script>
@@ -413,24 +413,24 @@
 <script src="src/quran/topics-dictionary/topics-dictionary.js"></script>
 <script src="src/quran/surah-audio/surah-audio.js"></script>
 <script src="src/quran/mushaf/mushaf.js"></script>
-<script src="src/prayer-times/prayer-times.js"></script>
-<script src="src/prayer-learn/prayer-learn.js"></script>
-<script src="src/qibla/qibla.js"></script>
-<script src="src/reminders/reminders.js"></script>
-<script src="src/hijri-calendar/hijri-calendar.js"></script>
-<script src="src/tasbih/tasbih.js"></script>
-<script src="src/dua/dua.js"></script>
-<script src="src/khatam-planner/khatam-planner.js"></script>
+<script src="src/prayer-calendar/prayer-times/prayer-times.js"></script>
+<script src="src/prayer-calendar/prayer-learn/prayer-learn.js"></script>
+<script src="src/prayer-calendar/qibla/qibla.js"></script>
+<script src="src/prayer-calendar/reminders/reminders.js"></script>
+<script src="src/prayer-calendar/hijri-calendar/hijri-calendar.js"></script>
+<script src="src/prayer-calendar/tasbih/tasbih.js"></script>
+<script src="src/prayer-calendar/dua/dua.js"></script>
+<script src="src/library/khatam-planner/khatam-planner.js"></script>
 <script src="src/home/home.js"></script>
 <script src="src/page-hubs/page-hubs.js"></script>
-<script src="src/my-space/my-space.js"></script>
-<script src="src/saved/saved.js"></script>
+<script src="src/library/my-space/my-space.js"></script>
+<script src="src/library/saved/saved.js"></script>
 <script src="src/search/search.js"></script>
-<script src="src/backup-restore/backup-restore.js"></script>
+<script src="src/library/backup-restore/backup-restore.js"></script>
 <script src="src/pwa/pwa.js"></script>
-<script src="src/library/library.js"></script>
+<script src="src/library/library/library.js"></script>
 <script src="src/more-menu/more-menu.js"></script>
-<script src="src/cloud-sync/cloud-sync.js"></script>
+<script src="src/library/cloud-sync/cloud-sync.js"></script>
 <script src="src/app-init/app-init.js"></script>
 <!-- [SCRIPTS] end -->
 
