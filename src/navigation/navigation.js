@@ -77,10 +77,10 @@ function qxNavHighlight(m){
   }
 
   const rootMode = (function(){
-    if(m === "quran" || m === "home" || (typeof QX_SECTIONS === "undefined" ? false : false)) return "quran";
+    if(m === "quran" || m === "home" || m === "dict") return "quran";
     if(m === "study" || m === "hadith" || m === "books") return "study";
     if(m === "prayerhub" || m === "prayer" || m === "hijri" || m === "dua" || m === "tasbih" || m === "asma" || m === "ramadan" || m === "kalima" || m === "zakat" || m === "hajj") return "prayerhub";
-    if(m === "libraryhub" || m === "more" || m === "saved" || m === "tracker" || m === "library" || m === "khatam" || m === "dict") return "libraryhub";
+    if(m === "libraryhub" || m === "more" || m === "saved" || m === "tracker" || m === "library" || m === "khatam") return "libraryhub";
     if(m === "settingshub") return "settingshub";
     if(typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[m]) return "study";
     return m;
