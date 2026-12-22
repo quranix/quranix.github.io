@@ -101,6 +101,7 @@
       if(typeof window.renderDownloadsPopup === 'function') window.renderDownloadsPopup('open');
       else toast('ডাউনলোড ম্যানেজার লোড হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
     }
+    else if(type==='library'){ if(typeof setMode==='function') setMode('library'); }
     else if(type==='about') renderAboutPopup();
     else if(type==='help'){ closePopup(); openHelpModal(false); }
     else if(type==='hadith'){ closePopup(); if(typeof setMode==='function') setMode('hadith'); }
