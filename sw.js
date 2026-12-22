@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r36';
+const CACHE = 'quranix-v2.0.390-r38';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -94,7 +94,7 @@ const CORE_ASSETS = [
   './icons/apple-touch-icon.png',
   './fonts/TiroBangla-Regular-bn.woff2',
   './fonts/TiroBangla-Italic-bn.woff2',
-  './quran-data.js',
+  './data/quran-data.js',
   './data/topics-dictionary.js',
   './data/district.js',
   './data/mushaf-indopak-15.json',
@@ -143,7 +143,6 @@ const CORE_ASSETS = [
   './src/prayer-calendar/dua/dua.js',
   './src/library/khatam-planner/khatam-planner.js',
   './src/home/home.js',
-  './src/ui/page-hubs.js',
   './src/library/my-space/my-space.js',
   './src/library/saved/saved.js',
   './src/ui/search.js',

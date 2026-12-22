@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { join } from 'node:path';
 
-const DATA = 'quran-data.js';
+const DATA = 'data/quran-data.js';
 const SNAP = process.argv[2] || 'snapshots/quran-sources';
 const PAIRS = [
   { key: 'ar', edition: 'quran-uthmani', url: 'https://api.alquran.cloud/v1/quran/quran-uthmani' },

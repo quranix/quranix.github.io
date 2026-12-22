@@ -4,11 +4,8 @@
   function goHome(){
     try{
       if(qEl) qEl.value='';
-      if(typeof setMode==='function'){
-        tab='all';
-        if(typeof renderTabs==='function') renderTabs();
-        setMode('quran');
-      } else if(typeof renderHome==='function'){ mode='quran'; renderHome(); }
+      if(typeof setMode==='function') setMode('home');
+      else if(typeof renderHome==='function'){ mode='home'; renderHome(); }
     }catch(e){}
     window.scrollTo(0,0);
   }
@@ -45,11 +42,7 @@ function renderHome(){
   stopTimer();
   qxSaveNav();
 
-  if (mode === "home") mode = "quran";
-  if (mode === "study") return window.renderStudyHub();
-  if (mode === "prayerhub") return window.renderPrayerHub();
-  if (mode === "libraryhub") return window.renderLibraryHub();
-  if (mode === "settingshub") return window.renderSettingsHub();
+  if (mode === "home") return renderHomeDashboard();
   if (mode === "prayer") return renderPrayer();
   if (mode === "tasbih") return renderTasbih();
   if (mode === "dua") return renderDua();
@@ -71,7 +64,7 @@ function renderHome(){
 /* --- Prayer times, tasbih, dua --- */
 function qxNavHighlight(m){
   document.body.classList.toggle("quran-mode", m === "quran");
-  const isHome = m === "quran";
+  const isHome = m === "home";
   const homeButton = document.getElementById("navHome");
   if (homeButton) {
     homeButton.classList.toggle("on", isHome);
@@ -79,17 +72,13 @@ function qxNavHighlight(m){
     else homeButton.removeAttribute("aria-current");
   }
 
-  const rootMode = (function(){
-    if(m === "quran" || m === "home" || m === "dict") return "quran";
-    if(m === "study" || m === "hadith" || m === "books") return "study";
-    if(m === "prayerhub" || m === "prayer" || m === "hijri" || m === "dua" || m === "tasbih" || m === "asma" || m === "ramadan" || m === "kalima" || m === "zakat" || m === "hajj") return "prayerhub";
-    if(m === "libraryhub" || m === "more" || m === "saved" || m === "tracker" || m === "library" || m === "khatam") return "libraryhub";
-    if(m === "settingshub") return "settingshub";
-    if(typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[m]) return "study";
-    return m;
-  })();
+  const moreModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","khatam","tracker","saved","hadith","hijri"];
+  const isMorePage = moreModes.indexOf(m) !== -1 ||
+    (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
   document.querySelectorAll("#nav button[data-m]").forEach(function(button){
-    const active = button.dataset.m === rootMode;
+    const active = button.dataset.m === m ||
+      (m === "tasbih" && button.dataset.m === "dua") ||
+      (isMorePage && button.dataset.m === "more");
     button.classList.toggle("on", active);
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -114,10 +103,6 @@ function qxMainHeaderTitle(title){
 
   // The reader and all Quran tabs/sub-pages show the same top-level title.
   if (mode === "home") return "হোম";
-  if (mode === "study") return "স্টাডি";
-  if (mode === "prayerhub") return "নামাজ ও ক্যালেন্ডার";
-  if (mode === "libraryhub") return "লাইব্রেরি";
-  if (mode === "settingshub") return "সেটিংস";
   if (mode === "quran") return "আল-কুরআন";
   if (mode === "prayer") return "নামাজ";
   if (mode === "dua" || mode === "tasbih") return "দোয়া ও তাসবিহ";
@@ -128,7 +113,7 @@ function qxMainHeaderTitle(title){
   if (mode === "tracker") return "ট্র্যাকার";
   if (mode === "asma") return "৯৯ নাম";
   if (mode === "hijri") return "হিজরি ক্যালেন্ডার";
-  if (mode === "more" || mode === "libraryhub") return clean || "লাইব্রেরি";
+  if (mode === "more") return clean || "সংগ্রহ";
 
   // Inside a section under More, the header shows the section name.
   if (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[mode] && QX_SECTIONS[mode].title) {
@@ -159,7 +144,7 @@ function showOther(title){
   if (featureControls) featureControls.style.display = "none";
   document.body.classList.add("inside-page");
   // Tile-menu pages use the wide column on desktop
-  document.body.classList.toggle("qx-wide", ["হোম","সংগ্রহ","স্টাডি","নামাজ ও ক্যালেন্ডার","লাইব্রেরি","সেটিংস"].indexOf(title) !== -1);
+  document.body.classList.toggle("qx-wide", title === "হোম" || title === "সংগ্রহ");
   titleEl.textContent = qxMainHeaderTitle(title);
   qxSyncHeader();
   controls.style.display = "none";

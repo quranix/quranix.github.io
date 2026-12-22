@@ -52,7 +52,7 @@ const expectedStyles = [
 ];
 
 const expectedScripts = [
-  "quran-data.js",
+  "data/quran-data.js",
   "data/topics-dictionary.js",
   "data/district.js",
   "src/core/error-log.js",

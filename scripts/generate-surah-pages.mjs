@@ -21,9 +21,9 @@ const only = args.only ? args.only.split(',').map(Number) : null;
 const DRAFTS = 'drafts' in args;
 
 const sandbox = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'quran-data.js'), 'utf8'), sandbox);
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data', 'quran-data.js'), 'utf8'), sandbox);
 const Q = sandbox.window.QURAN;
-const intros = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'surah-intros.json'), 'utf8'));
+const intros = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'surah-intros.json'), 'utf8'));
 if (!Q || Q.meta.length !== 114 || Q.ar.length !== 114) throw new Error('quran-data.js: expected 114 surahs');
 // Page file name: surah number + slug (slug is stored in surah-intros.json; never change it after publishing).
 const slugs = Q.meta.map((_, i) => intros[i + 1] && intros[i + 1].slug);

@@ -146,7 +146,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 46123
+      "bytes": 46235
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -177,7 +177,7 @@
       "bytes": 9323
     },
     {
-      "url": "./quran-data.js",
+      "url": "./data/quran-data.js",
       "bytes": 3537706
     },
     {
@@ -366,15 +366,11 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 9346
+      "bytes": 8269
     },
     {
       "url": "./src/navigation/page-header-controls.js",
       "bytes": 22916
-    },
-    {
-      "url": "./src/ui/page-hubs.js",
-      "bytes": 6312
     },
     {
       "url": "./src/core/permissions.js",
@@ -462,7 +458,7 @@
     },
     {
       "url": "./src/styles/base-responsive.css",
-      "bytes": 9316
+      "bytes": 6968
     },
     {
       "url": "./src/styles/base-search.css",
@@ -546,14 +542,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23005
+      "bytes": 22983
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12313930,
+  "size_bytes": 12304283,
   "manifest_version": 2,
   "platforms": {
     "browser": {
