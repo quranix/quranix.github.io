@@ -38,11 +38,20 @@
   };
   window.renderLibraryHub=function(){
     page("লাইব্রেরি",[
-      {title:"আমার সংগ্রহ",items:[
+      {title:"আমার সংরক্ষণ",items:[
         {icon:"bookmark",title:"বুকমার্ক ও সংরক্ষিত",sub:"সংরক্ষিত আয়াত, হাদিস ও ফোল্ডার",action:function(){go("saved");}},
-        {icon:"edit_note",title:"নোট, হাইলাইট ও ইতিহাস",sub:"ব্যক্তিগত নোট, মার্কিং ও পাঠের ইতিহাস",action:function(){go("more");}},
-        {icon:"bar_chart",title:"আমল ট্র্যাকার",sub:"দৈনন্দিন আমলের অগ্রগতি",action:function(){go("tracker");}},
-        {icon:"library_books",title:"বই ও ফাইল",sub:"PDF, EPUB, TXT, Markdown ও অডিও",action:function(){go("library");}},
+        {icon:"palette",title:"হাইলাইট",sub:"রঙিন মার্ক করা আয়াত",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("highlights");}},
+        {icon:"edit_note",title:"ব্যক্তিগত নোট",sub:"আয়াতে যোগ করা নোট",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("notes");}},
+        {icon:"collections_bookmark",title:"স্টাডি কালেকশন",sub:"বিষয়ভিত্তিক সংগ্রহ",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("collections");}}
+      ]},
+      {title:"পাঠ ও অগ্রগতি",items:[
+        {icon:"history",title:"পাঠের ইতিহাস",sub:"সাম্প্রতিক পাঠের তালিকা",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("history");}},
+        {icon:"query_stats",title:"পাঠের অগ্রগতি",sub:"পড়ার অগ্রগতি ও পরিসংখ্যান",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("progress");}},
+        {icon:"style",title:"ফ্ল্যাশকার্ড ও রিভিশন",sub:"শব্দার্থ ও হিফজ পুনরালোচনা",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("flashcards");}},
+        {icon:"bar_chart",title:"আমল ট্র্যাকার",sub:"দৈনন্দিন আমলের অগ্রগতি",action:function(){go("tracker");}}
+      ]},
+      {title:"বই ও পরিকল্পনা",items:[
+        {icon:"library_books",title:"আমার বই ও ফাইল",sub:"PDF, EPUB, TXT, Markdown ও অডিও",action:function(){go("library");}},
         {icon:"calendar_month",title:"খতম প্ল্যান",sub:"কুরআন পড়ার পরিকল্পনা",action:function(){if(typeof window.renderKhatamPopup==="function")window.renderKhatamPopup();}}
       ]}
     ]);
