@@ -327,7 +327,7 @@
 <!-- [SCRIPTS] start -->
 <script>
 /* [AUDIO-BAR-HEIGHT] start — stores the player bar height in --qx-audio-h so the last ayah is not hidden behind the bar.
-   The auto-scroll and stop-on-manual-scroll logic lives in js/quran.js. */
+   The auto-scroll and stop-on-manual-scroll logic lives in src/ayah-audio/ayah-audio.js. */
 (function(){
   function bar(){ return document.getElementById('audioBar'); }
   function setBarH(){
@@ -348,19 +348,50 @@
 <script src="quran-data.js"></script>
 <script src="data/topics-dictionary.js"></script>
 <script src="data/district.js"></script>
-<script src="js/error-log.js"></script>
-<script src="js/quran.js"></script>
-<script src="js/quran-reader.js"></script>
-<script src="js/tafsir.js"></script>
-<script src="js/download-manager.js"></script>
+<script src="src/error-log/error-log.js"></script>
+<script src="src/utils/utils.js"></script>
+<script src="src/picker/picker.js"></script>
+<script src="src/dialogs/dialogs.js"></script>
+<script src="src/list-ui/list-ui.js"></script>
+<script src="src/accessibility/accessibility.js"></script>
+<script src="src/themes/themes.js"></script>
+<script src="src/permissions/permissions.js"></script>
+<script src="src/quran-reader/quran-reader.js"></script>
+<script src="src/navigation/navigation.js"></script>
+<script src="src/settings/settings.js"></script>
+<script src="src/gestures/gestures.js"></script>
+<script src="src/tafsir/tafsir-pages.js"></script>
+<script src="src/tafsir/tafsir.js"></script>
+<script src="src/downloads/downloads.js"></script>
 <script src="data/hadith.js"></script>
-<script src="js/tracker.js"></script>
-<script src="js/core.js"></script>
-<script src="js/apps.js"></script>
-<script src="js/library.js"></script>
-<script src="js/features.js"></script>
-<script src="js/cloud-sync.js"></script>
-<script src="js/mushaf.js"></script>
+<script src="src/tracker/tracker.js"></script>
+<script src="src/asma-ul-husna/asma-ul-husna.js"></script>
+<script src="src/ayah-audio/ayah-audio.js"></script>
+<script src="src/ayah-cards/ayah-cards.js"></script>
+<script src="src/tajweed/tajweed.js"></script>
+<script src="src/word-by-word/word-by-word.js"></script>
+<script src="src/hifz/hifz.js"></script>
+<script src="src/topics-dictionary/topics-dictionary.js"></script>
+<script src="src/surah-audio/surah-audio.js"></script>
+<script src="src/mushaf/mushaf.js"></script>
+<script src="src/prayer-times/prayer-times.js"></script>
+<script src="src/prayer-learn/prayer-learn.js"></script>
+<script src="src/qibla/qibla.js"></script>
+<script src="src/reminders/reminders.js"></script>
+<script src="src/hijri-calendar/hijri-calendar.js"></script>
+<script src="src/tasbih/tasbih.js"></script>
+<script src="src/dua/dua.js"></script>
+<script src="src/khatam-planner/khatam-planner.js"></script>
+<script src="src/home/home.js"></script>
+<script src="src/my-space/my-space.js"></script>
+<script src="src/saved/saved.js"></script>
+<script src="src/search/search.js"></script>
+<script src="src/backup-restore/backup-restore.js"></script>
+<script src="src/pwa/pwa.js"></script>
+<script src="src/library/library.js"></script>
+<script src="src/more-menu/more-menu.js"></script>
+<script src="src/cloud-sync/cloud-sync.js"></script>
+<script src="src/app-init/app-init.js"></script>
 <!-- [SCRIPTS] end -->
 
 
@@ -619,7 +650,7 @@
     });
   }
 
-  /* Hook used by openPopup('donate') in apps.js, search results and the menu in core.js to open the support popup. */
+  /* Hook used by openPopup('donate') in the settings module, search results and the menu to open the support popup. */
   window.qxOpenDonate = openDonate;
 
   box.addEventListener('click', function(e){

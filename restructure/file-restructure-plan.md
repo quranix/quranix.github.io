@@ -273,10 +273,19 @@ git checkout -q
 
 - [x] বিশ্লেষণ, বিষয়ের তালিকা ও কাটার ছক
 - [x] baseline smoke test (r26): ৭৭৫ global, JS error নেই
-- [x] Phase ১ (আংশিক): `core.js`, `apps.js`, `features.js`, `quran.js`, `quran-reader.js` ভাগ হয়েছে (লাইন মিলেছে, সব টুকরো `node --check` পাস)
-- [ ] Phase ১ বাকি: `library.js`, `tracker.js` ও পুরো সরানো ফাইলগুলো (`tafsir`, `mushaf`, `cloud-sync`, `download-manager`, `error-log`, `doqx`)
-- [ ] টুকরো জুড়ে `src/<বিষয়>/<বিষয়>.js` বানানো, `index.html`/`sw.js`/`update.json`/workflow/script-এর পথ বদল, smoke test মেলানো, পুরনো `js/` মোছা
+- [x] Phase ১ (JS): সব `js/*.js` ভাগ হয়ে `src/<বিষয়>/<বিষয়>.js` হয়েছে (৪২ বিষয়, `tafsir`-এ দুই ফাইল: `tafsir-pages.js`, `tafsir.js`; `doqx` lazy)। কোড হুবহু, শুধু জায়গা বদল। `library.js`-এর MORE-MENU অংশ একটাই IIFE (৯৩৬ লাইন, closure ভাগ করে), তাই ভাগ না করে নতুন ফোল্ডার `more-menu`-এ গেছে।
+- [x] পরীক্ষা (r27): ৮৪৪ global, প্রতিটা function-এর source হুবহু মেলে (hash), data-object মেলে, ১৫টা mode ও ২টা সূরা খুলে পাঠ্যের দৈর্ঘ্য আগের সমান, JS error নেই।
+- [x] পথ বদল: `index.html`, `sw.js` (`CORE_ASSETS`), `update.json`, ৪টা workflow, `prepare-android-web.mjs`, `validate-repository-consistency.mjs`, `QX_DOC_LOADER`, মন্তব্য।
+- [ ] পুরনো `js/` মোছা (`git rm -r js`)
 - [ ] Phase ২, ৩, ৪
+
+## ১১ক. Phase ১-এর শিক্ষা (পরের কাজে মানবেন)
+
+- লোডের ক্রম হাতে ঠিক না করে লেখার ক্রম থেকে বের করা হয়েছে: যে নাম একাধিক বিষয়ে লেখা হয় (function সংজ্ঞা, উপরের স্তরের assignment, `window.x = function`), পরের লেখক পরে লোড হবে। function সংজ্ঞা hoisting-এর কারণে ফাইলের শুরুতে ধরা হয়। শুধু `window.flag = false` ধরনের runtime লেখা গোনা হয় না।
+- load-এর সময় অন্য বিষয়ের `const/let` লাগলে ক্রম বদলাতে হয়েছে: `navigation` আগে `gestures` (`qxNav`), `quran-reader`-এর `backBtn`।
+- যাচাইয়ের সবচেয়ে কাজের উপায়: browser-এ প্রতিটা global function-এর `toString()`-এর hash আগে ও পরে তুলনা। ভুল ক্রমে wrapper-এর ওপর মূল function বসে গেলে error আসে না, কিন্তু এই hash ধরে ফেলে।
+- `data/hadith.js` আগের জায়গাতেই: `downloads`-এর পরে, `tracker`-এর আগে।
+- লোডের ক্রম: error-log, utils, picker, dialogs, list-ui, accessibility, themes, permissions, quran-reader, navigation, settings, gestures, tafsir, downloads, tracker, asma-ul-husna, ayah-audio, ayah-cards, tajweed, word-by-word, hifz, topics-dictionary, surah-audio, mushaf, prayer-times, prayer-learn, qibla, reminders, hijri-calendar, tasbih, dua, khatam-planner, home, my-space, saved, search, backup-restore, pwa, library, more-menu, cloud-sync, app-init।
 
 ## ১২. কাটার tool (এই chat-এর ফাইলগুলো)
 

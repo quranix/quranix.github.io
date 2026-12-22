@@ -22,7 +22,7 @@
     },
     {
       "url": "./data/hadith.js",
-      "bytes": 138300
+      "bytes": 138311
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -158,59 +158,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 41346
-    },
-    {
-      "url": "./js/apps.js",
-      "bytes": 184374
-    },
-    {
-      "url": "./js/cloud-sync.js",
-      "bytes": 30829
-    },
-    {
-      "url": "./js/core.js",
-      "bytes": 259218
-    },
-    {
-      "url": "./js/doqx.js",
-      "bytes": 93087
-    },
-    {
-      "url": "./js/download-manager.js",
-      "bytes": 122421
-    },
-    {
-      "url": "./js/error-log.js",
-      "bytes": 3837
-    },
-    {
-      "url": "./js/features.js",
-      "bytes": 204185
-    },
-    {
-      "url": "./js/library.js",
-      "bytes": 140974
-    },
-    {
-      "url": "./js/mushaf.js",
-      "bytes": 70808
-    },
-    {
-      "url": "./js/quran-reader.js",
-      "bytes": 90056
-    },
-    {
-      "url": "./js/quran.js",
-      "bytes": 119795
-    },
-    {
-      "url": "./js/tafsir.js",
-      "bytes": 26320
-    },
-    {
-      "url": "./js/tracker.js",
-      "bytes": 64896
+      "bytes": 43061
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -245,15 +193,191 @@
       "bytes": 3537706
     },
     {
+      "url": "./src/accessibility/accessibility.js",
+      "bytes": 4201
+    },
+    {
+      "url": "./src/app-init/app-init.js",
+      "bytes": 888
+    },
+    {
+      "url": "./src/asma-ul-husna/asma-ul-husna.js",
+      "bytes": 27592
+    },
+    {
+      "url": "./src/ayah-audio/ayah-audio.js",
+      "bytes": 47348
+    },
+    {
+      "url": "./src/ayah-cards/ayah-cards.js",
+      "bytes": 25724
+    },
+    {
+      "url": "./src/backup-restore/backup-restore.js",
+      "bytes": 34371
+    },
+    {
+      "url": "./src/cloud-sync/cloud-sync.js",
+      "bytes": 30841
+    },
+    {
+      "url": "./src/dialogs/dialogs.js",
+      "bytes": 10655
+    },
+    {
+      "url": "./src/doqx/doqx.js",
+      "bytes": 93095
+    },
+    {
+      "url": "./src/downloads/downloads.js",
+      "bytes": 124360
+    },
+    {
+      "url": "./src/dua/dua.js",
+      "bytes": 15875
+    },
+    {
+      "url": "./src/error-log/error-log.js",
+      "bytes": 3837
+    },
+    {
+      "url": "./src/gestures/gestures.js",
+      "bytes": 24973
+    },
+    {
+      "url": "./src/hifz/hifz.js",
+      "bytes": 4690
+    },
+    {
+      "url": "./src/hijri-calendar/hijri-calendar.js",
+      "bytes": 28499
+    },
+    {
+      "url": "./src/home/home.js",
+      "bytes": 34428
+    },
+    {
+      "url": "./src/khatam-planner/khatam-planner.js",
+      "bytes": 27174
+    },
+    {
+      "url": "./src/library/library.js",
+      "bytes": 68560
+    },
+    {
+      "url": "./src/list-ui/list-ui.js",
+      "bytes": 6497
+    },
+    {
+      "url": "./src/more-menu/more-menu.js",
+      "bytes": 71560
+    },
+    {
+      "url": "./src/mushaf/mushaf.js",
+      "bytes": 70816
+    },
+    {
+      "url": "./src/my-space/my-space.js",
+      "bytes": 22699
+    },
+    {
+      "url": "./src/navigation/navigation.js",
+      "bytes": 47928
+    },
+    {
+      "url": "./src/permissions/permissions.js",
+      "bytes": 17794
+    },
+    {
+      "url": "./src/picker/picker.js",
+      "bytes": 25245
+    },
+    {
+      "url": "./src/prayer-learn/prayer-learn.js",
+      "bytes": 27407
+    },
+    {
+      "url": "./src/prayer-times/prayer-times.js",
+      "bytes": 51024
+    },
+    {
+      "url": "./src/pwa/pwa.js",
+      "bytes": 51413
+    },
+    {
+      "url": "./src/qibla/qibla.js",
+      "bytes": 7404
+    },
+    {
+      "url": "./src/quran-reader/quran-reader.js",
+      "bytes": 72045
+    },
+    {
+      "url": "./src/reminders/reminders.js",
+      "bytes": 29938
+    },
+    {
+      "url": "./src/saved/saved.js",
+      "bytes": 26983
+    },
+    {
+      "url": "./src/search/search.js",
+      "bytes": 3100
+    },
+    {
+      "url": "./src/settings/settings.js",
+      "bytes": 45388
+    },
+    {
+      "url": "./src/surah-audio/surah-audio.js",
+      "bytes": 46114
+    },
+    {
+      "url": "./src/tafsir/tafsir-pages.js",
+      "bytes": 2228
+    },
+    {
+      "url": "./src/tafsir/tafsir.js",
+      "bytes": 26332
+    },
+    {
+      "url": "./src/tajweed/tajweed.js",
+      "bytes": 5083
+    },
+    {
+      "url": "./src/tasbih/tasbih.js",
+      "bytes": 7110
+    },
+    {
+      "url": "./src/themes/themes.js",
+      "bytes": 9595
+    },
+    {
+      "url": "./src/topics-dictionary/topics-dictionary.js",
+      "bytes": 14013
+    },
+    {
+      "url": "./src/tracker/tracker.js",
+      "bytes": 68384
+    },
+    {
+      "url": "./src/utils/utils.js",
+      "bytes": 36190
+    },
+    {
+      "url": "./src/word-by-word/word-by-word.js",
+      "bytes": 11040
+    },
+    {
       "url": "./sw.js",
-      "bytes": 19519
+      "bytes": 20695
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12287034,
+  "size_bytes": 12289577,
   "manifest_version": 2,
   "platforms": {
     "browser": {
