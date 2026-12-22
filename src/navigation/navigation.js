@@ -159,7 +159,7 @@ function showOther(title){
   if (featureControls) featureControls.style.display = "none";
   document.body.classList.add("inside-page");
   // Tile-menu pages use the wide column on desktop
-  document.body.classList.toggle("qx-wide", title === "হোম" || title === "সংগ্রহ");
+  document.body.classList.toggle("qx-wide", ["হোম","সংগ্রহ","স্টাডি","নামাজ ও ক্যালেন্ডার","লাইব্রেরি","সেটিংস"].indexOf(title) !== -1);
   titleEl.textContent = qxMainHeaderTitle(title);
   qxSyncHeader();
   controls.style.display = "none";
