@@ -11,6 +11,8 @@ const read = (file) => readFile(path.join(root, file), "utf8");
 const expectedStyles = [
   "src/styles/tokens.css",
   "src/styles/base.css",
+  "src/prayer-calendar/prayer-tools/prayer-tools.css",
+  "src/styles/base-surfaces.css",
   "src/styles/base-search.css",
   "src/styles/base-components.css",
   "src/styles/base-responsive.css",
@@ -29,6 +31,7 @@ const expectedStyles = [
   "src/library/downloads/downloads.css",
   "src/ui/support.css",
   "src/features/features.css",
+  "src/home/home-layout.css",
   "src/home/home-early-pass.css",
   "src/prayer-calendar/prayer-times/prayer-times-early-pass.css",
   "src/prayer-calendar/hijri-calendar/hijri-calendar-early-pass.css",
@@ -48,7 +51,7 @@ const expectedStyles = [
   "src/prayer-calendar/reminders/reminders.css",
   "src/settings/settings.css",
   "src/features/secondary.css",
-  "src/library/library.css",
+  "src/library/library.css"
 ];
 
 const expectedScripts = [
@@ -65,6 +68,9 @@ const expectedScripts = [
   "src/core/permissions.js",
   "src/quran/quran-reader/quran-reader.js",
   "src/navigation/navigation.js",
+  "src/navigation/back-navigation.js",
+  "src/navigation/launch-handlers.js",
+  "src/navigation/page-header-controls.js",
   "src/settings/settings.js",
   "src/ui/gestures.js",
   "src/quran/tafsir/tafsir-pages.js",
