@@ -28,7 +28,7 @@
 
 - [ ] **7. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
 
-- [ ] **8. CSS module split — remaining:** `src/features/features.css` (২,৭৯২ লাইন) ও `src/styles/base.css` (২,৫২৭ লাইন)-এর বাকি cross-feature/responsive block topic অনুযায়ী ভাগ করা; cascade order অক্ষত রাখা; `index.html`, `sw.js`, `update.json`, validator ও README আপডেট করা।
+- [ ] **8. CSS module split — remaining:** `src/features/features.css` ও `src/styles/base.css`-এর বাকি block-গুলো আরও অর্থবহ topic অনুযায়ী refine করা; CSS duplication audit করা; browser/PWA/APK-তে cascade ও visual regression পরীক্ষা।
 
 ### সবশেষে — Release metadata
 

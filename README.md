@@ -98,8 +98,8 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 | `navigation`, `dialogs`, `picker`, `list-ui`, `accessibility` | পেজ বদল ও back, popup/sheet, সূরা-আয়াত picker, তালিকার উপাদান, keyboard সুবিধা |
 | `pwa` | Install, update, reset, file handling |
 | `utils`, `error-log`, `app-init` | সবার কাজের ছোট function, ত্রুটি লগ, চালুর কাজ (সবার শেষে) |
-| `styles` | `tokens.css`: font ও theme variable; `base.css`: global base UI (বাকি split pending) |
-| `features` | `shared-ui.css`, `icon-map.css`, `features.css` (অবশিষ্ট responsive ও cross-feature overrides), `secondary.css` |
+| `styles` | `tokens.css`: font ও theme variable; `base.css`, `base-search.css`, `base-components.css`, `base-responsive.css`: ক্রমানুসারে base UI ও search/components/responsive layers |
+| `features` | `shared-ui.css`, `icon-map.css`, `features.css`, `features-topic-overrides.css`, `features-final-overrides.css (ক্রম অপরিবর্তিত cross-feature cascade layers), `secondary.css` |
 | `topics-dictionary` | Hadith/topics/dictionary styles: `topics-dictionary.css` |
 | `settings` | Settings panel-specific feature block: `settings-panel.css` |
 | `support` | Support/donate styles: `support.css` |
@@ -130,6 +130,33 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 ## Loading Order
 
 `index.html`-এ CSS-এর ক্রম:
+
+1. `src/styles/tokens.css`
+2. `src/styles/base.css`
+3. `src/styles/base-search.css`
+4. `src/styles/base-components.css`
+5. `src/styles/base-responsive.css`
+6. `src/quran-reader/quran-reader.css`
+7. `src/picker/picker.css`
+8. `src/features/shared-ui.css`
+9. `src/features/icon-map.css`
+10. `src/prayer-times/prayer-times.css`
+11. `src/hijri-calendar/hijri-calendar.css`
+12. `src/tasbih/tasbih.css`
+13. `src/tracker/tracker.css`
+14. `src/dua/dua.css`
+15. `src/topics-dictionary/topics-dictionary.css`
+16. `src/settings/settings-panel.css`
+17. `src/home/dashboard-editor.css`
+18. `src/downloads/downloads.css`
+19. `src/support/support.css`
+20. `src/features/features.css`
+21. `src/features/features-topic-overrides.css`
+22. `src/features/features-final-overrides.css`
+23. `src/reminders/reminders.css`
+24. `src/settings/settings.css`
+25. `src/features/secondary.css`
+26. `src/library/library.css`
 
 1. `src/styles/tokens.css`
 2. `src/styles/base.css`
@@ -254,7 +281,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 * **লোডের ক্রম:** কিছু block ফাইল লোড হওয়ামাত্র চলে, আর কিছু ফাইল আগের ফাইলের function মুড়ে দেয়। নতুন ফাইল যোগ করলে `index.html`, `sw.js`-এর `CORE_ASSETS`, `update.json` ও `scripts/validate-repository-consistency.mjs`-এর তালিকায় যোগ করুন।
 * **CSS path:** `url()` ধরা হয় CSS ফাইলের নিজের ফোল্ডার থেকে। `src/<বিষয়>/` থেকে font-এর পথ `../../fonts/...`; `npm test` ভাঙা path ধরে।
 * **`src/styles/base.css`:** `:root` block তিনটা ইচ্ছা করেই আলাদা; মাঝখানে `[data-theme]` rule আছে, তাই ক্রম বদলাবেন না। Fallback আছে কিন্তু CSS-এ সংজ্ঞা নেই এমন variable: `--qx-muted-color`, `--qx-soft-bg`, `--qx-light-mint-2`, `--qx-top-bar`।
-* **CSS cascade:** Settings panel-এর CSS `src/settings/settings.css`-এ। কিছু selector একাধিক ফাইলে আছে; সমান specificity-তে পরে লোড হওয়া ফাইল জেতে, তাই বদলানোর আগে সব CSS ফাইলে খুঁজুন। `src/features/features.css`-এ `.hero` দুইবার আছে; মাঝে landscape `@media` থাকায় একসাথে করলে cascade বদলে যায়।
+* **CSS cascade:** Settings panel-এর CSS `src/settings/settings.css`-এ। কিছু selector একাধিক ফাইলে আছে; সমান specificity-তে পরে লোড হওয়া ফাইল জেতে, তাই বদলানোর আগে সব CSS ফাইলে খুঁজুন। `src/features/features.css` ও পরের দুই override layer-এ `.hero`-সহ repeated selector আছে; মাঝে landscape `@media` থাকায় একসাথে করলে cascade বদলে যায়।
 * **Breakpoint:** শুধু এই মান চলবে: `max-width` ৩৬০, ৪২০, ৫৯৯; `min-width` ৬০০, ৯০০ ও ১২০০ (মাউসওয়ালা PC সাইডবার); `max-height` ৪৮০ (landscape)। `src/picker/picker.js`-এর `(max-width: 899px)` CSS-এর `min-width:900px`-এর সঙ্গে মেলে। নতুন মান যোগ করবেন না, এগুলোর একটা বেছে নিন।
 * **`src/downloads/downloads.js` ও `src/mushaf/mushaf.js`:** দুটো ফাইলই নিজের CSS JS থেকে `<style>` হিসেবে বসায়। `mushaf.js`-এর CSS-এ একই selector একাধিকবার আছে (পরের ব্লক আগেরটাকে override করে); নতুন rule যোগ না করে আগের rule edit করুন।
 * **`src/doqx/doqx.js`:** শুধু `window.QXDoc` প্রকাশ করে: `open({ file, handle, kind, library })`, `kinds`, `hasUnsaved()`, `version`; বাকি সব একটা IIFE-র ভেতরে। CSS শুধু `[DOQX-STYLES]`-এ থাকে, `<head>`-এ একবার বসে, `!important` নয়। Markdown শুধু DOM node ও `textContent` দিয়ে বানানো হয়; এই ফাইলে `innerHTML` ব্যবহার করবেন না। অফলাইনে প্রথমবার PDF খুলতে হলে `libs/`-এর ফাইলগুলো `sw.js`-এর asset তালিকায় থাকতে হবে।

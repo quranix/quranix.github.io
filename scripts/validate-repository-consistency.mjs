@@ -11,6 +11,9 @@ const read = (file) => readFile(path.join(root, file), "utf8");
 const expectedStyles = [
   "src/styles/tokens.css",
   "src/styles/base.css",
+  "src/styles/base-search.css",
+  "src/styles/base-components.css",
+  "src/styles/base-responsive.css",
   "src/quran-reader/quran-reader.css",
   "src/picker/picker.css",
   "src/features/shared-ui.css",
@@ -26,10 +29,12 @@ const expectedStyles = [
   "src/downloads/downloads.css",
   "src/support/support.css",
   "src/features/features.css",
+  "src/features/features-topic-overrides.css",
+  "src/features/features-final-overrides.css",
   "src/reminders/reminders.css",
   "src/settings/settings.css",
   "src/features/secondary.css",
-  "src/library/library.css"
+  "src/library/library.css",
 ];
 
 const expectedScripts = [
