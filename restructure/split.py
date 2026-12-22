@@ -1,51 +1,75 @@
-import re,sys,json,os,collections
-# usage: split.py <jsfile> <order-prefix> <spec.json>
+import collections,json,os,re,sys
 src,order,specf=sys.argv[1:4]
-spec=json.load(open(specf)); prefixes=sorted(spec['map'].items(),key=lambda kv:-len(kv[0]))
-L=open(src,encoding='utf-8').read().split('\n')
-st=[];own=[]
-for l in L:
-    m=re.search(r'\[([^\]]+)\]\s+start',l); e=re.search(r'\[([^\]]+)\]\s+end',l)
-    if m:
-        if st and st[-1] in spec.get('unclosed',[]): st.pop()
-        st.append(m.group(1).strip())
-    own.append(st[-1] if st else None)
-    if e and st: st.pop()
-tgt=[None]*len(L)
-for i,o in enumerate(own):
-    if o:
-        for p,t in prefixes:
-            if o.startswith(p): tgt[i]=t;break
-        else: sys.exit('no mapping for owner: '+o)
-for a,b,t in spec.get('override',[]):
-    for i in range(a-1,b): tgt[i]=t
-prev=spec.get('first')
-for i in range(len(L)):
-    if tgt[i] is None: tgt[i]=prev
-    prev=tgt[i]
-# never cut inside a block comment: move the boundary back to where the comment opens
-inc=[False]*(len(L)+1); c=False
-STR=re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`')
-for i,l in enumerate(L):
-    inc[i]=c
-    x=l if c else re.sub(r'//.*','',STR.sub('""',l))
-    if c: x=x
-    for m in re.finditer(r'/\*|\*/',x):
-        if m.group()=='/*' and not c: c=True
-        elif m.group()=='*/' and c: c=False
-for i in range(1,len(L)):
-    if tgt[i]!=tgt[i-1] and inc[i]:
-        j=i
-        while j>0 and inc[j]: j-=1
-        for k in range(j,i): tgt[k]=tgt[i]
-name=os.path.basename(src)[:-3]
-out=collections.defaultdict(list); chunks=[]
-s=0
-for i in range(1,len(L)+1):
-    if i==len(L) or tgt[i]!=tgt[s]:
-        out[tgt[s]].append('\n'.join(L[s:i])); chunks.append((s+1,i,tgt[s])); s=i
-for t,parts in out.items():
-    d='parts/%s'%t; os.makedirs(d,exist_ok=True)
-    open('%s/%s-%s.js'%(d,order,name),'w',encoding='utf-8').write('\n'.join(parts))
-json.dump(chunks,open('manifest-%s.json'%name,'w'))
-for t,parts in sorted(out.items()): print(t,sum(p.count('\n')+1 for p in parts),'lines')
+spec=json.load(open(specf,encoding="utf-8"))
+lines=open(src,encoding="utf-8",newline="").read().split("\n")
+marker=re.compile(r"^\s*(?://|/\*|\*)\s*\[([^\]]+)\]\s+(start|end)\b")
+stack=[]; owners=[]
+ignore={(x["line"],x["marker"],x["type"]) for x in spec.get("ignore_events",[])}
+before=collections.defaultdict(list)
+for x in spec.get("close_before",[]): before[x["line"]].append(x["marker"])
+def close(m,n):
+ if not stack or stack[-1]!=m: raise SystemExit(f"{src}:{n}: expected {m}, got {stack[-1] if stack else '<empty>'}")
+ stack.pop()
+for n,line in enumerate(lines,1):
+ for m in before[n]: close(m,n)
+ x=marker.match(line)
+ if x:
+  m,k=x.group(1).strip(),x.group(2)
+  if (n,m,k) not in ignore:
+   if k=="start": stack.append(m)
+   else:
+    m=spec.get("end_aliases",{}).get(m,m)
+    if not stack:
+     if m not in spec.get("external_ends",[]): raise SystemExit(f"{src}:{n}: unmatched end {m}")
+    elif stack[-1]!=m: raise SystemExit(f"{src}:{n}: end {m} mismatches {stack[-1]}")
+    else: stack.pop()
+ owners.append(stack[-1] if stack else None)
+for m in spec.get("close_at_eof",[]): close(m,len(lines)+1)
+if stack: raise SystemExit(f"{src}: unclosed: {' > '.join(stack)}")
+prefixes=sorted(spec["map"].items(),key=lambda x:-len(x[0])); targets=[]
+for n,o in enumerate(owners,1):
+ t=next((v for p,v in prefixes if o and o.startswith(p)),None)
+ if o and t is None: raise SystemExit(f"{src}:{n}: unmapped owner {o}")
+ targets.append(t)
+allowed=set(spec["map"].values())|set(spec.get("extra_targets",[]))
+for a,b,t in spec.get("override",[]):
+ if a<1 or b<a or b>len(lines) or t not in allowed: raise SystemExit(f"{src}: invalid override {a}-{b} -> {t}")
+ targets[a-1:b]=[t]*(b-a+1)
+prev=spec.get("first")
+for i,t in enumerate(targets):
+ if t is None: targets[i]=prev
+ else: prev=t
+ if not targets[i]: raise SystemExit(f"{src}:{i+1}: no destination")
+# Reject any split boundary inside a block comment.
+state=False; comment_start=None; ranges=[]
+for i,line in enumerate(lines):
+ masked=re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'','""',line); pos=0
+ while pos<len(masked):
+  if not state:
+   j=masked.find("/*",pos)
+   if j<0: break
+   state=True; comment_start=i; pos=j+2
+  else:
+   j=masked.find("*/",pos)
+   if j<0: break
+   ranges.append((comment_start,i+1)); state=False; comment_start=None; pos=j+2
+if state: raise SystemExit(f"{src}: unterminated block comment")
+for a,b in ranges:
+ for boundary in range(a+1,b):
+  if targets[boundary]!=targets[boundary-1]:
+   dest=targets[b] if b<len(lines) else targets[boundary]
+   targets[a:boundary]=[dest]*(boundary-a)
+name=os.path.basename(src)[:-3]; outputs=collections.defaultdict(list); segments=[]
+for n,(line,t) in enumerate(zip(lines,targets),1):
+ outputs[t].append(line)
+ if segments and segments[-1]["target"]==t: segments[-1]["source_line_end"]=n
+ else: segments.append({"source_line_start":n,"source_line_end":n,"target":t})
+os.makedirs("parts",exist_ok=True)
+for t,chunk in outputs.items():
+ os.makedirs("parts/"+t,exist_ok=True); path=f"parts/{t}/{order}-{name}.js"; data="\n".join(chunk)
+ open(path,"w",encoding="utf-8",newline="").write(data)
+ if open(path,encoding="utf-8",newline="").read()!=data: raise SystemExit("write verification failed: "+path)
+if collections.Counter(lines)!=collections.Counter(x for chunk in outputs.values() for x in chunk): raise SystemExit("source/output line inventory mismatch")
+manifest={"source":src,"source_line_count":len(lines),"segments":segments,"outputs":{t:{"path":f"parts/{t}/{order}-{name}.js","line_count":len(c)} for t,c in sorted(outputs.items())}}
+json.dump(manifest,open(f"manifest-{name}.json","w",encoding="utf-8"),ensure_ascii=False,indent=2)
+print("\n".join(f"{t}: {len(c)} lines" for t,c in sorted(outputs.items())))
