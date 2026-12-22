@@ -32,7 +32,7 @@
 
 ### সবশেষে — Release metadata
 
-- [ ] **9. CSS duplication audit:** `index.html`-এ load হওয়া ২৬টি stylesheet-এর cross-file selector candidate-গুলো declaration, specificity, source order এবং `@media`/`@supports` context ধরে পর্যালোচনা করা। Repo-তে থাকা অতিরিক্ত `surah/surah.css` বর্তমানে `index.html`-এ load হয় না—এটিকে runtime audit-এর ২৬টির সঙ্গে মেশানো যাবে না। কেবল প্রমাণিত redundant declaration সরানো যাবে; scan-এর selector count-কে duplicate count বলা যাবে না।
+- [ ] **9. CSS duplication audit — final pass:** ২৬টি loaded stylesheet-এর remaining selector candidate-গুলো enclosing `@media`/`@supports` context, specificity এবং source order ধরে pairwise যাচাই করা; কেবল context-সহ একই কাজ করা redundant declaration প্রমাণিত হলে consolidate করা। আগের ৩টি intentional override ও base/shared-ui/reader layer-গুলোর override অক্ষত রাখতে হবে। Repo-র `surah/surah.css` runtime ২৬টির বাইরে।
 - [ ] **10.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা।
 - [ ] **11. Release-এর আগে full static validation চালানো: `npm test` এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization সবশেষে আবার করতে হবে।
 
