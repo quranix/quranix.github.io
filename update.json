@@ -214,7 +214,7 @@
     },
     {
       "url": "./src/doqx/doqx.js",
-      "bytes": 93095
+      "bytes": 93620
     },
     {
       "url": "./src/downloads/downloads.css",
@@ -294,11 +294,11 @@
     },
     {
       "url": "./src/library/library.css",
-      "bytes": 13409
+      "bytes": 15378
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 68560
+      "bytes": 72487
     },
     {
       "url": "./src/list-ui/list-ui.js",
@@ -306,7 +306,7 @@
     },
     {
       "url": "./src/more-menu/more-menu.js",
-      "bytes": 71560
+      "bytes": 71281
     },
     {
       "url": "./src/mushaf/mushaf.js",
@@ -318,7 +318,7 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 47928
+      "bytes": 48857
     },
     {
       "url": "./src/permissions/permissions.js",
@@ -473,7 +473,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12291098,
+  "size_bytes": 12298169,
   "manifest_version": 2,
   "platforms": {
     "browser": {
