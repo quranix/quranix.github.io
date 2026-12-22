@@ -374,3 +374,17 @@ git checkout -q
 3. README, docs, workflow ও script-এ পুরোনো `js/`/ `css/` path reference আছে কি না audit করে প্রয়োজনীয়গুলো update করা।
 4. `npm test`, Android web-bundle validation এবং browser smoke test চালিয়ে ফল নথিভুক্ত করা।
 5. সবশেষে প্রয়োজন হলে service-worker cache revision ও update manifest size মিলিয়ে দেখা; app version অকারণে পরিবর্তন নয়।
+
+
+---
+
+## Support-file cleanup (2026-12-22)
+
+বর্তমান restructuring সম্পন্ন হওয়ায় নিচের temporary planning artifacts সরানো হয়েছে। এগুলো runtime dependency ছিল না এবং বর্তমান source tree তৈরির পর আর execution বা maintenance workflow-তে ব্যবহৃত হচ্ছে না।
+
+- সরানো হয়েছে: `apps.json`, `core.json`, `features.json`, `library.json`, `quran-reader.json`, `quran.json`, `tracker.json` — এগুলো পুরোনো JS source-এর marker-to-topic mapping ও line override spec। প্রয়োজনীয় সিদ্ধান্ত, exception এবং ফলাফল এই plan-এর আগের audit/history অংশে রাখা আছে।
+- সরানো হয়েছে: `split.py` — এককালীন source splitter; পুরোনো root `js/` inputs আর নেই, তাই বর্তমান `src/`-এ এটি পুনরায় চালানো নিরাপদ বা প্রাসঙ্গিক নয়।
+- সরানো হয়েছে: `smoke.py` — restructuring-এর সময়কার Playwright smoke helper; বর্তমান app validation-এর authoritative test command নয়। ভবিষ্যৎ smoke test বর্তমান app structure ও test scripts অনুযায়ী করতে হবে।
+- সরানো হয়েছে: `Files not included.txt` — zip-এ অনুপস্থিত একটি temporary output-এর উল্লেখমাত্র; কোনো project source বা সিদ্ধান্ত নয়।
+
+**এখন `restructure/`-এ কেবল এই plan-টাই রাখা হয়েছে।** এটি historical planning record এবং current-state reference; এর পুরোনো line numbers বা split instructions দিয়ে live source regenerate/edit করা যাবে না।
