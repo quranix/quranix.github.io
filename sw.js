@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r29';
+const CACHE = 'quranix-v2.0.390-r30';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -31,6 +31,7 @@ const CORE_ASSETS = [
   './privacy.html',
   './manifest.json',
   './themes.json',
+  './src/styles/tokens.css',
   './src/styles/base.css',
   './src/quran-reader/quran-reader.css',
   './src/picker/picker.css',

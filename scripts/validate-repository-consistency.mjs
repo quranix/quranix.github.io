@@ -9,6 +9,7 @@ const fail = (message) => errors.push(message);
 const read = (file) => readFile(path.join(root, file), "utf8");
 
 const expectedStyles = [
+  "src/styles/tokens.css",
   "src/styles/base.css",
   "src/quran-reader/quran-reader.css",
   "src/picker/picker.css",

@@ -146,7 +146,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44090
+      "bytes": 44143
     },
     {
       "url": "./libs/pdf.min.mjs",
@@ -378,7 +378,11 @@
     },
     {
       "url": "./src/styles/base.css",
-      "bytes": 63075
+      "bytes": 52465
+    },
+    {
+      "url": "./src/styles/tokens.css",
+      "bytes": 10610
     },
     {
       "url": "./src/support/support.css",
@@ -438,14 +442,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 21316
+      "bytes": 21345
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12290261,
+  "size_bytes": 12290343,
   "manifest_version": 2,
   "platforms": {
     "browser": {

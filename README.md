@@ -98,7 +98,7 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 | `navigation`, `dialogs`, `picker`, `list-ui`, `accessibility` | পেজ বদল ও back, popup/sheet, সূরা-আয়াত picker, তালিকার উপাদান, keyboard সুবিধা |
 | `pwa` | Install, update, reset, file handling |
 | `utils`, `error-log`, `app-init` | সবার কাজের ছোট function, ত্রুটি লগ, চালুর কাজ (সবার শেষে) |
-| `styles` | `base.css`: font, theme variable, base style |
+| `styles` | `tokens.css`: font ও theme variable; `base.css`: global base UI |
 | `features` | `shared-ui.css`, `icon-map.css`, `features.css` (অবশিষ্ট responsive ও cross-feature overrides), `secondary.css` |
 
 ### `data/`
