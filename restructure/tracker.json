@@ -1,0 +1,12 @@
+{
+  "first": "tracker",
+  "map": {
+    "TRACKER-STORE": "tracker",
+    "TRACKER-BACKUP": "tracker",
+    "TRACKER": "tracker",
+    "ISLAH": "tracker"
+  },
+  "notes": [
+    "ISLAH remains in tracker for now; do not split it without checking shared tracker state and helpers."
+  ]
+}
