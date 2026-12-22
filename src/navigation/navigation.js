@@ -43,6 +43,10 @@ function renderHome(){
   qxSaveNav();
 
   if (mode === "home") return renderHomeDashboard();
+  if (mode === "study") return window.renderStudyHub();
+  if (mode === "prayerhub") return window.renderPrayerHub();
+  if (mode === "libraryhub") return window.renderLibraryHub();
+  if (mode === "settingshub") return window.renderSettingsHub();
   if (mode === "prayer") return renderPrayer();
   if (mode === "tasbih") return renderTasbih();
   if (mode === "dua") return renderDua();
@@ -64,7 +68,7 @@ function renderHome(){
 /* --- Prayer times, tasbih, dua --- */
 function qxNavHighlight(m){
   document.body.classList.toggle("quran-mode", m === "quran");
-  const isHome = m === "home";
+  const isHome = m === "quran";
   const homeButton = document.getElementById("navHome");
   if (homeButton) {
     homeButton.classList.toggle("on", isHome);
@@ -72,7 +76,7 @@ function qxNavHighlight(m){
     else homeButton.removeAttribute("aria-current");
   }
 
-  const moreModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","khatam","tracker","saved","hadith","hijri"];
+  const moreModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","khatam","tracker","saved","hadith","hijri","study","prayerhub","libraryhub","settingshub"];
   const isMorePage = moreModes.indexOf(m) !== -1 ||
     (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
   document.querySelectorAll("#nav button[data-m]").forEach(function(button){
@@ -103,6 +107,10 @@ function qxMainHeaderTitle(title){
 
   // The reader and all Quran tabs/sub-pages show the same top-level title.
   if (mode === "home") return "হোম";
+  if (mode === "study") return "স্টাডি";
+  if (mode === "prayerhub") return "নামাজ ও ক্যালেন্ডার";
+  if (mode === "libraryhub") return "লাইব্রেরি";
+  if (mode === "settingshub") return "সেটিংস";
   if (mode === "quran") return "আল-কুরআন";
   if (mode === "prayer") return "নামাজ";
   if (mode === "dua" || mode === "tasbih") return "দোয়া ও তাসবিহ";
@@ -113,7 +121,7 @@ function qxMainHeaderTitle(title){
   if (mode === "tracker") return "ট্র্যাকার";
   if (mode === "asma") return "৯৯ নাম";
   if (mode === "hijri") return "হিজরি ক্যালেন্ডার";
-  if (mode === "more") return clean || "সংগ্রহ";
+  if (mode === "more" || mode === "libraryhub") return clean || "লাইব্রেরি";
 
   // Inside a section under More, the header shows the section name.
   if (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[mode] && QX_SECTIONS[mode].title) {
