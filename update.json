@@ -5,18 +5,6 @@
       "bytes": 16424
     },
     {
-      "url": "./css/features.css",
-      "bytes": 177709
-    },
-    {
-      "url": "./css/library.css",
-      "bytes": 13409
-    },
-    {
-      "url": "./css/settings.css",
-      "bytes": 119544
-    },
-    {
       "url": "./data/district.js",
       "bytes": 29349
     },
@@ -241,6 +229,14 @@
       "bytes": 3837
     },
     {
+      "url": "./src/features/features.css",
+      "bytes": 125939
+    },
+    {
+      "url": "./src/features/secondary.css",
+      "bytes": 21693
+    },
+    {
       "url": "./src/gestures/gestures.js",
       "bytes": 24973
     },
@@ -259,6 +255,10 @@
     {
       "url": "./src/khatam-planner/khatam-planner.js",
       "bytes": 27174
+    },
+    {
+      "url": "./src/library/library.css",
+      "bytes": 13409
     },
     {
       "url": "./src/library/library.js",
@@ -289,6 +289,10 @@
       "bytes": 17794
     },
     {
+      "url": "./src/picker/picker.css",
+      "bytes": 9185
+    },
+    {
       "url": "./src/picker/picker.js",
       "bytes": 25245
     },
@@ -309,6 +313,10 @@
       "bytes": 7404
     },
     {
+      "url": "./src/quran-reader/quran-reader.css",
+      "bytes": 47280
+    },
+    {
       "url": "./src/quran-reader/quran-reader.js",
       "bytes": 72045
     },
@@ -325,8 +333,16 @@
       "bytes": 3100
     },
     {
+      "url": "./src/settings/settings.css",
+      "bytes": 30077
+    },
+    {
       "url": "./src/settings/settings.js",
       "bytes": 45388
+    },
+    {
+      "url": "./src/styles/base.css",
+      "bytes": 63079
     },
     {
       "url": "./src/surah-audio/surah-audio.js",
@@ -377,7 +393,7 @@
       "bytes": 3383
     }
   ],
-  "size_bytes": 12289577,
+  "size_bytes": 12289987,
   "manifest_version": 2,
   "platforms": {
     "browser": {
