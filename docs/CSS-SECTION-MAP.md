@@ -39,28 +39,28 @@
 - Do not merge each feature's early and late blocks into one new file: that would change their cascade position relative to shared UI and other features.
 - A future split may create separate *cascade-pass* files, loaded at the exact original positions, or extract a contiguous block without changing its relative position. The latter requires editing the stylesheet import list at the matching point.
 - The repeated topic sections are not automatically duplicate CSS. They are explicit later override passes.
-- The former final Prayer times, Hijri and Tracker pass (old lines 1213–1345) now lives in `src/features/features-tail-overrides.css`, immediately after `features.css`.
-- The former Asma-ul-Husna/Dua/Learn block plus later Hadith/topics/dictionary overrides (old lines 1347–1462) now lives in `src/features/features-asma-dua-pass.css`.
-- The final Settings responsive block (old lines 1463–1474) now lives in `src/features/features-hadith-settings-pass.css`.
+- The former final Prayer times, Hijri and Tracker pass (old lines 1213–1345) now lives in `src/styles/legacy/features-tail-overrides.css`, immediately after `features.css`.
+- The former Asma-ul-Husna/Dua/Learn block plus later Hadith/topics/dictionary overrides (old lines 1347–1462) now lives in `src/styles/legacy/features-asma-dua-pass.css`.
+- The final Settings responsive block (old lines 1463–1474) now lives in `src/styles/legacy/features-hadith-settings-pass.css`.
 - Both pass files are loaded immediately after the remaining `features.css`, in their original source order and before `features-shared-final.css`. The extracted source slices were moved verbatim.
 - Remaining `features.css` sections and `base.css` still need further safe extraction. Browser/PWA/APK visual regression is not yet complete.
 
-## `src/features/features-tail-overrides.css` — 134 lines (header included)
+## `src/styles/legacy/features-tail-overrides.css` — 134 lines (header included)
 
 - Holds the original final Prayer times, Hijri calendar and Tracker cascade pass.
 - Must load immediately after `features.css`, before all later feature passes.
 
-## `src/features/features-asma-dua-pass.css` — 117 lines (header included)
+## `src/styles/legacy/features-asma-dua-pass.css` — 117 lines (header included)
 
 - Holds the original Asma-ul-Husna, Dua, Learn, Hadith, topics and dictionary cascade pass.
 - Must load immediately after the remaining `features.css` and before `features-hadith-settings-pass.css`.
 
-## `src/features/features-hadith-settings-pass.css` — 14 lines (header included)
+## `src/styles/legacy/features-hadith-settings-pass.css` — 14 lines (header included)
 
 - Holds the original final Settings responsive override block.
 - Must load immediately after `features-asma-dua-pass.css` and before `features-shared-final.css`.
 
-## `src/features/features-shared-final.css` — 59 lines
+## `src/styles/legacy/features-shared-final.css` — 59 lines
 
 - Contains the exact former final shared-UI cascade pass from `features.css` (including its final responsive fixes).
 - Must remain loaded immediately after `features.css`; moving it later would change its order relative to the topic/final override layers.

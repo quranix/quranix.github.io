@@ -65,7 +65,7 @@ function playAdhanTone(type){
 }
 
 /* A single list of what the device/browser supports. It only checks; it does not enable anything.
-   Permission state is separate: window.qxPermissions.status(...) (src/permissions/permissions.js). */
+   Permission state is separate: window.qxPermissions.status(...) (src/core/permissions.js). */
 function qxCapabilities(){
   return {
     notifications: "Notification" in window,

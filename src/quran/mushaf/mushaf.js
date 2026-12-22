@@ -4,7 +4,7 @@
   const style = document.createElement("style");
   style.id = "qx-mushaf-styles";
   style.textContent = [
-    "/* Quranix Mushaf styles — injected by src/mushaf/mushaf.js */",
+    "/* Quranix Mushaf styles — injected by src/quran/mushaf/mushaf.js */",
     ".qx-mushaf-overlay{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;width:100%;height:100dvh;min-height:0;background:var(--qx-bg);color:var(--qx-text-color);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}",
     "body.qx-mushaf-open>header,body.qx-mushaf-open>#nav{display:none}",
     ".qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-header,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-toolbar,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-status,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-navigation{display:none}",

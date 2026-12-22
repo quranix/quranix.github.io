@@ -1,5 +1,5 @@
 /* Document viewer for PDF, TXT and Markdown files, plus a TXT/Markdown editor.
- * Lazy-loaded by src/pwa/pwa.js; not listed in index.html. Exposes only window.QXDoc. Edit rules: see README.md. */
+ * Lazy-loaded by src/core/pwa.js; not listed in index.html. Exposes only window.QXDoc. Edit rules: see README.md. */
 (function(){
 "use strict";
 
@@ -1292,7 +1292,7 @@ function createEditor(shell, opts){
 /* [DOQX-EDITOR] end */
 
 /* [DOQX-LIBRARY] start */
-/* Optional bridge to the app's Library (src/pwa/pwa.js). ctx.library is an adapter with:
+/* Optional bridge to the app's Library (src/core/pwa.js). ctx.library is an adapter with:
      restore()                      -> { scrollTop, page }   saved reading position
      saveProgress(percent, extra)   -> remembers progress (extra: { scrollTop, total, page })
      bookmarks() / addBookmark(pos, label) / removeBookmark(id)

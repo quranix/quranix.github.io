@@ -593,7 +593,7 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       const note=document.createElement("div");
       note.className="pp-mini";
       note.style.marginTop="8px";
-      note.textContent="Google Cloud Console থেকে Web OAuth Client ID তৈরি করে src/cloud-sync/cloud-sync.js-এর GOOGLE-CLOUD-CONFIG অংশে বসাতে হবে। কোনো Client Secret এখানে রাখা যাবে না।";
+      note.textContent="Google Cloud Console থেকে Web OAuth Client ID তৈরি করে src/library/cloud-sync/cloud-sync.js-এর GOOGLE-CLOUD-CONFIG অংশে বসাতে হবে। কোনো Client Secret এখানে রাখা যাবে না।";
       container.appendChild(note);
     }
   }

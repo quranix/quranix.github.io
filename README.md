@@ -136,8 +136,8 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 3. `src/styles/base-search.css`
 4. `src/styles/base-components.css`
 5. `src/styles/base-responsive.css`
-6. `src/quran-reader/quran-reader.css`
-7. `src/picker/picker.css`
+6. `src/quran/quran-reader/quran-reader.css`
+7. `src/ui/picker.css`
 8. `src/features/shared-ui.css`
 9. `src/features/icon-map.css`
 10. `src/prayer-calendar/prayer-times/prayer-times.css`
@@ -148,8 +148,8 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 15. `src/quran/topics-dictionary/topics-dictionary.css`
 16. `src/settings/settings-panel.css`
 17. `src/home/dashboard-editor.css`
-18. `src/downloads/downloads.css`
-19. `src/support/support.css`
+18. `src/library/downloads/downloads.css`
+19. `src/ui/support.css`
 20. `src/features/features.css`
 21. `src/home/home-early-pass.css`
 22. `src/prayer-calendar/prayer-times/prayer-times-early-pass.css`
@@ -158,15 +158,15 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 25. `src/quran/topics-dictionary/topics-dictionary-early-pass.css`
 26. `src/settings/settings-early-pass.css`
 27. `src/home/dashboard-editor-early-pass.css`
-28. `src/features/features-shared-second-pass.css`
+28. `src/styles/legacy/features-shared-second-pass.css`
 29. `src/quran/ayah-audio/ayah-audio.css`
 30. `src/home/home-late-pass.css`
-31. `src/features/features-tail-overrides.css`
-32. `src/features/features-asma-dua-pass.css`
-33. `src/features/features-hadith-settings-pass.css`
-34. `src/features/features-shared-final.css`
-35. `src/features/features-topic-overrides.css`
-36. `src/features/features-final-overrides.css`
+31. `src/styles/legacy/features-tail-overrides.css`
+32. `src/styles/legacy/features-asma-dua-pass.css`
+33. `src/styles/legacy/features-hadith-settings-pass.css`
+34. `src/styles/legacy/features-shared-final.css`
+35. `src/styles/legacy/features-topic-overrides.css`
+36. `src/styles/legacy/features-final-overrides.css`
 37. `src/prayer-calendar/reminders/reminders.css`
 38. `src/settings/settings.css`
 39. `src/features/secondary.css`
@@ -177,52 +177,52 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 1. `quran-data.js`
 2. `data/topics-dictionary.js`
 3. `data/district.js`
-4. `src/error-log/error-log.js`
-5. `src/utils/utils.js`
-6. `src/picker/picker.js`
-7. `src/dialogs/dialogs.js`
-8. `src/list-ui/list-ui.js`
-9. `src/accessibility/accessibility.js`
-10. `src/themes/themes.js`
-11. `src/permissions/permissions.js`
-12. `src/quran-reader/quran-reader.js`
+4. `src/core/error-log.js`
+5. `src/core/utils.js`
+6. `src/ui/picker.js`
+7. `src/ui/dialogs.js`
+8. `src/ui/list-ui.js`
+9. `src/ui/accessibility.js`
+10. `src/settings/themes.js`
+11. `src/core/permissions.js`
+12. `src/quran/quran-reader/quran-reader.js`
 13. `src/navigation/navigation.js`
 14. `src/settings/settings.js`
-15. `src/gestures/gestures.js`
-16. `src/tafsir/tafsir-pages.js`
-17. `src/tafsir/tafsir.js`
-18. `src/downloads/downloads.js`
+15. `src/ui/gestures.js`
+16. `src/quran/tafsir/tafsir-pages.js`
+17. `src/quran/tafsir/tafsir.js`
+18. `src/library/downloads/downloads.js`
 19. `src/study/hadith/hadith.js`
 20. `src/library/tracker/tracker.js`
-21. `src/asma-ul-husna/asma-ul-husna.js`
+21. `src/quran/asma-ul-husna/asma-ul-husna.js`
 22. `src/quran/ayah-audio/ayah-audio.js`
-23. `src/ayah-cards/ayah-cards.js`
-24. `src/tajweed/tajweed.js`
-25. `src/word-by-word/word-by-word.js`
-26. `src/hifz/hifz.js`
+23. `src/quran/ayah-cards/ayah-cards.js`
+24. `src/quran/tajweed/tajweed.js`
+25. `src/quran/word-by-word/word-by-word.js`
+26. `src/quran/hifz/hifz.js`
 27. `src/quran/topics-dictionary/topics-dictionary.js`
-28. `src/surah-audio/surah-audio.js`
-29. `src/mushaf/mushaf.js`
+28. `src/quran/surah-audio/surah-audio.js`
+29. `src/quran/mushaf/mushaf.js`
 30. `src/prayer-calendar/prayer-times/prayer-times.js`
-31. `src/prayer-learn/prayer-learn.js`
+31. `src/prayer-calendar/prayer-learn/prayer-learn.js`
 32. `src/prayer-calendar/qibla/qibla.js`
 33. `src/prayer-calendar/reminders/reminders.js`
 34. `src/prayer-calendar/hijri-calendar/hijri-calendar.js`
 35. `src/prayer-calendar/tasbih/tasbih.js`
 36. `src/prayer-calendar/dua/dua.js`
-37. `src/khatam-planner/khatam-planner.js`
+37. `src/library/khatam-planner/khatam-planner.js`
 38. `src/home/home.js`
-39. `src/my-space/my-space.js`
-40. `src/saved/saved.js`
-41. `src/search/search.js`
-42. `src/backup-restore/backup-restore.js`
-43. `src/pwa/pwa.js`
+39. `src/library/my-space/my-space.js`
+40. `src/library/saved/saved.js`
+41. `src/ui/search.js`
+42. `src/library/backup-restore/backup-restore.js`
+43. `src/core/pwa.js`
 44. `src/library/library.js`
-45. `src/more-menu/more-menu.js`
-46. `src/cloud-sync/cloud-sync.js`
-47. `src/app-init/app-init.js`
+45. `src/ui/more-menu.js`
+46. `src/library/cloud-sync/cloud-sync.js`
+47. `src/core/app-init.js`
 
-`src/study/document-reader/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `src/pwa/pwa.js` (`qxLoadDocs`) এটি লোড করে।
+`src/study/document-reader/doqx.js` এই তালিকায় নেই। PDF, TXT বা MD ফাইল খোলার সময় `src/core/pwa.js` (`qxLoadDocs`) এটি লোড করে।
 
 ## Data & Content Sources
 
@@ -274,10 +274,10 @@ Browser-এর Network Information API সর্বত্র সমর্থি�
 * **CSS path:** `url()` ধরা হয় CSS ফাইলের নিজের ফোল্ডার থেকে। `src/<বিষয়>/` থেকে font-এর পথ `../../fonts/...`; `npm test` ভাঙা path ধরে।
 * **`src/styles/base.css`:** `:root` block তিনটা ইচ্ছা করেই আলাদা; মাঝখানে `[data-theme]` rule আছে, তাই ক্রম বদলাবেন না। Fallback আছে কিন্তু CSS-এ সংজ্ঞা নেই এমন variable: `--qx-muted-color`, `--qx-soft-bg`, `--qx-light-mint-2`, `--qx-top-bar`।
 * **CSS cascade:** Settings panel-এর CSS `src/settings/settings.css`-এ। কিছু selector একাধিক ফাইলে আছে; সমান specificity-তে পরে লোড হওয়া ফাইল জেতে, তাই বদলানোর আগে সব CSS ফাইলে খুঁজুন। `src/features/features.css` ও পরের দুই override layer-এ `.hero`-সহ repeated selector আছে; মাঝে landscape `@media` থাকায় একসাথে করলে cascade বদলে যায়।
-* **Breakpoint:** শুধু এই মান চলবে: `max-width` ৩৬০, ৪২০, ৫৯৯; `min-width` ৬০০, ৯০০ ও ১২০০ (মাউসওয়ালা PC সাইডবার); `max-height` ৪৮০ (landscape)। `src/picker/picker.js`-এর `(max-width: 899px)` CSS-এর `min-width:900px`-এর সঙ্গে মেলে। নতুন মান যোগ করবেন না, এগুলোর একটা বেছে নিন।
-* **`src/downloads/downloads.js` ও `src/mushaf/mushaf.js`:** দুটো ফাইলই নিজের CSS JS থেকে `<style>` হিসেবে বসায়। `mushaf.js`-এর CSS-এ একই selector একাধিকবার আছে (পরের ব্লক আগেরটাকে override করে); নতুন rule যোগ না করে আগের rule edit করুন।
+* **Breakpoint:** শুধু এই মান চলবে: `max-width` ৩৬০, ৪২০, ৫৯৯; `min-width` ৬০০, ৯০০ ও ১২০০ (মাউসওয়ালা PC সাইডবার); `max-height` ৪৮০ (landscape)। `src/ui/picker.js`-এর `(max-width: 899px)` CSS-এর `min-width:900px`-এর সঙ্গে মেলে। নতুন মান যোগ করবেন না, এগুলোর একটা বেছে নিন।
+* **`src/library/downloads/downloads.js` ও `src/quran/mushaf/mushaf.js`:** দুটো ফাইলই নিজের CSS JS থেকে `<style>` হিসেবে বসায়। `mushaf.js`-এর CSS-এ একই selector একাধিকবার আছে (পরের ব্লক আগেরটাকে override করে); নতুন rule যোগ না করে আগের rule edit করুন।
 * **`src/study/document-reader/doqx.js`:** শুধু `window.QXDoc` প্রকাশ করে: `open({ file, handle, kind, library })`, `kinds`, `hasUnsaved()`, `version`; বাকি সব একটা IIFE-র ভেতরে। CSS শুধু `[DOQX-STYLES]`-এ থাকে, `<head>`-এ একবার বসে, `!important` নয়। Markdown শুধু DOM node ও `textContent` দিয়ে বানানো হয়; এই ফাইলে `innerHTML` ব্যবহার করবেন না। অফলাইনে প্রথমবার PDF খুলতে হলে `libs/`-এর ফাইলগুলো `sw.js`-এর asset তালিকায় থাকতে হবে।
-* **`src/study/hadith/hadith.js`:** ছোট সংকলনের package key: `nawawi`, `qudsi`, `short`, `masnun`, `shamail`। এর অনুবাদ-সেটিং function (`qxOpenHadithDisplaySettings`, `qxApplyHadithDisplay`) থাকে `src/ayah-cards/ayah-cards.js`-এ।
+* **`src/study/hadith/hadith.js`:** ছোট সংকলনের package key: `nawawi`, `qudsi`, `short`, `masnun`, `shamail`। এর অনুবাদ-সেটিং function (`qxOpenHadithDisplaySettings`, `qxApplyHadithDisplay`) থাকে `src/quran/ayah-cards/ayah-cards.js`-এ।
 * **`data/topics-dictionary.js`:** `QX_TOPICS`-এর ক্রমই serial; `QX_DICT150`-এর প্রতি সারিতে ৮টা আইটেম।
 * **`data/tafsir-groups.js`:** `"a-b"` = a থেকে b একটাই গুচ্ছ, `"a~b"` = প্রতিটা আয়াত আলাদা অংশ, `"a"` = একটা আয়াত। উৎস: spa5k/tafsir_api v1.2.3।
 
