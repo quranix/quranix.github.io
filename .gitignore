@@ -29,3 +29,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+android/.kotlin/
+android/app/src/main/assets/public/
+audit.json

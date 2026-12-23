@@ -1287,7 +1287,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     setProgress(job, 'মদিনা মুসহাফের টেক্সট সংরক্ষণ হচ্ছে');
 
     await waitIfPaused(job);
-    var fontResponse = await fetch('./fonts/digitalkhatt-new-madina-vf.woff2', { cache: 'no-store' });
+    var fontResponse = await fetch('./assets/fonts/digitalkhatt-new-madina-vf.woff2', { cache: 'no-store' });
     if (!fontResponse.ok) throw new Error('মদিনা মুসহাফের ফন্ট পাওয়া যায়নি');
     var fontBlob = await fontResponse.blob();
     if (!fontBlob || fontBlob.size < 1000) throw new Error('মদিনা মুসহাফের ফন্ট ফাইল অসম্পূর্ণ');
@@ -2704,7 +2704,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       if (savedFont instanceof Blob && savedFont.size > 1000) return savedFont;
       // Fetch the font temporarily for online reading; it is not saved to IndexedDB.
       try {
-        var response = await fetch('./fonts/digitalkhatt-new-madina-vf.woff2', { cache: 'no-store' });
+        var response = await fetch('./assets/fonts/digitalkhatt-new-madina-vf.woff2', { cache: 'no-store' });
         if (!response.ok) return null;
         var fontBlob = await response.blob();
         if (!fontBlob || fontBlob.size < 1000) return null;

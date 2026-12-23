@@ -1,11 +1,11 @@
 # বিভাগের ছবি — AI-সৃষ্ট ছবির রেকর্ড
 
-`images/divisions/`-এর ছবিগুলো AI tool দিয়ে তৈরি। মোটামুটি ৮০% Meta AI, বাকি Gemini (মালিকের বক্তব্য)।
+`assets/images/divisions/`-এর ছবিগুলো AI tool দিয়ে তৈরি। মোটামুটি ৮০% Meta AI, বাকি Gemini (মালিকের বক্তব্য)।
 
 - ছবিগুলো নামাজ পাতার হিরোতে দেখায় (`getDivisionImage()`), সঙ্গে "AI দিয়ে তৈরি ছবি" লেখা থাকে।
 - repo-তে যোগ হয়েছে commit `fd26d73`-এ (২০২৬-১২-২১)।
 - প্রতিটি ছবির tool, তৈরির তারিখ ও prompt নিচে লিখুন; prompt না থাকলে ফাঁকা থাকবে।
-- SHA-256: `sha256sum images/divisions/*.webp` চালিয়ে বসান।
+- SHA-256: `sha256sum assets/images/divisions/*.webp` চালিয়ে বসান।
 
 | ফাইল | বিভাগ | Tool (Meta AI / Gemini) | তারিখ | Prompt | SHA-256 |
 |---|---|---|---|---|---|

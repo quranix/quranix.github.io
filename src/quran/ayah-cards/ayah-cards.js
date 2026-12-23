@@ -115,7 +115,7 @@ window.qxOpenHadithDisplaySettings = function(){
 
 
 
-/* Icon helper: names starting with i_ come from the Islamic icon font (fonts/islamic-icons.ttf); all others are Material Symbols icons. */
+/* Icon helper: names starting with i_ come from the Islamic icon font (assets/fonts/islamic-icons.ttf); all others are Material Symbols icons. */
 function qxTopicSortOnly(){
   // Sorting applies only to the topics and dictionary tabs.
   try{
@@ -360,7 +360,7 @@ window.openAyahCard = function(label, ar, bn){
   ];
   var state={theme:0, aspect:'4:5', showBn:true, showRef:true};
   var watermark=new Image();
-  watermark.src='icons/icon-192x192.png';
+  watermark.src='assets/icons/icon-192x192.png';
   var ov=document.createElement('div'); ov.className='ac-ov';
   var box=document.createElement('div'); box.className='ac-box';
   box.innerHTML='<div class="ac-head"><span>{{image}} আয়াতের ছবি</span><button id="acClose">{{close}}</button></div>'

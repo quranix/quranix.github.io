@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://quranix.github.io';
-const IMAGE = SITE + '/icons/icon-512x512.png';
+const IMAGE = SITE + '/assets/icons/icon-512x512.png';
 const LONG_SURAH = 100; // longer surahs show only the first PREVIEW ayahs
 const PREVIEW = 10;
 // Page title. Turn this on only after the Bengali translation is cleared for publishing (roadmap Task 2).
@@ -83,8 +83,8 @@ function head({ title, desc, ogDesc, canon, extra }) {
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="${canon}">
 <meta name="theme-color" content="#0F766E">
-<link rel="icon" href="/icons/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/assets/icons/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <meta property="og:site_name" content="Quranix">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:type" content="website">
@@ -108,7 +108,7 @@ ${JSON.stringify(extra, null, 2)}
 `;
 }
 
-const TOP = '<header class="top"><a href="/"><img src="/icons/icon-192x192.png" alt="" width="32" height="32"><span>Quranix বাংলা কুরআন</span></a></header>';
+const TOP = '<header class="top"><a href="/"><img src="/assets/icons/icon-192x192.png" alt="" width="32" height="32"><span>Quranix বাংলা কুরআন</span></a></header>';
 
 function crumbs(items) {
   return { '@type': 'BreadcrumbList', itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: c[1] })) };

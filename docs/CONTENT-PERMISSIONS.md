@@ -22,17 +22,17 @@
 | Content | Where | Source | Status | Proof |
 |---|---|---|---|---|
 | Mushaf text (Indo-Pak, Madinah) | `data/mushaf-*.json` | DigitalKhatt (MIT) | ✅ | `docs/licence/DigitalKhatt-MIT-LICENSE.txt` |
-| DigitalKhatt fonts (২টি) | `fonts/` | DigitalKhatt (OFL) | ✅ | `DigitalKhatt-*-OFL.txt` |
-| Noto Naskh Arabic | `fonts/` | Google Fonts (OFL) | ✅ | `OFL-NotoNaskhArabic.txt` |
-| Scheherazade New | `fonts/` | SIL (OFL) | ✅ | `OFL-Scheherazade-New.txt` |
-| Tiro Bangla | `fonts/` | OFL | ✅ | `OFL-Tiro-Bangla.txt` |
-| NooreHuda | `fonts/noorehuda.ttf` | Noor-e-Hidayat (ওয়েবসাইটে "free", acknowledgement চায়) | ⚠️ | `NooreHuda-source-notice.txt` (লিখিত license নয়) |
-| Amiri Quran | `fonts/` | Amiri Quran Project Authors (OFL 1.1) | ✅ | `OFL-Amiri-Quran.txt` |
-| Hind Siliguri | `fonts/` | Indian Type Foundry (OFL 1.1) | ✅ | `OFL.txt` (এটি Hind Siliguri-র) |
-| Noto Serif Bengali | `fonts/` | Noto Project Authors (OFL 1.1) | ✅ | `OFL-NotoSerifBengali.txt` |
-| Kalpurush | `fonts/kalpurush.ttf` (মূল, অপরিবর্তিত TTF) | Tanbin Islam Siyam, OmicronLab (OFL 1.1, Reserved Font Name "Kalpurush") | ✅ | `OFL-Kalpurush.txt` |
-| Material Symbols | `fonts/` | Google (Apache-2.0) | ✅ | `LICENSE-Apache-2.0.txt` |
-| islamic-icons (বদলানো কপি) | `fonts/islamic-icons.ttf` | Ramazan Erbasaran (BSD-2-Clause), কিছু আইকন Nureddin Haji-র Islamicons (MIT) | ✅ | `IslamicIcons-BSD-2-Clause.txt`, `Islamicons-MIT.txt`; উৎস: erbasaran/flutter_islamic_icons |
+| DigitalKhatt fonts (২টি) | `assets/fonts/` | DigitalKhatt (OFL) | ✅ | `DigitalKhatt-*-OFL.txt` |
+| Noto Naskh Arabic | `assets/fonts/` | Google Fonts (OFL) | ✅ | `OFL-NotoNaskhArabic.txt` |
+| Scheherazade New | `assets/fonts/` | SIL (OFL) | ✅ | `OFL-Scheherazade-New.txt` |
+| Tiro Bangla | `assets/fonts/` | OFL | ✅ | `OFL-Tiro-Bangla.txt` |
+| NooreHuda | `assets/fonts/noorehuda.ttf` | Noor-e-Hidayat (ওয়েবসাইটে "free", acknowledgement চায়) | ⚠️ | `NooreHuda-source-notice.txt` (লিখিত license নয়) |
+| Amiri Quran | `assets/fonts/` | Amiri Quran Project Authors (OFL 1.1) | ✅ | `OFL-Amiri-Quran.txt` |
+| Hind Siliguri | `assets/fonts/` | Indian Type Foundry (OFL 1.1) | ✅ | `OFL.txt` (এটি Hind Siliguri-র) |
+| Noto Serif Bengali | `assets/fonts/` | Noto Project Authors (OFL 1.1) | ✅ | `OFL-NotoSerifBengali.txt` |
+| Kalpurush | `assets/fonts/kalpurush.ttf` (মূল, অপরিবর্তিত TTF) | Tanbin Islam Siyam, OmicronLab (OFL 1.1, Reserved Font Name "Kalpurush") | ✅ | `OFL-Kalpurush.txt` |
+| Material Symbols | `assets/fonts/` | Google (Apache-2.0) | ✅ | `LICENSE-Apache-2.0.txt` |
+| islamic-icons (বদলানো কপি) | `assets/fonts/islamic-icons.ttf` | Ramazan Erbasaran (BSD-2-Clause), কিছু আইকন Nureddin Haji-র Islamicons (MIT) | ✅ | `IslamicIcons-BSD-2-Clause.txt`, `Islamicons-MIT.txt`; উৎস: erbasaran/flutter_islamic_icons |
 
 ## C. Audio ও ছবি
 
@@ -40,7 +40,7 @@
 |---|---|---|---|---|---|
 | আয়াত তেলাওয়াত | runtime | everyayah.com | online stream/download | ⚠️ | শর্ত ও reciter-wise credit দেখা |
 | বাংলা পূর্ণ সূরা অডিও (১১৪টি mp3, ~649 MB) | `audio/` | **অজানা।** মালিকের ফোন/storage থেকে এসেছে; ফাইলের ID3-তে artist, album, copyright কিছু নেই, শুধু একটি সাধারণ cover image (২০১৯) | repo-তে আছে (repo public হলে প্রকাশ্য), APK-তে নেই, app থেকে download হয় | ❌ | উৎস খুঁজে বের করা (নিচে দেখুন); না পেলে প্রকাশের আগে সরানো বা বদলানো |
-| বিভাগের ছবি (৮টি webp, AI-generated) | `images/divisions/` | Meta AI ও Gemini দিয়ে তৈরি (মালিকের বক্তব্য) | repo ও APK দুটোতেই আছে; হিরোতে "AI দিয়ে তৈরি ছবি" লেখা | ⚠️ | কোন ছবি কোন tool-এর, তারিখ ও prompt লিখে রাখা; দুই tool-এর terms যাচাই (`docs/AI-IMAGES.md`) |
+| বিভাগের ছবি (৮টি webp, AI-generated) | `assets/images/divisions/` | Meta AI ও Gemini দিয়ে তৈরি (মালিকের বক্তব্য) | repo ও APK দুটোতেই আছে; হিরোতে "AI দিয়ে তৈরি ছবি" লেখা | ⚠️ | কোন ছবি কোন tool-এর, তারিখ ও prompt লিখে রাখা; দুই tool-এর terms যাচাই (`docs/AI-IMAGES.md`) |
 
 ## প্রথমে কোনটা
 

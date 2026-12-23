@@ -16,10 +16,10 @@ const files = [
 const folders = [
   'src',
   'data',
-  'fonts',
-  'icons',
-  'images',
-  'libs',
+  'assets/fonts',
+  'assets/icons',
+  'assets/images',
+  'assets/libs',
 ];
 
 await rm(output, { recursive: true, force: true });
@@ -59,8 +59,8 @@ await rm(join(output, 'data', 'surah-intros.json'), { force: true });
 // Decompress IndoPak SVG frames when compressed sources exist.
 // If a plain SVG is already present, keep it unchanged.
 for (const name of ['plain', 'star']) {
-  const source = join(output, 'images', `mushaf-indopak-${name}.svg.gz`);
-  const destination = join(output, 'images', `mushaf-indopak-${name}.svg`);
+  const source = join(output, 'assets', 'images', `mushaf-indopak-${name}.svg.gz`);
+  const destination = join(output, 'assets', 'images', `mushaf-indopak-${name}.svg`);
 
   let hasCompressedSource = true;
 

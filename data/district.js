@@ -85,14 +85,14 @@ const BD_THANAS = {
 
 /* [BD_DIVISION_IMAGES] start — one illustration per division; bundled in the app, so it works offline */
 const BD_DIVISION_IMAGES = {
-  "ঢাকা": "images/divisions/dhaka.webp",
-  "চট্টগ্রাম": "images/divisions/chattogram.webp",
-  "রাজশাহী": "images/divisions/rajshahi.webp",
-  "খুলনা": "images/divisions/khulna.webp",
-  "বরিশাল": "images/divisions/barishal.webp",
-  "সিলেট": "images/divisions/sylhet.webp",
-  "রংপুর": "images/divisions/rangpur.webp",
-  "ময়মনসিংহ": "images/divisions/mymensingh.webp"
+  "ঢাকা": "assets/images/divisions/dhaka.webp",
+  "চট্টগ্রাম": "assets/images/divisions/chattogram.webp",
+  "রাজশাহী": "assets/images/divisions/rajshahi.webp",
+  "খুলনা": "assets/images/divisions/khulna.webp",
+  "বরিশাল": "assets/images/divisions/barishal.webp",
+  "সিলেট": "assets/images/divisions/sylhet.webp",
+  "রংপুর": "assets/images/divisions/rangpur.webp",
+  "ময়মনসিংহ": "assets/images/divisions/mymensingh.webp"
 };
 /* [BD_DIVISION_IMAGES] end */
 

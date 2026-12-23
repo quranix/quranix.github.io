@@ -31,7 +31,7 @@
 - Service Worker core assets install-এর সময় cache হয়; lazy assets প্রথম ব্যবহারে cache হয়।
 - Full-surah audio আলাদা quranix-full-surah-audio-v1 cache ব্যবহার করে; audio files Android APK-তে bundle করা হয় না। User download আলাদাভাবে পরিচালিত হয়।
 - Hadith chapter data data/hadith/<collection>/-এ; Android preparation bundle থেকে এই data বাদ দেয়। Offline use-এর জন্য existing package/download path পরীক্ষা করতে হবে।
-- Division images images/divisions/-এ (৮টি); Android bundle-এ থাকে।
+- Division images assets/images/divisions/-এ (৮টি); Android bundle-এ থাকে।
 - Indo-Pak Mushaf data/font lazy assets।
 - Madina Mushaf data/font user download করলে quranix-content IndexedDB store-এ রাখা হয়।
 - Tafsir data flow: cache → local downloaded package → CDN fallback।
