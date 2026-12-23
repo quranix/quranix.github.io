@@ -310,6 +310,7 @@ function renderTafsirPage(){
   const bookWrap = document.createElement("div");
   bookWrap.className = "qx-tfp-head-book";
   const bookSel = document.createElement("select");
+  bookSel.className = "qx-tfp-book-select";
   bookSel.setAttribute("aria-label", "তাফসির");
   bookWrap.appendChild(bookSel);
   document.getElementById("title").after(bookWrap);
