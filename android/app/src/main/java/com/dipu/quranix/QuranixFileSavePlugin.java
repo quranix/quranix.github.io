@@ -72,6 +72,7 @@ public class QuranixFileSavePlugin extends Plugin {
         return file;
     }
 
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
     private void saveWithMediaStore(File source, String name, String mime) throws Exception {
         ContentResolver resolver = getContext().getContentResolver();
         ContentValues values = new ContentValues();
