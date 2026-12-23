@@ -9,6 +9,7 @@ const output = join(root, 'www');
 const files = [
   'index.html',
   'manifest.json',
+  'privacy.html',
   'sw.js',
   'themes.json'
 ];

@@ -23,7 +23,7 @@
 }
 
 .qx-home-hero-date {
-  font-size: var(--qx-fs-xs);
+  font-size: calc(var(--qx-fs-xs) * .9);
   color: var(--qx-meta-color);
 }
 

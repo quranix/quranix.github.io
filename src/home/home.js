@@ -251,10 +251,22 @@ function qxPageTools(page, groups, onChange){
 // [PAGE-TOOLS: grid/list + card show/hide sheet] end
 // [PAGE: Home Dashboard] start
 // Home hero: resume reading or listening, whichever was last, with live date and time
+// Bangla day part for the 12-hour clock
+function qxHomeDayPart(h){
+  if(h >= 4 && h < 6) return "ভোর";
+  if(h >= 6 && h < 12) return "সকাল";
+  if(h >= 12 && h < 15) return "দুপুর";
+  if(h >= 15 && h < 18) return "বিকাল";
+  if(h >= 18 && h < 20) return "সন্ধ্যা";
+  return "রাত";
+}
 function qxHomeNowText(){
-  const d = new Date();
-  return d.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) +
-    " · " + d.toLocaleTimeString("en-US", {hour:"2-digit", minute:"2-digit", hour12:true});
+  const d = new Date(), h = d.getHours();
+  const months = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  const days = ["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+  const time = (h % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0");
+  return toBn(d.getDate()) + " " + months[d.getMonth()] + ", " + days[d.getDay()] +
+    " · " + qxHomeDayPart(h) + " " + toBn(time) + "টা";
 }
 function qxHomeClockTick(){
   if(document.hidden) return;
@@ -297,9 +309,9 @@ function qxHomeHero(){
 
   const hero = mk("section", "qx-home-hero");
   const tx = mk("div", "qx-home-hero-tx");
-  tx.appendChild(mk("small", "qx-home-hero-date", qxHomeNowText()));
   tx.appendChild(mk("b", "", title));
   tx.appendChild(mk("span", "qx-home-hero-sub", sub));
+  tx.appendChild(mk("small", "qx-home-hero-date", qxHomeNowText()));
   const btn = mk("button", "qx-home-hero-btn");
   btn.type = "button";
   btn.setAttribute("aria-label", title);

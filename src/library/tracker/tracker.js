@@ -749,7 +749,8 @@ function trkOpenSettings(root){
     var g3=group('আরও');
     link(g3,'হোম কার্ডের লক্ষ্য','লক্ষ্য % ও রঙ',function(){ close(); trkOpenCardCustomize(); });
     link(g3,'রিমাইন্ডার','প্রতিদিনের সময় ঠিক করুন',function(){ close(); var card=typeof qxBuildRemindersCard==='function'&&qxBuildRemindersCard(); if(card) qxSheet('রিমাইন্ডার',function(b){ b.appendChild(card); }); });
-    link(g3,'ব্যাকআপ ও রিস্টোর','অ্যাপের ব্যাকআপ খুলুন',function(){ openApp('backup'); });
+    link(g3,'লোকাল ব্যাকআপ','JSON ফাইলে ব্যাকআপ ও রিস্টোর',function(){ openApp('backup-local'); });
+    link(g3,'Cloud Sync','Google Account দিয়ে ব্যাকআপ',function(){ openApp('backup-cloud'); });
 
     var g4=group('বিপজ্জনক');
     link(g4,'ট্র্যাকার রিসেট','নামাজ, রোজা, জিকির ও হ্যাবিট মুছুন',function(){

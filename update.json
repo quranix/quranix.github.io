@@ -362,7 +362,7 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 71281
+      "bytes": 71698
     },
     {
       "url": "./src/quran/mushaf/mushaf.js",
@@ -370,7 +370,7 @@
     },
     {
       "url": "./src/library/my-space/my-space.js",
-      "bytes": 22699
+      "bytes": 22876
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -550,11 +550,11 @@
     },
     {
       "url": "./src/library/tracker/tracker.js",
-      "bytes": 68384
+      "bytes": 68510
     },
     {
       "url": "./src/core/utils.js",
-      "bytes": 36190
+      "bytes": 36359
     },
     {
       "url": "./src/quran/word-by-word/word-by-word.js",
@@ -562,14 +562,22 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23472
+      "bytes": 23592
     },
     {
       "url": "./themes.json",
       "bytes": 3383
+    },
+    {
+      "url": "./src/quran/translation-report/translation-report.html",
+      "bytes": 2973
+    },
+    {
+      "url": "./src/quran/translation-report/translation-report.json",
+      "bytes": 2035
     }
   ],
-  "size_bytes": 12349563,
+  "size_bytes": 12355580,
   "manifest_version": 2,
   "platforms": {
     "browser": {
