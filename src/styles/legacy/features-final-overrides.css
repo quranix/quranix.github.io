@@ -228,13 +228,7 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
   margin:0;
 }
 
-/* Grid Navigation icon: only the four panes fill; keep the button surface transparent. */
-#gridMenu { background:transparent; }
-#gridMenu:active,
-#gridMenu[aria-expanded="true"]{ background:transparent; }
-@media (hover: hover) and (pointer: fine) {
-#gridMenu:hover{ background:transparent; }
-}
+/* Grid menu icon: only the four panes fill. */
 #gridMenu svg rect { fill:transparent; transition:fill .16s ease; }
 #gridMenu:active svg rect,
 #gridMenu[aria-expanded="true"] svg rect{ fill:currentColor; }
