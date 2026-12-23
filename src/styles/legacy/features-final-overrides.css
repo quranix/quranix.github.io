@@ -266,3 +266,19 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 /* [MUSHAF-READER] end */
 
 /* [TOOLS] end */
+
+
+/* Tracker date strip: wider day cards make the weekday and date easier to scan. */
+.trk2-day {
+  width:calc(82px * var(--qx-scale));
+  gap:7px;
+  padding:10px 0 9px;
+}
+.trk2-day-ring {
+  width:42px;
+  height:42px;
+}
+.trk2-day-ring b {
+  width:32px;
+  height:32px;
+}
