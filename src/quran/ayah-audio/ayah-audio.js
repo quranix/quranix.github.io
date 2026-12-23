@@ -82,7 +82,15 @@ let qxHandoffLeadMs = 60;
 let _qxHandoffTimer = null;
 function qxClearHandoffTimer(){ if(_qxHandoffTimer){ clearTimeout(_qxHandoffTimer); _qxHandoffTimer = null; } }
 
+/* "Stop at the end of the surah", set from the sleep-timer sheet. An active range repeat goes first. */
+let qxSurahEndStop = false;
+function qxStopsAfterCurrent(){
+  if(!qxSurahEndStop || (qxAudioRange && qxAudioRangePlaylist === currentPlaylist)) return false;
+  const cur = currentPlaylist[currentPlayIdx], next = currentPlaylist[currentPlayIdx + 1];
+  return !!cur && (!next || next.s.number !== cur.s.number);
+}
 function qxNextPlayableIdx(){
+  if(qxStopsAfterCurrent()) return -1;
   if(qxAudioRepeatMode === 2) return -1;
   // Range repeat: inside the range the next ayah is the next one of the range. After the range's last
   // ayah nothing is handed off early, so "ended" can count the repeat, loop back or stop (never run past the end).
@@ -193,12 +201,9 @@ function qxRebindAudioEvents(){
 function qxSetAudioExpanded(open){
   const bar = document.getElementById('audioBar');
   if(!bar) return;
-  bar.classList.toggle('qx-expanded', open);
+  if(window.qxToggleFullPlayer) window.qxToggleFullPlayer(open);
   const btn = document.getElementById('audioExpand');
   if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  const panel = document.getElementById('audioRangePanel');
-  if(panel && !open) panel.open = false;
-  if(!open && typeof window.qxCloseAudioTimerPopup === 'function') window.qxCloseAudioTimerPopup();
 }
 (function(){
   const expand = document.getElementById('audioExpand');
@@ -294,10 +299,7 @@ function qxInitAudioHide(){
     floatBtn.onclick = () => {
       const player = floatWrap.dataset.player || 'ayah';
       if(player === 'full'){
-        const state = typeof window.qxGetFullSurahAudioState === 'function' ? window.qxGetFullSurahAudioState() : null;
-        if(state && state.number && typeof window.qxOpenFullSurahAudioPage === 'function'){
-          window.qxOpenFullSurahAudioPage(state.number);
-        }
+        if(typeof window.qxShowSurahMini === 'function') window.qxShowSurahMini();
         return;
       }
       qxAudioBarShow();
@@ -675,10 +677,17 @@ if(audioSpeedBtn){
     if(qxAudioSleepTimerId){ clearTimeout(qxAudioSleepTimerId); qxAudioSleepTimerId = null; }
     if(qxSleepTimerTick){ clearInterval(qxSleepTimerTick); qxSleepTimerTick = null; }
     qxSleepTimerEndsAt = 0;
+    qxSurahEndStop = false;
     qxUpdateTimerControl();
     if(showMessage && window.showToast) window.showToast("স্লিপ টাইমার বন্ধ");
   }
   window.qxCancelAudioSleepTimer = qxCancelSleepTimer;
+  window.qxStartAudioSleepTimer = minutes => qxStartSleepTimer(minutes);
+  window.qxStopAtSurahEnd = () => { qxCancelSleepTimer(false); qxSurahEndStop = true; };
+  window.qxAudioTimerInfo = () => ({
+    minutes: qxAudioSleepTimerId ? Math.max(1, Math.ceil((qxSleepTimerEndsAt - Date.now()) / 60000)) : 0,
+    surahEnd: qxSurahEndStop
+  });
   function qxStartSleepTimer(minutes){
     qxCancelSleepTimer(false);
     if(!minutes){ return; }
@@ -789,6 +798,12 @@ document.getElementById("audioClose").onclick = stopAudio;
 try{ qxInitAudioHide(); }catch(e){}
 /* "ended" is listened to on both audio elements (the main one and the preload/crossfade one), so after a swap the new main element also auto-plays. */
 function qxHandleAudioEnded(){
+  if(qxStopsAfterCurrent()){
+    qxSurahEndStop = false;
+    qxSyncPlayButtons();
+    if(window.showToast) window.showToast('সূরা শেষ, অডিও বন্ধ হয়েছে');
+    return;
+  }
   // [AUDIO: range repeat]
   if(typeof qxAudioRange!=="undefined" && qxAudioRange && qxAudioRangePlaylist !== currentPlaylist){
     qxClearAudioRange();

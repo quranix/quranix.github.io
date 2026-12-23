@@ -150,7 +150,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 46708
+      "bytes": 45372
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -201,8 +201,16 @@
       "bytes": 4647
     },
     {
+      "url": "./src/quran/ayah-audio/full-player.css",
+      "bytes": 4120
+    },
+    {
       "url": "./src/quran/ayah-audio/ayah-audio.js",
-      "bytes": 50470
+      "bytes": 51130
+    },
+    {
+      "url": "./src/quran/ayah-audio/full-player.js",
+      "bytes": 12121
     },
     {
       "url": "./src/quran/ayah-cards/ayah-cards.js",
@@ -426,7 +434,7 @@
     },
     {
       "url": "./src/quran/quran-reader/quran-reader.css",
-      "bytes": 47145
+      "bytes": 49893
     },
     {
       "url": "./src/quran/quran-reader/quran-reader.js",
@@ -494,7 +502,7 @@
     },
     {
       "url": "./src/quran/surah-audio/surah-audio.js",
-      "bytes": 46114
+      "bytes": 51349
     },
     {
       "url": "./src/quran/tafsir/tafsir-pages.js",
@@ -554,14 +562,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23385
+      "bytes": 23472
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12324476,
+  "size_bytes": 12348111,
   "manifest_version": 2,
   "platforms": {
     "browser": {

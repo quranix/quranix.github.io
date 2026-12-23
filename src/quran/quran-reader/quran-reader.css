@@ -2128,4 +2128,30 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 
 /* [TXT-AUDIO] end */
 
+/* Full-surah audio page: no outer shadow panel, controls moved up, gold ring like the ayah player. */
+#app .qx-full-audio-page{--qx-fa-gold:#8a6a22;background:transparent;box-shadow:none;border-color:transparent;height:auto;min-height:0}
+[data-theme="dark"] #app .qx-full-audio-page{--qx-fa-gold:#d9bd86}
+#app .qx-full-audio-page .qx-fa-player{flex:none;height:auto;min-height:0;justify-content:flex-start}
+#app .qx-full-audio-page .qx-fa-hero-art{flex:none;height:min(250px,34vh);min-height:150px;margin-bottom:14px;background:transparent;box-shadow:none;border:1.5px solid var(--qx-fa-gold);border-bottom:0;border-radius:50% 50% 0 0/45% 45% 0 0}
+#app .qx-full-audio-page .qx-fa-hero-art::before,
+#app .qx-full-audio-page .qx-fa-hero-art::after{display:none}
+#app .qx-full-audio-page .qx-fa-hero-art .ms.qi{color:var(--qx-fa-gold);border:3px solid var(--qx-fa-gold);border-radius:50%}
+#app .qx-full-audio-page.playing .qx-fa-hero-art .ms.qi{animation:qx-fa-breathe 3s ease-in-out infinite}
+@keyframes qx-fa-breathe{50%{transform:scale(1.04);box-shadow:0 0 38px color-mix(in srgb,#d9bd86 70%,transparent)}}
+@media (prefers-reduced-motion:reduce){#app .qx-full-audio-page.playing .qx-fa-hero-art .ms.qi{animation:none}}
+#app .qx-full-audio-page .qx-fa-controls .qx-fa-main-play{background:transparent;color:var(--qx-fa-gold);border:2px solid var(--qx-fa-gold);box-shadow:0 0 14px color-mix(in srgb,var(--qx-fa-gold) 45%,transparent)}
+#app .qx-full-audio-page .qx-fa-controls .qx-fa-main-play .ms{color:var(--qx-fa-gold)}
+#app .qx-full-audio-page #qxFaSpeed{font:inherit;font-size:15px;color:var(--qx-main-color)}
+@media (max-width:420px){#app .qx-full-audio-page .qx-fa-controls{gap:6px}}
 
+/* Mini player of the full-surah audio, shown on other pages. */
+.qx-sa-mini{--gold:#8a6a22;position:fixed;left:0;right:0;z-index:900;max-width:560px;margin:0 auto;padding:6px 14px 10px;border-radius:20px 20px 0 0;border:1px solid var(--qx-border);background:var(--qx-card-bg);color:var(--qx-text-color)}
+[data-theme="dark"] .qx-sa-mini{--gold:#d9bd86}
+.qx-sa-mini[hidden]{display:none}
+.qx-sa-mini input{display:block;width:100%;height:14px;margin:0;accent-color:var(--gold)}
+.qx-sa-mini button{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.qx-sa-top,.qx-sa-ctrls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qx-sa-top strong{flex:1;text-align:start}
+.qx-sa-mini [data-act="repeat"]{opacity:.55}
+.qx-sa-mini [data-act="repeat"].on{opacity:1;color:var(--gold)}
+.qx-sa-mini [data-act="play"]{width:54px;height:54px;border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 14px color-mix(in srgb,var(--gold) 45%,transparent)}

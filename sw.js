@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r42';
+const CACHE = 'quranix-v2.0.390-r47';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -64,6 +64,7 @@ const CORE_ASSETS = [
   './src/home/dashboard-editor-early-pass.css',
   './src/styles/legacy/features-shared-second-pass.css',
   './src/quran/ayah-audio/ayah-audio.css',
+  './src/quran/ayah-audio/full-player.css',
   './src/home/home-late-pass.css',
   './src/styles/legacy/features-tail-overrides.css',
   './src/styles/legacy/features-asma-dua-pass.css',
@@ -128,6 +129,7 @@ const CORE_ASSETS = [
   './src/library/tracker/tracker.js',
   './src/quran/asma-ul-husna/asma-ul-husna.js',
   './src/quran/ayah-audio/ayah-audio.js',
+  './src/quran/ayah-audio/full-player.js',
   './src/quran/ayah-cards/ayah-cards.js',
   './src/quran/tajweed/tajweed.js',
   './src/quran/word-by-word/word-by-word.js',
