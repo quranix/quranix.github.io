@@ -287,34 +287,8 @@ async function qxAlertAskPermission(){
   return { denied: denied, exactDenied: exactDenied };
 }
 function renderAlertsView(){
-  const prayerNames = {fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"};
-  const prayerKeys = ["fajr","dhuhr","asr","maghrib","isha"];
-  const head = mk("div", "trk-head qx-azan-head");
-  head.appendChild(mk("small", null, "নামাজের সময়সূচি"));
-  head.appendChild(mk("div", "big", "আজান অ্যালার্ট"));
-  const status = mk("div", "qx-azan-status", "");
-  head.appendChild(status);
-  app.appendChild(head);
-
-  // Which prayers alert is chosen with the bells in the times tab; the switch and sound are in the header settings button.
-  const listCard = mk("section", "trk-cat qx-azan-list-card");
-  listCard.appendChild(mk("h3", null, "কোন ওয়াক্তে অ্যালার্ট"));
-  const prayerSub = mk("div", "sub", "");
-  listCard.appendChild(prayerSub);
-  const toTimes = mk("button", "qx-azan-test-btn", "সময় ট্যাবে ওয়াক্ত বদলান");
-  toTimes.type = "button";
-  toTimes.onclick = () => { prayerSubTab = "times"; renderPrayer(); };
-  listCard.appendChild(toTimes);
-  app.appendChild(listCard);
-  // The settings sheet calls this after each change so the page behind it stays in step.
-  window.qxAlertHeadRefresh = () => {
-    if (!status.isConnected) return;
-    const onNames = prayerKeys.filter(k => alertCfg.enabled && alertCfg.prayers && alertCfg.prayers[k]).map(k => prayerNames[k]);
-    status.textContent = alertCfg.enabled ? "অ্যালার্ট চালু" : "অ্যালার্ট বন্ধ";
-    prayerSub.textContent = onNames.length ? onNames.join(", ") : "কোনো ওয়াক্তে অ্যালার্ট চালু নেই";
-  };
-  window.qxAlertHeadRefresh();
-  // Reminders (suhoor, iftar, Quran, dua, dhikr) are in the [REMINDERS] block below; they save as soon as a switch or time changes.
+  // Prayer notifications are configured from the Settings control on the Times tab.
+  // This tab is reserved for the per-prayer reminder timeline.
   const remindersCard = qxBuildRemindersCard();
   if (remindersCard) app.appendChild(remindersCard);
 }
