@@ -52,6 +52,7 @@ function renderPrayerLearnView(){
       const numBadge = mk('span','ayah-number', 'অধ্যায় ' + ch.no);
       titleRow.appendChild(numBadge);
       const titleText = mk('span','', ch.title + ' - ' + ch.subtitle);
+      if(ch.id === 'source') titleRow.classList.add('qx-nm-source-heading');
       titleText.style.fontWeight='700';
       titleText.style.color='var(--qx-main-color)';
       titleRow.appendChild(titleText);
@@ -59,6 +60,7 @@ function renderPrayerLearnView(){
 
       if(ch.ar){
         const arDiv = mk('div','ar', ch.ar);
+        if(ch.id === 'source') arDiv.style.textAlign='left';
         arDiv.dir='rtl';
         arDiv.lang='ar';
         if(ch.bn_ar_meaning){
@@ -116,13 +118,9 @@ function renderPrayerLearnView(){
   introNo.innerHTML = '<span class="ayah-number" style="background:var(--qx-main-soft);color:var(--qx-main-color)">নামাজে নববী ﷺ - শায়খ আলবানী</span>';
   introCard.appendChild(introNo);
   const introBn = mk('div','bn');
-  introBn.innerHTML = 'এটি শায়খ নাসিরুদ্দীন আলবানী (রহঃ)-এর <b>সিফাতু সালাতিন নবী ﷺ</b> গ্রন্থের বিষয়ভিত্তিক বাংলা পাঠ-সহায়িকা। সরবরাহ করা উর্দু OCR পাঠের বিষয়সূচি ও উল্লেখ ধরে অধ্যায়গুলো সাজানো হয়েছে। OCR-এ পাঠভ্রংশ থাকায় প্রতিটি বাক্য বা হাদিসের রেফারেন্সের পূর্ণ মিল আলাদাভাবে যাচাই করা প্রয়োজন।';
+  introBn.innerHTML = 'শায়খ মুহাম্মদ নাসিরুদ্দীন আলবানী (রহঃ)-এর <b>সিফাতু সালাতিন নবী ﷺ</b> গ্রন্থ অবলম্বনে নামাজের পদ্ধতি ও সংশ্লিষ্ট মাসনূন আমলগুলো বিষয়ভিত্তিকভাবে সাজানো হয়েছে। প্রতিটি অধ্যায়ে প্রাসঙ্গিক আলোচনা, দোয়া এবং হাদিসের সূত্র সংক্ষেপে উপস্থাপন করা হয়েছে।';
   introCard.appendChild(introBn);
   container.appendChild(introCard);
-  const credit = mk('div','trk-mini');
-  credit.style.textAlign='center';
-  credit.textContent='মূল গ্রন্থ: সিফাতু সালাতিন নবী ﷺ — শায়খ নাসিরুদ্দীন আলবানী (রহঃ)';
-  container.appendChild(credit);
 
 container.appendChild(qxListHeading(toBn(NAMAZ_NABVI_DATA.length) + "টি অধ্যায়"));
   // Chapter list uses the wide column on desktop
