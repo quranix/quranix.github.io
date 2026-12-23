@@ -90,3 +90,30 @@ body .audio-bar.with-nav {
 .qx-fa-player {min-height:min(680px,calc(100svh - 205px));padding:14px 12px 12px}
 
 }
+
+/* Mini player: the default quick-control layout. .qx-expanded shows the extra controls. */
+#audioBar{--qx-audio-gold:#8a6a22}
+[data-theme="dark"] #audioBar{--qx-audio-gold:#d9bd86}
+#audioBar .audio-handle{width:64px;height:22px;margin:0 auto -8px;display:grid;place-items:center;touch-action:none;cursor:grab}
+#audioBar .audio-handle::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--qx-meta-color);opacity:.5}
+#audioBar .audio-progress-fill{background:var(--qx-audio-gold)}
+#audioBar #audioSeek::-webkit-slider-thumb{background:var(--qx-audio-gold)}
+#audioBar #audioSeek::-moz-range-thumb{background:var(--qx-audio-gold)}
+#audioBar:not(.qx-expanded) .audio-bottom{position:absolute;top:-3px;left:0;right:0;padding:0;margin:0}
+#audioBar:not(.qx-expanded) .audio-bottom>span,
+#audioBar:not(.qx-expanded) #audioClose,
+#audioBar:not(.qx-expanded) #audioRangePanel,
+#audioBar.qx-expanded #audioExpand{display:none}
+#audioBar:not(.qx-expanded) .audio-bottom .audio-progress-top{height:3px}
+#audioBar #audioPlayPause{background:transparent;color:var(--qx-audio-gold);border:2px solid var(--qx-audio-gold);box-shadow:0 0 14px color-mix(in srgb,var(--qx-audio-gold) 45%,transparent)}
+#audioBar #audioRepeat{background:transparent;color:var(--qx-meta-color);opacity:.6}
+#audioBar #audioRepeat.on{color:var(--qx-audio-gold);opacity:1}
+#audioBar:not(.qx-expanded) #audioTimerControl .ms{display:none}
+#audioBar:not(.qx-expanded) #audioTimerControl .qx-speed-label{position:static;transform:none;font-size:16px}
+#audioBar:not(.qx-expanded) #audioSeek::-webkit-slider-thumb{width:10px;height:10px}
+#audioBar:not(.qx-expanded) #audioSeek::-moz-range-thumb{width:10px;height:10px}
+#audioBar #audioRangePanel{margin-left:12px}
+#audioFloat>#audioFloatBtn{touch-action:none}
+.audio-drop-zone{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));width:60px;height:60px;margin-left:-30px;border-radius:50%;display:grid;place-items:center;font-size:30px;line-height:1;background:var(--qx-card-bg);color:var(--qx-text-color);border:2px solid var(--qx-border-accent-mid);z-index:1000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s}
+.audio-drop-zone.show{opacity:1;visibility:visible}
+.audio-drop-zone.over{transform:scale(1.2);background:#b3261e;color:#fff;border-color:#b3261e}
