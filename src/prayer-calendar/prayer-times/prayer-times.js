@@ -715,14 +715,17 @@ function renderPrayer(){
   manualBox.appendChild(mSave);
   cfgBody.appendChild(manualBox);
 
-  // Calculation Method & Timezone / DST row
+  // Advanced calculation options stay collapsed unless the user opens them.
+  const advanced = mk("details", "qx-pt-advanced");
+  const advancedTitle = mk("summary", "", "উন্নত হিসাব সেটিংস");
+  advanced.appendChild(advancedTitle);
   const settingsCard = mk("div", "p3-card");
   const mRow = mk("div", "p3-grid");
   mRow.style.marginTop = "0";
 
   const mLabel = document.createElement("label");
   mLabel.style.gridColumn = "1/-1";
-  mLabel.textContent = "নামাজের হিসাব পদ্ধতি (Calculation Method)";
+  mLabel.textContent = "নামাজের হিসাব পদ্ধতি";
   const mSel = document.createElement("select");
   Object.entries(CALC_METHODS).forEach(([k, v]) => addOpt(mSel, k, v.name));
   mSel.value = calcMethodKey;
@@ -731,7 +734,7 @@ function renderPrayer(){
   mRow.appendChild(mLabel);
 
   const tzLabel = document.createElement("label");
-  tzLabel.textContent = "সময় অঞ্চল (Timezone)";
+  tzLabel.textContent = "সময় অঞ্চল";
   const tzSel = document.createElement("select");
   addOpt(tzSel, "auto", `অটো (UTC${-new Date().getTimezoneOffset()/60 >= 0 ? "+" : ""}${-new Date().getTimezoneOffset()/60})`);
   [-8,-5,-4,0,1,2,3,3.5,4,5,5.5,6,6.5,7,8,9,10].forEach(z => addOpt(tzSel, String(z), `UTC${z >= 0 ? "+" : ""}${z}`));
@@ -741,20 +744,21 @@ function renderPrayer(){
   mRow.appendChild(tzLabel);
 
   const dstLabel = document.createElement("label");
-  dstLabel.textContent = "ডে-লাইট সেভিংস (শুধু ম্যানুয়াল টাইমজোনে)";
+  dstLabel.textContent = "ডে-লাইট সেভিংস";
   const dstSel = document.createElement("select");
   addOpt(dstSel, "0", "বন্ধ (০ ঘণ্টা)");
   addOpt(dstSel, "1", "চালু (+১ ঘণ্টা)");
   dstSel.value = String(dstAdd);
   dstSel.onchange = () => { dstAdd = Number(dstSel.value); lsSet("dstAdd", dstAdd); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   dstLabel.appendChild(dstSel);
-  const dstHelp = mk("small", "note", "ডে-লাইট সেভিংস হলো কিছু দেশে গ্রীষ্মকালে ঘড়ি ১ ঘণ্টা এগিয়ে রাখার নিয়ম। এতে সূর্যাস্তের পরের সময়সূচি বদলাতে পারে। বাংলাদেশে সাধারণত এটি বন্ধ রাখুন; অটো টাইমজোনে এই সেটিং প্রযোজ্য নয়।");
+  const dstHelp = mk("small", "note", "কিছু দেশে গ্রীষ্মকালে ঘড়ি এক ঘণ্টা এগিয়ে রাখা হয়। বাংলাদেশে সাধারণত এটি বন্ধ রাখুন।");
   dstHelp.style.cssText = "display:block;grid-column:1/-1;margin-top:4px;line-height:1.5";
   mRow.appendChild(dstLabel);
   mRow.appendChild(dstHelp);
 
   settingsCard.appendChild(mRow);
-  cfgBody.appendChild(settingsCard);
+  advanced.appendChild(settingsCard);
+  cfgBody.appendChild(advanced);
 
   // Countdown tick sound switch
   const tickRow = mk("div", "qx-pt-tick");
