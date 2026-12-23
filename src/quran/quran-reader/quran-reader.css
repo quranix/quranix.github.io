@@ -2155,3 +2155,49 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 .qx-sa-mini [data-act="repeat"]{opacity:.55}
 .qx-sa-mini [data-act="repeat"].on{opacity:1;color:var(--gold)}
 .qx-sa-mini [data-act="play"]{width:54px;height:54px;border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 14px color-mix(in srgb,var(--gold) 45%,transparent)}
+
+
+/* Quran Home navigation uses a compact segmented track. */
+#tabs {
+  display:flex;
+  gap:3px;
+  margin:8px 12px 10px;
+  padding:4px;
+  border:1px solid var(--qx-border);
+  border-radius:var(--qx-radius-pill);
+  background:var(--qx-surface);
+  scrollbar-width:thin;
+}
+#tabs button {
+  flex:1 0 auto;
+  min-width:max-content;
+  min-height:36px;
+  padding:6px 12px;
+  border:0;
+  border-radius:var(--qx-radius-pill);
+  background:transparent;
+  color:var(--qx-meta-color);
+  font:inherit;
+  font-size:var(--qx-fs-sm);
+  font-weight:600;
+}
+#tabs button.on {
+  background:var(--qx-main-color);
+  color:var(--qx-on-main);
+}
+.surah-list-heading:has(.qx-topic-sort) .qx-view-btn,
+.surah-list-heading:has(.qx-topic-sort) .qx-topic-sort button {
+  width:36px;
+  height:36px;
+  min-height:36px;
+  border-radius:var(--qx-radius);
+}
+.surah-list-heading:has(.qx-topic-sort) .qx-search input {
+  min-height:36px;
+  padding-top:5px;
+  padding-bottom:5px;
+}
+@media (max-width:420px) {
+  #tabs { margin-inline:8px; }
+  #tabs button { padding-inline:9px; }
+}
