@@ -151,7 +151,7 @@ function renderMySpace(){
         list.appendChild(row);
       });
       const clearBtn=_mk("button","qx-btn danger","ইতিহাস মুছুন"); clearBtn.type="button";
-      clearBtn.onclick=function(){ window.qxShowConfirm("পড়ার ইতিহাস মুছবেন?","ইতিহাস মুছুন",function(){ _set("readingHistory", []); renderHistory(); },null,{title:"ইতিহাস মুছুন",okLabel:"মুছুন",danger:true}); };
+      clearBtn.onclick=function(){ window.qxShowConfirm("পড়ার ইতিহাস মুছবেন?",function(){ _set("readingHistory", []); renderHistory(); },null,{title:"ইতিহাস মুছুন",okLabel:"মুছুন",danger:true}); };
       app.appendChild(list); app.appendChild(clearBtn);
     });
   }
@@ -196,7 +196,7 @@ function renderMySpace(){
       cols.forEach(col=>{
         const row = typeof qxRow==="function" ? qxRow("folder_open", col.name, (col.items.length)+" টি আয়াত", function(){ renderCollectionDetail(col.id); }) : _mk("div","qx-row", col.name);
         const del=_mk("button","qx-btn ghost","মুছুন"); del.type="button";
-        del.onclick=function(e){ e.stopPropagation(); window.qxShowConfirm("এই কালেকশনটি মুছবেন?","কালেকশন মুছুন",function(){ const idx=cols.findIndex(c=>c.id===col.id); if(idx>=0){ cols.splice(idx,1); _set("studyCollections", cols); renderCollections(); } },null,{title:"কালেকশন মুছুন",okLabel:"মুছুন",danger:true}); };
+        del.onclick=function(e){ e.stopPropagation(); window.qxShowConfirm("এই কালেকশনটি মুছবেন?",function(){ const idx=cols.findIndex(c=>c.id===col.id); if(idx>=0){ cols.splice(idx,1); _set("studyCollections", cols); renderCollections(); } },null,{title:"কালেকশন মুছুন",okLabel:"মুছুন",danger:true}); };
         row.appendChild(del);
         list.appendChild(row);
       });
