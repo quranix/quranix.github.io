@@ -1,0 +1,50 @@
+.qfp{--gold:#8a6a22;position:fixed;inset:0;z-index:1100;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:var(--qx-card-bg);color:var(--qx-text-color);text-align:center}
+[data-theme="dark"] .qfp{--gold:#d9bd86}
+.qfp [hidden],.qfp[hidden]{display:none}
+.qfp button{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer}
+.qfp button:disabled{opacity:.4}
+.qfp svg{flex:none}
+.qfp-top,.qfp-top>span,.qfp-head,.qfp-ctrls,.qfp-row,.qfp-hint{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qfp .qfp-ic{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--qx-border)}
+.qfp-arch{width:min(360px,100%);margin:0 auto;padding:28px 12px 10px;display:grid;gap:4px;border:1.5px solid var(--gold);border-bottom:0;border-radius:50% 50% 0 0/70% 70% 0 0}
+.qfp-arch b{font-size:20px}
+.qfp-arch span{font-family:'Scheherazade New',serif;font-size:28px;color:var(--gold)}
+.qfp-arch small,.qfp-timer-left,.qfp-seek span,.qfp p,.qfp-hint{color:var(--qx-meta-color);font-size:14px}
+.qfp-medal{width:min(190px,28vh);aspect-ratio:1;flex:none;margin:0 auto;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font-family:'Scheherazade New',serif;font-size:38px;color:var(--gold);box-shadow:0 0 16px color-mix(in srgb,var(--gold) 30%,transparent)}
+.qfp.playing .qfp-medal{animation:qfp-breathe 3s ease-in-out infinite}
+@keyframes qfp-breathe{50%{transform:scale(1.04);box-shadow:0 0 42px color-mix(in srgb,var(--gold) 70%,transparent)}}
+@media (prefers-reduced-motion:reduce){.qfp.playing .qfp-medal{animation:none}}
+.qfp-seek,.qfp-ctrls{width:min(440px,100%);margin:0 auto}
+.qfp-seek input{width:100%;accent-color:var(--gold)}
+.qfp-seek div{display:flex;justify-content:space-between}
+.qfp-ctrls>button{min-width:48px;min-height:48px;display:grid;place-items:center}
+.qfp #qfpRepeat{opacity:.6}
+.qfp #qfpRepeat.on{opacity:1;color:var(--gold)}
+.qfp .qfp-play{width:78px;height:78px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 18px color-mix(in srgb,var(--gold) 45%,transparent)}
+.qfp-sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;max-height:90vh;overflow-y:auto;margin:0 auto;padding:16px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;border:1px solid var(--qx-border);background:var(--qx-card-bg);box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+.qfp-head strong{font-size:19px}
+.qfp-wheels{display:flex;gap:10px;margin:14px 0}
+.qfp-range,.qfp-count{border:1px solid var(--qx-border);border-radius:16px;padding:8px}
+.qfp-range{flex:2;display:flex;gap:8px}
+.qfp-range>div,.qfp-count{flex:1}
+.qfp p{margin:0 0 4px}
+.qfp-wheel{height:120px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;position:relative;background:linear-gradient(transparent 40px,color-mix(in srgb,var(--gold) 16%,transparent) 40px 80px,transparent 80px)}
+.qfp-wheel span,.qfp-wheel i{display:block;height:40px;line-height:40px;scroll-snap-align:center;font-size:19px}
+.qfp-row{margin-top:14px}
+.qfp-row>button{flex:1;min-height:50px}
+.qfp .qfp-chip{border:1px solid var(--qx-border);border-radius:25px}
+.qfp .qfp-chip.on{border-color:var(--gold);color:var(--gold)}
+.qfp .qfp-go{background:var(--gold);color:var(--qx-card-bg);border-radius:25px}
+.qfp .qfp-off{width:100%;min-height:44px;margin-top:6px;color:var(--gold)}
+.qfp-dial{display:block;width:min(230px,62vw);margin:8px auto;touch-action:none;cursor:pointer}
+.qfp-dial.off{opacity:.4}
+.qfp-track,.qfp-arc{fill:none;stroke-width:8}
+.qfp-track{stroke:var(--qx-border)}
+.qfp-arc{stroke:var(--gold);stroke-linecap:round}
+.qfp-knob{fill:var(--gold)}
+.qfp-dial text{fill:var(--qx-text-color);text-anchor:middle;font-size:44px}
+.qfp-dial .qfp-unit{font-size:15px;fill:var(--qx-meta-color)}
+.qfp-hint{justify-content:center}
+.qfp .qfp-mini{width:32px;height:32px;display:grid;place-items:center}
+.qfp-mini svg{width:16px;height:16px}
+.qfp.qfp-solo{background:rgba(0,0,0,.45);padding:0}

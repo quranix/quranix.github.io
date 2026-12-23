@@ -103,6 +103,8 @@ window.qxAppBadge = (function(){
     }
   }
 
+  window.qxLeaveToFileManager = leaveToFileManager;
+
   function watchExternalClose(overlay){
     if (!overlay) return;
     const watcher = new MutationObserver(function(){
@@ -110,7 +112,7 @@ window.qxAppBadge = (function(){
       watcher.disconnect();
       // A newer reader may have replaced this one; leave only when none is open.
       setTimeout(function(){
-        if (document.querySelector(".qx-doc-overlay,[data-qx-external-viewer]")) return;
+        if (window.qxStayInApp || document.querySelector(".qx-doc-overlay,[data-qx-external-viewer]")) return;
         leaveToFileManager();
       }, 150);
     });

@@ -38,7 +38,6 @@
     page.className = "qx-full-audio-page";
     page.innerHTML = `
       <div class="qx-fa-current-row">
-        <button type="button" id="qxFaCurrentPlay" class="qx-surah-audio-btn qx-fa-current-play" data-surah="0" aria-label="বর্তমান সূরা চালান"><span class="ms" data-nosnippet>play_arrow</span></button>
         <div class="qx-fa-current-info">
           <strong id="qxFaCurrentName">কোনো সূরা নির্বাচন করা হয়নি</strong>
           <small id="qxFaCurrentMeta">সূরা নির্বাচন করুন</small>
@@ -61,6 +60,7 @@
           <button type="button" id="qxFaPrev" aria-label="আগের সূরা" title="আগের সূরা"><span class="ms" data-nosnippet>skip_previous</span></button>
           <button type="button" id="qxFaPlay" class="qx-fa-main-play" aria-label="Play/Pause" title="Play/Pause"><span class="ms" data-nosnippet>play_arrow</span></button>
           <button type="button" id="qxFaNext" aria-label="পরের সূরা" title="পরের সূরা"><span class="ms" data-nosnippet>skip_next</span></button>
+          <button type="button" id="qxFaSpeed" aria-label="অডিওর গতি" title="অডিওর গতি"></button>
           <button type="button" id="qxFaSleep" aria-label="স্লিপ টাইমার" title="স্লিপ টাইমার"><span class="ms" data-nosnippet>bedtime</span><small id="qxFaSleepLabel"></small></button>
         </div>
       </section>`;
@@ -70,10 +70,11 @@
     page.querySelector("#qxFaPrev").addEventListener("click", () => { const st = window.qxGetFullSurahAudioState(); const n = st.number || selectedSurah; if (!st.number) { if (n > 1) { selectedSurah = n - 1; window.qxToggleFullSurahAudio(selectedSurah); } return; } window.qxFullSurahBackward(); selectedSurah = window.qxGetFullSurahAudioState().number; });
     page.querySelector("#qxFaNext").addEventListener("click", () => { const n = selectedSurah || (window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState().number : 0); if (n > 0 && n < 114) { selectedSurah = n + 1; window.qxToggleFullSurahAudio(selectedSurah); } });
     page.querySelector("#qxFaPlay").addEventListener("click", () => { const state = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : null; const n = selectedSurah || (state && state.number) || 1; selectedSurah = n; window.qxToggleFullSurahAudio(n); });
-    page.querySelector("#qxFaCurrentPlay").addEventListener("click", () => { const state = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : null; const n = selectedSurah || (state && state.number) || 1; selectedSurah = n; window.qxToggleFullSurahAudio(n); });
     page.querySelector("#qxFaSeek").addEventListener("input", e => { if (window.qxSeekFullSurahAudio) window.qxSeekFullSurahAudio(Number(e.target.value) / 1000); });
     page.querySelector("#qxFaRepeat").addEventListener("click", () => { if (window.qxToggleFullSurahRepeat) window.qxToggleFullSurahRepeat(); });
-    page.querySelector("#qxFaSleep").addEventListener("click", () => { if (window.qxCycleFullSurahSleep) window.qxCycleFullSurahSleep(); });
+    page.querySelector("#qxFaSleep").addEventListener("click", () => { if (window.qxOpenSleepSheet) window.qxOpenSleepSheet(window.qxFullSurahSleep); });
+    page.querySelector("#qxFaSpeed").addEventListener("click", () => { if (window.qxCycleFullSurahSpeed) window.qxCycleFullSurahSpeed(); });
+    if (window.qxApplyFullSurahSpeed) window.qxApplyFullSurahSpeed();
     updatePlayer();
   }
   // Ring icon for a running download. Only the arc length changes between updates
@@ -393,6 +394,29 @@
 
   const CACHE_NAME = "quranix-full-surah-audio-v1";
   const audio = new Audio();
+  const SPEEDS = [1, 1.25, 1.5, 0.75];
+  let speed = 1;
+  try { const saved = Number(localStorage.getItem("qx_fa_speed")); if (SPEEDS.includes(saved)) speed = saved; } catch(e) {}
+  function applySpeed(){
+    audio.defaultPlaybackRate = speed;   // Keeps the speed when the next surah is loaded.
+    audio.playbackRate = speed;
+    const button = document.getElementById("qxFaSpeed");
+    if (button) button.textContent = String(speed).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]) + "×";
+  }
+  function cycleSpeed(){
+    speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+    try { localStorage.setItem("qx_fa_speed", String(speed)); } catch(e) {}
+    applySpeed();
+  }
+  window.qxApplyFullSurahSpeed = applySpeed;
+  window.qxCycleFullSurahSpeed = cycleSpeed;
+  applySpeed();
+  window.qxFullSurahSleep = {
+    start: minutes => applySleep(minutes),
+    stopAtEnd: () => applySleep("end"),
+    off: () => applySleep(0),
+    info: () => ({ minutes: sleepEndsAt ? Math.max(1, Math.ceil((sleepEndsAt - Date.now()) / 60000)) : 0, surahEnd: sleepAtEnd })
+  };
   audio.preload = "auto";
   let currentSurah = 0;
   let objectUrl = null;
@@ -531,7 +555,11 @@
 
   function syncButtons(){
     const isPlaying = (!audio.paused && !audio.ended) || loading;
-    if(currentSurah > 0 && typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("full");
+    const audioPage = document.querySelector('.qx-full-audio-page');
+    if(audioPage) audioPage.classList.toggle('playing', currentSurah > 0 && isPlaying);
+    if(mini && (!currentSurah || document.querySelector('.qx-full-audio-page'))) mini.hidden = true;
+    if(mini && !mini.hidden){ window.qxHideSharedAudioFloat("full"); refreshMini(); }
+    else if(currentSurah > 0 && typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("full");
     else if(typeof window.qxHideSharedAudioFloat === "function") window.qxHideSharedAudioFloat("full");
     document.querySelectorAll(".qx-surah-audio-btn").forEach(button => {
       const isCurrent = Number(button.dataset.surah) === currentSurah;
@@ -691,6 +719,7 @@
     currentSurah = 0;
     loading = false;
     try { audio.pause(); } catch(e) {}
+    if(mini) mini.hidden = true;
     audio.removeAttribute("src");
     audio.load();
     releaseObjectUrl();
@@ -738,6 +767,66 @@
     return { repeat: repeatOne, sleepAtEnd: sleepAtEnd, sleepEndsAt: sleepEndsAt, sleepActive: sleepAtEnd || sleepEndsAt > 0 };
   };
   window.qxSyncFullSurahAudioButtons = syncButtons;
+
+  /* Mini player on other pages: the floating button opens it, ∨ returns to the button. */
+  let mini = null;
+  const icon = d => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  const PLAY = icon('M7 5l12 7-12 7z'), PAUSE = icon('M8 5v14M16 5v14');
+  const bn = v => String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  function buildMini(){
+    const b = (act, label, html) => '<button type="button" data-act="' + act + '" aria-label="' + label + '">' + (html || '') + '</button>';
+    mini = document.createElement('div');
+    mini.className = 'qx-sa-mini';
+    mini.hidden = true;
+    mini.innerHTML = '<input type="range" min="0" max="1000" value="0" aria-label="অডিওর অবস্থান">' +
+      '<div class="qx-sa-top"><strong></strong>' + b('open', 'সূরা প্লেয়ার খুলুন', icon('M6 15l6-6 6 6')) + b('down', 'ছোট করুন', icon('M6 9l6 6 6-6')) + '</div>' +
+      '<div class="qx-sa-ctrls">' + b('repeat', 'সূরা পুনরাবৃত্তি', icon('M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3')) +
+      b('prev', 'আগের সূরা', icon('M6 5v14M19 5l-10 7 10 7z')) + b('play', 'চালু বা বিরতি') + b('next', 'পরের সূরা', icon('M18 5v14M5 5l10 7-10 7z')) + b('speed', 'অডিওর গতি') + '</div>';
+    document.body.appendChild(mini);
+    mini.querySelector('input').addEventListener('input', e => window.qxSeekFullSurahAudio(e.target.value / 1000));
+    mini.addEventListener('click', e => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      const act = button.dataset.act, number = currentSurah;
+      if (act === 'down') { mini.hidden = true; syncButtons(); }
+      else if (act === 'open') { mini.hidden = true; window.qxOpenFullSurahAudioPage(number); }
+      else if (act === 'play') window.qxToggleFullSurahAudio(number);
+      else if (act === 'prev' && number > 1) window.qxPlayFullSurahFromStart(number - 1);
+      else if (act === 'next' && number < 114) window.qxPlayFullSurahFromStart(number + 1);
+      else if (act === 'repeat') window.qxToggleFullSurahRepeat();
+      else if (act === 'speed') { cycleSpeed(); refreshMini(); }
+    });
+    audio.addEventListener('timeupdate', refreshMini);
+  }
+  function refreshMini(){
+    if (!mini || mini.hidden || !currentSurah) return;
+    mini.querySelector('strong').textContent = bn(currentSurah) + '. ' + surahName(currentSurah);
+    mini.querySelector('input').value = audio.duration > 0 ? Math.round(audio.currentTime / audio.duration * 1000) : 0;
+    mini.querySelector('[data-act="play"]').innerHTML = (!audio.paused && !audio.ended) || loading ? PAUSE : PLAY;
+    mini.querySelector('[data-act="repeat"]').classList.toggle('on', repeatOne);
+    mini.querySelector('[data-act="speed"]').textContent = bn(speed) + '×';
+  }
+  window.qxShowSurahMini = function(){
+    if (!currentSurah) return;
+    if (!mini) buildMini();
+    const nav = document.getElementById('nav');
+    const box = nav && nav.getBoundingClientRect();
+    // Sit above the bottom navigation; the PC sidebar does not take space at the bottom.
+    mini.style.bottom = box && box.height && box.height < innerHeight / 2 ? (innerHeight - box.top) + 'px' : '0px';
+    mini.hidden = false;
+    if (window.qxHideSharedAudioFloat) window.qxHideSharedAudioFloat('full');
+    refreshMini();
+  };
+  const appRoot = document.getElementById('app');
+  if (appRoot) {
+    let onPage = false;
+    new MutationObserver(() => {
+      const now = !!appRoot.querySelector('.qx-full-audio-page');
+      if (now === onPage) return;
+      onPage = now;
+      if (currentSurah) syncButtons();
+    }).observe(appRoot, { childList: true, subtree: true });
+  }
   window.qxGetFullSurahAudioState = function(){ return { number: currentSurah, playing: (!audio.paused && !audio.ended) || loading, loading: loading, currentTime: Number(audio.currentTime) || 0, duration: Number(audio.duration) || 0 }; };
   window.qxSeekFullSurahAudio = function(ratio){ if (Number.isFinite(audio.duration) && audio.duration > 0) audio.currentTime = Math.max(0, Math.min(1, Number(ratio) || 0)) * audio.duration; };
 

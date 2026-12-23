@@ -7,12 +7,12 @@
 
 .ms.qi[data-i="quran"] {
   --qi-o: "\e851";
-  --qi-s: "\e851";
+  --qi-s: "\e870";
 }
 
 .ms.qi[data-i="hadith"] {
   --qi-o: "\e815";
-  --qi-s: "\e82f";
+  --qi-s: "\e872";
 }
 
 .ms.qi[data-i="mosque"] {
@@ -47,7 +47,7 @@
 
 .ms.qi[data-i="hajj"] {
   --qi-o: "\e810";
-  --qi-s: "\e829";
+  --qi-s: "\e873";
 }
 
 .ms.qi[data-i="zakat"] {
@@ -57,7 +57,7 @@
 
 .ms.qi[data-i="qibla"] {
   --qi-o: "\e854";
-  --qi-s: "\e854";
+  --qi-s: "\e871";
 }
 
 .ms.qi[data-i="hijri"] {
