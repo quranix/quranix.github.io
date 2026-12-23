@@ -386,7 +386,7 @@
     },
     {
       "url": "./src/navigation/page-header-controls.js",
-      "bytes": 22916
+      "bytes": 22948
     },
     {
       "url": "./src/core/permissions.js",
@@ -418,7 +418,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times/prayer-times.js",
-      "bytes": 50912
+      "bytes": 49138
     },
     {
       "url": "./src/prayer-calendar/prayer-tools/prayer-tools.css",
@@ -434,7 +434,7 @@
     },
     {
       "url": "./src/quran/quran-reader/quran-reader.css",
-      "bytes": 49893
+      "bytes": 50936
     },
     {
       "url": "./src/quran/quran-reader/quran-reader.js",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12354934,
+  "size_bytes": 12354235,
   "manifest_version": 2,
   "platforms": {
     "browser": {
