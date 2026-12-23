@@ -241,6 +241,7 @@ function renderMySpace(){
       const due = cards.filter(c=> !c.due || c.due <= Date.now());
       const card=_mk("div","ayah qx-sec-card");
       const summary=_mk("div","qx-flash-summary");
+      summary.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px";
       summary.appendChild(_mk("b","", "মোট কার্ড: "+cards.length));
       summary.appendChild(_mk("span","", "আজ রিভিশন: "+due.length));
       card.appendChild(summary);
