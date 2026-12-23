@@ -282,3 +282,20 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
   width:32px;
   height:32px;
 }
+
+
+/* Tracker statistics sheet uses the taller, handle-led layout from the tracker design. */
+.sheet-box:has(.trk2-sheet) {
+  height:90dvh;
+  max-height:90dvh;
+  border-radius:24px 24px 0 0;
+}
+.sheet-box:has(.trk2-sheet)::before {
+  content:"";
+  display:block;
+  width:48px;
+  height:5px;
+  margin:-5px auto 14px;
+  border-radius:var(--qx-radius-pill);
+  background:var(--qx-border);
+}
