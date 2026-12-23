@@ -22,10 +22,10 @@ on:
       - "themes.json"
       - "src/**"
       - "data/**"
-      - "fonts/**"
-      - "icons/**"
-      - "images/**"
-      - "libs/**"
+      - "assets/fonts/**"
+      - "assets/icons/**"
+      - "assets/images/**"
+      - "assets/libs/**"
       - "audio/surah-audio-manifest.json"
       - ".github/workflows/verify-android-web-bundle.yml"
       - ".github/workflows/build-stable-android-draft.yml"
@@ -51,10 +51,10 @@ on:
       - "themes.json"
       - "src/**"
       - "data/**"
-      - "fonts/**"
-      - "icons/**"
-      - "images/**"
-      - "libs/**"
+      - "assets/fonts/**"
+      - "assets/icons/**"
+      - "assets/images/**"
+      - "assets/libs/**"
       - "audio/surah-audio-manifest.json"
       - ".github/workflows/verify-android-web-bundle.yml"
       - ".github/workflows/codeql.yml"
@@ -138,19 +138,19 @@ jobs:
             'index.html', 'data/quran-data.js', 'manifest.json', 'sw.js', 'themes.json',
             'src/library/library.css', 'src/library/downloads/downloads.js', 'src/core/pwa.js', 'src/study/document-reader/doqx.js',
             'src/quran/quran-reader/quran-reader.js', 'src/library/library.js', 'src/settings/settings.js',
-            'libs/pdf.min.mjs', 'libs/pdf.worker.min.mjs',
-            'libs/wasm/jbig2.wasm', 'libs/wasm/openjpeg.wasm', 'libs/wasm/qcms_bg.wasm',
-            'fonts/noorehuda.ttf', 'fonts/hind-siliguri-300.woff', 'fonts/hind-siliguri-400.woff',
-            'fonts/hind-siliguri-500.woff', 'fonts/hind-siliguri-600.woff',
-            'fonts/hind-siliguri-700.woff', 'fonts/noto-naskh-arabic.woff',
-            'fonts/amiri-quran.woff2', 'fonts/scheherazade-new.ttf',
-            'fonts/noto-serif-bengali-400.woff2', 'fonts/noto-serif-bengali-700.woff2',
-            'fonts/kalpurush.ttf',
+            'assets/libs/pdf.min.mjs', 'assets/libs/pdf.worker.min.mjs',
+            'assets/libs/wasm/jbig2.wasm', 'assets/libs/wasm/openjpeg.wasm', 'assets/libs/wasm/qcms_bg.wasm',
+            'assets/fonts/noorehuda.ttf', 'assets/fonts/hind-siliguri-300.woff', 'assets/fonts/hind-siliguri-400.woff',
+            'assets/fonts/hind-siliguri-500.woff', 'assets/fonts/hind-siliguri-600.woff',
+            'assets/fonts/hind-siliguri-700.woff', 'assets/fonts/noto-naskh-arabic.woff',
+            'assets/fonts/amiri-quran.woff2', 'assets/fonts/scheherazade-new.ttf',
+            'assets/fonts/noto-serif-bengali-400.woff2', 'assets/fonts/noto-serif-bengali-700.woff2',
+            'assets/fonts/kalpurush.ttf',
             'audio/surah-audio-manifest.json',
             'data/mushaf-indopak-15.json', 'data/mushaf-madina-15.json',
             'data/mushaf-meta.json',
-            'images/mushaf-indopak-plain.svg', 'images/mushaf-indopak-star.svg',
-            'images/mushaf-madina-plain.svg', 'images/mushaf-madina-rosette.svg'
+            'assets/images/mushaf-indopak-plain.svg', 'assets/images/mushaf-indopak-star.svg',
+            'assets/images/mushaf-madina-plain.svg', 'assets/images/mushaf-madina-rosette.svg'
           ];
           for (const file of mustExist) {
             assert.ok(existsSync(join(root, file)), `Missing Android bundle asset: ${file}`);
@@ -183,9 +183,9 @@ jobs:
           assert.equal(meta.version, 2, 'Mushaf metadata version must be 2');
 
           for (const name of ['plain', 'star']) {
-            assert.ok(!existsSync(join(root, `images/mushaf-indopak-${name}.svg.gz`)),
+            assert.ok(!existsSync(join(root, `assets/images/mushaf-indopak-${name}.svg.gz`)),
               `Compressed Indo-Pak ${name} frame should not remain in bundle`);
-            assert.ok(statSync(join(root, `images/mushaf-indopak-${name}.svg`)).size > 0,
+            assert.ok(statSync(join(root, `assets/images/mushaf-indopak-${name}.svg`)).size > 0,
               `Indo-Pak ${name} SVG must not be empty`);
           }
 

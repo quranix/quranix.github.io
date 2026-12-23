@@ -1,6 +1,6 @@
 NooreHuda (Noor-e-Hidayat) font source notice
 
-Font file: fonts/noorehuda.ttf
+Font file: assets/fonts/noorehuda.ttf
 Original source: https://www.noorehidayat.org/noorehidaya
 Mirror used to retrieve the same named font file: https://github.com/GlobalQuran/mushaf/blob/master/noorehuda.ttf
 

@@ -6,7 +6,7 @@
     },
     {
       "url": "./data/district.js",
-      "bytes": 29349
+      "bytes": 29405
     },
     {
       "url": "./data/hadith-data.js",
@@ -61,120 +61,120 @@
       "bytes": 125488
     },
     {
-      "url": "./fonts/amiri-quran.woff2",
+      "url": "./assets/fonts/amiri-quran.woff2",
       "bytes": 65408
     },
     {
-      "url": "./fonts/digitalkhatt-indopak-vf.woff2",
+      "url": "./assets/fonts/digitalkhatt-indopak-vf.woff2",
       "bytes": 130144
     },
     {
-      "url": "./fonts/hind-siliguri-300.woff",
+      "url": "./assets/fonts/hind-siliguri-300.woff",
       "bytes": 53864
     },
     {
-      "url": "./fonts/hind-siliguri-400.woff",
+      "url": "./assets/fonts/hind-siliguri-400.woff",
       "bytes": 60060
     },
     {
-      "url": "./fonts/hind-siliguri-500.woff",
+      "url": "./assets/fonts/hind-siliguri-500.woff",
       "bytes": 59932
     },
     {
-      "url": "./fonts/hind-siliguri-600.woff",
+      "url": "./assets/fonts/hind-siliguri-600.woff",
       "bytes": 59188
     },
     {
-      "url": "./fonts/hind-siliguri-700.woff",
+      "url": "./assets/fonts/hind-siliguri-700.woff",
       "bytes": 54328
     },
     {
-      "url": "./fonts/islamic-icons.ttf",
+      "url": "./assets/fonts/islamic-icons.ttf",
       "bytes": 71288
     },
     {
-      "url": "./fonts/kalpurush.ttf",
+      "url": "./assets/fonts/kalpurush.ttf",
       "bytes": 314592
     },
     {
-      "url": "./fonts/material-symbols-rounded-w300.woff2",
+      "url": "./assets/fonts/material-symbols-rounded-w300.woff2",
       "bytes": 42252
     },
     {
-      "url": "./fonts/noorehuda.ttf",
+      "url": "./assets/fonts/noorehuda.ttf",
       "bytes": 187176
     },
     {
-      "url": "./fonts/noto-naskh-arabic.woff",
+      "url": "./assets/fonts/noto-naskh-arabic.woff",
       "bytes": 121644
     },
     {
-      "url": "./fonts/noto-serif-bengali-400.woff2",
+      "url": "./assets/fonts/noto-serif-bengali-400.woff2",
       "bytes": 72632
     },
     {
-      "url": "./fonts/noto-serif-bengali-700.woff2",
+      "url": "./assets/fonts/noto-serif-bengali-700.woff2",
       "bytes": 86472
     },
     {
-      "url": "./fonts/scheherazade-new.ttf",
+      "url": "./assets/fonts/scheherazade-new.ttf",
       "bytes": 331504
     },
     {
-      "url": "./fonts/TiroBangla-Italic-bn.woff2",
+      "url": "./assets/fonts/TiroBangla-Italic-bn.woff2",
       "bytes": 126048
     },
     {
-      "url": "./fonts/TiroBangla-Regular-bn.woff2",
+      "url": "./assets/fonts/TiroBangla-Regular-bn.woff2",
       "bytes": 120464
     },
     {
-      "url": "./icons/apple-touch-icon.png",
+      "url": "./assets/icons/apple-touch-icon.png",
       "bytes": 36623
     },
     {
-      "url": "./icons/favicon.ico",
+      "url": "./assets/icons/favicon.ico",
       "bytes": 16839
     },
     {
-      "url": "./icons/icon-192x192.png",
+      "url": "./assets/icons/icon-192x192.png",
       "bytes": 58255
     },
     {
-      "url": "./images/mushaf-indopak-plain.svg",
+      "url": "./assets/images/mushaf-indopak-plain.svg",
       "bytes": 23768
     },
     {
-      "url": "./images/mushaf-indopak-star.svg",
+      "url": "./assets/images/mushaf-indopak-star.svg",
       "bytes": 24823
     },
     {
       "url": "./index.html",
-      "bytes": 46645
+      "bytes": 46708
     },
     {
-      "url": "./libs/pdf.min.mjs",
+      "url": "./assets/libs/pdf.min.mjs",
       "bytes": 474284
     },
     {
-      "url": "./libs/pdf.worker.min.mjs",
+      "url": "./assets/libs/pdf.worker.min.mjs",
       "bytes": 1271915
     },
     {
-      "url": "./libs/wasm/jbig2.wasm",
+      "url": "./assets/libs/wasm/jbig2.wasm",
       "bytes": 103671
     },
     {
-      "url": "./libs/wasm/openjpeg.wasm",
+      "url": "./assets/libs/wasm/openjpeg.wasm",
       "bytes": 220817
     },
     {
-      "url": "./libs/wasm/qcms_bg.wasm",
+      "url": "./assets/libs/wasm/qcms_bg.wasm",
       "bytes": 96589
     },
     {
       "url": "./manifest.json",
-      "bytes": 3681
+      "bytes": 3772
     },
     {
       "url": "./privacy.html",
@@ -206,7 +206,7 @@
     },
     {
       "url": "./src/quran/ayah-cards/ayah-cards.js",
-      "bytes": 25724
+      "bytes": 25738
     },
     {
       "url": "./src/library/backup-restore/backup-restore.js",
@@ -222,7 +222,7 @@
     },
     {
       "url": "./src/study/document-reader/doqx.js",
-      "bytes": 93622
+      "bytes": 93629
     },
     {
       "url": "./src/library/downloads/downloads.css",
@@ -230,7 +230,7 @@
     },
     {
       "url": "./src/library/downloads/downloads.js",
-      "bytes": 124360
+      "bytes": 124374
     },
     {
       "url": "./src/prayer-calendar/dua/dua.css",
@@ -358,7 +358,7 @@
     },
     {
       "url": "./src/quran/mushaf/mushaf.js",
-      "bytes": 70822
+      "bytes": 70851
     },
     {
       "url": "./src/library/my-space/my-space.js",
@@ -410,7 +410,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times/prayer-times.js",
-      "bytes": 51017
+      "bytes": 51024
     },
     {
       "url": "./src/prayer-calendar/prayer-tools/prayer-tools.css",
@@ -486,7 +486,7 @@
     },
     {
       "url": "./src/styles/tokens.css",
-      "bytes": 10610
+      "bytes": 10729
     },
     {
       "url": "./src/ui/support.css",
@@ -554,14 +554,14 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23076
+      "bytes": 23385
     },
     {
       "url": "./themes.json",
       "bytes": 3383
     }
   ],
-  "size_bytes": 12310438,
+  "size_bytes": 12311147,
   "manifest_version": 2,
   "platforms": {
     "browser": {

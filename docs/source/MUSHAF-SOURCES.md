@@ -22,6 +22,6 @@ Offline behavior:
 - Madinah text and font are not added to the Service Worker cache. They are fetched only after the user explicitly downloads the Madinah Mushaf from Download Manager, then stored in the existing `quranix-content` IndexedDB database.
 
 Noorani reader font:
-- `fonts/noorehuda.ttf` is the NooreHuda font from Noor-e-Hidayat.
+- `assets/fonts/noorehuda.ttf` is the NooreHuda font from Noor-e-Hidayat.
 - The source website states that the font is free to download and use, requests acknowledgement, and says there is no copyright notice. See `../licence/NooreHuda-source-notice.txt`.
 - This font is a separate Arabic reader-font option; Mushaf layouts continue using their own DigitalKhatt fonts.

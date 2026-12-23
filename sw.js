@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r40';
+const CACHE = 'quranix-v2.0.390-r41';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -6,22 +6,22 @@ let qxUpdateInProgress = false;
 
 // Cached on first use. Later service worker updates only revalidate copies that are already cached.
 const LAZY_ASSETS = [
-  './images/mushaf-madina-plain.svg',
-  './images/mushaf-madina-rosette.svg',
-  './images/divisions/dhaka.webp',
-  './images/divisions/chattogram.webp',
-  './images/divisions/rajshahi.webp',
-  './images/divisions/khulna.webp',
-  './images/divisions/barishal.webp',
-  './images/divisions/sylhet.webp',
-  './images/divisions/rangpur.webp',
-  './images/divisions/mymensingh.webp',
-  './icons/icon-32x32.png',
-  './icons/icon-48x48.png',
-  './icons/icon-180x180.png',
-  './icons/icon-maskable-192x192.png',
-  './icons/icon-maskable-512x512.png',
-  './icons/icon-512x512.png',
+  './assets/images/mushaf-madina-plain.svg',
+  './assets/images/mushaf-madina-rosette.svg',
+  './assets/images/divisions/dhaka.webp',
+  './assets/images/divisions/chattogram.webp',
+  './assets/images/divisions/rajshahi.webp',
+  './assets/images/divisions/khulna.webp',
+  './assets/images/divisions/barishal.webp',
+  './assets/images/divisions/sylhet.webp',
+  './assets/images/divisions/rangpur.webp',
+  './assets/images/divisions/mymensingh.webp',
+  './assets/icons/icon-32x32.png',
+  './assets/icons/icon-48x48.png',
+  './assets/icons/icon-180x180.png',
+  './assets/icons/icon-maskable-192x192.png',
+  './assets/icons/icon-maskable-512x512.png',
+  './assets/icons/icon-512x512.png',
 ];
 
 // Precached when the service worker installs.
@@ -75,33 +75,33 @@ const CORE_ASSETS = [
   './src/settings/settings.css',
   './src/features/secondary.css',
   './src/library/library.css',
-  './fonts/material-symbols-rounded-w300.woff2',
-  './fonts/islamic-icons.ttf',
-  './fonts/hind-siliguri-400.woff',
-  './fonts/noorehuda.ttf',
-  './fonts/hind-siliguri-300.woff',
-  './fonts/hind-siliguri-500.woff',
-  './fonts/hind-siliguri-600.woff',
-  './fonts/hind-siliguri-700.woff',
-  './fonts/noto-naskh-arabic.woff',
-  './fonts/amiri-quran.woff2',
-  './fonts/scheherazade-new.ttf',
-  './fonts/noto-serif-bengali-400.woff2',
-  './fonts/noto-serif-bengali-700.woff2',
-  './fonts/kalpurush.ttf',
-  './icons/icon-192x192.png',
-  './icons/favicon.ico',
-  './icons/apple-touch-icon.png',
-  './fonts/TiroBangla-Regular-bn.woff2',
-  './fonts/TiroBangla-Italic-bn.woff2',
+  './assets/fonts/material-symbols-rounded-w300.woff2',
+  './assets/fonts/islamic-icons.ttf',
+  './assets/fonts/hind-siliguri-400.woff',
+  './assets/fonts/noorehuda.ttf',
+  './assets/fonts/hind-siliguri-300.woff',
+  './assets/fonts/hind-siliguri-500.woff',
+  './assets/fonts/hind-siliguri-600.woff',
+  './assets/fonts/hind-siliguri-700.woff',
+  './assets/fonts/noto-naskh-arabic.woff',
+  './assets/fonts/amiri-quran.woff2',
+  './assets/fonts/scheherazade-new.ttf',
+  './assets/fonts/noto-serif-bengali-400.woff2',
+  './assets/fonts/noto-serif-bengali-700.woff2',
+  './assets/fonts/kalpurush.ttf',
+  './assets/icons/icon-192x192.png',
+  './assets/icons/favicon.ico',
+  './assets/icons/apple-touch-icon.png',
+  './assets/fonts/TiroBangla-Regular-bn.woff2',
+  './assets/fonts/TiroBangla-Italic-bn.woff2',
   './data/quran-data.js',
   './data/topics-dictionary.js',
   './data/district.js',
   './data/mushaf-indopak-15.json',
   './data/mushaf-meta.json',
-  './images/mushaf-indopak-plain.svg',
-  './images/mushaf-indopak-star.svg',
-  './fonts/digitalkhatt-indopak-vf.woff2',
+  './assets/images/mushaf-indopak-plain.svg',
+  './assets/images/mushaf-indopak-star.svg',
+  './assets/fonts/digitalkhatt-indopak-vf.woff2',
   './data/tafsir-groups.js',
   './src/core/error-log.js',
   './src/core/utils.js',
@@ -156,11 +156,11 @@ const CORE_ASSETS = [
   './src/library/cloud-sync/cloud-sync.js',
   './src/core/app-init.js',
   './src/study/document-reader/doqx.js',
-  './libs/pdf.min.mjs',
-  './libs/pdf.worker.min.mjs',
-  './libs/wasm/jbig2.wasm',
-  './libs/wasm/openjpeg.wasm',
-  './libs/wasm/qcms_bg.wasm',
+  './assets/libs/pdf.min.mjs',
+  './assets/libs/pdf.worker.min.mjs',
+  './assets/libs/wasm/jbig2.wasm',
+  './assets/libs/wasm/openjpeg.wasm',
+  './assets/libs/wasm/qcms_bg.wasm',
   './audio/surah-audio-manifest.json'
 ];
 
@@ -546,7 +546,7 @@ self.addEventListener('fetch', event => {
   }
   if (/\.(mp3|m4a|ogg|wav|aac)$/i.test(url.pathname)) return;
   // Madinah Mushaf is stored only after the user's explicit Download Manager action.
-  if (/\/data\/mushaf-madina-15\.json$|\/fonts\/digitalkhatt-new-madina-vf\.woff2$/i.test(url.pathname)) return;
+  if (/\/data\/mushaf-madina-15\.json$|\/assets\/fonts\/digitalkhatt-new-madina-vf\.woff2$/i.test(url.pathname)) return;
   // Ignore the query string on navigations (?action=... shortcuts, ?share_*=... share target) so the cached page still opens offline.
   const ignoreSearch = request.mode === 'navigate' || url.pathname.includes('/api/') || url.pathname.includes('quran-data');
   const cacheRequest = ignoreSearch ? new Request(url.origin + url.pathname) : request;

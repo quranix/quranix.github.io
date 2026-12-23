@@ -71,7 +71,7 @@ quranix/
 └─ desktop/
    └─ tauri/
       ├─ src/
-      ├─ icons/
+      ├─ assets/icons/
       └─ tauri.conf.json
 ```
 

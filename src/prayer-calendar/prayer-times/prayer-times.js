@@ -86,7 +86,7 @@ window.qxCapabilities = qxCapabilities;
 async function qxShowNotification(title, options){
   if (!("Notification" in window) || Notification.permission !== "granted") return false;
   const opts = options || {};
-  const base = { body: opts.body || "", tag: opts.tag || undefined, lang: "bn", icon: "icons/icon-192x192.png" };
+  const base = { body: opts.body || "", tag: opts.tag || undefined, lang: "bn", icon: "assets/icons/icon-192x192.png" };
   try {
     if ("serviceWorker" in navigator && window.isSecureContext) {
       const reg = await navigator.serviceWorker.getRegistration();

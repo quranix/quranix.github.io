@@ -36,8 +36,8 @@
     ".qx-mushaf-line:first-child{padding-top:.4em}",
     ".qx-mushaf-sura,.qx-mushaf-basmala{width:100%;text-align:center;text-align-last:center;position:relative}",
     ".qx-mushaf-sura{width:90%;margin-inline:auto;background-position:top;background-repeat:no-repeat;background-size:contain;background-origin:content-box;background-clip:content-box;box-sizing:content-box;padding-block:.20em}",
-    ".qx-mushaf-madina .qx-mushaf-sura{background-image:url(../images/sura-heading-madani.svg)}",
-    ".qx-mushaf-indopak .qx-mushaf-sura{background-image:url(../images/sura-heading-indopak.svg)}",
+    ".qx-mushaf-madina .qx-mushaf-sura{background-image:url(assets/images/sura-heading-madani.svg)}",
+    ".qx-mushaf-indopak .qx-mushaf-sura{background-image:url(assets/images/sura-heading-indopak.svg)}",
     ".qx-mushaf-sura-text{position:relative;font-size:.88em}",
     ".qx-mushaf-initial .qx-mushaf-sura{grid-row:auto;margin-block:0}",
     ".qx-mushaf-initial .qx-mushaf-sura-text{display:inline-block}",
@@ -435,14 +435,14 @@
       return document.importNode(doc.documentElement,true);
     }
     const [plain,rosette] = await Promise.all([
-      load("./images/mushaf-madina-plain.svg"),
-      load("./images/mushaf-madina-rosette.svg")
+      load("./assets/images/mushaf-madina-plain.svg"),
+      load("./assets/images/mushaf-madina-rosette.svg")
     ]);
     return {plain,rosette};
   }
   async function fetchIndopakFrames(){
     const load=async name=>{
-      const response=await fetch("./images/mushaf-indopak-"+name+".svg");
+      const response=await fetch("./assets/images/mushaf-indopak-"+name+".svg");
       if(!response.ok) throw new Error("ইন্দোপাক মুসহাফের "+name+" ফ্রেম লোড করা যায়নি");
       const doc=new DOMParser().parseFromString(await response.text(),"image/svg+xml");
       if(doc.querySelector("parsererror")) throw new Error("ইন্দোপাক মুসহাফের SVG ফ্রেমটি সঠিক নয়");
