@@ -258,7 +258,7 @@
     },
     {
       "url": "./src/styles/legacy/features-final-overrides.css",
-      "bytes": 16953
+      "bytes": 17339
     },
     {
       "url": "./src/styles/legacy/features-hadith-settings-pass.css",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12355661,
+  "size_bytes": 12356047,
   "manifest_version": 2,
   "platforms": {
     "browser": {
