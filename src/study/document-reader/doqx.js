@@ -126,7 +126,25 @@ var DOQX_CSS = [
   ".qx-md th,.qx-md td{padding:6px 12px;border:1px solid var(--qx-border,#ddd)}",
   ".qx-md th{background:var(--qx-surface,#E5E7EB)}",
   ".qx-md .qx-md-img{color:var(--qx-meta-color,#666);font-style:italic}",
-  ".qx-md .qx-md-task{margin-inline-end:.4em}"
+  ".qx-md .qx-md-task{margin-inline-end:.4em}",
+  ".qx-doc-head{flex:1;min-width:0}",
+  ".qx-doc-head .qx-doc-title{display:block}",
+  ".qx-doc-info{display:block;font-size:var(--qx-fs-sm,13px);color:var(--qx-meta-color,#666)}",
+  ".qx-doc-info:empty{display:none}",
+  ".qx-doc-menu{position:absolute;top:56px;inset-inline-end:8px;z-index:5;display:flex;flex-direction:column;gap:8px;min-width:220px;max-width:calc(100% - 16px);max-height:70%;overflow:auto;padding:10px;background:var(--qx-card-bg,#fff);border:1px solid var(--qx-border,#ddd);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.25)}",
+  ".qx-doc-menu[hidden]{display:none}",
+  ".qx-doc-menu-row{display:flex;align-items:center;justify-content:center;gap:6px}",
+  ".qx-doc-menu-row>.qx-doc-btn:only-child{flex:1}",
+  ".qx-doc-menu .qx-doc-btn[data-label]::after{content:attr(data-label)}",
+  ".qx-doc-foot{display:flex;justify-content:space-around;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--qx-card-bg,#fff);border-top:1px solid var(--qx-border,#ddd)}",
+  ".qx-doc-foot[hidden]{display:none}",
+  ".qx-doc-foot .qx-doc-btn{flex:1;flex-direction:column;gap:2px;height:auto;min-height:48px;border-color:transparent;background:transparent;font-size:12px}",
+  ".qx-doc-foot .qx-doc-btn::after{content:attr(data-label)}",
+  ".qx-doc-immersive>.qx-doc-bar,.qx-doc-immersive>.qx-doc-subbar,.qx-doc-immersive>.qx-doc-foot{display:none}",
+  ".qx-doc-night{--qx-bg:#121212;--qx-card-bg:#1e1e1e;--qx-text-color:#ddd;--qx-meta-color:#999;--qx-border:#333;--qx-main-soft:#243038;color-scheme:dark}",
+  ".qx-doc-night .qx-doc-scroll,.qx-doc-night .qx-doc-textwrap{background:#121212}",
+  ".qx-doc-night .qx-doc-page canvas{filter:invert(.9) hue-rotate(180deg)}",
+  ".qx-doc>.qx-doc-panel{z-index:4}"
 ].join("\n");
 
 function ensureStyles(){
@@ -307,7 +325,11 @@ function createShell(title){
   watcher.observe(document.body, { childList: true });
 
   bar.appendChild(button("বন্ধ করুন", function(){ shell.requestClose(); }, { icon: "close" }));
-  bar.appendChild(titleEl);
+  var head = el("div", "qx-doc-head");
+  shell.info = el("small", "qx-doc-info");
+  head.appendChild(titleEl);
+  head.appendChild(shell.info);
+  bar.appendChild(head);
   bar.appendChild(tools);
   dialog.appendChild(bar);
   dialog.appendChild(sub);
@@ -325,6 +347,7 @@ function createShell(title){
   dialog.addEventListener("keydown", function(e){
     if (e.key === "Escape") {
       if (document.fullscreenElement) return;
+      if (shell.closeMenu && shell.closeMenu()) { e.preventDefault(); return; }
       if (shell.escape && shell.escape()) { e.preventDefault(); return; }
       e.preventDefault();
       shell.requestClose();
@@ -345,6 +368,121 @@ function createShell(title){
   currentShell = shell;
   return shell;
 }
+
+/* Reading layout: search and a menu on top, library actions at the bottom; a tap on the page hides both. */
+function readerLayout(shell, getFile){
+  var menu = el("div", "qx-doc-menu");
+  var foot = el("div", "qx-doc-foot");
+  menu.hidden = true;
+  foot.hidden = true;
+  var moreBtn = button("আরও", function(){ show(menu.hidden); }, { icon: "more_vert" });
+  function show(on){ menu.hidden = !on; moreBtn.setAttribute("aria-expanded", on ? "true" : "false"); }
+  show(false);
+  shell.dialog.appendChild(menu);
+  shell.dialog.appendChild(foot);
+  menu.addEventListener("click", function(e){
+    // Zoom, font size and page steps stay open for repeated taps.
+    var btn = e.target.closest("button");
+    if (btn && btn.hasAttribute("data-label")) show(false);
+  });
+  shell.body.addEventListener("click", function(e){
+    if (!menu.hidden || !tocPanel.hidden) { show(false); tocPanel.hidden = true; return; }
+    if (e.target.closest("button,a,input,textarea,mark,.qx-doc-panel,.qx-doc-search,.qx-ed,.qx-ed-find")) return;
+    if (String(window.getSelection())) return;
+    shell.dialog.classList.toggle("qx-doc-immersive");
+  });
+  var tocPanel = el("div", "qx-doc-panel");
+  tocPanel.hidden = true;
+  shell.dialog.appendChild(tocPanel);
+  var tocItems = [], footArgs = [null, false];
+  var tocBtn = button("সূচি", function(){ show(false); tocPanel.hidden = !tocPanel.hidden; }, { icon: "format_list_bulleted" });
+  tocBtn.setAttribute("data-label", "সূচি");
+
+  var night = false;
+  try { night = localStorage.getItem("qx_doc_night") === "1"; } catch(e){}
+  var nightBtn = menuItem(button("রাতের রং", function(){
+    night = !night;
+    try { localStorage.setItem("qx_doc_night", night ? "1" : "0"); } catch(e){}
+    paint();
+  }), "রাতের রং");
+  function paint(){
+    shell.dialog.classList.toggle("qx-doc-night", night);
+    nightBtn.setAttribute("aria-pressed", night ? "true" : "false");
+  }
+  paint();
+  var shareBtn = menuItem(button("শেয়ার", function(){ shareFile(getFile()); }), "শেয়ার");
+  var libBtn = menuItem(button("লাইব্রেরি খুলুন", function(){
+    if (shell.isDirty()) { shell.requestClose(); return; }
+    // Tells the "Open with" watcher in pwa.js not to leave the app.
+    window.qxStayInApp = true;
+    shell.close();
+    setTimeout(function(){
+      if (typeof window.setMode === "function") window.setMode("library");
+      window.qxStayInApp = false;
+    }, 300);
+  }), "লাইব্রেরি খুলুন");
+
+  shell.closeMenu = function(){
+    if (menu.hidden && tocPanel.hidden) return false;
+    show(false); tocPanel.hidden = true; return true;
+  };
+  return {
+    moreBtn: moreBtn,
+    menu: function(rows){
+      menu.textContent = "";
+      rows.concat([[nightBtn], [shareBtn], [libBtn]]).forEach(function(nodes){
+        var row = el("div", "qx-doc-menu-row");
+        nodes.forEach(function(node){ if (node) row.appendChild(node); });
+        if (row.firstChild) menu.appendChild(row);
+      });
+      show(false);
+    },
+    toc: function(items){
+      tocItems = items;
+      tocPanel.textContent = "";
+      items.forEach(function(item){
+        var row = button(item.label, function(){ tocPanel.hidden = true; item.go(); }, { text: item.label, cls: "qx-doc-grow" });
+        var line = el("div", "qx-doc-row");
+        line.style.paddingInlineStart = item.level * 16 + "px";
+        line.appendChild(row);
+        tocPanel.appendChild(line);
+      });
+      this.foot(footArgs[0], footArgs[1]);
+    },
+    foot: function(lib, withToc){
+      footArgs = [lib, withToc];
+      tocPanel.hidden = true;
+      foot.textContent = "";
+      if (withToc && tocItems.length) foot.appendChild(tocBtn);
+      if (lib) [[lib.bookmarkBtn, "বুকমার্ক"], [lib.panelBtn, "নোট"], [lib.keepBtn, "রাখুন"]].forEach(function(item){
+        var btn = item[0];
+        if (!btn) return;
+        if (btn === lib.keepBtn) { btn.textContent = ""; btn.appendChild(icon("add")); }
+        btn.setAttribute("data-label", item[1]);
+        foot.appendChild(btn);
+      });
+      foot.hidden = !foot.firstChild;
+    }
+  };
+}
+function bnNum(n){ return String(n).replace(/\d/g, function(d){ return "০১২৩৪৫৬৭৮৯"[d]; }); }
+// Shares the file itself: the Capacitor Share plugin in the APK, the Web Share API elsewhere.
+function shareFile(file){
+  function fail(){ if (typeof window.showToast === "function") window.showToast("এই ডিভাইসে ফাইল শেয়ার করা গেল না"); }
+  var cap = window.Capacitor, P = cap && cap.Plugins;
+  if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+    if (!P || !P.Filesystem || !P.Share || !window.qxBlobToBase64) return fail();
+    window.qxBlobToBase64(file).then(function(data){
+      return P.Filesystem.writeFile({ path: file.name.replace(/[\\/]/g, "_"), data: data, directory: "CACHE" });
+    }).then(function(saved){
+      return P.Share.share({ files: [saved.uri] });
+    }).catch(function(e){ if (!/cancel/i.test(e && e.message)) fail(); });
+    return;
+  }
+  if (!navigator.canShare || !navigator.canShare({ files: [file] })) return fail();
+  navigator.share({ files: [file] }).catch(function(e){ if (e.name !== "AbortError") fail(); });
+}
+function menuItem(btn, label){ btn.setAttribute("data-label", label); return btn; }
 
 // Call after the tool buttons are added so the fullscreen button stays last.
 function addFullscreenButton(shell){
@@ -1577,7 +1715,6 @@ function openText(ctx, isMarkdown){
     findBar.appendChild(findInfo);
 
     /* view tools (second row, read-only view) */
-    var viewTools = el("div", "qx-ed-toolbar");
     var findBtn = button("এই লেখায় খুঁজুন", function(){
       if (findBar.hidden) { findBar.hidden = false; findBtn.setAttribute("aria-pressed", "true"); findInput.focus(); findInput.select(); }
       else closeFind();
@@ -1589,9 +1726,11 @@ function openText(ctx, isMarkdown){
       wrap.style.fontSize = fontSize + "px";
       saveFontSize(fontSize);
     }
-    viewTools.appendChild(findBtn);
-    viewTools.appendChild(button("ফন্ট ছোট করুন", function(){ changeFont(-2); }, { text: "A\u2212" }));
-    viewTools.appendChild(button("ফন্ট বড় করুন", function(){ changeFont(2); }, { text: "A+" }));
+    var fontDown = button("ফন্ট ছোট করুন", function(){ changeFont(-2); }, { text: "A\u2212" });
+    var fontUp = button("ফন্ট বড় করুন", function(){ changeFont(2); }, { text: "A+" });
+    var layout = readerLayout(shell, function(){
+      return editor ? new File([editor.getValue()], ctx.file.name, { type: ctx.file.type || "text/plain" }) : ctx.file;
+    });
 
     var libTools = null;
     if (library) {
@@ -1605,9 +1744,6 @@ function openText(ctx, isMarkdown){
         goTo: function(pos){ wrap.scrollTop = pos; },
         canGo: function(pos){ return typeof pos === "number" && pos >= 0; }
       });
-      viewTools.appendChild(libTools.bookmarkBtn);
-      viewTools.appendChild(libTools.panelBtn);
-      if (libTools.keepBtn) viewTools.appendChild(libTools.keepBtn);
       wrap.addEventListener("scroll", function(){
         if (!ready || saveTimer || mode !== "view") return;
         saveTimer = setTimeout(function(){
@@ -1625,10 +1761,12 @@ function openText(ctx, isMarkdown){
     var copyBtn = button("সব লেখা কপি করুন", function(){
       copyText(editor ? editor.getValue() : text).then(function(){ flashButton(copyBtn); }).catch(function(){});
     }, { icon: "content_copy" });
+    editBtn.textContent = ""; menuItem(editBtn, "সম্পাদনা");
+    menuItem(copyBtn, "সব কপি করুন");
+    if (shell.fullscreenButton) { shell.fullscreenButton.textContent = ""; menuItem(shell.fullscreenButton, "পূর্ণ পর্দা"); }
+    shell.tools.appendChild(findBtn);
     shell.tools.appendChild(viewBtn);
-    shell.tools.appendChild(editBtn);
-    shell.tools.appendChild(copyBtn);
-    addFullscreenButton(shell);
+    shell.tools.appendChild(layout.moreBtn);
 
     function showMode(next){
       var editing = next === "edit";
@@ -1636,6 +1774,11 @@ function openText(ctx, isMarkdown){
       if (!findBar.hidden && content()) closeFind();
       mode = next;
       shell.body.textContent = "";
+      shell.dialog.classList.remove("qx-doc-immersive");
+      findBtn.style.display = editing ? "none" : "";
+      viewBtn.style.display = editing ? "" : "none";
+      layout.menu(editing ? [[copyBtn], [shell.fullscreenButton]] : [[fontDown, fontUp], [editBtn], [copyBtn], [shell.fullscreenButton]]);
+      layout.foot(editing ? null : libTools, !editing);
       if (editing) {
         if (!editor) editor = createEditor(shell, { text: text, markdown: isMarkdown });
         shell.sub.textContent = "";
@@ -1654,11 +1797,13 @@ function openText(ctx, isMarkdown){
           wrap.appendChild(plain);
         }
         shell.sub.textContent = "";
-        shell.sub.appendChild(viewTools);
-        shell.sub.hidden = false;
+        shell.sub.hidden = true;
         shell.body.appendChild(findBar);
         shell.body.appendChild(wrap);
         if (libTools) shell.body.appendChild(libTools.panel);
+        if (isMarkdown) layout.toc(Array.prototype.map.call(wrap.querySelectorAll("h1,h2,h3,h4"), function(h){
+          return { label: h.textContent, level: Number(h.tagName[1]) - 1, go: function(){ h.scrollIntoView({ block: "start" }); } };
+        }));
         if (!restored) {
           restored = true;
           var saved = library ? library.restore() : null;
@@ -1760,7 +1905,7 @@ function buildPdfViewer(ctx, pack){
     pdf = doc;
     return doc.getPage(1).then(function(firstPage){
       if (!alive) return;
-      teardown = startPdfUi(shell, lib, doc, firstPage, ctx.library || null);
+      teardown = startPdfUi(shell, lib, doc, firstPage, ctx.library || null, ctx.file);
     });
   }).catch(function(err){
     console.warn("doqx pdf open failed:", err);
@@ -1771,7 +1916,7 @@ function buildPdfViewer(ctx, pack){
   });
 }
 
-function startPdfUi(shell, lib, doc, firstPage, library){
+function startPdfUi(shell, lib, doc, firstPage, library, file){
   var numPages = doc.numPages;
   var base = firstPage.getViewport({ scale: 1 });
   var zoom = 1;
@@ -1831,14 +1976,8 @@ function startPdfUi(shell, lib, doc, firstPage, library){
   var zoomOut = button("ছোট করুন", function(){ setZoom(zoom / ZOOM_STEP); }, { text: "\u2212" });
   var zoomLabel = button("ফিট উইডথে ফিরুন", function(){ setZoom(1); }, { text: "100%" });
   var zoomIn = button("বড় করুন", function(){ setZoom(zoom * ZOOM_STEP); }, { text: "+" });
-  shell.sub.appendChild(prevPage);
-  shell.sub.appendChild(pageInput);
-  shell.sub.appendChild(pageCount);
-  shell.sub.appendChild(nextPage);
-  shell.sub.appendChild(el("span", "qx-doc-sep"));
-  shell.sub.appendChild(zoomOut);
-  shell.sub.appendChild(zoomLabel);
-  shell.sub.appendChild(zoomIn);
+  var layout = readerLayout(shell, function(){ return file; });
+  shell.info.textContent = "পাতা " + bnNum(current) + " / " + bnNum(numPages);
   if (library) {
     libTools = createLibraryTools(library, {
       getPos: function(){ return current; },
@@ -1847,20 +1986,35 @@ function startPdfUi(shell, lib, doc, firstPage, library){
       goTo: function(pos){ goToPage(pos); },
       canGo: function(pos){ return typeof pos === "number" && pos > 0 && pos <= numPages; }
     });
-    shell.sub.appendChild(el("span", "qx-doc-sep"));
-    shell.sub.appendChild(libTools.bookmarkBtn);
-    shell.sub.appendChild(libTools.panelBtn);
-    if (libTools.keepBtn) shell.sub.appendChild(libTools.keepBtn);
     shell.body.appendChild(libTools.panel);
   }
-  shell.sub.hidden = false;
+  shell.sub.hidden = true;
 
   var searchBtn = button("খুঁজুন", function(){ toggleSearch(searchBar.hidden); }, { icon: "search" });
   searchBtn.setAttribute("aria-pressed", "false");
   var copyBtn = button("লেখা কপি করুন", function(){ copyCurrent(); }, { icon: "content_copy" });
   shell.tools.appendChild(searchBtn);
-  shell.tools.appendChild(copyBtn);
-  addFullscreenButton(shell);
+  menuItem(copyBtn, "লেখা কপি করুন");
+  if (shell.fullscreenButton) { shell.fullscreenButton.textContent = ""; menuItem(shell.fullscreenButton, "পূর্ণ পর্দা"); }
+  layout.menu([[prevPage, pageInput, pageCount, nextPage], [zoomOut, zoomLabel, zoomIn], [copyBtn], [shell.fullscreenButton]]);
+  shell.tools.appendChild(layout.moreBtn);
+
+  layout.foot(libTools, true);
+  doc.getOutline().then(function(outline){
+    var items = [];
+    (function walk(list, level){
+      (list || []).forEach(function(entry){
+        if (entry.dest) items.push({ label: entry.title, level: level, go: function(){
+          Promise.resolve(typeof entry.dest === "string" ? doc.getDestination(entry.dest) : entry.dest)
+            .then(function(dest){ return doc.getPageIndex(dest[0]); })
+            .then(function(index){ goToPage(index + 1); })
+            .catch(function(e){ console.warn("doqx outline jump failed:", e); });
+        } });
+        walk(entry.items, level + 1);
+      });
+    })(outline, 0);
+    if (items.length) layout.toc(items);
+  }).catch(function(e){ console.warn("doqx outline failed:", e); });
 
   /* page model */
   for (var n = 1; n <= numPages; n++) {
@@ -1977,6 +2131,7 @@ function startPdfUi(shell, lib, doc, firstPage, library){
     scrollQueued = false;
     current = pageAt(scroller.scrollTop + scroller.clientHeight * 0.3);
     if (document.activeElement !== pageInput) pageInput.value = String(current);
+    shell.info.textContent = "পাতা " + bnNum(current) + " / " + bnNum(numPages);
     prevPage.disabled = current <= 1;
     nextPage.disabled = current >= numPages;
     scheduleSave();
