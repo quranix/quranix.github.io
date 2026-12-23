@@ -330,10 +330,13 @@ function renderMySpace(){
 
       app.appendChild(_mk("h4", "qx-gh", "ব্যাকআপ ও ডেটা"));
       const dataList = _mk("div", "qx-list qx-list-spaced");
-      dataList.appendChild(qxRow("backup", "Backup & Restore", "লোকাল ব্যাকআপ তৈরি করুন অথবা আগের ডেটা ফিরিয়ে আনুন", function(){
-        if(typeof window.openGridPopup === "function") window.openGridPopup("backup");
-        else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
-      }));
+      [["backup", "লোকাল ব্যাকআপ", "JSON ফাইলে ব্যাকআপ নিন বা ফিরিয়ে আনুন", "backup-local"],
+       ["cloud_sync", "Cloud Sync", "Google Account দিয়ে Backup ও Restore", "backup-cloud"]].forEach(function(item){
+        dataList.appendChild(qxRow(item[0], item[1], item[2], function(){
+          if(typeof window.openGridPopup === "function") window.openGridPopup(item[3]);
+          else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
+        }));
+      });
       app.appendChild(dataList);
       // Last backup status: a light reminder after 30 days or when none exists.
       const lastBackup = typeof window.qxLastBackupInfo === "function" ? window.qxLastBackupInfo() : null;

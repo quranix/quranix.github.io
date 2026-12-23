@@ -10,14 +10,10 @@
 
 ### P0 — Release blockers
 
-- [ ] **1. Bengali Quran text mismatch:** `data/quran-data.js`-এর Bengali text-এ বর্তমান comparison-এ ৫১টি mismatch আছে—ঐতিহাসিক ২৭-entry set (আগে সংশোধিত) ও আরও ২৪টি। ২৭টি clean authoritative Bengali source snapshot-এর সঙ্গে মিলিয়ে যাচাই করা এবং বাকি ২৪টি resolve করা। হাতে অনুমান করে text পরিবর্তন নয়। `fawazahmed0/quran-api`-এর Muhiuddin Khan mirror নির্ভরযোগ্য correction authority নয়; clean direct source snapshot ও redistribution permission ছাড়া text পরিবর্তন বা mismatch resolve করা যাবে না। বিস্তারিত: `docs/source/QURAN-DATA-PROVENANCE.md` §10।
-- [ ] **2. Translation provenance/license:** Arabic edition, বাংলা অনুবাদের নির্দিষ্ট উৎস/version, attribution, provenance এবং redistribution license-এর লিখিত প্রমাণ সংরক্ষণ করা। বর্তমান payload-এ মুহিউদ্দীন খান ও alquran.cloud attribution আছে; এটি একা edition/version ও redistribution permission প্রমাণ করে না। বাংলা অনুবাদের bundled redistribution permission লিখিতভাবে নিশ্চিত করুন, নয়তো অনুমোদিত অনুবাদ দিয়ে বদলান।
-- [ ] **3. Reproducible Quran data generation:** নির্দিষ্ট source snapshot, transformation script, deterministic output এবং source-to-output validation-সহ workflow সম্পূর্ণ করা। Generation-এর output-এ surah/ayah alignment, Arabic ও Bengali text integrity এবং মোট ৬,২৩৬ আয়াত যাচাই করা।
-- [ ] **4. বিভাগের ছবির বাকি কাজ:**
-  - `docs/AI-IMAGES.md`-এ প্রতি ছবির tool, তারিখ, prompt ও SHA-256 পূরণ; Meta AI ও Gemini-র প্রযোজ্য terms যাচাই।
-  - আটটি নতুন ছবির উৎস-ফাইল আলাদা রাখা।
-  - পুরনো `data/districts/` মোছার পরের `npm test` চালানো; `scripts/`-এ `data/districts/` বা `BD_DISTRICT_IMAGES`-এর উল্লেখ থাকলে ঠিক করা।
-  - মালিকের সিদ্ধান্ত: খুলনার ছবির গাছের ফাঁকের সাদা অংশ স্বচ্ছ হবে কি না; খুলনা, সিলেট ও ময়মনসিংহের নতুন ছবি হবে কি না।
+- [ ] **1. বাংলা পাঠের mismatch:** ৫১টি (আগে সংশোধিত ২৭ + বাকি ২৪)। ২৭টি যাচাই, ২৪টি resolve। Clean authoritative source ও redistribution permission ছাড়া text বদল নয়; অনুমান বা `fawazahmed0/quran-api` mirror ভিত্তি নয়। `docs/source/QURAN-DATA-PROVENANCE.md` §10।
+- [ ] **2. অনুমতি:** আরবি ও বাংলার source/version, attribution ও provenance রাখা; বাংলা অনুবাদ bundled বিতরণের লিখিত অনুমতি, নইলে অনুমোদিত অনুবাদ।
+- [ ] **3. Quran data generation:** নির্দিষ্ট source snapshot → script → deterministic output ও validation (সূরা/আয়াত alignment, আরবি-বাংলা integrity, ৬,২৩৬ আয়াত)।
+- [ ] **4. বিভাগের ছবি:** `docs/AI-IMAGES.md`-এ tool, তারিখ, prompt, SHA-256; Meta AI/Gemini terms যাচাই; আটটি উৎস-ফাইল আলাদা রাখা; `npm test`; সিদ্ধান্ত: খুলনার গাছের ফাঁক স্বচ্ছ কি না, খুলনা/সিলেট/ময়মনসিংহের নতুন ছবি।
 
 ### P1 — PC ও Mobile responsive
 

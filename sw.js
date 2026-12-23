@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r48';
+const CACHE = 'quranix-v2.0.390-r49';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -29,6 +29,8 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './privacy.html',
+  './src/quran/translation-report/translation-report.html',
+  './src/quran/translation-report/translation-report.json',
   './manifest.json',
   './themes.json',
   './src/styles/tokens.css',

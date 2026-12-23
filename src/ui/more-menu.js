@@ -95,6 +95,8 @@
     else if(type==='font') renderFontPopup();
     else if(type==='settings'){ closePopup(); openSettingsModal(); }
     else if(type==='backup') renderBackupPopup();
+    else if(type==='backup-local') renderBackupPopup('local');
+    else if(type==='backup-cloud') renderBackupPopup('cloud');
     else if(type==='source') renderSourcePopup();
     else if(type==='khatam') renderKhatamPopup();
     else if(type==='downloads'){
@@ -834,11 +836,12 @@
   }
 
   // ---- BACKUP / SOURCE ----
-  function renderBackupPopup(){
+  // part: 'local', 'cloud', or empty for both sections.
+  function renderBackupPopup(part){
     var undoInfo=typeof window.qxPreRestoreInfo==='function' ? window.qxPreRestoreInfo() : null;
     var lastBackup=typeof window.qxLastBackupInfo==='function' ? window.qxLastBackupInfo() : null;
-    box.innerHTML=head('{{save}} ব্যাকআপ ও রিস্টোর')
-      + '<section class="ayah qx-sec-card" id="qxLocalBackupSection">'
+    var title=part==='local' ? '{{save}} লোকাল ব্যাকআপ' : part==='cloud' ? '{{cloud_sync}} Cloud Sync' : '{{save}} ব্যাকআপ ও রিস্টোর';
+    var localHtml='<section class="ayah qx-sec-card" id="qxLocalBackupSection">'
       + '<div class="no"><span class="ms">save</span><b>লোকাল ব্যাকআপ</b></div>'
       + '<p class="qx-muted">এই ডিভাইসের ব্যক্তিগত ডেটা JSON ফাইল হিসেবে সংরক্ষণ বা অন্য ডিভাইস থেকে ফিরিয়ে আনুন।</p>'
       + '<button class="pp-btn" id="ppExport" type="button">{{share}} ব্যাকআপ ডাউনলোড</button>'
@@ -849,12 +852,13 @@
       + '<p class="pp-mini">থাকে: বুকমার্ক, নোট, হিফজ/হাদিসের অগ্রগতি, খতম প্ল্যান এবং Library-এর বইয়ের তালিকা ও metadata।</p>'
       + '<p class="pp-mini">থাকে না: Library-র মূল PDF, EPUB, TXT, Markdown বা audio ফাইল এবং ডাউনলোড করা অডিও, অনুবাদ, তাফসির ও হাদিস প্যাকেজ।</p>'
       + '<p class="pp-mini">অন্য ডিভাইসে Restore করলে সেগুলো আবার Import বা ডাউনলোড করতে হবে।</p>'
-      + '</section>'
-      + '<section class="ayah qx-sec-card" id="qxCloudBackupSection">'
+      + '</section>';
+    var cloudHtml='<section class="ayah qx-sec-card" id="qxCloudBackupSection">'
       + '<div class="no"><span class="ms">cloud_sync</span><b>Google Account · Cloud Sync</b></div>'
       + '<p class="qx-muted">Android APK ও ওয়েবসাইটে একই Google Account ব্যবহার করে ব্যক্তিগত ডেটা Backup ও Restore করুন।</p>'
       + '<div id="qxCloudSyncControls"></div>'
       + '</section>';
+    box.innerHTML=head(title) + (part==='cloud' ? '' : localHtml) + (part==='local' ? '' : cloudHtml);
 
     var cloudWrap=document.getElementById('qxCloudSyncControls');
     if(cloudWrap && window.QXCloudSync) window.QXCloudSync.render(cloudWrap);
