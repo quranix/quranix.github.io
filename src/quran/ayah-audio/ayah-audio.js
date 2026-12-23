@@ -189,6 +189,88 @@ function qxRebindAudioEvents(){
   }catch(e){}
 }
 
+/* Mini player (default) <-> expanded player. */
+function qxSetAudioExpanded(open){
+  const bar = document.getElementById('audioBar');
+  if(!bar) return;
+  bar.classList.toggle('qx-expanded', open);
+  const btn = document.getElementById('audioExpand');
+  if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  const panel = document.getElementById('audioRangePanel');
+  if(panel && !open) panel.open = false;
+  if(!open && typeof window.qxCloseAudioTimerPopup === 'function') window.qxCloseAudioTimerPopup();
+}
+(function(){
+  const expand = document.getElementById('audioExpand');
+  const handle = document.getElementById('audioHandle');
+  if(expand) expand.onclick = () => qxSetAudioExpanded(true);
+  if(!handle) return;
+  let startY = null;
+  handle.addEventListener('pointerdown', e => { startY = e.clientY; handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener('pointercancel', () => { startY = null; });
+  handle.addEventListener('pointerup', e => {
+    if(startY === null) return;
+    const dy = e.clientY - startY;
+    startY = null;
+    if(dy < -30) qxSetAudioExpanded(true);
+    else if(dy > 30) document.getElementById('audioHide').click();
+  });
+})();
+
+/* Floating button: tap returns to the player, drag onto the × zone stops the audio. */
+(function(){
+  const wrap = document.getElementById('audioFloat');
+  const btn = document.getElementById('audioFloatBtn');
+  if(!wrap || !btn) return;
+  const zone = document.createElement('div');
+  zone.className = 'audio-drop-zone';
+  zone.setAttribute('aria-hidden', 'true');
+  zone.textContent = '×';
+  document.body.appendChild(zone);
+  let start = null, dragged = false, suppressClick = false;
+  const isOverZone = e => {
+    const r = zone.getBoundingClientRect();
+    return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= r.width;
+  };
+  const reset = () => {
+    start = null; dragged = false;
+    wrap.style.transform = '';
+    zone.classList.remove('show', 'over');
+  };
+  btn.addEventListener('pointerdown', e => {
+    suppressClick = false;
+    start = { x: e.clientX, y: e.clientY };
+    btn.setPointerCapture(e.pointerId);
+  });
+  btn.addEventListener('pointermove', e => {
+    if(!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if(!dragged && Math.hypot(dx, dy) < 10) return;
+    dragged = true;
+    wrap.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    zone.classList.add('show');
+    zone.classList.toggle('over', isOverZone(e));
+  });
+  btn.addEventListener('pointerup', e => {
+    if(!start) return;
+    const drop = dragged && isOverZone(e);
+    suppressClick = dragged;
+    reset();
+    if(!drop) return;
+    if(wrap.dataset.player === 'full'){
+      if(typeof window.qxStopFullSurahAudio === 'function') window.qxStopFullSurahAudio();
+    } else stopAudio();
+    wrap.style.display = 'none';
+  });
+  btn.addEventListener('pointercancel', reset);
+  // Capture phase: a drag must not also count as a tap.
+  btn.addEventListener('click', e => {
+    if(!suppressClick) return;
+    suppressClick = false;
+    e.stopImmediatePropagation();
+  }, true);
+})();
+
 // Hide / float button
 function qxInitAudioHide(){
   const hideBtn = document.getElementById('audioHide');
@@ -197,6 +279,7 @@ function qxInitAudioHide(){
 
   if(hideBtn && floatWrap){
     hideBtn.onclick = () => {
+      if(audioBar.classList.contains('qx-expanded')){ qxSetAudioExpanded(false); return; }
       audioBar.style.display = 'none';
       if(typeof window.qxCloseAudioTimerPopup === 'function') window.qxCloseAudioTimerPopup();
       document.documentElement.classList.remove('qx-audio-open');
@@ -232,7 +315,7 @@ const audioSpeedBtn = audioSleepTimerBtn;
 let qxAudioRepeatMode = 0; // 0=off, 1=playlist repeat, 2=current ayah repeat
 let qxAudioSleepTimerId = null;
 /* [AUDIO: playback speed + range + queue/resume] */
-const QX_AUDIO_SPEEDS = [0.75, 1, 1.25, 1.5, 1.75];
+const QX_AUDIO_SPEEDS = [0.75, 1, 1.25, 1.5];
 let qxAudioSpeed = (()=>{ try{ const v=Number(JSON.parse(localStorage.getItem("qx_audio_speed"))); return QX_AUDIO_SPEEDS.includes(v)?v:1; }catch(e){ return 1; } })();
 function qxSaveAudioSpeed(){ try{ localStorage.setItem("qx_audio_speed", JSON.stringify(qxAudioSpeed)); }catch(e){} }
 function qxApplyAudioSpeed(){ try{ if(typeof audioObj!=="undefined" && audioObj) audioObj.playbackRate = qxAudioSpeed; if(typeof _nextAudioObj!=="undefined" && _nextAudioObj) _nextAudioObj.playbackRate = qxAudioSpeed; }catch(e){} }
@@ -507,6 +590,7 @@ function stopAudio(){
   try{ _nextAudioObj.src = ""; }catch(e){}
   _nextPreloadedIdx = -1;
   _nextPreloadedKey = '';
+  qxSetAudioExpanded(false);
   audioBar.style.display = "none";
   if(typeof window.qxCloseAudioTimerPopup === "function") window.qxCloseAudioTimerPopup();
   if(typeof window.qxCancelAudioSleepTimer === 'function') window.qxCancelAudioSleepTimer(false);
@@ -550,20 +634,19 @@ document.getElementById("audioNext").onclick = () => {
   });
 };
 if(audioRepeatBtn){
-  const repeatLabels = ['পুনরাবৃত্তি বন্ধ', 'সব আয়াত পুনরাবৃত্তি', 'বর্তমান আয়াত পুনরাবৃত্তি'];
-  const repeatIcons = ['repeat', 'repeat', 'repeat_one'];
+  // One tap: off <-> repeat the current ayah.
+  const repeatLabels = { 0: 'পুনরাবৃত্তি বন্ধ', 2: 'বর্তমান আয়াত পুনরাবৃত্তি' };
   function qxUpdateRepeatButton(){
-    audioRepeatBtn.classList.toggle('on', qxAudioRepeatMode !== 0);
+    const on = qxAudioRepeatMode !== 0;
+    audioRepeatBtn.classList.toggle('on', on);
     audioRepeatBtn.dataset.repeatMode = String(qxAudioRepeatMode);
-    audioRepeatBtn.setAttribute('aria-pressed', qxAudioRepeatMode !== 0 ? 'true' : 'false');
+    audioRepeatBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     audioRepeatBtn.setAttribute('aria-label', repeatLabels[qxAudioRepeatMode]);
-    const icon = audioRepeatBtn.querySelector('.ms');
-    if(icon) icon.textContent = repeatIcons[qxAudioRepeatMode];
     audioRepeatBtn.title = repeatLabels[qxAudioRepeatMode];
   }
   qxUpdateRepeatButton();
   audioRepeatBtn.onclick = () => {
-    qxAudioRepeatMode = (qxAudioRepeatMode + 1) % 3;
+    qxAudioRepeatMode = qxAudioRepeatMode ? 0 : 2;
     qxUpdateRepeatButton();
     qxClickFx(audioRepeatBtn);
   };
@@ -623,7 +706,7 @@ if(audioSpeedBtn){
     qxPopupHideTimer = setTimeout(qxCloseTimerPopup, 140);
   }
   function qxOpenTimerPopup(){
-    if(qxTimerPopup || qxTimerPromptOpen || !audioSpeedBtn) return;
+    if(qxTimerPopup || qxTimerPromptOpen || !audioSpeedBtn || !audioBar.classList.contains('qx-expanded')) return;
     qxTimerPopup = document.createElement("div");
     qxTimerPopup.className = "qx-audio-timer-pop";
     qxTimerPopup.style.cssText = "position:fixed;z-index:1200;width:min(270px,calc(100vw - 24px));padding:14px;border:1px solid var(--qx-border);border-radius:16px;background:var(--qx-card-bg);color:var(--qx-text-color);box-shadow:0 8px 28px rgba(0,0,0,.24);box-sizing:border-box;font:inherit";
