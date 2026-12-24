@@ -202,7 +202,7 @@
     },
     {
       "url": "./src/quran/full-player.css",
-      "bytes": 3926
+      "bytes": 4120
     },
     {
       "url": "./src/quran/ayah-audio.js",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12383419,
+  "size_bytes": 12383613,
   "manifest_version": 2,
   "platforms": {
     "browser": {
