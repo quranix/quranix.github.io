@@ -321,7 +321,7 @@ const QX_AUDIO_SPEEDS = [0.75, 1, 1.25, 1.5];
 let qxAudioSpeed = (()=>{ try{ const v=Number(JSON.parse(localStorage.getItem("qx_audio_speed"))); return QX_AUDIO_SPEEDS.includes(v)?v:1; }catch(e){ return 1; } })();
 function qxSaveAudioSpeed(){ try{ localStorage.setItem("qx_audio_speed", JSON.stringify(qxAudioSpeed)); }catch(e){} }
 function qxApplyAudioSpeed(){ try{ if(typeof audioObj!=="undefined" && audioObj) audioObj.playbackRate = qxAudioSpeed; if(typeof _nextAudioObj!=="undefined" && _nextAudioObj) _nextAudioObj.playbackRate = qxAudioSpeed; }catch(e){} }
-function qxUpdateSpeedBtn(){ if(!audioSpeedBtn) return; const txt = (qxAudioSpeed===1?"1":String(qxAudioSpeed))+"×"; const bnTxt = txt.replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]).replace(".","."); audioSpeedBtn.setAttribute("data-speed", String(qxAudioSpeed)); audioSpeedBtn.setAttribute("aria-label", "গতি: "+txt); audioSpeedBtn.title = "গতি: "+txt; const lb = audioSpeedBtn.querySelector(".qx-speed-label"); if(lb) lb.textContent = bnTxt; }
+function qxUpdateSpeedBtn(){ if(!audioSpeedBtn) return; const txt = (qxAudioSpeed===1?"1":String(qxAudioSpeed))+"×"; const bnTxt = txt.replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]); audioSpeedBtn.setAttribute("data-speed", String(qxAudioSpeed)); audioSpeedBtn.setAttribute("aria-label", "গতি: "+txt); audioSpeedBtn.title = "গতি: "+txt; const lb = audioSpeedBtn.querySelector(".qx-speed-label"); if(lb) lb.textContent = bnTxt; }
 function qxSetAudioSpeed(v){ const nv = QX_AUDIO_SPEEDS.includes(v)?v:1; qxAudioSpeed = nv; qxSaveAudioSpeed(); qxApplyAudioSpeed(); qxUpdateSpeedBtn(); }
 try{ qxUpdateSpeedBtn(); qxApplyAudioSpeed(); }catch(e){}
 // A range is a pair of positions in the CURRENT playlist. The playlist does not survive a reload,

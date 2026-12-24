@@ -379,10 +379,11 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       toast("Google Drive Backup Restore সম্পন্ন হয়েছে।");
     }finally{busy=false;emit();}
   }
-  async function confirmSignOut(){
+  function confirmSignOut(){
     const msg="সাইন আউট করবেন? আপনার ফোনের সংরক্ষিত ডেটা মুছবে না।";
-    if(typeof window.qxConfirmAsync==="function") return await window.qxConfirmAsync(msg,{title:"সাইন আউট",okLabel:"সাইন আউট"});
-    return window.confirm(msg);
+    return new Promise(resolve=>{
+      window.qxShowConfirm(msg,function(){resolve(true);},function(){resolve(false);},{title:"সাইন আউট",okLabel:"সাইন আউট"});
+    });
   }
   async function signOut(){
     try{

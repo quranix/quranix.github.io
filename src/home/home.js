@@ -226,7 +226,7 @@ function qxOpenCardSheet(page, groups, onChange){
     foot.appendChild(done); box.appendChild(foot);
 
     box.scrollTop = top;
-    if (focusId) { const g = box.querySelector('.qx-de-row[data-id="' + String(focusId).replace(/"/g, '\\"') + '"] .qx-de-grip'); if (g) g.focus(); }
+    if (focusId) { const id = String(focusId); const row = Array.from(box.querySelectorAll(".qx-de-row")).find(function(el){ return el.dataset.id === id; }); const g = row && row.querySelector(".qx-de-grip"); if (g) g.focus(); }
   }
   draw();
 }
