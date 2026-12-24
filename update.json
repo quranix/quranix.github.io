@@ -222,7 +222,7 @@
     },
     {
       "url": "./src/library/cloud-sync/cloud-sync.js",
-      "bytes": 30849
+      "bytes": 30850
     },
     {
       "url": "./src/ui/dialogs.js",
@@ -354,7 +354,7 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 74639
+      "bytes": 74901
     },
     {
       "url": "./src/ui/list-ui.js",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12359100,
+  "size_bytes": 12359363,
   "manifest_version": 2,
   "platforms": {
     "browser": {
