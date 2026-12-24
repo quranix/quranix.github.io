@@ -48,6 +48,9 @@
         <div class="qx-fa-hero-art" aria-hidden="true">
           <span class="ms qi" data-i="quran" aria-hidden="true" data-nosnippet></span>
         </div>
+        <div class="qx-fa-tools">
+          <button type="button" id="qxFaSleep" class="qx-fa-sleep" aria-label="স্লিপ টাইমার" title="স্লিপ টাইমার"><span class="ms" data-nosnippet>bedtime</span><small id="qxFaSleepLabel"></small></button>
+        </div>
         <div class="qx-fa-progress" id="qxFaProgress">
           <div class="qx-fa-bar-labels"><b id="qxFaCurrentTime">০:০০</b><b id="qxFaDuration">০:০০</b></div>
           <span id="qxFaProgressFill"><em class="qx-fa-bar-labels on-fill" id="qxFaFillLabels"><b id="qxFaCurrentTime2">০:০০</b><b id="qxFaDuration2">০:০০</b></em></span>
@@ -61,7 +64,6 @@
           <button type="button" id="qxFaPlay" class="qx-fa-main-play" aria-label="Play/Pause" title="Play/Pause"><span class="ms" data-nosnippet>play_arrow</span></button>
           <button type="button" id="qxFaNext" aria-label="পরের সূরা" title="পরের সূরা"><span class="ms" data-nosnippet>skip_next</span></button>
           <button type="button" id="qxFaSpeed" aria-label="অডিওর গতি" title="অডিওর গতি"></button>
-          <button type="button" id="qxFaSleep" aria-label="স্লিপ টাইমার" title="স্লিপ টাইমার"><span class="ms" data-nosnippet>bedtime</span><small id="qxFaSleepLabel"></small></button>
         </div>
       </section>`;
     app.appendChild(page);

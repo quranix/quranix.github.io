@@ -258,7 +258,7 @@
     },
     {
       "url": "./src/styles/legacy/features-final-overrides.css",
-      "bytes": 18285
+      "bytes": 18051
     },
     {
       "url": "./src/styles/legacy/features-hadith-settings-pass.css",
@@ -290,7 +290,7 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 21693
+      "bytes": 22214
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -370,7 +370,7 @@
     },
     {
       "url": "./src/library/my-space/my-space.js",
-      "bytes": 23977
+      "bytes": 23986
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -418,7 +418,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times/prayer-times.js",
-      "bytes": 49138
+      "bytes": 49366
     },
     {
       "url": "./src/prayer-calendar/prayer-tools/prayer-tools.css",
@@ -434,11 +434,11 @@
     },
     {
       "url": "./src/quran/quran-reader/quran-reader.css",
-      "bytes": 50936
+      "bytes": 51428
     },
     {
       "url": "./src/quran/quran-reader/quran-reader.js",
-      "bytes": 72045
+      "bytes": 72054
     },
     {
       "url": "./src/prayer-calendar/reminders/reminders.css",
@@ -502,7 +502,7 @@
     },
     {
       "url": "./src/quran/surah-audio/surah-audio.js",
-      "bytes": 51349
+      "bytes": 51418
     },
     {
       "url": "./src/quran/tafsir/tafsir-pages.js",
@@ -550,7 +550,7 @@
     },
     {
       "url": "./src/library/tracker/tracker.js",
-      "bytes": 68510
+      "bytes": 68704
     },
     {
       "url": "./src/core/utils.js",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12357152,
+  "size_bytes": 12358440,
   "manifest_version": 2,
   "platforms": {
     "browser": {

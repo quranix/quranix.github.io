@@ -1,6 +1,6 @@
 // [PAGE: My Space] start
 function renderMySpace(){
-  showOther("সংগ্রহ");
+  showOther("লাইব্রেরি");
   function _ls(k, def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v!=null?v:def; }catch(e){ return def; } }
   const highlightsCount = (function(){ try{ const h=_ls("highlights",{}); return Object.keys(h).length; }catch(e){ return 0; } })();
   const notesCount = (function(){ try{ const n=_ls("notes",{}); return Object.keys(n).length; }catch(e){ return 0; } })();

@@ -691,6 +691,9 @@ function renderPrayer(){
 
   // Advanced calculation options stay collapsed unless the user opens them.
   const advanced = mk("details", "qx-pt-advanced");
+  // Stay open across the re-render that follows a change
+  advanced.open = !!window.qxPrayerAdvancedOpen;
+  advanced.addEventListener("toggle", () => { if (advanced.isConnected) window.qxPrayerAdvancedOpen = advanced.open; });
   const advancedTitle = mk("summary", "", "উন্নত হিসাব সেটিংস");
   advanced.appendChild(advancedTitle);
   const settingsCard = mk("div", "p3-card");

@@ -233,13 +233,18 @@ body:has(.trk2) #nav { display: none; }
 .trk2-colors button.on { box-shadow: 0 0 0 2px var(--qx-text-color); }
 .qx-islah-tabs { justify-content:center; }
 .qx-islah-quote { font-size: var(--qx-fs-xl); line-height: 1.3; max-width: 92%; margin: 0 auto; text-align: center; transition: opacity .45s ease, transform .45s ease; }
+/* Islah home: centre the content between the header and the bottom bar; JS sets both offsets */
+.qx-islah-main { grid-column: 1 / -1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; min-height: calc(100dvh - var(--qx-islah-top, 0px) - var(--qx-islah-bar, 0px)); }
+body main:has(.qx-islah-main) { min-height: 0; padding-bottom: 0; }
+body.inside-page #app:has(.qx-islah-main) { margin-bottom: 0; }
+.trk2:has(> .qx-islah-main) { padding-bottom: 0; }
 .qx-islah-quote.out { opacity: 0; transform: translateY(4px); }
-.qx-islah-circle { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(74vw, 300px); aspect-ratio: 1; margin: 24px auto; border-radius: 50%; background: var(--qx-card-bg); border: 1px solid var(--qx-border); box-shadow: var(--qx-shadow); }
+.qx-islah-circle { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(74vw, 300px, 42dvh); aspect-ratio: 1; flex: none; margin: 24px auto 44px; border-radius: 50%; background: var(--qx-card-bg); border: 1px solid var(--qx-border); box-shadow: var(--qx-shadow); }
 .qx-islah-days { margin: 12px 0; font-size: 44px; font-weight: 700; line-height: 1; }
 .qx-islah-time { display: flex; gap: 20px; text-align: center; }
 .qx-islah-time b { display: block; font-size: var(--qx-fs-lg); }
 .qx-islah-time span, .qx-islah-was { color: var(--qx-meta-color); font-size: var(--qx-fs-sm); }
-.qx-islah-reset { position: absolute; right: -2px; bottom: 10px; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--qx-danger); color: #fff; cursor: pointer; }
+.qx-islah-reset { position: absolute; left: calc(50% - 28px); bottom: -29px; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--qx-danger); color: #fff; cursor: pointer; }
 .qx-islah-gtime { margin: 8px 0 20px; padding: 16px 8px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); text-align: center; font-size: 28px; font-weight: 700; }
 .qx-islah-rings { position: relative; width: min(68vw, 260px); aspect-ratio: 1; margin: 8px auto 22px; }
 .qx-islah-ring { position: absolute; border-radius: 50%; --qx-deg: 6deg; background: conic-gradient(var(--qx-ring-color) 0deg var(--qx-deg), var(--qx-border) var(--qx-deg) 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px)); mask: radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px)); }
