@@ -258,7 +258,7 @@
     },
     {
       "url": "./src/styles/legacy/features-final-overrides.css",
-      "bytes": 18051
+      "bytes": 18109
     },
     {
       "url": "./src/styles/legacy/features-hadith-settings-pass.css",
@@ -358,7 +358,7 @@
     },
     {
       "url": "./src/ui/list-ui.js",
-      "bytes": 6225
+      "bytes": 7901
     },
     {
       "url": "./src/ui/more-menu.js",
@@ -366,7 +366,7 @@
     },
     {
       "url": "./src/quran/mushaf/mushaf.js",
-      "bytes": 70851
+      "bytes": 70987
     },
     {
       "url": "./src/library/my-space/my-space.js",
@@ -434,11 +434,11 @@
     },
     {
       "url": "./src/quran/quran-reader/quran-reader.css",
-      "bytes": 51428
+      "bytes": 53068
     },
     {
       "url": "./src/quran/quran-reader/quran-reader.js",
-      "bytes": 72054
+      "bytes": 72095
     },
     {
       "url": "./src/prayer-calendar/reminders/reminders.css",
@@ -462,7 +462,7 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 5519
+      "bytes": 5781
     },
     {
       "url": "./src/settings/settings.css",
@@ -470,7 +470,7 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 45256
+      "bytes": 45316
     },
     {
       "url": "./src/styles/base-components.css",
@@ -538,7 +538,7 @@
     },
     {
       "url": "./src/quran/topics-dictionary/topics-dictionary.js",
-      "bytes": 14013
+      "bytes": 13999
     },
     {
       "url": "./src/library/tracker/tracker-early-pass.css",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12363945,
+  "size_bytes": 12367804,
   "manifest_version": 2,
   "platforms": {
     "browser": {
