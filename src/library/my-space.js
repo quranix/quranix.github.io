@@ -1,5 +1,6 @@
 // [PAGE: My Space] start
 function renderMySpace(){
+  if (!window.qxRestoringBack && window.qxMySpaceResetNavigation) window.qxMySpaceResetNavigation();
   showOther("লাইব্রেরি");
   function _ls(k, def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v!=null?v:def; }catch(e){ return def; } }
   const highlightsCount = (function(){ try{ const h=_ls("highlights",{}); return Object.keys(h).length; }catch(e){ return 0; } })();
@@ -73,13 +74,60 @@ function renderMySpace(){
   function _ls(k, def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v!=null?v:def; }catch(e){ return def; } }
   function _set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function _mk(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+  let mySpaceCurrentView = "hub";
+  let mySpaceRestoring = false;
 
-  function renderListPage(title, renderBody){
+  function restoreMySpacePage(renderParent){
+    mySpaceRestoring = true;
+    try { renderParent(); } finally { mySpaceRestoring = false; }
+    return true;
+  }
+
+  function mySpaceBackToHub(){
+    mySpaceCurrentView = "hub";
+    if(typeof renderMySpace === "function") renderMySpace();
+    return true;
+  }
+
+  window.qxMySpaceResetNavigation = function(){
+    mySpaceCurrentView = "hub";
+    mySpaceRestoring = false;
+    if(window.qxNav) qxNav.subBack=null;
+  };
+  window.qxMySpaceGetNavigationState = function(){
+    if(mySpaceCurrentView.indexOf("collection:")===0) return {view:"collection",id:mySpaceCurrentView.slice(11)};
+    if(mySpaceCurrentView==="flashcard-session") return {view:mySpaceCurrentView,cards:window.qxFlashcardSessionCards||[]};
+    return {view:mySpaceCurrentView};
+  };
+  window.qxMySpaceRestore = function(state){
+    mySpaceCurrentView="hub";
+    mySpaceRestoring=true;
+    renderMySpace();
+    if(state && state.view && state.view!=="hub"){
+      if(state.view==="collection" && state.id) renderCollectionDetail(state.id);
+      else if(state.view==="flashcard-session" && Array.isArray(state.cards)) startFlashcardSession(state.cards);
+      else if(typeof window.qxMySpaceOpen==="function") window.qxMySpaceOpen(state.view);
+    }
+    mySpaceRestoring=false;
+  };
+
+  function renderListPage(title, renderBody, viewKey, backAction){
+    const key = viewKey || title;
+    const back = typeof backAction === "function" ? backAction : mySpaceBackToHub;
+    if(mySpaceCurrentView !== key){
+      if(window.qxNav){
+        if(mySpaceRestoring) qxNav.restoreSubPage(back);
+        else qxNav.pushSubPage(back, "myspace:" + key);
+      }
+      mySpaceCurrentView = key;
+    }
+    if(window.qxNav) qxNav.subBack = back;
     if(typeof showOther==="function") showOther(title);
     else { const app=document.getElementById("app"); if(app) app.innerHTML=""; }
     const appEl=document.getElementById("app");
     if(!appEl) return;
     if(typeof renderBody==="function") renderBody(appEl);
+    if(window.qxNav) qxNav.commitCurrentPageState();
   }
 
   function openAyah(key){
@@ -114,7 +162,7 @@ function renderMySpace(){
         list.appendChild(card);
       });
       app.appendChild(list);
-    });
+    }, "highlights");
   }
 
   function renderNotes(){
@@ -132,7 +180,7 @@ function renderMySpace(){
         list.appendChild(row);
       });
       app.appendChild(list);
-    });
+    }, "notes");
   }
 
   function renderHistory(){
@@ -156,7 +204,7 @@ function renderMySpace(){
       const clearBtn=_mk("button","qx-btn danger","ইতিহাস মুছুন"); clearBtn.type="button";
       clearBtn.onclick=function(){ window.qxShowConfirm("পড়ার ইতিহাস মুছবেন?",function(){ _set("readingHistory", []); renderHistory(); },null,{title:"ইতিহাস মুছুন",okLabel:"মুছুন",danger:true}); };
       app.appendChild(list); app.appendChild(clearBtn);
-    });
+    }, "history");
   }
 
   function renderProgress(){
@@ -176,7 +224,7 @@ function renderMySpace(){
         card.appendChild(resumeBtn);
       }
       app.appendChild(card);
-    });
+    }, "progress");
   }
 
   function renderCollections(){
@@ -204,7 +252,7 @@ function renderMySpace(){
         list.appendChild(row);
       });
       app.appendChild(list);
-    });
+    }, "collections");
   }
 
   function renderCollectionDetail(colId){
@@ -233,12 +281,16 @@ function renderMySpace(){
         list.appendChild(row);
       });
       app.appendChild(list);
-      const back=_mk("button","qx-btn ghost","ফিরে যান"); back.type="button"; back.onclick=renderCollections;
+      const back=_mk("button","qx-btn ghost","ফিরে যান"); back.type="button"; back.onclick=function(){
+        if(typeof window.qxHandleBackAction==="function") window.qxHandleBackAction();
+        else renderCollections();
+      };
       app.appendChild(back);
-    });
+    }, "collection:" + colId, function(){ return restoreMySpacePage(renderCollections); });
   }
 
   function renderFlashcards(){
+    window.qxFlashcardSessionCards=null;
     renderListPage("{{style}} ফ্ল্যাশকার্ড", function(app){
       const cards=_ls("flashcards",[]);
       const due = cards.filter(c=> !c.due || c.due <= Date.now());
@@ -270,10 +322,11 @@ function renderMySpace(){
         row.appendChild(rm); list.appendChild(row);
       });
       app.appendChild(list);
-    });
+    }, "flashcards");
   }
 
   function startFlashcardSession(sessionCards){
+    window.qxFlashcardSessionCards=sessionCards;
     renderListPage("{{auto_stories}} রিভিশন", function(app){
       let idx=0;
       const showCard=function(){
@@ -305,7 +358,7 @@ function renderMySpace(){
         app.appendChild(box);
       };
       showCard();
-    });
+    }, "flashcard-session", function(){ return restoreMySpacePage(renderFlashcards); });
   }
 
   function renderMySpaceUtilityPage(title, description, icon, actionLabel, action){
@@ -358,7 +411,7 @@ function renderMySpace(){
         if(typeof window.openGridPopup === "function") window.openGridPopup("about");
       }));
       app.appendChild(aboutList);
-    });
+    }, "profile");
   }
 
   window.qxMySpaceOpen = function(type){
