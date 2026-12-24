@@ -500,7 +500,9 @@ window.qxAppBadge = (function(){
       side.classList.toggle('qx-has-update', !!appUpdateState.available);
       side.lastElementChild.textContent = label;
       side.setAttribute('aria-label', label);
-      side.title = label;
+      // Installed version tag, drawn by CSS on the wide sidebar
+      if (appVersion()) side.dataset.version = 'v' + appVersion();
+      side.title = appVersion() ? label + ' (v' + appVersion() + ')' : label;
     }
   }
 

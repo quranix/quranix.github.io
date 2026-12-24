@@ -6,17 +6,15 @@
 .qfp svg{flex:none}
 .qfp-top,.qfp-top>span,.qfp-head,.qfp-ctrls,.qfp-row,.qfp-hint{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .qfp .qfp-ic{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--qx-border)}
-.qfp-arch{width:min(360px,100%);margin:0 auto;padding:28px 12px 10px;display:grid;gap:4px;border:1.5px solid var(--gold);border-bottom:0;border-radius:50% 50% 0 0/70% 70% 0 0}
+.qfp-arch{width:min(360px,100%);margin:0 auto;padding:10px 12px;display:grid;gap:4px}
 .qfp-arch b{font-size:20px}
-.qfp-arch span{font-family:'Scheherazade New',serif;font-size:28px;color:var(--gold)}
-.qfp-arch small,.qfp-timer-left,.qfp-seek span,.qfp p,.qfp-hint{color:var(--qx-meta-color);font-size:14px}
-.qfp-medal{width:min(190px,28vh);aspect-ratio:1;flex:none;margin:0 auto;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font-family:'Scheherazade New',serif;font-size:38px;color:var(--gold);box-shadow:0 0 16px color-mix(in srgb,var(--gold) 30%,transparent)}
+.qfp-arch small,.qfp-timer-left,.qfp p,.qfp-hint{color:var(--qx-meta-color);font-size:14px}
+.qfp-medal{width:min(190px,28vh);aspect-ratio:1;flex:none;margin:auto;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font-family:'Scheherazade New',serif;font-size:38px;color:var(--gold);box-shadow:0 0 16px color-mix(in srgb,var(--gold) 30%,transparent)}
 .qfp.playing .qfp-medal{animation:qfp-breathe 3s ease-in-out infinite}
 @keyframes qfp-breathe{50%{transform:scale(1.04);box-shadow:0 0 42px color-mix(in srgb,var(--gold) 70%,transparent)}}
 @media (prefers-reduced-motion:reduce){.qfp.playing .qfp-medal{animation:none}}
-.qfp-seek,.qfp-ctrls{width:min(440px,100%);margin:0 auto}
-.qfp-seek input{width:100%;accent-color:var(--gold)}
-.qfp-seek div{display:flex;justify-content:space-between}
+.qfp-seek,.qfp-ctrls{width:min(440px,100%);margin:0 auto;padding:8px;box-sizing:border-box}
+.qfp-seek input{display:block;width:100%;margin:0;accent-color:var(--gold)}
 .qfp-ctrls>button{min-width:48px;min-height:48px;display:grid;place-items:center}
 .qfp #qfpRepeat{opacity:.6}
 .qfp #qfpRepeat.on{opacity:1;color:var(--gold)}

@@ -714,7 +714,7 @@ nav button b .ms.qi[data-i="quran"] {
   gap: 10px;
 }
 
-.home-section-title {
+.home-section-title:where(:not([hidden])) {
   margin: 14px 2px 8px;
   color: var(--qx-text-color);
   font-size: var(--qx-fs-lg);

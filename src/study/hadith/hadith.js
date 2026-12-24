@@ -585,6 +585,8 @@ function renderHadith(){
     todayCard.hidden = activeCategory !== '*' && activeCategory !== 'today';
     bookSection.hidden = activeCategory !== '*' && activeCategory !== 'books';
     qxSection.hidden = activeCategory !== '*' && activeCategory !== 'qx';
+    // Section titles only repeat the tab name, so show them on the all tab only
+    appEl.querySelectorAll('.qx-hadith-category-section > .home-section-title').forEach(function(t){ t.hidden = activeCategory !== '*'; });
   }
   applyHadithFilter();
 }

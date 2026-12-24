@@ -14,7 +14,7 @@
     },
     {
       "url": "./src/study/hadith/hadith.js",
-      "bytes": 74743
+      "bytes": 74964
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -202,7 +202,7 @@
     },
     {
       "url": "./src/quran/ayah-audio/full-player.css",
-      "bytes": 4120
+      "bytes": 3926
     },
     {
       "url": "./src/quran/ayah-audio/ayah-audio.js",
@@ -210,7 +210,7 @@
     },
     {
       "url": "./src/quran/ayah-audio/full-player.js",
-      "bytes": 12121
+      "bytes": 11769
     },
     {
       "url": "./src/quran/ayah-cards/ayah-cards.js",
@@ -282,7 +282,7 @@
     },
     {
       "url": "./src/features/features.css",
-      "bytes": 13343
+      "bytes": 13366
     },
     {
       "url": "./src/features/icon-map.css",
@@ -290,7 +290,7 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 22214
+      "bytes": 22506
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -386,7 +386,7 @@
     },
     {
       "url": "./src/navigation/page-header-controls.js",
-      "bytes": 22948
+      "bytes": 22450
     },
     {
       "url": "./src/core/permissions.js",
@@ -426,7 +426,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 52876
+      "bytes": 53060
     },
     {
       "url": "./src/prayer-calendar/qibla/qibla.js",
@@ -442,7 +442,7 @@
     },
     {
       "url": "./src/prayer-calendar/reminders/reminders.css",
-      "bytes": 4919
+      "bytes": 4952
     },
     {
       "url": "./src/prayer-calendar/reminders/reminders.js",
@@ -474,7 +474,7 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 20531
+      "bytes": 20553
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12358440,
+  "size_bytes": 12358171,
   "manifest_version": 2,
   "platforms": {
     "browser": {

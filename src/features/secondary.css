@@ -375,4 +375,14 @@ nav .nav-brand, nav .nav-update { display: none; }
   }
   nav button span { font-size: calc(15px * var(--qx-scale)); text-align: left; }
   nav .nav-update > span { display: inline; }
+  nav .nav-update[data-version]::after {
+    content: attr(data-version);
+    margin-left: auto;
+    padding: 1px 6px;
+    border-radius: var(--qx-radius-pill);
+    background: var(--qx-main-soft);
+    color: var(--qx-main-color);
+    font-size: var(--qx-fs-xs);
+    white-space: nowrap;
+  }
 }
