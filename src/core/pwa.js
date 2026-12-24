@@ -153,6 +153,25 @@ window.qxAppBadge = (function(){
       audio.preload = "metadata";
       audio.style.cssText = "width:100%;margin-top:8px";
       content.appendChild(audio);
+      const keepAudio = document.createElement("button");
+      keepAudio.type = "button";
+      keepAudio.className = "qx-btn";
+      keepAudio.textContent = "লাইব্রেরিতে রাখুন";
+      keepAudio.style.cssText = "margin-top:12px";
+      keepAudio.onclick = function(){
+        if (typeof window.qxLibraryAddFile !== "function") {
+          toastMsg("লাইব্রেরি এখনো প্রস্তুত নয়।");
+          return;
+        }
+        keepAudio.disabled = true;
+        Promise.resolve(window.qxLibraryAddFile(file, "audio")).then(function(){
+          keepAudio.textContent = "লাইব্রেরিতে রাখা হয়েছে";
+        }).catch(function(){
+          keepAudio.disabled = false;
+          toastMsg("লাইব্রেরিতে রাখা যায়নি।");
+        });
+      };
+      content.appendChild(keepAudio);
     } else {
       // TXT and MD: plain read-only text (textContent), never executed as HTML.
       const pre = document.createElement("pre");
