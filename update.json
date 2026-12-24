@@ -258,7 +258,7 @@
     },
     {
       "url": "./src/styles/legacy/features-final-overrides.css",
-      "bytes": 17339
+      "bytes": 18285
     },
     {
       "url": "./src/styles/legacy/features-hadith-settings-pass.css",
@@ -370,7 +370,7 @@
     },
     {
       "url": "./src/library/my-space/my-space.js",
-      "bytes": 24033
+      "bytes": 23977
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -474,7 +474,7 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 20316
+      "bytes": 20531
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12356047,
+  "size_bytes": 12357152,
   "manifest_version": 2,
   "platforms": {
     "browser": {

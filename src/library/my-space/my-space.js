@@ -99,16 +99,19 @@ function renderMySpace(){
         const empty=_mk("div","qx-empty"); empty.innerHTML="<b>কোনো হাইলাইট নেই</b><small>আয়াতে লং-প্রেস করে রঙ যোগ করুন</small>";
         app.appendChild(empty); return;
       }
-      const list=_mk("div","qx-list qx-list-spaced");
+      const list=_mk("div","qx-highlight-list");
       keys.sort().forEach(k=>{
         const v=data[k];
         const color = typeof v==="object" && v.color ? v.color : "#FFEB3B";
-        const row = typeof qxRow==="function" ? qxRow("palette", k, "রঙ: "+color, function(){ openAyah(k); }) : _mk("div","qx-row", k);
-        row.style.borderLeft="4px solid "+color;
-        const delBtn=_mk("button","qx-btn ghost","মুছুন"); delBtn.type="button";
-        delBtn.onclick=function(e){ e.stopPropagation(); delete data[k]; _set("highlights", data); renderHighlights(); if(typeof showToast==="function") showToast("হাইলাইট মুছা হয়েছে"); };
-        row.appendChild(delBtn);
-        list.appendChild(row);
+        const card=_mk("section","qx-highlight-entry");
+        card.style.borderLeftColor=color;
+        const row = typeof qxRow==="function" ? qxRow("palette", k, "রং: "+color, function(){ openAyah(k); }) : _mk("button","qx-row", k);
+        row.type="button";
+        row.classList.add("qx-highlight-open");
+        const delBtn=_mk("button","qx-btn ghost qx-highlight-delete","মুছুন"); delBtn.type="button";
+        delBtn.onclick=function(){ delete data[k]; _set("highlights", data); renderHighlights(); if(typeof showToast==="function") showToast("হাইলাইট মুছা হয়েছে"); };
+        card.append(row,delBtn);
+        list.appendChild(card);
       });
       app.appendChild(list);
     });
@@ -337,13 +340,10 @@ function renderMySpace(){
 
       app.appendChild(_mk("h4", "qx-gh", "ব্যাকআপ ও ডেটা"));
       const dataList = _mk("div", "qx-list qx-list-spaced");
-      [["backup", "লোকাল ব্যাকআপ", "JSON ফাইলে ব্যাকআপ নিন বা ফিরিয়ে আনুন", "backup-local"],
-       ["cloud_sync", "Cloud Sync", "Google Account দিয়ে Backup ও Restore", "backup-cloud"]].forEach(function(item){
-        dataList.appendChild(qxRow(item[0], item[1], item[2], function(){
-          if(typeof window.openGridPopup === "function") window.openGridPopup(item[3]);
-          else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
-        }));
-      });
+      dataList.appendChild(qxRow("backup", "Backup & Restore", "লোকাল ব্যাকআপ তৈরি করুন অথবা আগের ডেটা ফিরিয়ে আনুন", function(){
+        if(typeof window.openGridPopup === "function") window.openGridPopup("backup");
+        else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
+      }));
       app.appendChild(dataList);
       // Last backup status: a light reminder after 30 days or when none exists.
       const lastBackup = typeof window.qxLastBackupInfo === "function" ? window.qxLastBackupInfo() : null;
