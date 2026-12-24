@@ -627,7 +627,7 @@ body > header > .tabs {
 
 [data-theme="dark"] .qx-side-btn { color: var(--qx-text-color); }
 
-.row2 select { min-width:0; width:100%; box-sizing:border-box; }
+.row2 select:not(.qx-picker-source) { min-width:0; width:100%; box-sizing:border-box; }
 
 .qx-fa-brand strong {font-size:15px;font-weight:700;color:var(--qx-on-main,var(--qx-c-white));}
 

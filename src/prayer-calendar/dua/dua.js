@@ -43,20 +43,12 @@ function qxDuaCard(d, n, opts){
   opts = opts || {};
   const card = mk("div", "ayah qx-sec-card");
   const head = mk("div", "no qx-sec-head");
-  head.setAttribute("role", "button"); head.tabIndex = 0; head.setAttribute("aria-expanded", "false");
+  head.setAttribute("aria-expanded", "true");
   const left = mk("div", "qx-sec-left");
   left.appendChild(mk("span", "qx-num-badge", toBn(n)));
   left.appendChild(mk("span", "ayah-number qx-sec-title", d[0]));
   head.appendChild(left);
-  const arrow = mk("span", "qx-tri-badge", "{{keyboard_arrow_down}}");
-  head.appendChild(arrow);
-  const toggle = function(){
-    const o = card.classList.toggle("open");
-    arrow.textContent = o ? "{{keyboard_arrow_up}}" : "{{keyboard_arrow_down}}";
-    head.setAttribute("aria-expanded", o ? "true" : "false");
-  };
-  head.onclick = toggle;
-  head.onkeydown = function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+  card.classList.add("open");
   card.appendChild(head);
 
   const body = mk("div", "qx-sec-body");

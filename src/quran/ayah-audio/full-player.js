@@ -18,10 +18,10 @@
   root.setAttribute('aria-label', 'অডিও প্লেয়ার');
   root.innerHTML =
     '<div class="qfp-top">' + btn('qfpDown', 'ছোট প্লেয়ার', DOWN) + '<span>' + btn('qfpMoon', 'স্লিপ টাইমার', MOON) + btn('qfpStop', 'অডিও বন্ধ', CLOSE) + '</span></div>' +
-    '<div class="qfp-arch"><b id="qfpTitle"></b><span id="qfpArabic" dir="rtl" lang="ar"></span><small id="qfpReciter"></small></div>' +
+    '<div class="qfp-arch"><b id="qfpTitle"></b><small id="qfpReciter"></small></div>' +
     '<div class="qfp-medal" aria-hidden="true"><span lang="ar">القرآن</span></div>' +
     '<div class="qfp-timer-left" id="qfpLeft"></div>' +
-    '<div class="qfp-seek"><input type="range" id="qfpSeek" min="0" max="1000" value="0" aria-label="অডিও অবস্থান"><div><span id="qfpNow"></span><span id="qfpTotal"></span></div></div>' +
+    '<div class="qfp-seek"><input type="range" id="qfpSeek" min="0" max="1000" value="0" aria-label="অডিও অবস্থান"></div>' +
     '<div class="qfp-ctrls">' + btn('qfpRepeat', 'আয়াত রেঞ্জ রিপিট') + btn('qfpPrev', 'আগের আয়াত') + btn('qfpPlay', 'চালু বা বিরতি', '', 'qfp-play') + btn('qfpNext', 'পরের আয়াত') + btn('qfpSpeed', 'গতি') + '</div>' +
     '<div class="qfp-sheet" id="qfpRange" hidden>' + head('রিপিট') +
       '<div class="qfp-wheels"><div class="qfp-range"><div><p>শুরু আয়াত</p><div class="qfp-wheel" id="qfpFrom" tabindex="0"></div></div><div><p>শেষ আয়াত</p><div class="qfp-wheel" id="qfpTo" tabindex="0"></div></div></div>' +
@@ -57,10 +57,8 @@
 
   function sync(){
     if(root.hidden) return;
-    const item = currentPlaylist[currentPlayIdx];
     $('qfpTitle').textContent = $('audioTitle').textContent;
     $('qfpReciter').textContent = $('audioReciterLabel').textContent;
-    $('qfpArabic').textContent = (item && item.s.name) || '';
     [['qfpPrev','audioPrev'], ['qfpPlay','audioPlayPause'], ['qfpNext','audioNext']].forEach(([to, from]) => {
       if($(from) && $(to).innerHTML !== $(from).innerHTML) $(to).innerHTML = $(from).innerHTML;
     });
@@ -68,8 +66,6 @@
     $('qfpRepeat').classList.toggle('on', !!qxAudioRange && qxAudioRangePlaylist === currentPlaylist);
     $('qfpSpeed').textContent = bn(qxAudioSpeed) + '×';
     $('qfpSeek').value = $('audioSeek').value;
-    $('qfpNow').textContent = $('audioCurrentTime').textContent;
-    $('qfpTotal').textContent = $('audioDuration').textContent;
     const timer = window.qxAudioTimerInfo ? window.qxAudioTimerInfo() : { minutes: 0, surahEnd: false };
     $('qfpLeft').textContent = timer.surahEnd ? 'সূরা শেষে বন্ধ হবে' : timer.minutes ? bn(timer.minutes) + ' মিনিট পরে বন্ধ হবে' : '';
     $('qfpTimerOff').hidden = !timer.surahEnd && !timer.minutes;

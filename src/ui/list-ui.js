@@ -7,12 +7,9 @@ function qxApplyListView(view){
   document.querySelectorAll(".surah-grid").forEach(g => g.classList.toggle("is-list", view === "list"));
   // Single toggle (dark/light pattern): button always shows the NEXT view icon — grid shown => list icon, list shown => grid icon
   document.querySelectorAll(".qx-view-btn").forEach(b => {
-    const next = view === "grid" ? "list" : "grid";
-    b.dataset.view = next;
-    b.textContent = next === "grid" ? "{{grid_view}}" : "{{list_alt}}";
-    b.setAttribute("aria-label", next === "grid" ? "গ্রিড ভিউ" : "লিস্ট ভিউ");
-    b.setAttribute("aria-pressed", view === "list" ? "true" : "false");
-    b.classList.toggle("on", true);
+    const active = b.dataset.view === view;
+    b.setAttribute("aria-pressed", String(active));
+    b.classList.toggle("on", active);
   });
 }
 function qxListHeading(countText){
@@ -23,17 +20,18 @@ function qxListHeading(countText){
   const toggle = document.createElement("div");
   toggle.className = "qx-view-toggle";
   const view = qxListView();
-  // Single button (dark/light pattern): shows NEXT view icon
-  const next = view === "grid" ? "list" : "grid";
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "qx-view-btn on";
-  b.dataset.view = next;
-  b.setAttribute("aria-label", next === "grid" ? "গ্রিড ভিউ" : "লিস্ট ভিউ");
-  b.setAttribute("aria-pressed", view === "list" ? "true" : "false");
-  b.textContent = next === "grid" ? "{{grid_view}}" : "{{list_alt}}";
-  b.onclick = () => qxApplyListView(b.dataset.view);
-  toggle.appendChild(b);
+  [["grid", "{{grid_view}}", "গ্রিড ভিউ"], ["list", "{{list_alt}}", "লিস্ট ভিউ"]].forEach(([kind, icon, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "qx-view-btn";
+    b.dataset.view = kind;
+    b.textContent = icon;
+    b.setAttribute("aria-label", label);
+    b.setAttribute("aria-pressed", String(view === kind));
+    b.classList.toggle("on", view === kind);
+    b.onclick = () => qxApplyListView(kind);
+    toggle.appendChild(b);
+  });
   heading.append(count, toggle);
   return heading;
 }

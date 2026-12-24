@@ -102,7 +102,7 @@ function qxPageArrange(page, items){
 }
 function qxOpenCardSheet(page, groups, onChange){
   if (document.querySelector(".qx-de-ov")) return;
-  const pn = ({ home: "হোম", myspace: "সংগ্রহ" })[page] || "";
+  const pn = ({ home: "হোম", myspace: "লাইব্রেরি" })[page] || "";
   const bnNum = (n) => (typeof toBn === "function" ? toBn(n) : String(n));
   const ov = document.createElement("div"); ov.className = "ac-ov qx-de-ov"; ov.style.zIndex = "130";
   const box = document.createElement("div"); box.className = "ac-box qx-de-box";

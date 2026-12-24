@@ -84,6 +84,7 @@ function qxFontStack(v){
   v=String(v||'');
   var m=v.match(/,\s*(sans-serif|serif)\s*$/), g=m?m[1]:'sans-serif';
   v=v.replace(/,\s*(sans-serif|serif)\s*$/,'');
+  v='"QX Bengali Digits",'+v;
   ['"Hind Siliguri"','"Tiro Bangla"','"Noto Serif Bengali"','"Kalpurush"','"Noto Sans Bengali"'].forEach(function(f){ if(v.indexOf(f)<0) v+=','+f; });
   return v+','+g;
 }
@@ -450,25 +451,23 @@ function qxOpenSettingsPopup(kind) {
     }
   } else if (kind === "font") {
     section.appendChild(choiceField("অ্যাপের সাইজ", [
-      ["lite", "Light (সবচেয়ে বড়)"], ["medium", "Medium"], ["small", "Small"]
+      ["lite", "বড়"], ["medium", "মাঝারি"], ["small", "ছোট"]
     ], val => draft.uiSize === val, val => { draft.uiSize = val; }));
-    // Arabic size slider + preview
-    section.appendChild(sizeRow("আরবি আকার", () => `${toBn(draft.fs)}px`, () => { draft.fs = Math.max(20, draft.fs - 2); }, () => { draft.fs = Math.min(52, draft.fs + 2); }, "A−", "A+"));
     const arSizePreview = mk("div", "qx-font-preview qx-font-preview-ar");
     arSizePreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:0 0 12px;font-size:22px;text-align:right;line-height:1.8;transition:font-size .2s, font-family .2s;border:1px solid var(--qx-border, rgba(127,127,127,.15));";
     arSizePreview.setAttribute("lang","ar"); arSizePreview.setAttribute("dir","rtl");
-    arSizePreview.textContent = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ - নমুনা";
+    arSizePreview.textContent = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
     arSizePreview.style.fontSize = draft.fs + "px";
     arSizePreview.style.fontFamily = draft.arFont;
     section.appendChild(arSizePreview);
-    // Bangla size slider + preview
-    section.appendChild(sizeRow("বাংলা আকার", () => `${toBn(draft.bnFs)}px`, () => { draft.bnFs = Math.max(13, draft.bnFs - 1); }, () => { draft.bnFs = Math.min(24, draft.bnFs + 1); }, "অ−", "অ+"));
+    section.appendChild(sizeRow("আরবি আকার", () => toBn(draft.fs), () => { draft.fs = Math.max(20, draft.fs - 2); }, () => { draft.fs = Math.min(52, draft.fs + 2); }, "A−", "A+"));
     const bnSizePreview = mk("div", "qx-font-preview qx-font-preview-bn");
-    bnSizePreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:0 0 16px;font-size:16px;line-height:1.7;transition:font-size .2s, font-family .2s;border:1px solid var(--qx-border, rgba(127,127,127,.15));";
-    bnSizePreview.textContent = "বিসমিল্লাহির রাহমানির রাহিম - নমুনা লেখা, ফন্ট কেমন দেখাবে";
+    bnSizePreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:0 0 12px;font-size:16px;line-height:1.7;transition:font-size .2s, font-family .2s;border:1px solid var(--qx-border, rgba(127,127,127,.15));";
+    bnSizePreview.textContent = "বিসমিল্লাহির রাহমানির রাহিম — নমুনা লেখা";
     bnSizePreview.style.fontSize = draft.bnFs + "px";
     bnSizePreview.style.fontFamily = draft.bnFont;
     section.appendChild(bnSizePreview);
+    section.appendChild(sizeRow("বাংলা আকার", () => toBn(draft.bnFs), () => { draft.bnFs = Math.max(13, draft.bnFs - 1); }, () => { draft.bnFs = Math.min(24, draft.bnFs + 1); }, "অ−", "অ+"));
     // Arabic font choice with live preview
     const arFontPreview = mk("div", "qx-font-preview qx-font-preview-ar-choice");
     arFontPreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:8px 0 16px;font-size:20px;text-align:right;line-height:1.8;border:1px dashed var(--qx-border, rgba(127,127,127,.2));";

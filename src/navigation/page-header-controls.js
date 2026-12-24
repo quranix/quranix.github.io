@@ -173,10 +173,6 @@
     });
   });
 
-  // Hadith: category bar on the main package page; local search input inside a package.
-  makeButton("qxHeaderHadithCategoryBtn", "category", "হাদিসের বিভাগ", "হাদিসের বিভাগ", function(){
-    openCategorySheet("#app .qx-hadith-headerbar .qx-page-header-categories", "হাদিসের বিভাগ", "হাদিসের বিভাগ পাওয়া যায়নি");
-  });
   // Hadith Grade Filter - Sahih, Hasan, Daif
   (function(){
     window.qxHadithGrade = window.qxHadithGrade || (function(){
@@ -347,7 +343,6 @@
       buttons.qxHeaderTasbihDhikrBtn.hidden = false;
       buttons.qxHeaderTasbihSettingsBtn.hidden = false;
     } else if (activeMode === "hadith" && hasPageElement(".qx-hadith-headerbar")) {
-      buttons.qxHeaderHadithCategoryBtn.hidden = false;
       if (buttons.qxHeaderHadithGradeBtn) buttons.qxHeaderHadithGradeBtn.hidden = false;
     } else if (activeMode === "ramadan" && hasPageElement(".qx-rm-calendar")) {
       buttons.qxHeaderRamadanCalendarBtn.hidden = false;
@@ -356,7 +351,7 @@
       buttons.qxHeaderTrackerCalendarBtn.hidden = false;
     } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {
       buttons.qxHeaderDictTypeBtn.hidden = false;
-    } else if (activeMode === "prayer" && hasPageElement(".qx-azan-head")) {
+    } else if (activeMode === "prayer" && typeof prayerSubTab !== "undefined" && prayerSubTab === "times") {
       buttons.qxHeaderAlertSettingsBtn.hidden = false;
     }
   }

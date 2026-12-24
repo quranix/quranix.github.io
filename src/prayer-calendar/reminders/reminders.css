@@ -45,7 +45,7 @@
 .qx-rem-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .qx-rem-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border-radius: 999px; background: var(--qx-main-soft); color: var(--qx-main-color); font-size: var(--qx-fs-xs); overflow: hidden; }
 .qx-rem-chip[hidden] { display: none; }
-.qx-rem-chip input, .qx-rem-chip select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+.qx-rem-chip input, .qx-rem-chip select, .qx-rem-chip .qx-picker-trigger { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; }
 .qx-rem-chip:focus-within { outline: 2px solid var(--qx-main-color); outline-offset: 1px; }
 .qx-rem-note { font-size: var(--qx-fs-xs); color: var(--qx-meta-color); }
 .qx-rem-del { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--qx-meta-color); cursor: pointer; }

@@ -2091,19 +2091,30 @@ body:has(.audio-bar.visible) main {
 
 .qx-full-audio-page .qx-fa-controls button .ms { color: inherit; }
 
-.qx-full-audio-page .qx-fa-controls #qxFaSleep small {
-  position: absolute;
-  left: 50%;
-  bottom: -15px;
-  transform: translateX(-50%);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--qx-main-color);
+/* Sleep timer sits above the progress bar, on the left */
+.qx-fa-tools { display: flex; justify-content: flex-start; flex: 0 0 auto; padding: 0 2px; }
+.qx-full-audio-page .qx-fa-sleep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-pill);
+  background: transparent;
+  color: var(--qx-meta-color);
+  font: inherit;
+  cursor: pointer;
 }
-
-.qx-full-audio-page .qx-fa-controls #qxFaSleep small:empty { display: none; }
+.qx-full-audio-page .qx-fa-sleep.on {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+}
+.qx-full-audio-page .qx-fa-sleep .ms { color: inherit; font-size: 22px; }
+.qx-full-audio-page .qx-fa-sleep small { font-size: var(--qx-fs-xs); font-weight: 700; }
+.qx-full-audio-page .qx-fa-sleep small:empty { display: none; }
 
 /* When the footer hides, the floating audio button and audio bar move down with it instead of hanging in mid-air */
 body.bars-hidden .audio-float.with-nav { bottom: calc(20px + env(safe-area-inset-bottom)); }
@@ -2129,10 +2140,11 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 /* [TXT-AUDIO] end */
 
 /* Full-surah audio page: no outer shadow panel, controls moved up, gold ring like the ayah player. */
-#app .qx-full-audio-page{--qx-fa-gold:#8a6a22;background:transparent;box-shadow:none;border-color:transparent;height:auto;min-height:0}
+#app .qx-full-audio-page{--qx-fa-gold:#8a6a22;background:transparent;box-shadow:none;border-color:transparent}
 [data-theme="dark"] #app .qx-full-audio-page{--qx-fa-gold:#d9bd86}
-#app .qx-full-audio-page .qx-fa-player{flex:none;height:auto;min-height:0;justify-content:flex-start}
-#app .qx-full-audio-page .qx-fa-hero-art{flex:none;height:min(250px,34vh);min-height:150px;margin-bottom:14px;background:transparent;box-shadow:none;border:1.5px solid var(--qx-fa-gold);border-bottom:0;border-radius:50% 50% 0 0/45% 45% 0 0}
+/* Card fills the page; art takes the free space so the controls sit near the bottom */
+#app .qx-full-audio-page .qx-fa-player{flex:1 1 auto;height:auto;min-height:0;justify-content:flex-start;padding-bottom:24px}
+#app .qx-full-audio-page .qx-fa-hero-art{flex:1 1 0;height:auto;min-height:0;margin-bottom:8px;background:transparent;box-shadow:none;border:0}
 #app .qx-full-audio-page .qx-fa-hero-art::before,
 #app .qx-full-audio-page .qx-fa-hero-art::after{display:none}
 #app .qx-full-audio-page .qx-fa-hero-art .ms.qi{color:var(--qx-fa-gold);border:3px solid var(--qx-fa-gold);border-radius:50%}
@@ -2155,3 +2167,49 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 .qx-sa-mini [data-act="repeat"]{opacity:.55}
 .qx-sa-mini [data-act="repeat"].on{opacity:1;color:var(--gold)}
 .qx-sa-mini [data-act="play"]{width:54px;height:54px;border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 14px color-mix(in srgb,var(--gold) 45%,transparent)}
+
+
+/* Quran Home navigation uses a compact segmented track. */
+#tabs {
+  display:flex;
+  gap:3px;
+  margin:8px 12px 10px;
+  padding:4px;
+  border:1px solid var(--qx-border);
+  border-radius:var(--qx-radius-pill);
+  background:var(--qx-surface);
+  scrollbar-width:thin;
+}
+#tabs button {
+  flex:1 0 auto;
+  min-width:max-content;
+  min-height:36px;
+  padding:6px 12px;
+  border:0;
+  border-radius:var(--qx-radius-pill);
+  background:transparent;
+  color:var(--qx-meta-color);
+  font:inherit;
+  font-size:var(--qx-fs-sm);
+  font-weight:600;
+}
+#tabs button.on {
+  background:var(--qx-main-color);
+  color:var(--qx-on-main);
+}
+.surah-list-heading:has(.qx-topic-sort) .qx-view-btn,
+.surah-list-heading:has(.qx-topic-sort) .qx-topic-sort button {
+  width:36px;
+  height:36px;
+  min-height:36px;
+  border-radius:var(--qx-radius);
+}
+.surah-list-heading:has(.qx-topic-sort) .qx-search input {
+  min-height:36px;
+  padding-top:5px;
+  padding-bottom:5px;
+}
+@media (max-width:420px) {
+  #tabs { margin-inline:8px; }
+  #tabs button { padding-inline:9px; }
+}

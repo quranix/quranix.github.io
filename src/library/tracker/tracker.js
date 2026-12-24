@@ -532,8 +532,9 @@ function trkCard(sec,iconTok,title,count,sub){
 function trkBuildStrip(d,root){
   var strip=document.createElement('div'); strip.className='trk2-strip'; strip.setAttribute('role','group'); strip.setAttribute('aria-label','দিন বাছাই করুন');
   var labels=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'], td=trkToday();
-  for(var i=-13;i<=0;i++){
-    var ds=trkShift(td,i), dt=new Date(ds+'T00:00:00'), st=trkDayStat(d,ds);
+  for(var i=-6;i<=0;i++){
+    // An older picked date takes the first slot so it stays visible
+    var ds=(i===-6 && trkSel<trkShift(td,-6))?trkSel:trkShift(td,i), dt=new Date(ds+'T00:00:00'), st=trkDayStat(d,ds);
     var b=document.createElement('button'); b.type='button';
     b.className='trk2-day'+(ds===trkSel?' sel':'')+(ds===td?' today':'');
     b.setAttribute('aria-pressed',ds===trkSel?'true':'false');
@@ -870,8 +871,6 @@ function trkPaint(root){
   root.appendChild(bar);
   if(isToday) trkCelebrate(d,st);
 
-  var strip=root.querySelector('.trk2-strip'), sel=root.querySelector('.trk2-day.sel');
-  if(strip && sel) strip.scrollLeft=sel.offsetLeft-(strip.clientWidth-sel.offsetWidth)/2;
   window.scrollTo(0,y);
 }
 function renderTracker(){
@@ -1116,10 +1115,17 @@ function trkPaintIslah(root){
     main.appendChild(tabs);
   }
   root.textContent='';
-  root.append(main,trkBuildBar(trkLoad(),root));
+  var bar=trkBuildBar(trkLoad(),root);
+  root.append(main,bar);
+  var fit=function(){
+    main.style.setProperty('--qx-islah-top',Math.round(main.getBoundingClientRect().top+window.scrollY)+'px');
+    main.style.setProperty('--qx-islah-bar',bar.offsetHeight+'px');
+  };
+  requestAnimationFrame(fit);
   paint();
   var timer=setInterval(function(){
     if(!document.body.contains(main)){ clearInterval(timer); return; }
+    fit();
     tick();
     if(sheetTick){ if(document.body.contains(sheetBox)) sheetTick(); else sheetTick=null; }
   },1000);

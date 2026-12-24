@@ -21,6 +21,15 @@
 /* [FONTS-THEMES] start - fonts and :root / theme variables. Must stay first: every other section uses var(--qx-*). */
 
 /* [FONTS] start */
+/* Use a clearer Bengali digit glyph without changing the selected text font. */
+@font-face {
+  font-family: "QX Bengali Digits";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../../assets/fonts/TiroBangla-Regular-bn.woff2) format("woff2");
+  unicode-range: U+09E6-09EF;
+}
 @font-face {
   font-family: "Hind Siliguri";
   font-style: normal;
