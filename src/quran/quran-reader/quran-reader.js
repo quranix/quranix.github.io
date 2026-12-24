@@ -755,7 +755,7 @@ function renderQuranHome(){
   if (q) list = list.filter(s => String(s.number) === q || s.englishName.toLowerCase().includes(q) || qxSurahBanglaName(s).toLowerCase().includes(q) || s.englishNameTranslation.toLowerCase().includes(q) || s.name.includes(q));
   if (!list.length) return msg("কিছু পাওয়া যায়নি");
 
-  app.appendChild(qxListHeading(toBn(list.length) + "টি সূরা"));
+  app.appendChild(qxListHeading(toBn(list.length) + "টি সূরা", tab === "all" ? qxQuickToggles() : null));
 
   const surahGrid = qxListGrid();
   list.forEach(s => {

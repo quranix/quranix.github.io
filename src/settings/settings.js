@@ -392,7 +392,7 @@ function qxOpenSettingsPopup(kind) {
       // Screen Wake Lock: keep the screen awake while reading tafsir.
       if (window.qxWakeLock) {
         const wakeSupported = window.qxWakeLock.supported();
-        const wakeRow = mk("label", "set-row");
+        const wakeRow = mk("label", "set-row qx-settings-card qx-wake-card");
         const wakeLab = mk("span", "set-label", "স্ক্রিন জাগ্রত রাখুন");
         wakeLab.appendChild(mk("small", "qx-g-hint", wakeSupported ? "তাফসির পড়ার সময় স্ক্রিন বন্ধ হওয়া ঠেকায়; ব্যাটারি বেশি খরচ হতে পারে" : "এই ব্রাউজারে স্ক্রিন জাগ্রত রাখার সুবিধা সমর্থিত নয়"));
         const wakeSwitch = document.createElement("input");
@@ -426,7 +426,7 @@ function qxOpenSettingsPopup(kind) {
       // Screen Wake Lock: preference can be enabled here and is held only inside a reader.
       if (window.qxWakeLock) {
       const wakeSupported = window.qxWakeLock.supported();
-      const wakeRow = mk("label", "set-row");
+      const wakeRow = mk("label", "set-row qx-settings-card qx-wake-card");
       const wakeLab = mk("span", "set-label", "স্ক্রিন জাগ্রত রাখুন");
       wakeLab.appendChild(mk("small", "qx-g-hint", wakeSupported ? "কুরআন পড়ার সময় স্ক্রিন বন্ধ হওয়া ঠেকায়; ব্যাটারি বেশি খরচ হতে পারে" : "এই ব্রাউজারে স্ক্রিন জাগ্রত রাখার সুবিধা সমর্থিত নয়"));
       const wakeSwitch = document.createElement("input");

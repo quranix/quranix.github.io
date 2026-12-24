@@ -1005,6 +1005,23 @@ body.ww-on .ayah .ar .ww-word {
   order: 1;
 }
 
+/* Narrow phones: count on its own line, search + sort + view toggle share one row. */
+@media (max-width: 400px) {
+  .surah-list-heading:has(.qx-topic-sort) {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .surah-list-heading:has(.qx-topic-sort) span {
+    order: -1;
+    flex: 1 0 100%;
+  }
+
+  .surah-list-heading:has(.qx-topic-sort) .qx-search {
+    margin: 0;
+  }
+}
+
 .surah-item .num {
   flex: 0 0 36px;
   font-variant-numeric: tabular-nums;
@@ -1174,6 +1191,54 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   white-space: nowrap;
 }
 
+/* Quick toggles (Tajweed, Word-by-Word, Hifz) between the surah count and the grid/list buttons */
+.qx-quick-toggles {
+  display: flex;
+  gap: 6px;
+  margin-inline: auto;
+}
+
+.qx-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: var(--qx-card-bg);
+  color: var(--qx-meta-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.qx-quick-btn .ms {
+  font-size: var(--qx-fs-lg);
+}
+
+.qx-quick-btn > span:not(.ms) {
+  display: none;
+}
+
+.qx-quick-btn.on {
+  background: var(--qx-main-color);
+  border-color: var(--qx-main-color);
+  color: var(--qx-on-main);
+}
+
+@media (min-width: 600px) {
+  .qx-quick-btn > span:not(.ms) {
+    display: inline;
+  }
+}
+
+/* The grid menu keeps these three only while a surah is open; the surah list has its own row */
+body:not(.reader-active) #gQuick > :is(#tajweedToggle, #wwToggle, #hifzToggle) {
+  display: none;
+}
+
 .surah-item {
   transition: border-color .16s ease,background .16s ease;
 }
@@ -1216,10 +1281,15 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   min-height: 0;
 }
 
+/* Dictionary and topic cards get roomier padding than the surah cards */
+.surah-grid.qx-roomy {
+  --qx-list-item-padding: calc(16px * var(--qx-scale)) calc(20px * var(--qx-scale));
+}
+
 .surah-grid:not(.is-list) .surah-item {
   flex-wrap: wrap;
   align-content: flex-start;
-  padding: var(--qx-item-padding);
+  padding: var(--qx-list-item-padding, var(--qx-item-padding));
   min-height: var(--qx-item-min-height);
   gap: 8px;
 }
@@ -1232,7 +1302,7 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
 .surah-grid.is-list .surah-item {
   flex-wrap: nowrap;
   align-items: center;
-  padding: var(--qx-item-padding);
+  padding: var(--qx-list-item-padding, var(--qx-item-padding));
   min-height: var(--qx-item-min-height);
   gap: 9px;
 }

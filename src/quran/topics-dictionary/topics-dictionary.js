@@ -34,10 +34,10 @@ function renderTopics(){
     topicEmpty.style.display = shown ? "none" : "";
   };
   const topicSearch = qxSearchBox(qxTopicQ, "বিষয় খুঁজুন…", "বিষয়ের নাম, আরবি ধাতু বা নম্বর লিখে বিষয়ভিত্তিক আয়াতে খুঁজুন", v => { qxTopicQ = v; qxTopicFilterApply(); });
-  topicSearch.style.cssText = "flex:1 1 90px;min-width:90px;margin:0 8px;";
+  topicSearch.style.cssText = "flex:1 1 90px;min-width:90px;";
   topicHeading.insertBefore(topicSearch, sortWrap);
   if (!QX_TOPICS.length) return msg("এখনো কোনো বিষয় যোগ হয়নি");
-  const grid = qxListGrid();
+  const grid = qxListGrid(true);
   sorted.forEach(({ t, serial }) => {
     const topicItem = item(toBn(serial), t.bn, toBn(t.count) + " বার", t.ar, () => renderTopicDetail(t));
     topicItem.classList.add("surah-item");
@@ -80,7 +80,7 @@ function renderDict(){
   dictHeading.insertBefore(dictSort, dictHeading.querySelector(".qx-view-toggle"));
   /* The small search box now sits on the same heading row (left of the grid/list toggle); there is no full-width box below. */
   const dictSearch = qxSearchBox(qxDict150Q, "খুঁজুন…", "বাংলা অর্থ, আরবি শব্দ বা নম্বর (১–" + toBn(QX_DICT150.length) + ") লিখে শব্দার্থে খোঁজো", v => { qxDict150Q = v; renderDict150List(); });
-  dictSearch.style.cssText = "flex:1 1 90px;min-width:90px;margin:0 8px;";
+  dictSearch.style.cssText = "flex:1 1 90px;min-width:90px;";
   dictHeading.insertBefore(dictSearch, dictSort);
   app.appendChild(dictHeading);
   const wrap = document.createElement("div"); wrap.id = "qx-dict150-list"; app.appendChild(wrap);
@@ -116,7 +116,7 @@ function renderDict150List(){
     }
   }
   wrap.innerHTML = "";
-  const grid = qxListGrid();
+  const grid = qxListGrid(true);
   list.forEach(({ d, rank }) => {
     const sub = (d[6] ? "উচ্চারণ : " + d[6] + " · " : "") + QX_DICT150_CATS[d[0]] + " · " + qxDict150CountText(d);
     const it = item(toBn(rank), d[2], sub, d[1], () => renderDict150Detail(d, rank));
@@ -236,7 +236,7 @@ function renderTopicDetail(t){
   info.textContent = toBn(t.count) + " বার এসেছে · " + toBn(t.ayahs.length) + "টি আয়াতের তালিকা";
   card.append(arabic, info);
   app.appendChild(card);
-  const grid = qxListGrid();
+  const grid = qxListGrid(true);
   t.ayahs.forEach(([sn, an]) => {
     const name = (window.QX_BN_SURAH && window.QX_BN_SURAH[sn - 1]) || ("সূরা " + toBn(sn));
     const ayahItem = item(toBn(an), name + " · আয়াত " + toBn(an), "সূরা " + toBn(sn) + ":" + toBn(an), "", () => openSurah(sn, 0, an));

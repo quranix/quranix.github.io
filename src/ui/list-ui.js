@@ -12,7 +12,45 @@ function qxApplyListView(view){
     b.classList.toggle("on", active);
   });
 }
-function qxListHeading(countText){
+/* Quick toggles on the Surah list: Tajweed, Word-by-Word, Hifz.
+   Each button clicks the real toggle in the grid menu and mirrors its "on" state. */
+const QX_QUICK_TOGGLES = [["tajweedToggle", "{{palette}}", "তাজভিদ কালার"], ["wwToggle", "{{abc}}", "শব্দে শব্দে"], ["hifzToggle", "{{psychology}}", "হিফজ"]];
+let qxQuickWatch = null;
+function qxSyncQuickToggles(){
+  document.querySelectorAll(".qx-quick-btn").forEach(b => {
+    const src = document.getElementById(b.dataset.for);
+    const on = !!(src && src.classList.contains("on"));
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+}
+function qxQuickToggles(){
+  const wrap = document.createElement("div");
+  wrap.className = "qx-quick-toggles";
+  QX_QUICK_TOGGLES.forEach(([id, icon, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "qx-quick-btn";
+    b.dataset.for = id;
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.innerHTML = icon + "<span>" + label + "</span>";
+    b.onclick = () => {
+      const src = document.getElementById(id);
+      if (src) src.click();
+      setTimeout(qxSyncQuickToggles, 60);
+    };
+    wrap.appendChild(b);
+  });
+  const menu = document.getElementById("gQuick");
+  if (menu && !qxQuickWatch) {
+    qxQuickWatch = new MutationObserver(qxSyncQuickToggles);
+    qxQuickWatch.observe(menu, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  }
+  setTimeout(qxSyncQuickToggles, 0);
+  return wrap;
+}
+function qxListHeading(countText, extra){
   const heading = document.createElement("div");
   heading.className = "surah-list-heading";
   const count = document.createElement("span");
@@ -32,12 +70,12 @@ function qxListHeading(countText){
     b.onclick = () => qxApplyListView(kind);
     toggle.appendChild(b);
   });
-  heading.append(count, toggle);
+  if (extra) heading.append(count, extra, toggle); else heading.append(count, toggle);
   return heading;
 }
-function qxListGrid(){
+function qxListGrid(roomy){
   const grid = document.createElement("div");
-  grid.className = "surah-grid" + (qxListView() === "list" ? " is-list" : "");
+  grid.className = "surah-grid" + (qxListView() === "list" ? " is-list" : "") + (roomy ? " qx-roomy" : "");
   return grid;
 }
 function qxAddGridTag(card, label){
