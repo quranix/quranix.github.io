@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quranix – অনুবাদের প্রস্তাবিত বানান সংশোধন</title>
+<style>
+  :root { --bg:#fff; --fg:#1b2430; --line:#d8dee6; --accent:#1f6f5c; --bad:#c62828; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111a24; --fg:#e6ebf1; --line:#2a3644; --accent:#6fd1b5; --bad:#ff8a80; }
+  }
+  html { background:var(--bg); color-scheme:light dark; }
+  body { margin:0 auto; max-width:40rem; padding:1.5rem 1.1rem 3rem; color:var(--fg);
+         font:1rem/1.75 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif; }
+  h1 { font-size:1.35rem; margin:.8rem 0; }
+  a { color:var(--accent); overflow-wrap:anywhere; }
+  .note { border:1px solid var(--line); border-radius:10px; padding:.7rem .9rem; }
+  ul { list-style:none; padding:0; }
+  li { border-bottom:1px solid var(--line); padding:.7rem 0; }
+  button { font:inherit; color:var(--bad); background:none; border:0; padding:0 .3rem;
+           text-decoration:underline; cursor:pointer; }
+  .fix { color:var(--accent); font-weight:600; }
+</style>
+</head>
+<body>
+<p><a href="../../../index.html">← Quranix অ্যাপে ফিরে যান</a></p>
+<h1>অনুবাদের প্রস্তাবিত বানান সংশোধন</h1>
+<p class="note">এটি অনুমোদিত সংশোধন নয়, যাচাই বাকি। অ্যাপের অনুবাদ অপরিবর্তিত আছে।</p>
+<p id="meta"></p>
+<p>লাল শব্দে চাপ দিলে প্রস্তাবিত শব্দ দেখা যাবে।</p>
+<ul id="list"></ul>
+<p>উৎস: <a href="https://tanzil.net">Tanzil Project</a> · ভুল জানাতে:
+  <a href="mailto:tofayelahmeddipu1@yahoo.com">tofayelahmeddipu1@yahoo.com</a></p>
+<script>
+fetch('./translation-report.json')
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => {
+    document.getElementById('meta').textContent = 'অনুবাদ: ' + d.translation;
+    d.items.forEach(x => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      const fix = document.createElement('span');
+      btn.type = 'button';
+      btn.textContent = x.wrong;
+      btn.setAttribute('aria-expanded', 'false');
+      fix.className = 'fix';
+      fix.textContent = ' → ' + x.proposed;
+      fix.hidden = true;
+      btn.onclick = () => {
+        fix.hidden = !fix.hidden;
+        btn.setAttribute('aria-expanded', String(!fix.hidden));
+      };
+      li.append('আয়াত ' + x.ref + ': ', btn, fix);
+      document.getElementById('list').append(li);
+    });
+  })
+  .catch(() => { document.getElementById('meta').textContent = 'রিপোর্ট লোড করা যায়নি।'; });
+</script>
+</body>
+</html>
