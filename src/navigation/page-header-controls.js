@@ -356,7 +356,7 @@
       buttons.qxHeaderTrackerCalendarBtn.hidden = false;
     } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {
       buttons.qxHeaderDictTypeBtn.hidden = false;
-    } else if (activeMode === "prayer" && hasPageElement(".qx-azan-head")) {
+    } else if (activeMode === "prayer" && typeof prayerSubTab !== "undefined" && prayerSubTab === "times") {
       buttons.qxHeaderAlertSettingsBtn.hidden = false;
     }
   }

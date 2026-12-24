@@ -539,7 +539,7 @@ function renderHadith(){
       card.dataset.hadithCategory = 'books';
       card.dataset.hadithSearchItem = 'true';
       card.setAttribute('aria-label',b.name+' · '+hadithShownChapterCount(b)+' অধ্যায়');
-      card.innerHTML = '<span class="t-ic" style="display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)">{{menu_book}}</span><b>'+b.name+'</b><small>'+toBn(hadithShownChapterCount(b))+' অধ্যায়</small>';
+      card.innerHTML = '<span class="t-ic">{{menu_book}}</span><span class="hadith-book-copy"><b>'+b.name+'</b><small>'+toBn(hadithShownChapterCount(b))+' অধ্যায়</small></span>';
       card.onclick = function(){ if(typeof openLocalHadithBook === 'function') openLocalHadithBook(b.id); else if(typeof renderLocalHadithBooks === 'function') renderLocalHadithBooks(); };
       topGrid.appendChild(card);
     });
@@ -1023,10 +1023,12 @@ function renderLocalHadithBooks(){
   var grid=document.createElement('div'); grid.className='hadith-books-grid';
   HADITH_LOCAL_BOOKS.forEach(function(b){
     var card=document.createElement('button'); card.type='button'; card.className='hadith-book-card';
-    var icon=document.createElement('span'); icon.className='t-ic'; icon.style.cssText='display:grid;place-items:center;width:38px;height:38px;margin:0 auto 9px;border-radius:12px;background:var(--qx-main-soft);color:var(--qx-main-color)'; icon.textContent='{{menu_book}}';
+    var icon=document.createElement('span'); icon.className='t-ic'; icon.textContent='{{menu_book}}';
+    var copy=document.createElement('span'); copy.className='hadith-book-copy';
     var name=document.createElement('b'); name.textContent=String(b.name || '');
     var count=document.createElement('small'); count.textContent=(typeof toBn==='function'?toBn(hadithShownChapterCount(b)):hadithShownChapterCount(b))+' অধ্যায়';
-    card.appendChild(icon); card.appendChild(name); card.appendChild(count);
+    copy.appendChild(name); copy.appendChild(count);
+    card.appendChild(icon); card.appendChild(copy);
     card.onclick=function(){ openLocalHadithBook(b.id); };
     grid.appendChild(card);
   });

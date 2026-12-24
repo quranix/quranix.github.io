@@ -113,7 +113,7 @@ function qxMainHeaderTitle(title){
   if (mode === "tracker") return "ট্র্যাকার";
   if (mode === "asma") return "৯৯ নাম";
   if (mode === "hijri") return "হিজরি ক্যালেন্ডার";
-  if (mode === "more") return clean || "সংগ্রহ";
+  if (mode === "more") return clean || "লাইব্রেরি";
 
   // Inside a section under More, the header shows the section name.
   if (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[mode] && QX_SECTIONS[mode].title) {
@@ -144,7 +144,7 @@ function showOther(title){
   if (featureControls) featureControls.style.display = "none";
   document.body.classList.add("inside-page");
   // Tile-menu pages use the wide column on desktop
-  document.body.classList.toggle("qx-wide", title === "হোম" || title === "সংগ্রহ");
+  document.body.classList.toggle("qx-wide", title === "হোম" || title === "লাইব্রেরি" || title === "সংগ্রহ");
   titleEl.textContent = qxMainHeaderTitle(title);
   qxSyncHeader();
   controls.style.display = "none";

@@ -287,34 +287,8 @@ async function qxAlertAskPermission(){
   return { denied: denied, exactDenied: exactDenied };
 }
 function renderAlertsView(){
-  const prayerNames = {fajr:"ফজর",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা"};
-  const prayerKeys = ["fajr","dhuhr","asr","maghrib","isha"];
-  const head = mk("div", "trk-head qx-azan-head");
-  head.appendChild(mk("small", null, "নামাজের সময়সূচি"));
-  head.appendChild(mk("div", "big", "আজান অ্যালার্ট"));
-  const status = mk("div", "qx-azan-status", "");
-  head.appendChild(status);
-  app.appendChild(head);
-
-  // Which prayers alert is chosen with the bells in the times tab; the switch and sound are in the header settings button.
-  const listCard = mk("section", "trk-cat qx-azan-list-card");
-  listCard.appendChild(mk("h3", null, "কোন ওয়াক্তে অ্যালার্ট"));
-  const prayerSub = mk("div", "sub", "");
-  listCard.appendChild(prayerSub);
-  const toTimes = mk("button", "qx-azan-test-btn", "সময় ট্যাবে ওয়াক্ত বদলান");
-  toTimes.type = "button";
-  toTimes.onclick = () => { prayerSubTab = "times"; renderPrayer(); };
-  listCard.appendChild(toTimes);
-  app.appendChild(listCard);
-  // The settings sheet calls this after each change so the page behind it stays in step.
-  window.qxAlertHeadRefresh = () => {
-    if (!status.isConnected) return;
-    const onNames = prayerKeys.filter(k => alertCfg.enabled && alertCfg.prayers && alertCfg.prayers[k]).map(k => prayerNames[k]);
-    status.textContent = alertCfg.enabled ? "অ্যালার্ট চালু" : "অ্যালার্ট বন্ধ";
-    prayerSub.textContent = onNames.length ? onNames.join(", ") : "কোনো ওয়াক্তে অ্যালার্ট চালু নেই";
-  };
-  window.qxAlertHeadRefresh();
-  // Reminders (suhoor, iftar, Quran, dua, dhikr) are in the [REMINDERS] block below; they save as soon as a switch or time changes.
+  // Prayer notifications are configured from the Settings control on the Times tab.
+  // This tab is reserved for the per-prayer reminder timeline.
   const remindersCard = qxBuildRemindersCard();
   if (remindersCard) app.appendChild(remindersCard);
 }
@@ -715,14 +689,20 @@ function renderPrayer(){
   manualBox.appendChild(mSave);
   cfgBody.appendChild(manualBox);
 
-  // Calculation Method & Timezone / DST row
+  // Advanced calculation options stay collapsed unless the user opens them.
+  const advanced = mk("details", "qx-pt-advanced");
+  // Stay open across the re-render that follows a change
+  advanced.open = !!window.qxPrayerAdvancedOpen;
+  advanced.addEventListener("toggle", () => { if (advanced.isConnected) window.qxPrayerAdvancedOpen = advanced.open; });
+  const advancedTitle = mk("summary", "", "উন্নত হিসাব সেটিংস");
+  advanced.appendChild(advancedTitle);
   const settingsCard = mk("div", "p3-card");
   const mRow = mk("div", "p3-grid");
   mRow.style.marginTop = "0";
 
   const mLabel = document.createElement("label");
   mLabel.style.gridColumn = "1/-1";
-  mLabel.textContent = "নামাজের হিসাব পদ্ধতি (Calculation Method)";
+  mLabel.textContent = "নামাজের হিসাব পদ্ধতি";
   const mSel = document.createElement("select");
   Object.entries(CALC_METHODS).forEach(([k, v]) => addOpt(mSel, k, v.name));
   mSel.value = calcMethodKey;
@@ -731,7 +711,7 @@ function renderPrayer(){
   mRow.appendChild(mLabel);
 
   const tzLabel = document.createElement("label");
-  tzLabel.textContent = "সময় অঞ্চল (Timezone)";
+  tzLabel.textContent = "সময় অঞ্চল";
   const tzSel = document.createElement("select");
   addOpt(tzSel, "auto", `অটো (UTC${-new Date().getTimezoneOffset()/60 >= 0 ? "+" : ""}${-new Date().getTimezoneOffset()/60})`);
   [-8,-5,-4,0,1,2,3,3.5,4,5,5.5,6,6.5,7,8,9,10].forEach(z => addOpt(tzSel, String(z), `UTC${z >= 0 ? "+" : ""}${z}`));
@@ -741,20 +721,21 @@ function renderPrayer(){
   mRow.appendChild(tzLabel);
 
   const dstLabel = document.createElement("label");
-  dstLabel.textContent = "ডে-লাইট সেভিংস (শুধু ম্যানুয়াল টাইমজোনে)";
+  dstLabel.textContent = "ডে-লাইট সেভিংস";
   const dstSel = document.createElement("select");
   addOpt(dstSel, "0", "বন্ধ (০ ঘণ্টা)");
   addOpt(dstSel, "1", "চালু (+১ ঘণ্টা)");
   dstSel.value = String(dstAdd);
   dstSel.onchange = () => { dstAdd = Number(dstSel.value); lsSet("dstAdd", dstAdd); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   dstLabel.appendChild(dstSel);
-  const dstHelp = mk("small", "note", "ডে-লাইট সেভিংস হলো কিছু দেশে গ্রীষ্মকালে ঘড়ি ১ ঘণ্টা এগিয়ে রাখার নিয়ম। এতে সূর্যাস্তের পরের সময়সূচি বদলাতে পারে। বাংলাদেশে সাধারণত এটি বন্ধ রাখুন; অটো টাইমজোনে এই সেটিং প্রযোজ্য নয়।");
+  const dstHelp = mk("small", "note", "কিছু দেশে গ্রীষ্মকালে ঘড়ি এক ঘণ্টা এগিয়ে রাখা হয়। বাংলাদেশে সাধারণত এটি বন্ধ রাখুন।");
   dstHelp.style.cssText = "display:block;grid-column:1/-1;margin-top:4px;line-height:1.5";
   mRow.appendChild(dstLabel);
   mRow.appendChild(dstHelp);
 
   settingsCard.appendChild(mRow);
-  cfgBody.appendChild(settingsCard);
+  advanced.appendChild(settingsCard);
+  cfgBody.appendChild(advanced);
 
   // Countdown tick sound switch
   const tickRow = mk("div", "qx-pt-tick");
