@@ -238,7 +238,7 @@
     },
     {
       "url": "./src/library/downloads/downloads.js",
-      "bytes": 124374
+      "bytes": 124801
     },
     {
       "url": "./src/prayer-calendar/dua/dua.css",
@@ -370,11 +370,11 @@
     },
     {
       "url": "./src/library/my-space/my-space.js",
-      "bytes": 23986
+      "bytes": 25215
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 11173
+      "bytes": 13417
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -450,7 +450,7 @@
     },
     {
       "url": "./src/library/saved/saved.js",
-      "bytes": 26983
+      "bytes": 27928
     },
     {
       "url": "./src/ui/search.js",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12359100,
+  "size_bytes": 12363945,
   "manifest_version": 2,
   "platforms": {
     "browser": {

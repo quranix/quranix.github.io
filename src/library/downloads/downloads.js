@@ -780,13 +780,25 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     pageNavUp = null;
   }
 
-  window.addEventListener('popstate', function () {
-    if (!pageIsOpen()) return;
+  window.qxDownloadsBack = function (fromPopstate) {
+    if (!pageIsOpen()) return false;
     if (typeof pageNavUp === 'function' && pageNavUp()) {
-      try { history.pushState({ qxDm: true }, ''); } catch (error) {}
-    } else {
-      hidePage();
+      if (fromPopstate) {
+        try { history.pushState({ qxDm: true }, ''); } catch (error) {}
+      }
+      return true;
     }
+    hidePage();
+    return true;
+  };
+
+  window.addEventListener('popstate', function () {
+    if (window.__qxSkipDownloadPopstate) {
+      window.__qxSkipDownloadPopstate = false;
+      return;
+    }
+    if (!pageIsOpen() || document.querySelector('.qx-dm-confirm')) return;
+    window.qxDownloadsBack(true);
   });
 
   function pageToast(message) {
@@ -834,7 +846,10 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         wrap.remove();
         resolve(value);
       }
-      function onBack() { done(false); }
+      function onBack() {
+        done(false);
+        try { history.pushState({ qxDm: true }, ''); } catch (error) {}
+      }
       function btn(text, primary, value) {
         var b = document.createElement('button');
         b.type = 'button';

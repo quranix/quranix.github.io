@@ -32,18 +32,21 @@
   }
   function getAll(){ return _get(); }
   function clear(){ _set([]); }
+  let restoring = false;
   function goBack(){
     const prev = pop();
     if(!prev) return false;
+    restoring = true;
     try{
       if(prev.t==="s" && typeof openSurah==="function"){ openSurah(prev.n, prev.y||0, prev.ayah||null); return true; }
       if(prev.t==="j" && typeof openJuz==="function"){ openJuz(prev.n, prev.y||0); return true; }
       if(prev.t==="m" && typeof window.qxShowMushafPage==="function"){ window.qxShowMushafPage(prev.n); if(prev.y) setTimeout(()=>window.scrollTo(0,prev.y),80); return true; }
       if(prev.t==="page" && typeof setMode==="function"){ setMode(prev.n); return true; }
     }catch(e){}
+    finally{ restoring = false; }
     return false;
   }
-  window.qxNavHistory = { push, pop, getAll, clear, goBack };
+  window.qxNavHistory = { push, pop, getAll, clear, goBack, isRestoring: function(){ return restoring; } };
 })();
 /* [NAV-HISTORY] end */
 // [BACK-NAVIGATION: back button, popstate, qxNav, openSurah/openJuz wrappers] start
@@ -54,6 +57,10 @@ function handleBackNavigation(){
     const audioState = typeof window.qxGetFullSurahAudioState === "function" ? window.qxGetFullSurahAudioState() : null;
     if(audioState && audioState.number && typeof window.qxShowSharedAudioFloat === "function") window.qxShowSharedAudioFloat("full");
     return true;
+  }
+  if (document.querySelector(".qx-dm-page.is-open")) {
+    if (qxNav.closeTopOverlay()) return true;
+    if (typeof window.qxDownloadsBack === "function") return window.qxDownloadsBack(false);
   }
   if (qxNav.closeTopOverlay()) return true;
   if (document.querySelector(".qx-dict-detail")) {
@@ -99,11 +106,13 @@ function handleBackNavigation(){
     let handled = false;
     try { handled = stepBack() !== false; } catch(e){}
     if (handled) {
-      // back action already popped the history entry, so put this page's entry back
-      if (qxNav.moreChildPushed) {
-        try { history.pushState({ qx: "more-child" }, ""); } catch(e){}
-      } else if (mode !== "quran") {
-        qxNav.pushMode();
+      // A restored sub-page already owns the current history entry.
+      if (!qxNav.subPagePushed) {
+        if (qxNav.moreChildPushed) {
+          try { history.pushState({ qx: "more-child" }, ""); } catch(e){}
+        } else if (mode !== "quran") {
+          qxNav.pushMode();
+        }
       }
       return true;
     }
@@ -141,6 +150,24 @@ var qxNav = {
   extraSelector: ".qx-picker-overlay, .qx-lib-col-modal-overlay, .ww-sheet",
   // Optional step-back handler for sub-views (e.g. library reader -> library list)
   subBack: null,
+  subPagePushed: false,
+  subPageDepth: 0,
+  pushSubPage: function(back, key){
+    this.subBack = typeof back === "function" ? back : null;
+    try {
+      history.pushState({ qx: "subpage", key: String(key || "") }, "");
+      this.subPageDepth++;
+      this.subPagePushed = true;
+      return true;
+    } catch(e) {
+      return false;
+    }
+  },
+  restoreSubPage: function(back){
+    this.subBack = typeof back === "function" ? back : null;
+    this.subPagePushed = this.subPageDepth > 0;
+    return this.subPagePushed;
+  },
   overlays: function(){ return document.querySelectorAll(this.overlaySelector + ", " + this.extraSelector); },
   restoreMoreScroll: function(){
     const y = this.moreScrollY || 0;
@@ -191,6 +218,12 @@ var qxNav = {
 let qxExitBackAt = 0;
 const QX_EXIT_CONFIRM_MS = 2000;
 function qxHandleBackAction(fromPopstate){
+  if (document.querySelector(".qx-dm-page.is-open")) {
+    if (qxNav.closeTopOverlay()) return true;
+    history.back();
+    return true;
+  }
+  if (document.body.classList.contains("reader-active") && reading && window.qxNavHistory && window.qxNavHistory.goBack()) return true;
   if (document.body.classList.contains("inside-page") && !document.body.classList.contains("reader-active")) {
     if (fromPopstate) handleBackNavigation();
     else qxNav.swipeBack();
@@ -241,8 +274,24 @@ new MutationObserver(function(){ qxNav.syncOverlays(); })
   .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
 window.addEventListener("popstate", (e) => {
-  if (qxNav.ignore > 0) { qxNav.ignore--; return; }
+  if (qxNav.ignore > 0) {
+    qxNav.ignore--;
+    if (document.querySelector(".qx-dm-page.is-open")) window.__qxSkipDownloadPopstate = true;
+    return;
+  }
+  if (document.querySelector(".qx-dm-page.is-open")) {
+    if (qxNav.overlays().length) {
+      if (qxNav.ovPushed > 0) qxNav.ovPushed--;
+      qxNav.closeTopOverlay();
+      window.__qxSkipDownloadPopstate = true;
+    }
+    return;
+  }
   if (qxNav.ovPushed > 0) { qxNav.ovPushed--; qxNav.closeTopOverlay(); return; }
+  if (qxNav.subPagePushed) {
+    qxNav.subPagePushed = false;
+    qxNav.subPageDepth = Math.max(0, qxNav.subPageDepth - 1);
+  }
   if (readerPushed) readerPushed = false;
   else if (!qxNav.moreChildPushed && qxNav.modePushed) qxNav.modePushed = false;
   if (!qxHandleBackAction(true)) qxConfirmAppExit();
@@ -252,15 +301,24 @@ window.addEventListener("popstate", (e) => {
 
 const _origSetMode = setMode;
 setMode = function(m){
+  if (m !== mode && typeof window.qxResetSavedNavigation === "function") window.qxResetSavedNavigation();
   qxNav.subBack = null;
+  if (m !== mode && m !== "quran" && qxNav.subPageDepth > 0) {
+    const depth = qxNav.subPageDepth;
+    qxNav.subPageDepth = 0;
+    qxNav.subPagePushed = false;
+    qxNav.popTo(depth);
+  }
   const moreChildModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","tracker","saved","hadith","hijri"];
   const isMoreChild = moreChildModes.indexOf(m) !== -1 ||
     (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
 
   if (m === "quran") {
-    const n = (qxNav.modePushed ? 1 : 0) + (qxNav.moreChildPushed ? 1 : 0) + (readerPushed ? 1 : 0);
+    const n = (qxNav.modePushed ? 1 : 0) + (qxNav.moreChildPushed ? 1 : 0) + (readerPushed ? 1 : 0) + qxNav.subPageDepth;
     qxNav.modePushed = false;
     qxNav.moreChildPushed = false;
+    qxNav.subPagePushed = false;
+    qxNav.subPageDepth = 0;
     readerPushed = false;
     qxNav.popTo(n);
   } else if (mode === "more" && isMoreChild && !qxNav.moreChildPushed) {
@@ -280,9 +338,17 @@ setMode = function(m){
 };
 
 const _origOpenSurah = openSurah;
-openSurah = async function(n, y, targetAyah){ pushReaderState(); return _origOpenSurah(n, y, targetAyah); };
+openSurah = async function(n, y, targetAyah){
+  if (reading && window.qxNavHistory && !window.qxNavHistory.isRestoring()) window.qxNavHistory.push(reading);
+  pushReaderState();
+  return _origOpenSurah(n, y, targetAyah);
+};
 const _origOpenJuz = openJuz;
-openJuz = async function(n, y){ pushReaderState(); return _origOpenJuz(n, y); };
+openJuz = async function(n, y){
+  if (reading && window.qxNavHistory && !window.qxNavHistory.isRestoring()) window.qxNavHistory.push(reading);
+  pushReaderState();
+  return _origOpenJuz(n, y);
+};
 // Home history guard: keeps Android/PWA browser-back inside the app at first.
 try { history.pushState({ qx: "home-guard" }, ""); } catch(e){}
 // [BACK-NAVIGATION: back button, popstate, qxNav, openSurah/openJuz wrappers] end
