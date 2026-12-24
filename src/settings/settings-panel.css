@@ -52,6 +52,13 @@ html[data-qx-theme]:not([data-qx-flat]) .set-row { background:var(--qx-card-bg);
   padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
 }
 
+/* Wake-lock switch row uses the same card look as the link rows above. */
+.qx-settings-card.qx-wake-card {
+  min-height: calc(68px * var(--qx-scale));
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  gap: calc(12px * var(--qx-scale));
+}
+
 .qx-settings-links .qx-row:first-child {
   border-top: 1px solid var(--qx-border);
 }

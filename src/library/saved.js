@@ -106,6 +106,43 @@ function qxSavedFromBackup(d){
 /* --- Saved page --- */
 var savedView = "cat";
 var savedFolder = null;
+var savedNavStack = [];
+function qxSavedBack(){
+  if(savedNavStack.length){
+    const previous=savedNavStack.pop();
+    savedView=previous.view;
+    savedFolder=previous.folder;
+  }else if(savedFolder){
+    savedFolder=null;
+  }else if(savedView!=="cat"){
+    savedView="cat";
+  }else return false;
+  renderSaved();
+  return true;
+}
+function qxSavedNavigate(view, folder){
+  const nextView=view||savedView;
+  const nextFolder=folder||null;
+  if(nextView===savedView && nextFolder===savedFolder)return;
+  savedNavStack.push({view:savedView,folder:savedFolder});
+  if(window.qxNav)qxNav.pushSubPage(qxSavedBack,"saved:"+nextView+":"+(nextFolder||""));
+  savedView=nextView;
+  savedFolder=nextFolder;
+  renderSaved();
+  if(window.qxNav)qxNav.commitCurrentPageState();
+}
+function qxSavedGoBack(){
+  if(typeof window.qxHandleBackAction==="function")window.qxHandleBackAction();
+  else qxSavedBack();
+}
+window.qxResetSavedNavigation=function(){savedNavStack=[];};
+window.qxSavedGetNavigationState=function(){return {view:savedView,folder:savedFolder};};
+window.qxSavedRestore=function(state){
+  savedNavStack=[];
+  savedView=state && state.view ? state.view : "cat";
+  savedFolder=state && state.folder ? state.folder : null;
+  renderSaved();
+};
 function qxMoveItem(it, after){
   qxSheet("ফোল্ডার বাছাই করুন", function(box, close){
     const list = mk("div", "qx-list");
@@ -273,11 +310,12 @@ function qxSavedEmpty(text){
   box.appendChild(e); app.appendChild(box);
 }
 function renderSaved(){
+  if(window.qxNav) qxNav.subBack = (savedFolder || savedView!=="cat") ? qxSavedBack : null;
   showOther("{{star:f}} সংরক্ষিত");
   const seg = mk("div", "qx-seg");
   [["cat", "ক্যাটাগরি"], ["read", "পড়া"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
     const b = mk("button", o[0] === savedView ? "on" : "", o[1]); b.type = "button";
-    b.onclick = function(){ savedView = o[0]; savedFolder = null; renderSaved(); };
+    b.onclick = function(){ qxSavedNavigate(o[0], null); };
     seg.appendChild(b);
   });
   app.appendChild(seg);
@@ -285,6 +323,7 @@ function renderSaved(){
   else if (savedView === "read") renderSavedRead();
   else if (savedView === "mem") renderSavedMemorized();
   else renderSavedFolders();
+  if(window.qxNav) qxNav.commitCurrentPageState();
 }
 /* Memorized tab: ayahs and hadith marked "Mark as memorized" in the ⋯ menu are collected here. */
 function qxMemAyahEntry(key, after){
@@ -464,7 +503,7 @@ function renderSavedFolders(){
   if (savedFolder && !f) savedFolder = null;
   if (f) {
     const bar = mk("div", "qx-fbar");
-    const back = mk("button", "qx-link", "{{chevron_left}} সব ফোল্ডার"); back.type = "button"; back.onclick = function(){ savedFolder = null; renderSaved(); };
+    const back = mk("button", "qx-link", "{{chevron_left}} সব ফোল্ডার"); back.type = "button"; back.onclick = qxSavedGoBack;
     const ren = mk("button", "qx-link"); ren.type = "button"; ren.innerHTML = "{{edit}} নাম বদলান";
     ren.onclick = function(){ qxAskName("ফোল্ডারের নাম", f.name, function(v){ f.name = v; qxSaveStore(); renderSaved(); }); };
     const del = mk("button", "qx-link danger"); del.type = "button"; del.innerHTML = "{{delete}} ফোল্ডার মুছুন";
@@ -480,7 +519,7 @@ function renderSavedFolders(){
     const list = mk("div", "qx-list");
     saved.folders.forEach(function(fo){
       const n = saved.items.filter(x => x.f === fo.id).length;
-      list.appendChild(qxRow("folder_open", fo.name, toBn(n) + "টি আইটেম", function(){ savedFolder = fo.id; renderSaved(); }));
+      list.appendChild(qxRow("folder_open", fo.name, toBn(n) + "টি আইটেম", function(){ qxSavedNavigate(savedView, fo.id); }));
     });
     app.appendChild(list);
   } else {

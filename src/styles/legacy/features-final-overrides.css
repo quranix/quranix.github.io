@@ -302,7 +302,7 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 .qx-highlight-open .qx-row-ic { align-self:flex-start; margin-top:4px; }
 .qx-highlight-open .qx-row-tx { align-self:flex-start; }
 .qx-highlight-delete { min-height:44px; margin-left:14px; }
-.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)) {
+.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(:has(.qx-quick-toggles)) {
   justify-content:flex-start; gap:12px;
 }
-.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)) .qx-view-toggle { margin-left:0; }
+.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(:has(.qx-quick-toggles)) .qx-view-toggle { margin-left:0; }

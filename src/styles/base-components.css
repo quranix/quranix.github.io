@@ -427,6 +427,7 @@ nav::after {
 nav::before {
   background: var(--qx-card-bg);
   border-top: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg) var(--qx-radius-lg) 0 0;
   -webkit-mask-image: radial-gradient(circle at 50% var(--qx-notch-cy), transparent var(--qx-notch-r), #000 calc(var(--qx-notch-r) + .5px));
   mask-image: radial-gradient(circle at 50% var(--qx-notch-cy), transparent var(--qx-notch-r), #000 calc(var(--qx-notch-r) + .5px));
 }

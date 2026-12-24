@@ -44,7 +44,10 @@ function renderPrayerLearnView(){
       qxPrayerShowOther('{{i_learn}} ' + ch.title);
       const wrap = mk('div','qx-nm qx-sec-page');
 
-      const back = qxNmBtn('qx-nm-back', 'সব অধ্যায়', 'left', ()=>{ window.qxNamazChapter=null; renderPrayerLearnView(); });
+      const back = qxNmBtn('qx-nm-back', 'সব অধ্যায়', 'left', ()=>{
+        if(typeof window.qxHandleBackAction==="function") window.qxHandleBackAction();
+        else {window.qxNamazChapter=null;renderPrayerLearnView();}
+      });
       wrap.appendChild(back);
 
       const card = mk('div','ayah qx-sec-card');
@@ -96,15 +99,20 @@ function renderPrayerLearnView(){
       const navRow = mk('div','qx-nm-nav');
       const idx = NAMAZ_NABVI_DATA.findIndex(c=>c.id===ch.id);
       if(idx>0){
-        navRow.appendChild(qxNmBtn('qx-nm-prev', NAMAZ_NABVI_DATA[idx-1].title, 'left', ()=>{ window.qxNamazChapter=NAMAZ_NABVI_DATA[idx-1].id; renderPrayerLearnView(); window.scrollTo(0,0); }));
+        navRow.appendChild(qxNmBtn('qx-nm-prev', NAMAZ_NABVI_DATA[idx-1].title, 'left', ()=>{
+          window.qxNamazChapter=NAMAZ_NABVI_DATA[idx-1].id;renderPrayerLearnView();if(window.qxNav)qxNav.commitCurrentPageState();window.scrollTo(0,0);
+        }));
       }else{ navRow.appendChild(mk('div','')); }
       if(idx < NAMAZ_NABVI_DATA.length-1){
-        navRow.appendChild(qxNmBtn('qx-nm-next', NAMAZ_NABVI_DATA[idx+1].title, 'right', ()=>{ window.qxNamazChapter=NAMAZ_NABVI_DATA[idx+1].id; renderPrayerLearnView(); window.scrollTo(0,0); }));
+        navRow.appendChild(qxNmBtn('qx-nm-next', NAMAZ_NABVI_DATA[idx+1].title, 'right', ()=>{
+          window.qxNamazChapter=NAMAZ_NABVI_DATA[idx+1].id;renderPrayerLearnView();if(window.qxNav)qxNav.commitCurrentPageState();window.scrollTo(0,0);
+        }));
       }
       card.appendChild(navRow);
 
       wrap.appendChild(card);
       app.appendChild(wrap);
+      if(window.qxNav) qxNav.commitCurrentPageState();
       return;
     }
   }
@@ -127,7 +135,13 @@ container.appendChild(qxListHeading(toBn(NAMAZ_NABVI_DATA.length) + "টি অ�
   document.body.classList.add("qx-wide");
   const nmGrid = qxListGrid();
   NAMAZ_NABVI_DATA.forEach(ch=>{
-    const card = item(toBn(ch.no), ch.title, ch.subtitle, "", ()=>{ window.qxNamazChapter=ch.id; renderPrayerLearnView(); window.scrollTo(0,0); });
+    const card = item(toBn(ch.no), ch.title, ch.subtitle, "", ()=>{
+      if(window.qxNav && !window.qxRestoringBack) qxNav.pushSubPage(null,"prayer-learn:"+ch.id);
+      window.qxNamazChapter=ch.id;
+      renderPrayerLearnView();
+      if(window.qxNav) qxNav.commitCurrentPageState();
+      window.scrollTo(0,0);
+    });
     card.classList.add("surah-item");
     nmGrid.appendChild(card);
   });

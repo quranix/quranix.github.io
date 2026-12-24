@@ -265,8 +265,6 @@ function qxRemChip(label, control){
 function qxBuildRemindersCard(){
   if (!window.qxReminders) return null;
   const card = mk("section", "qx-rem-page");
-  card.appendChild(mk("h3", null, "রিমাইন্ডার"));
-  card.appendChild(mk("div", "sub", "প্রতিদিন নির্ধারিত সময়ে বার্তা ও নোটিফিকেশন পাবেন"));
   card.appendChild(qxBuildReminderNext(card));
   const stored = window.qxReminders.get().items;
   const customHead = mk("div", "qx-rem-head");

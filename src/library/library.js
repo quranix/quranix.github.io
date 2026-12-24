@@ -109,7 +109,11 @@
       if(document.querySelector('#app .qx-lib-page')) window.renderLibrary();
       return true;
     }
-    function ask(){ return !!inner || (confirm('বুকমার্ক বা নোট রাখতে ফাইলটি লাইব্রেরিতে রাখতে হবে। রাখবেন?') && keep()); }
+    // Resolves true once the file is in the Library.
+    function ask(){
+      if(inner) return Promise.resolve(true);
+      return window.qxConfirmAsync('বুকমার্ক বা নোট রাখতে ফাইলটি লাইব্রেরিতে রাখতে হবে। রাখবেন?', {okLabel:'রাখুন'}).then(function(ok){ return ok && keep(); });
+    }
     return {
       saved: function(){ return !!inner; },
       keep: keep,
@@ -122,10 +126,10 @@
         lsSetLib(RECENT_KEY, all);
       },
       bookmarks: function(){ return inner?inner.bookmarks():[]; },
-      addBookmark: function(pos, label){ if(!ask()) return false; inner.addBookmark(pos, label); return true; },
+      addBookmark: function(pos, label){ return ask().then(function(ok){ if(ok) inner.addBookmark(pos, label); return ok; }); },
       removeBookmark: function(bmId){ if(inner) inner.removeBookmark(bmId); },
       notes: function(){ return inner?inner.notes():[]; },
-      addNote: function(pos, text, snippet){ if(!ask()) return false; inner.addNote(pos, text, snippet); return true; },
+      addNote: function(pos, text, snippet){ return ask().then(function(ok){ if(ok) inner.addNote(pos, text, snippet); return ok; }); },
       removeNote: function(noteId){ if(inner) inner.removeNote(noteId); }
     };
   }
@@ -212,8 +216,16 @@
   function ensureApp(){ return document.getElementById("app"); }
   function mdToHtml(md){ if(!md) return ""; var esc=function(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }; var lines=md.split(/\r?\n/); var html=""; var inList=false; var inCode=false; var codeBuf=""; for(var i=0;i<lines.length;i++){ var line=lines[i]; if(/^```/.test(line)){ if(inCode){ html+="<pre><code>"+esc(codeBuf)+"</code></pre>"; codeBuf=""; inCode=false; } else { inCode=true; } continue; } if(inCode){ codeBuf+=line+"\n"; continue; } if(/^#{1,6}\s/.test(line)){ var m=line.match(/^(#{1,6})\s(.*)$/); var lvl=m[1].length; html+="<h"+lvl+">"+esc(m[2])+"</h"+lvl+">"; continue; } if(/^>\s/.test(line)){ html+="<blockquote>"+esc(line.replace(/^>\s?/,""))+"</blockquote>"; continue; } if(/^\s*[-*+]\s/.test(line)){ if(!inList){ html+="<ul>"; inList="ul"; } html+="<li>"+line.replace(/^\s*[-*+]\s/,"")+"</li>"; continue; } if(/^\s*\d+\.\s/.test(line)){ if(inList!=="ol"){ if(inList) html+="</"+inList+">"; html+="<ol>"; inList="ol"; } html+="<li>"+line.replace(/^\s*\d+\.\s/,"")+"</li>"; continue; } if(inList){ html+="</"+inList+">"; inList=false; } if(!line.trim()){ html+="<br>"; continue; } html+="<p>"+line+"</p>"; } if(inList) html+="</"+inList+">"; if(inCode) html+="<pre><code>"+esc(codeBuf)+"</code></pre>"; return html; }
   function getSelectedSnippet(){ try{ var sel=window.getSelection(); var txt=sel?sel.toString().trim():""; if(txt) return txt.slice(0,200); }catch(e){} return ""; }
-  function promptNote(defaultText, callback){ if(typeof window.qxShowPrompt==="function"){ window.qxShowPrompt("নির্বাচিত অংশের জন্য নোট লিখুন:", defaultText||"", function(val){ if(val!==null) callback(val); }, {title:"নোট যোগ করুন", okLabel:"সংরক্ষণ"}); } else { var v=prompt("নোট লিখুন:", defaultText||""); if(v!==null) callback(v); } }
-  function promptCollection(callback){ if(typeof window.qxShowPrompt==="function"){ window.qxShowPrompt("নতুন ফোল্ডারের নাম:", "", function(val){ if(val) callback(val); }, {title:"ফোল্ডার তৈরি", okLabel:"তৈরি"}); } else { var v=prompt("ফোল্ডারের নাম:"); if(v) callback(v); } }
+  function promptNote(defaultText, callback){
+    window.qxShowPrompt("নির্বাচিত অংশের জন্য নোট লিখুন:", defaultText||"", function(val){
+      if(val!==null) callback(val);
+    }, {title:"নোট যোগ করুন", okLabel:"সংরক্ষণ"});
+  }
+  function promptCollection(callback){
+    window.qxShowPrompt("নতুন ফোল্ডারের নাম:", "", function(val){
+      if(val) callback(val);
+    }, {title:"ফোল্ডার তৈরি", okLabel:"তৈরি"});
+  }
 
   // FULL-TEXT SEARCH ENGINE
   function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -250,8 +262,21 @@
 
   // Back from a reader or stats page returns to the library list
   function libStepBack(){ window.renderLibrary(); return true; }
+  function beginReaderBack(meta, kind){
+    var viewType=kind || (window.qxLibraryEphemeralOpen || (meta && (meta.temp || String(meta.id||"").indexOf("tmp-")===0)) ? "ephemeral" : "reader");
+    if(window.qxRestoringBack){
+      window.qxLibraryViewState={type:viewType,id:meta&&meta.id||null,external:!!(meta&&meta.external),name:meta&&meta.name||""};
+      return;
+    }
+    if(window.qxNav){
+      if(!qxNav.subPagePushed) qxNav.pushSubPage(libStepBack,"library-reader:"+(meta&&meta.id||meta&&meta.name||"file"));
+      qxNav.subBack=libStepBack;
+    }
+    window.qxLibraryViewState={type:viewType,id:meta&&meta.id||null,external:!!(meta&&meta.external),name:meta&&meta.name||""};
+    if(window.qxNav) qxNav.commitCurrentPageState();
+  }
   function openTxtReader(meta, text, isMd){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
+    var appEl=ensureApp(); if(!appEl) return; beginReaderBack(meta); showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-txt";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name;
@@ -283,7 +308,7 @@
   }
 
   function openPdfReader(meta, blob){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
+    var appEl=ensureApp(); if(!appEl) return; beginReaderBack(meta); showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-pdf";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name;
@@ -300,7 +325,7 @@
   }
 
   async function openEpubReader(meta, file){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); setReaderBack(meta);
+    var appEl=ensureApp(); if(!appEl) return; setReaderBack(meta); showOther(meta.name);
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-epub";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name+" · লোড হচ্ছে…";
@@ -351,18 +376,18 @@
       else if(typeof meta.chapterIndex==="number") chIndex=meta.chapterIndex;
       prevBtn.onclick=function(){ renderChapter(chIndex-1); }; nextBtn.onclick=function(){ renderChapter(chIndex+1); };
       tocBtn.onclick=function(){ var toc=document.createElement("div"); toc.className="qx-lib-toc"; book.chapters.forEach(function(ch, i){ var b=document.createElement("button"); b.className="qx-lib-toc-item"; b.textContent="অধ্যায় "+(i+1); b.onclick=function(){ renderChapter(i); toc.remove(); }; toc.appendChild(b); }); var close=document.createElement("button"); close.className="qx-lib-toc-close"; close.textContent="বন্ধ"; close.onclick=function(){ toc.remove(); }; toc.appendChild(close); wrap.appendChild(toc); };
-      noteBtn.onclick=function(){ if(!askKept(meta)) return; var snippet=getSelectedSnippet(); promptNote("", function(val){ if(!val) return; addNote(meta.id, content.scrollTop, val, snippet, chIndex); if(typeof showToast==="function") showToast("নোট সংরক্ষিত"); renderNoteListEpub(chIndex); }); };
+      noteBtn.onclick=function(){ var snippet=getSelectedSnippet(); askKept(meta).then(function(ok){ if(!ok) return; promptNote("", function(val){ if(!val) return; addNote(meta.id, content.scrollTop, val, snippet, chIndex); if(typeof showToast==="function") showToast("নোট সংরক্ষিত"); renderNoteListEpub(chIndex); }); }); };
       renderChapter(chIndex);
       content.addEventListener("scroll", function(){ savePosition(meta, Math.round(((chIndex+1)/book.chapters.length)*100), {scrollTop:content.scrollTop, chapterIndex:chIndex}); });
-    }catch(e){ console.error(e); title.textContent="EPUB পড়া যায়নি"; content.innerHTML="<div style='padding:16px;color:var(--qx-meta-color)'>EPUB পড়া যায়নি: "+(e.message||e)+"</div>"; }
+    }catch(e){ console.error(e); title.textContent="EPUB পড়া যায়নি"; var errorBox=document.createElement("div"); errorBox.style.cssText="padding:16px;color:var(--qx-meta-color)"; errorBox.textContent="EPUB পড়া যায়নি: "+(e && e.message ? e.message : String(e)); content.replaceChildren(errorBox); }
   }
 
   function openAudioReader(meta, blob){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); setReaderBack(meta);
+    var appEl=ensureApp(); if(!appEl) return; setReaderBack(meta); showOther(meta.name);
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-audio";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar"; var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name; wrap.appendChild(toolbar);
     var playerBox=document.createElement("div"); playerBox.className="qx-lib-audio-box"; var audio=document.createElement("audio"); audio.controls=true; audio.style.width="100%"; var url=URL.createObjectURL(blob); audio.src=url; var info=document.createElement("div"); info.className="qx-lib-audio-info"; info.textContent=fmtSize(meta.size)+" · "+kindLabel(meta.kind); playerBox.appendChild(audio); playerBox.appendChild(info);
-    var noteList=document.createElement("div"); noteList.className="qx-lib-note-list"; var noteBtn=document.createElement("button"); noteBtn.className="qx-btn"; noteBtn.textContent="নোট যোগ করুন"; noteBtn.style.marginTop="12px"; noteBtn.onclick=function(){ if(!askKept(meta)) return; promptNote("", function(val){ if(!val) return; addNote(meta.id, Math.floor(audio.currentTime), val, Math.floor(audio.currentTime)+"s"); renderNoteListAudio(); }); };
+    var noteList=document.createElement("div"); noteList.className="qx-lib-note-list"; var noteBtn=document.createElement("button"); noteBtn.className="qx-btn"; noteBtn.textContent="নোট যোগ করুন"; noteBtn.style.marginTop="12px"; noteBtn.onclick=function(){ askKept(meta).then(function(ok){ if(!ok) return; promptNote("", function(val){ if(!val) return; addNote(meta.id, Math.floor(audio.currentTime), val, Math.floor(audio.currentTime)+"s"); renderNoteListAudio(); }); }); };
     function renderNoteListAudio(){ noteList.innerHTML=""; var notes=noteMap()[meta.id]||[]; if(notes.length){ var h=document.createElement("div"); h.className="qx-lib-sec-title"; h.textContent="নোট ("+notes.length+")"; noteList.appendChild(h); notes.slice().reverse().forEach(function(nt){ var card=document.createElement("div"); card.className="qx-lib-note-card"; var tx=document.createElement("div"); tx.className="qx-lib-note-text"; tx.textContent=nt.text; card.appendChild(tx); var metaRow=document.createElement("div"); metaRow.className="qx-lib-note-meta"; var date=document.createElement("small"); date.textContent=new Date(nt.at).toLocaleString(); metaRow.appendChild(date); var go=document.createElement("button"); go.className="qx-lib-note-go"; go.textContent=nt.snippet+" এ যান"; go.onclick=function(){ audio.currentTime=nt.pos; audio.play(); }; var del=document.createElement("button"); del.className="qx-lib-note-del"; del.textContent="মুছুন"; del.onclick=function(){ delNote(meta.id, nt.id); renderNoteListAudio(); }; metaRow.appendChild(go); metaRow.appendChild(del); card.appendChild(metaRow); noteList.appendChild(card); }); } }
     wrap.appendChild(playerBox); if(meta.temp) wrap.appendChild(keepButton(meta, "qx-btn")); wrap.appendChild(noteBtn); wrap.appendChild(noteList); appEl.innerHTML=""; appEl.appendChild(wrap); renderNoteListAudio(); var lastSave=0;
     function saveTime(){ if(audio.duration) savePosition(meta, Math.round(audio.currentTime/audio.duration*100), {time:audio.currentTime}); }
@@ -392,7 +417,8 @@
     if(meta.temp) meta.temp.saveProgress(pct, extra); else updateProgress(meta.id, pct, extra);
   }
   function askKept(meta){
-    return !meta.temp || (confirm('নোট রাখতে ফাইলটি লাইব্রেরিতে রাখতে হবে। রাখবেন?') && ensureKept(meta));
+    if(!meta.temp) return Promise.resolve(true);
+    return window.qxConfirmAsync('নোট রাখতে ফাইলটি লাইব্রেরিতে রাখতে হবে। রাখবেন?', {okLabel:'রাখুন'}).then(function(ok){ return ok && ensureKept(meta); });
   }
   function keepButton(meta, cls){
     var b=document.createElement('button'); b.type='button'; b.className=cls+' qx-lib-keep';
@@ -401,6 +427,7 @@
   }
   // Back from a file opened through "Open with" returns to the file manager.
   function setReaderBack(meta){
+    beginReaderBack(meta);
     qxNav.subBack=function(){
       window.renderLibrary();
       if(meta.external && typeof window.qxLeaveToFileManager==='function') window.qxLeaveToFileManager();
@@ -420,6 +447,7 @@
     meta.external=!!external;
     idbGet(id).then(function(blob){
       if(!blob){ if(typeof showToast==="function") showToast("ফাইল ডেটা পাওয়া যায়নি, আবার যোগ করুন"); return; }
+      beginReaderBack(meta);
       var kind=meta.kind||detectKind({name:meta.name, type:""});
       function openBasicReader(){
         if(kind==="pdf") openPdfReader(meta, blob); else if(kind==="audio") openAudioReader(meta, blob); else if(kind==="epub") openEpubReader(meta, blob); else { blob.text().then(function(txt){ openTxtReader(meta, txt, kind==="md"); }); }
@@ -484,13 +512,14 @@
 
   window.qxLibraryShowStats = function(){
     var appEl=ensureApp(); if(!appEl) return;
+    beginReaderBack({name:"stats"},"stats");
     showOther("লাইব্রেরি পরিসংখ্যান"); qxNav.subBack=libStepBack;
     var s=computeStats();
     var list=libList(); var cols=colList(); var notes=noteMap();
     var wrap=document.createElement("div"); wrap.className="qx-lib-page";
     var head=document.createElement("div"); head.className="qx-lib-page-head";
     var hTitle=document.createElement("h2"); hTitle.className="qx-lib-page-title"; hTitle.textContent="লাইব্রেরি পরিসংখ্যান";
-    var back=document.createElement("button"); back.className="qx-btn"; back.textContent="← লাইব্রেরি"; back.onclick=function(){ window.renderLibrary(); };
+    var back=document.createElement("button"); back.className="qx-btn"; back.textContent="← লাইব্রেরি"; back.onclick=function(){ if(window.qxHandleBackAction) window.qxHandleBackAction(); else window.renderLibrary(); };
     head.appendChild(hTitle); head.appendChild(back); wrap.appendChild(head);
 
     var statsGrid=document.createElement("div"); statsGrid.className="qx-lib-stats-grid";
@@ -562,10 +591,11 @@
     });
   }
   function removeFile(meta){
-    if(!confirm(meta.name+" মুছে ফেলবেন?")) return;
+    window.qxShowConfirm(meta.name+" মুছে ফেলবেন?", function(){
     libSave(libList().filter(function(x){return x.id!==meta.id;}));
     var cl=colList(); cl.forEach(function(c){ c.fileIds=c.fileIds.filter(function(fid){return fid!==meta.id;}); }); colSave(cl);
     idbDel(meta.id).then(function(){ window.renderLibrary(); });
+    }, null, {danger:true, okLabel:'মুছুন'});
   }
   function progressBar(pct){
     var prog=document.createElement('div'); prog.className='qx-lib-card-prog';
@@ -575,11 +605,15 @@
 
   // Every file opens straight away; "রাখুন" in the reader stores it.
   function openPicked(f){
+    window.qxLibraryEphemeralOpen=true;
+    beginReaderBack({name:f&&f.name||"file"},"ephemeral");
     if(typeof window.qxOpenDocFile==='function') window.qxOpenDocFile(f, null);
   }
 
   window.renderLibrary = function(){
     var appEl=ensureApp(); if(!appEl) return;
+    window.qxLibraryViewState=null;
+    window.qxLibraryEphemeralOpen=false;
     qxNav.subBack=null;
     showOther("লাইব্রেরি");
     var list=libList();
@@ -645,7 +679,7 @@
           if(removable && e.target.classList.contains("qx-lib-chip-x")){
             e.stopPropagation();
             if(type==="collection"){
-              if(confirm(label+" ফোল্ডার মুছবেন? ফাইল মুছবে না।")){ deleteCollection(val); activeFilter={type:"all", value:null}; renderChips(); draw(searchInput.value); }
+              window.qxShowConfirm(label+" ফোল্ডার মুছবেন? ফাইল মুছবে না।", function(){ deleteCollection(val); activeFilter={type:"all", value:null}; renderChips(); draw(searchInput.value); }, null, {danger:true, okLabel:'মুছুন'});
             }
             return;
           }

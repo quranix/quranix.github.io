@@ -103,8 +103,8 @@ jobs:
           npx cap sync android
           test -s android/app/src/main/assets/public/index.html
           test -s android/app/src/main/assets/public/data/quran-data.js
-          test -s android/app/src/main/assets/public/src/library/downloads/downloads.js
-          grep -q "window.renderDownloadsPopup = renderDownloadsPopup" android/app/src/main/assets/public/src/library/downloads/downloads.js
+          test -s android/app/src/main/assets/public/src/library/downloads.js
+          grep -q "window.renderDownloadsPopup = renderDownloadsPopup" android/app/src/main/assets/public/src/library/downloads.js
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -136,8 +136,8 @@ jobs:
           const root = 'www';
           const mustExist = [
             'index.html', 'data/quran-data.js', 'manifest.json', 'sw.js', 'themes.json',
-            'src/library/library.css', 'src/library/downloads/downloads.js', 'src/core/pwa.js', 'src/study/document-reader/doqx.js',
-            'src/quran/quran-reader/quran-reader.js', 'src/library/library.js', 'src/settings/settings.js',
+            'src/library/library.css', 'src/library/downloads.js', 'src/core/pwa.js', 'src/study/doqx.js',
+            'src/quran/quran-reader.js', 'src/library/library.js', 'src/settings/settings.js',
             'assets/libs/pdf.min.mjs', 'assets/libs/pdf.worker.min.mjs',
             'assets/libs/wasm/jbig2.wasm', 'assets/libs/wasm/openjpeg.wasm', 'assets/libs/wasm/qcms_bg.wasm',
             'assets/fonts/noorehuda.ttf', 'assets/fonts/hind-siliguri-300.woff', 'assets/fonts/hind-siliguri-400.woff',
@@ -160,12 +160,12 @@ jobs:
           assert.ok(!existsSync(join(root, 'data/districts')), 'District data must not be bundled');
 
           const html = readFileSync(join(root, 'index.html'), 'utf8');
-          const downloadManager = readFileSync(join(root, 'src/library/downloads/downloads.js'), 'utf8');
+          const downloadManager = readFileSync(join(root, 'src/library/downloads.js'), 'utf8');
           assert.ok(downloadManager.includes('window.renderDownloadsPopup = renderDownloadsPopup'),
             'Download Manager must export its popup entry point');
-          assert.ok(html.indexOf('src/library/downloads/downloads.js') < html.indexOf('src/core/pwa.js'),
+          assert.ok(html.indexOf('src/library/downloads.js') < html.indexOf('src/core/pwa.js'),
             'Download Manager must load before the PWA module');
-          const androidDownloadManager = readFileSync('android/app/src/main/assets/public/src/library/downloads/downloads.js', 'utf8');
+          const androidDownloadManager = readFileSync('android/app/src/main/assets/public/src/library/downloads.js', 'utf8');
           assert.equal(androidDownloadManager, downloadManager,
             'Android APK assets must contain the same Download Manager source as www');
 

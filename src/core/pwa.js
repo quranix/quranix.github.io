@@ -32,7 +32,7 @@ window.qxAppBadge = (function(){
    delivers the file here. The file stays on the device; it is neither uploaded nor saved automatically.
    Without launchQueue (for example on a phone), window.qxPickDocFile() can pick and open a file.
    - Audio: opens in the standard player (does not auto-play; the user presses play).
-   - PDF, TXT, MD: src/study/document-reader/doqx.js is lazy-loaded first (window.QXDoc.open({file, handle, kind})).
+   - PDF, TXT, MD: src/study/doqx.js is lazy-loaded first (window.QXDoc.open({file, handle, kind})).
      If doqx.js fails to load or is missing, the standard viewer is used: PDF in the browser's own viewer,
      TXT and MD as plain read-only text (HTML is not executed).
    - The file type is detected from the extension first; the MIME type is checked only when there is no extension.
@@ -40,7 +40,7 @@ window.qxAppBadge = (function(){
    - If several files arrive together, only the first is opened.
    - When the file is closed, the blob link is revoked. */
 (function(){
-  var QX_DOC_LOADER = { src: "src/study/document-reader/doqx.js", promise: null };
+  var QX_DOC_LOADER = { src: "src/study/doqx.js", promise: null };
   var QX_DOC_MAX_TEXT = 5 * 1024 * 1024;
 
   function fileKind(file){

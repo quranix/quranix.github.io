@@ -29,10 +29,14 @@
   function renderPage(surahNumber){
     if (downloadStatusTimer) { window.clearInterval(downloadStatusTimer); downloadStatusTimer = null; }
     if (Number.isInteger(Number(surahNumber)) && Number(surahNumber) >= 1 && Number(surahNumber) <= 114) selectedSurah = Number(surahNumber);
-    window.qxFullAudioPageOpen = true;
-    pageMode = "player";
-    const pageAlreadyOpen = !!document.querySelector(".qx-full-audio-page");
-    if (!pageAlreadyOpen && typeof qxNav !== "undefined" && qxNav.pushMode) qxNav.pushMode();
+    const pageAlreadyOpen=!!document.querySelector(".qx-full-audio-page");
+    if(!pageAlreadyOpen && !window.qxRestoringBack && typeof qxNav!=="undefined" && qxNav.pushMode) qxNav.pushMode();
+    if(pageAlreadyOpen && pageMode==="list" && !window.qxRestoringBack && typeof qxNav!=="undefined" && qxNav.pushSubPage){
+      qxNav.pushSubPage(function(){const old=window.qxRestoringBack;window.qxRestoringBack=true;try{renderListPage();}finally{window.qxRestoringBack=old||false;}return true;},"full-audio:player");
+    }
+    window.qxFullAudioPageOpen=true;
+    pageMode="player";
+    if(window.qxNav && !pageAlreadyOpen) qxNav.subBack=null;
     showOther("বাংলা কুরআন");
     const page = document.createElement("section");
     page.className = "qx-full-audio-page";
@@ -78,6 +82,7 @@
     page.querySelector("#qxFaSpeed").addEventListener("click", () => { if (window.qxCycleFullSurahSpeed) window.qxCycleFullSurahSpeed(); });
     if (window.qxApplyFullSurahSpeed) window.qxApplyFullSurahSpeed();
     updatePlayer();
+    if(window.qxNav) qxNav.commitCurrentPageState();
   }
   // Ring icon for a running download. Only the arc length changes between updates
   // (see applyDownloadState), so the icon is not rebuilt on every refresh.
@@ -152,9 +157,12 @@
   }
 
   function renderListPage(){
-    const page = document.querySelector(".qx-full-audio-page");
-    if (!page) return;
-    pageMode = "list";
+    const page=document.querySelector(".qx-full-audio-page");
+    if(!page)return;
+    const backToPlayer=function(){const old=window.qxRestoringBack;window.qxRestoringBack=true;try{renderPage(selectedSurah);}finally{window.qxRestoringBack=old||false;}return true;};
+    if(!window.qxRestoringBack && pageMode!=="list" && window.qxNav) qxNav.pushSubPage(backToPlayer,"full-audio:list");
+    pageMode="list";
+    if(window.qxNav) qxNav.subBack=backToPlayer;
     page.innerHTML = `
       <header class="qx-fa-topbar">
         <button type="button" class="qx-fa-back" id="qxFaListBack" aria-label="প্লেয়ারে ফিরে যান"><span class="ms" data-nosnippet>chevron_left</span></button>
@@ -319,10 +327,16 @@
       if (window.qxRefreshSurahAudioBadges) window.qxRefreshSurahAudioBadges();
       if (window.qxSyncFullSurahAudioButtons) window.qxSyncFullSurahAudioButtons();
     };
-    search.addEventListener("input", renderList);
-    search.addEventListener("search", renderList);
-    search.addEventListener("keyup", renderList);
-    page.querySelector("#qxFaListBack").addEventListener("click", renderPage);
+    search.addEventListener("input",()=>{renderList();if(window.qxNav)qxNav.commitCurrentPageState();});
+    search.addEventListener("search",renderList);
+    search.addEventListener("keyup",renderList);
+    page.querySelector("#qxFaListBack").addEventListener("click",()=>{if(window.qxHandleBackAction)window.qxHandleBackAction();else renderPage(selectedSurah);});
+    let scrollCommitQueued=false;
+    list.addEventListener("scroll",()=>{
+      if(scrollCommitQueued)return;
+      scrollCommitQueued=true;
+      requestAnimationFrame(()=>{scrollCommitQueued=false;if(window.qxNav)qxNav.commitCurrentPageState();});
+    },{passive:true});
     renderList();
     if (downloadStatusTimer) window.clearInterval(downloadStatusTimer);
     downloadStatusTimer = window.setInterval(function(){
@@ -334,6 +348,7 @@
       if (document.hidden) return;
       refreshSurahDownloadProgress();
     }, 800);
+    if(window.qxNav) qxNav.commitCurrentPageState();
   }
   const HERO_ICONS = ["quran", "learn", "hadith", "asma", "kalima", "dua"];
   function updatePlayer(){
@@ -387,7 +402,27 @@
       });
     } catch(e) {}
   };
-  window.qxOpenFullSurahAudioPage = renderPage;
+  window.qxOpenFullSurahAudioPage=renderPage;
+  window.qxGetFullAudioPageState=function(){
+    const page=document.querySelector(".qx-full-audio-page");
+    const list=page&&page.querySelector(".qx-fa-list");
+    const search=page&&page.querySelector("#qxFaSearch");
+    return {selectedSurah:selectedSurah||0,pageMode:pageMode,search:search?search.value:"",listScrollTop:list?list.scrollTop:0};
+  };
+  window.qxRestoreFullAudioPageState=function(state){
+    state=state||{};
+    selectedSurah=Number(state.selectedSurah)||0;
+    renderPage(selectedSurah);
+    if(state.pageMode==="list"){
+      renderListPage();
+      const page=document.querySelector(".qx-full-audio-page");
+      const search=page&&page.querySelector("#qxFaSearch");
+      if(search && state.search){search.value=state.search;search.dispatchEvent(new Event("input",{bubbles:true}));}
+      const list=page&&page.querySelector(".qx-fa-list");
+      if(list) list.scrollTop=Math.max(0,Number(state.listScrollTop)||0);
+      if(window.qxNav) qxNav.commitCurrentPageState();
+    }
+  };
 })();
 // [FULL-SURAH-AUDIO-PAGE] end
 // [FULL-SURAH-AUDIO-PLAYER] start

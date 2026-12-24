@@ -34,10 +34,10 @@ function renderTopics(){
     topicEmpty.style.display = shown ? "none" : "";
   };
   const topicSearch = qxSearchBox(qxTopicQ, "বিষয় খুঁজুন…", "বিষয়ের নাম, আরবি ধাতু বা নম্বর লিখে বিষয়ভিত্তিক আয়াতে খুঁজুন", v => { qxTopicQ = v; qxTopicFilterApply(); });
-  topicSearch.style.cssText = "flex:1 1 90px;min-width:90px;margin:0 8px;";
+  topicSearch.style.cssText = "flex:1 1 90px;min-width:90px;";
   topicHeading.insertBefore(topicSearch, sortWrap);
   if (!QX_TOPICS.length) return msg("এখনো কোনো বিষয় যোগ হয়নি");
-  const grid = qxListGrid();
+  const grid = qxListGrid(true);
   sorted.forEach(({ t, serial }) => {
     const topicItem = item(toBn(serial), t.bn, toBn(t.count) + " বার", t.ar, () => renderTopicDetail(t));
     topicItem.classList.add("surah-item");
@@ -67,6 +67,7 @@ function renderDictPage(){
 // [PAGE: Dictionary (Home navigation wrapper)] end
 // [PAGE: Dictionary (tab)] start
 function renderDict(){
+  window.qxDict150CurrentDetail=null;
   app.innerHTML = "";
   const head = document.createElement("div");
   head.className = "bn";
@@ -80,7 +81,7 @@ function renderDict(){
   dictHeading.insertBefore(dictSort, dictHeading.querySelector(".qx-view-toggle"));
   /* The small search box now sits on the same heading row (left of the grid/list toggle); there is no full-width box below. */
   const dictSearch = qxSearchBox(qxDict150Q, "খুঁজুন…", "বাংলা অর্থ, আরবি শব্দ বা নম্বর (১–" + toBn(QX_DICT150.length) + ") লিখে শব্দার্থে খোঁজো", v => { qxDict150Q = v; renderDict150List(); });
-  dictSearch.style.cssText = "flex:1 1 90px;min-width:90px;margin:0 8px;";
+  dictSearch.style.cssText = "flex:1 1 90px;min-width:90px;";
   dictHeading.insertBefore(dictSearch, dictSort);
   app.appendChild(dictHeading);
   const wrap = document.createElement("div"); wrap.id = "qx-dict150-list"; app.appendChild(wrap);
@@ -116,7 +117,7 @@ function renderDict150List(){
     }
   }
   wrap.innerHTML = "";
-  const grid = qxListGrid();
+  const grid = qxListGrid(true);
   list.forEach(({ d, rank }) => {
     const sub = (d[6] ? "উচ্চারণ : " + d[6] + " · " : "") + QX_DICT150_CATS[d[0]] + " · " + qxDict150CountText(d);
     const it = item(toBn(rank), d[2], sub, d[1], () => renderDict150Detail(d, rank));
@@ -178,7 +179,9 @@ function qxDict150AyahNode(ex){
 
 // [PAGE: Dictionary Detail] start
 function renderDict150Detail(d, rank){
-  qxNav.pushMode(); showOther(d[2]);
+  if(!window.qxRestoringBack && window.qxNav) qxNav.pushMode();
+  window.qxDict150CurrentDetail=rank;
+  showOther(d[2]);
   const card = document.createElement("div"); card.className = "ayah qx-sec-card qx-dict-detail";
   /* Same row: Arabic on the right, #number tag on the left. */
   const arRow = document.createElement("div");
@@ -211,12 +214,17 @@ function renderDict150Detail(d, rank){
     app.appendChild(title);
     d[7].forEach(ex => app.appendChild(qxDict150AyahNode(ex)));
   }
+  if(window.qxNav) qxNav.commitCurrentPageState();
 }
+window.qxRestoreDict150Detail=function(rank){
+  const n=Number(rank), item=QX_DICT150[n-1];
+  if(item) renderDict150Detail(item,n);
+};
 // [PAGE: Dictionary Detail] end
 // [PAGE: Topic Detail] start
 function renderTopicDetail(t){
-  window.qxTopicOpen = t;
-  qxNav.pushMode();
+  if(!window.qxRestoringBack && window.qxNav) qxNav.pushMode();
+  window.qxTopicOpen=t;
   showOther(t.bn);
   const back = document.createElement("button");
   back.type = "button";
@@ -236,7 +244,7 @@ function renderTopicDetail(t){
   info.textContent = toBn(t.count) + " বার এসেছে · " + toBn(t.ayahs.length) + "টি আয়াতের তালিকা";
   card.append(arabic, info);
   app.appendChild(card);
-  const grid = qxListGrid();
+  const grid = qxListGrid(true);
   t.ayahs.forEach(([sn, an]) => {
     const name = (window.QX_BN_SURAH && window.QX_BN_SURAH[sn - 1]) || ("সূরা " + toBn(sn));
     const ayahItem = item(toBn(an), name + " · আয়াত " + toBn(an), "সূরা " + toBn(sn) + ":" + toBn(an), "", () => openSurah(sn, 0, an));
@@ -245,5 +253,6 @@ function renderTopicDetail(t){
     grid.appendChild(ayahItem);
   });
   app.appendChild(grid);
+  if(window.qxNav) qxNav.commitCurrentPageState();
 }
 // [PAGE: Topic Detail] end
