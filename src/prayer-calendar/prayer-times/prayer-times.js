@@ -486,7 +486,7 @@ function renderPrayer(){
   showOther("নামাজ ও কিবলা");
   // Sub-navigation tabs for Prayer Times and Qibla Compass
   const subTabs = mk("div", "p3-tabs");
-  [["learn","{{i_learn}} শিক্ষা"],["times","{{i_mosque}} সময়"],["alerts","{{notifications_active}} অ্যালার্ট"]].forEach(([k, label]) => {
+  [["learn","{{i_learn}} শিক্ষা"],["times","{{i_mosque}} সময়"],["alerts","{{notifications_active}} রিমাইন্ডার"]].forEach(([k, label]) => {
     const b = mk("button", prayerSubTab === k ? "on" : "", label);
     b.onclick = () => { prayerSubTab = k; renderPrayer(); };
     subTabs.appendChild(b);

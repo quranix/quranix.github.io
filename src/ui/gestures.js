@@ -18,7 +18,7 @@ const QX_GESTURES = [
   { id: "dbl",      icon: "touch_double",  label: "ডাবল ট্যাপ",        hint: "আয়াতে ডাবল ট্যাপ করে সংরক্ষণ করুন" },
   { id: "long",     icon: "touch_long", label: "লং প্রেস",           hint: "আয়াত চেপে ধরে অতিরিক্ত অপশন খুলুন" },
   { id: "ptr",      icon: "progress_activity",    label: "টেনে রিফ্রেশ",       hint: "পেজের একদম ওপরে থেকে নিচে টেনে রিফ্রেশ করুন" },
-  { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বা সংগ্রহ পেজে চেপে ধরে সাজানোর অপশন খুলুন" },
+  { id: "homeEdit", icon: "home",       label: "হোমে লং প্রেস",      hint: "হোম বা লাইব্রেরি পেজে চেপে ধরে সাজানোর অপশন খুলুন" },
   { id: "popup",    icon: "close",      label: "পপআপ সোয়াইপে বন্ধ",   hint: "পপআপ বা ডায়ালগ ওপর, নিচ, বাঁ বা ডানে সোয়াইপ করে বন্ধ করুন" }
 ];
 function qxGestureCfg(){
@@ -478,7 +478,7 @@ function qxReaderStep(dir){
   }
   document.addEventListener("pointerdown", start, { passive: false });
   document.addEventListener("pointermove", function(e){
-    if (!g || e.pointerId !== undefined && g.handle.hasPointerCapture && !g.handle.hasPointerCapture(e.pointerId)) return;
+    if (!g || g.touch || e.pointerId !== undefined && g.handle.hasPointerCapture && !g.handle.hasPointerCapture(e.pointerId)) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     const raw = (g.axis === "y" ? dy : dx) * g.sign;
     g.dist = Math.max(0, raw);
@@ -493,9 +493,62 @@ function qxReaderStep(dir){
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
   document.addEventListener("pointerup", function(e){
-    if (g && (e.pointerId === undefined || !g.handle.hasPointerCapture || g.handle.hasPointerCapture(e.pointerId))) finish(false);
+    if (g && !g.touch && (e.pointerId === undefined || !g.handle.hasPointerCapture || g.handle.hasPointerCapture(e.pointerId))) finish(false);
   }, { passive: true });
-  document.addEventListener("pointercancel", function(){ finish(true); }, { passive: true });
+  document.addEventListener("pointercancel", function(){ if (g && !g.touch) finish(true); }, { passive: true });
+
+  /* Touch: drag down from anywhere in a bottom sheet while its content is at the top. */
+  let t = null;
+  function canPull(target, panel){
+    for (let el = target; el; el = el.parentElement) {
+      if (el.scrollTop > 0 || getComputedStyle(el).touchAction === "none") return false;
+      if (el === panel) return true;
+    }
+    return false;
+  }
+  document.addEventListener("touchstart", function(e){
+    t = null;
+    if (!qxGestureOn("popup") || e.touches.length !== 1 || !e.target.closest) return;
+    if (e.target.closest("input,select,textarea,[contenteditable='true'],[data-no-swipe],[data-qx-popup-swipe-header],[data-qx-popup-swipe-handle]")) return;
+    const all = Array.from(overlays()).filter(isOpen);
+    const ov = all[all.length - 1];
+    if (!ov || !ov.contains(e.target) || ov.classList.contains("qx-mushaf-overlay")) return;
+    const panel = panelOf(ov);
+    if (!panel || edgeOf(ov, panel) === "top" || !canPull(e.target, panel)) return;
+    t = { ov: ov, panel: panel, x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  document.addEventListener("touchmove", function(e){
+    if (!t) return;
+    const dx = e.touches[0].clientX - t.x, dy = e.touches[0].clientY - t.y;
+    if (!g || !g.touch) {
+      if (!dx && !dy) return;
+      if (dy <= 0 || dy < Math.abs(dx) || !e.cancelable) { t = null; return; }
+      e.preventDefault();
+      if (dy < 8) return;
+      g = { touch: true, ov: t.ov, panel: t.panel, handle: null, axis: "y", sign: 1,
+        dist: 0, lastD: 0, lastT: Date.now(), vel: 0,
+        o: { pt: t.panel.style.transition, ot: t.ov.style.transition, oo: t.ov.style.opacity } };
+      t.y = e.touches[0].clientY;
+      t.panel.style.transition = t.ov.style.transition = "none";
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    g.dist = Math.max(0, dy);
+    const now = Date.now(), dt = now - g.lastT;
+    if (dt >= 8) {
+      g.vel = g.vel * 0.5 + ((g.dist - g.lastD) / dt) * 0.5;
+      g.lastD = g.dist;
+      g.lastT = now;
+    }
+    move(g, g.dist);
+    g.ov.style.opacity = String(Math.max(0.25, 1 - g.dist / window.innerHeight));
+  }, { passive: false });
+  function endTouch(e){
+    t = null;
+    if (g && g.touch) finish(e.type === "touchcancel");
+  }
+  document.addEventListener("touchend", endTouch, { passive: true });
+  document.addEventListener("touchcancel", endTouch, { passive: true });
 
   const observer = new MutationObserver(syncHandles);
   observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "open"] });

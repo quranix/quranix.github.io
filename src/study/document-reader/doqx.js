@@ -1546,17 +1546,21 @@ function createLibraryTools(library, api){
   function saveNote(){
     var text = area.value.trim();
     if (!text) { area.focus(); return; }
-    if (library.addNote(pending ? pending.pos : api.getPos(), text, pending ? pending.snippet : "") === false) return;
-    syncKeep();
-    hideForm();
-    render();
+    Promise.resolve(library.addNote(pending ? pending.pos : api.getPos(), text, pending ? pending.snippet : "")).then(function(ok){
+      if (ok === false) return;
+      syncKeep();
+      hideForm();
+      render();
+    });
   }
 
   var bookmarkBtn = button("বুকমার্ক যোগ করুন", function(){
-    if (library.addBookmark(api.getPos(), api.getLabel()) === false) return;
-    syncKeep();
-    flashButton(bookmarkBtn);
-    if (!panel.hidden) render();
+    Promise.resolve(library.addBookmark(api.getPos(), api.getLabel())).then(function(ok){
+      if (ok === false) return;
+      syncKeep();
+      flashButton(bookmarkBtn);
+      if (!panel.hidden) render();
+    });
   }, { icon: "bookmark" });
   var panelBtn = button("বুকমার্ক ও নোট", function(){ if (panel.hidden) open(); else close(); }, { icon: "edit_note" });
 
