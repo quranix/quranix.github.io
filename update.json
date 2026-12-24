@@ -150,7 +150,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 45381
+      "bytes": 44897
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -230,7 +230,7 @@
     },
     {
       "url": "./src/study/doqx.js",
-      "bytes": 102539
+      "bytes": 102657
     },
     {
       "url": "./src/library/downloads.css",
@@ -258,7 +258,7 @@
     },
     {
       "url": "./src/styles/legacy/features-final-overrides.css",
-      "bytes": 18051
+      "bytes": 18109
     },
     {
       "url": "./src/styles/legacy/features-hadith-settings-pass.css",
@@ -290,7 +290,7 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 22506
+      "bytes": 23140
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -302,7 +302,7 @@
     },
     {
       "url": "./src/ui/gestures.js",
-      "bytes": 24973
+      "bytes": 27410
     },
     {
       "url": "./src/quran/hifz.js",
@@ -354,11 +354,11 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 74639
+      "bytes": 75143
     },
     {
       "url": "./src/ui/list-ui.js",
-      "bytes": 6225
+      "bytes": 7901
     },
     {
       "url": "./src/ui/more-menu.js",
@@ -366,7 +366,7 @@
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 70851
+      "bytes": 70987
     },
     {
       "url": "./src/library/my-space.js",
@@ -414,11 +414,11 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.css",
-      "bytes": 9513
+      "bytes": 9409
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 49366
+      "bytes": 49244
     },
     {
       "url": "./src/prayer-calendar/prayer-tools.css",
@@ -426,7 +426,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 53989
+      "bytes": 53957
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -434,11 +434,11 @@
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 51428
+      "bytes": 53068
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 72054
+      "bytes": 72095
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -446,7 +446,7 @@
     },
     {
       "url": "./src/prayer-calendar/reminders.js",
-      "bytes": 29938
+      "bytes": 29688
     },
     {
       "url": "./src/library/saved.js",
@@ -462,7 +462,7 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 5519
+      "bytes": 5781
     },
     {
       "url": "./src/settings/settings.css",
@@ -470,11 +470,11 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 45256
+      "bytes": 45316
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 20553
+      "bytes": 20615
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -538,7 +538,7 @@
     },
     {
       "url": "./src/quran/topics-dictionary.js",
-      "bytes": 14013
+      "bytes": 13999
     },
     {
       "url": "./src/library/tracker-early-pass.css",
@@ -554,7 +554,7 @@
     },
     {
       "url": "./src/core/utils.js",
-      "bytes": 36359
+      "bytes": 36340
     },
     {
       "url": "./src/quran/word-by-word.js",
@@ -562,7 +562,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23592
+      "bytes": 23065
     },
     {
       "url": "./themes.json",
@@ -570,14 +570,14 @@
     },
     {
       "url": "./src/quran/translation-report.html",
-      "bytes": 2973
+      "bytes": 2970
     },
     {
       "url": "./src/quran/translation-report.json",
       "bytes": 2035
     }
   ],
-  "size_bytes": 12359100,
+  "size_bytes": 12365173,
   "manifest_version": 2,
   "platforms": {
     "browser": {
