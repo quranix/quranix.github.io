@@ -67,6 +67,7 @@ function renderDictPage(){
 // [PAGE: Dictionary (Home navigation wrapper)] end
 // [PAGE: Dictionary (tab)] start
 function renderDict(){
+  window.qxDict150CurrentDetail=null;
   app.innerHTML = "";
   const head = document.createElement("div");
   head.className = "bn";
@@ -178,7 +179,9 @@ function qxDict150AyahNode(ex){
 
 // [PAGE: Dictionary Detail] start
 function renderDict150Detail(d, rank){
-  qxNav.pushMode(); showOther(d[2]);
+  if(!window.qxRestoringBack && window.qxNav) qxNav.pushMode();
+  window.qxDict150CurrentDetail=rank;
+  showOther(d[2]);
   const card = document.createElement("div"); card.className = "ayah qx-sec-card qx-dict-detail";
   /* Same row: Arabic on the right, #number tag on the left. */
   const arRow = document.createElement("div");
@@ -211,12 +214,17 @@ function renderDict150Detail(d, rank){
     app.appendChild(title);
     d[7].forEach(ex => app.appendChild(qxDict150AyahNode(ex)));
   }
+  if(window.qxNav) qxNav.commitCurrentPageState();
 }
+window.qxRestoreDict150Detail=function(rank){
+  const n=Number(rank), item=QX_DICT150[n-1];
+  if(item) renderDict150Detail(item,n);
+};
 // [PAGE: Dictionary Detail] end
 // [PAGE: Topic Detail] start
 function renderTopicDetail(t){
-  window.qxTopicOpen = t;
-  qxNav.pushMode();
+  if(!window.qxRestoringBack && window.qxNav) qxNav.pushMode();
+  window.qxTopicOpen=t;
   showOther(t.bn);
   const back = document.createElement("button");
   back.type = "button";
@@ -245,5 +253,6 @@ function renderTopicDetail(t){
     grid.appendChild(ayahItem);
   });
   app.appendChild(grid);
+  if(window.qxNav) qxNav.commitCurrentPageState();
 }
 // [PAGE: Topic Detail] end

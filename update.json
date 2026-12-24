@@ -14,7 +14,7 @@
     },
     {
       "url": "./src/study/hadith/hadith.js",
-      "bytes": 74964
+      "bytes": 77210
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -186,11 +186,11 @@
     },
     {
       "url": "./src/ui/accessibility.js",
-      "bytes": 4201
+      "bytes": 4048
     },
     {
       "url": "./src/core/app-init.js",
-      "bytes": 888
+      "bytes": 976
     },
     {
       "url": "./src/quran/asma-ul-husna/asma-ul-husna.js",
@@ -238,7 +238,7 @@
     },
     {
       "url": "./src/library/downloads/downloads.js",
-      "bytes": 124801
+      "bytes": 125520
     },
     {
       "url": "./src/prayer-calendar/dua/dua.css",
@@ -302,7 +302,7 @@
     },
     {
       "url": "./src/ui/gestures.js",
-      "bytes": 24973
+      "bytes": 25032
     },
     {
       "url": "./src/quran/hifz/hifz.js",
@@ -354,7 +354,7 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 74639
+      "bytes": 75767
     },
     {
       "url": "./src/ui/list-ui.js",
@@ -370,11 +370,11 @@
     },
     {
       "url": "./src/library/my-space/my-space.js",
-      "bytes": 25215
+      "bytes": 26366
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 13417
+      "bytes": 18038
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -406,7 +406,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-learn/prayer-learn.js",
-      "bytes": 6796
+      "bytes": 7258
     },
     {
       "url": "./src/prayer-calendar/prayer-times/prayer-times-early-pass.css",
@@ -438,7 +438,7 @@
     },
     {
       "url": "./src/quran/quran-reader/quran-reader.js",
-      "bytes": 72095
+      "bytes": 72189
     },
     {
       "url": "./src/prayer-calendar/reminders/reminders.css",
@@ -450,7 +450,7 @@
     },
     {
       "url": "./src/library/saved/saved.js",
-      "bytes": 27928
+      "bytes": 28306
     },
     {
       "url": "./src/ui/search.js",
@@ -502,7 +502,7 @@
     },
     {
       "url": "./src/quran/surah-audio/surah-audio.js",
-      "bytes": 51418
+      "bytes": 53692
     },
     {
       "url": "./src/quran/tafsir/tafsir-pages.js",
@@ -538,7 +538,7 @@
     },
     {
       "url": "./src/quran/topics-dictionary/topics-dictionary.js",
-      "bytes": 13999
+      "bytes": 14400
     },
     {
       "url": "./src/library/tracker/tracker-early-pass.css",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12367804,
+  "size_bytes": 12381272,
   "manifest_version": 2,
   "platforms": {
     "browser": {

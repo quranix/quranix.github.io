@@ -792,6 +792,19 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     return true;
   };
 
+  window.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || !pageIsOpen()) return;
+    if (document.querySelector('.qx-dm-confirm')) return;
+    if (window.qxNav && qxNav.overlays().length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (history.state && history.state.qxDm) {
+      window.__qxSkipDownloadPopstate = true;
+      hidePage();
+      history.back();
+    } else hidePage();
+  });
+
   window.addEventListener('popstate', function () {
     if (window.__qxSkipDownloadPopstate) {
       window.__qxSkipDownloadPopstate = false;
@@ -843,12 +856,19 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       row.style.cssText = 'display:flex;gap:8px;';
       function done(value) {
         window.removeEventListener('popstate', onBack);
+        window.removeEventListener('keydown', onKey);
         wrap.remove();
         resolve(value);
       }
       function onBack() {
         done(false);
         try { history.pushState({ qxDm: true }, ''); } catch (error) {}
+      }
+      function onKey(event) {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        done(false);
       }
       function btn(text, primary, value) {
         var b = document.createElement('button');
@@ -863,6 +883,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       card.append(title, note, row);
       wrap.appendChild(card);
       wrap.addEventListener('click', function (event) { if (event.target === wrap) done(false); });
+      window.addEventListener('keydown', onKey);
       window.addEventListener('popstate', onBack);
       document.body.appendChild(wrap);
     });

@@ -108,29 +108,41 @@ var savedView = "cat";
 var savedFolder = null;
 var savedNavStack = [];
 function qxSavedBack(){
-  if(!savedNavStack.length) return false;
-  const previous = savedNavStack.pop();
-  savedView = previous.view;
-  savedFolder = previous.folder;
+  if(savedNavStack.length){
+    const previous=savedNavStack.pop();
+    savedView=previous.view;
+    savedFolder=previous.folder;
+  }else if(savedFolder){
+    savedFolder=null;
+  }else if(savedView!=="cat"){
+    savedView="cat";
+  }else return false;
   renderSaved();
-  if(savedNavStack.length && window.qxNav) qxNav.restoreSubPage(qxSavedBack);
   return true;
 }
 function qxSavedNavigate(view, folder){
-  const nextView = view || savedView;
-  const nextFolder = folder || null;
-  if(nextView === savedView && nextFolder === savedFolder) return;
-  savedNavStack.push({ view: savedView, folder: savedFolder });
-  savedView = nextView;
-  savedFolder = nextFolder;
-  if(window.qxNav) qxNav.pushSubPage(qxSavedBack, "saved:" + savedView + ":" + (savedFolder || ""));
+  const nextView=view||savedView;
+  const nextFolder=folder||null;
+  if(nextView===savedView && nextFolder===savedFolder)return;
+  savedNavStack.push({view:savedView,folder:savedFolder});
+  if(window.qxNav)qxNav.pushSubPage(qxSavedBack,"saved:"+nextView+":"+(nextFolder||""));
+  savedView=nextView;
+  savedFolder=nextFolder;
   renderSaved();
+  if(window.qxNav)qxNav.commitCurrentPageState();
 }
 function qxSavedGoBack(){
-  if(savedNavStack.length && window.qxNav && qxNav.subPagePushed){ history.back(); return; }
-  qxSavedBack();
+  if(typeof window.qxHandleBackAction==="function")window.qxHandleBackAction();
+  else qxSavedBack();
 }
-window.qxResetSavedNavigation = function(){ savedNavStack = []; };
+window.qxResetSavedNavigation=function(){savedNavStack=[];};
+window.qxSavedGetNavigationState=function(){return {view:savedView,folder:savedFolder};};
+window.qxSavedRestore=function(state){
+  savedNavStack=[];
+  savedView=state && state.view ? state.view : "cat";
+  savedFolder=state && state.folder ? state.folder : null;
+  renderSaved();
+};
 function qxMoveItem(it, after){
   qxSheet("ফোল্ডার বাছাই করুন", function(box, close){
     const list = mk("div", "qx-list");
@@ -298,7 +310,7 @@ function qxSavedEmpty(text){
   box.appendChild(e); app.appendChild(box);
 }
 function renderSaved(){
-  if(window.qxNav) qxNav.subBack = savedNavStack.length ? qxSavedBack : null;
+  if(window.qxNav) qxNav.subBack = (savedFolder || savedView!=="cat") ? qxSavedBack : null;
   showOther("{{star:f}} সংরক্ষিত");
   const seg = mk("div", "qx-seg");
   [["cat", "ক্যাটাগরি"], ["read", "পড়া"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
@@ -311,6 +323,7 @@ function renderSaved(){
   else if (savedView === "read") renderSavedRead();
   else if (savedView === "mem") renderSavedMemorized();
   else renderSavedFolders();
+  if(window.qxNav) qxNav.commitCurrentPageState();
 }
 /* Memorized tab: ayahs and hadith marked "Mark as memorized" in the ⋯ menu are collected here. */
 function qxMemAyahEntry(key, after){

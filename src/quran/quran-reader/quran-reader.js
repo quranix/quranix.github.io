@@ -560,6 +560,15 @@ function stripBismillah(text, surahNo, ayahNo){
  * =========================================================================== */
 
 // [TABS: Quran tab bar] start
+function qxNavigateQuranTab(nextTab){
+  if(nextTab===tab)return;
+  if(window.qxNav)qxNav.pushSubPage(null,"quran-tab:"+nextTab);
+  tab=nextTab;
+  qEl.value="";
+  renderTabs();
+  renderHome();
+  if(window.qxNav)qxNav.commitCurrentPageState();
+}
 function renderTabs(){
   const selectedTab = tab === "tafsir" ? "tafsir" : (TABS.some(([key]) => key === tab) ? tab : "all");
   tabsEl.setAttribute("role", "tablist");
@@ -574,17 +583,14 @@ function renderTabs(){
     b.setAttribute("aria-controls", "app");
     b.textContent = label;
     if (k === selectedTab) b.className = "on";
-    b.onclick = () => { tab = k; qEl.value = ""; renderTabs(); renderHome(); };
+    b.onclick=()=>qxNavigateQuranTab(k);
     b.onkeydown = (event) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
       event.preventDefault();
       const current = TABS.findIndex(([key]) => key === selectedTab);
       const next = event.key === "Home" ? 0 : event.key === "End" ? TABS.length - 1 : (current + (event.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length;
       const nextTab = TABS[next][0];
-      tab = nextTab;
-      qEl.value = "";
-      renderTabs();
-      renderHome();
+      qxNavigateQuranTab(nextTab);
       const nextButton = tabsEl.querySelectorAll('[role="tab"]')[next];
       if (nextButton) nextButton.focus();
     };
@@ -606,7 +612,7 @@ function renderTabs(){
   tafsirButton.setAttribute("tabindex", tab === "tafsir" ? "0" : "-1");
   tafsirButton.setAttribute("aria-controls", "app");
   if (tab === "tafsir") tafsirButton.className = "on";
-  tafsirButton.onclick = () => { tab = "tafsir"; qEl.value = ""; renderTabs(); renderHome(); };
+  tafsirButton.onclick=()=>qxNavigateQuranTab("tafsir");
   tabsEl.appendChild(tafsirButton);
 
 }
@@ -639,7 +645,6 @@ function qxRestoreView(){
       document.querySelectorAll("#nav button").forEach(function(b){
         b.classList.toggle("on", b.dataset.m === mode || (mode === "tasbih" && b.dataset.m === "dua") || ((mode === "tracker" || mode === "saved" || mode === "dict" || mode === "hadith" || mode === "asma") && b.dataset.m === "more"));
       });
-      qxNav.pushMode();
     }
   } catch(e){}
 }
