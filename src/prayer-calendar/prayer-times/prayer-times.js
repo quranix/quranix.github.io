@@ -366,8 +366,6 @@ async function qxAlertApply(askPermission){
 window.qxOpenAlertSettings = function(){
   qxSheet("অ্যালার্ট সেটিংস", function(box){
     const keys = ["fajr","dhuhr","asr","maghrib","isha"];
-    const refresh = () => { if (typeof window.qxAlertHeadRefresh === "function") window.qxAlertHeadRefresh(); };
-
     const row = mk("div", "qx-al-row");
     const tx = mk("div", "qx-al-row-tx");
     const state = mk("small", null, "");
@@ -390,7 +388,7 @@ window.qxOpenAlertSettings = function(){
       if (turnOn && !keys.some(k => alertCfg.prayers[k])) keys.forEach(k => { alertCfg.prayers[k] = true; });
       alertCfg.enabled = turnOn;
       lsSet("prayerAlerts", alertCfg);
-      syncSwitch(); refresh();
+      syncSwitch();
       const res = await qxAlertApply(turnOn);
       showToast(qxAlertResultText(res, turnOn, turnOn ? "অ্যালার্ট চালু হয়েছে" : "অ্যালার্ট বন্ধ হয়েছে"));
     };

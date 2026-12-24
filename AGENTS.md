@@ -1,3 +1,5 @@
+> Only for ChatGPT.
+
 # Quranix Agent Rules
 
 Quranix is a vanilla JS Quran app. The same code runs as a PWA and an Android APK.

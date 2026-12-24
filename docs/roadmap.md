@@ -43,7 +43,6 @@
 
 * \[ ] **29. লাইব্রেরি "ক্যাটাগরি" search বক্সের উচ্চতা (live-এ দেখুন):** `base-components.css`-এ `.qx-saved-tools > .qx-input` ৮০px (≤৫২০px-এ ৬৪px)। বেশি মোটা লাগলে sort select-এর সঙ্গে মিলিয়ে কমান।
 * \[ ] **30. কুরআন তালিকার Grid/List (live-এ দেখুন):** এখন দুটো আলাদা বোতাম। ৩৬০px ও ছোট ফোনে "শব্দার্থ" ও "বিষয়" tab-এ search ও sort-এর সঙ্গে এক সারিতে ধরে কি না; না ধরলে ঠিক করুন।
-* \[ ] **31. অ্যালার্ট tab-এর অব্যবহৃত code:** `prayer-times.css`-এর `.qx-azan-head`, `.qx-azan-status` এবং `prayer-times.js`-এর `qxAlertHeadRefresh` call আর কাজে লাগে না। আর কোথাও ব্যবহার নেই নিশ্চিত হয়ে সরান।
 
 ### P1 — PC ও Mobile responsive
 
