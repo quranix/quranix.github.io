@@ -254,8 +254,21 @@
 
   // Back from a reader or stats page returns to the library list
   function libStepBack(){ window.renderLibrary(); return true; }
+  function beginReaderBack(meta, kind){
+    var viewType=kind || (window.qxLibraryEphemeralOpen || (meta && (meta.temp || String(meta.id||"").indexOf("tmp-")===0)) ? "ephemeral" : "reader");
+    if(window.qxRestoringBack){
+      window.qxLibraryViewState={type:viewType,id:meta&&meta.id||null,external:!!(meta&&meta.external),name:meta&&meta.name||""};
+      return;
+    }
+    if(window.qxNav){
+      if(!qxNav.subPagePushed) qxNav.pushSubPage(libStepBack,"library-reader:"+(meta&&meta.id||meta&&meta.name||"file"));
+      qxNav.subBack=libStepBack;
+    }
+    window.qxLibraryViewState={type:viewType,id:meta&&meta.id||null,external:!!(meta&&meta.external),name:meta&&meta.name||""};
+    if(window.qxNav) qxNav.commitCurrentPageState();
+  }
   function openTxtReader(meta, text, isMd){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
+    var appEl=ensureApp(); if(!appEl) return; beginReaderBack(meta); showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-txt";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name;
@@ -287,7 +300,7 @@
   }
 
   function openPdfReader(meta, blob){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); qxNav.subBack=libStepBack;
+    var appEl=ensureApp(); if(!appEl) return; beginReaderBack(meta); showOther(meta.name); qxNav.subBack=libStepBack;
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-pdf";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name;
@@ -304,7 +317,7 @@
   }
 
   async function openEpubReader(meta, file){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); setReaderBack(meta);
+    var appEl=ensureApp(); if(!appEl) return; setReaderBack(meta); showOther(meta.name);
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-epub";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar";
     var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name+" · লোড হচ্ছে…";
@@ -362,7 +375,7 @@
   }
 
   function openAudioReader(meta, blob){
-    var appEl=ensureApp(); if(!appEl) return; showOther(meta.name); setReaderBack(meta);
+    var appEl=ensureApp(); if(!appEl) return; setReaderBack(meta); showOther(meta.name);
     var wrap=document.createElement("div"); wrap.className="qx-lib-reader qx-lib-audio";
     var toolbar=document.createElement("div"); toolbar.className="qx-lib-toolbar"; var title=document.createElement("div"); title.className="qx-lib-toolbar-title"; title.textContent=meta.name; wrap.appendChild(toolbar);
     var playerBox=document.createElement("div"); playerBox.className="qx-lib-audio-box"; var audio=document.createElement("audio"); audio.controls=true; audio.style.width="100%"; var url=URL.createObjectURL(blob); audio.src=url; var info=document.createElement("div"); info.className="qx-lib-audio-info"; info.textContent=fmtSize(meta.size)+" · "+kindLabel(meta.kind); playerBox.appendChild(audio); playerBox.appendChild(info);
@@ -406,6 +419,7 @@
   }
   // Back from a file opened through "Open with" returns to the file manager.
   function setReaderBack(meta){
+    beginReaderBack(meta);
     qxNav.subBack=function(){
       window.renderLibrary();
       if(meta.external && typeof window.qxLeaveToFileManager==='function') window.qxLeaveToFileManager();
@@ -425,6 +439,7 @@
     meta.external=!!external;
     idbGet(id).then(function(blob){
       if(!blob){ if(typeof showToast==="function") showToast("ফাইল ডেটা পাওয়া যায়নি, আবার যোগ করুন"); return; }
+      beginReaderBack(meta);
       var kind=meta.kind||detectKind({name:meta.name, type:""});
       function openBasicReader(){
         if(kind==="pdf") openPdfReader(meta, blob); else if(kind==="audio") openAudioReader(meta, blob); else if(kind==="epub") openEpubReader(meta, blob); else { blob.text().then(function(txt){ openTxtReader(meta, txt, kind==="md"); }); }
@@ -489,13 +504,14 @@
 
   window.qxLibraryShowStats = function(){
     var appEl=ensureApp(); if(!appEl) return;
+    beginReaderBack({name:"stats"},"stats");
     showOther("লাইব্রেরি পরিসংখ্যান"); qxNav.subBack=libStepBack;
     var s=computeStats();
     var list=libList(); var cols=colList(); var notes=noteMap();
     var wrap=document.createElement("div"); wrap.className="qx-lib-page";
     var head=document.createElement("div"); head.className="qx-lib-page-head";
     var hTitle=document.createElement("h2"); hTitle.className="qx-lib-page-title"; hTitle.textContent="লাইব্রেরি পরিসংখ্যান";
-    var back=document.createElement("button"); back.className="qx-btn"; back.textContent="← লাইব্রেরি"; back.onclick=function(){ window.renderLibrary(); };
+    var back=document.createElement("button"); back.className="qx-btn"; back.textContent="← লাইব্রেরি"; back.onclick=function(){ if(window.qxHandleBackAction) window.qxHandleBackAction(); else window.renderLibrary(); };
     head.appendChild(hTitle); head.appendChild(back); wrap.appendChild(head);
 
     var statsGrid=document.createElement("div"); statsGrid.className="qx-lib-stats-grid";
@@ -581,11 +597,15 @@
 
   // Every file opens straight away; "রাখুন" in the reader stores it.
   function openPicked(f){
+    window.qxLibraryEphemeralOpen=true;
+    beginReaderBack({name:f&&f.name||"file"},"ephemeral");
     if(typeof window.qxOpenDocFile==='function') window.qxOpenDocFile(f, null);
   }
 
   window.renderLibrary = function(){
     var appEl=ensureApp(); if(!appEl) return;
+    window.qxLibraryViewState=null;
+    window.qxLibraryEphemeralOpen=false;
     qxNav.subBack=null;
     showOther("লাইব্রেরি");
     var list=libList();

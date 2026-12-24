@@ -21,9 +21,6 @@
             }
           }catch(err){}
         }
-        if(e.key==="Escape"){
-          try{ if(window.qxNavHistory && window.qxNavHistory.goBack) window.qxNavHistory.goBack(); }catch(err){}
-        }
       }
       if(e.altKey && e.key==="ArrowLeft"){
         try{ if(window.qxNavHistory && window.qxNavHistory.goBack()){ e.preventDefault(); } }catch(err){}

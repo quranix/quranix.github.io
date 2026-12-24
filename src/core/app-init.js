@@ -9,6 +9,7 @@
     surahs = await loadSurahList();
     initQuickJump();
     renderHome();
+    if (typeof window.qxRestoreCurrentPage==="function") window.qxRestoreCurrentPage();
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
     if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
     qxHandleLaunchAction() || qxHandleSurahLink() || qxHandleShareTarget();

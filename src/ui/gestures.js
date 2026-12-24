@@ -92,11 +92,9 @@ function qxReaderStep(dir){
       if (curTab >= 0) {
         const nextTab = tabs[curTab + dir];
         if (nextTab) {
-          tab = nextTab[0];
-          qEl.value = "";
-          renderTabs();
-          renderHome();
-          window.scrollTo(0, 0);
+          if(typeof qxNavigateQuranTab==="function") qxNavigateQuranTab(nextTab[0]);
+          else { tab=nextTab[0]; qEl.value=""; renderTabs(); renderHome(); }
+          window.scrollTo(0,0);
         }
       }
       return true;                              // The footer does not change on the first/last tab of the Quran menu
