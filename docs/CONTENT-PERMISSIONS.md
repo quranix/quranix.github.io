@@ -40,7 +40,7 @@
 |---|---|---|---|---|---|
 | আয়াত তেলাওয়াত | runtime | everyayah.com | online stream/download | ⚠️ | শর্ত ও reciter-wise credit দেখা |
 | বাংলা পূর্ণ সূরা অডিও (১১৪টি mp3, ~649 MB) | `audio/` | **অজানা।** মালিকের ফোন/storage থেকে এসেছে; ফাইলের ID3-তে artist, album, copyright কিছু নেই, শুধু একটি সাধারণ cover image (২০১৯) | repo-তে আছে (repo public হলে প্রকাশ্য), APK-তে নেই, app থেকে download হয় | ❌ | উৎস খুঁজে বের করা (নিচে দেখুন); না পেলে প্রকাশের আগে সরানো বা বদলানো |
-| জেলা ও বিভাগের ছবি (৬৫টি webp, AI-generated) | `data/districts/` | মোটামুটি ৮০% 【entity-Meta¦canonical_name=Meta】 AI, বাকি Gemini; প্রম্পট 【entity-Meta¦canonical_name=Meta】 AI লিখে দিয়েছে (মালিকের বক্তব্য) | repo-তে ৬৫টিই আছে; বিভাগের হিরোর ৮টি lazy cache হয় ও APK-তে থাকে, বাকিগুলো precache বা bundle হয় না; হিরোতে "AI দিয়ে তৈরি ছবি" লেখা | ⚠ | প্রতি ফাইলের tool, তারিখ ও prompt সংরক্ষণ করা হয়নি, chat মুছে ফেলা হয়েছে; 【entity-Meta¦canonical_name=Meta】 AI terms যাচাই বাকি (`docs/AI-IMAGES.md`) |
+| জেলা ও বিভাগের ছবি (৬৫টি webp, AI-generated) | `data/districts/` | মোটামুটি ৮০% Meta AI, বাকি Gemini; প্রম্পট Meta AI লিখে দিয়েছে (মালিকের বক্তব্য) | repo-তে ৬৫টিই আছে; বিভাগের fallback ও Android bundle/lazy cache-এ ৮টি, অন্য জেলার ছবি select করলে শুধু নির্বাচিত ছবিটি online load হয়; Android-এ bundled 8টির বাইরে public site URL ব্যবহৃত হয় | ⚠ | offline বা load fail হলে pattern থাকে, AI label থাকে না; label শুধু সফল load-এ; প্রতি ফাইলের tool, তারিখ ও prompt সংরক্ষণ করা হয়নি, chat মুছে ফেলা হয়েছে; AI terms যাচাই বাকি (`docs/AI-IMAGES.md`) |
 
 ## প্রথমে কোনটা
 

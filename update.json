@@ -6,7 +6,7 @@
     },
     {
       "url": "./data/district.js",
-      "bytes": 29382
+      "bytes": 34253
     },
     {
       "url": "./data/hadith-data.js",
@@ -87,6 +87,10 @@
     {
       "url": "./assets/fonts/hind-siliguri-700.woff",
       "bytes": 54328
+    },
+    {
+      "url": "./assets/fonts/quranix-icons.woff2",
+      "bytes": 11048
     },
     {
       "url": "./assets/fonts/islamic-icons.ttf",
@@ -214,7 +218,7 @@
     },
     {
       "url": "./src/quran/ayah-cards.js",
-      "bytes": 25738
+      "bytes": 25913
     },
     {
       "url": "./src/library/backup-restore.js",
@@ -226,7 +230,7 @@
     },
     {
       "url": "./src/ui/dialogs.js",
-      "bytes": 10848
+      "bytes": 10887
     },
     {
       "url": "./src/study/doqx.js",
@@ -238,7 +242,7 @@
     },
     {
       "url": "./src/library/downloads.js",
-      "bytes": 125842
+      "bytes": 126583
     },
     {
       "url": "./src/prayer-calendar/dua.css",
@@ -258,7 +262,7 @@
     },
     {
       "url": "./src/styles/overrides/app-component-overrides.css",
-      "bytes": 20199
+      "bytes": 20260
     },
     {
       "url": "./src/styles/overrides/settings-responsive-overrides.css",
@@ -322,7 +326,7 @@
     },
     {
       "url": "./src/prayer-calendar/hijri-calendar.js",
-      "bytes": 15927
+      "bytes": 15926
     },
     {
       "url": "./src/home/dashboard-editor.css",
@@ -370,7 +374,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 30594
+      "bytes": 30595
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -418,11 +422,11 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 49244
+      "bytes": 51917
     },
     {
       "url": "./src/prayer-calendar/prayer-tools.css",
-      "bytes": 2983
+      "bytes": 3058
     },
     {
       "url": "./src/core/pwa.js",
@@ -474,7 +478,7 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 20301
+      "bytes": 20814
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -494,7 +498,7 @@
     },
     {
       "url": "./src/styles/tokens.css",
-      "bytes": 11035
+      "bytes": 11215
     },
     {
       "url": "./src/ui/support.css",
@@ -562,7 +566,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23062
+      "bytes": 23102
     },
     {
       "url": "./themes.json",
@@ -577,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12390567,
+  "size_bytes": 12410983,
   "manifest_version": 2,
   "platforms": {
     "browser": {

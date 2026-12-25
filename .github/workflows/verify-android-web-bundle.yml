@@ -157,7 +157,24 @@ jobs:
           }
 
           assert.ok(!existsSync(join(root, 'data/hadith')), 'Hadith source data must not be bundled');
-          assert.ok(!existsSync(join(root, 'data/districts')), 'District data must not be bundled');
+
+          // Keep only the eight district hero images used by the prayer page.
+          const allowedDistrictImages = new Set([
+            'dhaka_lalbagh_fort.webp',
+            'chattogram_port.webp',
+            'rajshahi_puthia_temple_mango_silk.webp',
+            'khulna_sundarbans.webp',
+            'barishal.webp',
+            'sylhet.webp',
+            'rangpur.webp',
+            'mymensingh.webp'
+          ]);
+          const districtImages = readdirSync(join(root, 'data/districts'));
+          assert.equal(districtImages.length, allowedDistrictImages.size,
+            'Android bundle must contain exactly the eight district hero images');
+          for (const name of districtImages) {
+            assert.ok(allowedDistrictImages.has(name), `Unexpected district data in Android bundle: ${name}`);
+          }
 
           const html = readFileSync(join(root, 'index.html'), 'utf8');
           const downloadManager = readFileSync(join(root, 'src/library/downloads.js'), 'utf8');

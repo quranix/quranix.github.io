@@ -759,6 +759,21 @@ html body .ms.qi::before {
   font-variation-settings: normal;
 }
 
+/* Quranix custom icon font (q_ names in qxIco) */
+.ms.qxi {
+  font-family: 'QuranixIcons';
+  font-weight: 400;
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+}
+
+.ms.qxi[data-i="miraj"]::before { content: "\e002"; }
+.ms.qxi[data-i="fitr"]::before { content: "\e003"; }
+.ms.qxi[data-i="barat"]::before { content: "\e004"; }
+.ms.qxi[data-i="ashura"]::before { content: "\e005"; }
+.ms.qxi[data-i="progress"]::before { content: "\e006"; }
+.ms.qxi[data-i="history"]::before { content: "\e007"; }
+
 body.no-icon-font .ms.qi {
   font-size: 1.25em;
   width: 1em;

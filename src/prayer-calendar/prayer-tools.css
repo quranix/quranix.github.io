@@ -12,6 +12,12 @@
   overflow-x: visible;
 }
 
+.p3-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
 .p3-tabs button.on {
   background: var(--qx-main-color);
   color: var(--qx-on-main);

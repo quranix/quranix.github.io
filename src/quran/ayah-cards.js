@@ -115,7 +115,7 @@ window.qxOpenHadithDisplaySettings = function(){
 
 
 
-/* Icon helper: names starting with i_ come from the Islamic icon font (assets/fonts/islamic-icons.ttf); all others are Material Symbols icons. */
+/* Icon helper: names starting with i_ come from the Islamic icon font (assets/fonts/islamic-icons.ttf); q_ names come from quranix-icons.woff2; all others are Material Symbols icons. */
 function qxTopicSortOnly(){
   // Sorting applies only to the topics and dictionary tabs.
   try{
@@ -127,6 +127,7 @@ function qxTopicSortOnly(){
 function qxIco(name, filled){
   name = String(name);
   if(name.indexOf('i_') === 0) return '<span class="ms qi' + (filled ? ' f' : '') + '" data-i="' + name.slice(2) + '" aria-hidden="true" data-nosnippet></span>';
+  if(name.indexOf('q_') === 0) return '<span class="ms qxi" data-i="' + name.slice(2) + '" aria-hidden="true" data-nosnippet></span>';
   return '<span class="ms' + (filled ? ' f' : '') + '" aria-hidden="true" data-nosnippet>' + name + '</span>';
 }
 
