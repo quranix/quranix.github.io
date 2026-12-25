@@ -6,7 +6,7 @@
   var locked = false;
   var savedScrollY = 0;
   var savedStyles = null;
-  var overlaySelector = ".modal-overlay, .ac-ov, .sheet-ov, #gridPopupOverlay.open";
+  var overlaySelector = ".modal-overlay, .qx-doc-overlay, .ac-ov, .sheet-ov, #gridPopupOverlay.open";
 
   function syncScrollLock(){
     var shouldLock = !!document.querySelector(overlaySelector);

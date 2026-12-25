@@ -186,7 +186,7 @@
     },
     {
       "url": "./src/ui/accessibility.js",
-      "bytes": 4048
+      "bytes": 3891
     },
     {
       "url": "./src/core/app-init.js",
@@ -226,11 +226,11 @@
     },
     {
       "url": "./src/ui/dialogs.js",
-      "bytes": 10655
+      "bytes": 10672
     },
     {
       "url": "./src/study/doqx.js",
-      "bytes": 102657
+      "bytes": 104358
     },
     {
       "url": "./src/library/downloads.css",
@@ -374,7 +374,7 @@
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 18038
+      "bytes": 16328
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12380549,
+  "size_bytes": 12380400,
   "manifest_version": 2,
   "platforms": {
     "browser": {

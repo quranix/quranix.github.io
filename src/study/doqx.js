@@ -21,9 +21,9 @@ var SEARCH_DELAY = 250;
 
 /* [DOQX-STYLES] start */
 var DOQX_CSS = [
-  ".qx-doc-overlay.modal-overlay{padding:0;align-items:stretch;justify-content:stretch}",
+  ".qx-doc-overlay{position:fixed;inset:0;z-index:100;display:flex;background:var(--qx-bg,#F5F5F5)}",
   ".qx-doc{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;background:var(--qx-bg,#F5F5F5);color:var(--qx-text-color,#222);outline:none}",
-  ".qx-doc-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--qx-card-bg,#fff);border-bottom:1px solid var(--qx-border,#ddd)}",
+  ".qx-doc-bar{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top,0px)) 6px 8px;background:var(--qx-card-bg,#fff);border-bottom:1px solid var(--qx-border,#ddd)}",
   ".qx-doc-title{flex:1;min-width:0;margin:0;font-size:var(--qx-fs-md,16px);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
   ".qx-doc-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}",
   ".qx-doc-subbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;background:var(--qx-card-bg,#fff);border-bottom:1px solid var(--qx-border,#ddd)}",
@@ -38,7 +38,8 @@ var DOQX_CSS = [
   ".qx-doc-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:var(--qx-main-soft,#E6F2F0);border-bottom:1px solid var(--qx-border,#ddd)}",
   ".qx-doc-confirm span{flex:1;min-width:12em;font-size:var(--qx-fs-sm,14px)}",
   ".qx-ed{flex:1;display:flex;flex-direction:column;min-height:0}",
-  ".qx-ed-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}",
+  ".qx-ed-toolbar{display:flex;align-items:center;gap:6px;width:100%;min-width:0;overflow-x:auto}",
+  ".qx-ed-toolbar>*{flex:none}",
   ".qx-ed-find{display:flex;flex-direction:column;gap:6px;padding:6px 10px;background:var(--qx-card-bg,#fff);border-bottom:1px solid var(--qx-border,#ddd)}",
   ".qx-ed-find[hidden]{display:none}",
   ".qx-ed-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}",
@@ -131,19 +132,21 @@ var DOQX_CSS = [
   ".qx-doc-head .qx-doc-title{display:block}",
   ".qx-doc-info{display:block;font-size:var(--qx-fs-sm,13px);color:var(--qx-meta-color,#666)}",
   ".qx-doc-info:empty{display:none}",
-  ".qx-doc-menu{position:absolute;top:56px;inset-inline-end:8px;z-index:5;display:flex;flex-direction:column;gap:8px;min-width:220px;max-width:calc(100% - 16px);max-height:70%;overflow:auto;padding:10px;background:var(--qx-card-bg,#fff);border:1px solid var(--qx-border,#ddd);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.25)}",
+  ".qx-doc-menu{position:absolute;top:56px;inset-inline-end:8px;z-index:5;display:flex;flex-direction:column;gap:2px;min-width:220px;max-width:calc(100% - 16px);max-height:70%;overflow:auto;padding:10px;background:var(--qx-card-bg,#fff);border:1px solid var(--qx-border,#ddd);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.25)}",
   ".qx-doc-menu[hidden]{display:none}",
   ".qx-doc-menu-row{display:flex;align-items:center;justify-content:center;gap:6px}",
   ".qx-doc-menu-row>.qx-doc-btn:only-child{flex:1}",
   ".qx-doc-menu .qx-doc-btn[data-label]::after{content:attr(data-label)}",
+  ".qx-doc-bar .qx-doc-btn{min-width:44px;height:44px;border-color:transparent;background:transparent}",
+  ".qx-doc-menu .qx-doc-btn{height:44px;border-color:transparent;background:transparent}",
+  ".qx-doc-menu-row>.qx-doc-btn:only-child{justify-content:flex-start;gap:14px}",
+  ".qx-doc-bar .qx-doc-btn:hover,.qx-doc-menu .qx-doc-btn:hover{background:var(--qx-main-soft,#E6F2F0)}",
+  ".qx-doc-bar .qx-doc-save,.qx-doc-bar .qx-doc-save:hover{padding:0 16px;background:var(--qx-main-color,#0F766E);color:#fff}",
   ".qx-doc-foot{display:flex;justify-content:space-around;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--qx-card-bg,#fff);border-top:1px solid var(--qx-border,#ddd)}",
   ".qx-doc-foot[hidden]{display:none}",
   ".qx-doc-foot .qx-doc-btn{flex:1;flex-direction:column;gap:2px;height:auto;min-height:48px;border-color:transparent;background:transparent;font-size:12px}",
   ".qx-doc-foot .qx-doc-btn::after{content:attr(data-label)}",
   ".qx-doc-immersive>.qx-doc-bar,.qx-doc-immersive>.qx-doc-subbar,.qx-doc-immersive>.qx-doc-foot{display:none}",
-  ".qx-doc-night{--qx-bg:#121212;--qx-card-bg:#1e1e1e;--qx-text-color:#ddd;--qx-meta-color:#999;--qx-border:#333;--qx-main-soft:#243038;color-scheme:dark}",
-  ".qx-doc-night .qx-doc-scroll,.qx-doc-night .qx-doc-textwrap{background:#121212}",
-  ".qx-doc-night .qx-doc-page canvas{filter:invert(.9) hue-rotate(180deg)}",
   ".qx-doc>.qx-doc-panel{z-index:4}"
 ].join("\n");
 
@@ -246,7 +249,7 @@ function createShell(title){
   ensureStyles();
   if (currentShell) currentShell.close();
 
-  var overlay = el("div", "modal-overlay qx-doc-overlay");
+  var overlay = el("div", "qx-doc-overlay");
   var dialog = el("div", "qx-doc");
   dialog.setAttribute("role", "dialog");
   dialog.setAttribute("aria-modal", "true");
@@ -363,6 +366,13 @@ function createShell(title){
     }
   });
 
+  // Back closes the menu or panel first, then asks before dropping edits.
+  overlay.qxRequestClose = function(){
+    if (shell.closeMenu && shell.closeMenu()) return;
+    if (shell.escape && shell.escape()) return;
+    shell.requestClose();
+  };
+
   document.body.appendChild(overlay);
   dialog.focus();
   currentShell = shell;
@@ -398,18 +408,6 @@ function readerLayout(shell, getFile){
   var tocBtn = button("সূচি", function(){ show(false); tocPanel.hidden = !tocPanel.hidden; }, { icon: "format_list_bulleted" });
   tocBtn.setAttribute("data-label", "সূচি");
 
-  var night = false;
-  try { night = localStorage.getItem("qx_doc_night") === "1"; } catch(e){}
-  var nightBtn = menuItem(button("রাতের রং", function(){
-    night = !night;
-    try { localStorage.setItem("qx_doc_night", night ? "1" : "0"); } catch(e){}
-    paint();
-  }), "রাতের রং");
-  function paint(){
-    shell.dialog.classList.toggle("qx-doc-night", night);
-    nightBtn.setAttribute("aria-pressed", night ? "true" : "false");
-  }
-  paint();
   var shareBtn = menuItem(button("শেয়ার", function(){ shareFile(getFile()); }), "শেয়ার");
   var libBtn = menuItem(button("লাইব্রেরি খুলুন", function(){
     if (shell.isDirty()) { shell.requestClose(); return; }
@@ -430,7 +428,7 @@ function readerLayout(shell, getFile){
     moreBtn: moreBtn,
     menu: function(rows){
       menu.textContent = "";
-      rows.concat([[nightBtn], [shareBtn], [libBtn]]).forEach(function(nodes){
+      rows.concat([[shareBtn], [libBtn]]).forEach(function(nodes){
         var row = el("div", "qx-doc-menu-row");
         nodes.forEach(function(node){ if (node) row.appendChild(node); });
         if (row.firstChild) menu.appendChild(row);
@@ -482,6 +480,40 @@ function shareFile(file){
   if (!navigator.canShare || !navigator.canShare({ files: [file] })) return fail();
   navigator.share({ files: [file] }).catch(function(e){ if (e.name !== "AbortError") fail(); });
 }
+// Resolves to a success message, or "" when cancelled or failed.
+function saveTextFile(shell, file, value){
+  var name = file.name, type = file.type || "text/plain";
+  function write(handle){
+    return handle.createWritable().then(function(out){
+      return out.write(value).then(function(){ return out.close(); });
+    }).then(function(){ return "সেভ হয়েছে"; });
+  }
+  function fail(e){
+    if (!(e && e.name === "AbortError") && typeof window.showToast === "function") window.showToast("সেভ করা গেল না");
+    return "";
+  }
+  var handle = shell.handle, cap = window.Capacitor;
+  if (handle && handle.createWritable) {
+    var ask = handle.requestPermission ? handle.requestPermission({ mode: "readwrite" }) : Promise.resolve("granted");
+    return ask.then(function(state){ return state === "granted" ? write(handle) : fail(); }).catch(fail);
+  }
+  if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+    if (!window.qxSaveToDownloads) return Promise.resolve(fail());
+    return window.qxSaveToDownloads(name, type, value, false).then(function(ok){ return ok ? "Downloads-এ কপি সেভ হয়েছে" : fail(); });
+  }
+  if (window.showSaveFilePicker) {
+    return window.showSaveFilePicker({ suggestedName: name }).then(function(picked){
+      shell.handle = picked;
+      return write(picked);
+    }).catch(fail);
+  }
+  var url = URL.createObjectURL(new Blob([value], { type: type }));
+  var link = el("a");
+  link.href = url; link.download = name; link.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  return Promise.resolve("কপি ডাউনলোড হচ্ছে");
+}
+
 function menuItem(btn, label){ btn.setAttribute("data-label", label); return btn; }
 
 // Call after the tool buttons are added so the fullscreen button stays last.
@@ -1760,13 +1792,20 @@ function openText(ctx, isMarkdown){
     }
 
     /* mode switch */
-    var viewBtn = button(isMarkdown ? "রেন্ডার করা দেখুন" : "পড়ার মোডে দেখুন", function(){ showMode("view"); }, { text: isMarkdown ? "রেন্ডার" : "পড়ুন" });
+    var viewBtn = button("সেভ করুন", function(){
+      var value = editor ? editor.getValue() : text;
+      if (!shell.isDirty()) { showMode("view"); return; }
+      viewBtn.disabled = true;
+      saveTextFile(shell, ctx.file, value).then(function(message){
+        viewBtn.disabled = false;
+        if (!message) return;
+        editor.markSaved(value);
+        if (typeof window.showToast === "function") window.showToast(message);
+        showMode("view");
+      });
+    }, { text: "সেভ", cls: "qx-doc-save" });
     var editBtn = button("সম্পাদনা করুন", function(){ showMode("edit"); }, { text: "সম্পাদনা" });
-    var copyBtn = button("সব লেখা কপি করুন", function(){
-      copyText(editor ? editor.getValue() : text).then(function(){ flashButton(copyBtn); }).catch(function(){});
-    }, { icon: "content_copy" });
     editBtn.textContent = ""; menuItem(editBtn, "সম্পাদনা");
-    menuItem(copyBtn, "সব কপি করুন");
     if (shell.fullscreenButton) { shell.fullscreenButton.textContent = ""; menuItem(shell.fullscreenButton, "পূর্ণ পর্দা"); }
     shell.tools.appendChild(findBtn);
     shell.tools.appendChild(viewBtn);
@@ -1781,7 +1820,7 @@ function openText(ctx, isMarkdown){
       shell.dialog.classList.remove("qx-doc-immersive");
       findBtn.style.display = editing ? "none" : "";
       viewBtn.style.display = editing ? "" : "none";
-      layout.menu(editing ? [[copyBtn], [shell.fullscreenButton]] : [[fontDown, fontUp], [editBtn], [copyBtn], [shell.fullscreenButton]]);
+      layout.menu(editing ? [[shell.fullscreenButton]] : [[fontDown, fontUp], [editBtn], [shell.fullscreenButton]]);
       layout.foot(editing ? null : libTools, !editing);
       if (editing) {
         if (!editor) editor = createEditor(shell, { text: text, markdown: isMarkdown });
@@ -2000,7 +2039,7 @@ function startPdfUi(shell, lib, doc, firstPage, library, file){
   shell.tools.appendChild(searchBtn);
   menuItem(copyBtn, "লেখা কপি করুন");
   if (shell.fullscreenButton) { shell.fullscreenButton.textContent = ""; menuItem(shell.fullscreenButton, "পূর্ণ পর্দা"); }
-  layout.menu([[prevPage, pageInput, pageCount, nextPage], [zoomOut, zoomLabel, zoomIn], [copyBtn], [shell.fullscreenButton]]);
+  layout.menu([[prevPage, pageInput, pageCount, nextPage], [zoomOut, zoomLabel, zoomIn], [shell.fullscreenButton]]);
   shell.tools.appendChild(layout.moreBtn);
 
   layout.foot(libTools, true);

@@ -1,35 +1,4 @@
 /* Navigation history and Back behavior. */
-(function(){
-  const KEY = "qx_nav_history";
-  const MAX = 30;
-  function _get(){ try{ const v=JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
-  function _set(arr){ try{ localStorage.setItem(KEY, JSON.stringify(arr)); }catch(e){} }
-  function push(pos){
-    if(!pos || !pos.t) return;
-    const arr=_get(), last=arr[0];
-    if(last && last.t===pos.t && last.n===pos.n && last.ayah===pos.ayah) return;
-    arr.unshift({t:pos.t,n:pos.n,y:pos.y||0,ayah:pos.ayah||null,at:Date.now()});
-    if(arr.length>MAX) arr.length=MAX;
-    _set(arr);
-  }
-  function pop(){ const arr=_get(); if(!arr.length) return null; const top=arr.shift(); _set(arr); return top; }
-  let restoring=false;
-  function goBack(){
-    const prev=pop();
-    if(!prev) return false;
-    restoring=true;
-    try{
-      if(prev.t==="s" && typeof openSurah==="function"){ openSurah(prev.n,prev.y||0,prev.ayah||null); return true; }
-      if(prev.t==="j" && typeof openJuz==="function"){ openJuz(prev.n,prev.y||0); return true; }
-      if(prev.t==="m" && typeof window.qxShowMushafPage==="function"){ window.qxShowMushafPage(prev.n); if(prev.y) setTimeout(()=>window.scrollTo(0,prev.y),80); return true; }
-      if(prev.t==="page" && typeof setMode==="function"){ setMode(prev.n); return true; }
-    }catch(e){}
-    finally{ restoring=false; }
-    return false;
-  }
-  window.qxNavHistory={push,pop,getAll:_get,clear:function(){_set([]);},goBack,isRestoring:function(){return restoring;}};
-})();
-
 function qxCapturePageState(){
   const page={mode:mode,tab:typeof tab!=="undefined"?tab:"all",scrollY:window.scrollY||0};
   if(mode==="more" && typeof window.qxMySpaceGetNavigationState==="function") page.page=Object.assign({type:"myspace"},window.qxMySpaceGetNavigationState());
@@ -182,7 +151,7 @@ let qxExitBackAt=0;
 const QX_EXIT_CONFIRM_MS=2000;
 var qxNav={
   overlaySelector:".modal-overlay, .ac-ov, .sheet-ov, .qx-custom-copy-overlay, #gridPopupOverlay.open, .hijri-info-overlay.open, .qx-mushaf-overlay, .ix-ov",
-  extraSelector:".qx-picker-overlay, .qx-lib-col-modal-overlay, .ww-sheet",
+  extraSelector:".qx-doc-overlay, .qx-picker-overlay, .qx-lib-col-modal-overlay, .ww-sheet",
   ovPushed:0,stale:0,ignore:0,modePushed:false,moreChildPushed:false,moreScrollY:0,
   subBack:null,subPagePushed:false,subPageDepth:0,
   syncFlags:function(state){
@@ -237,6 +206,7 @@ var qxNav={
     const el=list[list.length-1];
     if(el.id==="gridPopupOverlay" || el.classList.contains("hijri-info-overlay")) el.classList.remove("open");
     else if(el.classList.contains("qx-mushaf-overlay") && typeof window.qxCloseMushaf==="function") window.qxCloseMushaf();
+    else if(typeof el.qxRequestClose==="function"){el.qxRequestClose();setTimeout(function(){qxNav.syncOverlays();},0);}
     else if(el.classList.contains("qx-picker-overlay")){
       el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true}));
       setTimeout(function(){if(el.isConnected)el.remove();},300);
@@ -250,7 +220,7 @@ var qxNav={
   },
   syncOverlays:function(){
     const count=this.overlays().length;
-    while(this.ovPushed<count){if(!this.pushEntry("overlay"))break;this.ovPushed++;}
+    while(this.ovPushed<count){const had=this.ovPushed;if(!this.pushEntry("overlay"))break;this.ovPushed=had+1;}
     if(this.ovPushed>count){
       const diff=this.ovPushed-count;this.ovPushed=count;
       if(history.state && history.state.qx==="overlay")this.popTo(diff);
@@ -277,7 +247,6 @@ function qxHandleBackAction(fromPopstate){
     return true;
   }
   if(fromPopstate) return handleBackNavigation();
-  if(document.body.classList.contains("reader-active") && reading && window.qxNavHistory && window.qxNavHistory.goBack()) return true;
   if(qxNav.hasBackEntry()){backPending=true;history.back();return true;}
   return handleBackNavigation();
 }
@@ -323,7 +292,11 @@ window.addEventListener("popstate",function(event){
   if(qxNav.ovPushed>0){qxNav.ovPushed--;qxNav.closeTopOverlay();qxNav.syncFlags(event.state);return;}
   qxNav.syncFlags(event.state);
   if(event.state && event.state.qxApp && event.state.qxPage){
+    // Back from an "Open with" reader returns to the file manager.
+    const view=window.qxLibraryViewState;
+    const leaveExternal=!!(view&&view.external&&document.querySelector("#app .qx-lib-reader"));
     qxRestorePageState(event.state.qxPage);
+    if(leaveExternal&&typeof window.qxLeaveToFileManager==="function")window.qxLeaveToFileManager();
     qxResetExitPrompt();
     return;
   }
@@ -345,7 +318,6 @@ setMode=function(m){
 };
 const _origOpenSurah=openSurah;
 openSurah=async function(n,y,targetAyah){
-  if(reading && window.qxNavHistory && !window.qxNavHistory.isRestoring() && !window.qxRestoringBack)window.qxNavHistory.push(reading);
   if(!window.qxRestoringBack)pushReaderState();
   const result=await _origOpenSurah(n,y,targetAyah);
   qxNav.commitCurrentPageState();
@@ -353,7 +325,6 @@ openSurah=async function(n,y,targetAyah){
 };
 const _origOpenJuz=openJuz;
 openJuz=async function(n,y){
-  if(reading && window.qxNavHistory && !window.qxNavHistory.isRestoring() && !window.qxRestoringBack)window.qxNavHistory.push(reading);
   if(!window.qxRestoringBack)pushReaderState();
   const result=await _origOpenJuz(n,y);
   qxNav.commitCurrentPageState();
@@ -374,9 +345,3 @@ window.qxRestoreCurrentPage=function(){
   qxNav.commitCurrentPageState();return false;
 };
 window.qxHandleBackAction=qxHandleBackAction;
-try{
-  const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-  if(CapApp&&CapApp.addListener)CapApp.addListener("backButton",function(){
-    if(!qxHandleBackAction(false))qxConfirmAppExit(CapApp);else qxResetExitPrompt();
-  });
-}catch(e){}
