@@ -6,7 +6,7 @@
     },
     {
       "url": "./data/district.js",
-      "bytes": 29405
+      "bytes": 29382
     },
     {
       "url": "./data/hadith-data.js",
@@ -562,7 +562,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23080
+      "bytes": 23062
     },
     {
       "url": "./themes.json",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12390608,
+  "size_bytes": 12390567,
   "manifest_version": 2,
   "platforms": {
     "browser": {

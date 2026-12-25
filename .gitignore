@@ -32,3 +32,4 @@ Thumbs.db
 android/.kotlin/
 android/app/src/main/assets/public/
 audit.json
+android/app/release/
