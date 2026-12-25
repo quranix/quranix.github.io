@@ -2676,6 +2676,23 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   window.renderDownloadsPopup = renderDownloadsPopup;
 
   window.runPackage = runPackage;
+  // Prayer hero images use a silent gate: never show the Download Manager's approval popup.
+  async function heroImageNetworkAllowed() {
+    try {
+      var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (connection && connection.saveData) return false;
+      var mode = networkMode();
+      var kind = await getConnectionKind();
+      if (kind === 'none') return false;
+      if (kind === 'wifi' || kind === 'ethernet') return true;
+      // Cellular or unknown networks are silent opt-out unless the user chose unrestricted mobile data.
+      return mode === 'mobile';
+    } catch (error) {
+      return false;
+    }
+  }
+
+  window.qxHeroImageNetworkAllowed = heroImageNetworkAllowed;
   window.qxNetworkAllowed = networkAllowed;
   window.packageMeta = readPackageMeta;
 
