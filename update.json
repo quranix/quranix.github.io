@@ -58,7 +58,7 @@
     },
     {
       "url": "./data/topics-dictionary.js",
-      "bytes": 125488
+      "bytes": 125310
     },
     {
       "url": "./assets/fonts/amiri-quran.woff2",
@@ -238,7 +238,7 @@
     },
     {
       "url": "./src/library/downloads.js",
-      "bytes": 125520
+      "bytes": 125501
     },
     {
       "url": "./src/prayer-calendar/dua.css",
@@ -278,7 +278,7 @@
     },
     {
       "url": "./src/styles/legacy/features-topic-overrides.css",
-      "bytes": 23588
+      "bytes": 23376
     },
     {
       "url": "./src/features/features.css",
@@ -342,7 +342,7 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 35379
+      "bytes": 35356
     },
     {
       "url": "./src/library/khatam-planner.js",
@@ -366,7 +366,7 @@
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 70987
+      "bytes": 69981
     },
     {
       "url": "./src/library/my-space.js",
@@ -386,7 +386,7 @@
     },
     {
       "url": "./src/navigation/page-header-controls.js",
-      "bytes": 22450
+      "bytes": 22846
     },
     {
       "url": "./src/core/permissions.js",
@@ -450,7 +450,7 @@
     },
     {
       "url": "./src/library/saved.js",
-      "bytes": 28306
+      "bytes": 27424
     },
     {
       "url": "./src/ui/search.js",
@@ -474,7 +474,7 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 20615
+      "bytes": 20269
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -530,7 +530,7 @@
     },
     {
       "url": "./src/quran/topics-dictionary-early-pass.css",
-      "bytes": 421
+      "bytes": 396
     },
     {
       "url": "./src/quran/topics-dictionary.css",
@@ -538,7 +538,7 @@
     },
     {
       "url": "./src/quran/topics-dictionary.js",
-      "bytes": 14400
+      "bytes": 13631
     },
     {
       "url": "./src/library/tracker-early-pass.css",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12383613,
+  "size_bytes": 12380549,
   "manifest_version": 2,
   "platforms": {
     "browser": {

@@ -596,23 +596,6 @@ nav button b .ms.qi[data-i="quran"] {
 }
 
 /* [CLASS qx-sn-*] end */
-.qx-saved-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(112px, 0.42fr);
-  align-items: stretch;
-  gap: 8px;
-  margin: 10px 0;
-}
-.qx-saved-tools > .qx-input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 80px;
-}
-@media (max-width: 520px) {
-  .qx-saved-tools > .qx-input { min-height: 64px; }
-}
-
 .qx-saved-results {
   display: flex;
   flex-direction: column;

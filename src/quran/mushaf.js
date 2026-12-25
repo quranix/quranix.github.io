@@ -7,6 +7,7 @@
     "/* Quranix Mushaf styles — injected by src/quran/mushaf/mushaf.js */",
     ".qx-mushaf-overlay{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;width:100%;height:100dvh;min-height:0;background:var(--qx-bg);color:var(--qx-text-color);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}",
     "body.qx-mushaf-open>header,body.qx-mushaf-open>#nav{display:none}",
+    "html:has(body.qx-mushaf-open),body.qx-mushaf-open{overflow:hidden;overscroll-behavior:none}",
     ".qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-header,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-toolbar,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-status,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-navigation{display:none}",
     ".qx-mushaf-header{position:relative;display:flex;align-items:center;justify-content:space-between;background:var(--qx-card-bg)}",
     ".qx-mushaf-header strong{font-size:var(--qx-fs-lg)}",
@@ -25,7 +26,6 @@
     ".qx-mushaf-status .qx-btn{margin-inline-start:8px}",
     ".qx-mushaf-viewport{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;justify-content:center;align-items:flex-start;padding:8px 8px 16px;background:var(--qx-outer-bg)}",
     ".qx-mushaf-viewport>.qx-mushaf-page{margin:auto}",
-    ".qx-mushaf-viewport[data-fit=\"width\"]>.qx-mushaf-page,.qx-mushaf-big .qx-mushaf-viewport>.qx-mushaf-page{margin:0 auto}",
     ".qx-mushaf-page{position:relative;width:min(100%,500px);height:auto;aspect-ratio:5/7;flex:none;box-sizing:border-box;display:grid;grid-template-rows:repeat(15,minmax(0,1fr));padding:0 2.35%;border:1px solid #d6d0c4;background:#fff;color:#171717;box-shadow:0 3px 16px rgba(0,0,0,.12);line-height:1.25;white-space:nowrap;direction:rtl;text-align:right;overflow:hidden;filter:brightness(var(--qx-mushaf-bright,1))}",
     ".qx-mushaf-indopak{font-family:\"DigitalKhatt IndoPak\",\"Scheherazade New\",serif;background-image:none}",
     ".qx-mushaf-indopak.qx-mushaf-surah-start{background-image:none}",
@@ -63,7 +63,6 @@
     ".qx-mushaf-navbtn{padding:0;border:0;border-radius:50%;color:var(--qx-text-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}",
     ".qx-mushaf-navbtn:disabled{opacity:.35;cursor:not-allowed}",
     ".qx-mushaf-slider{flex:1;min-width:0;height:20px;margin:0;accent-color:var(--qx-main-color)}",
-    ".qx-mushaf-night .qx-mushaf-page{filter:invert(.92) hue-rotate(180deg) brightness(var(--qx-mushaf-bright,1))}",
     ".qx-mushaf-sheetwrap{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden;pointer-events:none;transition:visibility 0s .25s}",
     ".qx-mushaf-sheetwrap.open{visibility:visible;pointer-events:auto;transition:none}",
     ".qx-mushaf-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s ease}",
@@ -83,8 +82,7 @@
     ".qx-mushaf-switch{position:relative;flex:none;padding:0;border:0;border-radius:999px;background:var(--qx-border);cursor:pointer;transition:background-color .2s ease}",
     ".qx-mushaf-switch::after{content:\"\";position:absolute;top:3px;left:3px;border-radius:50%;background:#fff;transition:transform .2s ease}",
     ".qx-mushaf-switch.on{background:var(--qx-main-color)}",
-    ".qx-mushaf-range{flex:0 1 150px;min-width:0;accent-color:var(--qx-main-color)}",
-    ".qx-mushaf-overlay input.qx-mushaf-slider,.qx-mushaf-overlay input.qx-mushaf-range{box-sizing:border-box;min-height:0;padding:0;margin-inline:0;border:0;border-radius:0;background:transparent;box-shadow:none;height:36px}",
+    ".qx-mushaf-overlay input.qx-mushaf-slider{box-sizing:border-box;min-height:0;padding:0;margin-inline:0;border:0;border-radius:0;background:transparent;box-shadow:none;height:36px}",
     ".qx-mushaf-tip{margin:4px 0 0;padding-top:10px;border-top:1px solid var(--qx-border);color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.45}",
     "@media(min-width:600px){.qx-mushaf-viewport{padding:14px} .qx-mushaf-page{width:min(100%,520px)}}",
     "@media(max-width:360px){.qx-mushaf-toolbar{gap:6px;padding-inline:8px} .qx-mushaf-toolbar select{padding-inline:6px;font-size:12px} .qx-mushaf-pagebox{padding:0 8px} .qx-mushaf-pagebox input{width:38px} .qx-mushaf-seg button{padding:7px 8px}}",
@@ -326,7 +324,7 @@
       frame.classList.add("qx-mushaf-frame");
       frame.setAttribute("preserveAspectRatio","none");
       frame.setAttribute("role","img");
-      frame.setAttribute("aria-label","মদিনা মুসহাফের পৃষ্ঠা " + (pageIndex+1));
+      frame.setAttribute("aria-label","মাদানি মুসহাফের পৃষ্ঠা " + (pageIndex+1));
       frame.style.setProperty("--qx-frame-font",'"DigitalKhatt New Madina","Amiri Quran","Amiri",serif');
       const setFrameText = (id,value) => {
         const node = frame.querySelector("#" + id);
@@ -428,10 +426,10 @@
   async function fetchMadaniFrame(){
     async function load(path){
       const response = await fetch(path);
-      if(!response.ok) throw new Error("মদিনা মুসহাফের পৃষ্ঠা-ফ্রেম লোড করা যায়নি");
+      if(!response.ok) throw new Error("মাদানি মুসহাফের পৃষ্ঠা-ফ্রেম লোড করা যায়নি");
       const source = await response.text();
       const doc = new DOMParser().parseFromString(source,"image/svg+xml");
-      if(doc.querySelector("parsererror")) throw new Error("মদিনা মুসহাফের SVG ফ্রেমটি সঠিক নয়");
+      if(doc.querySelector("parsererror")) throw new Error("মাদানি মুসহাফের SVG ফ্রেমটি সঠিক নয়");
       return document.importNode(doc.documentElement,true);
     }
     const [plain,rosette] = await Promise.all([
@@ -584,7 +582,7 @@
     const suras = meta.suras;
     const totalAyas = suras.reduce((sum,sura) => sum + Number(sura.ayas || 0),0);
     if(pages.length !== 604 || suras.length !== 114 || totalAyas !== 6236){
-      throw new Error("মদিনা মুসহাফের পৃষ্ঠা বা সূরা-তথ্যের সংখ্যা মেলেনি");
+      throw new Error("মাদানি মুসহাফের পৃষ্ঠা বা সূরা-তথ্যের সংখ্যা মেলেনি");
     }
     const suraOffsets = [];
     let offset = 0;
@@ -597,7 +595,7 @@
     const surahHeadings = [];
     let suraIndex = 0, ayahNo = 0, ordinal = 0;
     pages.forEach((page,pageIndex) => page.forEach((line,lineIndex) => { if(SURA_LINE.test(String(line || ""))) surahHeadings.push({pageIndex,lineIndex}); }));
-    if(surahHeadings.length !== 114) throw new Error("মদিনা মুসহাফে ১১৪টি সূরার শিরোনাম শনাক্ত করা যায়নি");
+    if(surahHeadings.length !== 114) throw new Error("মাদানি মুসহাফে ১১৪টি সূরার শিরোনাম শনাক্ত করা যায়নি");
     function findSurahStart(sura){
       const heading = surahHeadings[sura-1];
       if(!heading) return null;
@@ -618,7 +616,7 @@
           if(ayahNo >= Number(suras[suraIndex].ayas)){ suraIndex++; ayahNo = 0; }
           ayahNo++;
           const printed = Number(match[1].replace(/[٠-٩]/g,d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)));
-          if(printed !== ayahNo) throw new Error("মদিনা মুসহাফে আয়াত নম্বরের অমিল: পৃষ্ঠা " + (pageIndex+1) + ", লাইন " + (lineIndex+1));
+          if(printed !== ayahNo) throw new Error("মাদানি মুসহাফে আয়াত নম্বরের অমিল: পৃষ্ঠা " + (pageIndex+1) + ", লাইন " + (lineIndex+1));
           const marker = {sura:suraIndex+1,aya:ayahNo,ordinal,pageIndex,lineIndex,endIndex:match.index+match[0].length,line:text};
           markers.push(marker);
           markerByKey.set(keyOf(marker.sura,marker.aya),marker);
@@ -627,7 +625,7 @@
         }
       });
     });
-    if(ordinal !== totalAyas) throw new Error("মদিনা মুসহাফের ৬২৩৬ আয়াতের সব নম্বর যাচাই হয়নি");
+    if(ordinal !== totalAyas) throw new Error("মাদানি মুসহাফের ৬২৩৬ আয়াতের সব নম্বর যাচাই হয়নি");
     function findStartPosition(sura,aya){
       const targetOrdinal = ordinalOf(sura,aya);
       if(targetOrdinal === 0){
@@ -765,8 +763,8 @@
     toolbar.className = "qx-mushaf-toolbar";
     const layoutSelect = document.createElement("select");
     layoutSelect.setAttribute("aria-label","মুসহাফের ধরন");
-    layoutSelect.add(new Option("ইন্দোপাক · ১৫ লাইন","indopak15"));
-    layoutSelect.add(new Option("মদিনা · ১৫ লাইন","madina15"));
+    layoutSelect.add(new Option("ইন্দোপাক মুসহাফ","indopak15"));
+    layoutSelect.add(new Option("মাদানি মুসহাফ","madina15"));
     toolbar.append(layoutSelect);
     header.append(toolbar);
     const settingsBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-header-settings","মুসহাফ সেটিং",MX_ICON.sliders,() => openSheet());
@@ -867,8 +865,6 @@
     }
 
     let fit = MX_PREF.get("qx_mushaf_fit","page") === "width" ? "width" : "page";
-    let night = MX_PREF.get("qx_mushaf_night","0") === "1";
-    let bright = Math.max(50,Math.min(100,Number(MX_PREF.get("qx_mushaf_bright","100")) || 100));
     let swipeOn = MX_PREF.get("qx_mushaf_swipe","1") !== "0";
 
     let big = MX_PREF.get("qx_mushaf_big","0") === "1";
@@ -876,8 +872,6 @@
     function applyView(){
       overlay.classList.toggle("qx-mushaf-big",big);
       viewport.dataset.big = big ? "1" : "0";
-      overlay.classList.toggle("qx-mushaf-night",night);
-      overlay.style.setProperty("--qx-mushaf-bright",String(bright / 100));
       viewport.dataset.fit = fit;
       const page = viewport.firstElementChild;
       if(page){
@@ -903,20 +897,8 @@
       });
       fitSeg.appendChild(b);
     });
-    const brightness = document.createElement("input");
-    brightness.type = "range";
-    brightness.min = "50";
-    brightness.max = "100";
-    brightness.step = "5";
-    brightness.value = String(bright);
-    brightness.className = "qx-mushaf-range";
-    brightness.setAttribute("aria-label","পৃষ্ঠার উজ্জ্বলতা");
-    brightness.addEventListener("input",() => {
-      bright = Number(brightness.value) || 100;
-      MX_PREF.set("qx_mushaf_bright",bright);
-      applyView();
-    });
 
+    const fitRow = makeRow("পৃষ্ঠা ফিট","পুরো পৃষ্ঠা এক স্ক্রিনে, অথবা প্রস্থ ভরে স্ক্রল",fitSeg);
     sheet.append(
       makeRow("বড় লেখা","নকশা সরিয়ে লেখা বড় করে; পৃষ্ঠা নিচে স্ক্রল করে পড়ুন",makeSwitch("বড় লেখা",big,value => {
         big = value;
@@ -924,13 +906,7 @@
         applyView();
         viewport.scrollTop = 0;
       })),
-      makeRow("পৃষ্ঠা ফিট","পুরো পৃষ্ঠা এক স্ক্রিনে, অথবা প্রস্থ ভরে স্ক্রল",fitSeg),
-      makeRow("উজ্জ্বলতা","",brightness),
-      makeRow("রাত্রি মোড","পৃষ্ঠার রং উল্টে চোখের চাপ কমায়",makeSwitch("রাত্রি মোড",night,value => {
-        night = value;
-        MX_PREF.set("qx_mushaf_night",value ? "1" : "0");
-        applyView();
-      })),
+      fitRow,
       makeRow("সোয়াইপে পৃষ্ঠা বদল","বাম থেকে ডানে টানলে পরের পৃষ্ঠা",makeSwitch("সোয়াইপে পৃষ্ঠা বদল",swipeOn,value => {
         swipeOn = value;
         MX_PREF.set("qx_mushaf_swipe",value ? "1" : "0");
@@ -942,6 +918,11 @@
     sheet.appendChild(tip);
 
     function openSheet(){
+      /* Fit mode matters only when the whole page is limited by height (not on portrait phones). */
+      const vs = getComputedStyle(viewport);
+      const w = viewport.clientWidth - parseFloat(vs.paddingLeft) - parseFloat(vs.paddingRight);
+      const h = viewport.clientHeight - parseFloat(vs.paddingTop) - parseFloat(vs.paddingBottom);
+      fitRow.style.display = h * 5 / 7 < Math.min(640, w) ? "" : "none";
       sheetOpen = true;
       sheet.style.transform = "";
       sheetWrap.classList.add("open");
@@ -1099,15 +1080,15 @@ slider.max = String(pages.length);
           const fontBlob = loadedPages ? await window.quranixPackageStore.getMushafFont() : null;
           if(requestId !== loadSequence) return;
           if(!loadedPages || !fontBlob){
-            status.textContent = "মদিনা মুসহাফ অফলাইনে ব্যবহারের আগে ডাউনলোড করতে হবে।";
+            status.textContent = "মাদানি মুসহাফ অফলাইনে ব্যবহারের আগে ডাউনলোড করতে হবে।";
             const downloadBtn = document.createElement("button");
             downloadBtn.type = "button";
             downloadBtn.className = "qx-btn";
-            downloadBtn.textContent = "মদিনা মুসহাফ ডাউনলোড";
+            downloadBtn.textContent = "মাদানি মুসহাফ ডাউনলোড";
             downloadBtn.onclick = () => {
               if(typeof window.runPackage === "function"){
                 closeMushaf();
-                window.runPackage("mushaf","madina-15","মদিনা মুসহাফ · ১৫ লাইন");
+                window.runPackage("mushaf","madina-15","মাদানি মুসহাফ");
               } else {
                 status.textContent = "ডাউনলোড ম্যানেজার পাওয়া যায়নি।";
               }

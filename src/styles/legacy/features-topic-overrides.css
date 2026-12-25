@@ -833,18 +833,17 @@ html[data-size="lite"] .g-quick-btn .ms {
 
 /* ---------- Hadith, topics & dictionary ---------- */
 
-.qx-topic-sort button,.surah-list-heading:has(.qx-topic-sort) .qx-view-btn {width:calc(44px * var(--qx-scale));height:calc(44px * var(--qx-scale));border-radius:14px;}
-
 .qx-topic-sort button {
-  width: calc(44px * var(--qx-scale));
-  height: calc(44px * var(--qx-scale));
-  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--qx-radius);
   display: grid;
   place-items: center;
   cursor: pointer;
-  background:var(--qx-main-color);
-  color:var(--qx-on-main,var(--qx-c-white));
-  border:1px solid var(--qx-border-accent);
+  background: var(--qx-tile-bg);
+  color: var(--qx-main-color);
+  border: 1px solid var(--qx-border);
 }
 
 /* ---------- Themes & theme picker ---------- */
