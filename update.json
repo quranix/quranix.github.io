@@ -226,7 +226,7 @@
     },
     {
       "url": "./src/ui/dialogs.js",
-      "bytes": 10848
+      "bytes": 10887
     },
     {
       "url": "./src/study/doqx.js",
@@ -258,7 +258,7 @@
     },
     {
       "url": "./src/styles/overrides/app-component-overrides.css",
-      "bytes": 20199
+      "bytes": 20260
     },
     {
       "url": "./src/styles/overrides/settings-responsive-overrides.css",
@@ -422,7 +422,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-tools.css",
-      "bytes": 2983
+      "bytes": 3058
     },
     {
       "url": "./src/core/pwa.js",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12398852,
+  "size_bytes": 12399027,
   "manifest_version": 2,
   "platforms": {
     "browser": {
