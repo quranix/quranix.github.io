@@ -150,7 +150,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44897
+      "bytes": 44912
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -366,7 +366,7 @@
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 71667
+      "bytes": 71977
     },
     {
       "url": "./src/library/my-space.js",
@@ -394,7 +394,7 @@
     },
     {
       "url": "./src/ui/picker.css",
-      "bytes": 9191
+      "bytes": 9911
     },
     {
       "url": "./src/ui/picker.js",
@@ -562,7 +562,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23078
+      "bytes": 23080
     },
     {
       "url": "./themes.json",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12389880,
+  "size_bytes": 12390927,
   "manifest_version": 2,
   "platforms": {
     "browser": {
