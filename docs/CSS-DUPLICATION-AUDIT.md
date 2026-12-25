@@ -37,7 +37,7 @@
 | `.qx-ptr` | `dashboard-editor.css`, `secondary.css` | `secondary.css`-এ sidebar-aware horizontal position override করা হয়েছে। |
 | `.dl-btn` | `downloads.css`, `settings.css` | Download button-এর base appearance এবং settings context-এর sizing/layout declarations আলাদা। |
 
-বর্তমান `main` যাচাই: `index.html`-এ ৪৪টি stylesheet load হয়; repository-তে ৪৪টি CSS file আছে। অতএব `surah/surah.css` একমাত্র runtime-এর বাইরে। উপরের তিনটি candidate-এর declaration আবার মিলিয়ে দেখা হয়েছে: `.set-choice-control`-এর ২৮% base-এর ওপর ৩৬% settings override, `.qx-ptr`-এর base positioning-এর ওপর sidebar-aware horizontal offset, এবং `.dl-btn`-এর base appearance-এর ওপর settings-context sizing—তিনটিই intentional cascade; কোনো redundant declaration প্রমাণিত হয়নি।
+বর্তমান refactor branch যাচাই: `index.html`-এ ৪৪টি stylesheet load হয়; repository-তে ৪৫টি CSS file আছে। অতএব `surah/surah.css` একমাত্র runtime-এর বাইরে। উপরের তিনটি candidate-এর declaration আবার মিলিয়ে দেখা হয়েছে: `.set-choice-control`-এর ২৮% base-এর ওপর ৩৬% settings override, `.qx-ptr`-এর base positioning-এর ওপর sidebar-aware horizontal offset, এবং `.dl-btn`-এর base appearance-এর ওপর settings-context sizing—তিনটিই intentional cascade; কোনো redundant declaration প্রমাণিত হয়নি।
 
 আগের scan পূর্ণ inventory ছিল না। বর্তমান inventory-তে `index.html`-এর ৪৪টি stylesheet অন্তর্ভুক্ত; কিন্তু সব repeated selector-এর declaration, specificity, source order এবং nested at-rule context এখনো exhaustively compare করা হয়নি। তাই candidate সংখ্যা duplicate count নয়।
 
