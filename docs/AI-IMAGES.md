@@ -14,12 +14,17 @@ effect-ও Meta AI দিয়ে করা।
 - ২০২৬-১২-২৫ তারিখে commit `2265290^` থেকে ছবিগুলো ফিরিয়ে
   আনা হয়। ফেরত আনার সময় সব ফাইলের নাম ছোট হাতের অক্ষরে
   একই style-এ করা হয়। মোট আকার 13.26 MB।
-- নামাজ পাতার হিরোতে বিভাগ অনুযায়ী নিচের ৮টি ছবির একটি
-  দেখায় (`getDivisionImage()`), সঙ্গে "AI দিয়ে তৈরি ছবি"
-  লেখা থাকে। এই ৮টি lazy cache হয় এবং Android bundle-এ থাকে।
-- বাকি জেলার ছবি precache হয় না, Android bundle-এও থাকে না।
-  জেলা select করলে একটি ছবি net থেকে load হবে, offline-এ
-  pattern design দেখাবে।
+- জেলা select করলে নামাজ পাতার হিরোতে শুধু ওই জেলার একটি
+  ছবি load করার চেষ্টা হয়। ছবি offline-এ unavailable হলে বা
+  load fail করলে pattern design থাকে; "AI দিয়ে তৈরি ছবি"
+  label শুধু ছবি সফলভাবে load হলে দেখায়।
+- বিভাগের fallback হিসেবে বাছাই করা ৮টি ছবি lazy cache হয়
+  এবং Android bundle-এ থাকে। Android-এ এই ৮টির বাইরে
+  নির্বাচিত জেলার ছবি `https://quranix.github.io/` URL দিয়ে
+  online load হয়; অন্য জেলার ছবিগুলো precache বা bundle হয় না।
+- District image-এর online request Download Manager-এর
+  network preference ও Data Saver মানে; Wi-Fi-only/approval
+  প্রয়োজন এমন নেটে popup না দেখিয়ে request skip হয়।
 
 ## বিভাগের জন্য বাছাই করা ছবি
 
