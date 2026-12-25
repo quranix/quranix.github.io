@@ -3,10 +3,15 @@
 65 AI-generated district images, restored 2026-12-25
 from commit 2265290^.
 
-- Load only one image on demand when a district is selected.
-- Do not add these files to the service worker precache.
-- Do not bundle them in Android. scripts/prepare-android-web.mjs
-  already removes data/districts from the Android output.
-- Offline fallback is the pattern design.
-- Division images in assets/images/divisions/ are separate
-  and are precached. These district images are not duplicates.
+- When a district is selected, request only that district's one image.
+- Do not add all district images to the service worker precache.
+  Keep only the existing eight district-image entries in LAZY_ASSETS.
+- Android bundles only those eight selected images; the other
+  district images load online from https://quranix.github.io/.
+- The same eight images are used for division fallback and are
+  available offline through the existing lazy cache / Android bundle.
+- Offline or failed image loads keep the hero pattern and show no
+  AI label. Show the label only after the image loads successfully.
+- Online district image requests silently respect Data Saver and
+  Download Manager network settings; never show a permission popup
+  from the prayer hero.
