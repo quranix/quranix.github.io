@@ -32,7 +32,7 @@
 | Noto Serif Bengali | `assets/fonts/` | Noto Project Authors (OFL 1.1) | ✅ | `OFL-NotoSerifBengali.txt` |
 | Kalpurush | `assets/fonts/kalpurush.ttf` (মূল, অপরিবর্তিত TTF) | Tanbin Islam Siyam, OmicronLab (OFL 1.1, Reserved Font Name "Kalpurush") | ✅ | `OFL-Kalpurush.txt` |
 | Material Symbols | `assets/fonts/` | Google (Apache-2.0) | ✅ | `LICENSE-Apache-2.0.txt` |
-| islamic-icons (বদলানো কপি) | `assets/fonts/islamic-icons.ttf` | Ramazan Erbasaran (BSD-2-Clause), কিছু আইকন Nureddin Haji-র Islamicons (MIT) | ✅ | `IslamicIcons-BSD-2-Clause.txt`, `Islamicons-MIT.txt`; উৎস: erbasaran/flutter_islamic_icons |
+| islamic-icons (পূর্ণ upstream font) | `assets/fonts/islamic-icons.ttf` | Ramazan Erbasaran (BSD-2-Clause), কিছু আইকন Nureddin Haji-র Islamicons (MIT) | ✅ | `IslamicIcons-BSD-2-Clause.txt`, `Islamicons-MIT.txt`; উৎস: erbasaran/flutter_islamic_icons |
 
 ## C. Audio ও ছবি
 
