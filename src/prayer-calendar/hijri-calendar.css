@@ -175,14 +175,6 @@ html body .g-menu-item:hover .ms.qi:where(:not([data-i="hijri"], .he-ic .ms))::b
   background: transparent;
 }
 
-@media(max-width:420px){
-.hijri-info-overlay {
-    padding: calc(10px * var(--qx-scale));
-    align-items: flex-end;
-  }
-
-}
-
 .hijri-top .big {
   font-size: calc(26px * var(--qx-scale));
   font-weight: 700;

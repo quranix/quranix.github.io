@@ -173,7 +173,6 @@ nav button {
   .surah-meta .surah-ayah-count {
     min-height: calc(24px * var(--qx-scale));
     padding: 0 calc(8px * var(--qx-scale));
-    font-size: max(12px, var(--qx-fs-xs));
   }
 
 }
@@ -942,7 +941,7 @@ html[data-size="lite"] .hadith-item .ar {
 @media(max-width:599px){
 body.inside-page .ayah {
     border-radius: var(--qx-radius-lg);
-    padding: 2px calc(6px * var(--qx-scale));
+    padding: var(--qx-item-padding);
     margin: 10px auto;
   }
 

@@ -198,7 +198,7 @@
     },
     {
       "url": "./src/quran/ayah-audio.css",
-      "bytes": 4647
+      "bytes": 4597
     },
     {
       "url": "./src/quran/full-player.css",
@@ -278,7 +278,7 @@
     },
     {
       "url": "./src/styles/overrides/feature-ui-overrides.css",
-      "bytes": 23376
+      "bytes": 23324
     },
     {
       "url": "./src/features/features.css",
@@ -294,7 +294,7 @@
     },
     {
       "url": "./src/features/shared-ui.css",
-      "bytes": 6637
+      "bytes": 5768
     },
     {
       "url": "./src/home/dashboard-editor-overrides.css",
@@ -314,7 +314,7 @@
     },
     {
       "url": "./src/prayer-calendar/hijri-calendar.css",
-      "bytes": 5587
+      "bytes": 5462
     },
     {
       "url": "./data/hijri-events-data.js",
@@ -394,11 +394,11 @@
     },
     {
       "url": "./src/ui/picker.css",
-      "bytes": 9911
+      "bytes": 10523
     },
     {
       "url": "./src/ui/picker.js",
-      "bytes": 25270
+      "bytes": 25345
     },
     {
       "url": "./data/prayer-learn-data.js",
@@ -438,7 +438,7 @@
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 72189
+      "bytes": 72266
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -490,7 +490,7 @@
     },
     {
       "url": "./src/styles/base.css",
-      "bytes": 10018
+      "bytes": 10031
     },
     {
       "url": "./src/styles/tokens.css",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12390927,
+  "size_bytes": 12390608,
   "manifest_version": 2,
   "platforms": {
     "browser": {

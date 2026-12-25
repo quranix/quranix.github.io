@@ -266,6 +266,7 @@ body.bars-hidden > header {
 
 .qx-search input {
   width: 100%;
+  margin: 0;
   padding: calc(7px * var(--qx-scale)) calc(12px * var(--qx-scale)) calc(7px * var(--qx-scale)) calc(32px * var(--qx-scale));
   font-size: var(--qx-fs-sm);
   border: 1px solid var(--qx-border);
