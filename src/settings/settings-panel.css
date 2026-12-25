@@ -59,6 +59,68 @@ html[data-qx-theme]:not([data-qx-flat]) .set-row { background:var(--qx-card-bg);
   gap: calc(12px * var(--qx-scale));
 }
 
+/* Inline picker card: label on top, full-width select below. */
+.qx-settings-card.qx-settings-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: calc(12px * var(--qx-scale)) calc(14px * var(--qx-scale));
+  gap: calc(10px * var(--qx-scale)) calc(12px * var(--qx-scale));
+}
+
+.qx-settings-pick .set-label {
+  flex: 1 1 0;
+  white-space: normal;
+}
+
+.qx-settings-pick .set-choice-control {
+  flex: 1 0 100%;
+  width: 100%;
+  max-width: none;
+}
+
+/* Font page: sticky sample and matching cards. */
+.qx-font-sample {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-height: 32vh;
+  overflow: auto;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+  box-shadow: 0 -14px 0 var(--qx-card-bg);
+}
+
+.qx-font-sample-ar {
+  text-align: right;
+  line-height: 1.8;
+}
+
+.qx-font-sample-bn {
+  line-height: 1.6;
+}
+
+.qx-font-card {
+  margin-bottom: 12px;
+  padding: 4px 14px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+}
+
+.qx-font-card .qx-settings-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qx-font-reset {
+  width: 100%;
+  min-height: 44px;
+}
+
 .qx-settings-links .qx-row:first-child {
   border-top: 1px solid var(--qx-border);
 }

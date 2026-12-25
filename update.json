@@ -362,11 +362,11 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 71698
+      "bytes": 71779
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 69981
+      "bytes": 71639
     },
     {
       "url": "./src/library/my-space.js",
@@ -462,7 +462,7 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 5781
+      "bytes": 6987
     },
     {
       "url": "./src/settings/settings.css",
@@ -470,7 +470,7 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 45316
+      "bytes": 44440
     },
     {
       "url": "./src/styles/base-components.css",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12380400,
+  "size_bytes": 12382469,
   "manifest_version": 2,
   "platforms": {
     "browser": {

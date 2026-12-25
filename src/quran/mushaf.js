@@ -962,6 +962,46 @@
     sheetHead.addEventListener("pointerup",endDrag);
     sheetHead.addEventListener("pointercancel",endDrag);
 
+    /* Touch: drag down from inside the sheet while it is scrolled to the top. */
+    let touchStart = null;
+    sheet.addEventListener("touchstart",event => {
+      touchStart = null;
+      if(!sheetOpen || event.touches.length !== 1 || sheet.scrollTop > 0) return;
+      if(typeof qxGestureOn === "function" && !qxGestureOn("popup")) return;
+      if(event.target.closest("input,select,textarea,[data-no-swipe],.qx-mushaf-sheet-head")) return;
+      const t = event.touches[0];
+      touchStart = { x:t.clientX, y:t.clientY, time:Date.now() };
+    },{passive:true});
+    sheet.addEventListener("touchmove",event => {
+      if(!touchStart) return;
+      const t = event.touches[0];
+      const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+      if(dragStartY === null){
+        if(event.touches.length !== 1){ touchStart = null; return; }
+        /* Upward or sideways moves stay as normal scrolling. */
+        if(dy <= 0 || Math.abs(dx) > dy){ if(Math.abs(dx) > 8 || dy < 0) touchStart = null; else event.preventDefault(); return; }
+        event.preventDefault();
+        if(dy < 8) return;
+        dragStartY = touchStart.y;
+        dragStartTime = touchStart.time;
+        sheet.classList.add("dragging");
+      }
+      event.preventDefault();
+      dragDy = Math.max(0,dy);
+      sheet.style.transform = "translateY(" + dragDy + "px)";
+    },{passive:false});
+    sheet.addEventListener("touchend",() => {
+      if(!touchStart) return;
+      touchStart = null;
+      endDrag();
+    });
+    sheet.addEventListener("touchcancel",() => {
+      if(!touchStart) return;
+      touchStart = null;
+      dragDy = 0;
+      endDrag();
+    });
+
     /* ---- Page data and display ---- */
     let pages = [];
     let pageSurah = [];
