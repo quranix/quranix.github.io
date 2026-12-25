@@ -245,10 +245,10 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-rm-days{display:grid;gap:6px;margin-top:10px}
 .qx-rm-day{display:grid;grid-template-columns:30px minmax(75px,1fr) minmax(105px,1fr) minmax(85px,1fr);align-items:center;gap:7px;padding:9px 7px;border-bottom:1px solid var(--qx-border);font-size:var(--qx-fs-sm)}
 .qx-rm-day.today{background:color-mix(in srgb,var(--qx-main-color) 10%,transparent);border-radius:9px}
-.qx-rm-date{color:var(--qx-meta-color)}
-.qx-rm-time{font-variant-numeric:tabular-nums}
+.qx-rm-date{min-width:0;color:var(--qx-meta-color);overflow-wrap:anywhere}
+.qx-rm-time{min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .qx-rm-note{display:block;margin-top:10px;line-height:1.6}
-@media(max-width:599px){.qx-rm-day{grid-template-columns:24px minmax(62px,.8fr) minmax(95px,1fr) minmax(78px,.9fr);gap:4px;font-size:11px;padding:8px 3px}}
+@media(max-width:599px){.qx-rm-day{grid-template-columns:24px minmax(0,.8fr) minmax(0,1fr) minmax(0,.9fr);gap:4px;font-size:11px;padding:8px 3px}}
 
 /* [READER-MODE] start - Normal / Focus / Study. Edits existing rules only. */
 body.qx-reader-focus .ayah-actions,
