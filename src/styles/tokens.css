@@ -166,6 +166,14 @@
   src: url(../../assets/fonts/islamic-icons.ttf) format('truetype');
 }
 
+@font-face {
+  font-family: 'QuranixIcons';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(../../assets/fonts/quranix-icons.woff2) format('woff2');
+}
+
 /* [FONTS] end */
 /* [THEME-VARIABLES] start */
 :root {
