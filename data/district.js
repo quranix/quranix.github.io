@@ -83,16 +83,16 @@ const BD_THANAS = {
 };
 /* [BD_THANAS] end */
 
-/* [BD_DIVISION_IMAGES] start — one illustration per division; bundled in the app, so it works offline */
+/* [BD_DIVISION_IMAGES] start — one district illustration per division; precached for offline use */
 const BD_DIVISION_IMAGES = {
-  "ঢাকা": "assets/images/divisions/dhaka.webp",
-  "চট্টগ্রাম": "assets/images/divisions/chattogram.webp",
-  "রাজশাহী": "assets/images/divisions/rajshahi.webp",
-  "খুলনা": "assets/images/divisions/khulna.webp",
-  "বরিশাল": "assets/images/divisions/barishal.webp",
-  "সিলেট": "assets/images/divisions/sylhet.webp",
-  "রংপুর": "assets/images/divisions/rangpur.webp",
-  "ময়মনসিংহ": "assets/images/divisions/mymensingh.webp"
+  "ঢাকা": "data/districts/dhaka_lalbagh_fort.webp",
+  "চট্টগ্রাম": "data/districts/chattogram_port.webp",
+  "রাজশাহী": "data/districts/rajshahi_puthia_temple_mango_silk.webp",
+  "খুলনা": "data/districts/khulna_sundarbans.webp",
+  "বরিশাল": "data/districts/barishal.webp",
+  "সিলেট": "data/districts/sylhet.webp",
+  "রংপুর": "data/districts/rangpur.webp",
+  "ময়মনসিংহ": "data/districts/mymensingh.webp"
 };
 /* [BD_DIVISION_IMAGES] end */
 

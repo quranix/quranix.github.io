@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r66';
+const CACHE = 'quranix-v2.0.390-r67';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -8,14 +8,14 @@ let qxUpdateInProgress = false;
 const LAZY_ASSETS = [
   './assets/images/mushaf-madina-plain.svg',
   './assets/images/mushaf-madina-rosette.svg',
-  './assets/images/divisions/dhaka.webp',
-  './assets/images/divisions/chattogram.webp',
-  './assets/images/divisions/rajshahi.webp',
-  './assets/images/divisions/khulna.webp',
-  './assets/images/divisions/barishal.webp',
-  './assets/images/divisions/sylhet.webp',
-  './assets/images/divisions/rangpur.webp',
-  './assets/images/divisions/mymensingh.webp',
+  './data/districts/dhaka_lalbagh_fort.webp',
+  './data/districts/chattogram_port.webp',
+  './data/districts/rajshahi_puthia_temple_mango_silk.webp',
+  './data/districts/khulna_sundarbans.webp',
+  './data/districts/barishal.webp',
+  './data/districts/sylhet.webp',
+  './data/districts/rangpur.webp',
+  './data/districts/mymensingh.webp',
   './assets/icons/icon-32x32.png',
   './assets/icons/icon-48x48.png',
   './assets/icons/icon-180x180.png',
