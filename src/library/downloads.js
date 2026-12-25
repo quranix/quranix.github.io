@@ -922,7 +922,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   function handleNetworkChange(status) {
     latestNativeNetworkStatus = status || latestNativeNetworkStatus;
     var kind = networkKindFromStatus(status);
-    var unknownNeedsApproval = networkMode() === 'ask' && kind === 'unknown' && !askMeteredApproved;
+    var unknownNeedsApproval = networkMode() !== 'mobile' && kind === 'unknown' && !askMeteredApproved;
     var networkRestricted = kind === 'none' || (!meteredAllowed() && kind === 'cellular') || unknownNeedsApproval;
     if (networkRestricted && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
       stopWebSurahDownloads();
@@ -1016,11 +1016,12 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   }
 
   // 'ask' mode: shown before a download only when the person is on mobile data (or the network is unknown); never on Wi-Fi.
-  function askDownloadNetwork(kind) {
+  function askDownloadNetwork(kind, bytes) {
+    var size = bytes > 0 ? ' (' + (bytes / 1048576).toFixed(1) + ' MB)' : '';
     var note = kind === 'cellular'
       ? 'আপনি বর্তমানে মোবাইল ডেটা ব্যবহার করছেন। এই ডাউনলোডে আপনার ডেটা প্যাকেজ থেকে ডেটা খরচ হবে। চালিয়ে যেতে চান?'
       : 'নেটওয়ার্কের ধরন শনাক্ত করা যায়নি। মোবাইল ডেটা হলে আপনার ডেটা প্যাকেজ থেকে ডেটা খরচ হতে পারে। চালিয়ে যেতে চান?';
-    return askChoice(kind === 'cellular' ? 'মোবাইল ডেটায় ডাউনলোড' : 'অজানা নেটওয়ার্কে ডাউনলোড', note, 'বাতিল', 'চালিয়ে যান');
+    return askChoice((kind === 'cellular' ? 'মোবাইল ডেটায় ডাউনলোড' : 'অজানা নেটওয়ার্কে ডাউনলোড') + size, note, 'বাতিল', 'চালিয়ে যান');
   }
 
   // Runs silently, so there is no settings row for it.
@@ -1039,7 +1040,10 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     }).catch(function () { packagesChecked = false; });
   }
 
-  async function networkAllowed() {
+  // Shared by downloads and app updates. opts.bytes: size when known.
+  var SMALL_BYTES = 5 * 1024 * 1024;
+  async function networkAllowed(opts) {
+    opts = opts || {};
     keepStorage();
     var mode = networkMode();
     var kind = await getConnectionKind();
@@ -1047,24 +1051,24 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       toast('ইন্টারনেট সংযোগ নেই');
       return false;
     }
-    if (mode === 'mobile') return true;
-    if (mode === 'ask') {
-      askMeteredApproved = false;
-      if (kind === 'wifi' || kind === 'ethernet') return true;
-      var approved = await askDownloadNetwork(kind);
-      if (!approved) {
-        toast('অনুমতি না দেওয়ায় ডাউনলোড শুরু করা হয়নি।');
+    if (kind === 'wifi' || kind === 'ethernet' || mode === 'mobile') return true;
+    if (kind === 'cellular') {
+      if (mode !== 'ask') {
+        toast('মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
         return false;
       }
-      askMeteredApproved = true;
+      if (!(await askDownloadNetwork(kind, opts.bytes))) return false;
+      writeSettings({ networkMode: 'mobile' });
       return true;
     }
-    if (kind === 'wifi' || kind === 'unknown') return true;
-    if (kind === 'cellular') {
-      toast('ডাউনলোডের জন্য Wi-Fi লাগবে। মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
-      return false;
+    // Unknown type: small files go through with a notice, big ones ask.
+    if (opts.bytes > 0 && opts.bytes <= SMALL_BYTES) {
+      toast('নেটওয়ার্কের ধরন জানা যাচ্ছে না। মোবাইল ডেটা হলে ডেটা খরচ হবে।');
+      return true;
     }
-    return false;
+    if (!(await askDownloadNetwork(kind, opts.bytes))) return false;
+    askMeteredApproved = true;
+    return true;
   }
 
   function syncPauseButton() {

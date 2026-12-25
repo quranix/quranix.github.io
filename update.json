@@ -238,7 +238,7 @@
     },
     {
       "url": "./src/library/downloads.js",
-      "bytes": 125501
+      "bytes": 125842
     },
     {
       "url": "./src/prayer-calendar/dua.css",
@@ -426,7 +426,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 53957
+      "bytes": 53553
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12388898,
+  "size_bytes": 12388835,
   "manifest_version": 2,
   "platforms": {
     "browser": {
