@@ -201,9 +201,15 @@ function qxRebindAudioEvents(){
 function qxSetAudioExpanded(open){
   const bar = document.getElementById('audioBar');
   if(!bar) return;
-  if(window.qxToggleFullPlayer) window.qxToggleFullPlayer(open);
   const btn = document.getElementById('audioExpand');
+  const closing = !open && btn && btn.getAttribute('aria-expanded') === 'true';
+  if(window.qxToggleFullPlayer) window.qxToggleFullPlayer(open);
   if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  // The page is scroll-locked while the player is open, so catch up after it unlocks.
+  if(closing) setTimeout(() => {
+    const item = currentPlaylist[currentPlayIdx];
+    if(item) highlightPlayingCard(item.s.number, item.no);
+  }, 0);
 }
 (function(){
   const expand = document.getElementById('audioExpand');

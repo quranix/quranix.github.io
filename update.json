@@ -14,7 +14,7 @@
     },
     {
       "url": "./src/study/hadith.js",
-      "bytes": 77210
+      "bytes": 77238
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -58,7 +58,7 @@
     },
     {
       "url": "./data/topics-dictionary.js",
-      "bytes": 125488
+      "bytes": 125310
     },
     {
       "url": "./assets/fonts/amiri-quran.woff2",
@@ -186,7 +186,7 @@
     },
     {
       "url": "./src/ui/accessibility.js",
-      "bytes": 4048
+      "bytes": 3891
     },
     {
       "url": "./src/core/app-init.js",
@@ -202,11 +202,11 @@
     },
     {
       "url": "./src/quran/full-player.css",
-      "bytes": 3926
+      "bytes": 4204
     },
     {
       "url": "./src/quran/ayah-audio.js",
-      "bytes": 51113
+      "bytes": 51431
     },
     {
       "url": "./src/quran/full-player.js",
@@ -226,11 +226,11 @@
     },
     {
       "url": "./src/ui/dialogs.js",
-      "bytes": 10655
+      "bytes": 10848
     },
     {
       "url": "./src/study/doqx.js",
-      "bytes": 102657
+      "bytes": 104442
     },
     {
       "url": "./src/library/downloads.css",
@@ -238,7 +238,7 @@
     },
     {
       "url": "./src/library/downloads.js",
-      "bytes": 125520
+      "bytes": 125842
     },
     {
       "url": "./src/prayer-calendar/dua.css",
@@ -258,7 +258,7 @@
     },
     {
       "url": "./src/styles/legacy/features-final-overrides.css",
-      "bytes": 18109
+      "bytes": 20199
     },
     {
       "url": "./src/styles/legacy/features-hadith-settings-pass.css",
@@ -278,7 +278,7 @@
     },
     {
       "url": "./src/styles/legacy/features-topic-overrides.css",
-      "bytes": 23588
+      "bytes": 23376
     },
     {
       "url": "./src/features/features.css",
@@ -342,7 +342,7 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 35379
+      "bytes": 35356
     },
     {
       "url": "./src/library/khatam-planner.js",
@@ -350,7 +350,7 @@
     },
     {
       "url": "./src/library/library.css",
-      "bytes": 15378
+      "bytes": 15406
     },
     {
       "url": "./src/library/library.js",
@@ -362,19 +362,19 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 71698
+      "bytes": 71779
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 70987
+      "bytes": 71667
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 26366
+      "bytes": 30594
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 18038
+      "bytes": 16550
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -386,7 +386,7 @@
     },
     {
       "url": "./src/navigation/page-header-controls.js",
-      "bytes": 22450
+      "bytes": 22846
     },
     {
       "url": "./src/core/permissions.js",
@@ -398,7 +398,7 @@
     },
     {
       "url": "./src/ui/picker.js",
-      "bytes": 25245
+      "bytes": 25270
     },
     {
       "url": "./data/prayer-learn-data.js",
@@ -426,7 +426,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 53957
+      "bytes": 53553
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -434,7 +434,7 @@
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 53068
+      "bytes": 53100
     },
     {
       "url": "./src/quran/quran-reader.js",
@@ -450,7 +450,7 @@
     },
     {
       "url": "./src/library/saved.js",
-      "bytes": 28306
+      "bytes": 27424
     },
     {
       "url": "./src/ui/search.js",
@@ -462,7 +462,7 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 5781
+      "bytes": 6987
     },
     {
       "url": "./src/settings/settings.css",
@@ -470,11 +470,11 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 45316
+      "bytes": 44440
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 20615
+      "bytes": 20301
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -530,7 +530,7 @@
     },
     {
       "url": "./src/quran/topics-dictionary-early-pass.css",
-      "bytes": 421
+      "bytes": 396
     },
     {
       "url": "./src/quran/topics-dictionary.css",
@@ -538,7 +538,7 @@
     },
     {
       "url": "./src/quran/topics-dictionary.js",
-      "bytes": 14400
+      "bytes": 13631
     },
     {
       "url": "./src/library/tracker-early-pass.css",
@@ -554,7 +554,7 @@
     },
     {
       "url": "./src/core/utils.js",
-      "bytes": 36340
+      "bytes": 36426
     },
     {
       "url": "./src/quran/word-by-word.js",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12383419,
+  "size_bytes": 12389867,
   "manifest_version": 2,
   "platforms": {
     "browser": {

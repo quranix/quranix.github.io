@@ -329,7 +329,7 @@ function renderHomeDashboard(){
       items: [
         { id:"prayer", icon:"mosque", title:"নামাজ", sub:"নামাজের সময় ও কিবলা", action:function(){ setMode("prayer"); } },
         { id:"quran", icon:"i_quran", title:"আল-কুরআন", sub:"সূরা, পারা ও বিষয়ভিত্তিক পাঠ", action:function(){ tab="all"; renderTabs(); setMode("quran"); } },
-        { id:"mushaf", icon:"auto_stories", title:"মুসহাফ পাঠ", sub:"১৫ লাইনের ইন্দোপাক ও মদিনা মুসহাফ", action:function(){ if(typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); } },
+        { id:"mushaf", icon:"auto_stories", title:"মুসহাফ পাঠ", sub:"ইন্দোপাক ও মাদানি মুসহাফ", action:function(){ if(typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); } },
         { id:"dua", icon:"i_dua", title:"দোয়া ও তাসবিহ", sub:"দোয়া পড়ুন ও তাসবিহ গণনা করুন", action:function(){ setMode("dua"); } },
         { id:"hadith", icon:"library_books", title:"হাদিস", sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ", action:function(){ setMode("hadith"); } },
         { id:"tafsir", icon:"menu_book", title:"তাফসির", sub:"আয়াতভিত্তিক বিস্তারিত ব্যাখ্যা", action:function(){ tab="tafsir"; renderTabs(); setMode("quran"); } }

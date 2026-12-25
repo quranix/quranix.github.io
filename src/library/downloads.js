@@ -922,7 +922,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   function handleNetworkChange(status) {
     latestNativeNetworkStatus = status || latestNativeNetworkStatus;
     var kind = networkKindFromStatus(status);
-    var unknownNeedsApproval = networkMode() === 'ask' && kind === 'unknown' && !askMeteredApproved;
+    var unknownNeedsApproval = networkMode() !== 'mobile' && kind === 'unknown' && !askMeteredApproved;
     var networkRestricted = kind === 'none' || (!meteredAllowed() && kind === 'cellular') || unknownNeedsApproval;
     if (networkRestricted && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
       stopWebSurahDownloads();
@@ -1016,11 +1016,12 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   }
 
   // 'ask' mode: shown before a download only when the person is on mobile data (or the network is unknown); never on Wi-Fi.
-  function askDownloadNetwork(kind) {
+  function askDownloadNetwork(kind, bytes) {
+    var size = bytes > 0 ? ' (' + (bytes / 1048576).toFixed(1) + ' MB)' : '';
     var note = kind === 'cellular'
       ? 'আপনি বর্তমানে মোবাইল ডেটা ব্যবহার করছেন। এই ডাউনলোডে আপনার ডেটা প্যাকেজ থেকে ডেটা খরচ হবে। চালিয়ে যেতে চান?'
       : 'নেটওয়ার্কের ধরন শনাক্ত করা যায়নি। মোবাইল ডেটা হলে আপনার ডেটা প্যাকেজ থেকে ডেটা খরচ হতে পারে। চালিয়ে যেতে চান?';
-    return askChoice(kind === 'cellular' ? 'মোবাইল ডেটায় ডাউনলোড' : 'অজানা নেটওয়ার্কে ডাউনলোড', note, 'বাতিল', 'চালিয়ে যান');
+    return askChoice((kind === 'cellular' ? 'মোবাইল ডেটায় ডাউনলোড' : 'অজানা নেটওয়ার্কে ডাউনলোড') + size, note, 'বাতিল', 'চালিয়ে যান');
   }
 
   // Runs silently, so there is no settings row for it.
@@ -1039,7 +1040,10 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     }).catch(function () { packagesChecked = false; });
   }
 
-  async function networkAllowed() {
+  // Shared by downloads and app updates. opts.bytes: size when known.
+  var SMALL_BYTES = 5 * 1024 * 1024;
+  async function networkAllowed(opts) {
+    opts = opts || {};
     keepStorage();
     var mode = networkMode();
     var kind = await getConnectionKind();
@@ -1047,24 +1051,24 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       toast('ইন্টারনেট সংযোগ নেই');
       return false;
     }
-    if (mode === 'mobile') return true;
-    if (mode === 'ask') {
-      askMeteredApproved = false;
-      if (kind === 'wifi' || kind === 'ethernet') return true;
-      var approved = await askDownloadNetwork(kind);
-      if (!approved) {
-        toast('অনুমতি না দেওয়ায় ডাউনলোড শুরু করা হয়নি।');
+    if (kind === 'wifi' || kind === 'ethernet' || mode === 'mobile') return true;
+    if (kind === 'cellular') {
+      if (mode !== 'ask') {
+        toast('মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
         return false;
       }
-      askMeteredApproved = true;
+      if (!(await askDownloadNetwork(kind, opts.bytes))) return false;
+      writeSettings({ networkMode: 'mobile' });
       return true;
     }
-    if (kind === 'wifi' || kind === 'unknown') return true;
-    if (kind === 'cellular') {
-      toast('ডাউনলোডের জন্য Wi-Fi লাগবে। মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
-      return false;
+    // Unknown type: small files go through with a notice, big ones ask.
+    if (opts.bytes > 0 && opts.bytes <= SMALL_BYTES) {
+      toast('নেটওয়ার্কের ধরন জানা যাচ্ছে না। মোবাইল ডেটা হলে ডেটা খরচ হবে।');
+      return true;
     }
-    return false;
+    if (!(await askDownloadNetwork(kind, opts.bytes))) return false;
+    askMeteredApproved = true;
+    return true;
   }
 
   function syncPauseButton() {
@@ -1307,34 +1311,34 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     await waitIfPaused(job);
 
     var dataResponse = await fetch('./data/mushaf-madina-15.json', { cache: 'no-store' });
-    if (!dataResponse.ok) throw new Error('মদিনা মুসহাফের টেক্সট পাওয়া যায়নি');
+    if (!dataResponse.ok) throw new Error('মাদানি মুসহাফের টেক্সট পাওয়া যায়নি');
     var pages = await dataResponse.json();
     if (!Array.isArray(pages) || pages.length !== 604 ||
         pages.some(function (page) {
           return !Array.isArray(page) || page.length < 8 || page.length > 15 ||
             page.some(function (line) { return typeof line !== 'string' || !line.trim(); });
         })) {
-      throw new Error('মদিনা মুসহাফের পৃষ্ঠা-তথ্য যাচাই করা যায়নি');
+      throw new Error('মাদানি মুসহাফের পৃষ্ঠা-তথ্য যাচাই করা যায়নি');
     }
 
     job.done = 1;
     job.bytes += new Blob([JSON.stringify(pages)]).size;
     await contentPut('mushaf|madina-15|data', pages);
-    setProgress(job, 'মদিনা মুসহাফের টেক্সট সংরক্ষণ হচ্ছে');
+    setProgress(job, 'মাদানি মুসহাফের টেক্সট সংরক্ষণ হচ্ছে');
 
     await waitIfPaused(job);
     var fontResponse = await fetch('./assets/fonts/digitalkhatt-new-madina-vf.woff2', { cache: 'no-store' });
-    if (!fontResponse.ok) throw new Error('মদিনা মুসহাফের ফন্ট পাওয়া যায়নি');
+    if (!fontResponse.ok) throw new Error('মাদানি মুসহাফের ফন্ট পাওয়া যায়নি');
     var fontBlob = await fontResponse.blob();
-    if (!fontBlob || fontBlob.size < 1000) throw new Error('মদিনা মুসহাফের ফন্ট ফাইল অসম্পূর্ণ');
+    if (!fontBlob || fontBlob.size < 1000) throw new Error('মাদানি মুসহাফের ফন্ট ফাইল অসম্পূর্ণ');
     var signature = new Uint8Array(await fontBlob.slice(0, 4).arrayBuffer());
     if (String.fromCharCode.apply(null, signature) !== 'wOF2') {
-      throw new Error('মদিনা মুসহাফের ফন্ট ফাইল সঠিক WOFF2 নয়');
+      throw new Error('মাদানি মুসহাফের ফন্ট ফাইল সঠিক WOFF2 নয়');
     }
     await contentPut('mushaf|madina-15|font', fontBlob);
     job.done = 2;
     job.bytes += fontBlob.size;
-    setProgress(job, 'মদিনা মুসহাফ সংরক্ষণ হচ্ছে');
+    setProgress(job, 'মাদানি মুসহাফ সংরক্ষণ হচ্ছে');
     updatePackageRecord(job.key, {
       done: job.done,
       bytes: job.bytes,
@@ -2505,7 +2509,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         var available = makeListContainer();
         var availableHeader = makeSectionHeader('ডাউনলোডের জন্য উপলভ্য');
         content.appendChild(availableHeader);
-        addDownloadChoice(available, 'মদিনা মুসহাফ · ১৫ লাইন (৬০৪ পৃষ্ঠা)', 'ডাউনলোড', 'mushaf', 'madina-15', 'mushaf');
+        addDownloadChoice(available, 'মাদানি মুসহাফ (৬০৪ পৃষ্ঠা)', 'ডাউনলোড', 'mushaf', 'madina-15', 'mushaf');
         addDownloadChoice(available, 'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া', 'ডাউনলোড', 'translation', 'bn.zakaria', 'translation');
         addDownloadChoice(available, 'English · Marmaduke Pickthall', 'ডাউনলোড', 'translation', 'en.pickthall', 'translation');
         (typeof TAFSIRS !== 'undefined' ? TAFSIRS : []).forEach(function (item) {
@@ -2545,7 +2549,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         } else if (activeFolder === 'audio') {
           // Full-surah downloads are rendered separately above.
         } else if (activeFolder === 'mushaf') {
-          addDownloadChoice(availableList, 'মদিনা মুসহাফ · ১৫ লাইন (৬০৪ পৃষ্ঠা)', 'ডাউনলোড', 'mushaf', 'madina-15', 'mushaf');
+          addDownloadChoice(availableList, 'মাদানি মুসহাফ (৬০৪ পৃষ্ঠা)', 'ডাউনলোড', 'mushaf', 'madina-15', 'mushaf');
         }
         content.appendChild(availableList);
         if (!availableList.children.length) moreHeader.remove();

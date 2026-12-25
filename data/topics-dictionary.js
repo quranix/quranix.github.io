@@ -209,11 +209,11 @@ const QX_TOPICS = [
    Add new words at the end only; a word number is its position in the list. Add new categories at the end of QX_DICT150_CATS.
    Sources: roots and counts from the Quranic Arabic Corpus (Morphology v0.4); prefixes (و ال ل ب ف ك) count as separate parts,
    and pronoun/demonstrative counts are approximate. Pronunciation follows Quranix's own spelling rule and is a draft for verification. */
-const QX_DICT150_SOURCE = "Quranic Arabic Corpus (corpus.quran.com) v0.4 (শব্দের সংখ্যা ও ধাতু)";
+const QX_DICT150_SOURCE = "Quranic Arabic Corpus (corpus.quran.com) v0.4";
 /* Source of the Bangla meanings; shown in the footer when set, nothing is shown when empty. */
 const QX_DICT150_MEANING_SRC = "";
 /* Notice shown below the word list and on each word page */
-const QX_DICT150_PRON_NOTE = "আরবি বর্ণ ও শব্দের উচ্চারণ কারো হুবহু অনুকরণ নয়, তাই সঠিক তিলাওয়াতের জন্য যোগ্য উস্তাদ বা ক্বারীর কাছে জিজ্ঞেস করুন।";
+const QX_DICT150_PRON_NOTE = "*সংখ্যা হিসাব চূড়ান্ত নয়। সঠিক উচ্চারণের জন্য জ্ঞানীদের জিজ্ঞেস করুন।";
 const QX_DICT150_CATS = [
   "", "হরফ ও অব্যয়", "সর্বনাম ও ইশারা", "সম্বন্ধ ও প্রশ্ন", "না-বাচক ও শর্ত",
   "আল্লাহ ও মূল পরিভাষা", "বহুব্যবহৃত ক্রিয়া", "বহুব্যবহৃত বিশেষ্য"

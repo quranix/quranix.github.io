@@ -308,6 +308,11 @@
     if (typeof window.qxLibraryShowStats === "function") window.qxLibraryShowStats();
   });
 
+  // Saved lists: sort order for the category and folder views.
+  makeButton("qxHeaderSavedSortBtn", "sort", "তালিকা সাজান", "সাজান", function(){
+    if (typeof window.qxOpenSavedSort === "function") window.qxOpenSavedSort();
+  });
+
   function syncHeader(nextMode){
     // Source of truth is the app's global `mode` (it can change without qxNavHighlight, e.g. refresh restore).
     activeMode = nextMode || (typeof mode !== "undefined" && mode ? mode : activeMode);
@@ -335,6 +340,8 @@
 
     if (activeMode === "library" && hasPageElement(".qx-lib-tools")) {
       buttons.qxHeaderLibStatsBtn.hidden = false;
+    } else if (activeMode === "saved" && hasPageElement(".qx-saved-results")) {
+      buttons.qxHeaderSavedSortBtn.hidden = false;
     } else if (activeMode === "more" && hasPageElement(".qx-more-group")) {
       buttons.qxHeaderMoreProfileBtn.hidden = false;
     } else if (activeMode === "dua" && hasPageElement(".qx-dua-headerbar")) {

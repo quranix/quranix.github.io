@@ -54,10 +54,10 @@
       if(typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup("quran");
     };
   }
-  document.addEventListener('click',function(e){ if(!dd.contains(e.target)&&!gridBtn.contains(e.target)&&!overlay.contains(e.target)){ closeDropdown(); }});
+  document.addEventListener('click',function(e){ if(!dd.contains(e.target)&&!gridBtn.contains(e.target)&&!overlay.contains(e.target)&&!e.target.closest('.qx-picker-overlay')){ closeDropdown(); }});
   document.addEventListener('click',function(e){
     if(!dd.classList.contains('open')) return;
-    if(dd.contains(e.target)||gridBtn.contains(e.target)) return;
+    if(dd.contains(e.target)||gridBtn.contains(e.target)||e.target.closest('.qx-picker-overlay')) return;
     e.preventDefault(); e.stopPropagation(); closeDropdown();
   },true);
   const gq = document.getElementById('gQuick'); if(gq) gq.addEventListener('click',function(e){ if(e.target.closest('.g-quick-btn')) setTimeout(closeDropdown,0); });

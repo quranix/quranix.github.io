@@ -317,6 +317,15 @@
 .qx-sa-list button { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--qx-text-color, var(--qx-c-ink)); font: inherit; font-size: 16px; text-align: start; cursor: pointer; }
 .qx-sa-list button[hidden] { display: none; }
 .qx-sa-list button.on { background: var(--qx-main-color); color: var(--qx-on-main); }
+/* Phone on its side: use the full height and put title and search on one row */
+@media (orientation: landscape) and (max-height: 499px) {
+  .is-sheet.qx-sa .qx-picker-panel { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 12px; height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px); max-height: none; padding-top: 6px; }
+  .qx-sa .qx-picker-heading { grid-area: 1 / 1; margin: 0; align-self: center; }
+  .qx-sa .qx-picker-heading .qx-picker-handle { display: none; }
+  .qx-sa .qx-picker-search { grid-area: 1 / 2; margin: 0 0 6px; }
+  .qx-sa .qx-sa-tag { grid-area: 2 / 1 / auto / -1; }
+  .qx-sa .qx-sa-cols { grid-area: 3 / 1 / auto / -1; }
+}
 /* [SURAH-AYAH-PICKER] end */
 
 /* Profile identity card */

@@ -634,8 +634,8 @@ function qxCleanHighlights(src){
   for(const k of Object.keys(src)){
     if(!/^\d{1,3}:\d{1,3}$/.test(k)) continue;
     const v=src[k];
-    if(v===true || v===1 || (typeof v==="object" && v!==null)){
-      out[k]= (typeof v==="object"? {color: typeof v.color==="string"? v.color.slice(0,20): undefined, at: Number.isFinite(v.at)? v.at: Date.now()} : 1);
+    if(v===true || v===1 || v==="yellow" || v==="green" || v==="blue" || v==="pink" || (typeof v==="object" && v!==null)){
+      out[k]= (typeof v==="object"? {color: typeof v.color==="string"? v.color.slice(0,20): undefined, at: Number.isFinite(v.at)? v.at: Date.now()} : (typeof v==="string"? v : 1));
       if(++c>=5000) break;
     }
   }

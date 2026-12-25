@@ -500,6 +500,9 @@ window.qxAppBadge = (function(){
   function setAppUpdateMenu(){
     var meta = document.getElementById('qxAppUpdateMeta');
     var grid = document.getElementById('gridMenu');
+    // Browser/PWA show the side button only while an update is pending.
+    var side = document.getElementById('navUpdate');
+    if (side) side.style.display = qxIsNativeAndroidApp() || appUpdateState.available ? '' : 'none';
     var androidMeta = qxIsNativeAndroidApp() && appUpdateState.manifest &&
       appUpdateState.manifest.platforms && appUpdateState.manifest.platforms.android;
     var version = androidMeta && androidMeta.version
@@ -547,33 +550,15 @@ window.qxAppBadge = (function(){
       typeof cap.getPlatform === 'function' && cap.getPlatform() === 'android');
   }
 
-  function qxIsWifiOnly(){
-    var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    return !!(connection && (connection.type === 'wifi' || connection.type === 'ethernet'));
-  }
-
-  // Only identify cellular data. Wi-Fi, Ethernet and unreported network types are not blocked.
-  async function qxIsCellularNetwork(){
-    var cap = window.Capacitor;
-    var nativePlugin = cap && typeof cap.isPluginAvailable === 'function' &&
-      cap.isPluginAvailable('QuranixAudioDownloads') && cap.Plugins && cap.Plugins.QuranixAudioDownloads;
-    if(nativePlugin && typeof nativePlugin.getNetworkStatus === 'function'){
-      try {
-        var status = await nativePlugin.getNetworkStatus();
-        if(status && status.connected) return status.type === 'cellular';
-        if(status && status.connected === false) return false;
-      } catch(error) {}
-    }
-    var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    return !!(connection && connection.type === 'cellular');
-  }
-
   function qxCanRegisterServiceWorker(){
     return true;
   }
 
+  function qxUpdateAllowed(bytes){
+    return window.qxNetworkAllowed ? window.qxNetworkAllowed({ bytes: bytes }) : Promise.resolve(false);
+  }
+
   async function checkAppUpdate(registration){
-    if (await qxIsCellularNetwork()) { appUpdateState.available=false; appUpdateState.error='আপডেট পরীক্ষা করতে মোবাইল ডেটা বন্ধ করে Wi-Fi ব্যবহার করুন।'; setAppUpdateMenu(); return null; }
     try {
       var nativeAndroid=qxIsNativeAndroidApp();
       var manifestUrl=nativeAndroid?'https://raw.githubusercontent.com/quranix/quranix.github.io/main/update.json':'./update.json';
@@ -600,12 +585,20 @@ window.qxAppBadge = (function(){
           compareVersions(appUpdateState.currentVersion,published.version)<0);
         var waitingWorker=registration&&(registration.waiting||
           (registration.installing&&registration.installing.state==='installed'));
+        // Browser/PWA update themselves, subject to the network rule. No forced reload.
         if(waitingWorker && appUpdateState.currentVersion &&
-            compareVersions(appUpdateState.currentVersion,published.version)===0 &&
+            compareVersions(appUpdateState.currentVersion,published.version)<=0 &&
             !appUpdateState.revisionUpdateInProgress){
           appUpdateState.revisionUpdateInProgress=true;
-          applyAppUpdate(registration,manifest).catch(function(error){
-            console.warn('Quranix cache revision update failed',error);
+          qxUpdateAllowed(updateBytes(manifest)).then(function(ok){
+            // Declined or waiting for Wi-Fi: show the Update button.
+            if(!ok){ appUpdateState.available=true; setAppUpdateMenu(); return; }
+            return applyAppUpdate(registration,manifest,true).then(function(){
+              appUpdateState.available=false; setAppUpdateMenu();
+              if(typeof window.showToast==='function') window.showToast('আপডেট হয়েছে। অ্যাপ আবার খুললে দেখা যাবে।');
+            });
+          }).catch(function(error){
+            console.warn('Quranix auto update failed',error);
           }).finally(function(){
             appUpdateState.revisionUpdateInProgress=false;
           });
@@ -726,7 +719,7 @@ window.qxAppBadge = (function(){
   }
 
   /* Sends the file list to the waiting worker and reloads when the new version activates; throws an error on failure */
-  async function applyAppUpdate(registration, manifest){
+  async function applyAppUpdate(registration, manifest, silent){
     var worker = await waitForWaitingWorker(registration);
     if (!worker) throw new Error('আপডেট প্রস্তুত হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
     var files = updateFiles(manifest).map(function(file){
@@ -768,7 +761,7 @@ window.qxAppBadge = (function(){
     var status = document.getElementById('qxAppUpdateStatus');
     if (status) status.textContent = 'আপডেট সম্পন্ন। অ্যাপ চালু হচ্ছে...';
     await Promise.race([controllerChanged, new Promise(function(resolve){ setTimeout(resolve, 10000); })]);
-    window.location.reload();
+    if (!silent) window.location.reload();
   }
 
   async function installAppUpdate(){
@@ -776,8 +769,9 @@ window.qxAppBadge = (function(){
     var status = document.getElementById('qxAppUpdateStatus');
     var manifest = appUpdateState.manifest;
     if (!button || !manifest || !appUpdateState.available) return;
-    if (await qxIsCellularNetwork()) {
-      if (status) status.textContent = 'আপডেট ডাউনলোড করতে মোবাইল ডেটা বন্ধ করে Wi-Fi সংযোগ ব্যবহার করুন।';
+    var bytes = qxIsNativeAndroidApp() ? Number(((manifest.platforms || {}).android || {}).size_bytes) || 0 : updateBytes(manifest);
+    if (!(await qxUpdateAllowed(bytes))) {
+      if (status) status.textContent = 'নেটওয়ার্ক অনুমতি না থাকায় আপডেট শুরু হয়নি।';
       return;
     }
     if (qxIsNativeAndroidApp()) {
@@ -846,7 +840,7 @@ window.qxAppBadge = (function(){
     return qxSwRegistrationPromise;
   };
 
-  // Existing registrations are only read here; the worker script is checked after the user taps Update.
+  // Checking sw.js is tiny; files download only through the network rule.
   if (!qxIsNativeAndroidApp() && 'serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', function(){
       navigator.serviceWorker.getRegistration().then(function(existing){
@@ -854,14 +848,14 @@ window.qxAppBadge = (function(){
       }).then(function(registration){
         appUpdateState.registration = registration;
         checkAppUpdate(registration);
-        if (registration) qxIsCellularNetwork().then(function(cellular){ if(!cellular) registration.update().catch(function(){}); });
+        if (registration) registration.update().catch(function(){});
         if (!registration) return;
         registration.addEventListener('updatefound', function(){
           var installing = registration.installing;
           if (!installing) return;
           installing.addEventListener('statechange', function(){
             if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-              checkAppUpdate(registration).then(function(){ if(appUpdateState.available) openAppUpdatePopup(); });
+              checkAppUpdate(registration);
             }
           });
         });

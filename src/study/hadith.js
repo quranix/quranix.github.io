@@ -399,7 +399,7 @@ window.qxOpenHadithSearch = function(){
   var box=document.createElement('div'); box.className='ac-box';
   box.innerHTML='<div class="ac-head"><span>{{search}} হাদিস খুঁজুন</span><button type="button" id="hsX" aria-label="বন্ধ করুন">{{close}}</button></div>'
     +'<input type="search" id="hsIn" class="qx-page-header-search" placeholder="বিষয়, অনুবাদ, সূত্র বা অধ্যায়ের নাম…" autocomplete="off" aria-label="হাদিস খুঁজুন">'
-    +'<div id="hsOut" style="margin-top:12px;max-height:55vh;overflow-y:auto"></div>';
+    +'<div id="hsOut" style="margin-top:12px;max-height:55vh;overflow-y:auto;overscroll-behavior:contain"></div>';
   ov.appendChild(box); document.body.appendChild(ov);
   var input=box.querySelector('#hsIn'), out=box.querySelector('#hsOut');
   var close=function(){ ov.remove(); };

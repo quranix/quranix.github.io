@@ -174,6 +174,59 @@ function openHelpModal(isFirstTime){
 // [MODAL: Help] end
 
 // [MODAL: Settings] start
+function choiceField(label, options, isSelected, onChange) {
+  const row = mk("div", "set-row set-choice-row");
+  row.appendChild(mk("span", "set-label", label));
+  const control = mk("span", "set-choice-control");
+  const sel = document.createElement("select");
+  sel.className = "set-choice-select";
+  sel.setAttribute("aria-label", label);
+  options.forEach(([val, lbl]) => {
+    const o = document.createElement("option"); o.value = val; o.textContent = lbl;
+    if (isSelected(val)) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.onchange = () => onChange(sel.value);
+  control.appendChild(sel);
+  control.appendChild(mk("span", "ms", "chevron_right"));
+  row.appendChild(control);
+  return row;
+}
+
+const QX_EDITIONS = [
+      ["bn.bengali", "মাওলানা মুহিউদ্দীন খান"],
+      ["bn.zakaria", "ড. আবু বকর মুহাম্মাদ যাকারিয়া"],
+      ["en.sahih", "English · Saheeh International (Online)"],
+      ["en.yusufali", "English · Abdullah Yusuf Ali (Online)"],
+      ["en.asad", "English · Muhammad Asad (Online)"],
+      ["en.pickthall", "English · Marmaduke Pickthall (Offline)"]
+    ];
+
+function applyEdition(val) {
+  currentEdition = val;
+  lsSet("edition", currentEdition);
+  const trans = document.getElementById("transSel");
+  if (trans) { trans.value = currentEdition; trans.dispatchEvent(new Event("change")); }
+}
+
+function applyTafsir(val) {
+  if (typeof tafsirId === "undefined") return;
+  tafsirId = parseInt(val, 10);
+  lsSet("tafsirId", tafsirId);
+  const tafsirMini = document.getElementById("gTafsirMini");
+  const selected = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(x => String(x[0]) === String(val));
+  if (tafsirMini && selected) tafsirMini.textContent = selected[1] + " ›";
+}
+
+/* Picker shown directly in a settings list; saves on change. */
+function pickCard(icon, label, options, current, apply, message, hint) {
+  const row = choiceField(label, options, val => String(val) === String(current), val => { apply(val); showToast(message); });
+  row.classList.add("qx-settings-card", "qx-settings-pick");
+  row.insertBefore(qxSetIco(icon), row.firstChild);
+  row.querySelector(".set-label").appendChild(mk("small", "qx-g-hint", hint));
+  return row;
+}
+
 // [SETTINGS-POPUP: font / translation / tafsir / audio in a separate popup] start
 /* Settings links and More menu open the same dedicated popup (#gridPopupOverlay).
    Keep one renderer for Font, Translation, Tafsir and Audio settings. */
@@ -336,25 +389,6 @@ function qxOpenSettingsPopup(kind) {
     row.appendChild(control);
     return row;
   }
-  function choiceField(label, options, isSelected, onChange) {
-    const row = mk("div", "set-row set-choice-row");
-    row.appendChild(mk("span", "set-label", label));
-    const control = mk("span", "set-choice-control");
-    const sel = document.createElement("select");
-    sel.className = "set-choice-select";
-    sel.setAttribute("aria-label", label);
-    options.forEach(([val, lbl]) => {
-      const o = document.createElement("option"); o.value = val; o.textContent = lbl;
-      if (isSelected(val)) o.selected = true;
-      sel.appendChild(o);
-    });
-    sel.onchange = () => onChange(sel.value);
-    control.appendChild(sel);
-    control.appendChild(mk("span", "ms", "chevron_right"));
-    row.appendChild(control);
-    return row;
-  }
-
   box.innerHTML = "";
   box.classList.remove("wide", "wide-fixed");
   const header = mk("div", "pp-header");
@@ -417,8 +451,8 @@ function qxOpenSettingsPopup(kind) {
     } else {
       const readingLinks = mk("div", "qx-settings-links");
       [
-        qxRow("translate", "অনুবাদ নির্বাচন", "বাংলা ও ইংরেজি অনুবাদ", function(){ window.qxOpenSettingsPopup("translation"); }),
-        qxRow("auto_stories", "তাফসির নির্বাচন", "পছন্দের তাফসির বেছে নিন", function(){ window.qxOpenSettingsPopup("tafsir"); }),
+        pickCard("translate", "অনুবাদ", QX_EDITIONS, draft.edition, applyEdition, "অনুবাদ সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন"),
+        pickCard("auto_stories", "তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), draft.tafsir, applyTafsir, "তাফসির সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন"),
         qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); })
       ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
       section.appendChild(readingLinks);
@@ -450,61 +484,46 @@ function qxOpenSettingsPopup(kind) {
       }
     }
   } else if (kind === "font") {
-    section.appendChild(choiceField("অ্যাপের সাইজ", [
-      ["lite", "বড়"], ["medium", "মাঝারি"], ["small", "ছোট"]
-    ], val => draft.uiSize === val, val => { draft.uiSize = val; }));
-    const arSizePreview = mk("div", "qx-font-preview qx-font-preview-ar");
-    arSizePreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:0 0 12px;font-size:22px;text-align:right;line-height:1.8;transition:font-size .2s, font-family .2s;border:1px solid var(--qx-border, rgba(127,127,127,.15));";
-    arSizePreview.setAttribute("lang","ar"); arSizePreview.setAttribute("dir","rtl");
-    arSizePreview.textContent = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
-    arSizePreview.style.fontSize = draft.fs + "px";
-    arSizePreview.style.fontFamily = draft.arFont;
-    section.appendChild(arSizePreview);
-    section.appendChild(sizeRow("আরবি আকার", () => toBn(draft.fs), () => { draft.fs = Math.max(20, draft.fs - 2); }, () => { draft.fs = Math.min(52, draft.fs + 2); }, "A−", "A+"));
-    const bnSizePreview = mk("div", "qx-font-preview qx-font-preview-bn");
-    bnSizePreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:0 0 12px;font-size:16px;line-height:1.7;transition:font-size .2s, font-family .2s;border:1px solid var(--qx-border, rgba(127,127,127,.15));";
-    bnSizePreview.textContent = "বিসমিল্লাহির রাহমানির রাহিম — নমুনা লেখা";
-    bnSizePreview.style.fontSize = draft.bnFs + "px";
-    bnSizePreview.style.fontFamily = draft.bnFont;
-    section.appendChild(bnSizePreview);
-    section.appendChild(sizeRow("বাংলা আকার", () => toBn(draft.bnFs), () => { draft.bnFs = Math.max(13, draft.bnFs - 1); }, () => { draft.bnFs = Math.min(24, draft.bnFs + 1); }, "অ−", "অ+"));
-    // Arabic font choice with live preview
-    const arFontPreview = mk("div", "qx-font-preview qx-font-preview-ar-choice");
-    arFontPreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:8px 0 16px;font-size:20px;text-align:right;line-height:1.8;border:1px dashed var(--qx-border, rgba(127,127,127,.2));";
-    arFontPreview.setAttribute("lang","ar"); arFontPreview.setAttribute("dir","rtl");
-    arFontPreview.textContent = "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ - ফন্ট প্রিভিউ";
-    arFontPreview.style.fontFamily = draft.arFont;
-    const arFontRow = choiceField("আরবি ফন্ট", AR_FONTS, val => draft.arFont === val, val => { draft.arFont = val; arFontPreview.style.fontFamily = val; arSizePreview.style.fontFamily = val; });
-    section.appendChild(arFontRow);
-    section.appendChild(arFontPreview);
-    // Bangla font choice with live preview
-    const bnFontPreview = mk("div", "qx-font-preview qx-font-preview-bn-choice");
-    bnFontPreview.style.cssText = "padding:12px 14px;border-radius:12px;background:var(--qx-card-bg, rgba(127,127,127,.08));margin:8px 0;font-size:16px;line-height:1.6;border:1px dashed var(--qx-border, rgba(127,127,127,.2));";
-    bnFontPreview.textContent = "আলহামদুলিল্লাহি রাব্বিল আলামিন - বাংলা ফন্ট প্রিভিউ";
-    bnFontPreview.style.fontFamily = draft.bnFont;
-    const bnFontRow = choiceField("বাংলা ফন্ট", BN_FONTS, val => draft.bnFont === val, val => { draft.bnFont = val; bnFontPreview.style.fontFamily = val; bnSizePreview.style.fontFamily = val; });
-    section.appendChild(bnFontRow);
-    section.appendChild(bnFontPreview);
-    // Link slider updates to previews
-    setTimeout(() => {
-      const sliders = section.querySelectorAll("input.qx-font-slider");
-      sliders.forEach(slider => {
-        slider.addEventListener("input", () => {
-          arSizePreview.style.fontSize = draft.fs + "px";
-          bnSizePreview.style.fontSize = draft.bnFs + "px";
-        });
-      });
-    }, 0);
+    /* Sample stays on top; the cards below are rebuilt on reset. */
+    const sample = mk("div", "qx-font-sample");
+    const arText = mk("div", "qx-font-sample-ar", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ");
+    arText.setAttribute("lang","ar"); arText.setAttribute("dir","rtl");
+    const bnText = mk("div", "qx-font-sample-bn", "বিসমিল্লাহির রাহমানির রাহিম — নমুনা লেখা");
+    sample.append(arText, bnText);
+    const cards = mk("div", "qx-font-cards");
+    const paint = () => {
+      arText.style.fontSize = draft.fs + "px"; arText.style.fontFamily = draft.arFont;
+      bnText.style.fontSize = draft.bnFs + "px"; bnText.style.fontFamily = draft.bnFont;
+    };
+    const card = (...rows) => { const c = mk("div", "qx-font-card"); c.append(...rows); return c; };
+    const pick = (label, options, key) => {
+      const row = choiceField(label, options, val => draft[key] === val, val => { draft[key] = val; paint(); });
+      row.classList.add("qx-settings-pick");
+      return row;
+    };
+    const fill = () => {
+      cards.textContent = "";
+      cards.append(
+        card(pick("অ্যাপের সাইজ", [["lite", "বড়"], ["medium", "মাঝারি"], ["small", "ছোট"]], "uiSize")),
+        card(pick("আরবি ফন্ট", AR_FONTS, "arFont"),
+          sizeRow("আরবি আকার", () => toBn(draft.fs), () => { draft.fs = Math.max(20, draft.fs - 2); }, () => { draft.fs = Math.min(52, draft.fs + 2); }, "A−", "A+")),
+        card(pick("বাংলা ফন্ট", BN_FONTS, "bnFont"),
+          sizeRow("বাংলা আকার", () => toBn(draft.bnFs), () => { draft.bnFs = Math.max(13, draft.bnFs - 1); }, () => { draft.bnFs = Math.min(24, draft.bnFs + 1); }, "অ−", "অ+"))
+      );
+      paint();
+    };
+    /* Sliders update the draft first, then this repaints the sample. */
+    cards.addEventListener("input", paint);
+    const reset = mk("button", "switch-btn qx-font-reset", "ডিফল্টে ফেরান"); reset.type = "button";
+    reset.onclick = () => {
+      Object.assign(draft, { uiSize: "small", fs: 30, bnFs: 16, arFont: AR_FONTS[0][0], bnFont: BN_FONTS[0][0] });
+      fill();
+    };
+    fill();
+    section.append(sample, cards, reset);
   } else {
     if (kind === "translation" || kind === "content") {
-      section.appendChild(choiceField("অনুবাদ", [
-        ["bn.bengali", "মাওলানা মুহিউদ্দীন খান"],
-        ["bn.zakaria", "ড. আবু বকর মুহাম্মাদ যাকারিয়া"],
-        ["en.sahih", "English · Saheeh International (Online)"],
-        ["en.yusufali", "English · Abdullah Yusuf Ali (Online)"],
-        ["en.asad", "English · Muhammad Asad (Online)"],
-        ["en.pickthall", "English · Marmaduke Pickthall (Offline)"]
-      ], val => draft.edition === val, val => { draft.edition = val; }));
+      section.appendChild(choiceField("অনুবাদ", QX_EDITIONS, val => draft.edition === val, val => { draft.edition = val; }));
     }
     if (kind === "tafsir" || kind === "content") {
       section.appendChild(choiceField("তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), val => String(draft.tafsir) === String(val), val => { draft.tafsir = val; }));
@@ -565,19 +584,8 @@ function qxOpenSettingsPopup(kind) {
       applyAppPrefs();
       showToast("ফন্ট সেটিংস সংরক্ষণ করা হয়েছে");
     } else {
-      if (kind === "translation" || kind === "content") {
-        currentEdition = draft.edition;
-        lsSet("edition", currentEdition);
-        const trans = document.getElementById("transSel");
-        if (trans) { trans.value = currentEdition; trans.dispatchEvent(new Event("change")); }
-      }
-      if ((kind === "tafsir" || kind === "content") && typeof tafsirId !== "undefined") {
-        tafsirId = parseInt(draft.tafsir, 10);
-        lsSet("tafsirId", tafsirId);
-        const tafsirMini = document.getElementById("gTafsirMini");
-        const selectedTafsir = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(x => String(x[0]) === String(draft.tafsir));
-        if (tafsirMini && selectedTafsir) tafsirMini.textContent = selectedTafsir[1] + " ›";
-      }
+      if (kind === "translation" || kind === "content") applyEdition(draft.edition);
+      if (kind === "tafsir" || kind === "content") applyTafsir(draft.tafsir);
       if (kind === "audio" || kind === "content") {
         currentReciter = draft.reciter;
         lsSet("reciter", currentReciter);
@@ -662,8 +670,8 @@ function openSettingsModal() {
   };
   const fontLink = qxRow("text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", () => openSettingsItem("font"));
   const audioLink = qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", () => openSettingsItem("audio"));
-  const tafsirLink = qxRow("menu_book", "তাফসির পরিবর্তন", "তাফসির নির্বাচন", () => openSettingsItem("tafsir"));
-  const translationLink = qxRow("translate", "অনুবাদ পরিবর্তন", "কুরআনের অনুবাদ নির্বাচন", () => openSettingsItem("translation"));
+  const tafsirLink = pickCard("auto_stories", "তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), typeof tafsirId !== "undefined" ? tafsirId : "", applyTafsir, "তাফসির সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন");
+  const translationLink = pickCard("translate", "অনুবাদ", QX_EDITIONS, currentEdition || "bn.bengali", applyEdition, "অনুবাদ সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন");
   const appearanceLink = qxRow("palette", "রং ও থিম", "থিম ও ডিসপ্লে মোড", () => openSettingsItem("appearance"));
   [fontLink, audioLink, tafsirLink, translationLink, appearanceLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
   settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink, appearanceLink);

@@ -443,49 +443,32 @@ function renderSavedRead(){
   app.appendChild(mk("div", "qx-gh", "হাদিস · " + toBn(keys.length)));
   keys.forEach(function(key){ app.appendChild(qxReadHadithEntry(key, readMap[key], renderSaved)); });
 }
-function qxRenderSavedItems(items, after){
-  const tools = mk("div", "qx-saved-tools");
-  const search = mk("input", "qx-input");
-  search.type = "search"; search.placeholder = "নাম, বিষয় বা পরিচিতি দিয়ে খুঁজুন";
-  search.setAttribute("aria-label", "সংরক্ষিত আইটেম খুঁজুন");
-  const sort = mk("select", "qx-input");
-  sort.setAttribute("aria-label", "তালিকা সাজান");
-  [["new", "নতুন আগে"], ["old", "পুরোনো আগে"], ["name", "নাম অনুযায়ী"]].forEach(function(opt){
-    const o = document.createElement("option"); o.value = opt[0]; o.textContent = opt[1]; sort.appendChild(o);
+/* One sort order for every saved list; chosen from the header button. */
+const QX_SAVED_SORTS = [["new", "নতুন আগে"], ["old", "পুরোনো আগে"], ["name", "নাম অনুযায়ী"]];
+let qxSavedSort = "new";
+window.qxOpenSavedSort = function(){
+  qxSheet("তালিকা সাজান", function(box, close){
+    QX_SAVED_SORTS.forEach(function(opt){
+      const on = opt[0] === qxSavedSort;
+      const b = mk("button", on ? "qx-btn" : "qx-btn ghost", opt[1]); b.type = "button";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.onclick = function(){ close(); qxSavedSort = opt[0]; renderSaved(); };
+      box.appendChild(b);
+    });
   });
-  let query = "";
-  function render(){
-    const q = query.toLocaleLowerCase();
-    const filtered = items.filter(function(it){
-      const sn = it.snap || {};
-      const text = [it.label, it.id, sn.title, sn.book, sn.ref, sn.src, sn.ar, sn.bn, sn.en]
-        .filter(Boolean).join(" ").toLocaleLowerCase();
-      return !q || text.includes(q);
-    });
-    filtered.sort(function(a, b){
-      if (sort.value === "name") {
-        const an = (a.label || (a.snap && a.snap.title) || a.id || "").toLocaleLowerCase();
-        const bn = (b.label || (b.snap && b.snap.title) || b.id || "").toLocaleLowerCase();
-        return an.localeCompare(bn, "bn");
-      }
-      return sort.value === "old" ? a.ts - b.ts : b.ts - a.ts;
-    });
-    list.innerHTML = "";
-    if (!filtered.length) {
-      const empty = mk("div", "qx-empty");
-      empty.innerHTML = "<b>কোনো মিল পাওয়া যায়নি</b><small>অন্য শব্দ দিয়ে খুঁজুন।</small>";
-      list.appendChild(empty);
-      return;
+};
+function qxRenderSavedItems(items, after){
+  const sorted = items.slice().sort(function(a, b){
+    if (qxSavedSort === "name") {
+      const an = (a.label || (a.snap && a.snap.title) || a.id || "").toLocaleLowerCase();
+      const bn = (b.label || (b.snap && b.snap.title) || b.id || "").toLocaleLowerCase();
+      return an.localeCompare(bn, "bn");
     }
-    filtered.forEach(function(it){ list.appendChild(qxSavedEntry(it, after)); });
-  }
-  search.addEventListener("input", function(){ query = search.value.trim(); render(); });
-  sort.addEventListener("change", render);
-  tools.appendChild(search); tools.appendChild(sort);
-  app.appendChild(tools);
+    return qxSavedSort === "old" ? a.ts - b.ts : b.ts - a.ts;
+  });
   const list = mk("div", "qx-saved-results");
+  sorted.forEach(function(it){ list.appendChild(qxSavedEntry(it, after)); });
   app.appendChild(list);
-  render();
 }
 function renderSavedByCategory(){
   let any = false;

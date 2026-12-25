@@ -7,11 +7,6 @@ function renderTopics(){
     all.findIndex(x => x.bn === t.bn && x.ar === t.ar) === i
   );
   const sorted = qxSortTopics(uniqueTopics);
-  const topicHead = document.createElement("div");
-  topicHead.className = "bn";
-  topicHead.style.cssText = "opacity:.7;font-size:11px;font-style:italic;margin:2px 0 8px;text-align:center;";
-  topicHead.textContent = "*প্রতিটা শব্দের সংখ্যা চূড়ান্ত হিসাব নয়।";
-  app.appendChild(topicHead);
   // Sort: on the same row as Grid/List, as an icon button that opens the shared picker.
   const topicHeading = qxListHeading(toBn(uniqueTopics.length) + "টি বিষয়");
   const sortOpts = [["num","নম্বর ক্রম"],["count","সংখ্যা অনুযায়ী"],["pair","জোড়া অনুযায়ী"],["bn","বাংলা বর্ণক্রম"],["imp","গুরুত্ব অনুযায়ী"]];
@@ -55,7 +50,7 @@ function renderTopics(){
   const topicFoot = document.createElement("div");
   topicFoot.className = "bn";
   topicFoot.style.cssText = "opacity:.7;font-size:11px;font-style:italic;margin:12px 0 0;text-align:center;";
-  topicFoot.textContent = "উৎস: Quranic Arabic Corpus (corpus.quran.com) v0.4 | শব্দের ধাতু/Root ধরে গণনা";
+  topicFoot.textContent = "উৎস: Quranic Arabic Corpus (corpus.quran.com) v0.4";
   app.appendChild(topicFoot);
 }
 // [PAGE: Topics] end
@@ -69,11 +64,6 @@ function renderDictPage(){
 function renderDict(){
   window.qxDict150CurrentDetail=null;
   app.innerHTML = "";
-  const head = document.createElement("div");
-  head.className = "bn";
-  head.style.cssText = "opacity:.7;font-size:11px;font-style:italic;margin:2px 0 8px;text-align:center;";
-  head.textContent = "*প্রতিটা শব্দের সংখ্যা চূড়ান্ত হিসাব নয়।";
-  app.appendChild(head);
   // Category chips are now in the sort dropdown, same as the topics tab: [count] [dropdown] [grid/list].
   const dictHeading = qxListHeading(toBn(QX_DICT150.length) + "টি শব্দ");
   const catOpts = [[0, "সব"]].concat(QX_DICT150_CATS.slice(1).map((n, i) => [i + 1, n]));
