@@ -173,6 +173,8 @@ const CITIES = [
 ];
 const PRAYERS = [["fajr","ফজর"],["sunrise","সূর্যোদয়"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
 let loc = lsGet("loc", { n:"ঢাকা", lat:23.8103, lng:90.4125 });
+// Invalidates image callbacks whenever the prayer view is rendered again.
+let qxPrayerHeroImageRequest = 0;
 let asrF = lsGet("asr", 2);
 function fmtTime(d){ if (!d) return "—"; let h = d.getHours(); const m = d.getMinutes(), ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return toBn(String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0")) + " " + ap; }
 function fmtCd(ms){ const s = Math.max(0, Math.floor(ms/1000)); return toBn([Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(v => String(v).padStart(2,"0")).join(":")); }
@@ -479,6 +481,7 @@ function qxPrayerBell(k, label){
 // [PRAYER-BELL] end
 
 function renderPrayer(){
+  const heroImageRequest = ++qxPrayerHeroImageRequest;
   window.qxCdResync = null;
   stopCompass();
   showOther("নামাজ ও কিবলা");
@@ -505,14 +508,40 @@ function renderPrayer(){
   hero.appendChild(cd);
   // The hero colour follows the next prayer (see .hero[data-prayer] in features.css).
   hero.dataset.prayer = nx.k;
-  // Division picture (bundled in the app) with an AI notice; skipped when the division is unknown.
-  const heroPic = loc.div ? getDivisionImage(loc.div) : "";
-  if (heroPic) {
-    hero.classList.add("has-pic");
-    hero.style.setProperty("--qx-hero-pic", 'url("' + new URL(heroPic, document.baseURI).href + '")');
-    hero.appendChild(mk("span", "qx-hero-ai", "AI দিয়ে তৈরি ছবি"));
-  }
+  // Prefer the selected district; use a division image only when no district is selected.
+  // Division images and the Android-bundled district subset are available by relative path.
+  const heroPic = loc.dist ? getDistrictImage(loc.dist) : (loc.div ? getDivisionImage(loc.div) : "");
   app.appendChild(hero);
+  if (heroPic) {
+    const bundledDistrictImages = new Set([
+      "dhaka_lalbagh_fort.webp", "chattogram_port.webp",
+      "rajshahi_puthia_temple_mango_silk.webp", "khulna_sundarbans.webp",
+      "barishal.webp", "sylhet.webp", "rangpur.webp", "mymensingh.webp"
+    ]);
+    const isAndroidNative = !!(
+      window.Capacitor &&
+      typeof window.Capacitor.isNativePlatform === "function" &&
+      window.Capacitor.isNativePlatform() &&
+      typeof window.Capacitor.getPlatform === "function" &&
+      window.Capacitor.getPlatform() === "android"
+    );
+    const isDistrictImage = !!loc.dist;
+    const districtFile = heroPic.slice(heroPic.lastIndexOf("/") + 1);
+    const imagePath = isAndroidNative && isDistrictImage && !bundledDistrictImages.has(districtFile)
+      ? "https://quranix.github.io/" + heroPic
+      : heroPic;
+    const preload = new Image();
+    preload.onload = () => {
+      if (heroImageRequest !== qxPrayerHeroImageRequest || !hero.isConnected) return;
+      hero.classList.add("has-pic");
+      hero.style.setProperty("--qx-hero-pic", 'url("' + new URL(imagePath, document.baseURI).href + '")');
+      hero.appendChild(mk("span", "qx-hero-ai", "AI দিয়ে তৈরি ছবি"));
+    };
+    preload.onerror = () => {
+      // Keep the patterned hero and omit the AI notice when the image is unavailable.
+    };
+    preload.src = new URL(imagePath, document.baseURI).href;
+  }
 
   // Today's times come first; location and calculation settings sit in one collapsible card below them.
   const listHost = mk("section", "qx-pt");
