@@ -89,6 +89,10 @@
       "bytes": 54328
     },
     {
+      "url": "./assets/fonts/quranix-icons.woff2",
+      "bytes": 11048
+    },
+    {
       "url": "./assets/fonts/islamic-icons.ttf",
       "bytes": 74932
     },
@@ -214,7 +218,7 @@
     },
     {
       "url": "./src/quran/ayah-cards.js",
-      "bytes": 25738
+      "bytes": 25913
     },
     {
       "url": "./src/library/backup-restore.js",
@@ -322,7 +326,7 @@
     },
     {
       "url": "./src/prayer-calendar/hijri-calendar.js",
-      "bytes": 15927
+      "bytes": 15926
     },
     {
       "url": "./src/home/dashboard-editor.css",
@@ -370,7 +374,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 30594
+      "bytes": 30595
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -474,7 +478,7 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 20301
+      "bytes": 20814
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -494,7 +498,7 @@
     },
     {
       "url": "./src/styles/tokens.css",
-      "bytes": 11035
+      "bytes": 11215
     },
     {
       "url": "./src/ui/support.css",
@@ -562,7 +566,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23062
+      "bytes": 23102
     },
     {
       "url": "./themes.json",
@@ -577,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12399027,
+  "size_bytes": 12410983,
   "manifest_version": 2,
   "platforms": {
     "browser": {

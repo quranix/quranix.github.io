@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r69';
+const CACHE = 'quranix-v2.0.390-r70';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -80,6 +80,7 @@ const CORE_ASSETS = [
   './src/library/library.css',
   './assets/fonts/material-symbols-rounded-w300.woff2',
   './assets/fonts/islamic-icons.ttf',
+  './assets/fonts/quranix-icons.woff2',
   './assets/fonts/hind-siliguri-400.woff',
   './assets/fonts/noorehuda.ttf',
   './assets/fonts/hind-siliguri-300.woff',
