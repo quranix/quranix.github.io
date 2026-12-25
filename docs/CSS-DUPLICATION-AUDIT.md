@@ -3,14 +3,14 @@
 **Status:** stylesheet inventory refresh করা হয়েছে; full declaration-level duplicate review এখনো অসম্পূর্ণ। Selector match-কে duplicate ধরে কোনো rule মোছা হয়নি।
 
 **Current base:** `main` (2026-12-22)  
-**Runtime scope:** `index.html`-এ load হওয়া ৪৩টি stylesheet।  
-**Repository inventory:** মোট ৪৪টি `.css` file; এর মধ্যে ৪৩টি `index.html`-এ load হয়। বাকি ১টি runtime cascade-এর বাইরে।
+**Runtime scope:** `index.html`-এ load হওয়া ৪৪টি stylesheet।  
+**Repository inventory:** মোট ৪৫টি `.css` file; এর মধ্যে ৪৩টি `index.html`-এ load হয়। বাকি ১টি runtime cascade-এর বাইরে।
 
 ## Current split
 
 - `src/styles/tokens.css` — font ও theme variables
 - `src/styles/base.css`, `base-search.css`, `base-components.css`, `base-responsive.css` — মূল source order বজায় রেখে base UI layers
-- `src/features/shared-ui.css`, `src/features/icon-map.css`, `src/styles/legacy/features-shared-final.css`
+- `src/features/shared-ui.css`, `src/features/icon-map.css`, `src/styles/overrides/shared-ui-refinements.css`
 - `src/prayer-calendar/prayer-times.css`
 - `src/prayer-calendar/hijri-calendar.css`
 - `src/prayer-calendar/tasbih.css`
@@ -21,13 +21,13 @@
 - `src/home/dashboard-editor.css`
 - `src/library/downloads.css`
 - `src/ui/support.css`
-- `src/features/features.css`, `features-shared-final.css`, `features-topic-overrides.css`, `features-final-overrides.css` — মূল source order বজায় রাখা feature/cross-feature layers
+- `src/features/features.css`, `shared-ui-refinements.css`, `feature-ui-overrides.css`, `app-component-overrides.css` — মূল source order বজায় রাখা feature/cross-feature layers
 - `src/features/secondary.css`, `src/quran/quran-reader.css`, `src/ui/picker.css`, `src/prayer-calendar/reminders.css`, `src/settings/settings.css`, `src/library/library.css`
 
 
 ## Latest duplicate scan (2026-12-22)
 
-**CSS split update:** `features.css`-এর শেষের shared-override block (old lines 1476–1533) `features-shared-final.css`-এ সরানো হয়েছে। নতুন ফাইলটি `index.html` ও `sw.js`-এ `features.css`-এর ঠিক পরে রাখা হয়েছে। Duplicate audit-এর selector conclusions বদলায়নি; বর্তমান `main`-এ runtime stylesheet সংখ্যা ৪৩।
+**CSS split update:** `features.css`-এর শেষের shared-override block (old lines 1476–1533) `shared-ui-refinements.css`-এ সরানো হয়েছে। নতুন ফাইলটি `index.html` ও `sw.js`-এ `features.css`-এর ঠিক পরে রাখা হয়েছে। Duplicate audit-এর selector conclusions বদলায়নি; বর্তমান `main`-এ runtime stylesheet সংখ্যা ৪৪।
 
 আগের topic-only scan-এ তিনটি selector-এর declaration context যাচাই করা হয়েছিল। নতুন inventory-তে feature, shared UI, reader, base ও responsive layer-এ আরও বহু cross-file selector match দেখা গেছে। এই নতুন match-গুলো এখনো declaration-level review পায়নি; সেগুলোকে duplicate বা intentional—কোনোটিই ধরে নেওয়া হচ্ছে না।
 
@@ -37,9 +37,9 @@
 | `.qx-ptr` | `dashboard-editor.css`, `secondary.css` | `secondary.css`-এ sidebar-aware horizontal position override করা হয়েছে। |
 | `.dl-btn` | `downloads.css`, `settings.css` | Download button-এর base appearance এবং settings context-এর sizing/layout declarations আলাদা। |
 
-বর্তমান `main` যাচাই: `index.html`-এ ৪৩টি stylesheet load হয়; repository-তে ৪৪টি CSS file আছে। অতএব `surah/surah.css` একমাত্র runtime-এর বাইরে। উপরের তিনটি candidate-এর declaration আবার মিলিয়ে দেখা হয়েছে: `.set-choice-control`-এর ২৮% base-এর ওপর ৩৬% settings override, `.qx-ptr`-এর base positioning-এর ওপর sidebar-aware horizontal offset, এবং `.dl-btn`-এর base appearance-এর ওপর settings-context sizing—তিনটিই intentional cascade; কোনো redundant declaration প্রমাণিত হয়নি।
+বর্তমান refactor branch যাচাই: `index.html`-এ ৪৪টি stylesheet load হয়; repository-তে ৪৫টি CSS file আছে। অতএব `surah/surah.css` একমাত্র runtime-এর বাইরে। উপরের তিনটি candidate-এর declaration আবার মিলিয়ে দেখা হয়েছে: `.set-choice-control`-এর ২৮% base-এর ওপর ৩৬% settings override, `.qx-ptr`-এর base positioning-এর ওপর sidebar-aware horizontal offset, এবং `.dl-btn`-এর base appearance-এর ওপর settings-context sizing—তিনটিই intentional cascade; কোনো redundant declaration প্রমাণিত হয়নি।
 
-আগের scan পূর্ণ inventory ছিল না। বর্তমান inventory-তে `index.html`-এর ৪৩টি stylesheet অন্তর্ভুক্ত; কিন্তু সব repeated selector-এর declaration, specificity, source order এবং nested at-rule context এখনো exhaustively compare করা হয়নি। তাই candidate সংখ্যা duplicate count নয়।
+আগের scan পূর্ণ inventory ছিল না। বর্তমান inventory-তে `index.html`-এর ৪৪টি stylesheet অন্তর্ভুক্ত; কিন্তু সব repeated selector-এর declaration, specificity, source order এবং nested at-rule context এখনো exhaustively compare করা হয়নি। তাই candidate সংখ্যা duplicate count নয়।
 
 ## Next audit
 
