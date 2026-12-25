@@ -540,7 +540,22 @@ function renderPrayer(){
     preload.onerror = () => {
       // Keep the patterned hero and omit the AI notice when the image is unavailable.
     };
-    preload.src = new URL(imagePath, document.baseURI).href;
+    const startHeroImageLoad = () => {
+      if (heroImageRequest !== qxPrayerHeroImageRequest || !hero.isConnected) return;
+      preload.src = new URL(imagePath, document.baseURI).href;
+    };
+    const isOnlineDistrictImage = isDistrictImage && !(isAndroidNative && bundledDistrictImages.has(districtFile));
+    if (isOnlineDistrictImage) {
+      // Online district artwork follows Download Manager settings without ever prompting.
+      if (typeof window.qxHeroImageNetworkAllowed === "function") {
+        Promise.resolve(window.qxHeroImageNetworkAllowed()).then(allowed => {
+          if (allowed) startHeroImageLoad();
+        }).catch(() => {});
+      }
+    } else {
+      // Division artwork and the eight Android-bundled district images are not network-gated.
+      startHeroImageLoad();
+    }
   }
 
   // Today's times come first; location and calculation settings sit in one collapsible card below them.
