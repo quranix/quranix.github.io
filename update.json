@@ -90,7 +90,7 @@
     },
     {
       "url": "./assets/fonts/quranix-icons.woff2",
-      "bytes": 11048
+      "bytes": 20456
     },
     {
       "url": "./assets/fonts/islamic-icons.ttf",
@@ -581,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12602587,
+  "size_bytes": 12611995,
   "manifest_version": 2,
   "platforms": {
     "browser": {
