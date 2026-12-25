@@ -80,10 +80,6 @@ body .audio-bar.with-nav {
     height: calc(20px * var(--qx-scale));
   }
 
-.qx-fa-player {
-    padding: 16px 12px 12px;
-  }
-
 }
 
 @media(max-width:420px){
