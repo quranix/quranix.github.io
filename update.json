@@ -6,7 +6,7 @@
     },
     {
       "url": "./data/district.js",
-      "bytes": 29382
+      "bytes": 34253
     },
     {
       "url": "./data/hadith-data.js",
@@ -238,7 +238,7 @@
     },
     {
       "url": "./src/library/downloads.js",
-      "bytes": 125842
+      "bytes": 126583
     },
     {
       "url": "./src/prayer-calendar/dua.css",
@@ -418,7 +418,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 49244
+      "bytes": 51917
     },
     {
       "url": "./src/prayer-calendar/prayer-tools.css",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12582346,
+  "size_bytes": 12590631,
   "manifest_version": 2,
   "platforms": {
     "browser": {
