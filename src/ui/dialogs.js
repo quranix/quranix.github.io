@@ -8,7 +8,7 @@
   var savedStyles = null;
   var overlaySelector = ".modal-overlay, .qx-doc-overlay, .ac-ov, .sheet-ov, #gridPopupOverlay.open, " +
     ".qx-custom-copy-overlay, .qx-lib-col-modal-overlay, .hijri-info-overlay.open, " +
-    ".qx-picker-overlay.is-sheet, .qfp:not([hidden]), .qx-dm-page.is-open";
+    ".qx-picker-overlay.is-sheet, .qx-district-sheet-ov.open, .qfp:not([hidden]), .qx-dm-page.is-open";
 
   function syncScrollLock(){
     var shouldLock = !!document.querySelector(overlaySelector);
