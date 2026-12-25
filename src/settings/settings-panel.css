@@ -251,7 +251,7 @@ body.inside-page .ayah .no {
   }
 
 body.inside-page .ayah .no > .ayah-number {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
   }
 

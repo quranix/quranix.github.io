@@ -258,7 +258,7 @@
     },
     {
       "url": "./src/styles/legacy/features-final-overrides.css",
-      "bytes": 18109
+      "bytes": 20199
     },
     {
       "url": "./src/styles/legacy/features-hadith-settings-pass.css",
@@ -370,7 +370,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 26366
+      "bytes": 30594
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -398,7 +398,7 @@
     },
     {
       "url": "./src/ui/picker.js",
-      "bytes": 25245
+      "bytes": 25270
     },
     {
       "url": "./data/prayer-learn-data.js",
@@ -554,7 +554,7 @@
     },
     {
       "url": "./src/core/utils.js",
-      "bytes": 36340
+      "bytes": 36426
     },
     {
       "url": "./src/quran/word-by-word.js",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12382469,
+  "size_bytes": 12388898,
   "manifest_version": 2,
   "platforms": {
     "browser": {

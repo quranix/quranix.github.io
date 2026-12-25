@@ -289,19 +289,46 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 
 /* Roadmap: saved highlight cards and compact Quran list heading. */
 .qx-highlight-list { display:flex; flex-direction:column; gap:10px; }
+.qx-highlight-filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.qx-highlight-chip {
+  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 14px;
+  border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill);
+  background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-sm);
+}
+.qx-highlight-chip[aria-pressed="true"] { background:var(--qx-main-color); border-color:var(--qx-main-color); color:var(--qx-on-main); }
 .qx-highlight-entry {
-  display:flex; flex-direction:column; align-items:flex-start; gap:8px;
-  padding:12px 14px 12px 10px; border:1px solid var(--qx-border);
-  border-left:4px solid var(--qx-main-color); border-radius:var(--qx-radius-lg);
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 10px;
+  padding:10px 14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg);
   background:var(--qx-card-bg);
 }
 .qx-highlight-open {
-  width:100%; min-height:96px; padding:10px 8px; border:0;
-  background:transparent; box-shadow:none;
+  display:flex; align-items:center; gap:10px; min-height:44px; padding:0; border:0;
+  background:transparent; color:var(--qx-main-color); font:inherit; text-align:start;
 }
-.qx-highlight-open .qx-row-ic { align-self:flex-start; margin-top:4px; }
-.qx-highlight-open .qx-row-tx { align-self:flex-start; }
-.qx-highlight-delete { min-height:44px; margin-left:14px; }
+.qx-highlight-dot { flex:0 0 auto; width:11px; height:11px; border-radius:50%; background:#facc15; }
+.qx-highlight-dot[data-color="green"] { background:#22c55e; }
+.qx-highlight-dot[data-color="blue"] { background:#3b82f6; }
+.qx-highlight-dot[data-color="pink"] { background:#ec4899; }
+.qx-highlight-delete {
+  min-height:44px; padding:4px 14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill);
+  background:transparent; color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-sm);
+}
+.qx-highlight-ar {
+  grid-column:1 / -1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif; font-size:22px; line-height:2; color:var(--qx-text-color);
+}
+.qx-highlight-ar:empty { display:none; }
+.qx-flash-top, .qx-flash-card { display:flex; flex-direction:column; gap:10px; }
+.qx-flash-top { text-align:center; }
+.qx-flash-meta { grid-column:1 / -1; }
+.qx-flash-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.qx-flash-open { min-height:44px; padding:0; border:0; background:transparent; color:var(--qx-main-color); font:inherit; font-weight:600; text-align:start; }
+.qx-flash-ar { font-family:var(--qx-font-arabic),"Noto Naskh Arabic",serif; font-size:var(--qx-fs-ar); line-height:2.1; text-align:center; }
+.qx-flash-bn { text-align:center; line-height:1.8; }
+.qx-flash-answers { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.qx-flash-answers .qx-flash-hard { margin:0; color:color-mix(in srgb,#ef4444 80%,var(--qx-text-color)); }
+.qx-flash-answers .qx-flash-ok { margin:0; color:color-mix(in srgb,#22c55e 65%,var(--qx-text-color)); }
+.qx-flash-answers[hidden], .qx-flash-card > [hidden] { display:none; }
 .surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(:has(.qx-quick-toggles)) {
   justify-content:flex-start; gap:12px;
 }

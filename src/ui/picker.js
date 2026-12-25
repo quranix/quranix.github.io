@@ -382,7 +382,7 @@
   }
 
   /* Shared surah + ayah picker: two independently scrolling columns.
-     settings: surahs [{ name, count }] in order, surah, ayah, onSelect(surah, ayah), container (optional). Returns { close }. */
+     settings: title, surahs [{ name, count }] in order, surah, ayah, onSelect(surah, ayah), container (optional). Returns { close }. */
   let activeSurahAyah = null;
   function openSurahAyah(settings) {
     const surahs = settings.surahs || [];
@@ -411,7 +411,7 @@
     const close = make("button", "qx-picker-close", "×");
     close.type = "button";
     close.setAttribute("aria-label", "বন্ধ করুন");
-    heading.append(handle, make("strong", "", "আয়াতে যান"), close);
+    heading.append(handle, make("strong", "", settings.title || "আয়াতে যান"), close);
 
     const searchWrap = make("label", "qx-picker-search");
     const searchIcon = make("span", "ms", "search");
