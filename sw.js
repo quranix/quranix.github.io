@@ -69,7 +69,7 @@ const CORE_ASSETS = [
   './src/quran/full-player.css',
   './src/home/home-component-overrides.css',
   './src/styles/overrides/prayer-calendar-tracker-overrides.css',
-  './src/styles/overrides/quran-content-overrides.css',
+  './src/styles/overrides/islamic-content-overrides.css',
   './src/styles/overrides/settings-responsive-overrides.css',
   './src/styles/overrides/shared-ui-refinements.css',
   './src/styles/overrides/feature-ui-overrides.css',
