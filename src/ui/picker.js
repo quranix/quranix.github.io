@@ -382,7 +382,7 @@
   }
 
   /* Shared surah + ayah picker: two independently scrolling columns.
-     settings: title, surahs [{ name, count }] in order, surah, ayah, onSelect(surah, ayah), container (optional). Returns { close }. */
+     settings: title, surahs [{ name, count }] in order, surah, ayah, onSelect(surah, ayah), container (optional), drawer (side panel on wide PC). Returns { close }. */
   let activeSurahAyah = null;
   function openSurahAyah(settings) {
     const surahs = settings.surahs || [];
@@ -398,7 +398,7 @@
       return node;
     };
     const opener = document.activeElement;
-    const overlay = make("div", "qx-picker-overlay is-sheet qx-sa");
+    const overlay = make("div", "qx-picker-overlay is-sheet qx-sa" + (settings.drawer ? " qx-sa-drawer" : ""));
     const panel = make("section", "qx-picker-panel");
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-modal", "true");

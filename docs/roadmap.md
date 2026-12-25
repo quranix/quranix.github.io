@@ -30,8 +30,6 @@
 
 ### P1 — PC ও Mobile responsive
 
-* \[ ] **22. Phase 2 — Quran-এ সূরা list panel:** শুধু মাউসওয়ালা PC ও ≥১২০০px (নতুন breakpoint নয়)। Panel \~২৬০–২৮০px, reader fluid, সর্বোচ্চ \~৭৬০px। এখন reader `#app`-এর content বদলায়; তাই render, Back, audio bar ও APK-র প্রভাব আগে যাচাই করুন। আগে `initQuickJump()`-কে PC-তে surah drawer হিসেবে দেখানোর বিকল্পও বিবেচ্য। ১২০০px-এর নিচে panel নয়।
-
 ### P2 — সিদ্ধান্ত বা পরে
 
 * \[ ] **23. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
@@ -39,7 +37,6 @@
 
 ### সবশেষে — Release metadata
 
-* \[ ] **25. CSS duplication audit — final pass:** ৪৩টি loaded stylesheet-এর remaining selector candidate-গুলো enclosing `@media`/`@supports` context, specificity এবং source order ধরে pairwise যাচাই করা; কেবল context-সহ একই কাজ করা redundant declaration প্রমাণিত হলে consolidate করা। আগের ৩টি intentional override ও base/shared-ui/reader layer-গুলোর override অক্ষত রাখতে হবে। Repo-র `surah/surah.css` runtime ৪৩টির বাইরে।
 * \[ ] **26.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা।
 * \[ ] **27.** Release-এর আগে full static validation চালানো: `npm test` এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization সবশেষে আবার করতে হবে।
 
@@ -138,4 +135,5 @@
 * \[ ] **60. হাইলাইট restore:** চার রঙের হাইলাইট backup নিয়ে restore (ফাইল ও Google Drive) করলে রংসহ ফেরে কি না। PWA ও APK দুটোতেই।
 * \[ ] **61. ফ্ল্যাশকার্ড:** picker দিয়ে যোগ, আরবি ও অর্থ দেখানো, ভুলে যাওয়া কার্ড শেষে একবার ফেরা, আয়াত খুলে Back করলে session চলা, পরের রিভিশনের তারিখ, মোছার popup, offline ও Dark theme। PWA ও APK দুটোতেই।
 * \[ ] **62. Overlay scroll:** প্রতিটি popup ও sheet-এর ভেতরে উপর-নিচের শেষ সীমায় টানলে ও mouse wheel ঘোরালে পেছনের পাতা নড়ে বা refresh হয় কি না, বন্ধ করলে আগের scroll জায়গা থাকে কি না। Android touch, desktop, PWA ও APK।
+* \[ ] **63. PC সূরা drawer:** মাউসওয়ালা PC-তে ≥১২০০px-এ "সূরা ও আয়াতে যান" ডানপাশের drawer হয়ে খোলে কি না; সূরা-আয়াত বাছাই, search, Esc ও বাইরে click, Back, চলমান audio bar। ফোন, ট্যাব ও APK-তে আগের মতো bottom sheet।
 * \[ ] **আপডেট ও download network নিয়ম:** Wi-Fi/মোবাইল/অজানা নেটে তিন setting; মোবাইলে একবার অনুমতি; ব্রাউজার ও PWA নিজে আপডেট; "না" বললে আপডেট বোতাম; APK বোতাম। ব্রাউজার, PWA ও APK-তে দেখুন।

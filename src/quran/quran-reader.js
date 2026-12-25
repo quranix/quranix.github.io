@@ -5,6 +5,8 @@ function initQuickJump(){
   const goBtn = document.getElementById("jumpGo");
   if (!goBtn) return;
   goBtn.onclick = () => window.QXPicker.openSurahAyah({
+    drawer: true,
+    surah: [reading, last].find(r => r && r.t === "s")?.n,
     surahs: surahs.map(s => ({ name: qxSurahBanglaName(s), count: s.numberOfAyahs })),
     onSelect: (surah, ayah) => openSurah(surah, 0, ayah)
   });

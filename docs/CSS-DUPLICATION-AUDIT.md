@@ -1,10 +1,10 @@
 # CSS Duplicate Selector Audit
 
-**Status:** stylesheet inventory refresh করা হয়েছে; full declaration-level duplicate review এখনো অসম্পূর্ণ। Selector match-কে duplicate ধরে কোনো rule মোছা হয়নি।
+**Status:** declaration-level review সম্পূর্ণ (2026-12-25)। একই selector ও context-এ সবসময় override হওয়া ২০টি declaration মোছা হয়েছে।  
 
-**Current base:** `main` (2026-12-22)  
+**Current base:** `main` (2026-12-25)  
 **Runtime scope:** `index.html`-এ load হওয়া ৪৪টি stylesheet।  
-**Repository inventory:** মোট ৪৫টি `.css` file; এর মধ্যে ৪৩টি `index.html`-এ load হয়। বাকি ১টি runtime cascade-এর বাইরে।
+**Repository inventory:** মোট ৪৫টি `.css` file; ৪৪টি `index.html`-এ load হয়, বাকি ১টি (`surah/surah.css`) runtime cascade-এর বাইরে।
 
 ## Current split
 
@@ -41,26 +41,12 @@
 
 আগের scan পূর্ণ inventory ছিল না। বর্তমান inventory-তে `index.html`-এর ৪৪টি stylesheet অন্তর্ভুক্ত; কিন্তু সব repeated selector-এর declaration, specificity, source order এবং nested at-rule context এখনো exhaustively compare করা হয়নি। তাই candidate সংখ্যা duplicate count নয়।
 
-## Next audit
+## Declaration-level review (2026-12-25)
 
-১. বর্তমান ৪৩টি loaded stylesheet-এর selector inventory পুনরায় তৈরি ও সংরক্ষণ করতে হবে।  
-২. একই selector দেখলেই duplicate ধরে মুছবে না; declaration, specificity, state এবং media/supports context তুলনা করতে হবে।  
-৩. কেবল প্রমাণিত redundancy ছোট batch-এ consolidate করতে হবে।  
-৪. প্রতিটি batch-এর পর static validation ও browser/Android visual regression করতে হবে।  
-৫. `surah/surah.css`-এর load/reference status আলাদাভাবে যাচাই করতে হবে; loaded stylesheet-এর count-এ এটি যোগ করা যাবে না।
-
-পুরোনো আট-file scan-এর counts ও line references ইচ্ছাকৃতভাবে এখানে পুনরাবৃত্তি করা হয়নি, কারণ সেগুলো বর্তমান source layout-এ আর নির্ভরযোগ্য নয়।
-
-## Declaration-level review notes
-
-নতুন ৪৩-file runtime scan-এ একই selector একাধিক stylesheet-এ পাওয়া গেলেও অধিকাংশ match আলাদা layer/context-এর কাজ করছে। উদাহরণ:
-
-- **Base → shared UI override:** `body > header`, `.bar`, `.header-tools`, `.item`, `main`, `#app`, `.p3-grid`, `#gridPopupBox`, `.sheet-ov`, `.ac-ov`। Base layout-এর ওপর shared UI layer spacing, width বা alignment বদলায়; এগুলোকে সরাসরি duplicate বলা যাবে না।
-- **Responsive/state override:** `nav`, `nav::before`, `nav::after`, `#controls`, `#gridDropdown`, `.modal-content`, `.sheet-box`, `.ac-box`, `.audio-bar.with-nav`, `body .audio-bar.with-nav`। এগুলোর কিছু viewport বা desktop sidebar অনুযায়ী বদলায়।
-- **Reader/audio shared styling:** `.ayah .ar`, `.ayah .bn`, `.surah-item`, `.quick-jump`, `.qx-fa-controls`, `.qx-fa-search`, `.ww-sheet .ww-ar`, `.ww-sheet .ww-meaning`। Reader ও shared-ui stylesheet-এ typography, wrapping, size বা spacing আলাদা layer-এ আছে।
-- **আগে যাচাইকৃত intentional override:** `.set-choice-control`, `.qx-ptr`, `.dl-btn`—আগের table-এর assessment অপরিবর্তিত।
-
-কিছু match-এ একই declaration পুনরায় আছে (যেমন `.qx-global-search-field > .ms`-এর `flex: 0 0 auto`, এবং Surah metadata badge-এর font-size)। তবে selector-এর enclosing media/supports context ও source-order effect না মিলিয়ে এগুলো consolidate করা নিরাপদ নয়। এই পর্যায়ে কোনো CSS rule মুছিনি।
+- পদ্ধতি: ৪৪টি stylesheet load order-এ parse করে একই selector, property ও `@media`/`@supports` context-এ পরের declaration দিয়ে সবসময় হেরে যাওয়া declaration খোঁজা হয়েছে (`!important` ও fallback value বিবেচনায়)।
+- ফল: `shared-ui.css` ১৬, `hijri-calendar.css` ২, `ayah-audio.css` ১, `feature-ui-overrides.css` ১টি declaration মোছা হয়েছে।
+- যাচাই: ৩২০, ৩৬০, ৩৯০, ৪১২, ৭৬৮ ও ১২৮০px-এ প্রাথমিক DOM-এর নির্বাচিত computed style আগে-পরে একই। Popup, hover ও Android WebView আলাদা করে পরীক্ষা হয়নি।
+- ভিন্ন selector বা ভিন্ন context-এর override-গুলো intentional cascade হিসেবে অক্ষত।
 
 ## Remaining module-boundary review
 

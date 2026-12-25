@@ -1,4 +1,4 @@
-import { access, cp, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, cp, copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,16 +43,27 @@ await copyFile(
   join(output, 'audio', 'surah-audio-manifest.json')
 );
 
-// Remove Hadith and district data from Android bundle
+// Remove Hadith data from Android bundle; keep only the 8 division hero district images
 await rm(join(output, 'data', 'hadith'), {
   recursive: true,
   force: true
 });
 
-await rm(join(output, 'data', 'districts'), {
-  recursive: true,
-  force: true
-});
+const divisionDistrictImages = new Set([
+  'dhaka_lalbagh_fort.webp',
+  'chattogram_port.webp',
+  'rajshahi_puthia_temple_mango_silk.webp',
+  'khulna_sundarbans.webp',
+  'barishal.webp',
+  'sylhet.webp',
+  'rangpur.webp',
+  'mymensingh.webp'
+]);
+for (const name of await readdir(join(output, 'data', 'districts')).catch(() => [])) {
+  if (!divisionDistrictImages.has(name)) {
+    await rm(join(output, 'data', 'districts', name), { recursive: true, force: true });
+  }
+}
 
 // Surah intros are only used to generate the public web pages.
 await rm(join(output, 'data', 'surah-intros.json'), { force: true });

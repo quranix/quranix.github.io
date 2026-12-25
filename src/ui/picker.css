@@ -176,6 +176,7 @@
   width: 100%;
   min-width: 0;
   min-height: 42px;
+  margin: 0;
   padding: 0;
   border: 0;
   outline: 0;
@@ -317,6 +318,16 @@
 .qx-sa-list button { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--qx-text-color, var(--qx-c-ink)); font: inherit; font-size: 16px; text-align: start; cursor: pointer; }
 .qx-sa-list button[hidden] { display: none; }
 .qx-sa-list button.on { background: var(--qx-main-color); color: var(--qx-on-main); }
+/* Wide PC with a mouse: side drawer */
+@media (min-width:1200px) and (hover:hover) and (pointer:fine) {
+  .qx-sa-drawer.is-sheet { align-items: stretch; justify-content: flex-end; }
+  .qx-sa-drawer.is-sheet .qx-picker-panel { width: 360px; height: 100%; max-height: none; border-radius: 22px 0 0 22px; animation: qxSaDrawerIn .2s ease-out; }
+  .qx-sa-drawer.is-sheet .qx-picker-heading .qx-picker-handle { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qx-sa-drawer.is-sheet .qx-picker-panel { animation: none; }
+}
+@keyframes qxSaDrawerIn { from { transform: translateX(100%); } }
 /* Phone on its side: use the full height and put title and search on one row */
 @media (orientation: landscape) and (max-height: 499px) {
   .is-sheet.qx-sa .qx-picker-panel { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 12px; height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px); max-height: none; padding-top: 6px; }
