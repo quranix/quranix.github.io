@@ -69,6 +69,7 @@
   max-width: 720px;
   max-height: 85vh;
   overflow: auto;
+  overscroll-behavior: contain;
   background: var(--qx-card-bg);
   color: var(--qx-text-color);
   border: 1px solid var(--qx-border);

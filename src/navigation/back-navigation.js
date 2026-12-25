@@ -181,7 +181,10 @@ var qxNav={
     try{
       const current=history.state||{};
       const state={qxApp:true,qx:kind,qxDepth:(Number(current.qxDepth)||0)+1,qxPage:this.capturePage()};
+      // The scroll lock reads 0 here, so the browser must not restore the page below an overlay.
+      if(kind==="overlay") history.scrollRestoration="manual";
       history.pushState(state,"");
+      if(kind==="overlay") history.scrollRestoration="auto";
       this.syncFlags(state);
       backPending=false;
       return true;

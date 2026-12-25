@@ -67,7 +67,7 @@
     ".qx-mushaf-sheetwrap.open{visibility:visible;pointer-events:auto;transition:none}",
     ".qx-mushaf-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s ease}",
     ".qx-mushaf-sheetwrap.open .qx-mushaf-backdrop{opacity:1}",
-    ".qx-mushaf-sheet{position:relative;width:100%;max-width:560px;max-height:80%;margin:0 auto;overflow:auto;box-sizing:border-box;padding:0 16px calc(14px + env(safe-area-inset-bottom));background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border);border-bottom:0;border-radius:18px 18px 0 0;transform:translateY(100%);transition:transform .25s ease}",
+    ".qx-mushaf-sheet{position:relative;width:100%;max-width:560px;max-height:80%;margin:0 auto;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:0 16px calc(14px + env(safe-area-inset-bottom));background:var(--qx-card-bg);color:var(--qx-text-color);border:1px solid var(--qx-border);border-bottom:0;border-radius:18px 18px 0 0;transform:translateY(100%);transition:transform .25s ease}",
     ".qx-mushaf-sheetwrap.open .qx-mushaf-sheet{transform:translateY(0)}",
     ".qx-mushaf-sheet.dragging{transition:none}",
     ".qx-mushaf-sheet-head{position:sticky;top:0;z-index:1;padding:8px 0 8px;background:var(--qx-card-bg);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}",
@@ -208,13 +208,17 @@
   /* Large-text mode has no frame, so insets are smaller and the font is larger */
   const MUSHAF_BIG_FIT = { l: .0235, r: .0235, t: .015, b: .015, scale: 1.11, maxFont: 36 };
 
+  /* Short screens (phone on its side): a whole page is too small to read, so fill the width */
+  const MUSHAF_SHORT_SCREEN = 500;
+  function isShortMushafScreen(){ return window.innerHeight < MUSHAF_SHORT_SCREEN && window.innerWidth > window.innerHeight; }
+
   function fitMushafPage(root, viewport){
     if(!root || !viewport) return;
     const style = getComputedStyle(viewport);
     const availableWidth = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const availableHeight = viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     const big = viewport.dataset && viewport.dataset.big === "1";
-    const fitWidth = big || (viewport.dataset && viewport.dataset.fit === "width");
+    const fitWidth = big || isShortMushafScreen() || (viewport.dataset && viewport.dataset.fit === "width");
     const pageWidth = Math.max(1,fitWidth ? Math.min(640,availableWidth) : Math.min(640,availableWidth,availableHeight * 5 / 7));
     const pageHeight = pageWidth * 7 / 5;
     root.style.width = pageWidth + "px";
@@ -922,7 +926,7 @@
       const vs = getComputedStyle(viewport);
       const w = viewport.clientWidth - parseFloat(vs.paddingLeft) - parseFloat(vs.paddingRight);
       const h = viewport.clientHeight - parseFloat(vs.paddingTop) - parseFloat(vs.paddingBottom);
-      fitRow.style.display = h * 5 / 7 < Math.min(640, w) ? "" : "none";
+      fitRow.style.display = !isShortMushafScreen() && h * 5 / 7 < Math.min(640, w) ? "" : "none";
       sheetOpen = true;
       sheet.style.transform = "";
       sheetWrap.classList.add("open");

@@ -14,7 +14,7 @@
     },
     {
       "url": "./src/study/hadith.js",
-      "bytes": 77210
+      "bytes": 77238
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -202,11 +202,11 @@
     },
     {
       "url": "./src/quran/full-player.css",
-      "bytes": 4120
+      "bytes": 4204
     },
     {
       "url": "./src/quran/ayah-audio.js",
-      "bytes": 51113
+      "bytes": 51431
     },
     {
       "url": "./src/quran/full-player.js",
@@ -226,11 +226,11 @@
     },
     {
       "url": "./src/ui/dialogs.js",
-      "bytes": 10672
+      "bytes": 10848
     },
     {
       "url": "./src/study/doqx.js",
-      "bytes": 104358
+      "bytes": 104442
     },
     {
       "url": "./src/library/downloads.css",
@@ -350,7 +350,7 @@
     },
     {
       "url": "./src/library/library.css",
-      "bytes": 15378
+      "bytes": 15406
     },
     {
       "url": "./src/library/library.js",
@@ -366,7 +366,7 @@
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 71639
+      "bytes": 71667
     },
     {
       "url": "./src/library/my-space.js",
@@ -374,7 +374,7 @@
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 16328
+      "bytes": 16550
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -434,7 +434,7 @@
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 53068
+      "bytes": 53100
     },
     {
       "url": "./src/quran/quran-reader.js",
@@ -474,7 +474,7 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 20269
+      "bytes": 20301
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -577,7 +577,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12388835,
+  "size_bytes": 12389867,
   "manifest_version": 2,
   "platforms": {
     "browser": {

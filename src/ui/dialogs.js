@@ -6,7 +6,9 @@
   var locked = false;
   var savedScrollY = 0;
   var savedStyles = null;
-  var overlaySelector = ".modal-overlay, .qx-doc-overlay, .ac-ov, .sheet-ov, #gridPopupOverlay.open";
+  var overlaySelector = ".modal-overlay, .qx-doc-overlay, .ac-ov, .sheet-ov, #gridPopupOverlay.open, " +
+    ".qx-custom-copy-overlay, .qx-lib-col-modal-overlay, .hijri-info-overlay.open, " +
+    ".qx-picker-overlay.is-sheet, .qfp:not([hidden]), .qx-dm-page.is-open";
 
   function syncScrollLock(){
     var shouldLock = !!document.querySelector(overlaySelector);
@@ -42,7 +44,7 @@
   }
 
   var observer = new MutationObserver(syncScrollLock);
-  observer.observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  observer.observe(body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
   syncScrollLock();
 })();
 /* [SCROLL-LOCK-OVERLAYS] end */
