@@ -94,7 +94,7 @@
     },
     {
       "url": "./assets/fonts/islamic-icons.ttf",
-      "bytes": 74932
+      "bytes": 266536
     },
     {
       "url": "./assets/fonts/kalpurush.ttf",
@@ -581,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12410983,
+  "size_bytes": 12602587,
   "manifest_version": 2,
   "platforms": {
     "browser": {
