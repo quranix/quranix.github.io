@@ -131,7 +131,14 @@
     ".qx-mushaf-overlay .qx-mushaf-info-icon{justify-self:center}",
     ".qx-mushaf-overlay .qx-mushaf-info-surah{justify-self:end;justify-content:flex-end;min-width:0}",
     "/* Gap between the page and the footer */",
-    ".qx-mushaf-overlay .qx-mushaf-viewport{padding-bottom:8px}"
+    ".qx-mushaf-overlay .qx-mushaf-viewport{padding-bottom:8px}",
+    "/* Ayah audio */",
+    ".qx-mushaf-aya{border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}",
+    ".qx-mushaf-aya.qx-playing{background:rgba(184,145,58,.28)}",
+    "body.qx-mushaf-open .audio-bar,body.qx-mushaf-open .audio-bar.with-nav{z-index:10001;bottom:env(safe-area-inset-bottom)}",
+    "body.qx-mushaf-open .audio-float{z-index:10001;bottom:calc(110px + env(safe-area-inset-bottom))}",
+    "body.qx-mushaf-open .qx-audio-timer-pop{z-index:10002}",
+    "body.qx-mushaf-open .toast{z-index:10003}"
   ].join("\n");
   document.head.appendChild(style);
 })();
@@ -302,7 +309,57 @@
   }
   function mushafRowCenter(pageIndex, lines, lineIndex){ return lineIndex + 0.5; }
 
-  function makePage(pages, pageIndex, layout, frameTemplate, frameData, surahLabel, indopakFrameTemplates, indopakFrameData){
+  /* Splits lines into ayahs: each numbered end mark closes one. IndoPak 1:1 (basmala) has no number. */
+  function buildAyahSegments(pages){
+    let ordinal = 0, afterHeading = false;
+    const firstPage = [];
+    const parts = pages.map((page,pageIndex) => page.map(raw => {
+      const text = adjustMushafText(raw);
+      if(!text.trim()) return null;
+      if(/^سُورَةُ\s/.test(String(raw))){ afterHeading = true; return null; }
+      const marks = Array.from(text.matchAll(pageIndex === 0 ? /\u06DD[٠-٩]*\S*/g : /\u06DD[٠-٩]+\S*/g));
+      const basmalaHeader = afterHeading && !marks.length && (text.startsWith("بِسْمِ") || text.startsWith("بِّسْمِ"));
+      afterHeading = false;
+      if(basmalaHeader) return null;
+      const list = [];
+      let start = 0;
+      const add = end => {
+        list.push({start,end,ordinal});
+        if(firstPage[ordinal] === undefined) firstPage[ordinal] = pageIndex;
+        start = end;
+      };
+      marks.forEach(mark => { add(mark.index + mark[0].length); ordinal++; });
+      if(text.slice(start).replace(/[۩۞\s]/g,"")) add(text.length);
+      return list;
+    }));
+    return {parts,firstPage,total:ordinal};
+  }
+
+  function fillLine(line, text, parts, sajdaStart, sajdaEnd){
+    const put = (parent, from, to) => {
+      const a = Math.max(from,sajdaStart), b = Math.min(to,sajdaEnd);
+      if(a >= b){ parent.append(text.slice(from,to)); return; }
+      const sajda = document.createElement("span");
+      sajda.className = "qx-mushaf-sajda";
+      sajda.textContent = text.slice(a,b);
+      parent.append(text.slice(from,a),sajda,text.slice(b,to));
+    };
+    let pos = 0;
+    (parts || []).forEach(part => {
+      let start = part.start;
+      while(start < part.end && /\s/.test(text[start])) start++;
+      put(line,pos,start);
+      const span = document.createElement("span");
+      span.className = "qx-mushaf-aya";
+      span.dataset.aya = part.ordinal;
+      put(span,start,part.end);
+      line.appendChild(span);
+      pos = part.end;
+    });
+    put(line,pos,text.length);
+  }
+
+  function makePage(pages, pageIndex, layout, frameTemplate, frameData, surahLabel, indopakFrameTemplates, indopakFrameData, pageParts){
     const page = document.createElement("article");
     const pageLines = pages[pageIndex] || [];
     const firstPageSurah = pageLines.find(line => SURA_LINE.test(String(line || ""))) || "";
@@ -393,15 +450,8 @@
       } else {
         const sajdaMatch = adjustedText.match(SAJDA_PATTERN);
         const sajdaText = sajdaMatch ? sajdaMatch.slice(1).find(Boolean) : "";
-        if(sajdaText){
-          const start = adjustedText.indexOf(sajdaText);
-          const sajda = document.createElement("span");
-          sajda.className = "qx-mushaf-sajda";
-          sajda.textContent = sajdaText;
-          line.append(adjustedText.slice(0,start),sajda,adjustedText.slice(start+sajdaText.length));
-        } else {
-          line.textContent = adjustedText;
-        }
+        const sajdaStart = sajdaText ? adjustedText.indexOf(sajdaText) : -1;
+        fillLine(line,adjustedText,pageParts && pageParts[lineIndex],sajdaStart,sajdaText ? sajdaStart + sajdaText.length : -1);
       }
       page.appendChild(line);
     }
@@ -705,6 +755,7 @@
     up: "M6 15l6-6 6 6",
     down: "M6 9l6 6 6-6",
     sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6",
+    play: "M8 5l11 7-11 7z",
     search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"
   };
 
@@ -738,8 +789,54 @@
     // already-open Quran reader\x27s in-memory reading context when the overlay closes.
     const previousReading = typeof reading !== "undefined" ? reading : null;
 
+    /* ---- Ayah audio ---- */
+    let ayahSegments = null, playingAyah = -1, audioList = null, barObserver = null;
+    function ayahRef(ordinal){
+      let sura = 0, rest = ordinal;
+      while(rest >= Number(mushafMeta.suras[sura].ayas)){ rest -= Number(mushafMeta.suras[sura].ayas); sura++; }
+      return {sura:sura+1,aya:rest+1};
+    }
+    function ayahOrdinal(sura,aya){
+      return mushafMeta.suras.slice(0,sura-1).reduce((sum,item) => sum + Number(item.ayas),0) + aya - 1;
+    }
+    function playSurahFrom(sura,aya){
+      if(!audioList || audioList[0].s.number !== sura || currentPlaylist !== audioList){
+        const meta = mushafMeta.suras[sura-1];
+        const info = (typeof surahs !== "undefined" && surahs && surahs.find(item => item.number === sura)) || {number:sura,englishName:meta.tname};
+        audioList = Array.from({length:Number(meta.ayas)},(_,i) => ({s:info,no:i+1}));
+      }
+      playAyahFromList(audioList,sura,aya);
+    }
+    function playOrdinal(ordinal){
+      if(!mushafMeta || !Number.isInteger(ordinal)) return;
+      const ref = ayahRef(ordinal);
+      playSurahFrom(ref.sura,ref.aya);
+    }
+    function paintAyah(){
+      viewport.querySelectorAll(".qx-mushaf-aya").forEach(el => el.classList.toggle("qx-playing",Number(el.dataset.aya) === playingAyah));
+    }
+    function onAudioAyah(event){
+      const d = event.detail;
+      playingAyah = d && mushafMeta ? ayahOrdinal(d.s,d.a) : -1;
+      // Turn the page only when the playing ayah is not on the open one
+      if(playingAyah >= 0 && ayahSegments && !viewport.querySelector('.qx-mushaf-aya[data-aya="' + playingAyah + '"]')){
+        const page = ayahSegments.firstPage[playingAyah];
+        if(Number.isInteger(page)) showPage(page+1);
+      }
+      paintAyah();
+    }
+    function onListEnded(){
+      const item = currentPlaylist[currentPlayIdx];
+      if(!item || currentPlaylist !== audioList || item.s.number >= 114) return false;
+      playSurahFrom(item.s.number+1,1);
+      return true;
+    }
+
     function closeMushaf(){
       loadSequence++;
+      document.removeEventListener("qx-audio-ayah",onAudioAyah);
+      if(window.qxAudioListEnded === onListEnded) delete window.qxAudioListEnded;
+      if(barObserver) barObserver.disconnect();
       if(window.qxMushafPageApi === showPage) delete window.qxMushafPageApi;
       if(mushafResizeObserver) mushafResizeObserver.disconnect();
       overlay.remove();
@@ -772,7 +869,14 @@
     toolbar.append(layoutSelect);
     header.append(toolbar);
     const settingsBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-header-settings","মুসহাফ সেটিং",MX_ICON.sliders,() => openSheet());
-    header.appendChild(settingsBtn);
+    const playBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-play","পৃষ্ঠার শুরু থেকে শুনুন",MX_ICON.play,() => {
+      const first = viewport.querySelector(".qx-mushaf-aya");
+      if(first) playOrdinal(Number(first.dataset.aya));
+    });
+    const actions = document.createElement("div");
+    actions.className = "qx-mushaf-actions";
+    actions.append(playBtn,settingsBtn);
+    header.appendChild(actions);
 
     const status = document.createElement("p");
     status.className = "qx-mushaf-status";
@@ -1065,7 +1169,8 @@ slider.max = String(pages.length);
       updateInfo(pageNo);
       previous.disabled = pageNo === 1;
       next.disabled = pageNo === pages.length;
-      viewport.replaceChildren(makePage(pages,pageNo-1,layout,madinaFrameTemplates,madinaFrameData,pageSurah[pageNo-1],indopakFrameTemplates,indopakFrameData));
+      viewport.replaceChildren(makePage(pages,pageNo-1,layout,madinaFrameTemplates,madinaFrameData,pageSurah[pageNo-1],indopakFrameTemplates,indopakFrameData,ayahSegments && ayahSegments.parts[pageNo-1]));
+      paintAyah();
       fitMushafPage(viewport.firstElementChild,viewport);
       requestAnimationFrame(() => {
         const page=viewport.firstElementChild;
@@ -1094,6 +1199,7 @@ slider.max = String(pages.length);
       overlay.dataset.layout = layout;
       try { localStorage.setItem("qx_mushaf_layout",layout); } catch(e) {}
       pages = [];
+      ayahSegments = null;
       pageSurah = [];
       madinaFrameTemplates = null;
       madinaFrameData = null;
@@ -1164,6 +1270,9 @@ slider.max = String(pages.length);
         status.textContent = "";
     buildSurahLabels();
         if(layout === "madina15") madinaFrameData = buildMadinaFrameData(pages,madinaMeta);
+        ayahSegments = buildAyahSegments(pages);
+        const current = audioBar.style.display === "block" && currentPlaylist[currentPlayIdx];
+        playingAyah = current ? ayahOrdinal(current.s.number,current.no) : -1;
         const savedPage = Number(localStorage.getItem("qx_mushaf_page")) || 1;
         showPage(savedPage);
       } catch(error){
@@ -1175,7 +1284,26 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
     slider.addEventListener("change",() => showPage(slider.value));
     layoutSelect.addEventListener("change",() => loadLayout(layoutSelect.value));
     infoRow.addEventListener("click",openAyahPicker);
+    /* Long press on an ayah: play from there */
+    let pressTimer = 0, longPressed = false, pressX = 0, pressY = 0;
+    const cancelPress = () => clearTimeout(pressTimer);
+    viewport.addEventListener("pointerdown",event => {
+      cancelPress();
+      longPressed = false;
+      const ayah = event.target.closest(".qx-mushaf-aya");
+      if(!ayah || !event.isPrimary || event.button !== 0) return;
+      pressX = event.clientX; pressY = event.clientY;
+      pressTimer = setTimeout(() => { longPressed = true; playOrdinal(Number(ayah.dataset.aya)); },550);
+    });
+    viewport.addEventListener("pointermove",event => {
+      if(Math.hypot(event.clientX-pressX,event.clientY-pressY) > 10) cancelPress();
+    });
+    viewport.addEventListener("pointerup",cancelPress);
+    viewport.addEventListener("pointercancel",cancelPress);
+    viewport.addEventListener("contextmenu",event => { if(event.target.closest(".qx-mushaf-aya")) event.preventDefault(); });
+
     viewport.addEventListener("click",event => {
+      if(longPressed){ longPressed = false; return; }
       if(!event.target.closest(".qx-mushaf-page")) return;
       overlay.classList.toggle("qx-mushaf-controls-hidden");
     });
@@ -1188,7 +1316,7 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
       touchY = event.touches[0].clientY;
     },{passive:true});
     viewport.addEventListener("touchend",event => {
-      if(touchX === null || !swipeOn) return;
+      if(touchX === null || !swipeOn || longPressed) return;
       const touch = event.changedTouches[0];
       const dx = touch.clientX - touchX;
       const dy = touch.clientY - touchY;
@@ -1213,6 +1341,16 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
     qxStopAutoScrollFrame();
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown",onMushafKeyDown);
+    document.addEventListener("qx-audio-ayah",onAudioAyah);
+    window.qxAudioListEnded = onListEnded;
+    // Keep the page above the player bar (the expanded player may cover it)
+    if(window.ResizeObserver){
+      barObserver = new ResizeObserver(() => {
+        const height = audioBar.offsetHeight;
+        if(height < window.innerHeight * .4) overlay.style.paddingBottom = height ? height + "px" : "";
+      });
+      barObserver.observe(audioBar);
+    }
     closeBtn.focus();
     try {
       layout = String(localStorage.getItem("qx_mushaf_layout") || "").replace(/^"|"$/g, "") === "madina15" ? "madina15" : "indopak15";

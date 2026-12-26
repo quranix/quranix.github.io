@@ -338,7 +338,7 @@ nav .nav-brand, nav .nav-update { display: none; }
   nav button[data-m="quran"].on b { color: inherit; }
   /* Fixed bars start right of the rail and match the page column; no bottom nav, so no nav offset */
   #quranFeatureControls { left: calc(var(--qx-side-w) + env(safe-area-inset-left)); }
-  .audio-bar, .reader-progress, .trk2-bar {
+  .audio-bar, .qx-sa-mini, .reader-progress, .trk2-bar {
     --qx-bar-gap: max(0px, calc((100% - var(--qx-side-w) - env(safe-area-inset-left) - var(--qx-page-w)) / 2));
     left: calc(var(--qx-side-w) + env(safe-area-inset-left) + var(--qx-bar-gap));
     right: var(--qx-bar-gap);

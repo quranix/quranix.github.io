@@ -2290,16 +2290,25 @@ body.qx-audio-open .qx-fa-bar{display:none}
 }
 
 /* Mini player of the full-surah audio, shown on other pages. */
-.qx-sa-mini{--gold:#8a6a22;position:fixed;left:0;right:0;z-index:900;max-width:560px;margin:0 auto;padding:6px 14px 10px;border-radius:20px 20px 0 0;border:1px solid var(--qx-border);background:var(--qx-card-bg);color:var(--qx-text-color)}
-[data-theme="dark"] .qx-sa-mini{--gold:#d9bd86}
+.qx-sa-mini{--qx-audio-gold:#8a6a22;position:fixed;left:0;right:0;z-index:900;background:color-mix(in srgb,var(--qx-main-color) 12%,var(--qx-card-bg));color:var(--qx-text-color);border-top:1px solid var(--qx-border-accent-mid);box-shadow:0 -6px 18px rgba(0,0,0,.18)}
+[data-theme="dark"] .qx-sa-mini{--qx-audio-gold:#d9bd86}
 .qx-sa-mini[hidden]{display:none}
-.qx-sa-mini input{display:block;width:100%;height:14px;margin:0;accent-color:var(--gold)}
-.qx-sa-mini button{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.qx-sa-top,.qx-sa-ctrls{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.qx-sa-top strong{flex:1;text-align:start}
-.qx-sa-mini [data-act="repeat"]{opacity:.55}
-.qx-sa-mini [data-act="repeat"].on{opacity:1;color:var(--gold)}
-.qx-sa-mini [data-act="play"]{width:54px;height:54px;border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 14px color-mix(in srgb,var(--gold) 45%,transparent)}
+.qx-sa-mini .audio-progress-top{height:3px}
+.qx-sa-mini .audio-progress-fill{background:var(--qx-audio-gold)}
+.qx-sa-mini .audio-handle{width:64px;height:22px;margin:0 auto -8px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.qx-sa-mini .audio-handle::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--qx-meta-color);opacity:.5}
+.qx-sa-top,.qx-sa-ctrls{display:flex;align-items:center;width:100%;max-width:720px;margin:0 auto}
+.qx-sa-top{justify-content:space-between;gap:8px;padding:12px 12px 4px}
+.qx-sa-info{flex:1;min-width:0}
+.qx-sa-info b,.qx-sa-info small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.qx-sa-info small{color:var(--qx-meta-color)}
+.qx-sa-mini .audio-top-actions{display:flex;gap:8px}
+.qx-sa-ctrls{justify-content:center;gap:24px;padding:2px 12px 10px}
+.qx-sa-mini .qx-sa-ctrls .qx-center-btn{width:60px;height:60px;flex:none;background:transparent;color:var(--qx-audio-gold);border:2px solid var(--qx-audio-gold);box-shadow:0 0 14px color-mix(in srgb,var(--qx-audio-gold) 45%,transparent)}
+.qx-sa-mini [data-act="repeat"]{color:var(--qx-meta-color);opacity:.6}
+.qx-sa-mini [data-act="repeat"].on{color:var(--qx-audio-gold);opacity:1}
+.qx-sa-mini [data-act="speed"]{font-size:16px}
+@media(max-width:360px){.qx-sa-ctrls{gap:4px;padding-inline:8px}}
 
 
 /* Quran Home navigation uses a compact segmented track. */
