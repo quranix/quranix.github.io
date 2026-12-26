@@ -534,7 +534,7 @@ function renderHadith(){
   if(typeof HADITH_LOCAL_BOOKS !== 'undefined' && typeof renderLocalHadithBooks === 'function'){
     const topTitle = document.createElement('div');
     topTitle.className = 'home-section-title';
-    topTitle.style.marginTop = '8px';
+    topTitle.style.marginTop = '20px';
     topTitle.textContent = 'কুতুবুস সিত্তাহ · ৬টি হাদিসগ্রন্থ';
     bookSection.appendChild(topTitle);
     const topGrid = document.createElement('div');

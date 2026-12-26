@@ -16,33 +16,6 @@ function renderAsma(){
   search.placeholder='৯৯ নাম, অর্থ বা ব্যাখ্যা খুঁজুন…';
   search.setAttribute('aria-label','আল্লাহর নাম, অর্থ বা ব্যাখ্যা খুঁজুন');
 
-  var activeField='all';
-  var categoryButtons=[];
-  var categoryNav=document.createElement('div');
-  categoryNav.className='qx-page-header-categories';
-  categoryNav.setAttribute('aria-label','কোন তথ্যের মধ্যে খুঁজবেন');
-  function addField(key,label){
-    var button=document.createElement('button');
-    button.type='button';
-    button.className='qx-page-category'+(key===activeField?' on':'');
-    button.textContent=label;
-    button.setAttribute('aria-pressed',key===activeField?'true':'false');
-    button.onclick=function(){
-      activeField=key;
-      categoryButtons.forEach(function(entry){
-        var on=entry.key===key;
-        entry.button.classList.toggle('on',on);
-        entry.button.setAttribute('aria-pressed',on?'true':'false');
-      });
-      draw(search.value);
-    };
-    categoryNav.appendChild(button);
-    categoryButtons.push({key:key,button:button});
-  }
-  addField('all','সব');
-  addField('name','নাম');
-  addField('meaning','অর্থ');
-  addField('explanation','ব্যাখ্যা');
 
   var t=asmaToday();
   var top=document.createElement('div');
@@ -54,14 +27,13 @@ function renderAsma(){
   var info=document.createElement('div');
   info.className='trk-mini';
   info.style.textAlign='center';
-  info.textContent='৯৯টি নাম মুখস্থ করো, প্রতিটা নামে ট্যাপ করে অর্থ + কুরআনের রেফারেন্স দেখো। {{star:f}} প্রিয় করো, {{i_tasbih}} জিকির করো।';
+  info.textContent='আল্লাহর ৯৯টি সুন্দর নাম। অর্থ ও কুরআনের রেফারেন্স দেখতে যেকোনো নামে ট্যাপ করুন।';
   appEl.appendChild(info);
 
-  // Search and filters stay within the page content; 99 Names has no dedicated header bar.
+  // Search stays within the page content; 99 Names has no dedicated header bar.
   var toolbar=document.createElement('div');
   toolbar.className='trk-cat';
   toolbar.appendChild(search);
-  toolbar.appendChild(categoryNav);
   appEl.appendChild(toolbar);
 
   var grid=document.createElement('div');
@@ -72,13 +44,7 @@ function renderAsma(){
     grid.innerHTML='';
     var term=String(filter||'').trim().toLocaleLowerCase();
     ASMA_DATA.forEach(function(item,i){
-      var nameText=(item[1]+' '+item[0]).toLocaleLowerCase();
-      var meaningText=String(item[2]||'').toLocaleLowerCase();
-      var explanationText=String(item[4]||'').toLocaleLowerCase();
-      var hay=activeField==='name'?nameText:
-        activeField==='meaning'?meaningText:
-        activeField==='explanation'?explanationText:
-        nameText+' '+meaningText+' '+explanationText;
+      var hay=(item[1]+' '+item[0]+' '+(item[2]||'')+' '+(item[4]||'')).toLocaleLowerCase();
       if(term&&hay.indexOf(term)<0)return;
       var card=document.createElement('div');
       card.className='asma-card'+(favs[i]?' fav':'');

@@ -750,6 +750,43 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     return !!(pageEl && pageEl.classList.contains('is-open'));
   }
 
+  var wideScreen = window.matchMedia('(min-width:900px)');
+
+  // Keep the bottom navigation visible around the page; wide screens keep the app header and sidebar too.
+  function fitPage() {
+    var open = pageIsOpen();
+    var wide = wideScreen.matches && open;
+    document.body.classList.toggle('qx-dm-wide', wide);
+    if (!open) return;
+    document.body.classList.remove('bars-hidden');
+    var header = document.querySelector('body > header');
+    var nav = document.getElementById('nav');
+    // offsetHeight ignores the hide/show transform; a sidebar is tall and takes no space at the bottom.
+    var height = nav ? nav.offsetHeight : 0;
+    pageEl.style.setProperty('--qx-dm-top', (wide && header ? header.offsetHeight : 0) + 'px');
+    pageEl.style.bottom = (height < innerHeight / 2 ? height : 0) + 'px';
+  }
+
+  // Using the header or navigation leaves the download page first; the click then works as usual.
+  document.addEventListener('click', function (event) {
+    if (!pageIsOpen() || !event.target.closest) return;
+    if (!event.target.closest(wideScreen.matches ? 'body > header, #nav' : '#nav')) return;
+    if (event.target.closest('#back')) {
+      event.preventDefault();
+      event.stopPropagation();
+      window.qxDownloadsBack(false);
+      return;
+    }
+    hidePage();
+  }, true);
+
+  window.addEventListener('resize', function () { if (pageIsOpen()) fitPage(); });
+  if (wideScreen.addEventListener) wideScreen.addEventListener('change', function () {
+    if (!pageIsOpen()) return;
+    fitPage();
+    renderDownloadsPopup('refresh');
+  });
+
   function showPage() {
     if (!pageEl) {
       pageEl = document.createElement('div');
@@ -764,6 +801,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       prevBodyOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       try { history.pushState({ qxDm: true }, ''); } catch (error) {}
+      fitPage();
     }
     return pageEl;
   }
@@ -774,6 +812,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     fullAudioRenderToken++;
     pageEl.classList.remove('is-open');
     pageEl.replaceChildren();
+    document.body.classList.remove('qx-dm-wide');
     document.body.style.overflow = prevBodyOverflow;
     currentFolder = null;
     settingsOpen = false;
@@ -1982,6 +2021,136 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       settingsBtn.classList.toggle('is-active', settingsOpen);
     }
 
+    var side = document.createElement('aside');
+    side.className = 'qx-dm-side';
+    var SUGGESTED = [
+      ['mushaf', 'madina-15', 'মাদানি মুসহাফ (৬০৪ পৃষ্ঠা)'],
+      ['translation', 'bn.zakaria', 'বাংলা অনুবাদ · ড. আবু বকর মুহাম্মাদ যাকারিয়া'],
+      ['translation', 'en.pickthall', 'English · Marmaduke Pickthall']
+    ].concat((typeof TAFSIRS !== 'undefined' ? TAFSIRS : []).map(function (item) { return ['tafsir', item[0], item[1]]; }));
+
+    function sideCard(title) {
+      var card = document.createElement('section');
+      card.className = 'qx-dm-card';
+      var head = document.createElement('b');
+      head.textContent = title;
+      card.appendChild(head);
+      return card;
+    }
+
+    async function renderSummary(card) {
+      var totals = { audio: 0, tafsir: 0, mushaf: 0, translation: 0 };
+      var counts = { audio: 0, tafsir: 0, mushaf: 0, translation: 0 };
+      Object.keys(packages).forEach(function (key) {
+        var record = packages[key];
+        if (!record || !record.status || !(record.type in totals)) return;
+        totals[record.type] += Number(record.bytes || 0);
+        counts[record.type]++;
+      });
+      var usage = 0;
+      try {
+        var api = window.qxSurahAudioDownloads;
+        if (api) {
+          var result = await Promise.all([api.getAll(), api.manifest()]);
+          var sizes = new Map(result[1].map(function (item) { return [Number(item.number), Number(item.bytes || 0)]; }));
+          result[0].forEach(function (item) {
+            if (item.status !== 'complete') return;
+            totals.audio += sizes.get(Number(item.number)) || 0;
+            counts.audio++;
+          });
+        }
+        if (navigator.storage && navigator.storage.estimate) usage = Number((await navigator.storage.estimate()).usage || 0);
+      } catch (error) {
+        console.warn('[QX Download Manager] Storage summary failed', error);
+      }
+      if (!card.isConnected) return;
+      var parts = [['audio', 'অডিও'], ['tafsir', 'তাফসির'], ['mushaf', 'মুসহাফ'], ['translation', 'অনুবাদ']].map(function (entry) {
+        return { type: entry[0], name: entry[1], bytes: totals[entry[0]], count: counts[entry[0]] };
+      });
+      var known = parts.reduce(function (sum, part) { return sum + part.bytes; }, 0);
+      parts.push({ type: 'other', name: 'অ্যাপ ও অন্যান্য', bytes: Math.max(0, usage - known), count: 0 });
+      var whole = parts.reduce(function (sum, part) { return sum + part.bytes; }, 0);
+
+      var donut = document.createElement('div');
+      donut.className = 'qx-dm-donut';
+      var angle = 0;
+      var stops = parts.filter(function (part) { return part.bytes; }).map(function (part) {
+        var from = angle;
+        angle += part.bytes / whole * 360;
+        return 'var(--qx-dm-' + part.type + ') ' + from + 'deg ' + angle + 'deg';
+      });
+      if (stops.length) donut.style.background = 'conic-gradient(' + stops.join(',') + ')';
+      var center = document.createElement('span');
+      center.textContent = bytesLabel(whole);
+      donut.appendChild(center);
+
+      var legend = parts.map(function (part) {
+        var row = document.createElement('div');
+        row.className = 'qx-dm-legend';
+        row.style.setProperty('--qx-dm-dot', 'var(--qx-dm-' + part.type + ')');
+        var name = document.createElement('span');
+        name.textContent = part.name;
+        var value = document.createElement('small');
+        value.textContent = (part.bytes ? bytesLabel(part.bytes) : '') +
+          (part.count ? (part.bytes ? ' · ' : '') + bnDigits(part.count) + 'টি' : '') || '—';
+        row.append(name, value);
+        return row;
+      });
+      card.append.apply(card, [donut].concat(legend));
+    }
+
+    function renderSide() {
+      side.replaceChildren();
+      var summary = sideCard('স্টোরেজ ও ডাউনলোড সারাংশ');
+      side.appendChild(summary);
+      renderSummary(summary);
+      var suggested = sideCard('প্রস্তাবিত ডাউনলোড');
+      var list = makeListContainer();
+      SUGGESTED.filter(function (item) {
+        var record = packages[packageKey(item[0], item[1])];
+        return !(record && record.status);
+      }).slice(0, 3).forEach(function (item) {
+        addDownloadChoice(list, item[2], 'ডাউনলোড', item[0], item[1], item[0]);
+      });
+      if (!list.children.length) return;
+      suggested.appendChild(list);
+      side.appendChild(suggested);
+    }
+
+    // Full-surah audio downloads that are running, shown on the main page of wide screens.
+    function renderActiveAudio() {
+      var box = document.createElement('div');
+      content.appendChild(box);
+      var lastSignature = '';
+      var refresh = async function () {
+        var api = window.qxSurahAudioDownloads;
+        if (!api || !box.isConnected || document.hidden) return;
+        try {
+          var active = (await api.getAll()).filter(isActiveStatus);
+          var signature = active.map(function (item) { return item.number + ':' + item.bytesDownloaded + ':' + item.status; }).join();
+          if (!box.isConnected || signature === lastSignature) return;
+          lastSignature = signature;
+          box.replaceChildren();
+          if (!active.length) return;
+          box.appendChild(makeSectionHeader('চলমান অডিও', active.length));
+          active.forEach(function (item) {
+            var meta = window.SURAH_META && window.SURAH_META.find(function (m) { return Number(m.n) === Number(item.number); });
+            var total = Number(item.totalBytes || 0);
+            var state = total ? bnDigits(Math.min(100, Math.round(Number(item.bytesDownloaded || 0) / total * 100))) + '%' : 'ডাউনলোড হচ্ছে';
+            box.appendChild(makeCard('audio', meta ? meta.bn : 'সূরা ' + bnDigits(item.number), state, false, [
+              createButton('বাতিল', async function () {
+                try { await api.remove(item.number); } catch (error) { toast('ডাউনলোড বাতিল করা যায়নি'); }
+                lastSignature = '';
+                refresh();
+              }, 'is-quiet')
+            ]));
+          });
+        } catch (error) {}
+      };
+      refresh();
+      fullAudioPollTimer = window.setInterval(refresh, 1000);
+    }
+
     function renderView() {
       if (pageBody) pageBody.scrollTop = 0;
       updateHeader();
@@ -1990,8 +2159,11 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       storage.style.display = rootView ? '' : 'none';
       search.style.display = rootView ? '' : 'none';
       folders.style.display = (settingsOpen || activeFolder || searching) ? 'none' : '';
+      var wideRoot = wideScreen.matches && rootView && !searching;
+      side.style.display = wideRoot ? '' : 'none';
       if (!settingsOpen && !activeFolder && !searching) renderFoldersUI();
       renderFolderContent();
+      if (wideRoot) renderSide();
     }
 
     function goFolder(key) {
@@ -2474,7 +2646,8 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         renderSettingsPanel();
         return;
       }
-      if (!activeFolder && !search.value.trim()) {
+      var wideRoot = wideScreen.matches && !activeFolder && !search.value.trim();
+      if (!activeFolder && !search.value.trim() && !wideRoot) {
         content.style.display = 'none';
         return;
       }
@@ -2494,8 +2667,11 @@ try{ qxP7DownloadHelpers(); }catch(e){}
           return packages[key] && packages[key].status === 'complete';
         });
         var pending = keys.filter(function (key) {
-          return packages[key] && ['incomplete', 'paused', 'downloading'].includes(packages[key].status);
+          return packages[key] && ['incomplete', 'paused', 'downloading'].includes(packages[key].status) &&
+            // The running package has its own progress card on wide screens.
+            !(wideRoot && activeJob && !activeJob.finished && activeJob.key === key);
         });
+        if (wideRoot) renderActiveAudio();
 
         content.appendChild(makeSectionHeader('ডাউনলোড সম্পন্ন', completed.length));
         completed.forEach(function (key) { addPackageRow(packages[key], key, list); });
@@ -2516,7 +2692,8 @@ try{ qxP7DownloadHelpers(); }catch(e){}
           addDownloadChoice(available, item[1], 'ডাউনলোড', 'tafsir', item[0], 'tafsir');
         });
         content.appendChild(available);
-        if (!available.children.length) availableHeader.remove();
+        // Wide screens show suggestions in the side column instead of this list.
+        if (!available.children.length || wideRoot) { availableHeader.remove(); available.remove(); }
 
         var empty = document.createElement('div');
         empty.id = 'qxEmptyState';
@@ -2635,8 +2812,14 @@ try{ qxP7DownloadHelpers(); }catch(e){}
 
     pageBody = document.createElement('div');
     pageBody.className = 'qx-dm-body';
-    pageBody.append(storage, search, folders, content);
-    shell.append(header, pageBody, progressBox);
+    if (wideScreen.matches) {
+      progressBox.style.margin = '0';
+      pageBody.append(storage, search, folders, progressBox, content, side);
+      shell.append(header, pageBody);
+    } else {
+      pageBody.append(storage, search, folders, content);
+      shell.append(header, pageBody, progressBox);
+    }
     page.replaceChildren(shell);
     renderView();
     pageBody.scrollTop = prevScroll;

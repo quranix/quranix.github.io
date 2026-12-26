@@ -529,8 +529,8 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
     --qx-page-w: calc(760px * var(--qx-scale));
   }
 
-/* Everything except the reading pages (reader, tafsir) uses the screen */
-body:not(.reader-active):not(.qx-tfp-on) {
+/* Everything except the Quran reader and tafsir uses the screen */
+body:not(.reader-active):not(.qx-tfp-on), body:has(#app .ayah.hadith-local) {
     --qx-page-w: calc(1600px * var(--qx-scale));
   }
 

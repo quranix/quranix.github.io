@@ -25,3 +25,21 @@
   color: var(--qx-text-color);
 }
 
+
+/* Download manager on wide screens: under the app header, main column plus side column. */
+.qx-dm-side { display:none; }
+@media (min-width:900px){
+body.qx-dm-wide > header { position:fixed; top:0; left:var(--qx-side-w,0px); right:0; z-index:99001; }
+#qxDmPage { --qx-dm-audio:#e8833a; --qx-dm-tafsir:#8b6fd6; --qx-dm-mushaf:#d9a520; --qx-dm-translation:#3d8fd6; --qx-dm-other:#98a2b3; left:var(--qx-side-w,0px); top:var(--qx-dm-top,0px); }
+#qxDmPage .qx-dm-shell { max-width:calc(1200px * var(--qx-scale)); }
+#qxDmPage .qx-dm-body { display:grid; grid-template-columns:minmax(0,1fr) calc(300px * var(--qx-scale)); grid-auto-rows:max-content; align-content:start; column-gap:20px; }
+#qxDmPage .qx-dm-body > * { grid-column:1; min-width:0; }
+#qxDmPage .qx-file-folders { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#qxDmPage .qx-dm-body > .qx-dm-side { grid-column:2; grid-row:1 / span 20; display:flex; flex-direction:column; gap:12px; }
+.qx-dm-card { display:flex; flex-direction:column; gap:8px; padding:14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); }
+.qx-dm-donut { width:150px; height:150px; margin:4px auto; display:grid; place-items:center; border-radius:50%; background:var(--qx-border); }
+.qx-dm-donut span { width:104px; height:104px; display:grid; place-items:center; border-radius:50%; background:var(--qx-card-bg); font-weight:700; text-align:center; font-size:var(--qx-fs-sm); }
+.qx-dm-legend { display:flex; align-items:center; gap:8px; font-size:var(--qx-fs-sm); }
+.qx-dm-legend::before { content:""; width:9px; height:9px; flex:0 0 9px; border-radius:50%; background:var(--qx-dm-dot); }
+.qx-dm-legend small { margin-left:auto; color:var(--qx-meta-color); }
+}
