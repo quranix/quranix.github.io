@@ -134,9 +134,9 @@
     ".qx-mushaf-overlay .qx-mushaf-viewport{padding-bottom:8px}",
     "/* Ayah audio */",
     ".qx-mushaf-aya{border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}",
-    ".qx-mushaf-aya.qx-playing{background:rgba(184,145,58,.28)}",
-    "body.qx-mushaf-open .audio-bar,body.qx-mushaf-open .audio-bar.with-nav{z-index:10001;bottom:env(safe-area-inset-bottom)}",
-    "body.qx-mushaf-open .audio-float{z-index:10001;bottom:calc(110px + env(safe-area-inset-bottom))}",
+    ".qx-mushaf-aya.qx-playing{background:linear-gradient(rgba(184,145,58,.28),rgba(184,145,58,.28)) center/100% 1.25em no-repeat}",
+    "body.qx-mushaf-open .audio-bar,body.qx-mushaf-open .audio-bar.with-nav{z-index:10001;left:0;right:0;bottom:env(safe-area-inset-bottom)}",
+    "body.qx-mushaf-open .audio-float{z-index:10001;right:calc(28px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}",
     "body.qx-mushaf-open .qx-audio-timer-pop{z-index:10002}",
     "body.qx-mushaf-open .toast{z-index:10003}"
   ].join("\n");

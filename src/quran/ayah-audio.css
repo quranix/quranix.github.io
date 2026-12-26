@@ -90,8 +90,6 @@ body .audio-bar.with-nav {
 /* Mini player: the default quick-control layout. .qx-expanded shows the extra controls. */
 #audioBar{--qx-audio-gold:#8a6a22}
 [data-theme="dark"] #audioBar{--qx-audio-gold:#d9bd86}
-#audioBar .audio-handle{width:64px;height:22px;margin:0 auto -8px;display:grid;place-items:center;touch-action:none;cursor:grab}
-#audioBar .audio-handle::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--qx-meta-color);opacity:.5}
 #audioBar .audio-progress-fill{background:var(--qx-audio-gold)}
 #audioBar #audioSeek::-webkit-slider-thumb{background:var(--qx-audio-gold)}
 #audioBar #audioSeek::-moz-range-thumb{background:var(--qx-audio-gold)}

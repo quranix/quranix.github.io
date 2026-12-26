@@ -981,7 +981,6 @@
     mini.className = 'qx-sa-mini';
     mini.hidden = true;
     mini.innerHTML = '<div class="audio-progress-top"><input type="range" min="0" max="1000" value="0" aria-label="অডিওর অবস্থান"><div class="audio-progress-fill"></div></div>' +
-      '<div class="audio-handle" aria-hidden="true"></div>' +
       '<div class="qx-sa-top"><div class="qx-sa-info"><b></b><small>পূর্ণ সূরা অডিও</small></div><div class="audio-top-actions">' + b('open', 'সূরা প্লেয়ার খুলুন', '', 'keyboard_arrow_up') + b('down', 'ছোট করুন', '', 'keyboard_arrow_down') + '</div></div>' +
       '<div class="qx-sa-ctrls">' + b('repeat', 'সূরা পুনরাবৃত্তি', 'qx-side-btn', 'repeat_one') +
       b('prev', 'আগের সূরা', 'qx-side-btn', 'skip_previous') + b('play', 'চালু বা বিরতি', 'qx-center-btn') + b('next', 'পরের সূরা', 'qx-side-btn', 'skip_next') + b('speed', 'অডিওর গতি', 'qx-side-btn') + '</div>';
@@ -998,14 +997,6 @@
       else if (act === 'next' && number < 114) window.qxPlayFullSurahFromStart(number + 1);
       else if (act === 'repeat') window.qxToggleFullSurahRepeat();
       else if (act === 'speed') { cycleSpeed(); refreshMini(); }
-    });
-    const handle = mini.querySelector('.audio-handle');
-    let dragY = null;
-    handle.addEventListener('pointerdown', e => { dragY = e.clientY; handle.setPointerCapture(e.pointerId); });
-    handle.addEventListener('pointerup', e => {
-      const dy = dragY === null ? 0 : e.clientY - dragY;
-      dragY = null;
-      if (Math.abs(dy) > 30) mini.querySelector('[data-act="' + (dy > 0 ? 'down' : 'open') + '"]').click();
     });
     audio.addEventListener('timeupdate', refreshMini);
   }

@@ -2295,8 +2295,6 @@ body.qx-audio-open .qx-fa-bar{display:none}
 .qx-sa-mini[hidden]{display:none}
 .qx-sa-mini .audio-progress-top{height:3px}
 .qx-sa-mini .audio-progress-fill{background:var(--qx-audio-gold)}
-.qx-sa-mini .audio-handle{width:64px;height:22px;margin:0 auto -8px;display:grid;place-items:center;touch-action:none;cursor:grab}
-.qx-sa-mini .audio-handle::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--qx-meta-color);opacity:.5}
 .qx-sa-top,.qx-sa-ctrls{display:flex;align-items:center;width:100%;max-width:720px;margin:0 auto}
 .qx-sa-top{justify-content:space-between;gap:8px;padding:12px 12px 4px}
 .qx-sa-info{flex:1;min-width:0}

@@ -213,19 +213,7 @@ function qxSetAudioExpanded(open){
 }
 (function(){
   const expand = document.getElementById('audioExpand');
-  const handle = document.getElementById('audioHandle');
   if(expand) expand.onclick = () => qxSetAudioExpanded(true);
-  if(!handle) return;
-  let startY = null;
-  handle.addEventListener('pointerdown', e => { startY = e.clientY; handle.setPointerCapture(e.pointerId); });
-  handle.addEventListener('pointercancel', () => { startY = null; });
-  handle.addEventListener('pointerup', e => {
-    if(startY === null) return;
-    const dy = e.clientY - startY;
-    startY = null;
-    if(dy < -30) qxSetAudioExpanded(true);
-    else if(dy > 30) document.getElementById('audioHide').click();
-  });
 })();
 
 /* Floating button: tap returns to the player, drag onto the × zone stops the audio. */
