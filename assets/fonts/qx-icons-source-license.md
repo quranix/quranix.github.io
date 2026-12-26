@@ -72,3 +72,12 @@ Icons included in `quranix-icons.woff2` that originate outside the original sets
 * `uniE815` (`U+E815`, mapped as `hadith-alt` solid), `uniE857` (`U+E857` / `U+E860`, mapped as `bismillah`), and `uniE862` (`U+E862`, mapped as `hadith-alt` outline) — moved from `islamic-icons.ttf`.
   * Embedded font copyright: `Copyright (C) 2022 by original authors @ fluttericon.com, fontello.com`.
   * These glyphs remain subject to their original authors' license terms.
+
+
+## 4. Qibla and Tasbih Outlines (Claude Chat Session)
+
+Glyphs in `islamic-icons.ttf`: qibla (`U+E854`), tasbih (`U+E84A`).
+Also in `quranix-icons.woff2`: qibla (`U+E00C`), tasbih (`U+E00D`).
+
+* Drawn in December 2026 in a Claude chat session at the owner's direction, based on reference images supplied by the owner.
+* Same **MIT License (Copyright (c) 2026 Quranix)** as section 1. Verify the source of the reference images before redistribution if they came from a third party.
