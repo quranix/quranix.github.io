@@ -1051,7 +1051,7 @@ body.inside-page .ayah .ar {
   max-width: 100%;
 }
 
-body.inside-page .ayah .bn {
+body.inside-page .ayah:not(.hadith-local) .bn {
   max-width: 78ch;
 }
 
