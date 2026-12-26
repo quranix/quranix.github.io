@@ -13,7 +13,7 @@
     ".qx-mushaf-header strong{font-size:var(--qx-fs-lg)}",
     ".qx-mushaf-actions{display:flex;align-items:center;gap:8px}",
     ".qx-mushaf-iconbtn{padding:0;border-radius:50%;color:var(--qx-text-color);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}",
-    ".qx-mushaf-toolbar{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;background:transparent}",
+    ".qx-mushaf-toolbar{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:6px 10px;background:transparent}",
     ".qx-mushaf-toolbar select{flex:1;min-width:0;max-width:260px;min-height:36px;padding:5px 10px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);font:inherit}",
     ".qx-mushaf-pagebox{display:flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);flex:none}",
     ".qx-mushaf-pagebox input{width:46px;min-height:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:center;-moz-appearance:textfield;appearance:textfield}",
@@ -102,7 +102,7 @@
     "/* Header and footer: single-row header, light footer */",
     ".qx-mushaf-header{gap:8px;padding:6px 8px;border-bottom:0;box-shadow:0 1px 0 var(--qx-border)}",
     ".qx-mushaf-header .qx-mushaf-toolbar{flex:1;min-width:0;padding:0;border:0;background:transparent;gap:8px}",
-    ".qx-mushaf-header .qx-mushaf-toolbar select{flex:1;max-width:220px;min-height:40px;border:0;border-radius:999px;background:var(--qx-bg);padding:0 14px;font-size:var(--qx-fs-sm)}",
+    ".qx-mushaf-header .qx-mushaf-toolbar select{flex:0 1 auto;max-width:220px;min-height:40px;border:0;border-radius:999px;background:var(--qx-bg);padding:0 14px;font-size:var(--qx-fs-sm)}",
     ".qx-mushaf-header .qx-mushaf-pagebox{min-height:40px;border:0;border-radius:999px;background:var(--qx-bg);padding:0 12px}",
     ".qx-mushaf-iconbtn{width:40px;height:40px;border:1px solid var(--qx-border);background:var(--qx-bg)}",
     ".qx-mushaf-iconbtn:hover,.qx-mushaf-iconbtn:active{background:var(--qx-card-bg);border-color:var(--qx-border-accent)}",
@@ -137,8 +137,14 @@
     ".qx-mushaf-aya.qx-playing{background:linear-gradient(rgba(184,145,58,.28),rgba(184,145,58,.28)) center/100% 1.25em no-repeat}",
     "body.qx-mushaf-open .audio-bar,body.qx-mushaf-open .audio-bar.with-nav{z-index:10001;left:0;right:0;bottom:env(safe-area-inset-bottom)}",
     "body.qx-mushaf-open .audio-float{z-index:10001;right:calc(28px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}",
+    "body.qx-mushaf-open.qx-mushaf-full .audio-float{bottom:calc(20px + env(safe-area-inset-bottom))}",
     "body.qx-mushaf-open .qx-audio-timer-pop{z-index:10002}",
-    "body.qx-mushaf-open .toast{z-index:10003}"
+    "body.qx-mushaf-open .toast{z-index:10003}",
+    "body.qx-mushaf-open #audioExpand{display:none}",
+    "body.qx-mushaf-open #audioTitle{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "body.qx-mushaf-open #audioBar:not(.qx-expanded){padding-bottom:10px}",
+    /* Search and settings sheets must not be covered; audio keeps playing */
+    "html.qx-picker-open body.qx-mushaf-open .audio-bar,html.qx-picker-open body.qx-mushaf-open .audio-float,body.qx-mushaf-open.qx-mushaf-sheet-open .audio-bar,body.qx-mushaf-open.qx-mushaf-sheet-open .audio-float{visibility:hidden}"
   ].join("\n");
   document.head.appendChild(style);
 })();
@@ -749,13 +755,14 @@
     return svg;
   }
   const MX_ICON = {
-    close: "M6 6l12 12M18 6L6 18",
+    back: "M19 12H5M11 6l-6 6 6 6",
     left: "M15 6l-6 6 6 6",
     right: "M9 6l6 6-6 6",
     up: "M6 15l6-6 6 6",
     down: "M6 9l6 6 6-6",
     sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6",
     play: "M8 5l11 7-11 7z",
+    pause: "M9 5v14M15 5v14",
     search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"
   };
 
@@ -799,12 +806,30 @@
     function ayahOrdinal(sura,aya){
       return mushafMeta.suras.slice(0,sura-1).reduce((sum,item) => sum + Number(item.ayas),0) + aya - 1;
     }
+    function surahInfo(sura){
+      return (typeof surahs !== "undefined" && surahs && surahs.find(item => item.number === sura)) || {number:sura,englishName:mushafMeta.suras[sura-1].tname};
+    }
+    function surahList(sura){
+      const info = surahInfo(sura);
+      audioList = Array.from({length:Number(mushafMeta.suras[sura-1].ayas)},(_,i) => ({s:info,no:i+1}));
+      return audioList;
+    }
+    /* Ayahs of the page holding this ayah (the open page first), for page repeat */
+    function pageList(sura,aya){
+      if(!ayahSegments || !mushafMeta) return null;
+      const target = ayahOrdinal(sura,aya);
+      const has = index => (ayahSegments.parts[index] || []).some(line => (line || []).some(part => part.ordinal === target));
+      const index = has(pageNo-1) ? pageNo-1 : ayahSegments.firstPage[target];
+      if(!Number.isInteger(index)) return null;
+      const ordinals = new Set();
+      ayahSegments.parts[index].forEach(line => (line || []).forEach(part => ordinals.add(part.ordinal)));
+      return Array.from(ordinals).sort((a,b) => a-b).map(ordinal => {
+        const ref = ayahRef(ordinal);
+        return {s:surahInfo(ref.sura),no:ref.aya};
+      });
+    }
     function playSurahFrom(sura,aya){
-      if(!audioList || audioList[0].s.number !== sura || currentPlaylist !== audioList){
-        const meta = mushafMeta.suras[sura-1];
-        const info = (typeof surahs !== "undefined" && surahs && surahs.find(item => item.number === sura)) || {number:sura,englishName:meta.tname};
-        audioList = Array.from({length:Number(meta.ayas)},(_,i) => ({s:info,no:i+1}));
-      }
+      if(!audioList || audioList[0].s.number !== sura || currentPlaylist !== audioList) surahList(sura);
       playAyahFromList(audioList,sura,aya);
     }
     function playOrdinal(ordinal){
@@ -835,13 +860,22 @@
     function closeMushaf(){
       loadSequence++;
       document.removeEventListener("qx-audio-ayah",onAudioAyah);
+      clearTimeout(playIconTimer);
+      playElements.forEach(el => playEvents.forEach(name => el.removeEventListener(name,syncPlayButton)));
       if(window.qxAudioListEnded === onListEnded) delete window.qxAudioListEnded;
+      if(window.qxEndPageRepeat) window.qxEndPageRepeat();
+      delete window.qxMushafRepeat;
+      // Leaving the Mushaf keeps the audio playing, minimised to the floating button
+      if(audioBar.style.display === "block"){
+        qxSetAudioExpanded(false);
+        document.getElementById("audioHide").click();
+      }
       if(barObserver) barObserver.disconnect();
       if(window.qxMushafPageApi === showPage) delete window.qxMushafPageApi;
       if(mushafResizeObserver) mushafResizeObserver.disconnect();
       overlay.remove();
       document.removeEventListener("keydown",onMushafKeyDown);
-      document.body.classList.remove("qx-mushaf-open");
+      document.body.classList.remove("qx-mushaf-open","qx-mushaf-sheet-open","qx-mushaf-full");
       if(document.body.style.overflow === "hidden") document.body.style.overflow = previousBodyOverflow;
       // Keep the Mushaf page in persistent last for Resume, while restoring
       // the underlying Quran reader context for scroll saving and reader controls.
@@ -858,7 +892,7 @@
     /* ---- Header: title, settings, close ---- */
     const header = document.createElement("header");
     header.className = "qx-mushaf-header";
-    const closeBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-close","মুসহাফ বন্ধ করুন",MX_ICON.close,closeMushaf);
+    const closeBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-close","ফিরে যান",MX_ICON.back,closeMushaf);
     header.append(closeBtn);
     const toolbar = document.createElement("div");
     toolbar.className = "qx-mushaf-toolbar";
@@ -870,9 +904,26 @@
     header.append(toolbar);
     const settingsBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-header-settings","মুসহাফ সেটিং",MX_ICON.sliders,() => openSheet());
     const playBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-play","পৃষ্ঠার শুরু থেকে শুনুন",MX_ICON.play,() => {
+      // Pause or resume the loaded ayah; otherwise start from the top of the page
+      const loaded = currentPlayIdx >= 0 && !!audioObj.getAttribute("src");
+      if(isAudioPlaying() || (loaded && viewport.querySelector('.qx-mushaf-aya[data-aya="' + playingAyah + '"]'))){
+        document.getElementById("audioPlayPause").click();
+        return;
+      }
       const first = viewport.querySelector(".qx-mushaf-aya");
       if(first) playOrdinal(Number(first.dataset.aya));
     });
+    function isAudioPlaying(){ return currentPlayIdx >= 0 && !audioObj.paused && !audioObj.ended; }
+    let playIconTimer = 0;
+    const playEvents = ["play","pause","ended","emptied"];
+    const playElements = [audioObj,_nextAudioObj]; // they swap roles between ayahs
+    function paintPlayButton(){
+      const playing = isAudioPlaying();
+      playBtn.querySelector("path").setAttribute("d",playing ? MX_ICON.pause : MX_ICON.play);
+      playBtn.setAttribute("aria-label",playing ? "বিরতি দিন" : "পৃষ্ঠার শুরু থেকে শুনুন");
+    }
+    // Short delay: no flicker in the gap between two ayahs
+    function syncPlayButton(){ clearTimeout(playIconTimer); playIconTimer = setTimeout(paintPlayButton,150); }
     const actions = document.createElement("div");
     actions.className = "qx-mushaf-actions";
     actions.append(playBtn,settingsBtn);
@@ -1034,6 +1085,7 @@
       sheetOpen = true;
       sheet.style.transform = "";
       sheetWrap.classList.add("open");
+      document.body.classList.add("qx-mushaf-sheet-open");
       sheetWrap.setAttribute("aria-hidden","false");
     }
     function closeSheet(){
@@ -1041,6 +1093,7 @@
       sheet.classList.remove("dragging");
       sheet.style.transform = "";
       sheetWrap.classList.remove("open");
+      document.body.classList.remove("qx-mushaf-sheet-open");
       sheetWrap.setAttribute("aria-hidden","true");
     }
     backdrop.addEventListener("click",closeSheet);
@@ -1305,7 +1358,7 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
     viewport.addEventListener("click",event => {
       if(longPressed){ longPressed = false; return; }
       if(!event.target.closest(".qx-mushaf-page")) return;
-      overlay.classList.toggle("qx-mushaf-controls-hidden");
+      document.body.classList.toggle("qx-mushaf-full",overlay.classList.toggle("qx-mushaf-controls-hidden"));
     });
 
     /* Swipe: a rightward drag goes to the next page (right-to-left book order) */
@@ -1343,6 +1396,9 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
     document.addEventListener("keydown",onMushafKeyDown);
     document.addEventListener("qx-audio-ayah",onAudioAyah);
     window.qxAudioListEnded = onListEnded;
+    playElements.forEach(el => playEvents.forEach(name => el.addEventListener(name,syncPlayButton)));
+    paintPlayButton();
+    window.qxMushafRepeat = {pageList,surahList};
     // Keep the page above the player bar (the expanded player may cover it)
     if(window.ResizeObserver){
       barObserver = new ResizeObserver(() => {

@@ -96,7 +96,7 @@
     close.type = "button";
     close.className = "qx-picker-close";
     close.setAttribute("aria-label", "বন্ধ করুন");
-    close.textContent = "×";
+    close.innerHTML = '<span class="ms" aria-hidden="true">close</span>';
     close.addEventListener("click", function () { closePicker(true); });
     heading.appendChild(close);
     panel.appendChild(heading);
@@ -408,7 +408,10 @@
     const heading = make("div", "qx-picker-heading");
     const handle = make("span", "qx-picker-handle");
     handle.setAttribute("aria-hidden", "true");
-    const close = make("button", "qx-picker-close", "×");
+    const close = make("button", "qx-picker-close");
+    const closeIcon = make("span", "ms", "close");
+    closeIcon.setAttribute("aria-hidden", "true");
+    close.appendChild(closeIcon);
     close.type = "button";
     close.setAttribute("aria-label", "বন্ধ করুন");
     heading.append(handle, make("strong", "", settings.title || "আয়াতে যান"), close);

@@ -148,9 +148,6 @@ function qxTfpApplyShow(root){
   root.classList.toggle("no-bn", !qxTfpBn);
   const none = !qxTfpAr && !qxTfpBn;
   root.querySelector('[data-r="verses"]').hidden = none;
-  const btn = root.querySelector('[data-r="toggle"]');
-  btn.textContent = none ? "আরবি ও অনুবাদ দেখান" : "আরবি ও অনুবাদ লুকান";
-  btn.setAttribute("aria-expanded", String(!none));
 }
 function qxTfpSwitchRow(box, text, on, change){
   const row = document.createElement("label");
@@ -195,7 +192,7 @@ function renderTafsirPage(){
   root.className = "qx-tfp" + (qxTfpRoomy ? " is-roomy" : "");
   root.style.setProperty("--qx-tfp-size", qxTfpFont + "px");
   root.innerHTML =
-    '<div class="qx-tfp-head"><button type="button" class="qx-tfp-pick" data-r="meta" aria-haspopup="dialog"></button><span class="qx-tfp-orn" aria-hidden="true">۞</span><button type="button" class="qx-tfp-hide" data-r="toggle"></button></div>' +
+    '<div class="qx-tfp-head"><button type="button" class="qx-tfp-pick" data-r="meta" aria-haspopup="dialog"></button></div>' +
     '<div class="qx-tfp-verses" data-r="verses"></div>' +
     '<section class="qx-tfp-panel"><div class="qx-tfp-panel-head"><span class="qx-tfp-chip" data-r="chip"></span><div class="qx-tfp-acts"><button type="button" class="qx-tfp-act" data-r="copybtn" aria-label="কপি" title="কপি">{{content_copy}}</button><button type="button" class="qx-tfp-act" data-r="sharebtn" aria-label="শেয়ার" title="শেয়ার">{{share}}</button></div></div><div class="qx-tfp-copy" data-r="copy" aria-live="polite"></div></section>' +
     '<div class="qx-tfp-nav"><button type="button" class="qx-btn ghost" data-r="prev">{{chevron_left}} আগের অংশ</button><button type="button" class="qx-btn ghost" data-r="next">পরের অংশ {{chevron_right}}</button></div>' +
@@ -203,10 +200,6 @@ function renderTafsirPage(){
   need().app.appendChild(root);
   if (!qxTfpKeep) { qxTfpAr = true; qxTfpBn = true; }
   qxTfpApplyShow(root);
-  root.querySelector('[data-r="toggle"]').onclick = () => {
-    qxTfpAr = qxTfpBn = !qxTfpAr && !qxTfpBn;
-    qxTfpApplyShow(root);
-  };
 
   const $ = n => root.querySelector('[data-r="' + n + '"]');
   /* Tafsir-local auto scroll: independent from Quran reader state. */
@@ -425,7 +418,7 @@ function renderTafsirPage(){
     const g = list[idx];
     qxTfp = { s: qxTfp.s, a: g[0] };
     need().lsSet("tfpPos", qxTfp);
-    metaEl.textContent = "সূরা " + surahName(qxTfp.s) + " · " + qxTfpRange(g);
+    metaEl.textContent = surahName(qxTfp.s) + " · " + qxTfpRange(g);
     const si = avail.indexOf(qxTfp.s);
     prevBtn.disabled = idx === 0 && si <= 0;
     nextBtn.disabled = idx === list.length - 1 && si >= avail.length - 1;
@@ -458,7 +451,7 @@ function renderTafsirPage(){
     buildSurahList();
     goTo(keep.s, keep.a);
   };
-  const composed = () => metaEl.textContent + " — " + bookName() + "\n\n" + rawText;
+  const composed = () => "সূরা " + metaEl.textContent + " — " + bookName() + "\n\n" + rawText;
   $("copybtn").onclick = () => { if (rawText && typeof need().copyText === "function") need().copyText(composed(), "তাফসির কপি করা হয়েছে"); };
   $("sharebtn").onclick = () => { if (rawText) need().shareTextOrCopy(composed(), "Quranix — তাফসির", "তাফসির কপি করা হয়েছে"); };
 

@@ -91,7 +91,7 @@
   width: min(100%, 600px);
   max-height: 78vh;
   border-radius: 22px 22px 0 0;
-  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  padding: 12px 16px calc(26px + env(safe-area-inset-bottom));
   animation: qxPickerSheetIn .2s ease-out;
 }
 
@@ -151,6 +151,11 @@
   font: inherit;
   font-size: 24px;
   cursor: pointer;
+}
+
+.qx-picker-close .ms {
+  font-size: 20px;
+  line-height: 1;
 }
 
 .qx-picker-search {

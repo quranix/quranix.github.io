@@ -841,6 +841,13 @@
         : null;
       if (token !== requestToken) return;
       if (localSource && localSource.indexOf("blob:") === 0) objectUrl = localSource;
+      clearInterval(audio._qxFadeTimer);
+      if (fadeVolume !== null) {
+        const target = fadeVolume;
+        audio.volume = 0;
+        audio.addEventListener("playing", () => { window.qxFade(audio, target); }, { once: true });
+        fadeVolume = null;
+      }
       audio.src = localSource || url;   // Downloaded local copy first; otherwise stream online.
       loadedSurah = number;
       pendingSeek = resume ? savedPos(number) : 0;
@@ -882,10 +889,32 @@
     }
   }
 
+  let fadeVolume = null;   // set when the next surah should fade in
+  let switchToken = 0;
+  /* Fade out whatever is playing, then stop the ayah audio. Returns false if a newer tap took over. */
+  async function handOver(){
+    const token = ++switchToken;
+    const volume = fadeVolume !== null ? fadeVolume : audio.volume;
+    const ayahWasPlaying = !!window.qxFadeOutAyahAudio && typeof audioObj !== "undefined" && !audioObj.paused;
+    const fullWasPlaying = !audio.paused && !audio.ended;
+    if (ayahWasPlaying) await window.qxFadeOutAyahAudio();
+    else if (fullWasPlaying) await window.qxFade(audio, 0);
+    if (token !== switchToken) return false;
+    if (typeof window.stopAudio === "function") window.stopAudio();
+    if (ayahWasPlaying || fullWasPlaying) { audio.pause(); audio.volume = volume; fadeVolume = volume; }
+    return true;
+  }
+  window.qxFadeOutFullSurah = async function(){
+    const volume = audio.volume;
+    await window.qxFade(audio, 0);
+    audio.pause();
+    audio.volume = volume;
+  };
+
   window.qxPlayFullSurahFromStart = async function(number){
     number = Number(number);
     if (!Number.isInteger(number) || number < 1 || number > 114) return;
-    if (typeof window.stopAudio === "function") window.stopAudio();
+    if (!(await handOver())) return;
     await startSurah(number, false);
   };
 
@@ -909,7 +938,7 @@
     }
 
     // Ayah audio and full-surah audio must not play at the same time.
-    if (typeof window.stopAudio === "function") window.stopAudio();
+    if (!(await handOver())) return;
     await startSurah(number, resume);
   };
 
@@ -919,6 +948,7 @@
     savePosition();
     loadedSurah = 0;
     writeJson(LAST_KEY, null);
+    ++switchToken;
     ++requestToken;
     currentSurah = 0;
     loading = false;

@@ -511,6 +511,9 @@ function playAyahAtIndex(idx){
   currentPlayIdx = idx;
   if(typeof window.qxActivateAyahMediaSession === 'function') window.qxActivateAyahMediaSession();
   const item = currentPlaylist[idx];
+  const fadeIn = _qxFadeIn;
+  _qxFadeIn = false;
+  clearInterval(audioObj._qxFadeTimer);
   const rec = qxAudioDb.reciterNow();
   // Try the offline blob first and revoke the old blob URL
   qxSafeRevokeAudioSrc(audioObj);
@@ -524,7 +527,7 @@ function playAyahAtIndex(idx){
       audioObj.src = remoteUrl;
     }
     audioObj.playbackRate = qxAudioSpeed;
-    audioObj.volume = 1;
+    audioObj.volume = fadeIn ? 0 : 1;
     audioTitle.textContent = `${item.s.englishName} · আয়াত ${toBn(item.no)}`;
     audioReciterLabel.textContent = getReciterName(currentReciter);
     qxAudioBarShow();
@@ -532,6 +535,7 @@ function playAyahAtIndex(idx){
     try{ qxSaveLastAudio(item.s.number, item.no, idx); }catch(e){}
     audioObj.play().then(() => {
       if(token !== _qxPlayToken) return;
+      if(fadeIn) qxFade(audioObj, 1);
       audioPlayPause.textContent = "{{pause}}";
       audioPlayPause.setAttribute("aria-label", "অডিও বিরতি দাও");
       qxPreloadNextAyah();
@@ -546,7 +550,7 @@ function playAyahAtIndex(idx){
     if(token !== _qxPlayToken) return;
     audioObj.src = remoteUrl;
     audioObj.playbackRate = qxAudioSpeed;
-    audioObj.volume = 1;
+    audioObj.volume = fadeIn ? 0 : 1;
     audioTitle.textContent = `${item.s.englishName} · আয়াত ${toBn(item.no)}`;
     audioReciterLabel.textContent = getReciterName(currentReciter);
     qxAudioBarShow();
@@ -554,6 +558,7 @@ function playAyahAtIndex(idx){
     try{ qxSaveLastAudio(item.s.number, item.no, idx); }catch(e){}
     audioObj.play().then(() => {
       if(token !== _qxPlayToken) return;
+      if(fadeIn) qxFade(audioObj, 1);
       audioPlayPause.textContent = "{{pause}}";
       audioPlayPause.setAttribute("aria-label", "অডিও বিরতি দাও");
       qxPreloadNextAyah();
@@ -566,18 +571,55 @@ function playAyahAtIndex(idx){
   });
 }
 
+/* Short volume ramp, used only when one playback replaces another (never between two ayahs). */
+const QX_FADE_MS = 300;
+let _qxFadeIn = false;
+function qxFade(el, to){
+  clearInterval(el._qxFadeTimer);
+  if(el._qxFadeDone) el._qxFadeDone();
+  return new Promise(resolve => {
+    const from = el.volume, start = Date.now();
+    el._qxFadeDone = resolve;
+    // setInterval, not rAF: it must also finish in the background
+    el._qxFadeTimer = setInterval(() => {
+      const t = Math.min(1, (Date.now() - start) / QX_FADE_MS);
+      el.volume = from + (to - from) * t;
+      if(t === 1){ clearInterval(el._qxFadeTimer); el._qxFadeDone = null; resolve(); }
+    }, 30);
+  });
+}
+window.qxFade = qxFade;
+window.qxFadeOutAyahAudio = () => (audioObj.paused || audioObj.ended) ? Promise.resolve() : qxFade(audioObj, 0);
+
 function playAyahFromList(list, targetSurah, targetAyah){
   if (window.qxAutoScroll && window.qxAutoScroll.enabled()) window.qxAutoScroll.setEnabled(false);
   if (currentPlaylist !== list) qxClearAudioRange();   // the range belonged to the previous list
+  // Page repeat stays on: narrow the new list to the ayah's page.
+  if (qxAudioRepeatMode === 1 && window.qxMushafRepeat) list = window.qxMushafRepeat.pageList(targetSurah, targetAyah) || list;
+  const switching = currentPlaylist !== list;
   currentPlaylist = list;
   const idx = list.findIndex(x => x.s.number === targetSurah && x.no === targetAyah);
-  if (idx >= 0) playAyahAtIndex(idx);
+  if (idx < 0) return;
+  const full = window.qxGetFullSurahAudioState && window.qxGetFullSurahAudioState().playing;
+  const ayahPlaying = !audioObj.paused && !audioObj.ended;
+  if (!switching || !(full || ayahPlaying)) { playAyahAtIndex(idx); return; }
+  const token = ++_qxPlayToken;
+  qxClearHandoffTimer();
+  currentPlayIdx = -1;   // the old ayah ending during the fade must not advance the new list
+  (full ? window.qxFadeOutFullSurah() : qxFade(audioObj, 0)).then(() => {
+    if (token !== _qxPlayToken) return;   // Close or a newer request came first
+    try{ audioObj.pause(); }catch(e){}
+    _qxFadeIn = true;
+    playAyahAtIndex(idx);
+  });
 }
 
 function stopAudio(){
   _qxPlayToken++;   // Close: cancel any lookup or play() still on its way
   qxClearHandoffTimer();
   try{ audioObj.pause(); }catch(e){}
+  clearInterval(audioObj._qxFadeTimer);
+  audioObj.volume = 1;
   qxSafeRevokeAudioSrc(audioObj);
   // Also revoke next preloaded if blob
   qxSafeRevokeAudioSrc(_nextAudioObj);
@@ -618,9 +660,11 @@ audioPlayPause.onclick = () => {
 };
 document.getElementById("audioPrev").onclick = () => {
   if (currentPlayIdx > 0) playAyahAtIndex(currentPlayIdx - 1);
+  else if (qxAudioRepeatMode === 1 && currentPlayIdx === 0) playAyahAtIndex(currentPlaylist.length - 1);
 };
 document.getElementById("audioNext").onclick = () => {
   if (currentPlayIdx + 1 < currentPlaylist.length) { playAyahAtIndex(currentPlayIdx + 1); return; }
+  if (qxAudioRepeatMode === 1) { playAyahAtIndex(0); return; }
   if (window.qxAudioListEnded && window.qxAudioListEnded()) return;
   // Last ayah of a surah: go on to the next surah (not for juz or single-ayah lists).
   const first = currentPlaylist[0], last = currentPlaylist[currentPlaylist.length - 1];
@@ -632,8 +676,8 @@ document.getElementById("audioNext").onclick = () => {
   });
 };
 if(audioRepeatBtn){
-  // One tap: off <-> repeat the current ayah.
-  const repeatLabels = { 0: 'পুনরাবৃত্তি বন্ধ', 2: 'বর্তমান আয়াত পুনরাবৃত্তি' };
+  // Off -> one ayah -> one page (Mushaf only) -> off.
+  const repeatLabels = { 0: 'পুনরাবৃত্তি বন্ধ', 1: 'এই পৃষ্ঠা পুনরাবৃত্তি', 2: 'বর্তমান আয়াত পুনরাবৃত্তি' };
   function qxUpdateRepeatButton(){
     const on = qxAudioRepeatMode !== 0;
     audioRepeatBtn.classList.toggle('on', on);
@@ -641,11 +685,36 @@ if(audioRepeatBtn){
     audioRepeatBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     audioRepeatBtn.setAttribute('aria-label', repeatLabels[qxAudioRepeatMode]);
     audioRepeatBtn.title = repeatLabels[qxAudioRepeatMode];
+    const icon = audioRepeatBtn.querySelector('.ms');
+    if(icon) icon.textContent = qxAudioRepeatMode === 1 ? 'repeat' : 'repeat_one';
   }
+  // Swap the playlist under the playing ayah without restarting it.
+  function qxSwapPlaylist(list){
+    const item = currentPlaylist[currentPlayIdx];
+    if(!item || !list) return false;
+    const idx = list.findIndex(x => x.s.number === item.s.number && x.no === item.no);
+    if(idx < 0) return false;
+    qxClearAudioRange();
+    qxClearHandoffTimer();
+    currentPlaylist = list;
+    currentPlayIdx = idx;
+    _nextPreloadedIdx = -1;
+    _nextPreloadedKey = '';
+    qxPreloadNextAyah();
+    return true;
+  }
+  function qxSetRepeatMode(mode){
+    const item = currentPlaylist[currentPlayIdx], scope = window.qxMushafRepeat;
+    if(mode === 1 && !(scope && item && qxSwapPlaylist(scope.pageList(item.s.number, item.no)))) mode = 0;
+    else if(mode !== 1 && qxAudioRepeatMode === 1 && scope && item) qxSwapPlaylist(scope.surahList(item.s.number));
+    qxAudioRepeatMode = mode;
+    qxUpdateRepeatButton();
+  }
+  window.qxEndPageRepeat = () => { if(qxAudioRepeatMode === 1) qxSetRepeatMode(0); };
   qxUpdateRepeatButton();
   audioRepeatBtn.onclick = () => {
-    qxAudioRepeatMode = qxAudioRepeatMode ? 0 : 2;
-    qxUpdateRepeatButton();
+    const next = qxAudioRepeatMode === 0 ? 2 : (qxAudioRepeatMode === 2 && window.qxMushafRepeat ? 1 : 0);
+    qxSetRepeatMode(next);
     qxClickFx(audioRepeatBtn);
   };
 }
@@ -921,7 +990,7 @@ function qxSyncPlayButtons(){
         }
       }catch(e){}
     });
-    aud.addEventListener('waiting',function(){ if(aud===getMain()) status.textContent='অডিও লোড হচ্ছে…'; });
+    aud.addEventListener('waiting',function(){ if(aud===getMain() && !document.body.classList.contains('qx-mushaf-open')) status.textContent='অডিও লোড হচ্ছে…'; });  // the line would resize the Mushaf page
     aud.addEventListener('playing',function(){
       if(aud!==getMain()) return;
       status.textContent='';
