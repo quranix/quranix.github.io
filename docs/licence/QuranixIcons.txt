@@ -1,0 +1,35 @@
+QuranixIcons (assets/fonts/quranix-icons.woff2)
+
+This font mixes glyphs from different sources. The licence below covers ONLY
+the glyphs listed in section 1, not the whole font file.
+
+1. Quranix icons - GPL-3.0
+Copyright (C) 2026 Quranix
+Licensed under the GNU General Public License v3.0. Full text: ../../LICENSE
+
+  U+E002, U+E102  lailatul-miraj (outline, fill)
+  U+E003, U+E103  eid-ul-fitr (outline, fill)
+  U+E004, U+E104  shab-e-barat (outline, fill)
+  U+E005, U+E105  ashura (outline, fill)
+  U+E006, U+E106  reading-progress (outline, fill)
+  U+E007, U+E107  reading-history (outline, fill)
+  U+E008          calendar
+  U+E009          font-size
+  U+E00A          stats
+  U+E00C          qibla
+  U+E00D          tasbih
+
+Drawn with AI tools at the project owner's direction. qibla, tasbih and the
+calendar/font-size/stats drafts used reference images or SVGs from the owner.
+
+2. Source not yet verified - NOT covered by section 1
+  U+E001          hadith (traced from a supplied image)
+  U+E101          hadith-fill (check whether it derives from the same image)
+  U+E00B, U+E10B  qadr (derived from a supplied qadr.svg)
+
+3. Third-party glyphs - NOT covered by section 1
+  U+E815, U+E862            hadith alternates
+  U+E857, U+E860            bismillah (used by the surah banner)
+Moved from an earlier islamic-icons.ttf build whose notice read:
+"Copyright (C) 2022 by original authors @ fluttericon.com, fontello.com".
+The individual authors and licences are not yet identified.

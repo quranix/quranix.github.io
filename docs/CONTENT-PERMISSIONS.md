@@ -33,6 +33,7 @@
 | Kalpurush | `assets/fonts/kalpurush.ttf` (মূল, অপরিবর্তিত TTF) | Tanbin Islam Siyam, OmicronLab (OFL 1.1, Reserved Font Name "Kalpurush") | ✅ | `OFL-Kalpurush.txt` |
 | Material Symbols | `assets/fonts/` | Google (Apache-2.0) | ✅ | `LICENSE-Apache-2.0.txt` |
 | islamic-icons (পূর্ণ upstream font) | `assets/fonts/islamic-icons.ttf` | Ramazan Erbasaran (BSD-2-Clause), কিছু আইকন Nureddin Haji-র Islamicons (MIT) | ✅ | `IslamicIcons-BSD-2-Clause.txt`, `Islamicons-MIT.txt`; উৎস: erbasaran/flutter_islamic_icons |
+| QuranixIcons | `assets/fonts/quranix-icons.woff2` | Quranix (GPL-3.0); হাদিস ও কদর যাচাই বাকি; বিসমিল্লাহসহ কিছু glyph অন্যের | ⚠️ | `QuranixIcons.txt` |
 
 ## C. Audio ও ছবি
 
