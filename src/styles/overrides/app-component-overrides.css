@@ -123,7 +123,8 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 
 /* ---------- Shared UI overrides (header, nav, audio bar, buttons, focus, modals) ---------- */
 
-.audio-bar .audio-top-actions button {
+.audio-bar .audio-top-actions button,
+.qx-sa-mini .audio-top-actions button {
   width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;
   display:grid;place-items:center;padding:0;line-height:1;
   border-radius:50%;box-sizing:border-box;
