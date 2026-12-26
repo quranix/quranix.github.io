@@ -480,6 +480,15 @@ function qxPrayerBell(k, label){
 }
 // [PRAYER-BELL] end
 
+function qxSetPrayerSubTab(nextTab){
+  if (!["learn", "times", "qibla", "alerts"].includes(nextTab) || nextTab === prayerSubTab) return;
+  if (!window.qxRestoringBack && window.qxNav && typeof window.qxNav.pushEntry === "function") {
+    window.qxNav.pushEntry("subpage");
+  }
+  prayerSubTab = nextTab;
+  renderPrayer();
+}
+
 function renderPrayer(){
   const heroImageRequest = ++qxPrayerHeroImageRequest;
   window.qxCdResync = null;
@@ -489,7 +498,7 @@ function renderPrayer(){
   const subTabs = mk("div", "p3-tabs");
   [["learn","{{i_learn}} শিক্ষা"],["times","{{i_mosque}} সময়"],["alerts","{{notifications_active}} রিমাইন্ডার"]].forEach(([k, label]) => {
     const b = mk("button", prayerSubTab === k ? "on" : "", label);
-    b.onclick = () => { prayerSubTab = k; renderPrayer(); };
+    b.onclick = () => qxSetPrayerSubTab(k);
     subTabs.appendChild(b);
   });
   app.appendChild(subTabs);
@@ -591,7 +600,7 @@ function renderPrayer(){
   app.appendChild(cfgCard);
   const qiblaGo = mk("button", "qx-pt-qibla"); qiblaGo.type = "button";
   qiblaGo.innerHTML = qxIco("explore") + "<span>কিবলার দিক দেখুন</span>" + qxIco("chevron_right");
-  qiblaGo.onclick = () => { prayerSubTab = "qibla"; renderPrayer(); };
+  qiblaGo.onclick = () => qxSetPrayerSubTab("qibla");
   app.appendChild(qiblaGo);
 
   // Location & Asr method row
