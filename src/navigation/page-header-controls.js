@@ -239,51 +239,24 @@
     });
   })();
 
-  // Ramadan: calendar and suhoor/iftar schedule (separate views).
+  // Ramadan: one popup with the calendar and suhoor/iftar times.
   function openRamadanCalendarView(){
-    const cal = document.querySelector("#app .qx-rm-calendar");
-    if (!cal) { showToast("রমজান ক্যালেন্ডার পাওয়া যায়নি"); return; }
-    if (typeof window.qxSheet !== "function") { scrollToElement(cal); return; }
     window.qxSheet("রমজান ক্যালেন্ডার", function(box, close){
       const wrap = document.createElement("div");
       wrap.style.cssText = "max-height:70vh;overflow-y:auto;";
-      const clone = cal.cloneNode(true);
-      clone.style.display = "block";
-      // Remove duplicate IDs to avoid conflicts
-      clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
-      wrap.appendChild(clone);
-      const note = document.createElement("p");
-      note.className = "qx-g-hint";
-      note.textContent = "ক্যালেন্ডার আলাদা ভিউতে দেখানো হচ্ছে। মূল পেজে স্ক্রল না করে এখানেই দেখুন।";
-      wrap.appendChild(note);
+      wrap.appendChild(qxBuildRamadanCalendar(close));
       box.appendChild(wrap);
+      // Bring today's row to the top once the sheet is on screen.
+      setTimeout(function(){
+        const row = wrap.querySelector(".qx-rm-day.today");
+        if (!row) return;
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        wrap.scrollBy({ top: row.getBoundingClientRect().top - wrap.getBoundingClientRect().top, behavior: calm ? "auto" : "smooth" });
+      }, 250);
     });
   }
-  function openRamadanTimesView(){
-    const times = document.querySelector("#app .qx-rm-days");
-    const alt = document.querySelector("#app .qx-rm-times") || document.querySelector("#app .qx-rm-schedule");
-    const target = times || alt;
-    if (!target) { showToast("সেহরি ও ইফতারের সময়সূচি পাওয়া যায়নি"); return; }
-    if (typeof window.qxSheet !== "function") { scrollToElement(target); return; }
-    window.qxSheet("সেহরি ও ইফতার সময়সূচি", function(box, close){
-      const wrap = document.createElement("div");
-      wrap.style.cssText = "max-height:70vh;overflow-y:auto;";
-      const clone = target.cloneNode(true);
-      clone.style.display = "block";
-      clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
-      wrap.appendChild(clone);
-      const info = document.createElement("div");
-      info.style.cssText = "margin-top:12px;padding:10px;border-radius:10px;background:var(--qx-card-bg);";
-      info.innerHTML = "<b>আজকের সময়</b><br><small class='qx-g-hint'>স্থানীয় সময় অনুযায়ী সেহরি ও ইফতার</small>";
-      wrap.appendChild(info);
-      box.appendChild(wrap);
-    });
-  }
-  makeButton("qxHeaderRamadanCalendarBtn", "i_ramadan", "রমজান ক্যালেন্ডার", "রমজান ক্যালেন্ডার - আলাদা ভিউ", function(){
+  makeButton("qxHeaderRamadanCalendarBtn", "i_ramadan", "রমজান ক্যালেন্ডার", "রমজান ক্যালেন্ডার - সেহরি ও ইফতার", function(){
     openRamadanCalendarView();
-  });
-  makeButton("qxHeaderRamadanTimesBtn", "schedule", "সেহরি ও ইফতারের সময়", "সেহরি ও ইফতার - আলাদা ভিউ", function(){
-    openRamadanTimesView();
   });
 
   makeButton("qxHeaderTrackerCalendarBtn", "today", "ক্যালেন্ডার", "তারিখ বাছাই করুন", function(){
@@ -353,9 +326,8 @@
       buttons.qxHeaderTasbihSettingsBtn.hidden = false;
     } else if (activeMode === "hadith" && hasPageElement(".qx-hadith-headerbar")) {
       if (buttons.qxHeaderHadithGradeBtn) buttons.qxHeaderHadithGradeBtn.hidden = false;
-    } else if (activeMode === "ramadan" && hasPageElement(".qx-rm-calendar")) {
+    } else if (activeMode === "ramadan" && hasPageElement(".qx-ramadan-page")) {
       buttons.qxHeaderRamadanCalendarBtn.hidden = false;
-      buttons.qxHeaderRamadanTimesBtn.hidden = false;
     } else if (activeMode === "tracker" && hasPageElement(".trk-head")) {
       buttons.qxHeaderTrackerCalendarBtn.hidden = false;
     } else if (activeMode === "dict" && hasPageElement(".qx-topic-sort")) {

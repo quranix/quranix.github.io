@@ -262,7 +262,7 @@
     },
     {
       "url": "./src/styles/overrides/app-component-overrides.css",
-      "bytes": 20299
+      "bytes": 20363
     },
     {
       "url": "./src/styles/overrides/settings-responsive-overrides.css",
@@ -286,7 +286,7 @@
     },
     {
       "url": "./src/features/features.css",
-      "bytes": 13394
+      "bytes": 13317
     },
     {
       "url": "./src/features/icon-map.css",
@@ -326,7 +326,7 @@
     },
     {
       "url": "./src/prayer-calendar/hijri-calendar.js",
-      "bytes": 15942
+      "bytes": 15289
     },
     {
       "url": "./src/home/dashboard-editor.css",
@@ -346,7 +346,7 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 35350
+      "bytes": 35122
     },
     {
       "url": "./src/library/khatam-planner.js",
@@ -390,7 +390,7 @@
     },
     {
       "url": "./src/navigation/page-header-controls.js",
-      "bytes": 23034
+      "bytes": 21082
     },
     {
       "url": "./src/core/permissions.js",
@@ -530,7 +530,7 @@
     },
     {
       "url": "./src/settings/themes.js",
-      "bytes": 9595
+      "bytes": 12208
     },
     {
       "url": "./src/quran/topics-dictionary-overrides.css",
@@ -566,7 +566,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23102
+      "bytes": 23227
     },
     {
       "url": "./themes.json",
@@ -581,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12648982,
+  "size_bytes": 12648874,
   "manifest_version": 2,
   "platforms": {
     "browser": {

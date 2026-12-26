@@ -1,6 +1,6 @@
 // [THEMES: presets + seasons] start
 /* Theme list in one place. A theme without a season is always listed (Quranix, Shanti).
-   A theme with a season is listed only during that period (Hijri dates follow the Bangladesh calculation):
+   A theme with a season is listed only during that period (Hijri dates follow the set location):
    ramadan = all 30 days of Ramadan (Rahmat, Maghfirah, Najat) | qadr = from the 21st of Ramadan to its end
    eid = from 3 days before Eid al-Fitr to 7 days after | adha = from 3 days before Eid al-Adha to 3 days after
    When a season ends, its theme is hidden; if it was active, the app returns to the previously chosen theme (Quranix if none).
@@ -22,27 +22,90 @@ window.qxThemesReady = fetch("themes.json", {cache:"no-cache"})
     console.error("Quranix theme data could not be loaded:", error);
     return [];
   });
-/* Bangladesh Hijri date: one day behind the Umm al-Qura date (months in Bangladesh usually start a day after Saudi Arabia).
-   It follows automatically; no manual adjustment is needed. */
-window.qxBdHijri = function(date){
-  try {
-    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric", month:"numeric", year:"numeric"});
-    const p = {}; f.formatToParts(new Date(date.getTime() - 86400000)).forEach(x => { p[x.type] = x.value; });
-    const day = parseInt(p.day, 10), month = parseInt(p.month, 10), year = parseInt(p.year, 10);
-    return (day && month) ? {day: day, month: month, year: year || 0} : null;
-  } catch(e) { return null; }
-};
+/* One Hijri date for the whole app. In Bangladesh: announced month starts (hijri-months.json),
+   otherwise one day after Umm al-Qura. Elsewhere: Umm al-Qura. */
+(function(){
+  let fmt = null, saved = null;
+  const cache = new Map();
+  const add = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+  const gap = (a,b) => Math.round((a-b)/86400000);
+  function umm(d){
+    const opt = { day:"numeric", month:"numeric", year:"numeric" };
+    if(!fmt){
+      try { fmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", opt); }
+      catch(e){ fmt = new Intl.DateTimeFormat("en-u-ca-islamic", opt); }
+    }
+    const p = {}; fmt.formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    return { day:parseInt(p.day,10), month:parseInt(p.month,10), year:parseInt(p.year,10) };
+  }
+  const monthStart = d => add(d, 1 - umm(d).day);
+  // Rough box around Bangladesh, from the set location.
+  function inBangladesh(){
+    let l;
+    try { l = loc; } catch(e){ l = lsGet("loc", null); }
+    return !l || (l.lat >= 20.5 && l.lat <= 26.7 && l.lng >= 88 && l.lng <= 92.7);
+  }
+  // A saved date is used only if it is near the calculated one (typo guard).
+  function announced(key, near){
+    if(!saved) saved = (lsGet("qxHijriMonths", null) || {}).BD || {};
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(saved[key] || "");
+    if(!m) return null;
+    const d = new Date(+m[1], +m[2]-1, +m[3]);
+    return Math.abs(gap(d, near)) <= 2 ? d : null;
+  }
+  function bangladesh(day){
+    const months = [];
+    let m = monthStart(add(day,-45)), prev = null;
+    for(let i=0;i<4;i++){
+      const p = umm(m), guess = add(m,1);
+      let start = announced(p.year + "-" + String(p.month).padStart(2,"0"), guess);
+      const sure = !!start;
+      if(!start){
+        start = guess;
+        // Keep the month before at 29 or 30 days.
+        if(prev) start = add(prev, Math.min(30, Math.max(29, gap(guess,prev))));
+      }
+      months.push({ start, sure, month:p.month, year:p.year });
+      prev = start;
+      m = monthStart(add(m,31));
+    }
+    const x = months.filter(o => o.start <= day).pop();
+    // Capped at 30 if the month before was not recorded.
+    return x ? { day:Math.min(30, gap(day,x.start)+1), month:x.month, year:x.year, unconfirmed:!x.sure } : null;
+  }
+  window.qxHijri = function(date){
+    try {
+      const day = add(date,0), bd = inBangladesh(), key = (bd ? "b" : "s") + day.getTime();
+      if(!cache.has(key)) cache.set(key, bd ? bangladesh(day) : umm(day));
+      return cache.get(key);
+    } catch(e) { return null; }
+  };
+  // Fetch announced dates when online; they stay saved for offline use.
+  function sync(){
+    if(!navigator.onLine) return;
+    const cap = window.Capacitor, app = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+    const url = (app ? "https://quranix.github.io/" : "./") + "hijri-months.json";
+    fetch(url, { cache:"no-store" }).then(r => r.ok ? r.json() : null).then(data => {
+      if(!data || !data.BD || typeof data.BD !== "object") return;
+      lsSet("qxHijriMonths", data);
+      saved = null; cache.clear();
+    }).catch(() => {});
+  }
+  window.addEventListener("load", sync);
+  window.addEventListener("online", sync);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) sync(); });
+})();
 /* "season-hijriYear" (for example ramadan-1448) while a season is active, otherwise null. Popups and the "New" tag use this key to run once a year. */
 window.qxThemeSeasonKey = function(season){
   if(!season) return null;
-  const now = new Date(), h = window.qxBdHijri(now);
+  const now = new Date(), h = window.qxHijri(now);
   if(!h) return null;
   if(season === "ramadan") return h.month === 9 ? "ramadan-" + h.year : null;
   if(season === "qadr") return (h.month === 9 && h.day >= 21) ? "qadr-" + h.year : null;
   const w = season === "eid" ? {m:10, d:1, from:-3, to:7} : season === "adha" ? {m:12, d:10, from:-3, to:7} : null;
   if(!w) return null;
   for(let i = w.from; i <= w.to; i++){
-    const x = window.qxBdHijri(new Date(now.getTime() + i * 86400000));
+    const x = window.qxHijri(new Date(now.getTime() + i * 86400000));
     if(x && x.month === w.m && x.day === w.d) return season + "-" + x.year;
   }
   return null;

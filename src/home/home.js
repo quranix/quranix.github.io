@@ -387,34 +387,35 @@ function qxSecQuote(card, q){
   card.appendChild(mk("div", "bn", q.bn));
   qxSecSource(card, q.ref);
 }
-function qxRamadanDates(fromDate){
-  const fmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { month:"numeric", year:"numeric" });
-  const partsOf = d => {
-    const p = fmt.formatToParts(d);
-    return { month:Number((p.find(x => x.type === "month") || {}).value), year:Number((p.find(x => x.type === "year") || {}).value) };
-  };
-  const start = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
-  const hits = [];
-  let active = null;
-  for(let i=0;i<430;i++){
-    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate()+i);
-    const h = partsOf(d);
-    if(h.month === 9){
-      if(!active || active.year !== h.year){ active = { year:h.year, dates:[] }; hits.push(active); }
-      active.dates.push(new Date(d.getFullYear(),d.getMonth(),d.getDate()));
-    } else if(active && active.dates.length) active = null;
+// The running or next Ramadan.
+function qxRamadanPeriod(today){
+  const dates = [];
+  let unconfirmed = false;
+  // Start 33 days back so a running Ramadan lists from day 1.
+  for(let i=-33;i<430;i++){
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate()+i);
+    const h = window.qxHijri(d);
+    if(h && h.month === 9){
+      if(!dates.length) unconfirmed = !!h.unconfirmed;
+      dates.push(d);
+    } else if(dates.length){
+      if(dates[dates.length-1] >= today) break;
+      dates.length = 0;
+    }
   }
-  return hits;
+  return dates.length ? { dates, unconfirmed } : null;
 }
-function qxRenderRamadanCalendar(page){
+
+// Built on demand for the header popups; onLeave closes the popup.
+function qxBuildRamadanCalendar(onLeave){
   const now = new Date();
-  let periods = [];
-  try { periods = qxRamadanDates(now); } catch(e){}
-  const current = periods.find(p => p.dates.some(d => d.toDateString() === new Date(now.getFullYear(),now.getMonth(),now.getDate()).toDateString()));
-  const period = current || periods[0];
+  const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let period = null;
+  try { period = qxRamadanPeriod(today); } catch(e){}
+  const current = !!period && period.dates[0] <= today;
   const card = mk("section","qx-rm-calendar");
   const head = mk("div","qx-rm-head");
-  head.append(mk("b","","রমজানের ক্যালেন্ডার"),mk("small","",period ? (current ? "চলমান রমজান" : "পরবর্তী রমজান") : "তারিখ নির্ণয় করা যায়নি"));
+  head.append(mk("b","","রমজানের ক্যালেন্ডার"),mk("small","",period ? (current ? "চলমান রমজান" : "পরবর্তী রমজান") + (period.unconfirmed ? " · চাঁদ দেখা সাপেক্ষে" : "") : "তারিখ নির্ণয় করা যায়নি"));
   card.appendChild(head);
   if(!period || !period.dates.length){
     card.appendChild(mk("p","note","এই ব্রাউজারে হিজরি ক্যালেন্ডার সমর্থিত নয়।"));
@@ -423,10 +424,10 @@ function qxRenderRamadanCalendar(page){
     locRow.append(mk("span","","সময় গণনার স্থান: "+(loc && loc.n ? loc.n : "নির্ধারিত নয়")));
     const locBtn = mk("button","qx-rm-loc-btn","লোকেশন পরিবর্তন");
     locBtn.type = "button";
-    locBtn.onclick = function(){ prayerSubTab="times"; setMode("prayer"); };
+    locBtn.onclick = function(){ if(onLeave) onLeave(); prayerSubTab="times"; setMode("prayer"); };
     locRow.appendChild(locBtn); card.appendChild(locRow);
     const table = mk("div","qx-rm-days");
-    const todayKey = new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+    const todayKey = today.getTime();
     period.dates.forEach(function(d,i){
       const times = calcDay(d,loc.lat,loc.lng,asrF);
       const row = mk("div","qx-rm-day"+(d.getTime()===todayKey?" today":""));
@@ -437,14 +438,14 @@ function qxRenderRamadanCalendar(page){
     card.appendChild(table);
     card.appendChild(mk("small","qx-rm-note","সময়গুলো নির্বাচিত লোকেশন ও নামাজের সময় গণনার পদ্ধতি অনুযায়ী হিসাব করা। স্থানীয় ইসলামিক কর্তৃপক্ষের ঘোষণার সঙ্গে সামান্য পার্থক্য হতে পারে।"));
   }
-  page.appendChild(card);
+  return card;
 }
 function renderSection(key){
   const sc = QX_SECTIONS[key];
   showOther("{{" + sc.icon + "}} " + sc.title);
   const page = mk("div", "qx-nm qx-sec-page" + (key === "kalima" ? " qx-kalima-page" : ""));
   if(key === "ramadan"){
-    qxRenderRamadanCalendar(page);
+    page.classList.add("qx-ramadan-page");
     const intro = mk("div", "ayah qx-sec-card");
     const head = mk("div", "no");
     head.appendChild(mk("span", "ayah-number", "রমজান — রোজা ও রমজানের আমল"));

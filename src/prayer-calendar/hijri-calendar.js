@@ -3,19 +3,7 @@
 (function(){
   var MONTHS_BN=['মুহাররম','সফর','রবিউল আউয়াল','রবিউল আখির','জুমাদাল উলা','জুমাদাল আখিরা','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ'];
   var MONTHS_AR=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
-  function hijriParts(date){
-    try{
-      var fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
-      var parts={}; fmt.formatToParts(date).forEach(function(p){ parts[p.type]=p.value; });
-      return {day:parseInt(parts.day,10), month:parseInt(parts.month,10), year:parseInt(parts.year,10)};
-    }catch(e){
-      try{
-        var fmt2=new Intl.DateTimeFormat('en-u-ca-islamic',{day:'numeric',month:'numeric',year:'numeric'});
-        var p2={}; fmt2.formatToParts(date).forEach(function(p){ p2[p.type]=p.value; });
-        return {day:parseInt(p2.day,10), month:parseInt(p2.month,10), year:parseInt(p2.year,10)};
-      }catch(e2){ return null; }
-    }
-  }
+  function hijriParts(date){ return window.qxHijri(date); }
   window.quranixHijriParts=hijriParts;
   function bnNum(n){ return (typeof toBn==='function'?toBn(n):String(n)); }
   function fmtGreg(d){ return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}); }

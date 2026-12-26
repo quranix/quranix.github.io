@@ -1,0 +1,4 @@
+{
+  "_help": "Add a date after the moon sighting announcement. Key: hijri year-month (09 Ramadan, 10 Shawwal). Value: date of day 1, YYYY-MM-DD.",
+  "BD": {}
+}

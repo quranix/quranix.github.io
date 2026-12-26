@@ -1,4 +1,4 @@
-const CACHE = 'quranix-v2.0.390-r79';
+const CACHE = 'quranix-v2.0.390-r80';
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -520,6 +520,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Moon-sighting dates must always come fresh from the network.
+  if (url.pathname.endsWith('/hijri-months.json')) return;
   if (url.pathname.endsWith('/update.json')) {
     event.respondWith(fetch(new Request(request, { cache: 'no-store' })));
     return;

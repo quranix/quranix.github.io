@@ -578,7 +578,6 @@ body .hadith-books-grid {
   }
 
 body .qx-hadith-category-section:has(> .hadith-pkg),
-body .qx-sec-page:has(.qx-rm-calendar),
 body .trk2 {
     display: grid;
     grid-template-columns: repeat(auto-fill,minmax(calc(420px * var(--qx-scale)),1fr));
@@ -587,7 +586,6 @@ body .trk2 {
   }
 
 body .qx-hadith-category-section > .home-section-title,
-body .qx-sec-page > .qx-rm-calendar,
 body .qx-sec-page > .qx-gh,
 body .trk2 > .trk-head,
 body .trk2 > .trk2-strip {
