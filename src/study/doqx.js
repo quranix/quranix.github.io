@@ -21,7 +21,7 @@ var SEARCH_DELAY = 250;
 
 /* [DOQX-STYLES] start */
 var DOQX_CSS = [
-  ".qx-doc-overlay{position:fixed;inset:0;z-index:100;display:flex;background:var(--qx-bg,#F5F5F5)}",
+  ".qx-doc-overlay{position:fixed;inset:0;z-index:var(--qx-z-document,110);display:flex;background:var(--qx-bg,#F5F5F5)}",
   ".qx-doc{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;background:var(--qx-bg,#F5F5F5);color:var(--qx-text-color,#222);outline:none}",
   ".qx-doc-bar{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top,0px)) 6px 8px;background:var(--qx-card-bg,#fff);border-bottom:1px solid var(--qx-border,#ddd)}",
   ".qx-doc-title{flex:1;min-width:0;margin:0;font-size:var(--qx-fs-md,16px);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",

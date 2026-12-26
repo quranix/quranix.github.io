@@ -234,7 +234,7 @@
     },
     {
       "url": "./src/study/doqx.js",
-      "bytes": 104442
+      "bytes": 104463
     },
     {
       "url": "./src/library/downloads.css",
@@ -366,7 +366,7 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 71779
+      "bytes": 71915
     },
     {
       "url": "./src/quran/mushaf.js",
@@ -438,7 +438,7 @@
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 58985
+      "bytes": 59000
     },
     {
       "url": "./src/quran/quran-reader.js",
@@ -490,7 +490,7 @@
     },
     {
       "url": "./src/styles/base-surfaces.css",
-      "bytes": 5017
+      "bytes": 5038
     },
     {
       "url": "./src/styles/base.css",
@@ -498,7 +498,7 @@
     },
     {
       "url": "./src/styles/tokens.css",
-      "bytes": 11215
+      "bytes": 11259
     },
     {
       "url": "./src/ui/support.css",
@@ -581,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12656902,
+  "size_bytes": 12657139,
   "manifest_version": 2,
   "platforms": {
     "browser": {

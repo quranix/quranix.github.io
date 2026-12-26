@@ -7,6 +7,8 @@
   const qEl = document.getElementById('q');
   const transOrig = document.getElementById('transSel');
   if(!gridBtn||!dd) return;
+  // Keep the fixed dropdown outside the header stacking context.
+  if(dd.parentElement!==document.body) document.body.appendChild(dd);
   function resetDropdownSubmenu(){
     if(dd._qxSettingsKeydown){
       document.removeEventListener('keydown', dd._qxSettingsKeydown);

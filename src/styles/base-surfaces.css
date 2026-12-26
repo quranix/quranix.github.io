@@ -119,7 +119,7 @@ html,body,button,input,select,textarea {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  z-index: 130;
+  z-index: var(--qx-z-dropdown, 90);
   background: var(--qx-bg);
   border: 1px solid var(--qx-border);
   border-radius: var(--qx-radius-lg);

@@ -247,7 +247,7 @@ body.reader-active #app {
   left: 0;
   right: 0;
   bottom: env(safe-area-inset-bottom);
-  z-index: 50;
+  z-index: var(--qx-z-audio);
   transition: bottom .25s ease;
 }
 
