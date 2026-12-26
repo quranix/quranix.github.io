@@ -23,7 +23,9 @@
     span.className = "ms";
     span.setAttribute("aria-hidden", "true");
     span.setAttribute("data-nosnippet", "");
-    span.textContent = icon;
+    // i_ and q_ names come from the Islamic and QuranixIcons fonts
+    if(/^[iq]_/.test(icon)){ span.className = icon.charAt(0) === "i" ? "ms qi" : "ms qxi"; span.setAttribute("data-i", icon.slice(2)); }
+    else span.textContent = icon;
     b.appendChild(span);
     b.addEventListener("click", function(e){
       e.preventDefault();
@@ -104,7 +106,7 @@
   });
 
   // Tasbih: existing dhikr selection and count sound/vibration settings.
-  makeButton("qxHeaderTasbihDhikrBtn", "self_improvement", "জিকির নির্বাচন", "জিকির বাছাই", function(){
+  makeButton("qxHeaderTasbihDhikrBtn", "q_tasbih", "জিকির নির্বাচন", "জিকির বাছাই", function(){
     if (typeof window.qxGetTasbihDhikr !== "function" || typeof window.qxSelectTasbihDhikr !== "function" || typeof window.qxSheet !== "function") {
       showToast("জিকির নির্বাচন এখন খোলা যাচ্ছে না"); return;
     }
@@ -277,14 +279,14 @@
       box.appendChild(wrap);
     });
   }
-  makeButton("qxHeaderRamadanCalendarBtn", "calendar_month", "রমজান ক্যালেন্ডার", "রমজান ক্যালেন্ডার - আলাদা ভিউ", function(){
+  makeButton("qxHeaderRamadanCalendarBtn", "i_ramadan", "রমজান ক্যালেন্ডার", "রমজান ক্যালেন্ডার - আলাদা ভিউ", function(){
     openRamadanCalendarView();
   });
   makeButton("qxHeaderRamadanTimesBtn", "schedule", "সেহরি ও ইফতারের সময়", "সেহরি ও ইফতার - আলাদা ভিউ", function(){
     openRamadanTimesView();
   });
 
-  makeButton("qxHeaderTrackerCalendarBtn", "calendar_month", "ক্যালেন্ডার", "তারিখ বাছাই করুন", function(){
+  makeButton("qxHeaderTrackerCalendarBtn", "today", "ক্যালেন্ডার", "তারিখ বাছাই করুন", function(){
     var root = document.querySelector("#app .trk2");
     if (!root || typeof trkOpenCalendar !== "function") { showToast("ক্যালেন্ডার পাওয়া যায়নি"); return; }
     trkOpenCalendar(trkLoad(), root, trkSel.slice(0, 7));

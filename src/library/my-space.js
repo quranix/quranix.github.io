@@ -28,7 +28,7 @@ function renderMySpace(){
       title: "অধ্যয়ন ও আমল",
       items: [
         { id:"flashcards", icon:"style", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } },
-        { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"প্রতিদিনের অগ্রগতি ও হিসাব", action:function(){ setMode("tracker"); } },
+        { id:"tracker", icon:"q_stats", title:"আমল ট্র্যাকার", sub:"প্রতিদিনের অগ্রগতি ও হিসাব", action:function(){ setMode("tracker"); } },
         { id:"khatam", icon:"calendar_month", title:"খতম প্ল্যান", sub:"কুরআন পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); } }
       ]
     }

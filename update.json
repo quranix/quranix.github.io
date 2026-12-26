@@ -90,7 +90,7 @@
     },
     {
       "url": "./assets/fonts/quranix-icons.woff2",
-      "bytes": 23924
+      "bytes": 24020
     },
     {
       "url": "./assets/fonts/islamic-icons.ttf",
@@ -154,7 +154,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44839
+      "bytes": 44843
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -326,7 +326,7 @@
     },
     {
       "url": "./src/prayer-calendar/hijri-calendar.js",
-      "bytes": 15926
+      "bytes": 15942
     },
     {
       "url": "./src/home/dashboard-editor.css",
@@ -346,7 +346,7 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 35356
+      "bytes": 35350
     },
     {
       "url": "./src/library/khatam-planner.js",
@@ -374,7 +374,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 30595
+      "bytes": 30593
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -390,7 +390,7 @@
     },
     {
       "url": "./src/navigation/page-header-controls.js",
-      "bytes": 22846
+      "bytes": 23034
     },
     {
       "url": "./src/core/permissions.js",
@@ -474,7 +474,7 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 44440
+      "bytes": 44439
     },
     {
       "url": "./src/styles/base-components.css",
@@ -554,7 +554,7 @@
     },
     {
       "url": "./src/library/tracker.js",
-      "bytes": 68704
+      "bytes": 68698
     },
     {
       "url": "./src/core/utils.js",
@@ -581,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12648693,
+  "size_bytes": 12648982,
   "manifest_version": 2,
   "platforms": {
     "browser": {
