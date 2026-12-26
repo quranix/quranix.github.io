@@ -141,7 +141,7 @@ function qxSurahBanglaName(surah) {
     var f=document.createDocumentFragment(), last=0, m; RX.lastIndex=0;
     while((m=RX.exec(s))){
       if(m.index>last) f.appendChild(document.createTextNode(s.slice(last,m.index)));
-      var i=document.createElement('span'); i.className='ms'+(m[1].indexOf('i_')===0?' qi':'')+(m[2]?' f':''); i.setAttribute('aria-hidden','true'); i.setAttribute('data-nosnippet',''); if(m[1].indexOf('i_')===0) i.setAttribute('data-i',m[1].slice(2)); else i.textContent=m[1]; f.appendChild(i);
+      var i=document.createElement('span'); i.className='ms'+(m[1].indexOf('i_')===0?' qi':m[1].indexOf('q_')===0?' qxi':'')+(m[2]?' f':''); i.setAttribute('aria-hidden','true'); i.setAttribute('data-nosnippet',''); if(/^[iq]_/.test(m[1])) i.setAttribute('data-i',m[1].slice(2)); else i.textContent=m[1]; f.appendChild(i);
       last=RX.lastIndex;
     }
     if(last<s.length) f.appendChild(document.createTextNode(s.slice(last)));

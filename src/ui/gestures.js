@@ -177,6 +177,7 @@ function qxReaderStep(dir){
     if (!qxGestureOn("ptr") || busy || e.touches.length !== 1) return false;
     if ((window.scrollY || document.documentElement.scrollTop) > 0) return false;
     if (document.body.classList.contains("reader-active") || (typeof reading !== "undefined" && reading)) return false;
+    if (document.body.classList.contains("qx-modal-open")) return false; // page is scroll-locked by a popup
     if (qxNav.ovPushed > 0 || document.querySelector(qxNav.overlaySelector)) return false;
     const dd = document.getElementById("gridDropdown"); if (dd && dd.classList.contains("open")) return false;
     for (let el = e.target; el && el !== document.body; el = el.parentElement) {
