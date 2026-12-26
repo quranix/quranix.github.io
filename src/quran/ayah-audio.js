@@ -213,19 +213,7 @@ function qxSetAudioExpanded(open){
 }
 (function(){
   const expand = document.getElementById('audioExpand');
-  const handle = document.getElementById('audioHandle');
   if(expand) expand.onclick = () => qxSetAudioExpanded(true);
-  if(!handle) return;
-  let startY = null;
-  handle.addEventListener('pointerdown', e => { startY = e.clientY; handle.setPointerCapture(e.pointerId); });
-  handle.addEventListener('pointercancel', () => { startY = null; });
-  handle.addEventListener('pointerup', e => {
-    if(startY === null) return;
-    const dy = e.clientY - startY;
-    startY = null;
-    if(dy < -30) qxSetAudioExpanded(true);
-    else if(dy > 30) document.getElementById('audioHide').click();
-  });
 })();
 
 /* Floating button: tap returns to the player, drag onto the × zone stops the audio. */
@@ -606,6 +594,7 @@ function stopAudio(){
   document.body.classList.remove('qx-audio-open');
   window.qxHideSharedAudioFloat('ayah');
   currentPlayIdx = -1;
+  document.dispatchEvent(new CustomEvent("qx-audio-ayah", {detail:null}));
 
   const statusEl = document.getElementById('audioStatus');
   if(statusEl) statusEl.textContent = '';
@@ -632,6 +621,7 @@ document.getElementById("audioPrev").onclick = () => {
 };
 document.getElementById("audioNext").onclick = () => {
   if (currentPlayIdx + 1 < currentPlaylist.length) { playAyahAtIndex(currentPlayIdx + 1); return; }
+  if (window.qxAudioListEnded && window.qxAudioListEnded()) return;
   // Last ayah of a surah: go on to the next surah (not for juz or single-ayah lists).
   const first = currentPlaylist[0], last = currentPlaylist[currentPlaylist.length - 1];
   if (currentPlaylist.length < 2 || !first || first.s.number !== last.s.number || last.s.number >= 114) return;
@@ -851,7 +841,7 @@ function qxHandleAudioEnded(){
   if (autoPlayNext && hasNext) {
     // If the next ayah is already prepared, play it immediately (no fade); otherwise take the normal path.
     if(!qxStartPreloadedNext(currentPlayIdx + 1, false)) playAyahAtIndex(currentPlayIdx + 1);
-  } else {
+  } else if(!(autoPlayNext && window.qxAudioListEnded && window.qxAudioListEnded())){
     audioPlayPause.textContent = "{{play_arrow}}";
   }
 }

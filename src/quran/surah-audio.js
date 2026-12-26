@@ -974,18 +974,16 @@
 
   /* Mini player on other pages: the floating button opens it, ∨ returns to the button. */
   let mini = null;
-  const icon = d => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
-  const PLAY = icon('M7 5l12 7-12 7z'), PAUSE = icon('M8 5v14M16 5v14');
   const bn = v => String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
   function buildMini(){
-    const b = (act, label, html) => '<button type="button" data-act="' + act + '" aria-label="' + label + '">' + (html || '') + '</button>';
+    const b = (act, label, cls, icon) => '<button type="button" data-act="' + act + '" aria-label="' + label + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + (icon ? '{{' + icon + '}}' : '') + '</button>';
     mini = document.createElement('div');
     mini.className = 'qx-sa-mini';
     mini.hidden = true;
-    mini.innerHTML = '<input type="range" min="0" max="1000" value="0" aria-label="অডিওর অবস্থান">' +
-      '<div class="qx-sa-top"><strong></strong>' + b('open', 'সূরা প্লেয়ার খুলুন', icon('M6 15l6-6 6 6')) + b('down', 'ছোট করুন', icon('M6 9l6 6 6-6')) + '</div>' +
-      '<div class="qx-sa-ctrls">' + b('repeat', 'সূরা পুনরাবৃত্তি', icon('M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3')) +
-      b('prev', 'আগের সূরা', icon('M6 5v14M19 5l-10 7 10 7z')) + b('play', 'চালু বা বিরতি') + b('next', 'পরের সূরা', icon('M18 5v14M5 5l10 7-10 7z')) + b('speed', 'অডিওর গতি') + '</div>';
+    mini.innerHTML = '<div class="audio-progress-top"><input type="range" min="0" max="1000" value="0" aria-label="অডিওর অবস্থান"><div class="audio-progress-fill"></div></div>' +
+      '<div class="qx-sa-top"><div class="qx-sa-info"><b></b><small>পূর্ণ সূরা অডিও</small></div><div class="audio-top-actions">' + b('open', 'সূরা প্লেয়ার খুলুন', '', 'keyboard_arrow_up') + b('down', 'ছোট করুন', '', 'keyboard_arrow_down') + '</div></div>' +
+      '<div class="qx-sa-ctrls">' + b('repeat', 'সূরা পুনরাবৃত্তি', 'qx-side-btn', 'repeat_one') +
+      b('prev', 'আগের সূরা', 'qx-side-btn', 'skip_previous') + b('play', 'চালু বা বিরতি', 'qx-center-btn') + b('next', 'পরের সূরা', 'qx-side-btn', 'skip_next') + b('speed', 'অডিওর গতি', 'qx-side-btn') + '</div>';
     document.body.appendChild(mini);
     mini.querySelector('input').addEventListener('input', e => window.qxSeekFullSurahAudio(e.target.value / 1000));
     mini.addEventListener('click', e => {
@@ -1004,9 +1002,13 @@
   }
   function refreshMini(){
     if (!mini || mini.hidden || !currentSurah) return;
-    mini.querySelector('strong').textContent = bn(currentSurah) + '. ' + surahName(currentSurah);
-    mini.querySelector('input').value = audio.duration > 0 ? Math.round(audio.currentTime / audio.duration * 1000) : 0;
-    mini.querySelector('[data-act="play"]').innerHTML = (!audio.paused && !audio.ended) || loading ? PAUSE : PLAY;
+    mini.querySelector('b').textContent = bn(currentSurah) + '. ' + surahName(currentSurah);
+    const ratio = audio.duration > 0 ? audio.currentTime / audio.duration : 0;
+    mini.querySelector('input').value = Math.round(ratio * 1000);
+    mini.querySelector('.audio-progress-fill').style.width = (ratio * 100) + '%';
+    const playBtn = mini.querySelector('[data-act="play"]');
+    const playIcon = (!audio.paused && !audio.ended) || loading ? 'pause' : 'play_arrow';
+    if (playBtn.dataset.icon !== playIcon) { playBtn.dataset.icon = playIcon; playBtn.textContent = '{{' + playIcon + '}}'; }
     mini.querySelector('[data-act="repeat"]').classList.toggle('on', repeatOne);
     mini.querySelector('[data-act="speed"]').textContent = bn(speed) + '×';
   }

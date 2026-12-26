@@ -437,7 +437,8 @@ nav button {
 }
 
 .audio-bar .audio-top-actions button,
-[data-theme="dark"] .audio-bar .audio-top-actions button {
+[data-theme="dark"] .audio-bar .audio-top-actions button,
+.qx-sa-mini .audio-top-actions button {
   color: var(--qx-text-color);
   background: color-mix(in srgb, var(--qx-main-color) 10%, var(--qx-card-bg));
   border: 1px solid var(--qx-border);
@@ -879,7 +880,7 @@ html[data-size="lite"] .ayah .ar {
 
 }
 
-.audio-bar .audio-top-actions button .ms {font-size:21px;line-height:1;}
+.audio-bar .audio-top-actions button .ms,.qx-sa-mini .audio-top-actions button .ms {font-size:21px;line-height:1;}
 
 /* Broken icon of the "Surah list" button: use an SVG mask instead of relying on the icon font */
 .qx-full-audio-page .qx-fa-open-list .ms {
