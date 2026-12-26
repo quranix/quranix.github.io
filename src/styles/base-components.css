@@ -771,8 +771,8 @@ html body .ms.qi::before {
 .ms.qxi[data-i="fitr"]::before { content: "\e003"; }
 .ms.qxi[data-i="barat"]::before { content: "\e004"; }
 .ms.qxi[data-i="ashura"]::before { content: "\e005"; }
-.ms.qxi[data-i="progress"]::before { content: "\e006"; }
-.ms.qxi[data-i="history"]::before { content: "\e007"; }
+.ms.qxi[data-i="progress"]::before { content: "\e106"; }
+.ms.qxi[data-i="history"]::before { content: "\e107"; }
 .ms.qxi[data-i="calendar"]::before { content: "\e008"; }
 .ms.qxi[data-i="fontsize"]::before { content: "\e009"; }
 .ms.qxi[data-i="stats"]::before { content: "\e00a"; }

@@ -451,7 +451,7 @@ function buildTrackerCard(){
   var box=document.createElement('div'); box.className='khatam-card qx-tracker-home-card';
   var score=trkDayStat(d,td).pct;
   var bar=Math.min(100,Math.round(score/cfg.goal*100));
-  box.innerHTML='<div class="khatam-row"><b>{{bar_chart}} আজকের ট্র্যাকার</b><span>'+trkBn(score)+'% · লক্ষ্য '+trkBn(cfg.goal)+'%</span></div>'
+  box.innerHTML='<div class="khatam-row"><b>{{q_stats}} আজকের ট্র্যাকার</b><span>'+trkBn(score)+'% · লক্ষ্য '+trkBn(cfg.goal)+'%</span></div>'
     +'<div class="khatam-row"><span>{{i_mosque}} নামাজ '+trkBn(nDone)+'/৫</span><span>{{i_ramadan}} রোজা '+(d.roza[td]?'{{check_circle:f}}':'{{hourglass_top}}')+'</span><span>{{i_tasbih}} জিকির '+trkBn(dhDone)+'/২'
     +'<div class="qx-tracker-home-ring" style="--p:'+bar+'%;--c:'+cfg.color+'"><span>'+trkBn(score)+'%</span></div>'
     +'<div class="khatam-row"><span class="qx-tracker-open-label">ট্র্যাকার খোলো {{chevron_right}}</span><span>সব ক্যাটাগরি এক জায়গায়</span></div>';
@@ -700,7 +700,7 @@ function trkBuildBar(d,root){
   var bar=mk('div','trk2-bar');
   bar.append(
     trkBtn('','{{home}}<small>হোম</small>',function(){ if(typeof setMode==='function') setMode('home'); }),
-    trkBtn('','{{bar_chart}}<small>পরিসংখ্যান</small>',trkOpenStats),
+    trkBtn('','{{q_stats}}<small>পরিসংখ্যান</small>',trkOpenStats),
     trkBtn('trk2-bar-add','{{add}}',function(){ trkAddHabit(d,root); },'নতুন যোগ করুন'),
     trkBtn('trk2-bar-islah'+(trkView==='islah'?' on':''),'{{military_tech}}<small>ইসলাহ</small>',function(){ trkView=trkView==='islah'?'main':'islah'; trkPaint(root); }),
     trkBtn('','{{settings}}<small>সেটিংস</small>',function(){ trkOpenSettings(root); }));
@@ -874,7 +874,7 @@ function trkPaint(root){
   window.scrollTo(0,y);
 }
 function renderTracker(){
-  if(typeof showOther==='function') showOther('{{bar_chart}} ট্র্যাকার');
+  if(typeof showOther==='function') showOther('{{q_stats}} ট্র্যাকার');
   trkSel=trkToday(); trkView='main';
   var appEl=document.getElementById('app');
   var root=document.createElement('div'); root.className='trk2';

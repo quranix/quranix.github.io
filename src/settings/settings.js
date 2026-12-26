@@ -668,7 +668,7 @@ function openSettingsModal() {
     dismissSettings();
     if (typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup(kind);
   };
-  const fontLink = qxRow("text_fields", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", () => openSettingsItem("font"));
+  const fontLink = qxRow("q_fontsize", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", () => openSettingsItem("font"));
   const audioLink = qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", () => openSettingsItem("audio"));
   const tafsirLink = pickCard("auto_stories", "তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), typeof tafsirId !== "undefined" ? tafsirId : "", applyTafsir, "তাফসির সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন");
   const translationLink = pickCard("translate", "অনুবাদ", QX_EDITIONS, currentEdition || "bn.bengali", applyEdition, "অনুবাদ সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন");

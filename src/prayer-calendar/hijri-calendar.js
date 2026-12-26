@@ -29,13 +29,13 @@
     return null;
   }
   var EVENTS=[
-    {m:1,d:1,ic:'i_hijri',name:'হিজরি নববর্ষ',desc:'নতুন হিজরি বছরের শুরু'},
+    {m:1,d:1,ic:'q_calendar',name:'হিজরি নববর্ষ',desc:'নতুন হিজরি বছরের শুরু'},
     {m:1,d:10,ic:'q_ashura',name:'আশুরা',desc:'মুহাররমের ১০ তারিখ — রোজা রাখা সুন্নত'},
     {m:3,d:12,ic:'auto_awesome',name:'মিলাদুন্নবী ﷺ',desc:'নবী ﷺ-এর জন্মস্মরণ — জন্মতারিখ নিয়ে ঐতিহাসিক মতভেদ আছে'},
     {m:7,d:27,ic:'q_miraj',name:'লাইলাতুল মেরাজ',desc:'ইসরা ও মেরাজের স্মরণ — ২৭ রজব তারিখটি প্রমাণিত নয়'},
     {m:8,d:15,ic:'q_barat',name:'লাইলাতুল বরাত',desc:'১৫ শাবানের রাত — এর বিশেষ ফজিলত ও আমল নিয়ে আলেমদের মতভেদ আছে'},
     {m:9,d:1,ic:'i_ramadan',name:'রমজান শুরু',desc:'রহমত, মাগফিরাত, নাজাতের মাস'},
-    {m:9,d:27,ic:'stars',name:'লাইলাতুল কদর',desc:'শেষ দশকের বেজোড় রাতগুলোতে খুঁজুন — ২৭ তারিখ নিশ্চিত নয়'},
+    {m:9,d:27,ic:'q_qadr',name:'লাইলাতুল কদর',desc:'শেষ দশকের বেজোড় রাতগুলোতে খুঁজুন — ২৭ তারিখ নিশ্চিত নয়'},
     {m:10,d:1,ic:'q_fitr',name:'ঈদুল ফিতর',desc:'রমজান শেষে ঈদ'},
     {m:12,d:9,ic:'wb_sunny',name:'আরাফার দিন',desc:'হজের মূল দিন — হিজরি ৯ জিলহজ'},
     {m:12,d:10,ic:'volunteer_activism',name:'ঈদুল আজহা',desc:'কুরবানির ঈদ'},
@@ -92,7 +92,7 @@
   function buildHijriCard(){
     var h=hijriParts(new Date()); var ne=nextEvent();
     var box=document.createElement('div'); box.className='khatam-card';
-    box.innerHTML='<div class="khatam-row"><b>{{i_hijri}} হিজরি ক্যালেন্ডার</b><span>আজ</span></div>'
+    box.innerHTML='<div class="khatam-row"><b>{{q_calendar}} হিজরি ক্যালেন্ডার</b><span>আজ</span></div>'
       +'<div style="text-align:center;font-size:var(--qx-fs-xl);font-weight:700;color:var(--qx-main-color)">'+(h?hijriStr(new Date()):'—')+'</div>'
       +(ne?'<div class="khatam-row"><span>{{hourglass_top}} পরের ইভেন্ট: <b>'+ne.ev.name+'</b></span><span>'+(ne.days===0?'আজই!':bnNum(ne.days)+' দিন বাকি')+'</span></div>':'')
       +'<div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">হিজরি ক্যালেন্ডার দেখো {{chevron_right}}</span><span>রমজান / ঈদ কবে?</span></div>';
@@ -100,7 +100,7 @@
     return box;
   }
   function renderHijri(){
-    if(typeof showOther==='function') showOther('{{i_hijri}} হিজরি ক্যালেন্ডার');
+    if(typeof showOther==='function') showOther('{{q_calendar}} হিজরি ক্যালেন্ডার');
     const appEl = document.getElementById('app');
     var h=hijriParts(new Date());
     if(!h){
@@ -110,7 +110,7 @@
       return;
     }
     var top=document.createElement('div'); top.className='hijri-top';
-    top.innerHTML='<small>আজ · '+fmtGreg(new Date())+'</small><div class="big">{{i_hijri}} '+hijriStr(new Date())+'</div>';
+    top.innerHTML='<small>আজ · '+fmtGreg(new Date())+'</small><div class="big">{{q_calendar}} '+hijriStr(new Date())+'</div>';
     appEl.appendChild(top);
     // Next event
     var ne=nextEvent();
@@ -125,7 +125,7 @@
       appEl.appendChild(nx);
     }
     // Month calendar
-    var calHead=document.createElement('h3'); calHead.style.cssText='margin:14px 0 4px;color:var(--qx-main-color)'; calHead.textContent='{{i_hijri}} হিজরি মাস: '+MONTHS_BN[h.month-1]+' '+bnNum(h.year);
+    var calHead=document.createElement('h3'); calHead.style.cssText='margin:14px 0 4px;color:var(--qx-main-color)'; calHead.textContent='{{q_calendar}} হিজরি মাস: '+MONTHS_BN[h.month-1]+' '+bnNum(h.year);
     appEl.appendChild(calHead);
     var cal=document.createElement('div'); cal.className='hijri-cal';
     var wd=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
