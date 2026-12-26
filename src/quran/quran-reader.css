@@ -2227,6 +2227,68 @@ body.bars-hidden .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
 #app .qx-full-audio-page #qxFaSpeed{font:inherit;font-size:15px;color:var(--qx-main-color)}
 @media (max-width:420px){#app .qx-full-audio-page .qx-fa-controls{gap:6px}}
 
+/* Full-surah audio page on wide screens: main column plus a side panel. */
+.qx-fa-side,.qx-fa-bar,.qx-fa-ayahs{display:none}
+@media (min-width:900px){
+#app .qx-full-audio-page{display:grid;grid-template-columns:minmax(0,1fr) calc(280px * var(--qx-scale));grid-template-rows:auto 1fr;column-gap:20px;align-content:start;max-width:calc(1200px * var(--qx-scale))}
+#app .qx-full-audio-page > *{grid-column:1;min-width:0}
+#app .qx-full-audio-page.qx-fa-listing{grid-template-rows:auto auto 1fr}
+#app .qx-full-audio-page > .qx-fa-topbar{grid-column:1 / -1}
+#app .qx-full-audio-page > .qx-fa-side{grid-column:2;grid-row:1 / span 2;align-self:start;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100svh - 100px);overflow-y:auto}
+#app .qx-full-audio-page.qx-fa-listing > .qx-fa-side{grid-row:2 / span 2}
+.qx-fa-side section{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--qx-border);border-radius:16px;background:var(--qx-card-bg)}
+.qx-fa-side h3{margin:2px 6px 6px;font-size:14px}
+.qx-fa-side-item{display:flex;align-items:center;gap:10px;width:100%;padding:7px 6px;border:0;border-radius:12px;background:transparent;color:var(--qx-text-color);font:inherit;text-align:left;cursor:pointer}
+.qx-fa-side-item:hover,.qx-fa-side-item.current{background:var(--qx-hover)}
+.qx-fa-side-item .qx-fa-num{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:50%;background:var(--qx-main-soft);color:var(--qx-main-color);font-size:13px;font-weight:700}
+.qx-fa-side-names{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.qx-fa-side-names strong{font-size:14px}
+.qx-fa-side-names small{font-size:12px;color:var(--qx-meta-color)}
+#app .qx-full-audio-page .qx-fa-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(270px * var(--qx-scale)),1fr));align-content:start}
+#app .qx-full-audio-page .qx-fa-empty{grid-column:1 / -1}
+#app .qx-full-audio-page .qx-fa-current-row{margin-bottom:12px;padding:18px 22px;border:0;background:var(--qx-top-bar,var(--qx-main-color));color:var(--qx-on-main)}
+#app .qx-full-audio-page .qx-fa-current-info strong{font-size:20px;color:var(--qx-on-main)}
+#app .qx-full-audio-page .qx-fa-current-info small{font-size:13px;color:var(--qx-on-main)}
+#app .qx-full-audio-page .qx-fa-open-list{background:color-mix(in srgb,var(--qx-on-main) 18%,transparent);color:var(--qx-on-main)}
+}
+/* Bottom player bar on wide screens replaces the controls inside the player card. */
+@media (min-width:900px){
+main:has(.qx-full-audio-page){padding-bottom:calc(100px * var(--qx-scale))}
+#app .qx-full-audio-page .qx-fa-tools,#app .qx-full-audio-page .qx-fa-progress,#app .qx-full-audio-page .qx-fa-controls{display:none}
+#app .qx-full-audio-page .qx-fa-player{display:none}
+#app .qx-full-audio-page:not(.qx-fa-listing){grid-template-rows:auto 1fr}
+#app .qx-full-audio-page > .qx-fa-ayahs{display:block}
+#app .qx-full-audio-page > .qx-fa-ayahs .ayah{max-width:none}
+.qx-fa-tabs{display:flex;gap:6px;margin:0 0 12px;border-bottom:1px solid var(--qx-border)}
+.qx-fa-tabs button{padding:8px 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--qx-meta-color);font:inherit;font-weight:600;cursor:pointer}
+.qx-fa-tabs button[aria-pressed="true"]{border-bottom-color:var(--qx-main-color);color:var(--qx-main-color)}
+/* The ayah player bar takes this bar's place while ayah audio is open. */
+body.qx-audio-open .qx-fa-bar{display:none}
+#app .qx-full-audio-page > .qx-fa-side{max-height:calc(100svh - 200px)}
+.qx-fa-bar{position:fixed;left:var(--qx-side-w,0px);right:0;bottom:0;z-index:900;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr);align-items:center;gap:16px;padding:8px 20px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--qx-border);background:var(--qx-card-bg);color:var(--qx-text-color)}
+.qx-fa-bar-info{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.qx-fa-bar-info strong{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qx-fa-bar-info small{font-size:12px;color:var(--qx-meta-color)}
+.qx-fa-bar-mid{display:flex;flex-direction:column;gap:2px;min-width:0}
+.qx-fa-bar-ctrls,.qx-fa-bar-seek,.qx-fa-bar-end{display:flex;align-items:center;justify-content:center;gap:8px}
+.qx-fa-bar-end{justify-content:flex-end}
+.qx-fa-bar button{display:flex;align-items:center;justify-content:center;gap:2px;min-width:38px;height:38px;padding:0 6px;border:0;border-radius:999px;background:transparent;color:var(--qx-main-color);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.qx-fa-bar button:hover,.qx-fa-bar button.on{background:var(--qx-main-soft)}
+.qx-fa-bar button.qx-fa-bar-play{width:44px;height:44px;background:var(--qx-main-color);color:var(--qx-on-main)}
+.qx-fa-bar button small{font-size:11px}
+.qx-fa-bar button small:empty{display:none}
+.qx-fa-bar input[type=range]{accent-color:var(--qx-main-color);min-width:0;height:20px;min-height:0;margin:0;padding:0;cursor:pointer}
+.qx-fa-bar-seek span{font-size:12px;color:var(--qx-meta-color)}
+.qx-fa-bar-seek input{flex:1}
+.qx-fa-bar-end input{width:90px}
+}
+
+/* Below 1200px the surah list takes the full width. */
+@media (min-width:900px) and (max-width:1199px){
+#app .qx-full-audio-page.qx-fa-listing{grid-template-columns:minmax(0,1fr)}
+#app .qx-full-audio-page.qx-fa-listing > .qx-fa-side{display:none}
+}
+
 /* Mini player of the full-surah audio, shown on other pages. */
 .qx-sa-mini{--gold:#8a6a22;position:fixed;left:0;right:0;z-index:900;max-width:560px;margin:0 auto;padding:6px 14px 10px;border-radius:20px 20px 0 0;border:1px solid var(--qx-border);background:var(--qx-card-bg);color:var(--qx-text-color)}
 [data-theme="dark"] .qx-sa-mini{--gold:#d9bd86}

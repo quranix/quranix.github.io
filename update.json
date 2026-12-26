@@ -238,11 +238,11 @@
     },
     {
       "url": "./src/library/downloads.css",
-      "bytes": 532
+      "bytes": 2273
     },
     {
       "url": "./src/library/downloads.js",
-      "bytes": 126583
+      "bytes": 135502
     },
     {
       "url": "./src/prayer-calendar/dua.css",
@@ -438,7 +438,7 @@
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 53122
+      "bytes": 58542
     },
     {
       "url": "./src/quran/quran-reader.js",
@@ -506,7 +506,7 @@
     },
     {
       "url": "./src/quran/surah-audio.js",
-      "bytes": 53692
+      "bytes": 64590
     },
     {
       "url": "./src/quran/tafsir-pages.js",
@@ -581,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12614504,
+  "size_bytes": 12641482,
   "manifest_version": 2,
   "platforms": {
     "browser": {

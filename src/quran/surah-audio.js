@@ -4,6 +4,7 @@
   let activeFilter = "";
   let pageMode = "player";
   let selectedSurah = 0;
+  let playingSurah = 0;
   let downloadStatusTimer = null;
 
   function bnNumber(value){
@@ -26,6 +27,153 @@
     const state = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : null;
     return state && state.number ? getSurah(state.number) : getSurah(1);
   }
+  // PC side panel: recently played and popular surahs.
+  const POPULAR = [36, 18, 67, 55, 56];
+  function recentSurahs(){
+    try { const list = JSON.parse(localStorage.getItem("qx_fa_recent") || "[]"); return Array.isArray(list) ? list.map(Number).filter(n => n >= 1 && n <= 114).slice(0, 5) : []; }
+    catch(e) { return []; }
+  }
+  function sideItem(number){
+    const s = getSurah(number);
+    const meta = window.SURAH_META && window.SURAH_META.find(item => Number(item.n) === number);
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "qx-fa-side-item"; button.dataset.sideSurah = String(number);
+    const num = document.createElement("span"); num.className = "qx-fa-num"; num.textContent = bnNumber(number);
+    const names = document.createElement("span"); names.className = "qx-fa-side-names";
+    const title = document.createElement("strong"); title.textContent = meta ? meta.bn : ((s && s.englishName) || ("সূরা " + bnNumber(number)));
+    const count = document.createElement("small"); count.textContent = bnNumber((s && s.numberOfAyahs) || (meta && meta.ayahs) || 0) + " আয়াত";
+    names.append(title, count); button.append(num, names);
+    button.addEventListener("click", () => playFromSide(number));
+    return button;
+  }
+  function renderSide(page){
+    let side = page.querySelector(".qx-fa-side");
+    if (!side) { side = document.createElement("aside"); side.className = "qx-fa-side"; page.appendChild(side); }
+    const recent = recentSurahs();
+    const signature = recent.join(",");
+    if (side.dataset.recent === signature) return;
+    side.dataset.recent = signature;
+    side.textContent = "";
+    [["সম্প্রতি শোনা", recent], ["জনপ্রিয় সূরা", POPULAR]].forEach(([heading, numbers]) => {
+      if (!numbers.length) return;
+      const box = document.createElement("section");
+      const h = document.createElement("h3"); h.textContent = heading;
+      box.append(h, ...numbers.map(sideItem));
+      side.appendChild(box);
+    });
+  }
+  function playFromSide(number){
+    if (pageMode === "list") renderPage(number);
+    else selectedSurah = number;
+    const st = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : null;
+    if (!(st && st.number === number && st.playing) && window.qxToggleFullSurahAudio) window.qxToggleFullSurahAudio(number, true);
+    updatePlayer();
+  }
+  function playPrev(){ const st = window.qxGetFullSurahAudioState(); const n = st.number || selectedSurah; if (!st.number) { if (n > 1) { selectedSurah = n - 1; window.qxToggleFullSurahAudio(selectedSurah); } return; } window.qxFullSurahBackward(); selectedSurah = window.qxGetFullSurahAudioState().number; }
+  function playNext(){ const n = selectedSurah || (window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState().number : 0); if (n > 0 && n < 114) { selectedSurah = n + 1; window.qxToggleFullSurahAudio(selectedSurah); } }
+  function togglePlay(){ const state = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : null; const n = selectedSurah || (state && state.number) || 1; selectedSurah = n; window.qxToggleFullSurahAudio(n); }
+  // PC bottom player bar (hidden on narrow screens by CSS).
+  function renderBar(page){
+    const bar = document.createElement("div");
+    bar.className = "qx-fa-bar";
+    const button = (act, label, html, extra) => '<button type="button" data-act="' + act + '" aria-label="' + label + '" title="' + label + '"' + (extra || "") + '>' + html + '</button>';
+    const ms = name => '<span class="ms" data-nosnippet>' + name + '</span>';
+    bar.innerHTML =
+      '<div class="qx-fa-bar-info"><strong></strong><small></small></div>' +
+      '<div class="qx-fa-bar-mid"><div class="qx-fa-bar-ctrls">' +
+        button("repeat", "সূরা পুনরাবৃত্তি", ms("repeat")) + button("prev", "আগের সূরা", ms("skip_previous")) +
+        button("back", "১০ সেকেন্ড পেছনে", "−১০") + button("play", "Play/Pause", ms("play_arrow"), ' class="qx-fa-bar-play"') +
+        button("fwd", "১০ সেকেন্ড সামনে", "+১০") + button("next", "পরের সূরা", ms("skip_next")) + button("sleep", "স্লিপ টাইমার", ms("bedtime") + "<small></small>") +
+      '</div><div class="qx-fa-bar-seek"><span></span><input type="range" min="0" max="1000" value="0" aria-label="অডিওর অবস্থান"><span></span></div></div>' +
+      '<div class="qx-fa-bar-end">' + button("speed", "অডিওর গতি", "") + ms("volume_up") + '<input type="range" min="0" max="100" aria-label="ভলিউম"></div>';
+    const seek = bar.querySelector(".qx-fa-bar-seek input"), volume = bar.querySelector(".qx-fa-bar-end input");
+    volume.value = Math.round(window.qxGetFullSurahVolume() * 100);
+    seek.addEventListener("input", () => window.qxSeekFullSurahAudio(Number(seek.value) / 1000));
+    volume.addEventListener("input", () => window.qxSetFullSurahVolume(Number(volume.value) / 100));
+    bar.addEventListener("click", event => {
+      const target = event.target.closest("button");
+      if (!target) return;
+      const act = target.dataset.act;
+      if (act === "play") togglePlay();
+      else if (act === "prev") playPrev();
+      else if (act === "next") playNext();
+      else if (act === "back") window.qxSkipFullSurah(-10);
+      else if (act === "fwd") window.qxSkipFullSurah(10);
+      else if (act === "repeat") window.qxToggleFullSurahRepeat();
+      else if (act === "speed") { window.qxCycleFullSurahSpeed(); updateBar(page); }
+      else if (act === "sleep" && window.qxOpenSleepSheet) window.qxOpenSleepSheet(window.qxFullSurahSleep);
+    });
+    page.appendChild(bar);
+    updateBar(page);
+  }
+  function updateBar(page){
+    const bar = page.querySelector(".qx-fa-bar");
+    if (!bar || !window.qxGetFullSurahAudioState) return;
+    const state = window.qxGetFullSurahAudioState();
+    const number = state.number || selectedSurah || 1;
+    const meta = window.SURAH_META && window.SURAH_META.find(item => Number(item.n) === number);
+    const s = getSurah(number);
+    bar.querySelector(".qx-fa-bar-info strong").textContent = bnNumber(number) + ". " + (meta ? meta.bn : ((s && s.englishName) || "সূরা"));
+    bar.querySelector(".qx-fa-bar-info small").textContent = bnNumber((s && s.numberOfAyahs) || (meta && meta.ayahs) || 0) + " আয়াত";
+    const times = bar.querySelectorAll(".qx-fa-bar-seek span");
+    times[0].textContent = formatTime(state.currentTime); times[1].textContent = formatTime(state.duration);
+    bar.querySelector(".qx-fa-bar-seek input").value = state.duration ? Math.round(state.currentTime / state.duration * 1000) : 0;
+    bar.querySelector('[data-act="play"] .ms').textContent = state.playing ? "pause" : "play_arrow";
+    const opts = window.qxGetFullSurahOptions ? window.qxGetFullSurahOptions() : {};
+    bar.querySelector('[data-act="repeat"]').classList.toggle("on", !!opts.repeat);
+    bar.querySelector('[data-act="repeat"]').setAttribute("aria-pressed", opts.repeat ? "true" : "false");
+    bar.querySelector('[data-act="sleep"]').classList.toggle("on", !!opts.sleepActive);
+    bar.querySelector('[data-act="sleep"] small').textContent = opts.sleepAtEnd ? "শেষ" : (opts.sleepEndsAt ? bnNumber(Math.max(1, Math.ceil((opts.sleepEndsAt - Date.now()) / 60000))) + "মি" : "");
+    bar.querySelector('[data-act="speed"]').textContent = bnNumber(window.qxGetFullSurahSpeed()) + "×";
+    // Sit above the bottom navigation; the PC sidebar takes no space at the bottom.
+    const nav = document.getElementById("nav");
+    const box = nav && nav.getBoundingClientRect();
+    bar.style.bottom = box && box.height && box.height < innerHeight / 2 ? (innerHeight - box.top) + "px" : "0px";
+  }
+  // PC ayah list under the surah card. The text comes from the reader's own loader and card.
+  const wideScreen = window.matchMedia("(min-width:900px)");
+  let ayahTab = "all";
+  let ayahToken = 0;
+  async function renderAyahs(page, number){
+    const box = page.querySelector(".qx-fa-ayahs");
+    if (!box || !wideScreen.matches || !number) return;
+    const key = number + ":" + ayahTab;
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    const token = ++ayahToken;
+    box.querySelectorAll("[data-tab]").forEach(tab => tab.setAttribute("aria-pressed", tab.dataset.tab === ayahTab ? "true" : "false"));
+    const list = box.querySelector(".qx-fa-ayah-list");
+    const note = text => { const p = document.createElement("p"); p.className = "qx-fa-empty"; p.textContent = text; list.replaceChildren(p); };
+    note("লোড হচ্ছে…");
+    try {
+      const ayahs = await loadSurahAyahs(number);
+      if (token !== ayahToken || !box.isConnected) return;
+      window._activeAyahList = ayahs;
+      const saved = ayahTab === "saved";
+      const shown = saved ? ayahs.filter(a => savedHas("quran", bmKey(a))) : ayahs;
+      if (!shown.length) { note("এই সূরার কোনো আয়াত বুকমার্ক করা নেই।"); return; }
+      list.replaceChildren(...shown.map(a => ayahCard(toBn(a.no), a.ar, a.bn, a, saved)));
+    } catch (error) {
+      if (token !== ayahToken) return;
+      console.warn("[Quranix] Ayah list failed", error);
+      delete box.dataset.key;
+      note("আয়াত লোড করা যায়নি।");
+    }
+  }
+  function setupAyahs(page){
+    page.querySelector(".qx-fa-ayahs").addEventListener("click", event => {
+      const tab = event.target.closest("[data-tab]");
+      if (!tab) return;
+      if (tab.dataset.tab === "tafsir") {
+        window.qxFullAudioPageOpen = false;
+        qxTfpOpenAt(selectedSurah || 1, 1);
+        return;
+      }
+      ayahTab = tab.dataset.tab;
+      renderAyahs(page, selectedSurah);
+    });
+  }
+  if (wideScreen.addEventListener) wideScreen.addEventListener("change", () => updatePlayer());
   function renderPage(surahNumber){
     if (downloadStatusTimer) { window.clearInterval(downloadStatusTimer); downloadStatusTimer = null; }
     if (Number.isInteger(Number(surahNumber)) && Number(surahNumber) >= 1 && Number(surahNumber) <= 114) selectedSurah = Number(surahNumber);
@@ -69,13 +217,21 @@
           <button type="button" id="qxFaNext" aria-label="পরের সূরা" title="পরের সূরা"><span class="ms" data-nosnippet>skip_next</span></button>
           <button type="button" id="qxFaSpeed" aria-label="অডিওর গতি" title="অডিওর গতি"></button>
         </div>
+      </section>
+      <section class="qx-fa-ayahs" aria-label="আয়াত">
+        <div class="qx-fa-tabs"><button type="button" data-tab="all">আয়াত</button><button type="button" data-tab="saved">বুকমার্ক</button><button type="button" data-tab="tafsir">তাফসীর</button></div>
+        <div class="qx-fa-ayah-list"></div>
       </section>`;
     app.appendChild(page);
+    setupAyahs(page);
+    renderSide(page);
+    renderBar(page);
+    renderAyahs(page, selectedSurah);
     if(typeof window.qxHideSharedAudioFloat === "function") window.qxHideSharedAudioFloat();
     page.querySelector("#qxFaOpenList").addEventListener("click", renderListPage);
-    page.querySelector("#qxFaPrev").addEventListener("click", () => { const st = window.qxGetFullSurahAudioState(); const n = st.number || selectedSurah; if (!st.number) { if (n > 1) { selectedSurah = n - 1; window.qxToggleFullSurahAudio(selectedSurah); } return; } window.qxFullSurahBackward(); selectedSurah = window.qxGetFullSurahAudioState().number; });
-    page.querySelector("#qxFaNext").addEventListener("click", () => { const n = selectedSurah || (window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState().number : 0); if (n > 0 && n < 114) { selectedSurah = n + 1; window.qxToggleFullSurahAudio(selectedSurah); } });
-    page.querySelector("#qxFaPlay").addEventListener("click", () => { const state = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : null; const n = selectedSurah || (state && state.number) || 1; selectedSurah = n; window.qxToggleFullSurahAudio(n); });
+    page.querySelector("#qxFaPrev").addEventListener("click", playPrev);
+    page.querySelector("#qxFaNext").addEventListener("click", playNext);
+    page.querySelector("#qxFaPlay").addEventListener("click", togglePlay);
     page.querySelector("#qxFaSeek").addEventListener("input", e => { if (window.qxSeekFullSurahAudio) window.qxSeekFullSurahAudio(Number(e.target.value) / 1000); });
     page.querySelector("#qxFaRepeat").addEventListener("click", () => { if (window.qxToggleFullSurahRepeat) window.qxToggleFullSurahRepeat(); });
     page.querySelector("#qxFaSleep").addEventListener("click", () => { if (window.qxOpenSleepSheet) window.qxOpenSleepSheet(window.qxFullSurahSleep); });
@@ -162,6 +318,7 @@
     const backToPlayer=function(){const old=window.qxRestoringBack;window.qxRestoringBack=true;try{renderPage(selectedSurah);}finally{window.qxRestoringBack=old||false;}return true;};
     if(!window.qxRestoringBack && pageMode!=="list" && window.qxNav) qxNav.pushSubPage(backToPlayer,"full-audio:list");
     pageMode="list";
+    page.classList.add("qx-fa-listing");
     if(window.qxNav) qxNav.subBack=backToPlayer;
     page.innerHTML = `
       <header class="qx-fa-topbar">
@@ -171,6 +328,8 @@
       </header>
       <div class="qx-fa-list-head"><h3>সূরার তালিকা <span id="qxFaCount">১১৪টি</span></h3><label class="qx-fa-search"><span class="ms" data-nosnippet>search</span><input id="qxFaSearch" type="search" placeholder="সূরা খুঁজুন…" autocomplete="off"></label></div>
       <div class="qx-fa-list" id="qxFaList"></div>`;
+    renderSide(page);
+    renderBar(page);
     const list = page.querySelector("#qxFaList");
     const search = page.querySelector("#qxFaSearch");
     let audioStatusRefreshBusy = false;
@@ -355,9 +514,13 @@
     const page = document.querySelector(".qx-full-audio-page");
     if (!page || !window.qxGetFullSurahAudioState) return;
     const state = window.qxGetFullSurahAudioState();
+    // Follow the player when it moves to another surah by itself (auto next).
+    if (state.number && state.number !== playingSurah) selectedSurah = state.number;
+    playingSurah = state.number;
     const displayNumber = selectedSurah || state.number;
     const s = displayNumber ? getSurah(displayNumber) : null;
     if (pageMode === "player") {
+      renderAyahs(page, displayNumber);
       const heroIcon = page.querySelector(".qx-fa-hero-art .ms.qi");
       if (heroIcon) { const nextIcon = displayNumber ? HERO_ICONS[Number(displayNumber) % HERO_ICONS.length] : HERO_ICONS[0]; if (heroIcon.getAttribute("data-i") !== nextIcon) heroIcon.setAttribute("data-i", nextIcon); }
       page.querySelector("#qxFaPlay .ms").textContent = state.playing ? "pause" : "play_arrow";
@@ -390,6 +553,9 @@
       }
     }
     page.querySelectorAll(".qx-fa-row").forEach(row => row.classList.toggle("current", Number(row.dataset.surah) === state.number));
+    updateBar(page);
+    renderSide(page);
+    page.querySelectorAll(".qx-fa-side-item").forEach(item => item.classList.toggle("current", Number(item.dataset.sideSurah) === state.number));
   }
   window.qxUpdateFullSurahAudioPage = updatePlayer;
   window.qxRefreshSurahAudioBadges = async function(statuses){
@@ -446,6 +612,7 @@
     applySpeed();
   }
   window.qxApplyFullSurahSpeed = applySpeed;
+  window.qxGetFullSurahSpeed = () => speed;
   window.qxCycleFullSurahSpeed = cycleSpeed;
   applySpeed();
   window.qxFullSurahSleep = {
@@ -864,6 +1031,9 @@
       if (currentSurah) syncButtons();
     }).observe(appRoot, { childList: true, subtree: true });
   }
+  window.qxSkipFullSurah = function(seconds){ if (Number.isFinite(audio.duration) && audio.duration > 0) audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + seconds)); };
+  window.qxGetFullSurahVolume = () => audio.volume;
+  window.qxSetFullSurahVolume = value => { audio.volume = Math.max(0, Math.min(1, Number(value) || 0)); };
   window.qxGetFullSurahAudioState = function(){ return { number: currentSurah, playing: (!audio.paused && !audio.ended) || loading, loading: loading, currentTime: Number(audio.currentTime) || 0, duration: Number(audio.duration) || 0 }; };
   window.qxSeekFullSurahAudio = function(ratio){ if (Number.isFinite(audio.duration) && audio.duration > 0) audio.currentTime = Math.max(0, Math.min(1, Number(ratio) || 0)) * audio.duration; };
 
@@ -878,6 +1048,7 @@
   audio.addEventListener("play", function(){
     // Home card shows whichever came last: reading or listening.
     try{ if(currentSurah) localStorage.setItem("qx_last_audio", JSON.stringify({s:currentSurah, full:true, at:Date.now()})); }catch(e){}
+    if (currentSurah) writeJson("qx_fa_recent", [currentSurah, ...[].concat(readJson("qx_fa_recent") || []).filter(n => n !== currentSurah)].slice(0, 5));
     savePlaybackSession(); activateFullSurahMediaSession(); syncButtons(); });
   audio.addEventListener("playing", function(){ loading = false; try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; }catch(e){} updateFullSurahMediaMetadata(); syncButtons(); });
   audio.addEventListener("pause", function(){ if (!unloading) savePosition(); savePlaybackSession(); try{ if('mediaSession' in navigator && currentSurah) navigator.mediaSession.playbackState='paused'; }catch(e){} syncButtons(); });
