@@ -773,6 +773,16 @@ html body .ms.qi::before {
 .ms.qxi[data-i="ashura"]::before { content: "\e005"; }
 .ms.qxi[data-i="progress"]::before { content: "\e006"; }
 .ms.qxi[data-i="history"]::before { content: "\e007"; }
+.ms.qxi[data-i="calendar"]::before { content: "\e008"; }
+.ms.qxi[data-i="fontsize"]::before { content: "\e009"; }
+.ms.qxi[data-i="stats"]::before { content: "\e00a"; }
+.ms.qxi[data-i="qadr"]::before { content: "\e00b"; }
+.ms.qxi[data-i="qadr-fill"]::before { content: "\e10b"; }
+.ms.qxi[data-i="hadith"]::before { content: "\e001"; }
+.ms.qxi[data-i="hadith-fill"]::before { content: "\e101"; }
+.ms.qxi[data-i="qibla"]::before { content: "\e00c"; }
+.ms.qxi[data-i="tasbih"]::before { content: "\e00d"; }
+.ms.qxi[data-i="bismillah"]::before { content: "\e857"; }
 
 body.no-icon-font .ms.qi {
   font-size: 1.25em;

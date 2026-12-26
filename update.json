@@ -90,7 +90,7 @@
     },
     {
       "url": "./assets/fonts/quranix-icons.woff2",
-      "bytes": 20456
+      "bytes": 22916
     },
     {
       "url": "./assets/fonts/islamic-icons.ttf",
@@ -318,7 +318,7 @@
     },
     {
       "url": "./src/prayer-calendar/hijri-calendar.css",
-      "bytes": 5462
+      "bytes": 5246
     },
     {
       "url": "./data/hijri-events-data.js",
@@ -438,11 +438,11 @@
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 53100
+      "bytes": 53103
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 72266
+      "bytes": 72264
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -478,7 +478,7 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 20814
+      "bytes": 21375
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -581,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12611995,
+  "size_bytes": 12614801,
   "manifest_version": 2,
   "platforms": {
     "browser": {

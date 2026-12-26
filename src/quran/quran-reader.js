@@ -1203,7 +1203,7 @@ async function openSurah(n, y, targetAyah){
     sbDiv.setAttribute("aria-hidden", "true");
     surahHeader.appendChild(sbDiv);
     if (n !== 1 && n !== 9) {
-      const b = mkSb("span", "qx-sb-bism", "\uE860");   /* Bismillah glyph from the QXIslamic icon font */
+      const b = mkSb("span", "qx-sb-bism", "\uE860");   /* Bismillah glyph from the QuranixIcons font */
       b.setAttribute("role", "img");
       b.setAttribute("aria-label", "بسم الله الرحمن الرحيم");
       surahHeader.appendChild(b);

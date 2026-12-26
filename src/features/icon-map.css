@@ -6,13 +6,13 @@
 }
 
 .ms.qi[data-i="quran"] {
-  --qi-o: "\e851";
-  --qi-s: "\e870";
+  --qi-o: "\e81e";
+  --qi-s: "\e83a";
 }
 
 .ms.qi[data-i="hadith"] {
-  --qi-o: "\e815";
-  --qi-s: "\e872";
+  --qi-o: "\e8a6";
+  --qi-s: "\e8a7";
 }
 
 .ms.qi[data-i="mosque"] {
@@ -37,7 +37,7 @@
 
 .ms.qi[data-i="ramadan"] {
   --qi-o: "\e81c";
-  --qi-s: "\e82a";
+  --qi-s: "\e852";
 }
 
 .ms.qi[data-i="kalima"] {
@@ -47,7 +47,7 @@
 
 .ms.qi[data-i="hajj"] {
   --qi-o: "\e810";
-  --qi-s: "\e873";
+  --qi-s: "\e829";
 }
 
 .ms.qi[data-i="zakat"] {
@@ -56,12 +56,12 @@
 }
 
 .ms.qi[data-i="qibla"] {
-  --qi-o: "\e854";
-  --qi-s: "\e871";
+  --qi-o: "\e819";
+  --qi-s: "\e837";
 }
 
 .ms.qi[data-i="hijri"] {
-  --qi-o: "\e806";
-  --qi-s: "\e806";
+  --qi-o: "\e896";
+  --qi-s: "\e897";
 }
 
