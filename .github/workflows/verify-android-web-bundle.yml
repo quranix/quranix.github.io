@@ -2,7 +2,7 @@ name: Verify Android web bundle
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
     paths:
       - "SECURITY.md"
       - "scripts/prepare-android-web.mjs"
@@ -58,6 +58,7 @@ on:
       - "audio/surah-audio-manifest.json"
       - ".github/workflows/verify-android-web-bundle.yml"
       - ".github/workflows/codeql.yml"
+      - ".github/workflows/build-stable-android-draft.yml"
 
 permissions:
   contents: read
