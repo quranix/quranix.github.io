@@ -628,20 +628,36 @@
     var newColBtn=document.createElement("button"); newColBtn.className="qx-btn qx-lib-col-create"; newColBtn.innerHTML="{{create_new_folder}} ফোল্ডার"; newColBtn.type="button"; newColBtn.onclick=function(){ promptCollection(function(name){ createCollection(name); window.renderLibrary(); }); };
     statBtn.classList.add("qx-lib-stats-btn");
     headActions.appendChild(importBtn); headActions.appendChild(newColBtn); headActions.appendChild(statBtn);
-    head.appendChild(headActions);
+    var intro=document.createElement("div");
+    var note=document.createElement("small"); note.className="qx-lib-note"; note.textContent="ফাইল শুধু আপনার ডিভাইসে থাকে";
+    intro.appendChild(hTitle); intro.appendChild(note);
+    head.appendChild(intro); head.appendChild(headActions);
+    wrap.appendChild(head);
 
     var s=computeStats();
 
-    var last=list.slice().sort(function(a,b){return (b.lastReadAt||0)-(a.lastReadAt||0);})[0];
-    if(last && last.lastReadAt){
-      var notesCount=(noteMap()[last.id]||[]).length;
-      wrap.appendChild(qxPageHero("library","collections_bookmark","লাইব্রেরি",
-        last.name+" · "+(last.progress||0)+"% পড়া"+(notesCount?", "+notesCount+" নোট":""),
-        "পড়া চালিয়ে যান",function(){ window.qxOpenLibraryFile(last.id); }));
-    } else {
-      wrap.appendChild(qxPageHero("library","collections_bookmark","লাইব্রেরি","ফাইল শুধু আপনার ডিভাইসে থাকে"));
+    if(list.length){
+      var last=list.slice().sort(function(a,b){return (b.lastReadAt||0)-(a.lastReadAt||0);})[0];
+      if(last && last.lastReadAt){
+        var cont=document.createElement("div"); cont.className="qx-lib-continue";
+        var notesCount=(noteMap()[last.id]||[]).length;
+        var cover=document.createElement("span"); cover.className="qx-lib-continue-cover ms"; cover.textContent=kindIcon(last.kind);
+        var body=document.createElement("div"); body.className="qx-lib-continue-card";
+        var label=document.createElement("small"); label.textContent="পড়া চালিয়ে যান";
+        var title=document.createElement("b"); title.textContent=last.name;
+        var sub=document.createElement("small"); sub.textContent=kindLabel(last.kind)+", "+(last.progress||0)+"% পড়া"+(notesCount?", "+notesCount+" নোট":"");
+        body.appendChild(label); body.appendChild(title); body.appendChild(sub); body.appendChild(progressBar(last.progress));
+        var readLabel=document.createElement("span"); readLabel.className="qx-lib-continue-btn"; readLabel.textContent="পড়ুন"; readLabel.setAttribute("aria-hidden","true");
+        cont.setAttribute("role","button"); cont.setAttribute("tabindex","0");
+        cont.setAttribute("aria-label","পড়া চালিয়ে যান: "+last.name);
+        cont.appendChild(cover); cont.appendChild(body); cont.appendChild(readLabel);
+        cont.onclick=function(){ window.qxOpenLibraryFile(last.id); };
+        cont.onkeydown=function(e){
+          if(e.key==="Enter" || e.key===" "){ e.preventDefault(); window.qxOpenLibraryFile(last.id); }
+        };
+        wrap.appendChild(cont);
+      }
     }
-    wrap.appendChild(head);
 
     var searchBox=document.createElement("div"); searchBox.className="qx-search";
     var searchIc=document.createElement("span"); searchIc.className="qx-search-ic"; searchIc.textContent="{{search}}";

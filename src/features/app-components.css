@@ -343,7 +343,6 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 .qx-page-hero-quran{--qx-hero-pattern:url("../../assets/images/pattern-arabic.webp");}
 .qx-page-hero-hadith{--qx-hero-pattern:url("../../assets/images/pattern-siriyan.webp");}
 .qx-page-hero-dua{--qx-hero-pattern:url("../../assets/images/pattern-turkey.webp");}
-.qx-page-hero-library{--qx-hero-pattern:url("../../assets/images/pattern-palestine.webp");}
 .qx-home-hero{--qx-hero-pattern:url("../../assets/images/pattern-khatam.webp");--qx-pat-color:var(--qx-main-color);}
 .hero{--qx-hero-pattern:url("../../assets/images/pattern-jamdani.webp");}
 .hijri-top{--qx-hero-pattern:url("../../assets/images/pattern-art-deco.webp");--qx-pat-alpha:.11;}

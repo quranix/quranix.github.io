@@ -18,8 +18,18 @@ Licensed under the GNU General Public License v3.0. Full text: ../../LICENSE
   U+E00A          stats
   U+E00C          qibla
   U+E00D          tasbih
+  U+E00E, U+E10E  khatam-plan (outline, fill)
+  U+E00F, U+E10F  hadith-e-qudsi (outline, fill)
+  U+E010, U+E110  translation (outline, fill)
+  U+E011, U+E111  miladun-nabi (outline, fill)
+  U+E012, U+E112  tafsir (outline, fill)
+  U+E013, U+E113  download (outline, fill)
+  U+E014, U+E114  user-guide (outline, fill)
+  U+E015, U+E115  source (outline, fill)
+  U+E016, U+E116  log-report (outline, fill)
 
-Drawn with AI tools at the project owner's direction. qibla, tasbih and the
+Drawn with AI tools at the project owner's direction (U+E00E-U+E016 and
+U+E10E-U+E116 with Gemini). qibla, tasbih and the
 calendar/font-size/stats drafts used reference images or SVGs from the owner.
 
 2. Source not yet verified - NOT covered by section 1

@@ -94,7 +94,7 @@
     },
     {
       "url": "./assets/fonts/quranix-icons.woff2",
-      "bytes": 24020
+      "bytes": 31392
     },
     {
       "url": "./assets/fonts/islamic-icons.ttf",
@@ -222,7 +222,7 @@
     },
     {
       "url": "./src/quran/ayah-cards.js",
-      "bytes": 25913
+      "bytes": 25941
     },
     {
       "url": "./src/library/backup-restore.js",
@@ -262,7 +262,7 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 22469
+      "bytes": 22377
     },
     {
       "url": "./src/features/ui-states.css",
@@ -330,11 +330,11 @@
     },
     {
       "url": "./src/library/library.css",
-      "bytes": 15406
+      "bytes": 15564
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 75172
+      "bytes": 76499
     },
     {
       "url": "./src/ui/list-ui.js",
@@ -450,7 +450,7 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 21375
+      "bytes": 22365
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -589,7 +589,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12660422,
+  "size_bytes": 12670205,
   "manifest_version": 2,
   "platforms": {
     "browser": {

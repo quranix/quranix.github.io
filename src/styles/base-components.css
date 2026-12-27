@@ -767,22 +767,43 @@ html body .ms.qi::before {
   font-variation-settings: normal;
 }
 
-.ms.qxi[data-i="miraj"]::before { content: "\e002"; }
-.ms.qxi[data-i="fitr"]::before { content: "\e003"; }
-.ms.qxi[data-i="barat"]::before { content: "\e004"; }
-.ms.qxi[data-i="ashura"]::before { content: "\e005"; }
-.ms.qxi[data-i="progress"]::before { content: "\e106"; }
-.ms.qxi[data-i="history"]::before { content: "\e107"; }
-.ms.qxi[data-i="calendar"]::before { content: "\e008"; }
-.ms.qxi[data-i="fontsize"]::before { content: "\e009"; }
-.ms.qxi[data-i="stats"]::before { content: "\e00a"; }
-.ms.qxi[data-i="qadr"]::before { content: "\e00b"; }
-.ms.qxi[data-i="qadr-fill"]::before { content: "\e10b"; }
-.ms.qxi[data-i="hadith"]::before { content: "\e001"; }
-.ms.qxi[data-i="hadith-fill"]::before { content: "\e101"; }
-.ms.qxi[data-i="qibla"]::before { content: "\e00c"; }
-.ms.qxi[data-i="tasbih"]::before { content: "\e00d"; }
-.ms.qxi[data-i="bismillah"]::before { content: "\e857"; }
+.ms.qxi[data-i="miraj"] { --qxi: "\e002"; --qxi-f: "\e102"; }
+.ms.qxi[data-i="fitr"] { --qxi: "\e003"; --qxi-f: "\e103"; }
+.ms.qxi[data-i="barat"] { --qxi: "\e004"; --qxi-f: "\e104"; }
+.ms.qxi[data-i="ashura"] { --qxi: "\e005"; --qxi-f: "\e105"; }
+.ms.qxi[data-i="progress"] { --qxi: "\e006"; --qxi-f: "\e106"; }
+.ms.qxi[data-i="history"] { --qxi: "\e007"; --qxi-f: "\e107"; }
+.ms.qxi[data-i="calendar"] { --qxi: "\e008"; --qxi-f: "\e008"; }
+.ms.qxi[data-i="fontsize"] { --qxi: "\e009"; --qxi-f: "\e009"; }
+.ms.qxi[data-i="stats"] { --qxi: "\e00a"; --qxi-f: "\e00a"; }
+.ms.qxi[data-i="qadr"] { --qxi: "\e00b"; --qxi-f: "\e10b"; }
+.ms.qxi[data-i="qadr-fill"] { --qxi: "\e10b"; --qxi-f: "\e10b"; }
+.ms.qxi[data-i="hadith"] { --qxi: "\e001"; --qxi-f: "\e101"; }
+.ms.qxi[data-i="hadith-fill"] { --qxi: "\e101"; --qxi-f: "\e101"; }
+.ms.qxi[data-i="qibla"] { --qxi: "\e00c"; --qxi-f: "\e00c"; }
+.ms.qxi[data-i="tasbih"] { --qxi: "\e00d"; --qxi-f: "\e00d"; }
+.ms.qxi[data-i="bismillah"] { --qxi: "\e857"; --qxi-f: "\e857"; }
+.ms.qxi::before { content: var(--qxi); }
+
+/* Static font: filled states swap glyphs instead of using the FILL axis. */
+.ms.qxi.f:where(:not(.he-ic .ms))::before,
+nav button.on .ms.qxi:where(:not(.he-ic .ms))::before,
+button:active .ms.qxi:where(:not(.he-ic .ms))::before,
+button:focus-visible .ms.qxi:where(:not(.he-ic .ms))::before,
+button.on .ms.qxi:where(:not(.he-ic .ms))::before,
+button.active .ms.qxi:where(:not(.he-ic .ms))::before,
+button[aria-pressed="true"] .ms.qxi:where(:not(.he-ic .ms))::before,
+[role="button"]:active .ms.qxi:where(:not(.he-ic .ms))::before,
+.g-menu-item:active .ms.qxi:where(:not(.he-ic .ms))::before {
+  content: var(--qxi-f);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:hover .ms.qxi:where(:not(.he-ic .ms))::before,
+  [role="button"]:hover .ms.qxi:where(:not(.he-ic .ms))::before {
+    content: var(--qxi-f);
+  }
+}
 
 body.no-icon-font .ms.qi {
   font-size: 1.25em;

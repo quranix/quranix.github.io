@@ -127,7 +127,7 @@ function qxTopicSortOnly(){
 function qxIco(name, filled){
   name = String(name);
   if(name.indexOf('i_') === 0) return '<span class="ms qi' + (filled ? ' f' : '') + '" data-i="' + name.slice(2) + '" aria-hidden="true" data-nosnippet></span>';
-  if(name.indexOf('q_') === 0) return '<span class="ms qxi" data-i="' + name.slice(2) + '" aria-hidden="true" data-nosnippet></span>';
+  if(name.indexOf('q_') === 0) return '<span class="ms qxi' + (filled ? ' f' : '') + '" data-i="' + name.slice(2) + '" aria-hidden="true" data-nosnippet></span>';
   return '<span class="ms' + (filled ? ' f' : '') + '" aria-hidden="true" data-nosnippet>' + name + '</span>';
 }
 
