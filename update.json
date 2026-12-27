@@ -73,24 +73,24 @@
       "bytes": 130144
     },
     {
-      "url": "./assets/fonts/hind-siliguri-300.woff",
-      "bytes": 53864
+      "url": "./assets/fonts/hind-siliguri-300.woff2",
+      "bytes": 39260
     },
     {
-      "url": "./assets/fonts/hind-siliguri-400.woff",
-      "bytes": 60060
+      "url": "./assets/fonts/hind-siliguri-400.woff2",
+      "bytes": 45064
     },
     {
-      "url": "./assets/fonts/hind-siliguri-500.woff",
-      "bytes": 59932
+      "url": "./assets/fonts/hind-siliguri-500.woff2",
+      "bytes": 45160
     },
     {
-      "url": "./assets/fonts/hind-siliguri-600.woff",
-      "bytes": 59188
+      "url": "./assets/fonts/hind-siliguri-600.woff2",
+      "bytes": 44672
     },
     {
-      "url": "./assets/fonts/hind-siliguri-700.woff",
-      "bytes": 54328
+      "url": "./assets/fonts/hind-siliguri-700.woff2",
+      "bytes": 40332
     },
     {
       "url": "./assets/fonts/quranix-icons.woff2",
@@ -113,8 +113,8 @@
       "bytes": 187176
     },
     {
-      "url": "./assets/fonts/noto-naskh-arabic.woff",
-      "bytes": 121644
+      "url": "./assets/fonts/noto-naskh-arabic.woff2",
+      "bytes": 99072
     },
     {
       "url": "./assets/fonts/noto-serif-bengali-400.woff2",
@@ -125,8 +125,8 @@
       "bytes": 86472
     },
     {
-      "url": "./assets/fonts/scheherazade-new.ttf",
-      "bytes": 331504
+      "url": "./assets/fonts/scheherazade-new.woff2",
+      "bytes": 122912
     },
     {
       "url": "./assets/fonts/TiroBangla-Italic-bn.woff2",
@@ -158,7 +158,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44194
+      "bytes": 44196
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -470,7 +470,7 @@
     },
     {
       "url": "./src/styles/tokens.css",
-      "bytes": 11259
+      "bytes": 11270
     },
     {
       "url": "./src/ui/support.css",
@@ -538,7 +538,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 22760
+      "bytes": 22768
     },
     {
       "url": "./themes.json",
@@ -553,7 +553,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12664815,
+  "size_bytes": 12360788,
   "manifest_version": 2,
   "platforms": {
     "browser": {

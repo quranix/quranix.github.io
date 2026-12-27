@@ -35,7 +35,7 @@
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url(../../assets/fonts/hind-siliguri-300.woff) format("woff");
+  src: url(../../assets/fonts/hind-siliguri-300.woff2) format("woff2");
 }
 
 @font-face {
@@ -43,7 +43,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(../../assets/fonts/hind-siliguri-400.woff) format("woff");
+  src: url(../../assets/fonts/hind-siliguri-400.woff2) format("woff2");
 }
 
 @font-face {
@@ -51,7 +51,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(../../assets/fonts/hind-siliguri-500.woff) format("woff");
+  src: url(../../assets/fonts/hind-siliguri-500.woff2) format("woff2");
 }
 
 @font-face {
@@ -59,7 +59,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(../../assets/fonts/hind-siliguri-600.woff) format("woff");
+  src: url(../../assets/fonts/hind-siliguri-600.woff2) format("woff2");
 }
 
 @font-face {
@@ -67,7 +67,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(../../assets/fonts/hind-siliguri-700.woff) format("woff");
+  src: url(../../assets/fonts/hind-siliguri-700.woff2) format("woff2");
 }
 
 @font-face {
@@ -91,7 +91,7 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url(../../assets/fonts/noto-naskh-arabic.woff) format("woff");
+  src: url(../../assets/fonts/noto-naskh-arabic.woff2) format("woff2");
 }
 
 @font-face {
@@ -99,7 +99,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(../../assets/fonts/scheherazade-new.ttf) format("truetype");
+  src: url(../../assets/fonts/scheherazade-new.woff2) format("woff2");
 }
 
 @font-face {
