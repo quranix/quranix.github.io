@@ -20,21 +20,6 @@ on:
       - ".github/workflows/codeql.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "update.json"
-      - "sw.js"
-      - "index.html"
-      - "src/**"
-      - "scripts/validate-update-manifest.mjs"
-      - "scripts/validate-repository-consistency.mjs"
-      - "scripts/validate-quran-data.mjs"
-      - "scripts/validate-theme-contrast.mjs"
-      - "data/quran-data.js"
-      - "themes.json"
-      - "package.json"
-      - ".github/workflows/validate-update-manifest.yml"
-      - "SECURITY.md"
-      - ".github/workflows/codeql.yml"
   workflow_dispatch:
 
 permissions:

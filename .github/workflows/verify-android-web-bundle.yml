@@ -32,33 +32,6 @@ on:
       - ".github/workflows/codeql.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "SECURITY.md"
-      - "scripts/prepare-android-web.mjs"
-      - "scripts/validate-quran-data.mjs"
-      - "scripts/validate-theme-contrast.mjs"
-      - "scripts/validate-update-manifest.mjs"
-      - "update.json"
-      - ".github/workflows/validate-update-manifest.yml"
-      - "package.json"
-      - "package-lock.json"
-      - "capacitor.config.json"
-      - "android/**"
-      - "index.html"
-      - "data/quran-data.js"
-      - "manifest.json"
-      - "sw.js"
-      - "themes.json"
-      - "src/**"
-      - "data/**"
-      - "assets/fonts/**"
-      - "assets/icons/**"
-      - "assets/images/**"
-      - "assets/libs/**"
-      - "audio/surah-audio-manifest.json"
-      - ".github/workflows/verify-android-web-bundle.yml"
-      - ".github/workflows/codeql.yml"
-      - ".github/workflows/build-stable-android-draft.yml"
 
 permissions:
   contents: read
