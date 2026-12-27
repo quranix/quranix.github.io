@@ -1,3 +1,4 @@
+/* Cross-feature UI adjustments. Load order matters: keep this position. */
 /* ---------- Icon font glyph map ---------- */
 
 .ms[data-i="hijri"] {

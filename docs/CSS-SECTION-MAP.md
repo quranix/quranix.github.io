@@ -5,6 +5,12 @@
 
 ## `src/features/features.css` — 715 lines
 
+> **মূল ফাইলে মেশানো (phase 1):** `topics-dictionary-overrides.css` → `topics-dictionary.css`, `settings-overrides.css` → `settings-panel.css`, `dashboard-editor-overrides.css` → `dashboard-editor.css`, `settings-responsive-overrides.css` → `quran-reader.css`। নিচে পুরনো নামগুলো শুধু ইতিহাস।
+
+> **মূল ফাইলে মেশানো (phase 2):** `home-component-overrides.css`, `shared-ui-overrides.css`, `shared-ui-refinements.css` → `features.css` / `home-quick-actions.css`; `islamic-content-overrides.css` → `dua.css` / `topics-dictionary.css`; `prayer-calendar-tracker-overrides.css` → `prayer-times-layout.css` / `hijri-calendar-ui.css` / `tracker-layout.css`।
+
+> **নাম বদল (phase 3):** `feature-ui-overrides.css` → `src/features/ui-states.css`, `app-component-overrides.css` → `src/features/app-components.css`। load order আগের মতোই।
+
 > নিচের টেবিলের লাইন নম্বর আগের ১,২১১ লাইনের ফাইল অনুযায়ী। ৭১৫–১,২১১ লাইনের ব্লকগুলো এখন নিচের ফাইলগুলোতে, `index.html`-এ ঠিক একই ক্রমে (`features.css`-এর ঠিক পরে):
 >
 > `home-quick-actions.css` (৭১৫–৭৪৯), `prayer-times-layout.css` (৭৫০–৭৬২), `hijri-calendar-ui.css` (৭৬৩–৭৯৩), `tracker-layout.css` (৭৯৪–৮১৩), `topics-dictionary-overrides.css` (৮১৪–৮২৯), `settings-overrides.css` (৮৩০–৮৫৯), `gestures-early-pass.css` (৮৬০–৮৬৯), `shared-ui-overrides.css` (৮৭০–৯৯২), `ayah-audio.css` (৯৯৩–১,০৮৩), `home-component-overrides.css` (১,০৮৪–১,২১১)। এরপর আগের `prayer-calendar-tracker-overrides.css` ইত্যাদি।
@@ -39,31 +45,10 @@
 - Do not merge each feature's early and late blocks into one new file: that would change their cascade position relative to shared UI and other features.
 - A future split may create separate *cascade-pass* files, loaded at the exact original positions, or extract a contiguous block without changing its relative position. The latter requires editing the stylesheet import list at the matching point.
 - The repeated topic sections are not automatically duplicate CSS. They are explicit later override passes.
-- The former final Prayer times, Hijri and Tracker pass (old lines 1213–1345) now lives in `src/styles/overrides/prayer-calendar-tracker-overrides.css`, immediately after `features.css`.
-- The former Asma-ul-Husna/Dua/Learn block plus later Hadith/topics/dictionary overrides (old lines 1347–1462) now lives in `src/styles/overrides/islamic-content-overrides.css`.
-- The final Settings responsive block (old lines 1463–1474) now lives in `src/styles/overrides/settings-responsive-overrides.css`.
-- Both pass files are loaded immediately after the remaining `features.css`, in their original source order and before `shared-ui-refinements.css`. The extracted source slices were moved verbatim.
+- The former final Prayer times, Hijri and Tracker pass now lives at the end of `prayer-times-layout.css`, `hijri-calendar-ui.css` and `tracker-layout.css`.
+- The former Asma-ul-Husna/Dua/Learn and Hadith/topics/dictionary pass now lives at the end of `dua.css` and `topics-dictionary.css`.
+- The final Settings responsive block (old lines 1463–1474) now lives at the end of `src/quran/quran-reader.css`.
 - Remaining `features.css` sections and `base.css` still need further safe extraction. Browser/PWA/APK visual regression is not yet complete.
-
-## `src/styles/overrides/prayer-calendar-tracker-overrides.css` — 134 lines (header included)
-
-- Holds the original final Prayer times, Hijri calendar and Tracker cascade pass.
-- Must load immediately after `features.css`, before all later feature passes.
-
-## `src/styles/overrides/islamic-content-overrides.css` — 117 lines (header included)
-
-- Holds the original Asma-ul-Husna, Dua, Learn, Hadith, topics and dictionary cascade pass.
-- Must load immediately after the remaining `features.css` and before `settings-responsive-overrides.css`.
-
-## `src/styles/overrides/settings-responsive-overrides.css` — 14 lines (header included)
-
-- Holds the original final Settings responsive override block.
-- Must load immediately after `islamic-content-overrides.css` and before `shared-ui-refinements.css`.
-
-## `src/styles/overrides/shared-ui-refinements.css` — 59 lines
-
-- Contains the exact former final shared-UI cascade pass from `features.css` (including its final responsive fixes).
-- Must remain loaded immediately after `features.css`; moving it later would change its order relative to the topic/final override layers.
 
 ## `src/styles/base.css` — 858 lines
 

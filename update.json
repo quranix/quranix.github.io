@@ -154,7 +154,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44843
+      "bytes": 44115
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -246,7 +246,7 @@
     },
     {
       "url": "./src/prayer-calendar/dua.css",
-      "bytes": 1895
+      "bytes": 3057
     },
     {
       "url": "./src/prayer-calendar/dua.js",
@@ -257,36 +257,16 @@
       "bytes": 3837
     },
     {
-      "url": "./src/styles/overrides/islamic-content-overrides.css",
-      "bytes": 2357
+      "url": "./src/features/app-components.css",
+      "bytes": 20431
     },
     {
-      "url": "./src/styles/overrides/app-component-overrides.css",
-      "bytes": 20363
-    },
-    {
-      "url": "./src/styles/overrides/settings-responsive-overrides.css",
-      "bytes": 311
-    },
-    {
-      "url": "./src/styles/overrides/shared-ui-refinements.css",
-      "bytes": 2439
-    },
-    {
-      "url": "./src/styles/overrides/shared-ui-overrides.css",
-      "bytes": 3020
-    },
-    {
-      "url": "./src/styles/overrides/prayer-calendar-tracker-overrides.css",
-      "bytes": 5721
-    },
-    {
-      "url": "./src/styles/overrides/feature-ui-overrides.css",
-      "bytes": 23405
+      "url": "./src/features/ui-states.css",
+      "bytes": 23481
     },
     {
       "url": "./src/features/features.css",
-      "bytes": 13317
+      "bytes": 18057
     },
     {
       "url": "./src/features/icon-map.css",
@@ -301,10 +281,6 @@
       "bytes": 5768
     },
     {
-      "url": "./src/home/dashboard-editor-overrides.css",
-      "bytes": 243
-    },
-    {
       "url": "./src/ui/gestures.js",
       "bytes": 27578
     },
@@ -314,7 +290,7 @@
     },
     {
       "url": "./src/prayer-calendar/hijri-calendar-ui.css",
-      "bytes": 1084
+      "bytes": 1890
     },
     {
       "url": "./src/prayer-calendar/hijri-calendar.css",
@@ -330,15 +306,11 @@
     },
     {
       "url": "./src/home/dashboard-editor.css",
-      "bytes": 969
+      "bytes": 1104
     },
     {
       "url": "./src/home/home-quick-actions.css",
-      "bytes": 867
-    },
-    {
-      "url": "./src/home/home-component-overrides.css",
-      "bytes": 2600
+      "bytes": 3705
     },
     {
       "url": "./src/home/home-layout.css",
@@ -414,7 +386,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times-layout.css",
-      "bytes": 280
+      "bytes": 584
     },
     {
       "url": "./src/prayer-calendar/prayer-times.css",
@@ -438,7 +410,7 @@
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 59000
+      "bytes": 59200
     },
     {
       "url": "./src/quran/quran-reader.js",
@@ -461,12 +433,8 @@
       "bytes": 3100
     },
     {
-      "url": "./src/settings/settings-overrides.css",
-      "bytes": 543
-    },
-    {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 7099
+      "bytes": 7580
     },
     {
       "url": "./src/settings/settings.css",
@@ -533,12 +501,8 @@
       "bytes": 12208
     },
     {
-      "url": "./src/quran/topics-dictionary-overrides.css",
-      "bytes": 396
-    },
-    {
       "url": "./src/quran/topics-dictionary.css",
-      "bytes": 6745
+      "bytes": 8112
     },
     {
       "url": "./src/quran/topics-dictionary.js",
@@ -546,7 +510,7 @@
     },
     {
       "url": "./src/library/tracker-layout.css",
-      "bytes": 440
+      "bytes": 4903
     },
     {
       "url": "./src/library/tracker.css",
@@ -566,7 +530,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23227
+      "bytes": 22715
     },
     {
       "url": "./themes.json",
@@ -581,7 +545,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12666830,
+  "size_bytes": 12664600,
   "manifest_version": 2,
   "platforms": {
     "browser": {

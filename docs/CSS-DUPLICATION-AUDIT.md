@@ -21,7 +21,7 @@
 - `src/home/dashboard-editor.css`
 - `src/library/downloads.css`
 - `src/ui/support.css`
-- `src/features/features.css`, `shared-ui-refinements.css`, `feature-ui-overrides.css`, `app-component-overrides.css` — মূল source order বজায় রাখা feature/cross-feature layers
+- `src/features/features.css`, `shared-ui-refinements.css`, `ui-states.css`, `app-components.css` — মূল source order বজায় রাখা feature/cross-feature layers
 - `src/features/secondary.css`, `src/quran/quran-reader.css`, `src/ui/picker.css`, `src/prayer-calendar/reminders.css`, `src/settings/settings.css`, `src/library/library.css`
 
 
@@ -44,7 +44,7 @@
 ## Declaration-level review (2026-12-25)
 
 - পদ্ধতি: ৪৪টি stylesheet load order-এ parse করে একই selector, property ও `@media`/`@supports` context-এ পরের declaration দিয়ে সবসময় হেরে যাওয়া declaration খোঁজা হয়েছে (`!important` ও fallback value বিবেচনায়)।
-- ফল: `shared-ui.css` ১৬, `hijri-calendar.css` ২, `ayah-audio.css` ১, `feature-ui-overrides.css` ১টি declaration মোছা হয়েছে।
+- ফল: `shared-ui.css` ১৬, `hijri-calendar.css` ২, `ayah-audio.css` ১, `ui-states.css` ১টি declaration মোছা হয়েছে।
 - যাচাই: ৩২০, ৩৬০, ৩৯০, ৪১২, ৭৬৮ ও ১২৮০px-এ প্রাথমিক DOM-এর নির্বাচিত computed style আগে-পরে একই। Popup, hover ও Android WebView আলাদা করে পরীক্ষা হয়নি।
 - ভিন্ন selector বা ভিন্ন context-এর override-গুলো intentional cascade হিসেবে অক্ষত।
 

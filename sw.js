@@ -1,4 +1,4 @@
-const CACHE = "quranix-v2.0.390-r88";
+const CACHE = "quranix-v2.0.390-r89";
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -61,19 +61,10 @@ const CORE_ASSETS = [
   './src/prayer-calendar/prayer-times-layout.css',
   './src/prayer-calendar/hijri-calendar-ui.css',
   './src/library/tracker-layout.css',
-  './src/quran/topics-dictionary-overrides.css',
-  './src/settings/settings-overrides.css',
-  './src/home/dashboard-editor-overrides.css',
-  './src/styles/overrides/shared-ui-overrides.css',
   './src/quran/ayah-audio.css',
   './src/quran/full-player.css',
-  './src/home/home-component-overrides.css',
-  './src/styles/overrides/prayer-calendar-tracker-overrides.css',
-  './src/styles/overrides/islamic-content-overrides.css',
-  './src/styles/overrides/settings-responsive-overrides.css',
-  './src/styles/overrides/shared-ui-refinements.css',
-  './src/styles/overrides/feature-ui-overrides.css',
-  './src/styles/overrides/app-component-overrides.css',
+  './src/features/ui-states.css',
+  './src/features/app-components.css',
   './src/prayer-calendar/reminders.css',
   './src/settings/settings.css',
   './src/features/secondary.css',

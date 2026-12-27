@@ -303,3 +303,62 @@ body.inside-page .qx-saved .ayah .no>span:first-child,body.inside-page .qx-saved
   display: none;
 }
 
+/* Topic sort button states */
+.qx-topic-sort button.on {
+  background: var(--qx-main-color);
+  color: var(--qx-on-main);
+  border-color: var(--qx-main-color);
+  filter: brightness(.9);
+}
+
+.qx-topic-sort button .ms {
+  font-size: calc(22px * var(--qx-scale));
+  color: inherit;
+  font-weight: 500;
+}
+
+/* Names, dua, hadith and dictionary details */
+.hadith-item.done {
+  border-color: var(--qx-main-color);
+}
+/* Hadith card: one outer border (the .ayah card itself). Arabic and Bangla use the
+   normal .ayah rules (same spacing and thin divider). English gets the same spacing as Bangla. */
+
+.hadith-local .en,
+.hadith-card .en {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--qx-border);
+  line-height: 1.9;
+  color: var(--qx-text-color);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.qx-dict-note {
+  margin: 10px 4px 0;
+  text-align: center;
+  font-size: var(--qx-fs-sm);
+  font-style: italic;
+  color: var(--qx-meta-color);
+}
+.qx-dict-ref {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 4px 0 8px;
+  border: 0;
+  background: none;
+  color: var(--qx-main-color);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+.hadith-pkg:hover,
+.hadith-book-card:hover {
+  border-color: var(--qx-main-color);
+  background: var(--qx-hover);
+}
+}

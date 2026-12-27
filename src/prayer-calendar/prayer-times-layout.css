@@ -12,3 +12,14 @@
   flex: 1;
   margin: 0;
 }
+
+/* Prayer, Hijri and tracker details */
+.prayer-next-card {
+  text-align: center;
+  padding: 18px 14px;
+}
+.qx-azan-prayer-row.active { border:2px solid var(--qx-border-accent); background:var(--qx-main-soft); padding:11px 12px; }
+@media(max-width:360px){
+.qx-azan-prayer-row.active {padding:9px 9px}
+
+}

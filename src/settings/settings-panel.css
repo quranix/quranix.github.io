@@ -293,3 +293,23 @@ body.inside-page .ayah .no > .ayah-number {
 
 .qx-font-option .ms { color: var(--qx-main-color); }
 
+/* Settings rows, selects and font option states */
+.set-sec > :not(.set-title) ~ * {
+  border-top: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+.set-select:hover{
+  border-color: var(--qx-main-color);
+}
+}
+
+.set-choice-value .ms { flex: 0 0 auto; color: var(--qx-meta-color); }
+
+.qx-font-option.on { border: 1px solid var(--qx-border-accent); }
+
+.set-select:focus-visible {
+  outline: none;
+  border-color: var(--qx-main-color);
+  box-shadow: 0 0 0 3px var(--qx-main-soft);
+}

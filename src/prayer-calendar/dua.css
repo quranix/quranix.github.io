@@ -106,3 +106,59 @@
 
 }
 
+/* Names, dua, hadith and dictionary details */
+.qx-nm .qx-nm-src-chip b {
+  font-weight: 600;
+  color: var(--qx-text-color);
+}
+.asma-card.fav {
+  border-color: var(--qx-main-color);
+  box-shadow: 0 0 0 1px var(--qx-main-color);
+}
+.qx-asma-bn {
+  text-align: left;
+}
+.qx-asma-ar {
+  font-family: var(--qx-font-arabic), "Noto Naskh Arabic", serif;
+  font-size: 40px;
+  line-height: 1.7;
+  color: var(--qx-main-color);
+  direction: rtl;
+  text-align: right;
+}
+.qx-nm .qx-nm-src {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--qx-border);
+}
+.qx-nm .qx-nm-src-no {
+  padding-left: 8px;
+  margin-left: 2px;
+  border-left: 1px solid var(--qx-border);
+  color: var(--qx-meta-color);
+  font-weight: 600;
+}
+.qx-dua-foot .qx-nm-src {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.qx-dua-foot .qx-nm-src-no {
+  flex: 0 0 auto;
+  padding-left: 8px;
+  border-left: 1px solid var(--qx-border);
+  color: var(--qx-meta-color);
+  font-weight: 600;
+}
+.asma-card:last-child {
+  border-bottom: none;
+}
