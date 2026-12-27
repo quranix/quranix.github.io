@@ -38,9 +38,9 @@
   ],
   "screenshots": [
     {
-      "src": "assets/icons/screenshot-narrow-1.png",
+      "src": "assets/icons/screenshot-narrow-1.webp",
       "sizes": "720x1445",
-      "type": "image/png",
+      "type": "image/webp",
       "form_factor": "narrow",
       "label": "Quranix হোম পেজ"
     }

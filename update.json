@@ -182,7 +182,7 @@
     },
     {
       "url": "./manifest.json",
-      "bytes": 3772
+      "bytes": 3774
     },
     {
       "url": "./privacy.html",
@@ -538,7 +538,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 22768
+      "bytes": 22578
     },
     {
       "url": "./themes.json",
@@ -553,7 +553,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12360788,
+  "size_bytes": 12360600,
   "manifest_version": 2,
   "platforms": {
     "browser": {

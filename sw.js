@@ -16,12 +16,7 @@ const LAZY_ASSETS = [
   './data/districts/sylhet.webp',
   './data/districts/rangpur.webp',
   './data/districts/mymensingh.webp',
-  './assets/icons/icon-32x32.png',
-  './assets/icons/icon-48x48.png',
-  './assets/icons/icon-180x180.png',
   './assets/icons/icon-maskable-192x192.png',
-  './assets/icons/icon-maskable-512x512.png',
-  './assets/icons/icon-512x512.png',
 ];
 
 // Precached when the service worker installs.
