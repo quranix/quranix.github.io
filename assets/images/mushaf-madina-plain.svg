@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Quranix mushaf page frame (Madani) - plain
-  Sync slots (fill from data JSON / meta JSON):
-    #qx-surah-name   top-left pill   (surah name, Arabic)
-    #qx-juz          top-right pill  (juz label, Arabic)
-    #qx-page-no      bottom pill     (page number, Arabic digits)
-    #qx-marker-1, #qx-marker-2   right side medallions (hidden until an event needs one;
-                                  remove display attr, set transform y, swap href to #qx-sym-star or #qx-sym-rosette)
-  Colors: CSS variables qx-frame-gold, qx-frame-teal, qx-frame-bg; font: qx-frame-font
--->
+
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="qx-mushaf-frame" data-qx-frame="plain" width="2720" height="3680" viewBox="0 0 1360 1840" xmlns:c2pa="http://c2pa.org/manifest">
   <style>
     .qxf-g { fill: none; stroke: var(--qx-frame-gold, #b89542); }

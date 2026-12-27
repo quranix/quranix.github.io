@@ -699,7 +699,9 @@ function renderQuranHome(){
   if (tab === "tafsir") return renderTafsirPage();
   const qVal = qEl.value.trim();
   /* home top boxes are built by buildHero() (4 square tiles) */
-  if (last && tab !== "juz" && tab !== "all") {
+  const heroTab = !qVal && tab !== "all" && tab !== "topic" && tab !== "dict";
+  if (heroTab && !last) app.appendChild(qxPageHero("quran", "menu_book", "আল-কুরআন", toBn(114) + "টি সূরা"));
+  if (last && (heroTab || (tab !== "juz" && tab !== "all"))) {
     const sn = last.t === "s" ? surahs.find(x => x.number === last.n) : null;
     let nm = "";
     if(last.t === "s") nm = qxSurahBanglaName(last.n);
@@ -707,8 +709,11 @@ function renderQuranHome(){
     else if(last.t === "m") nm = "মুসহাফ পৃষ্ঠা " + toBn(last.n);
     else nm = "পারা " + toBn(last.n);
     if(last.ayah) nm += " · আয়াত " + toBn(last.ayah);
-    const r = document.createElement("div"); r.className = "resume"; r.textContent = "শেষ পড়া: " + nm + " — চালিয়ে যান";
-    r.onclick = () => {
+    const r = heroTab
+      ? qxPageHero("quran", "menu_book", "আল-কুরআন", "শেষ পড়া: " + nm, "চালিয়ে যান")
+      : document.createElement("div");
+    if(!heroTab){ r.className = "resume"; r.textContent = "শেষ পড়া: " + nm + " — চালিয়ে যান"; }
+    (heroTab ? r.querySelector("button") : r).onclick = () => {
       if(last.t === "s") openSurah(last.n, last.y, last.ayah||0);
       else if(last.t === "m"){
         try{ localStorage.setItem("qx_mushaf_page", String(last.n)); }catch(e){}

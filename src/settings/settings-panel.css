@@ -313,3 +313,4 @@ body.inside-page .ayah .no > .ayah-number {
   border-color: var(--qx-main-color);
   box-shadow: 0 0 0 3px var(--qx-main-soft);
 }
+.g-menu-item.qx-settings-card[hidden]{display:none;}

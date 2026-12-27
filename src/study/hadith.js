@@ -469,6 +469,21 @@ window.qxHadithBack = function(){
 };
 /* ===== [UTIL: Search + Back] end ===== */
 // [PAGE: Hadith] start
+/* Last opened hadith list or chapter, kept on this device only. */
+function hadithLastSave(o){ try{ localStorage.setItem('quranix_hadith_last', JSON.stringify(o)); }catch(e){} }
+function hadithHero(){
+  var last = null;
+  try{ last = JSON.parse(localStorage.getItem('quranix_hadith_last')||'null'); }catch(e){}
+  var open = null;
+  if(last && last.kind === 'chapter' && HADITH_LOCAL_BOOKS.some(function(b){ return b.id === last.bookId; })){
+    open = function(){ openLocalHadithChapter(last.bookId, last.chapterId); };
+  } else if(last && last.kind === 'list' && typeof HADITH_DATA !== 'undefined' && HADITH_DATA[last.pkgKey]){
+    open = function(){ renderHadithList(last.pkgKey, last.label); };
+  }
+  return qxPageHero('hadith', 'auto_stories', 'হাদিস',
+    open ? 'শেষ পড়া: ' + last.label : 'হাদিসের বই ও প্যাকেজ',
+    open ? 'চালিয়ে যান' : '', open);
+}
 function renderHadith(){
   __hadithViewToken++;
   window.qxHadithView='main'; window.qxHadithCtx={};
@@ -483,6 +498,7 @@ function renderHadith(){
   categoryNav.setAttribute('aria-label', 'হাদিসের বিভাগ');
   headerBar.appendChild(categoryNav);
   appEl.appendChild(headerBar);
+  appEl.appendChild(hadithHero());
 
   let activeCategory = '*';
   const categoryButtons = [];
@@ -604,6 +620,7 @@ function renderHadith(){
 function renderHadithList(pkgKey,pkgName){
   if(!window.qxRestoringBack && window.qxNav && !(window.qxHadithView==='list' && window.qxHadithCtx && window.qxHadithCtx.pkgKey===pkgKey)) window.qxNav.pushSubPage(window.qxHadithBack,'hadith:list:'+pkgKey);
   window.qxHadithView='list'; window.qxHadithCtx={pkgKey:pkgKey,pkgName:pkgName};
+  hadithLastSave({kind:'list', pkgKey:pkgKey, label:pkgName});
   if(typeof showOther==='function') showOther('{{i_hadith}} '+pkgName);
   if(window.qxNav) window.qxNav.subBack=window.qxHadithBack;
   const appEl = document.getElementById('app');
@@ -1138,6 +1155,9 @@ async function openLocalHadithChapter(bookId, chapterId){
     var empty=document.createElement('div'); empty.className='note'; empty.textContent='এই অধ্যায়ে কোনো হাদিস পাওয়া যায়নি।';
     appEl.appendChild(empty); return;
   }
+
+  hadithLastSave({kind:'chapter', bookId:bookId, chapterId:chapterId,
+    label:(book?book.name:bookId)+' · অধ্যায় '+(typeof toBn==='function'?toBn(chapterId):chapterId)});
 
   // Build 20 cards at a time; the rest appear as the user scrolls
   var PAGE = 20, shown = 0, io = null;

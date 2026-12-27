@@ -21,7 +21,7 @@ const DUAS = [
   ]],
   ["কুরআনের দোয়া", [
     ["দুনিয়া ও আখিরাতের কল্যাণ","رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ","হে আমাদের রব, আমাদের দুনিয়াতে কল্যাণ দিন, আখিরাতেও কল্যাণ দিন এবং আগুনের আযাব থেকে রক্ষা করুন।","সূরা বাকারা ২:২০১"],
-    ["পিতা-মাতার জন্য","رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا","হে আমার রব, তাদের উভয়ের প্রতি দয়া করুন, যেভাবে তারা শৈলাইলাতুল আমাকে লালন-পালন করেছেন।","সূরা বনী ইসরাইল ১৭:২৪"],
+    ["পিতা-মাতার জন্য","رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا","হে আমার রব, তাদের উভয়ের প্রতি দয়া করুন, যেভাবে তারা শৈশবে আমাকে লালন-পালন করেছেন।","সূরা বনী ইসরাইল ১৭:২৪"],
     ["জ্ঞান বৃদ্ধির দোয়া","رَبِّ زِدْنِي عِلْمًا","হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।","সূরা ত্বহা ২০:১১৪"]
   ]]
 ];
@@ -78,6 +78,13 @@ function qxDuaCard(d, n, opts){
   card.appendChild(body);
   return card;
 }
+/* Pick a dua for the current hour; names must match DUAS. */
+function qxDuaNameForHour(h){
+  if(h >= 21 || h < 4) return "ঘুমানোর দোয়া";
+  if(h < 10) return "ঘুম থেকে উঠে";
+  if(h >= 16) return "সাইয়্যিদুল ইস্তিগফার";
+  return "";
+}
 function renderDua(){
   const featureControls=document.getElementById("quranFeatureControls");
   if(featureControls) featureControls.style.display="none";
@@ -85,6 +92,15 @@ function renderDua(){
   showOther("দোয়া ও তাসবিহ");
 
   app.appendChild(duaTabs("dua"));
+  const now = qxDuaNameForHour(new Date().getHours());
+  app.appendChild(qxPageHero("dua", "auto_stories", "দোয়া",
+    now ? "এখনকার দোয়া: " + now : "প্রতিদিনের দোয়া ও আমল",
+    now ? "দেখুন" : "", () => {
+      search.value = "";
+      categoryButtons[0][1].click(); // "all" category, so the card is visible
+      const title = Array.from(page.querySelectorAll(".qx-dua-search-item .qx-sec-title")).find(t => t.textContent === now);
+      if(title) title.closest(".qx-dua-search-item").scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
 
   const headerBar = mk("div", "qx-page-headerbar qx-dua-headerbar");
   const search = mk("input", "qx-page-header-search");

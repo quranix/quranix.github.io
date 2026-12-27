@@ -14,7 +14,7 @@
     },
     {
       "url": "./src/study/hadith.js",
-      "bytes": 77276
+      "bytes": 78503
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -150,11 +150,11 @@
     },
     {
       "url": "./assets/images/mushaf-indopak-plain.svg",
-      "bytes": 23768
+      "bytes": 15828
     },
     {
       "url": "./assets/images/mushaf-indopak-star.svg",
-      "bytes": 24823
+      "bytes": 16881
     },
     {
       "url": "./index.html",
@@ -254,7 +254,7 @@
     },
     {
       "url": "./src/prayer-calendar/dua.js",
-      "bytes": 15394
+      "bytes": 16336
     },
     {
       "url": "./src/core/error-log.js",
@@ -262,7 +262,7 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 20431
+      "bytes": 22469
     },
     {
       "url": "./src/features/ui-states.css",
@@ -334,7 +334,7 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 76141
+      "bytes": 75172
     },
     {
       "url": "./src/ui/list-ui.js",
@@ -386,7 +386,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-learn.js",
-      "bytes": 7258
+      "bytes": 7407
     },
     {
       "url": "./src/prayer-calendar/prayer-times-layout.css",
@@ -394,7 +394,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.css",
-      "bytes": 9409
+      "bytes": 9352
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
@@ -406,11 +406,11 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 53553
+      "bytes": 53786
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
-      "bytes": 7404
+      "bytes": 7522
     },
     {
       "url": "./src/quran/quran-reader.css",
@@ -418,7 +418,7 @@
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 72340
+      "bytes": 72781
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -438,7 +438,7 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 7580
+      "bytes": 7633
     },
     {
       "url": "./src/settings/settings.css",
@@ -446,7 +446,7 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 46215
+      "bytes": 46351
     },
     {
       "url": "./src/styles/base-components.css",
@@ -486,7 +486,7 @@
     },
     {
       "url": "./src/quran/tafsir.js",
-      "bytes": 25874
+      "bytes": 26023
     },
     {
       "url": "./src/quran/tajweed.js",
@@ -530,15 +530,51 @@
     },
     {
       "url": "./src/core/utils.js",
-      "bytes": 36453
+      "bytes": 37286
     },
     {
       "url": "./src/quran/word-by-word.js",
       "bytes": 11040
     },
     {
+      "url": "./assets/images/pattern-arabic.webp",
+      "bytes": 18914
+    },
+    {
+      "url": "./assets/images/pattern-siriyan.webp",
+      "bytes": 49288
+    },
+    {
+      "url": "./assets/images/pattern-turkey.webp",
+      "bytes": 71178
+    },
+    {
+      "url": "./assets/images/pattern-palestine.webp",
+      "bytes": 33526
+    },
+    {
+      "url": "./assets/images/pattern-khatam.webp",
+      "bytes": 12632
+    },
+    {
+      "url": "./assets/images/pattern-irani.webp",
+      "bytes": 69930
+    },
+    {
+      "url": "./assets/images/pattern-jamdani.webp",
+      "bytes": 18038
+    },
+    {
+      "url": "./assets/images/pattern-mughal.webp",
+      "bytes": 64042
+    },
+    {
+      "url": "./assets/images/pattern-art-deco.webp",
+      "bytes": 66842
+    },
+    {
       "url": "./sw.js",
-      "bytes": 22578
+      "bytes": 22953
     },
     {
       "url": "./themes.json",
@@ -553,7 +589,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12266246,
+  "size_bytes": 12660422,
   "manifest_version": 2,
   "platforms": {
     "browser": {

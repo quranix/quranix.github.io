@@ -119,6 +119,7 @@ function renderPrayerLearnView(){
 
   // List view
   qxPrayerShowOther('{{i_learn}} নামাজ শিক্ষা');
+  app.appendChild(qxPageHero('learn', 'school', 'নামাজ শিক্ষা', 'ধাপে ধাপে নামাজ শিখুন'));
   const container = mk('div','qx-nm qx-sec-page');
 
   const introCard = mk('div','ayah qx-sec-card');

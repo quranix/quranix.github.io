@@ -1,4 +1,4 @@
-const CACHE = "quranix-v2.0.390-r90";
+const CACHE = "quranix-v2.0.390-r91";
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -6,6 +6,15 @@ let qxUpdateInProgress = false;
 
 // Cached on first use. Later service worker updates only revalidate copies that are already cached.
 const LAZY_ASSETS = [
+  './assets/images/pattern-arabic.webp',
+  './assets/images/pattern-khatam.webp',
+  './assets/images/pattern-irani.webp',
+  './assets/images/pattern-jamdani.webp',
+  './assets/images/pattern-mughal.webp',
+  './assets/images/pattern-art-deco.webp',
+  './assets/images/pattern-siriyan.webp',
+  './assets/images/pattern-turkey.webp',
+  './assets/images/pattern-palestine.webp',
   './assets/images/mushaf-madina-plain.svg',
   './assets/images/mushaf-madina-rosette.svg',
   './data/districts/dhaka_lalbagh_fort.webp',

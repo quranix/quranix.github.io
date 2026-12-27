@@ -732,3 +732,27 @@ function getLocalISO(){
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+sign+hh+':'+mm;
 }
 // [UTILS: escape, clean data, timezone, ISO date] end
+/* Themed page hero with an offline pattern background. */
+function qxPageHero(kind, icon, title, sub, btnText, onClick){
+  const make = function(tag, cls, text){
+    const el = document.createElement(tag);
+    el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const hero = make("section", "qx-page-hero qx-page-hero-" + kind);
+  const head = make("h2", "qx-page-hero-title");
+  const ic = make("span", "ms", icon);
+  ic.setAttribute("aria-hidden", "true");
+  head.appendChild(ic);
+  head.appendChild(document.createTextNode(title));
+  hero.appendChild(head);
+  if (sub) hero.appendChild(make("p", "qx-page-hero-sub", sub));
+  if (btnText) {
+    const btn = make("button", "qx-page-hero-btn", btnText);
+    btn.type = "button";
+    btn.onclick = onClick;
+    hero.appendChild(btn);
+  }
+  return hero;
+}

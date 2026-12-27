@@ -515,7 +515,7 @@ window.qxAppBadge = (function(){
     if (grid) grid.classList.toggle('qx-has-update', !!appUpdateState.available);
     var updateMenuItem = document.querySelector('[data-popup="app-update"]');
     if (updateMenuItem) updateMenuItem.classList.toggle('qx-has-update', !!appUpdateState.available);
-    if (updateMenuItem) updateMenuItem.hidden = false;
+    if (updateMenuItem) updateMenuItem.hidden = !(qxIsNativeAndroidApp() || appUpdateState.available);
     var side = document.getElementById('navUpdate');
     if (side) {
       var label = appUpdateState.available ? 'আপডেট আছে' : 'অ্যাপ আপডেট';
@@ -579,15 +579,18 @@ window.qxAppBadge = (function(){
       }else{
         appUpdateState.androidAppInfo=null;
         appUpdateState.currentVersion=await readWorkerVersion(registration&&registration.active);
-        // Only a semantic app-version change needs user confirmation.
-        // Cache-revision-only updates are applied silently through the same verified updater.
-        appUpdateState.available=!!(appUpdateState.currentVersion &&
-          compareVersions(appUpdateState.currentVersion,published.version)<0);
-        var waitingWorker=registration&&(registration.waiting||
-          (registration.installing&&registration.installing.state==='installed'));
         // Browser/PWA update themselves, subject to the network rule. No forced reload.
+        // The Update button appears only when the automatic update is stuck.
+        var behind=!!(appUpdateState.currentVersion &&
+          compareVersions(appUpdateState.currentVersion,published.version)<0);
+        if(behind && registration && !registration.waiting && !registration.installing){
+          try{ await registration.update(); }catch(error){}
+        }
+        var installing=registration&&registration.installing;
+        var waitingWorker=registration&&(registration.waiting||
+          (installing&&installing.state==='installed'));
+        appUpdateState.available=behind && !waitingWorker && !installing;
         if(waitingWorker && appUpdateState.currentVersion &&
-            compareVersions(appUpdateState.currentVersion,published.version)<=0 &&
             !appUpdateState.revisionUpdateInProgress){
           appUpdateState.revisionUpdateInProgress=true;
           qxUpdateAllowed(updateBytes(manifest)).then(function(ok){
@@ -599,6 +602,7 @@ window.qxAppBadge = (function(){
             });
           }).catch(function(error){
             console.warn('Quranix auto update failed',error);
+            appUpdateState.available=true; setAppUpdateMenu();
           }).finally(function(){
             appUpdateState.revisionUpdateInProgress=false;
           });
@@ -854,7 +858,7 @@ window.qxAppBadge = (function(){
           var installing = registration.installing;
           if (!installing) return;
           installing.addEventListener('statechange', function(){
-            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            if ((installing.state === 'installed' || installing.state === 'redundant') && navigator.serviceWorker.controller) {
               checkAppUpdate(registration);
             }
           });

@@ -182,9 +182,9 @@ html[data-reduced-motion] .qx-fd.flip b {
 .hero {
   position: relative;
   background-color: var(--qx-main-color);
-  background-image: var(--qx-banner-pattern), var(--qx-hero-bg, none);
-  background-size: var(--qx-pat-size, 72px), cover;
-  background-position: 0 0, center;
+  background-image: var(--qx-hero-bg, none);
+  background-size: cover;
+  background-position: center;
   color: var(--qx-on-main);
   border-radius: var(--qx-radius-lg);
   padding: calc(18px * var(--qx-scale)) calc(12px * var(--qx-scale));
