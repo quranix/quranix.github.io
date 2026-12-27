@@ -46,11 +46,11 @@
     },
     {
       "url": "./data/mushaf-indopak-15.json",
-      "bytes": 1502499
+      "bytes": 1453184
     },
     {
       "url": "./data/mushaf-meta.json",
-      "bytes": 99489
+      "bytes": 54450
     },
     {
       "url": "./data/tafsir-groups.js",
@@ -553,7 +553,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12360600,
+  "size_bytes": 12266246,
   "manifest_version": 2,
   "platforms": {
     "browser": {
