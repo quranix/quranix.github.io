@@ -698,6 +698,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle, o){
   var label = o.label || ('হাদিস ' + (typeof toBn==='function' ? toBn(hid) : hid));
   var ar = h.ar || h.arabic || '';
   var bn = h.bn || h.text || h.translation || '';
+  bn = bn.replace(/^\s*।\s*/, '');
   var en = h.en || '';
   var bookInfo = (typeof HADITH_LOCAL_BOOKS!=='undefined' ? HADITH_LOCAL_BOOKS.find(function(item){return item.id===book;}) : null);
   var bookName = o.bookName || (bookInfo ? bookInfo.name : book);

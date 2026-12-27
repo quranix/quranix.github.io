@@ -14,7 +14,7 @@
     },
     {
       "url": "./src/study/hadith.js",
-      "bytes": 77239
+      "bytes": 77276
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -581,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12665798,
+  "size_bytes": 12665835,
   "manifest_version": 2,
   "platforms": {
     "browser": {
