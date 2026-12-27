@@ -1,4 +1,4 @@
-const CACHE = "quranix-v2.0.390-r89";
+const CACHE = "quranix-v2.0.390-r90";
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -90,7 +90,8 @@ const CORE_ASSETS = [
   './assets/fonts/TiroBangla-Regular-bn.woff2',
   './assets/fonts/TiroBangla-Italic-bn.woff2',
   './data/quran-data.js',
-  './data/topics-dictionary.js',
+  './data/topics-data.js',
+  './data/dictionary-data.js',
   './data/district.js',
   './data/mushaf-indopak-15.json',
   './data/mushaf-meta.json',
@@ -128,7 +129,8 @@ const CORE_ASSETS = [
   './src/quran/tajweed.js',
   './src/quran/word-by-word.js',
   './src/quran/hifz.js',
-  './src/quran/topics-dictionary.js',
+  './src/quran/topics.js',
+  './src/quran/dictionary.js',
   './src/quran/surah-audio.js',
   './src/quran/mushaf.js',
   './src/prayer-calendar/prayer-times.js',

@@ -15,7 +15,7 @@
 | বাংলা অনুবাদ (ডঃ আবু বকর যাকারিয়া) | online fetch | QuranEnc | শুধু online, bundled নয় | ⚠️ | QuranEnc-এর শর্ত (সূত্রসহ, বদল ছাড়া) UI-তে মেনে চলছে কিনা দেখা |
 | তাফসির (ইবনে কাসীর, আহসানুল বায়ান, আবু বকর যাকারিয়া) | `data/tafsir-groups.js` (index), text online | spa5k/tafsir_api v1.2.3 (MIT) | text online | ⚠️ | MIT শুধু ওই repo-র; মূল তাফসির প্রকাশকের অনুমতির প্রমাণ নেই |
 | হাদিস (ছয় কিতাব, ৩৪,৩২৯টি) | `data/hadith/` | Sunnah.com, HadithBD, Islamic Foundation (মিশ্র) | repo-তে আছে, APK-তে নেই | ⚠️ | record-wise উৎস জানা নেই; প্রতিটি উৎসের শর্ত দেখা |
-| Topics ও word roots | `data/topics-dictionary.js` | Quranic Arabic Corpus, Morphology v0.4 | bundled | ✅ | `Quranic-Arabic-Corpus-NOTICE.txt` (GPL v3 = root `LICENSE`); অ্যাপে উৎস ও link আছে |
+| Topics ও word roots | `data/topics-data.js`, `data/dictionary-data.js` | Quranic Arabic Corpus, Morphology v0.4 | bundled | ✅ | `Quranic-Arabic-Corpus-NOTICE.txt` (GPL v3 = root `LICENSE`); অ্যাপে উৎস ও link আছে |
 
 ## B. Mushaf ও font
 

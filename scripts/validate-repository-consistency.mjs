@@ -48,7 +48,8 @@ const expectedStyles = [
 
 const expectedScripts = [
   "data/quran-data.js",
-  "data/topics-dictionary.js",
+  "data/topics-data.js",
+  "data/dictionary-data.js",
   "data/district.js",
   "src/core/error-log.js",
   "src/core/utils.js",
@@ -78,7 +79,8 @@ const expectedScripts = [
   "src/quran/tajweed.js",
   "src/quran/word-by-word.js",
   "src/quran/hifz.js",
-  "src/quran/topics-dictionary.js",
+  "src/quran/topics.js",
+  "src/quran/dictionary.js",
   "src/quran/surah-audio.js",
   "src/quran/mushaf.js",
   "src/prayer-calendar/prayer-times.js",

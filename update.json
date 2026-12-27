@@ -57,8 +57,12 @@
       "bytes": 14012
     },
     {
-      "url": "./data/topics-dictionary.js",
-      "bytes": 125310
+      "url": "./data/topics-data.js",
+      "bytes": 94832
+    },
+    {
+      "url": "./data/dictionary-data.js",
+      "bytes": 30570
     },
     {
       "url": "./assets/fonts/amiri-quran.woff2",
@@ -154,7 +158,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44115
+      "bytes": 44194
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -414,7 +418,7 @@
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 72342
+      "bytes": 72340
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -505,8 +509,12 @@
       "bytes": 8112
     },
     {
-      "url": "./src/quran/topics-dictionary.js",
-      "bytes": 13631
+      "url": "./src/quran/topics.js",
+      "bytes": 5099
+    },
+    {
+      "url": "./src/quran/dictionary.js",
+      "bytes": 8533
     },
     {
       "url": "./src/library/tracker-layout.css",
@@ -530,7 +538,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 22715
+      "bytes": 22760
     },
     {
       "url": "./themes.json",
@@ -545,7 +553,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12664600,
+  "size_bytes": 12664815,
   "manifest_version": 2,
   "platforms": {
     "browser": {

@@ -654,7 +654,7 @@ function qxRestoreView(){
 let qxDictQ = "", qxDictFilter = "all";
 
 /* --- 150-word dictionary (word-meaning tab and the "More" page) ---
-   The data (QX_DICT150, QX_DICT150_CATS, QX_DICT150_SOURCE, QX_DICT150_MEANING_SRC) lives in data/topics-dictionary.js. Only the UI code is below. */
+   The data (QX_DICT150, QX_DICT150_CATS, QX_DICT150_SOURCE, QX_DICT150_MEANING_SRC) lives in data/dictionary-data.js. Only the UI code is below. */
 
 let qxDict150Q = "", qxDict150Cat = 0;
 
