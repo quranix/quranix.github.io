@@ -117,7 +117,7 @@ applyAppPrefs();
 
 // Onboarding / User Guide Modal
 // [MODAL: Help] start
-function openHelpModal(isFirstTime){
+function openHelpModal(isFirstTime, host){
   const previousFocus = document.activeElement;
   const overlay = document.createElement("div"); overlay.className = "modal-overlay";
   const content = document.createElement("div"); content.className = "modal-content"; content.setAttribute("role", "dialog"); content.setAttribute("aria-modal", "true"); content.setAttribute("aria-labelledby", "helpDialogTitle"); content.tabIndex = -1;
@@ -140,7 +140,7 @@ function openHelpModal(isFirstTime){
     ["{{volume_up}}", "অডিও ও অফলাইন", "আয়াতের অডিও বোতামে চাপ দিলে তেলাওয়াত শুরু হয়; প্লেয়ার থেকে ক্বারী ও প্লেব্যাক পরিবর্তন করা যায়। ডাউনলোড পেজ থেকে অনুবাদ, তাফসির, অডিও ও হাদিসের প্যাকেজ নামিয়ে অফলাইনে ব্যবহার করুন।"],
     ["{{i_hadith}}", "হাদিস", "হোম পেজ থেকে হাদিসের সংকলন পড়ুন। সমর্থিত হাদিসে বুকমার্ক ও মুখস্থের অগ্রগতি রাখা যায়। কিতাব অফলাইনে পড়তে ডাউনলোড ম্যানেজার ব্যবহার করুন।"],
     ["{{i_mosque}}", "নামাজ ও কিবলা", "নামাজ বিভাগে লোকেশন নির্ধারণ করলে ওয়াক্ত ও কিবলা দেখা যায়। ডিভাইস ও ব্রাউজারের অনুমতি থাকলে নামাজের অ্যালার্টও চালু করা যায়।"],
-    ["{{tune}}", "সেটিংস", "সেটিংস থেকে থিম, রং, জেসচার ও অ্যানিমেশন পরিবর্তন করুন। ফন্ট, অনুবাদ, তাফসির ও অডিওর পছন্দ আলাদা পেজে ঠিক করে Done চাপুন; Cancel চাপলে পরিবর্তন বাতিল হবে।"],
+    ["{{tune}}", "সেটিংস", "সেটিংস থেকে থিম, রং, জেসচার ও অ্যানিমেশন পরিবর্তন করুন। অনুবাদ, তাফসির ও অডিও বেছে নিলেই সেভ হয়। ফন্ট বদলাতে পছন্দ ঠিক করে ‘সম্পন্ন’ চাপুন; ‘বাতিল’ চাপলে পরিবর্তন বাতিল হবে।"],
     ["{{save}}", "ব্যাকআপ ও রিস্টোর", "নোট, বুকমার্ক ও পাঠের অগ্রগতি JSON ফাইলে ব্যাকআপ করা যায়। ডাউনলোড করা অডিও ও কনটেন্ট এই ব্যাকআপে থাকে না; সেগুলো আলাদা অফলাইন স্টোরেজে সংরক্ষিত থাকে।"],
     ["{{volunteer_activism}}", "সহযোগিতা", "ইচ্ছা হলে সহযোগিতা পেজে bKash, Rocket, Nagad ও Upay-এর নম্বর দেখে সহায়তা করতে পারেন। নম্বর কপি করে নিজের অ্যাপ থেকে পাঠাতে হবে; অ্যাপে কোনো পেমেন্ট গেটওয়ে নেই।"]
   ];
@@ -161,6 +161,13 @@ function openHelpModal(isFirstTime){
   };
   content.appendChild(okBtn);
 
+  if (host) { // page view: no dialog frame or buttons
+    header.remove(); okBtn.remove();
+    content.className = "";
+    content.removeAttribute("role"); content.removeAttribute("aria-modal"); content.removeAttribute("aria-labelledby");
+    host.appendChild(content);
+    return;
+  }
   overlay.appendChild(content);
   overlay.onclick = (e) => {
     if (e.target === overlay) {
@@ -173,7 +180,7 @@ function openHelpModal(isFirstTime){
 }
 // [MODAL: Help] end
 
-// [MODAL: Settings] start
+// [PAGE: Settings] start
 function choiceField(label, options, isSelected, onChange) {
   const row = mk("div", "set-row set-choice-row");
   row.appendChild(mk("span", "set-label", label));
@@ -188,7 +195,6 @@ function choiceField(label, options, isSelected, onChange) {
   });
   sel.onchange = () => onChange(sel.value);
   control.appendChild(sel);
-  control.appendChild(mk("span", "ms", "chevron_right"));
   row.appendChild(control);
   return row;
 }
@@ -615,33 +621,81 @@ function qxOpenSettingsPopup(kind) {
 window.qxOpenSettingsPopup = qxOpenSettingsPopup;
 // [SETTINGS-POPUP: font / translation / tafsir / audio in a separate popup] end
 
-function openSettingsModal() {
-  const dd = document.getElementById("gridDropdown"), gm = document.getElementById("gridMenu");
-  if (!dd) return;
-  if(dd._qxSettingsKeydown){ document.removeEventListener("keydown", dd._qxSettingsKeydown); dd._qxSettingsKeydown=null; }
-  dd.querySelectorAll(".g-settings-panel").forEach(function(el){ el.remove(); });
-  if (!dd.classList.contains("open") && gm) gm.click();
-  const content = document.createElement("div"); content.className = "g-settings-panel"; content.setAttribute("role", "group"); content.setAttribute("aria-label", "Settings");
+// Settings and its sub-pages are full pages; every entry point goes through here.
+const QX_SETTINGS_SUBS = {
+  tafsir: "তাফসির", audio: "অডিও", help: "ব্যবহার নির্দেশিকা",
+  backup: "ব্যাকআপ ও রিস্টোর", "backup-local": "লোকাল ব্যাকআপ", "backup-cloud": "Cloud Sync"
+};
+function openSettingsModal(sub) {
+  if (mode !== "settings") {
+    window.qxSettingsFrom = qxCapturePageState();
+    window.qxSettingsDirect = !!sub; // opened straight to a sub-page from outside
+  }
+  if (mode === "settings") {
+    // Same mode, so add the history entry here to make system Back work.
+    qxNav.pushMode();
+    window.qxSettingsSub = sub || null;
+    renderSettingsPage();
+    qxNav.commitCurrentPageState();
+  } else {
+    window.qxSettingsSub = sub || null;
+    setMode("settings");
+  }
+  window.scrollTo(0, 0);
+}
 
-  const header = document.createElement("div"); header.className = "settings-modal-header";
-  const sTitle = mk("h3", "settings-modal-title", " সেটিংস");
-  const gearSrc = dd.querySelector('[data-popup="settings"] .ms');
-  if (gearSrc) sTitle.insertBefore(gearSrc.cloneNode(true), sTitle.firstChild);
-  header.appendChild(sTitle);
-  const close = document.createElement("button"); close.type = "button"; close.className = "close-btn"; close.textContent = "{{close}}";
-  const backToMenu = () => { content.remove(); dd.classList.remove("g-settings-view"); };
-  const dismissSettings = () => {
-    document.removeEventListener("keydown", onSettingsKeydown);
-    backToMenu();
-    if (dd.classList.contains("open") && gm) gm.click();
-  };
-  const onSettingsKeydown = (e) => {
-    if (e.key === "Escape") { e.preventDefault(); dismissSettings(); }
-  };
-  dd._qxSettingsKeydown = onSettingsKeydown;
-  close.setAttribute("aria-label", "বন্ধ করুন"); close.onclick = dismissSettings;
-  header.appendChild(close);
-  content.appendChild(header);
+function applyReciter(val) {
+  currentReciter = val;
+  lsSet("reciter", currentReciter);
+  const reciterLabel = document.getElementById("audioReciterLabel");
+  if (reciterLabel && typeof getReciterName === "function") reciterLabel.textContent = getReciterName(currentReciter);
+  if (typeof currentPlayIdx !== "undefined" && currentPlayIdx >= 0 && typeof audioObj !== "undefined" && !audioObj.paused && typeof playAyahAtIndex === "function") playAyahAtIndex(currentPlayIdx);
+  const reciterMini = document.getElementById("gReciterMini");
+  if (reciterMini && typeof getReciterName === "function") reciterMini.textContent = getReciterName(currentReciter);
+}
+
+// One selectable row per option; a tap saves at once and stays on the page.
+function qxSettingsChoiceList(icon, options, current, apply, message) {
+  const list = mk("div", "qx-settings-links");
+  options.forEach(function([val, label]) {
+    const on = String(val) === String(current);
+    const row = qxRow(icon, label, "", function() {
+      apply(val);
+      showToast(message);
+      const y = window.scrollY;
+      renderSettingsPage();
+      window.scrollTo(0, y);
+    });
+    row.classList.add("qx-settings-card");
+    row.setAttribute("aria-pressed", String(on));
+    row.querySelector(".qx-row-go").innerHTML = on ? "{{check}}" : "";
+    list.appendChild(row);
+  });
+  return list;
+}
+
+function renderSettingsSubPage(sub, host) {
+  if (sub === "help") return openHelpModal(false, host);
+  if (sub === "tafsir") {
+    host.appendChild(mk("p", "qx-pf-hint", "অফলাইনে পড়তে আগে ডাউনলোড করুন"));
+    host.appendChild(qxSettingsChoiceList("auto_stories", typeof TAFSIRS !== "undefined" ? TAFSIRS : [], tafsirId, applyTafsir, "তাফসির সেটিংস সংরক্ষণ করা হয়েছে"));
+  } else if (sub === "audio") {
+    host.appendChild(qxSettingsChoiceList("headphones", typeof RECITERS !== "undefined" ? RECITERS : [], currentReciter, applyReciter, "অডিও সেটিংস সংরক্ষণ করা হয়েছে"));
+  } else if (window.qxRenderBackupInto) {
+    window.qxRenderBackupInto(host, sub.split("-")[1] || "");
+  }
+}
+
+function renderSettingsPage() {
+  const sub = QX_SETTINGS_SUBS[window.qxSettingsSub] ? window.qxSettingsSub : null;
+  showOther(sub ? QX_SETTINGS_SUBS[sub] : "সেটিংস");
+  app.textContent = "";
+  const content = mk("div", "g-settings-panel");
+  if (sub) {
+    app.appendChild(content);
+    renderSettingsSubPage(sub, content);
+    return;
+  }
 
   const body = document.createElement("div"); body.className = "settings-body";
 
@@ -665,12 +719,11 @@ function openSettingsModal() {
   // At the top of Settings: font, and translation, tafsir and audio (open separate pages).
   const settingsLinks = mk("div", "qx-settings-links");
   const openSettingsItem = kind => {
-    dismissSettings();
     if (typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup(kind);
   };
   const fontLink = qxRow("q_fontsize", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", () => openSettingsItem("font"));
-  const audioLink = qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", () => openSettingsItem("audio"));
-  const tafsirLink = pickCard("auto_stories", "তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), typeof tafsirId !== "undefined" ? tafsirId : "", applyTafsir, "তাফসির সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন");
+  const audioLink = qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", () => openSettingsModal("audio"));
+  const tafsirLink = qxRow("auto_stories", "তাফসির", "তাফসির নির্বাচন", () => openSettingsModal("tafsir"));
   const translationLink = pickCard("translate", "অনুবাদ", QX_EDITIONS, currentEdition || "bn.bengali", applyEdition, "অনুবাদ সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন");
   const appearanceLink = qxRow("palette", "রং ও থিম", "থিম ও ডিসপ্লে মোড", () => openSettingsItem("appearance"));
   [fontLink, audioLink, tafsirLink, translationLink, appearanceLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
@@ -715,12 +768,9 @@ function openSettingsModal() {
   body.appendChild(gesSec);
 
   content.appendChild(body);
-  dd.classList.add("g-settings-view");
-  dd.appendChild(content);
-  dd.scrollTop = 0;
-  document.addEventListener("keydown", onSettingsKeydown);
+  app.appendChild(content);
 }
-// [MODAL: Settings] end
+// [PAGE: Settings] end
 
 
 

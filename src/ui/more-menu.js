@@ -9,14 +9,6 @@
   if(!gridBtn||!dd) return;
   // Keep the fixed dropdown outside the header stacking context.
   if(dd.parentElement!==document.body) document.body.appendChild(dd);
-  function resetDropdownSubmenu(){
-    if(dd._qxSettingsKeydown){
-      document.removeEventListener('keydown', dd._qxSettingsKeydown);
-      dd._qxSettingsKeydown = null;
-    }
-    dd.querySelectorAll('.g-settings-panel').forEach(function(el){ el.remove(); });
-    dd.classList.remove('g-settings-view');
-  }
   function positionDropdown(){
     const rect = gridBtn.getBoundingClientRect();
     const top = Math.max(8, Math.ceil(rect.bottom + 8));
@@ -29,7 +21,6 @@
     dd.style.removeProperty('top');
     dd.style.removeProperty('right');
     dd.style.removeProperty('max-height');
-    resetDropdownSubmenu();
     gridBtn.style.background='';
     gridBtn.style.color='';
     gridBtn.setAttribute('aria-expanded', 'false');
@@ -41,7 +32,6 @@
       closeDropdown();
       return;
     }
-    resetDropdownSubmenu();
     dd.classList.add('open');
     positionDropdown();
     gridBtn.style.background='var(--qx-main-color)';
@@ -81,7 +71,8 @@
   window.closeGridPopup=closePopup;
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && overlay.classList.contains('open')) closePopup(); });
   function openPopup(type){
-    if(type==='settings'){ openSettingsModal(); return; }
+    if(type==='settings'){ closeDropdown(); closePopup(); openSettingsModal(); return; }
+    if(type==='help' || type.indexOf('backup')===0){ closeDropdown(); closePopup(); openSettingsModal(type); return; }
     if(type==='font' || type==='translation' || type==='tafsir' || type==='audio' || type==='content-settings'){ closeDropdown(); if(typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup(type === 'content-settings' ? 'content' : type); return; }
         if(type==='share'){ closeDropdown(); shareApp(); return; }
     if(type==='donate'){ closeDropdown(); if(typeof window.qxOpenDonate==='function') window.qxOpenDonate(); return; }
@@ -95,10 +86,6 @@
     else if(type==='reciter') renderReciterPopup();
     else if(type==='tafsir') renderTafsirPopup();
     else if(type==='font') renderFontPopup();
-    else if(type==='settings'){ closePopup(); openSettingsModal(); }
-    else if(type==='backup') renderBackupPopup();
-    else if(type==='backup-local') renderBackupPopup('local');
-    else if(type==='backup-cloud') renderBackupPopup('cloud');
     else if(type==='source') renderSourcePopup();
     else if(type==='khatam') renderKhatamPopup();
     else if(type==='downloads'){
@@ -106,7 +93,6 @@
       else toast('ডাউনলোড ম্যানেজার লোড হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
     }
     else if(type==='about') renderAboutPopup();
-    else if(type==='help'){ closePopup(); openHelpModal(false); }
     else if(type==='hadith'){ closePopup(); if(typeof setMode==='function') setMode('hadith'); }
     else if(type==='pwa'){ renderPwaPopup(); }
     else if(type==='app-update'){ if(typeof window.qxOpenAppUpdate === 'function') window.qxOpenAppUpdate(); }
@@ -839,10 +825,9 @@
 
   // ---- BACKUP / SOURCE ----
   // part: 'local', 'cloud', or empty for both sections.
-  function renderBackupPopup(part){
+  function renderBackupPage(host,part){
     var undoInfo=typeof window.qxPreRestoreInfo==='function' ? window.qxPreRestoreInfo() : null;
     var lastBackup=typeof window.qxLastBackupInfo==='function' ? window.qxLastBackupInfo() : null;
-    var title=part==='local' ? '{{save}} লোকাল ব্যাকআপ' : part==='cloud' ? '{{cloud_sync}} Cloud Sync' : '{{save}} ব্যাকআপ ও রিস্টোর';
     var localHtml='<section class="ayah qx-sec-card" id="qxLocalBackupSection">'
       + '<div class="no"><span class="ms">save</span><b>লোকাল ব্যাকআপ</b></div>'
       + '<p class="qx-muted">এই ডিভাইসের ব্যক্তিগত ডেটা JSON ফাইল হিসেবে সংরক্ষণ বা অন্য ডিভাইস থেকে ফিরিয়ে আনুন।</p>'
@@ -860,7 +845,7 @@
       + '<p class="qx-muted">Android APK ও ওয়েবসাইটে একই Google Account ব্যবহার করে ব্যক্তিগত ডেটা Backup ও Restore করুন।</p>'
       + '<div id="qxCloudSyncControls"></div>'
       + '</section>';
-    box.innerHTML=head(title) + (part==='cloud' ? '' : localHtml) + (part==='local' ? '' : cloudHtml);
+    host.innerHTML=(part==='cloud' ? '' : localHtml) + (part==='local' ? '' : cloudHtml);
 
     var cloudWrap=document.getElementById('qxCloudSyncControls');
     if(cloudWrap && window.QXCloudSync) window.QXCloudSync.render(cloudWrap);
@@ -875,14 +860,15 @@
     if(importButton && fileInput) importButton.onclick=function(){ fileInput.click(); };
     if(fileInput) fileInput.onchange=function(e){
       var file=e.target.files && e.target.files[0];
-      if(file && typeof importUserBackup==='function') importUserBackup(file,function(){ closePopup(); },null,{preview:true});
+      if(file && typeof importUserBackup==='function') importUserBackup(file,function(){ renderHome(); },null,{preview:true});
       fileInput.value='';
     };
     var undoButton=document.getElementById('ppUndo');
     if(undoButton) undoButton.onclick=function(){
-      if(typeof window.qxUndoLastRestore==='function') window.qxUndoLastRestore(function(){ closePopup(); });
+      if(typeof window.qxUndoLastRestore==='function') window.qxUndoLastRestore(function(){ renderHome(); });
     };
   }
+  window.qxRenderBackupInto=renderBackupPage;
   function renderSourcePopup(){
     box.innerHTML=head('{{info}} উৎস ও তথ্যসূত্র') + '<div class="pp-mini">' + window.qxSourcesHtml() + '</div>';
   }

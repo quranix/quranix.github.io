@@ -288,6 +288,103 @@
     if (typeof window.qxOpenSavedSort === "function") window.qxOpenSavedSort();
   });
 
+
+  var breadcrumb = document.createElement("div");
+  breadcrumb.id = "qxBreadcrumb";
+  breadcrumb.className = "qx-breadcrumb";
+  breadcrumb.setAttribute("role", "navigation");
+  breadcrumb.setAttribute("aria-label", "Breadcrumb");
+  tools.parentNode.insertBefore(breadcrumb, tools);
+
+  var breadcrumbRoots = {
+    home: "হোম", quran: "আল-কুরআন", prayer: "নামাজ",
+    dua: "দোয়া ও তাসবিহ", tasbih: "দোয়া ও তাসবিহ",
+    hadith: "হাদিস", more: "লাইব্রেরি", saved: "সংরক্ষিত",
+    dict: "শব্দার্থ", tracker: "ট্র্যাকার", asma: "৯৯ নাম",
+    hijri: "হিজরি ক্যালেন্ডার", library: "লাইব্রেরি", appinfo: "অ্যাপ ও তথ্য", settings: "সেটিংস"
+  };
+
+  function breadcrumbLeaf(currentMode, rootLabel){
+    var app = document.getElementById("app");
+    if(currentMode === "quran"){
+      if(typeof reading !== "undefined" && reading){
+        if(reading.t === "s"){
+          var surahName = app && app.querySelector(".qx-sb-bn-name");
+          return surahName ? surahName.textContent.trim() : "সূরা " + (typeof toBn === "function" ? toBn(reading.n) : reading.n);
+        }
+        if(reading.t === "j") return "জুয " + (typeof toBn === "function" ? toBn(reading.n) : reading.n);
+        if(reading.t === "m") return "মুশাফ";
+      }
+      if(window.qxTopicOpen && window.qxTopicOpen.bn) return window.qxTopicOpen.bn;
+      if(window.qxDict150CurrentDetail) return "শব্দার্থ বিস্তারিত";
+      var tabs = {all:"সব সূরা",juz:"জুয",bookmark:"বুকমার্ক",saved:"সংরক্ষিত"};
+      if(typeof tab !== "undefined" && tabs[tab] && tab !== "all") return tabs[tab];
+    }
+    if(currentMode === "prayer"){
+      var prayerTabs = {learn:"নামাজ শিক্ষা",times:"নামাজের সময়",qibla:"কিবলা",alerts:"রিমাইন্ডার"};
+      if(typeof prayerSubTab !== "undefined" && prayerTabs[prayerSubTab]) return prayerTabs[prayerSubTab];
+    }
+    if(currentMode === "hadith"){
+      var ctx = window.qxHadithCtx || {};
+      if(window.qxHadithView === "list") return ctx.pkgName || "";
+      if(window.qxHadithView === "book" || window.qxHadithView === "chapter"){
+        var book = typeof HADITH_LOCAL_BOOKS !== "undefined" ? HADITH_LOCAL_BOOKS.find(function(item){return item.id === ctx.bookId;}) : null;
+        if(window.qxHadithView === "chapter") return (book ? book.name : "হাদিসগ্রন্থ") + " · অধ্যায় " + (typeof toBn === "function" ? toBn(ctx.chapterId) : ctx.chapterId);
+        return book ? book.name : "";
+      }
+      if(window.qxHadithView === "sub"){
+        if(ctx.kind === "localBooks") return "হাদিসগ্রন্থ";
+        if(ctx.collectionId){
+          var collection = (window.quranixHadithCollections || []).find(function(item){return item.id === ctx.collectionId;});
+          return collection ? collection.title : "সংরক্ষিত সংগ্রহ";
+        }
+      }
+    }
+    if(currentMode === "more" || currentMode === "settings" || currentMode === "library" || (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[currentMode])){
+      var title = document.getElementById("title");
+      if(title && title.textContent.trim() && title.textContent.trim() !== rootLabel) return title.textContent.trim();
+    }
+    if(!app) return "";
+    var heading = app.querySelector(".qx-lib-page-title, .qx-page-title, .qx-topic-title, .qx-tfp-head-book, .qx-sb-bn-name, #app > h1, #app > h2");
+    var label = heading ? heading.textContent.replace(/\s+/g, " ").trim() : "";
+    return label && label !== rootLabel ? label : "";
+  }
+
+  function renderBreadcrumb(currentMode){
+    var rootLabel = breadcrumbRoots[currentMode] || (typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[currentMode] ? "লাইব্রেরি" : (document.getElementById("title") || {}).textContent || "Quranix");
+    var parts = [{label:"হোম"}];
+    if(rootLabel !== "হোম") parts[0].action = function(){ if(typeof window.goHome === "function") window.goHome(); else if(typeof setMode === "function") setMode("home"); };
+    if(rootLabel !== "হোম") parts.push({
+      label:rootLabel,
+      action:function(){
+        if(typeof setMode !== "function") return;
+        if(typeof QX_SECTIONS !== "undefined" && QX_SECTIONS[currentMode]) setMode("more");
+        else {
+          if(currentMode === "prayer" && typeof prayerSubTab !== "undefined") prayerSubTab = "learn";
+          setMode(currentMode === "tasbih" ? "dua" : currentMode);
+        }
+      }
+    });
+    var leaf = breadcrumbLeaf(currentMode, rootLabel);
+    if(leaf && leaf !== rootLabel) parts.push({label:leaf});
+    breadcrumb.replaceChildren();
+    parts.forEach(function(part, index){
+      if(index){
+        var separator = document.createElement("span");
+        separator.className = "ms qx-breadcrumb-separator";
+        separator.setAttribute("aria-hidden", "true");
+        separator.textContent = "chevron_right";
+        breadcrumb.appendChild(separator);
+      }
+      var item = document.createElement(part.action ? "button" : "span");
+      item.className = part.action ? "qx-breadcrumb-link" : "qx-breadcrumb-current";
+      item.textContent = part.label;
+      if(!part.action) item.setAttribute("aria-current", "page");
+      if(part.action) item.addEventListener("click", part.action);
+      breadcrumb.appendChild(item);
+    });
+  }
+
   function syncHeader(nextMode){
     // Source of truth is the app's global `mode` (it can change without qxNavHighlight, e.g. refresh restore).
     activeMode = nextMode || (typeof mode !== "undefined" && mode ? mode : activeMode);
@@ -311,7 +408,7 @@
     if (searchBtn) searchBtn.hidden = !searchAllowed;
     if (quranSettingsBtn) quranSettingsBtn.hidden = !(isQuranHome || isQuranPage);
     var gridMenu = document.getElementById("gridMenu");
-    if (gridMenu) gridMenu.hidden = !(isHomeDashboard || activeMode === "more");
+    if (gridMenu) gridMenu.hidden = !(isHomeDashboard || activeMode === "more" || activeMode === "appinfo");
 
     if (activeMode === "library" && hasPageElement(".qx-lib-tools")) {
       buttons.qxHeaderLibStatsBtn.hidden = false;
@@ -335,6 +432,7 @@
     } else if (activeMode === "prayer" && typeof prayerSubTab !== "undefined" && prayerSubTab === "times") {
       buttons.qxHeaderAlertSettingsBtn.hidden = false;
     }
+    renderBreadcrumb(activeMode);
   }
 
   if (searchBtn) {

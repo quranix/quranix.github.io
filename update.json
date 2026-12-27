@@ -270,7 +270,7 @@
     },
     {
       "url": "./src/styles/overrides/shared-ui-refinements.css",
-      "bytes": 1341
+      "bytes": 2439
     },
     {
       "url": "./src/styles/overrides/shared-ui-overrides.css",
@@ -366,7 +366,7 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 71915
+      "bytes": 71236
     },
     {
       "url": "./src/quran/mushaf.js",
@@ -378,7 +378,7 @@
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 16550
+      "bytes": 17144
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -386,11 +386,11 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 8321
+      "bytes": 8427
     },
     {
       "url": "./src/navigation/page-header-controls.js",
-      "bytes": 21082
+      "bytes": 26824
     },
     {
       "url": "./src/core/permissions.js",
@@ -442,7 +442,7 @@
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 72264
+      "bytes": 72342
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -462,19 +462,19 @@
     },
     {
       "url": "./src/settings/settings-overrides.css",
-      "bytes": 732
+      "bytes": 543
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 6987
+      "bytes": 7099
     },
     {
       "url": "./src/settings/settings.css",
-      "bytes": 30045
+      "bytes": 29776
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 44439
+      "bytes": 46215
     },
     {
       "url": "./src/styles/base-components.css",
@@ -581,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12657429,
+  "size_bytes": 12665798,
   "manifest_version": 2,
   "platforms": {
     "browser": {

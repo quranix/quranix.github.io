@@ -5,6 +5,7 @@ function qxCapturePageState(){
   else if(mode==="saved" && typeof window.qxSavedGetNavigationState==="function") page.page=Object.assign({type:"saved"},window.qxSavedGetNavigationState());
   if(window.qxNamazChapter) page.prayerChapter=window.qxNamazChapter;
   if(typeof prayerSubTab!=="undefined") page.prayerSubTab=prayerSubTab;
+  if(mode==="settings") page.settingsSub=window.qxSettingsSub||null;
   if(mode==="hadith") page.page={type:"hadith",view:window.qxHadithView||"main",ctx:window.qxHadithCtx||{}};
   if(mode==="library" && window.qxLibraryViewState) page.page={type:"library",view:window.qxLibraryViewState};
   if(mode==="quran"){
@@ -81,6 +82,7 @@ function qxRestorePageState(page){
         window.qxNamazChapter=page.prayerChapter||null;
         if(typeof prayerSubTab!=="undefined") prayerSubTab=page.prayerSubTab||"learn";
       }
+      if(page.mode==="settings") window.qxSettingsSub=page.settingsSub||null;
       _origSetMode(page.mode||"quran");
     }
   }catch(error){ console.warn("[Quranix Back] Page restore failed",error); }
@@ -136,6 +138,14 @@ function handleBackNavigation(){
     }
   }
   if(mode==="saved" && typeof window.qxSavedBack==="function" && window.qxSavedBack()) return true;
+  if(mode==="appinfo"){ _origSetMode("more"); qxNav.commitCurrentPageState(); return true; }
+  // Settings returns to the page it was opened from.
+  if(mode==="settings"){
+    if(window.qxSettingsSub && !window.qxSettingsDirect){ window.qxSettingsSub=null; _origSetMode("settings"); }
+    else if(window.qxSettingsFrom) qxRestorePageState(window.qxSettingsFrom);
+    else _origSetMode("more");
+    qxNav.commitCurrentPageState(); return true;
+  }
   if(mode!=="quran" && mode!=="home"){
     _origSetMode("quran"); qxNav.commitCurrentPageState(); return true;
   }

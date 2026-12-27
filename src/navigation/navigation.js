@@ -52,6 +52,8 @@ function renderHome(){
   if (mode === "hadith") return renderHadith();
   if (mode === "more") return renderMySpace();
   if (mode === "saved") return renderSaved();
+  if (mode === "appinfo") return renderAppInfo();
+  if (mode === "settings") return renderSettingsPage();
   if (mode === "dict") return renderDictPage();
   if (mode === "library") return (typeof window.renderLibrary === "function" ? window.renderLibrary() : renderHomeDashboard());
   if (QX_SECTIONS[mode]) return renderSection(mode);

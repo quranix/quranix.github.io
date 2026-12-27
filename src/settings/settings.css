@@ -175,8 +175,7 @@ summary.set-title::-webkit-details-marker {
   display: none;
 }
 
-.g-settings-panel .qx-settings-card,
-.g-settings-panel .set-row,
+.g-settings-panel .set-sec .set-row,
 .g-settings-panel summary.set-title {
   border-radius: 0;
   box-shadow: none;
@@ -327,10 +326,6 @@ label.set-row {
   border-radius: var(--qx-radius);
 }
 
-#gridDropdown.g-settings-view {
-  width: min(420px, calc(100vw - 2 * var(--qx-gutter)));
-}
-
 .settings-modal-title .ms-svg {
   width: calc(24px * var(--qx-scale));
   height: calc(24px * var(--qx-scale));
@@ -405,14 +400,6 @@ body.inside-page .ayah .bn {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-@media (max-width: 599px){
-#gridDropdown.g-settings-view {
-    width: min(420px, calc(100vw - 2 * var(--qx-gutter) - 4px));
-    right: 12px;
-  }
-
 }
 
 [data-theme="dark"] .set-switch::after {background:var(--qx-c-gray);}
