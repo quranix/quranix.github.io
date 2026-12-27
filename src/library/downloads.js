@@ -1080,7 +1080,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   }
 
   // Shared by downloads and app updates. opts.bytes: size when known.
-  var SMALL_BYTES = 5 * 1024 * 1024;
+  var SMALL_BYTES = 100 * 1024 * 1024;
   async function networkAllowed(opts) {
     opts = opts || {};
     keepStorage();

@@ -766,6 +766,15 @@
     search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"
   };
 
+  // Swap a drawn icon for a Material Symbols one
+  function useMs(button,name){
+    const span = document.createElement("span");
+    span.className = "ms";
+    span.style.fontSize = "24px";
+    span.setAttribute("aria-hidden","true");
+    span.textContent = name;
+    button.replaceChildren(span);
+  }
   function mxIconButton(className, label, iconPath, handler){
     const button = document.createElement("button");
     button.type = "button";
@@ -797,7 +806,7 @@
     const previousReading = typeof reading !== "undefined" ? reading : null;
 
     /* ---- Ayah audio ---- */
-    let ayahSegments = null, playingAyah = -1, audioList = null, barObserver = null;
+    let ayahSegments = null, playingAyah = -1, audioList = null, turningTo = 0;
     function ayahRef(ordinal){
       let sura = 0, rest = ordinal;
       while(rest >= Number(mushafMeta.suras[sura].ayas)){ rest -= Number(mushafMeta.suras[sura].ayas); sura++; }
@@ -846,9 +855,27 @@
       // Turn the page only when the playing ayah is not on the open one
       if(playingAyah >= 0 && ayahSegments && !viewport.querySelector('.qx-mushaf-aya[data-aya="' + playingAyah + '"]')){
         const page = ayahSegments.firstPage[playingAyah];
-        if(Number.isInteger(page)) showPage(page+1);
+        if(Number.isInteger(page)) turnPage(page+1);
       }
       paintAyah();
+    }
+    // Soft slide and fade for page turns made by the audio
+    function turnPage(number){
+      const old = viewport.firstElementChild;
+      const still = document.hidden || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if(!old || !old.animate || still){ showPage(number); return; }
+      if(number === turningTo) return;
+      turningTo = number;
+      // The next page comes in from the left, as in a right-to-left book
+      const dir = number > pageNo ? 1 : -1;
+      const out = old.animate([{opacity:1,translate:"0"},{opacity:0,translate:(dir*48)+"px"}],{duration:180,easing:"ease-in",fill:"forwards"});
+      out.onfinish = () => {
+        // Skip if another turn or a manual page change came first
+        if(turningTo !== number || viewport.firstElementChild !== old){ turningTo = 0; return; }
+        turningTo = 0;
+        showPage(number);
+        viewport.firstElementChild.animate([{opacity:0,translate:(-dir*48)+"px"},{opacity:1,translate:"0"}],{duration:320,easing:"ease-out"});
+      };
     }
     function onListEnded(){
       const item = currentPlaylist[currentPlayIdx];
@@ -870,7 +897,6 @@
         qxSetAudioExpanded(false);
         document.getElementById("audioHide").click();
       }
-      if(barObserver) barObserver.disconnect();
       if(window.qxMushafPageApi === showPage) delete window.qxMushafPageApi;
       if(mushafResizeObserver) mushafResizeObserver.disconnect();
       overlay.remove();
@@ -903,6 +929,7 @@
     toolbar.append(layoutSelect);
     header.append(toolbar);
     const settingsBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-header-settings","মুসহাফ সেটিং",MX_ICON.sliders,() => openSheet());
+    useMs(settingsBtn,"tune");
     const playBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-play","পৃষ্ঠার শুরু থেকে শুনুন",MX_ICON.play,() => {
       // Pause or resume the loaded ayah; otherwise start from the top of the page
       const loaded = currentPlayIdx >= 0 && !!audioObj.getAttribute("src");
@@ -917,9 +944,10 @@
     let playIconTimer = 0;
     const playEvents = ["play","pause","ended","emptied"];
     const playElements = [audioObj,_nextAudioObj]; // they swap roles between ayahs
+    useMs(playBtn,"play_arrow");
     function paintPlayButton(){
       const playing = isAudioPlaying();
-      playBtn.querySelector("path").setAttribute("d",playing ? MX_ICON.pause : MX_ICON.play);
+      playBtn.firstElementChild.textContent = playing ? "pause" : "play_arrow";
       playBtn.setAttribute("aria-label",playing ? "বিরতি দিন" : "পৃষ্ঠার শুরু থেকে শুনুন");
     }
     // Short delay: no flicker in the gap between two ayahs
@@ -1399,14 +1427,6 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
     playElements.forEach(el => playEvents.forEach(name => el.addEventListener(name,syncPlayButton)));
     paintPlayButton();
     window.qxMushafRepeat = {pageList,surahList};
-    // Keep the page above the player bar (the expanded player may cover it)
-    if(window.ResizeObserver){
-      barObserver = new ResizeObserver(() => {
-        const height = audioBar.offsetHeight;
-        if(height < window.innerHeight * .4) overlay.style.paddingBottom = height ? height + "px" : "";
-      });
-      barObserver.observe(audioBar);
-    }
     closeBtn.focus();
     try {
       layout = String(localStorage.getItem("qx_mushaf_layout") || "").replace(/^"|"$/g, "") === "madina15" ? "madina15" : "indopak15";

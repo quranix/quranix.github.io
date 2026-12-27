@@ -27,6 +27,8 @@
 * \[ ] **23. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
 * \[ ] **24. CSS module split — remaining:** `features.css`-এর topic ও override pass-গুলো `src/`-এর বিষয়ভিত্তিক ফোল্ডারে আগের cascade position-এ সরানো হয়েছে (`docs/CSS-SECTION-MAP.md`)। এখন `features.css` ৭১৫ লাইন ও `base.css`-এর foundation অংশ প্রায় ৪৮৩ লাইন। Shared prayer-tools block `src/prayer-calendar/prayer-tools.css` এবং home/help/dropdown/popup surfaces `src/styles/base-surfaces.css`-এ আলাদা করা হয়েছে; load order মূল source order অনুসরণ করে। বাকি `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা।
 
+* \[ ] **65. চার পাতায় হিরো (পরে, অন্য কাজের পর):** কুরআন, হাদিস, দোয়া, লাইব্রেরি। প্রস্তাব: ছোট হিরো, শুধু রঙ ও আইকন, ছবি ছাড়া (এখনো অনুমোদন হয়নি)। ধাপ: ১) নকশা ও PNG ডেমো; ২) কুরআন — শেষ পড়া থেকে শুরু; ৩) হাদিস — শেষ পড়া বই/হাদিসে ফেরা; ৪) দোয়া — সময় অনুযায়ী দোয়া; ৫) লাইব্রেরি — সেভ করা জিনিসের হিসাব; ৬) ফোন/বড় পর্দা, Light/Dark যাচাই ও ভার্সন একবার। আগে দেখে নিতে হবে পাতায় একই বোতাম আছে কি না। PWA ও APK দুটোতেই।
+
 ### সবশেষে — Release metadata
 
 * \[ ] **26.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা।

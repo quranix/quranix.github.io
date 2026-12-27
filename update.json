@@ -242,7 +242,7 @@
     },
     {
       "url": "./src/library/downloads.js",
-      "bytes": 135502
+      "bytes": 135504
     },
     {
       "url": "./src/prayer-calendar/dua.css",
@@ -370,7 +370,7 @@
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 82547
+      "bytes": 83540
     },
     {
       "url": "./src/library/my-space.js",
@@ -581,7 +581,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12665835,
+  "size_bytes": 12666830,
   "manifest_version": 2,
   "platforms": {
     "browser": {
