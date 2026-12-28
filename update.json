@@ -14,35 +14,7 @@
     },
     {
       "url": "./src/study/hadith.js",
-      "bytes": 78502
-    },
-    {
-      "url": "./data/hadith/bukhari/chapters.json",
-      "bytes": 14407
-    },
-    {
-      "url": "./data/hadith/muslim/chapters.json",
-      "bytes": 7450
-    },
-    {
-      "url": "./data/hadith/muslim/meta.json",
-      "bytes": 6884
-    },
-    {
-      "url": "./data/hadith/tirmidhi/chapter-32.js",
-      "bytes": 114164
-    },
-    {
-      "url": "./data/hadith/tirmidhi/chapter-35.js",
-      "bytes": 40429
-    },
-    {
-      "url": "./data/hadith/tirmidhi/chapter-39.js",
-      "bytes": 128372
-    },
-    {
-      "url": "./data/hadith/tirmidhi/chapter-43.js",
-      "bytes": 428767
+      "bytes": 78624
     },
     {
       "url": "./data/mushaf-indopak-15.json",
@@ -633,7 +605,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12966148,
+  "size_bytes": 12225797,
   "manifest_version": 2,
   "platforms": {
     "browser": {
