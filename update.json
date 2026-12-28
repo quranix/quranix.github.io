@@ -14,7 +14,7 @@
     },
     {
       "url": "./src/study/hadith.js",
-      "bytes": 78624
+      "bytes": 78597
     },
     {
       "url": "./data/mushaf-indopak-15.json",
@@ -605,7 +605,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12225797,
+  "size_bytes": 12225770,
   "manifest_version": 2,
   "platforms": {
     "browser": {

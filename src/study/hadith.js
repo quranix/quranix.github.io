@@ -987,7 +987,7 @@ async function loadLocalHadithChapter(book, chapterId){
       if(checked) return __hadithRowsPut(book+':'+chapter, checked);
     }
   }catch(e0){}
-  var url = 'https://tofayelahmeddipu.github.io/quranix-hadith/data/hadith/'+bookInfo.id+'/chapter-'+chapter+'.js';
+  var url = 'https://quranix.github.io/quranix-hadith/data/hadith/'+bookInfo.id+'/chapter-'+chapter+'.js';
   try{
     var res = await fetch(url);
     if(!res.ok) throw new Error('HTTP '+res.status);
@@ -1002,7 +1002,7 @@ async function loadLocalHadithMeta(book){
   var bookInfo=hadithLocalBookInfo(book);
   if(!bookInfo) return null;
   try{
-    var res = await fetch('https://tofayelahmeddipu.github.io/quranix-hadith/data/hadith/'+bookInfo.id+'/meta.json');
+    var res = await fetch('https://quranix.github.io/quranix-hadith/data/hadith/'+bookInfo.id+'/meta.json');
     if(!res.ok) return null;
     var raw=await res.json();
     if(!raw || typeof raw!=='object' || Array.isArray(raw)) return null;
@@ -1024,7 +1024,7 @@ async function loadLocalHadithChapters(book){
   if(!bookInfo) return [];
   var best=[];
   try{
-    var res = await fetch('https://tofayelahmeddipu.github.io/quranix-hadith/data/hadith/'+bookInfo.id+'/chapters.json');
+    var res = await fetch('https://quranix.github.io/quranix-hadith/data/hadith/'+bookInfo.id+'/chapters.json');
     if(res.ok) best=normalizeLocalHadithChapters(bookInfo.id,await res.json());
   }catch(e){}
   try{
