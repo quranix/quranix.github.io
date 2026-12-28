@@ -306,7 +306,7 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 76495
+      "bytes": 76605
     },
     {
       "url": "./src/ui/list-ui.js",
@@ -590,7 +590,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23478
+      "bytes": 23479
     },
     {
       "url": "./themes.json",
@@ -605,7 +605,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12225770,
+  "size_bytes": 12225881,
   "manifest_version": 2,
   "platforms": {
     "browser": {

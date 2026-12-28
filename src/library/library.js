@@ -525,7 +525,7 @@
     var statsGrid=document.createElement("div"); statsGrid.className="qx-lib-stats-grid";
     var mkStat=function(icon, label, value, sub){
       var card=document.createElement("div"); card.className="qx-lib-stat-card";
-      card.innerHTML="<span class='ms'>"+icon+"</span><div><b>"+value+"</b><small>"+label+"</small>"+(sub?"<small class='qx-lib-stat-sub'>"+sub+"</small>":"")+"</div>";
+      card.innerHTML="<span class='ms'>"+icon+"</span><div><b>"+qxEscapeHtml(String(value))+"</b><small>"+qxEscapeHtml(String(label))+"</small>"+(sub?"<small class='qx-lib-stat-sub'>"+qxEscapeHtml(String(sub))+"</small>":"")+"</div>";
       return card;
     };
     statsGrid.appendChild(mkStat("library_books","মোট বই", s.total, fmtSize(s.totalSize)));
@@ -562,7 +562,7 @@
       var colListEl=document.createElement("div"); colListEl.className="qx-lib-col-breakdown";
       cols.forEach(function(col){
         var row=document.createElement("div"); row.className="qx-lib-col-breakdown-row";
-        row.innerHTML="<b>"+col.name+"</b><span>"+col.fileIds.length+" টি বই</span>";
+        row.innerHTML="<b>"+qxEscapeHtml(String(col.name))+"</b><span>"+col.fileIds.length+" টি বই</span>";
         row.onclick=function(){ window.renderLibrary(); setTimeout(function(){ var chip=document.querySelector('.qx-lib-chip'); },100); };
         colListEl.appendChild(row);
       });
@@ -679,7 +679,7 @@
       chipWrap.innerHTML="";
       var mkChip=function(label, type, val, count, removable){
         var chip=document.createElement("button"); chip.className="qx-lib-chip"+(isActive(type,val)?" active":"");
-        chip.innerHTML="<span>"+label+(typeof count==="number"?" ("+count+")":"")+"</span>"+(removable?"<span class='qx-lib-chip-x'>×</span>":"");
+        chip.innerHTML="<span>"+qxEscapeHtml(String(label))+(typeof count==="number"?" ("+count+")":"")+"</span>"+(removable?"<span class='qx-lib-chip-x'>×</span>":"");
         chip.onclick=function(e){
           if(removable && e.target.classList.contains("qx-lib-chip-x")){
             e.stopPropagation();
