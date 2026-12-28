@@ -339,7 +339,7 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 /* Page hero */
 .qx-page-hero{position:relative;isolation:isolate;overflow:hidden;grid-column:1/-1;box-sizing:border-box;margin:0 0 14px;padding:18px;border-radius:20px;background:var(--qx-main-soft);color:var(--qx-main-color);}
 .qx-home-hero,.hijri-top,.hero{position:relative;isolation:isolate;overflow:hidden;}
-.qx-page-hero::before,.qx-home-hero::before,.hijri-top::before,.hero:not(.has-pic)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--qx-pat-color,currentColor);opacity:var(--qx-pat-alpha,.16);-webkit-mask:var(--qx-hero-pattern) 0 0/220px repeat;mask:var(--qx-hero-pattern) 0 0/220px repeat;}
+.qx-page-hero::before,.qx-home-hero:not(.has-pic)::before,.hijri-top::before,.hero:not(.has-pic)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--qx-pat-color,currentColor);opacity:var(--qx-pat-alpha,.16);-webkit-mask:var(--qx-hero-pattern) 0 0/220px repeat;mask:var(--qx-hero-pattern) 0 0/220px repeat;}
 .qx-page-hero-quran{--qx-hero-pattern:url("../../assets/images/pattern-arabic.webp");}
 .qx-page-hero-hadith{--qx-hero-pattern:url("../../assets/images/pattern-siriyan.webp");}
 .qx-page-hero-dua{--qx-hero-pattern:url("../../assets/images/pattern-turkey.webp");}

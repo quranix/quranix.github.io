@@ -480,7 +480,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   // Browsers keep their offline copy in Cache Storage because they cannot
   // silently write into the device's public Downloads directory.
   var FULL_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
-  var FULL_AUDIO_MANIFEST = 'audio/surah-audio-manifest.json';
+  var FULL_AUDIO_MANIFEST = 'https://quranix.github.io/quranix-audio/audio/surah-audio-manifest.json';
   var fullAudioManifestPromise = null;
   // Browser downloads in progress: surah number -> bytes so far and a way to stop.
   var webDownloads = new Map();
@@ -513,11 +513,8 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   }
 
   function fullAudioUrl(fileName) {
-    var cap = window.Capacitor;
-    // If the native download plugin is available, always use the public GitHub Pages origin.
-    // Capacitor's WebView origin may be localhost, which Android correctly rejects.
-    var nativeApp = !!fullAudioNativePlugin();
-    var base = nativeApp ? 'https://quranix.github.io/' : document.baseURI;
+    // Surah audio lives in the separate quranix-audio repository.
+    var base = 'https://quranix.github.io/quranix-audio/';
     return new URL('audio/' + encodeURIComponent(fileName), base).href;
   }
 

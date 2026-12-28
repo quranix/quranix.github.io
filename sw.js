@@ -1,4 +1,4 @@
-const CACHE = "quranix-v2.0.390-r95";
+const CACHE = "quranix-v2.0.390-r96";
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -30,6 +30,17 @@ const LAZY_ASSETS = [
 
 // Precached when the service worker installs.
 const CORE_ASSETS = [
+  './assets/images/hero-audio-recitation.webp',
+  './assets/images/hero-daily-amal-tracker.webp',
+  './assets/images/hero-hijri-calendar.webp',
+  './assets/images/hero-mihrab-quran-arch.webp',
+  './assets/images/hero-offline-download.webp',
+  './assets/images/hero-prayer-mat-tasbih.webp',
+  './assets/images/hero-quran-tasbih.webp',
+  './assets/images/hero-ribbons-bookmarks.webp',
+  './assets/images/hero-study-desk-bookshelf.webp',
+  './assets/images/hero-tafsir-search.webp',
+  './assets/images/quranix-brand-hero.webp',
   './',
   './index.html',
   './privacy.html',

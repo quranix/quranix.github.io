@@ -780,8 +780,8 @@ html body .ms.qi::before {
 .ms.qxi[data-i="qadr-fill"] { --qxi: "\e10b"; --qxi-f: "\e10b"; }
 .ms.qxi[data-i="hadith"] { --qxi: "\e001"; --qxi-f: "\e101"; }
 .ms.qxi[data-i="hadith-fill"] { --qxi: "\e101"; --qxi-f: "\e101"; }
-.ms.qxi[data-i="qibla"] { --qxi: "\e00c"; --qxi-f: "\e00c"; }
-.ms.qxi[data-i="tasbih"] { --qxi: "\e00d"; --qxi-f: "\e00d"; }
+.ms.qxi[data-i="qibla"] { --qxi: "\e00c"; --qxi-f: "\e10c"; }
+.ms.qxi[data-i="tasbih"] { --qxi: "\e00d"; --qxi-f: "\e10d"; }
 .ms.qxi[data-i="bismillah"] { --qxi: "\e857"; --qxi-f: "\e857"; }
 .ms.qxi::before { content: var(--qxi); }
 

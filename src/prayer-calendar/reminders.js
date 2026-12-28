@@ -235,7 +235,9 @@ function qxBuildReminderNext(card){
 // Row parts for the reminder timeline: icon, tap-to-edit chip (a transparent native control sits on top), switch.
 const QX_REMINDER_ICONS = { quran: "menu_book", custom: "notifications_active" };
 // Types drawn with the app's Islamic icon font (icon-map.css)
-const QX_REMINDER_QI = { suhoor: "suhoor", iftar: "iftar", dua: "dua", dhikr: "tasbih" };
+const QX_REMINDER_QI = { suhoor: "suhoor", iftar: "iftar", dua: "dua" };
+// Types drawn with the QuranixIcons font
+const QX_REMINDER_QXI = { dhikr: "tasbih" };
 function qxRemIcon(type){
   const box = mk("span", "qx-rem-ic");
   const g = document.createElement("span");
@@ -245,6 +247,9 @@ function qxRemIcon(type){
   if (QX_REMINDER_QI[type]) {
     g.classList.add("qi");
     g.setAttribute("data-i", QX_REMINDER_QI[type]);
+  } else if (QX_REMINDER_QXI[type]) {
+    g.classList.add("qxi");
+    g.setAttribute("data-i", QX_REMINDER_QXI[type]);
   } else {
     g.textContent = QX_REMINDER_ICONS[type] || QX_REMINDER_ICONS.custom;
   }

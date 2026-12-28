@@ -318,7 +318,22 @@ function qxHomeHero(){
   btn.innerHTML = qxIco(listening ? "play_arrow" : "menu_book", true);
   btn.onclick = listening ? listen : read;
   hero.append(tx, btn);
+  qxHomeHeroArt(hero);
   return hero;
+}
+
+// Hero art; the pattern stays if the image fails to load.
+function qxHomeHeroArt(hero){
+  const url = new URL("assets/images/quranix-brand-hero.webp", document.baseURI).href;
+  const img = new Image();
+  img.onload = function(){
+    const art = mk("span", "qx-home-hero-art");
+    art.setAttribute("aria-hidden", "true");
+    art.style.backgroundImage = 'url("' + url + '")';
+    hero.classList.add("has-pic");
+    hero.prepend(art);
+  };
+  img.src = url;
 }
 
 function renderHomeDashboard(){
@@ -338,9 +353,9 @@ function renderHomeDashboard(){
     {
       title: "আরও ব্যবহার করুন",
       items: [
-        { id:"tracker", icon:"q_stats", title:"আমল ট্র্যাকার", sub:"দৈনন্দিন আমলের অগ্রগতি", action:function(){ setMode("tracker"); } },
+        { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"দৈনন্দিন আমলের অগ্রগতি", action:function(){ setMode("tracker"); } },
         { id:"ramadan", icon:"nightlight", title:"রমজান", sub:"রমজানের তথ্য ও আমল", action:function(){ setMode("ramadan"); } },
-        { id:"hijri", icon:"q_calendar", title:"হিজরি ক্যালেন্ডার", sub:"হিজরি তারিখ ও মাস", action:function(){ setMode("hijri"); } },
+        { id:"hijri", icon:"calendar_month", title:"হিজরি ক্যালেন্ডার", sub:"হিজরি তারিখ ও মাস", action:function(){ setMode("hijri"); } },
         { id:"asma", icon:"i_asma", title:"আসমাউল হুসনা", sub:"আল্লাহর সুন্দর নামসমূহ", action:function(){ setMode("asma"); } }
       ]
     }
