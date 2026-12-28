@@ -30,7 +30,7 @@ function renderMySpace(){
       items: [
         { id:"flashcards", icon:"style", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } },
         { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"প্রতিদিনের অগ্রগতি ও হিসাব", action:function(){ setMode("tracker"); } },
-        { id:"khatam", icon:"calendar_month", title:"খতম প্ল্যান", sub:"কুরআন পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); } }
+        { id:"khatam", icon:"q_khatam", title:"খতম প্ল্যান", sub:"কুরআন পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); } }
       ]
     }
   ];
@@ -260,7 +260,7 @@ function renderMySpace(){
   }
 
   function renderProgress(){
-    renderListPage("{{query_stats}} অগ্রগতি", function(app){
+    renderListPage("{{q_stats}} অগ্রগতি", function(app){
       const svc = window.qxReadingPosService;
       const prog = svc && typeof svc.getProgress==="function" ? svc.getProgress() : {totalSurahs:114, readSurahs:0, percent:0, last:null};
       const card=_mk("div","ayah qx-sec-card");

@@ -700,7 +700,7 @@ function trkBuildBar(d,root){
   var bar=mk('div','trk2-bar');
   bar.append(
     trkBtn('','{{home}}<small>হোম</small>',function(){ if(typeof setMode==='function') setMode('home'); }),
-    trkBtn('','{{bar_chart}}<small>পরিসংখ্যান</small>',trkOpenStats),
+    trkBtn('','{{q_stats}}<small>পরিসংখ্যান</small>',trkOpenStats),
     trkBtn('trk2-bar-add','{{add}}',function(){ trkAddHabit(d,root); },'নতুন যোগ করুন'),
     trkBtn('trk2-bar-islah'+(trkView==='islah'?' on':''),'{{military_tech}}<small>ইসলাহ</small>',function(){ trkView=trkView==='islah'?'main':'islah'; trkPaint(root); }),
     trkBtn('','{{settings}}<small>সেটিংস</small>',function(){ trkOpenSettings(root); }));

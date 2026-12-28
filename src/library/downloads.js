@@ -2445,7 +2445,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       }, 'is-primary');
       downloadAllBtn.id = 'qxAudioAllBtn';
       downloadAllBtn.className = 'qx-audio-all-button';
-      downloadAllBtn.innerHTML = '<span class="ms qx-audio-all-icon" aria-hidden="true">download</span><span class="qx-audio-all-copy"><b class="qx-audio-all-label">সব ১১৪টি ডাউনলোড</b><small class="qx-audio-all-size">মোট ফাইল · হিসাব হচ্ছে…</small></span>';
+      downloadAllBtn.innerHTML = '<span class="ms qxi qx-audio-all-icon" data-i="download" aria-hidden="true"></span><span class="qx-audio-all-copy"><b class="qx-audio-all-label">সব ১১৪টি ডাউনলোড</b><small class="qx-audio-all-size">মোট ফাইল · হিসাব হচ্ছে…</small></span>';
       toolbar.appendChild(downloadAllBtn);
       content.appendChild(toolbar);
       window.qxSurahAudioDownloads.manifest().then(function (items) {

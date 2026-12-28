@@ -346,8 +346,8 @@ function renderHomeDashboard(){
         { id:"quran", icon:"i_quran", title:"আল-কুরআন", sub:"সূরা, পারা ও বিষয়ভিত্তিক পাঠ", action:function(){ tab="all"; renderTabs(); setMode("quran"); } },
         { id:"mushaf", icon:"auto_stories", title:"মুসহাফ পাঠ", sub:"ইন্দোপাক ও মাদানি মুসহাফ", action:function(){ if(typeof window.qxOpenMushaf === "function") window.qxOpenMushaf(); } },
         { id:"dua", icon:"i_dua", title:"দোয়া ও তাসবিহ", sub:"দোয়া পড়ুন ও তাসবিহ গণনা করুন", action:function(){ setMode("dua"); } },
-        { id:"hadith", icon:"library_books", title:"হাদিস", sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ", action:function(){ setMode("hadith"); } },
-        { id:"tafsir", icon:"menu_book", title:"তাফসির", sub:"আয়াতভিত্তিক বিস্তারিত ব্যাখ্যা", action:function(){ tab="tafsir"; renderTabs(); setMode("quran"); } }
+        { id:"hadith", icon:"i_hadith", title:"হাদিস", sub:"হাদিসগ্রন্থ ও বিষয়ভিত্তিক পাঠ", action:function(){ setMode("hadith"); } },
+        { id:"tafsir", icon:"q_tafsir", title:"তাফসির", sub:"আয়াতভিত্তিক বিস্তারিত ব্যাখ্যা", action:function(){ tab="tafsir"; renderTabs(); setMode("quran"); } }
       ]
     },
     {
@@ -355,7 +355,7 @@ function renderHomeDashboard(){
       items: [
         { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"দৈনন্দিন আমলের অগ্রগতি", action:function(){ setMode("tracker"); } },
         { id:"ramadan", icon:"nightlight", title:"রমজান", sub:"রমজানের তথ্য ও আমল", action:function(){ setMode("ramadan"); } },
-        { id:"hijri", icon:"calendar_month", title:"হিজরি ক্যালেন্ডার", sub:"হিজরি তারিখ ও মাস", action:function(){ setMode("hijri"); } },
+        { id:"hijri", icon:"i_hijri", title:"হিজরি ক্যালেন্ডার", sub:"হিজরি তারিখ ও মাস", action:function(){ setMode("hijri"); } },
         { id:"asma", icon:"i_asma", title:"আসমাউল হুসনা", sub:"আল্লাহর সুন্দর নামসমূহ", action:function(){ setMode("asma"); } }
       ]
     }

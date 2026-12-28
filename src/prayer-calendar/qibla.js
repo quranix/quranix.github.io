@@ -58,7 +58,7 @@ function renderQiblaView(){
 
   const btnRow = mk("div", "qibla-actions");
   btnRow.style.width = "100%";
-  const sensorBtn = mk("button", null, "{{explore}} সেন্সর চালু করুন");
+  const sensorBtn = mk("button", null, "{{i_qibla}} সেন্সর চালু করুন");
   const gpsBtn = mk("button", null, "{{place}} GPS আপডেট");
   gpsBtn.onclick = () => useGps(sensorStatus);
 

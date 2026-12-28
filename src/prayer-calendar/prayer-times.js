@@ -599,7 +599,7 @@ function renderPrayer(){
   cfgCard.append(cfgBtn, cfgBody);
   app.appendChild(cfgCard);
   const qiblaGo = mk("button", "qx-pt-qibla"); qiblaGo.type = "button";
-  qiblaGo.innerHTML = qxIco("explore") + "<span>কিবলার দিক দেখুন</span>" + qxIco("chevron_right");
+  qiblaGo.innerHTML = qxIco("i_qibla") + "<span>কিবলার দিক দেখুন</span>" + qxIco("chevron_right");
   qiblaGo.onclick = () => qxSetPrayerSubTab("qibla");
   app.appendChild(qiblaGo);
 

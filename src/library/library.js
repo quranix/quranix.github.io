@@ -622,7 +622,7 @@
     var head=document.createElement("div"); head.className="qx-lib-page-head";
     var hTitle=document.createElement("h2"); hTitle.textContent="লাইব্রেরি"; hTitle.className="qx-lib-page-title";
     var headActions=document.createElement("div"); headActions.className="qx-lib-page-actions";
-    var statBtn=document.createElement("button"); statBtn.className="qx-btn qx-lib-col-create"; statBtn.innerHTML="{{query_stats}} পরিসংখ্যান"; statBtn.type="button"; statBtn.onclick=function(){ window.qxLibraryShowStats(); };
+    var statBtn=document.createElement("button"); statBtn.className="qx-btn qx-lib-col-create"; statBtn.innerHTML="{{q_stats}} পরিসংখ্যান"; statBtn.type="button"; statBtn.onclick=function(){ window.qxLibraryShowStats(); };
     var importBtn=document.createElement("button"); importBtn.className="qx-btn qx-lib-import"; importBtn.innerHTML="{{upload}} ফাইল খুলুন"; importBtn.type="button";
     importBtn.onclick=function(){ var input=document.createElement("input"); input.type="file"; input.accept=".pdf,.txt,.md,.markdown,.epub,.mp3,.m4a,.ogg,.wav"; input.onchange=function(){ var f=input.files[0]; if(f) openPicked(f); }; input.click(); };
     var newColBtn=document.createElement("button"); newColBtn.className="qx-btn qx-lib-col-create"; newColBtn.innerHTML="{{create_new_folder}} ফোল্ডার"; newColBtn.type="button"; newColBtn.onclick=function(){ promptCollection(function(name){ createCollection(name); window.renderLibrary(); }); };

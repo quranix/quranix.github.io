@@ -582,7 +582,7 @@ function renderHadith(){
 
   const packages = [
     {k:'nawawi',icon:'{{menu_book}}',name:'৪০ হাদিস (ইমাম নববী)',desc:'ইমাম নববীর সংকলন থেকে সোর্স-যাচাইকৃত নির্বাচিত হাদিস',count:HADITH_DATA.nawawi.length},
-    {k:'qudsi',icon:'{{auto_awesome}}',name:'হাদিসে কুদসি',desc:'আল্লাহর কথা, রাসূল ﷺ-এর ভাষায় — হাদিস কুদসি থেকে সোর্স-যাচাইকৃত',count:HADITH_DATA.qudsi.length},
+    {k:'qudsi',icon:'{{q_qudsi}}',name:'হাদিসে কুদসি',desc:'আল্লাহর কথা, রাসূল ﷺ-এর ভাষায় — হাদিস কুদসি থেকে সোর্স-যাচাইকৃত',count:HADITH_DATA.qudsi.length},
     {k:'short',icon:'{{lightbulb}}',name:'ছোট হাদিস — দৈনন্দিন জীবন',desc:'ছোট ছোট হাদিস, মুখস্থ করা সহজ — প্রতিদিন ১টা',count:HADITH_DATA.short.length},
     {k:'masnun',icon:'{{auto_awesome}}',name:'মাসনুন দোয়া ও হাদিস',desc:'দৈনন্দিন জীবনের দোয়া — রেফারেন্স সহ সহিহ হাদিস থেকে',count:HADITH_DATA.masnun.length},
     {k:'shamail',icon:'{{face}}',name:'শামায়েলে মুহাম্মাদী ﷺ',desc:'নবী ﷺ এর রূপ, চরিত্র, অভ্যাস — শামায়েল থেকে রেফারেন্স সহ',count:HADITH_DATA.shamail.length}
@@ -813,7 +813,7 @@ function hadithLocalCard(book, chapterNo, h, chapterTitle, o){
     });
   }
   // Translation settings: the existing sheet from quran.js (qx_hadith_display_opts), the same for all hadith cards
-  addMenu(8, function(){ return '{{translate}} অনুবাদ নির্বাচন'; }, function(){
+  addMenu(8, function(){ return '{{q_translation}} অনুবাদ নির্বাচন'; }, function(){
     if(typeof window.qxOpenHadithDisplaySettings==='function') window.qxOpenHadithDisplaySettings();
   });
   addMenu(9, hadithTajweedLabel, hadithTajweedToggle);

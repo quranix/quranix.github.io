@@ -783,6 +783,15 @@ html body .ms.qi::before {
 .ms.qxi[data-i="qibla"] { --qxi: "\e00c"; --qxi-f: "\e10c"; }
 .ms.qxi[data-i="tasbih"] { --qxi: "\e00d"; --qxi-f: "\e10d"; }
 .ms.qxi[data-i="bismillah"] { --qxi: "\e857"; --qxi-f: "\e857"; }
+.ms.qxi[data-i="khatam"] { --qxi: "\e00e"; --qxi-f: "\e10e"; }
+.ms.qxi[data-i="qudsi"] { --qxi: "\e00f"; --qxi-f: "\e10f"; }
+.ms.qxi[data-i="translation"] { --qxi: "\e010"; --qxi-f: "\e110"; }
+.ms.qxi[data-i="milad"] { --qxi: "\e011"; --qxi-f: "\e111"; }
+.ms.qxi[data-i="tafsir"] { --qxi: "\e012"; --qxi-f: "\e112"; }
+.ms.qxi[data-i="download"] { --qxi: "\e013"; --qxi-f: "\e113"; }
+.ms.qxi[data-i="guide"] { --qxi: "\e014"; --qxi-f: "\e114"; }
+.ms.qxi[data-i="source"] { --qxi: "\e015"; --qxi-f: "\e115"; }
+.ms.qxi[data-i="log"] { --qxi: "\e016"; --qxi-f: "\e116"; }
 .ms.qxi::before { content: var(--qxi); }
 
 /* Static font: filled states swap glyphs instead of using the FILL axis. */

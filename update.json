@@ -14,7 +14,7 @@
     },
     {
       "url": "./src/study/hadith.js",
-      "bytes": 78503
+      "bytes": 78502
     },
     {
       "url": "./data/hadith/bukhari/chapters.json",
@@ -158,7 +158,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44385
+      "bytes": 44446
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -222,7 +222,7 @@
     },
     {
       "url": "./src/quran/ayah-cards.js",
-      "bytes": 25941
+      "bytes": 25945
     },
     {
       "url": "./src/library/backup-restore.js",
@@ -246,7 +246,7 @@
     },
     {
       "url": "./src/library/downloads.js",
-      "bytes": 135336
+      "bytes": 135350
     },
     {
       "url": "./src/prayer-calendar/dua.css",
@@ -306,7 +306,7 @@
     },
     {
       "url": "./src/prayer-calendar/hijri-calendar.js",
-      "bytes": 15309
+      "bytes": 15276
     },
     {
       "url": "./src/home/dashboard-editor.css",
@@ -322,7 +322,7 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 35611
+      "bytes": 35598
     },
     {
       "url": "./src/library/khatam-planner.js",
@@ -334,7 +334,7 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 76499
+      "bytes": 76495
     },
     {
       "url": "./src/ui/list-ui.js",
@@ -342,7 +342,7 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 71236
+      "bytes": 71258
     },
     {
       "url": "./src/quran/mushaf.js",
@@ -350,7 +350,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 35423
+      "bytes": 35413
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -450,7 +450,7 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 22365
+      "bytes": 22933
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -478,7 +478,7 @@
     },
     {
       "url": "./src/quran/surah-audio.js",
-      "bytes": 66045
+      "bytes": 65985
     },
     {
       "url": "./src/quran/tafsir-pages.js",
@@ -526,7 +526,7 @@
     },
     {
       "url": "./src/library/tracker.js",
-      "bytes": 68704
+      "bytes": 68702
     },
     {
       "url": "./src/core/utils.js",
@@ -633,7 +633,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12965602,
+  "size_bytes": 12966148,
   "manifest_version": 2,
   "platforms": {
     "browser": {

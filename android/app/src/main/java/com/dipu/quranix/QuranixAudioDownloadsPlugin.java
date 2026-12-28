@@ -331,7 +331,7 @@ public class QuranixAudioDownloadsPlugin extends Plugin {
                 expectedBytes <= 0 ||
                 !"https".equalsIgnoreCase(scheme) ||
                 !"quranix.github.io".equalsIgnoreCase(host) ||
-                path == null || !path.equals("/audio/" + fileName)) {
+                path == null || !path.equals("/quranix-audio/audio/" + fileName)) {
             call.reject("অডিও ডাউনলোডের তথ্য সঠিক নয়");
             return;
         }

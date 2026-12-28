@@ -368,7 +368,7 @@ window.openAyahCard = function(label, ar, bn){
     +'<canvas id="acCanvas" class="ac-canvas"></canvas>'
     +'<div class="ac-chips" id="acThemes"></div>'
     +'<div class="ac-chips" id="acAspects"><button class="ac-chip" data-a="1:1"><span class="ac-plat">f</span> Facebook</button><button class="ac-chip on" data-a="4:5">{{mobile}} WhatsApp</button><button class="ac-chip" data-a="9:16">{{image}} Story</button></div>'
-    +'<div class="ac-chips" id="acToggles"><button class="ac-chip on" id="acBn">{{translate}} অনুবাদ</button><button class="ac-chip on" id="acRef">{{bookmark}} রেফারেন্স</button></div>'
+    +'<div class="ac-chips" id="acToggles"><button class="ac-chip on" id="acBn">{{q_translation}} অনুবাদ</button><button class="ac-chip on" id="acRef">{{bookmark}} রেফারেন্স</button></div>'
     +'<div class="ac-row"><button class="ac-btn ghost" id="acDl">{{download}} ডাউনলোড</button><button class="ac-btn" id="acShare">{{share}} শেয়ার করো</button></div>'
     ;
   ov.appendChild(box); document.body.appendChild(ov);

@@ -306,7 +306,7 @@
       }
       action.dataset.ready = "false";
       action.disabled = false;
-      action.innerHTML = '<span class="ms" data-nosnippet>download</span>';
+      action.innerHTML = '<span class="ms qxi" data-i="download" aria-hidden="true" data-nosnippet></span>';
       action.title = "এই সূরার অডিও ডাউনলোড করুন";
       action.setAttribute("aria-label", "সূরা " + bnNumber(number) + " ডাউনলোড করুন");
     }
@@ -384,7 +384,7 @@
         action.type = "button";
         action.className = "qx-fa-row-read qx-fa-row-download";
         action.dataset.ready = "false";
-        action.innerHTML = '<span class="ms" data-nosnippet>download</span>';
+        action.innerHTML = '<span class="ms qxi" data-i="download" aria-hidden="true" data-nosnippet></span>';
         action.title = "এই সূরার অডিও ডাউনলোড করুন";
         action.setAttribute("aria-label", "সূরা " + bnNumber(s.number) + " ডাউনলোড করুন");
         action.addEventListener("click", async event => {
@@ -450,7 +450,7 @@
             action.dataset.queued = "false";
             delete action.dataset.dlState;
             action.disabled = false;
-            action.innerHTML = '<span class="ms" aria-hidden="true" data-nosnippet>download</span>';
+            action.innerHTML = '<span class="ms qxi" data-i="download" aria-hidden="true" data-nosnippet></span>';
             if (error && error.qxHandled) { /* message already shown by the Download Manager */ }
             else if (typeof window.showToast === "function") window.showToast(error.message || "ডাউনলোড শুরু করা যায়নি");
             else console.warn("[Quranix] Surah audio download failed", error);
@@ -743,11 +743,9 @@
     syncButtons();
   }
 
+  // Same URL the download manager uses (separate audio repository).
   function audioUrl(file){
-    const base = window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()
-      ? "https://quranix.github.io/"
-      : document.baseURI;
-    return new URL("audio/" + encodeURIComponent(file), base).href;
+    return window.qxSurahAudioDownloads.urlFor(file);
   }
 
   function releaseObjectUrl(){
