@@ -87,8 +87,8 @@
       ]
     },
     {
-      "name": "কিবলা",
-      "url": "./?action=qibla",
+      "name": "অডিও",
+      "url": "./?action=audio",
       "icons": [
         {
           "src": "assets/icons/icon-192x192.png",

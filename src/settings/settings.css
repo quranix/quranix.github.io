@@ -177,6 +177,7 @@ summary.set-title::-webkit-details-marker {
 
 .g-settings-panel .set-sec .set-row,
 .g-settings-panel summary.set-title {
+  border: 0;
   border-radius: 0;
   box-shadow: none;
 }

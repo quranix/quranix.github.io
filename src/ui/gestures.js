@@ -247,7 +247,8 @@ function qxReaderStep(dir){
         timer = null;
         const more = card.querySelector(".ayah-actions > .more-btn");
         if (!more) return;
-        fired = Date.now(); buzz(); clearSel(); more.click();
+        // Click first: the click blocker below would swallow it once "fired" is set.
+        buzz(); clearSel(); more.click(); fired = Date.now();
       }, LONG_MS);
       return;
     }

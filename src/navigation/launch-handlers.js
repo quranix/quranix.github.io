@@ -24,6 +24,7 @@ var QX_LAUNCH_ACTIONS = {
   },
   prayer:  function(){ prayerSubTab = "times"; setMode("prayer"); },
   qibla:   function(){ prayerSubTab = "qibla"; setMode("prayer"); },
+  audio:   function(){ if(typeof window.qxOpenFullSurahAudioPage === "function") window.qxOpenFullSurahAudioPage(); },
   tasbih:  function(){ setMode("tasbih"); },
   dua:     function(){ setMode("dua"); },
   hadith:  function(){ setMode("hadith"); },

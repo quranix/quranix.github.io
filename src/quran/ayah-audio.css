@@ -108,6 +108,6 @@ body .audio-bar.with-nav {
 #audioBar:not(.qx-expanded) #audioSeek::-moz-range-thumb{width:10px;height:10px}
 #audioBar #audioRangePanel{margin-left:12px}
 #audioFloat>#audioFloatBtn{touch-action:none}
-.audio-drop-zone{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));width:60px;height:60px;margin-left:-30px;border-radius:50%;display:grid;place-items:center;font-size:30px;line-height:1;background:var(--qx-card-bg);color:var(--qx-text-color);border:2px solid var(--qx-border-accent-mid);z-index:1000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s}
+.audio-drop-zone{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));width:60px;height:60px;margin-left:-30px;border-radius:50%;display:grid;place-items:center;font-size:30px;line-height:1;background:#8c2f29;color:#fff;border:2px solid #ffb4ab;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:1000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s}
 .audio-drop-zone.show{opacity:1;visibility:visible}
-.audio-drop-zone.over{transform:scale(1.2);background:#b3261e;color:#fff;border-color:#b3261e}
+.audio-drop-zone.over{transform:scale(1.25);background:#e53935;border-color:#fff}

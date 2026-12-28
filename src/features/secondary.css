@@ -276,7 +276,7 @@ body.inside-page #app:has(.qx-islah-main) { margin-bottom: 0; }
 .trk2-two[hidden], .trk2-two [hidden] { display: none; }
 .trk2-confetti { position: fixed; top: 0; z-index: 2000; pointer-events: none; font-style: normal; }
 
-nav .nav-brand, nav .nav-update { display: none; }
+nav .nav-brand, nav .nav-update, nav .nav-side { display: none; }
 
 /* [SIDEBAR] Left rail on desktop with a mouse; touch screens keep the bottom bar */
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
@@ -317,6 +317,7 @@ nav .nav-brand, nav .nav-update { display: none; }
     border-radius: var(--qx-radius);
   }
   nav .nav-brand span { display: none; }
+  nav .nav-side { display: flex; }
   nav .nav-update { display: flex; margin-top: auto; }
   nav .nav-update > span { display: none; }
   nav .nav-update b { position: relative; }
@@ -338,13 +339,37 @@ nav .nav-brand, nav .nav-update { display: none; }
   nav button[data-m="quran"].on b { color: inherit; }
   /* Fixed bars start right of the rail and match the page column; no bottom nav, so no nav offset */
   #quranFeatureControls { left: calc(var(--qx-side-w) + env(safe-area-inset-left)); }
-  .audio-bar, .qx-sa-mini, .reader-progress, .trk2-bar {
+  .reader-progress, .trk2-bar {
     --qx-bar-gap: max(0px, calc((100% - var(--qx-side-w) - env(safe-area-inset-left) - var(--qx-page-w)) / 2));
     left: calc(var(--qx-side-w) + env(safe-area-inset-left) + var(--qx-bar-gap));
     right: var(--qx-bar-gap);
   }
   .trk2-bar { margin-inline: var(--qx-page-pad); } /* match the column, not the padded #app */
-  .audio-bar.with-nav, body .audio-bar.with-nav { bottom: env(safe-area-inset-bottom); }
+  /* [MINI-PLAYER] One-row floating card instead of a full-width bar */
+  :is(#audioBar, .qx-sa-mini) {
+    left: calc(var(--qx-side-w) + env(safe-area-inset-left) + 12px);
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: 640px;
+    margin-inline: auto;
+    border: 1px solid var(--qx-border-accent-mid);
+    border-radius: var(--qx-radius-lg);
+  }
+  /* The Mushaf reserves only the bar height, so the card sits on the edge there */
+  body.qx-mushaf-open #audioBar { bottom: env(safe-area-inset-bottom); }
+  body.qx-mushaf-full #audioBar { left: 12px; }
+  #audioBar:not(.qx-expanded) .audio-inner,
+  .qx-sa-mini:not([hidden]) { display: grid; grid-template-columns: minmax(0,1.35fr) auto minmax(max-content,1fr); align-items: center; column-gap: 12px; }
+  #audioBar:not(.qx-expanded) .audio-top-row, .qx-sa-mini .qx-sa-top { display: contents; }
+  #audioBar:not(.qx-expanded) .audio-info, .qx-sa-mini .qx-sa-info { grid-area: 1 / 1; min-width: 0; padding-left: 16px; }
+  #audioBar:not(.qx-expanded) .audio-ctrls, .qx-sa-mini .qx-sa-ctrls { grid-area: 1 / 2; width: auto; gap: 4px; padding: 8px 0; }
+  #audioBar:not(.qx-expanded) .audio-top-actions, .qx-sa-mini .audio-top-actions { grid-area: 1 / 3; justify-self: end; padding-right: 10px; }
+  #audioBar:not(.qx-expanded) .audio-status { grid-area: 2 / 1 / auto / -1; }
+  #audioBar:not(.qx-expanded) .audio-bottom { left: 16px; right: 16px; }
+  .qx-sa-mini > .audio-progress-top { position: absolute; top: -2px; left: 16px; right: 16px; }
+  :is(#audioBar:not(.qx-expanded), .qx-sa-mini) .audio-top-actions button { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
+  :is(#audioBar:not(.qx-expanded), .qx-sa-mini) .qx-side-btn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; flex-basis: 34px; }
+  :is(#audioBar:not(.qx-expanded), .qx-sa-mini) .qx-center-btn { width: 42px; height: 42px; min-width: 42px; min-height: 42px; flex-basis: 42px; }
   .audio-float.with-nav { bottom: calc(12px + env(safe-area-inset-bottom)); }
   .qx-tfp-scroll-controls { bottom: calc(20px + env(safe-area-inset-bottom)); }
   .ww-sheet, .toast, .qx-ptr { left: calc(50% + var(--qx-side-w) / 2); }
@@ -391,3 +416,13 @@ nav .nav-brand, nav .nav-update { display: none; }
     white-space: nowrap;
   }
 }
+
+/* [APP-INFO-CARD] start */
+.qx-appcard { padding:20px 16px; margin-bottom:16px; text-align:center; background:var(--qx-card-bg); border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); }
+.qx-appcard h2 { margin:0 0 6px; }
+.qx-appcard p { margin:0 0 16px; color:var(--qx-meta-color); }
+.qx-appcard-main { width:100%; min-height:48px; border:0; border-radius:var(--qx-radius); background:var(--qx-main-color); color:var(--qx-on-main); font:inherit; font-weight:700; cursor:pointer; }
+.qx-appcard-chips, .qx-appcard-status { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px; }
+.qx-appcard-chips > * { padding:8px 12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius); background:transparent; color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); text-decoration:none; cursor:pointer; }
+.qx-appcard-status { gap:16px; padding-top:12px; border-top:1px solid var(--qx-border); color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
+/* [APP-INFO-CARD] end */

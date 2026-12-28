@@ -30,7 +30,14 @@
 /* [REMINDER-ADD] start */
 .qx-rem-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; color: var(--qx-text-color); }
 .qx-rem-count { font-size: 12px; opacity: .75; }
-.qx-rem-add-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 1px dashed var(--qx-main-color); border-radius: 14px; background: none; color: var(--qx-main-color); font: inherit; font-weight: 600; cursor: pointer; }
+/* Add form: name on its own line, then time and button */
+.qx-azan-prayer-row.qx-rem-add-form { flex-wrap: wrap; }
+.qx-rem-add-form .qx-azan-prayer-info { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.qx-rem-add-form .qx-azan-prayer-info input[type="text"] { flex: 1 1 100%; width: 100%; }
+.qx-rem-add-form .qx-azan-test-btn { flex: 1 1 100%; }
+.qx-rem-head-end { display: flex; align-items: center; gap: 10px; }
+.qx-rem-add-toggle { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--qx-main-color); border-radius: 50%; background: none; color: var(--qx-main-color); cursor: pointer; }
+.qx-rem-add-toggle:disabled { opacity: .4; cursor: default; }
 .qx-rem-add-toggle:focus-visible { outline: 3px solid var(--qx-main-soft); outline-offset: 2px; }
 .qx-azan-list-card .qx-azan-prayer-row[hidden] { display: none; }
 /* [REMINDER-ADD] end */

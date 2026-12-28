@@ -95,7 +95,7 @@ public class MainActivity extends BridgeActivity {
             uri = intent.getData();
             if (uri != null && "quranix".equals(uri.getScheme()) && "app".equals(uri.getHost())) {
                 String requested = uri.getQueryParameter("action");
-                if (Arrays.asList("resume", "prayer", "qibla", "tasbih").contains(requested)) {
+                if (Arrays.asList("resume", "prayer", "qibla", "audio", "tasbih").contains(requested)) {
                     pendingShortcutAction = requested;
                     dispatchPendingShortcut(0);
                 }

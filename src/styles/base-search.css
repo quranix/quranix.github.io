@@ -384,6 +384,8 @@
   flex-wrap: wrap;
 }
 
+/* Outside the reader only hidden reader toggles may be left: drop the row */
+body:not(.reader-active) #gQuick:not(:has(> :not(#tajweedToggle, #wwToggle, #hifzToggle))),
 .g-quick:empty {
   display: none;
 }

@@ -773,7 +773,8 @@ body.inside-page .ayah-actions {
 /* [DESKTOP-HEADER-BREADCRUMB] start */
 
 .qx-breadcrumb { display:none; }
-@media (min-width:900px) {
+/* Same query as the desktop [SIDEBAR]: mouse PCs only */
+@media (min-width:900px) and (hover:hover) and (pointer:fine) {
   .bar > #title {
     position:absolute;
     width:1px;

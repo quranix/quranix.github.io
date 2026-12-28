@@ -6,7 +6,10 @@
   style.textContent = [
     "/* Quranix Mushaf styles — injected by src/quran/mushaf/mushaf.js */",
     ".qx-mushaf-overlay{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;width:100%;height:100dvh;min-height:0;background:var(--qx-bg);color:var(--qx-text-color);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}",
-    "body.qx-mushaf-open>header,body.qx-mushaf-open>#nav{display:none}",
+    "body.qx-mushaf-open>header,body.qx-mushaf-open.qx-mushaf-full>#nav{display:none}",
+    // Mouse PCs keep the [SIDEBAR] beside the Mushaf; everything else hides the bottom bar
+    "@media not all and (min-width:900px) and (hover:hover) and (pointer:fine){body.qx-mushaf-open>#nav{display:none}}",
+    "@media (min-width:900px) and (hover:hover) and (pointer:fine){body:not(.qx-mushaf-full)>.qx-mushaf-overlay{left:calc(var(--qx-side-w) + env(safe-area-inset-left));width:auto}}",
     "html:has(body.qx-mushaf-open),body.qx-mushaf-open{overflow:hidden;overscroll-behavior:none}",
     ".qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-header,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-toolbar,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-status,.qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-navigation{display:none}",
     ".qx-mushaf-header{position:relative;display:flex;align-items:center;justify-content:space-between;background:var(--qx-card-bg)}",
@@ -76,21 +79,17 @@
     ".qx-mushaf-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--qx-border)}",
     ".qx-mushaf-row-label{min-width:0;flex:1 1 auto}",
     ".qx-mushaf-row-label small{display:block;margin-top:2px;color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.35}",
-    ".qx-mushaf-seg{display:flex;flex:none;border:1px solid var(--qx-border);border-radius:var(--qx-radius);overflow:hidden}",
-    ".qx-mushaf-seg button{padding:7px 10px;border:0;background:transparent;color:var(--qx-text-color);font:inherit;font-size:var(--qx-fs-sm);cursor:pointer}",
-    ".qx-mushaf-seg button.on{background:var(--qx-main-color);color:var(--qx-on-main)}",
     ".qx-mushaf-switch{position:relative;flex:none;padding:0;border:0;border-radius:999px;background:var(--qx-border);cursor:pointer;transition:background-color .2s ease}",
     ".qx-mushaf-switch::after{content:\"\";position:absolute;top:3px;left:3px;border-radius:50%;background:#fff;transition:transform .2s ease}",
     ".qx-mushaf-switch.on{background:var(--qx-main-color)}",
     ".qx-mushaf-overlay input.qx-mushaf-slider{box-sizing:border-box;min-height:0;padding:0;margin-inline:0;border:0;border-radius:0;background:transparent;box-shadow:none;height:36px}",
     ".qx-mushaf-tip{margin:4px 0 0;padding-top:10px;border-top:1px solid var(--qx-border);color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.45}",
     "@media(min-width:600px){.qx-mushaf-viewport{padding:14px} .qx-mushaf-page{width:min(100%,520px)}}",
-    "@media(max-width:360px){.qx-mushaf-toolbar{gap:6px;padding-inline:8px} .qx-mushaf-toolbar select{padding-inline:6px;font-size:12px} .qx-mushaf-pagebox{padding:0 8px} .qx-mushaf-pagebox input{width:38px} .qx-mushaf-seg button{padding:7px 8px}}",
+    "@media(max-width:360px){.qx-mushaf-toolbar{gap:6px;padding-inline:8px} .qx-mushaf-toolbar select{padding-inline:6px;font-size:12px} .qx-mushaf-pagebox{padding:0 8px} .qx-mushaf-pagebox input{width:38px}}",
     "@media(prefers-reduced-motion:reduce){.qx-mushaf-overlay *{scroll-behavior:auto;transition:none}}",
     "/* Larger tap targets and readable sizes */",
     ".qx-mushaf-toolbar select,.qx-mushaf-pagebox{min-height:44px}",
     ".qx-mushaf-info{font-size:max(14px,var(--qx-fs-sm));cursor:pointer}",
-    ".qx-mushaf-seg button{min-height:44px}",
     ".qx-mushaf-switch{width:54px;height:32px}",
     ".qx-mushaf-switch::after{width:26px;height:26px}",
     ".qx-mushaf-switch::before{content:\"\";position:absolute;inset:-7px -2px}",
@@ -884,7 +883,13 @@
       return true;
     }
 
+    // A sidebar click leaves the Mushaf first, so the new page is not hidden behind it
+    const sideNav = document.getElementById("nav");
+    function onSideNavClick(event){ if(event.target.closest("button")) closeMushaf(); }
+    if(sideNav) sideNav.addEventListener("click",onSideNavClick,true);
+
     function closeMushaf(){
+      if(sideNav) sideNav.removeEventListener("click",onSideNavClick,true);
       loadSequence++;
       document.removeEventListener("qx-audio-ayah",onAudioAyah);
       clearTimeout(playIconTimer);
@@ -1051,8 +1056,11 @@
       return sw;
     }
 
-    let fit = MX_PREF.get("qx_mushaf_fit","page") === "width" ? "width" : "page";
+    // Page fit is a mouse-PC setting; elsewhere a saved "width" would have no switch to undo it
+    const desktop = window.matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)").matches;
+    let fit = desktop && MX_PREF.get("qx_mushaf_fit","page") === "width" ? "width" : "page";
     let swipeOn = MX_PREF.get("qx_mushaf_swipe","1") !== "0";
+    let pressPlayOn = MX_PREF.get("qx_mushaf_longpress","1") !== "0";
 
     let big = MX_PREF.get("qx_mushaf_big","0") === "1";
 
@@ -1067,25 +1075,12 @@
       }
     }
 
-    const fitSeg = document.createElement("div");
-    fitSeg.className = "qx-mushaf-seg";
-    [["page","পুরো পৃষ্ঠা"],["width","প্রস্থ অনুযায়ী"]].forEach(function(item){
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = item[1];
-      b.dataset.fit = item[0];
-      b.classList.toggle("on",fit === item[0]);
-      b.addEventListener("click",() => {
-        fit = item[0];
-        MX_PREF.set("qx_mushaf_fit",fit);
-        fitSeg.querySelectorAll("button").forEach(x => x.classList.toggle("on",x.dataset.fit === fit));
-        applyView();
-        viewport.scrollTop = 0;
-      });
-      fitSeg.appendChild(b);
-    });
-
-    const fitRow = makeRow("পৃষ্ঠা ফিট","পুরো পৃষ্ঠা এক স্ক্রিনে, অথবা প্রস্থ ভরে স্ক্রল",fitSeg);
+    const fitRow = makeRow("পৃষ্ঠা ফিট","পুরো পৃষ্ঠা এক স্ক্রিনে; বন্ধ করলে প্রস্থ ভরে স্ক্রল",makeSwitch("পৃষ্ঠা ফিট",fit === "page",value => {
+      fit = value ? "page" : "width";
+      MX_PREF.set("qx_mushaf_fit",fit);
+      applyView();
+      viewport.scrollTop = 0;
+    }));
     sheet.append(
       makeRow("বড় লেখা","নকশা সরিয়ে লেখা বড় করে; পৃষ্ঠা নিচে স্ক্রল করে পড়ুন",makeSwitch("বড় লেখা",big,value => {
         big = value;
@@ -1097,6 +1092,10 @@
       makeRow("সোয়াইপে পৃষ্ঠা বদল","বাম থেকে ডানে টানলে পরের পৃষ্ঠা",makeSwitch("সোয়াইপে পৃষ্ঠা বদল",swipeOn,value => {
         swipeOn = value;
         MX_PREF.set("qx_mushaf_swipe",value ? "1" : "0");
+      })),
+      makeRow("লং প্রেসে অডিও","আয়াত চেপে ধরলে তিলাওয়াত শুরু হয়",makeSwitch("লং প্রেসে অডিও",pressPlayOn,value => {
+        pressPlayOn = value;
+        MX_PREF.set("qx_mushaf_longpress",value ? "1" : "0");
       }))
     );
     const tip = document.createElement("p");
@@ -1109,7 +1108,7 @@
       const vs = getComputedStyle(viewport);
       const w = viewport.clientWidth - parseFloat(vs.paddingLeft) - parseFloat(vs.paddingRight);
       const h = viewport.clientHeight - parseFloat(vs.paddingTop) - parseFloat(vs.paddingBottom);
-      fitRow.style.display = !isShortMushafScreen() && h * 5 / 7 < Math.min(640, w) ? "" : "none";
+      fitRow.style.display = desktop && !isShortMushafScreen() && h * 5 / 7 < Math.min(640, w) ? "" : "none";
       sheetOpen = true;
       sheet.style.transform = "";
       sheetWrap.classList.add("open");
@@ -1372,7 +1371,7 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
       cancelPress();
       longPressed = false;
       const ayah = event.target.closest(".qx-mushaf-aya");
-      if(!ayah || !event.isPrimary || event.button !== 0) return;
+      if(!pressPlayOn || !ayah || !event.isPrimary || event.button !== 0) return;
       pressX = event.clientX; pressY = event.clientY;
       pressTimer = setTimeout(() => { longPressed = true; playOrdinal(Number(ayah.dataset.aya)); },550);
     });

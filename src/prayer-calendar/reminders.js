@@ -233,14 +233,21 @@ function qxBuildReminderNext(card){
 
 // [REMINDER-ROW] start
 // Row parts for the reminder timeline: icon, tap-to-edit chip (a transparent native control sits on top), switch.
-const QX_REMINDER_ICONS = { suhoor: "nightlight", iftar: "wb_twilight", quran: "menu_book", dua: "volunteer_activism", dhikr: "self_improvement", custom: "notifications_active" };
+const QX_REMINDER_ICONS = { quran: "menu_book", custom: "notifications_active" };
+// Types drawn with the app's Islamic icon font (icon-map.css)
+const QX_REMINDER_QI = { suhoor: "suhoor", iftar: "iftar", dua: "dua", dhikr: "tasbih" };
 function qxRemIcon(type){
   const box = mk("span", "qx-rem-ic");
   const g = document.createElement("span");
   g.className = "ms";
   g.setAttribute("data-nosnippet", "");
   g.setAttribute("aria-hidden", "true");
-  g.textContent = QX_REMINDER_ICONS[type] || QX_REMINDER_ICONS.custom;
+  if (QX_REMINDER_QI[type]) {
+    g.classList.add("qi");
+    g.setAttribute("data-i", QX_REMINDER_QI[type]);
+  } else {
+    g.textContent = QX_REMINDER_ICONS[type] || QX_REMINDER_ICONS.custom;
+  }
   box.appendChild(g);
   return box;
 }
@@ -270,7 +277,9 @@ function qxBuildRemindersCard(){
   const customHead = mk("div", "qx-rem-head");
   const countEl = mk("span", "qx-rem-count", "");
   customHead.appendChild(mk("b", null, "আজকের সময়রেখা"));
-  customHead.appendChild(countEl);
+  const headEnd = mk("div", "qx-rem-head-end");
+  headEnd.appendChild(countEl);
+  customHead.appendChild(headEnd);
   card.appendChild(customHead);
   const timeline = mk("div", "qx-rem-timeline");
   card.appendChild(timeline);
@@ -421,10 +430,10 @@ function qxBuildRemindersCard(){
       .forEach(function(item){ customList.appendChild(qxTimelineItem(buildCustomRow(item), item.id, true)); });
     const customTotal = window.qxReminders.get().items.filter(function(i){ return i.type === "custom"; }).length;
     countEl.textContent = "নিজের " + toBn(customTotal) + "/" + toBn(QX_CUSTOM_REMINDER_MAX);
+    addOpen.disabled = customTotal >= QX_CUSTOM_REMINDER_MAX;
     countEl.setAttribute("aria-label", "সর্বোচ্চ " + toBn(QX_CUSTOM_REMINDER_MAX) + "টির মধ্যে " + toBn(customTotal) + "টি");
     qxTimelineSync(timeline);
   }
-  renderCustomList();
   // Toggles and edits re-sort the list; the minute tick moves the past/next marks.
   card.addEventListener("click", function(){ setTimeout(function(){ qxTimelineSync(timeline); }, 0); });
   card.addEventListener("change", function(){ setTimeout(function(){ qxTimelineSync(timeline); }, 0); });
@@ -433,7 +442,7 @@ function qxBuildRemindersCard(){
     if (!document.hidden) qxTimelineSync(timeline);
   }, 30000);
 
-  const addRow = mk("div", "qx-azan-prayer-row");
+  const addRow = mk("div", "qx-azan-prayer-row qx-rem-add-form");
   const addInfo = mk("div", "qx-azan-prayer-info");
   const nameInput = document.createElement("input");
   nameInput.type = "text";
@@ -466,7 +475,7 @@ function qxBuildRemindersCard(){
   };
   addRow.appendChild(addInfo);
   addRow.appendChild(addBtn);
-  // The form opens from a dashed button and closes after a successful add.
+  // The form opens from the header "+" button and closes after a successful add.
   addRow.hidden = true;
   const addOpen = mk("button", "qx-rem-add-toggle");
   addOpen.type = "button";
@@ -477,14 +486,17 @@ function qxBuildRemindersCard(){
   addIcon.setAttribute("aria-hidden", "true");
   addIcon.textContent = "add";
   addOpen.appendChild(addIcon);
-  addOpen.appendChild(document.createTextNode("নিজের রিমাইন্ডার যোগ করুন"));
+  addOpen.setAttribute("aria-label", "নিজের রিমাইন্ডার যোগ করুন");
+  addOpen.title = "নিজের রিমাইন্ডার যোগ করুন";
   addOpen.onclick = function(){
     addRow.hidden = !addRow.hidden;
     addOpen.setAttribute("aria-expanded", String(!addRow.hidden));
     if (!addRow.hidden) nameInput.focus();
   };
-  card.appendChild(addOpen);
-  card.appendChild(addRow);
+  headEnd.appendChild(addOpen);
+  card.insertBefore(addRow, timeline);
+  // Runs after the "+" button exists, because it also sets its disabled state
+  renderCustomList();
 
   const note = mk("div", "note-box qx-azan-note");
   const nativeReminderNote = typeof window.qxHasNativeNotifications === "function" && window.qxHasNativeNotifications();

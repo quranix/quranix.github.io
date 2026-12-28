@@ -495,10 +495,15 @@ function renderMySpace(){
 
       app.appendChild(_mk("h4", "qx-gh", "ব্যাকআপ ও ডেটা"));
       const dataList = _mk("div", "qx-list qx-list-spaced");
-      dataList.appendChild(qxRow("backup", "Backup & Restore", "লোকাল ব্যাকআপ তৈরি করুন অথবা আগের ডেটা ফিরিয়ে আনুন", function(){
-        if(typeof window.openGridPopup === "function") window.openGridPopup("backup");
-        else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
-      }));
+      // Same two entries as the tracker settings sheet.
+      const openBackup = function(type){
+        return function(){
+          if(typeof window.openGridPopup === "function") window.openGridPopup(type);
+          else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
+        };
+      };
+      dataList.appendChild(qxRow("download", "লোকাল ব্যাকআপ", "JSON ফাইলে ব্যাকআপ ও রিস্টোর", openBackup("backup-local")));
+      dataList.appendChild(qxRow("backup", "Cloud Sync", "Google Account দিয়ে ব্যাকআপ", openBackup("backup-cloud")));
       app.appendChild(dataList);
       // Last backup status: a light reminder after 30 days or when none exists.
       const lastBackup = typeof window.qxLastBackupInfo === "function" ? window.qxLastBackupInfo() : null;
@@ -509,9 +514,7 @@ function renderMySpace(){
 
       app.appendChild(_mk("h4", "qx-gh", "অ্যাপ"));
       const aboutList = _mk("div", "qx-list qx-list-spaced");
-      aboutList.appendChild(qxRow("info", "Quranix সম্পর্কে", "অ্যাপের পরিচিতি ও তথ্যসূত্র", function(){
-        if(typeof window.openGridPopup === "function") window.openGridPopup("about");
-      }));
+      aboutList.appendChild(qxRow("info", "অ্যাপ ও তথ্য", "ইনস্টল, পরিচিতি ও সহায়তা", function(){ setMode("appinfo"); }));
       app.appendChild(aboutList);
     }, "profile");
   }
@@ -536,8 +539,78 @@ function renderMySpace(){
 
 /* [MY-SPACE-DETAIL] end */
 
+// [APP-INFO] start
+function qxAppInstallCard(){
+  const cap = window.Capacitor;
+  const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  const running = !!(window.isInApp && window.isInApp());
+  const installed = running || !!(window.quranixIsInstalled && window.quranixIsInstalled());
+  const card = mk("section", "qx-appcard");
+  card.appendChild(mk("h2", "", "অফলাইনে পড়ুন"));
+  card.appendChild(mk("p", "", "মোবাইল বা ডেস্কটপে Quranix ইনস্টল করে অফলাইনে ব্যবহার করুন।"));
+  // Nothing to install or open while already running as the app.
+  if(!running){
+    const main = mk("button", "qx-appcard-main", installed ? "অ্যাপ খুলুন" : "ইনস্টল করুন");
+    main.type = "button";
+    main.onclick = function(){ if(window.quranixInstall) window.quranixInstall(); };
+    card.appendChild(main);
+  }
+  const chips = mk("div", "qx-appcard-chips");
+  const chip = function(label, type){
+    const b = mk("button", "", label);
+    b.type = "button";
+    b.onclick = function(){ if(typeof window.openGridPopup === "function") window.openGridPopup(type); };
+    chips.appendChild(b);
+  };
+  if(!native){
+    const apk = mk("a", "", "Android APK");
+    apk.href = "https://github.com/quranix/quranix.github.io/releases/latest";
+    apk.target = "_blank";
+    apk.rel = "noopener";
+    chips.appendChild(apk);
+    chip("iOS / PWA", "pwa");
+    chip("Desktop App", "pwa");
+  }
+  chip("অফলাইন প্যাক", "downloads");
+  card.appendChild(chips);
 
-
-
-
-
+  const status = mk("div", "qx-appcard-status");
+  if(installed) status.appendChild(mk("span", "", "✓ এই ডিভাইসে ইনস্টলড"));
+  if(native || (navigator.serviceWorker && navigator.serviceWorker.controller)) status.appendChild(mk("span", "", "অফলাইন সক্রিয়"));
+  const version = mk("span", "qx-appcard-version");
+  status.appendChild(version);
+  fetch("./update.json").then(function(r){ return r.json(); }).then(function(d){
+    if(d.app_version) version.textContent = "v" + d.app_version;
+  }).catch(function(){}); // The version line is optional.
+  card.appendChild(status);
+  return card;
+}
+function renderAppInfo(){
+  showOther("অ্যাপ ও তথ্য");
+  app.appendChild(qxAppInstallCard());
+  app.appendChild(mk("h4", "qx-gh", "তথ্য ও সহায়তা"));
+  const list = mk("div", "qx-list qx-list-spaced");
+  const popup = function(type){
+    return function(){ if(typeof window.openGridPopup === "function") window.openGridPopup(type); };
+  };
+  list.appendChild(qxRow("info", "Quranix সম্পর্কে", "অ্যাপের পরিচিতি", popup("about")));
+  list.appendChild(qxRow("menu_book", "উৎস ও তথ্যসূত্র", "কুরআন, অনুবাদ ও হাদিসের উৎস", popup("source")));
+  list.appendChild(qxRow("info", "সমস্যার লগ", "রিপোর্টের জন্য ত্রুটির ফাইল নিন", async function(){
+    if(!window.qxErrorLog) return;
+    if(!window.qxErrorLog.count()){ showToast("কোনো ত্রুটি রেকর্ড হয়নি"); return; }
+    const res = await window.qxErrorLog.export();
+    if(res === "saved") showToast("লগ Downloads ফোল্ডারে সংরক্ষিত");
+    else if(res === "downloaded") showToast("লগ ফাইল ডাউনলোড হয়েছে");
+  }));
+  // Same-window navigation works in both the PWA and the Android WebView.
+  list.appendChild(qxRow("info", "গোপনীয়তা নীতি", "আপনার ডেটা কীভাবে থাকে", function(){ window.location.href = "./privacy.html"; }));
+  list.appendChild(qxRow("system_update", "অ্যাপ আপডেট", "নতুন ভার্সন আছে কিনা দেখুন", popup("app-update")));
+  list.appendChild(qxRow("tune", "সেটিংস", "থিম, ফন্ট ও অন্যান্য", function(e){
+    // The menu closes on outside clicks, so this click must not reach the document.
+    if(e) e.stopPropagation();
+    popup("settings")();
+  }));
+  app.appendChild(list);
+  app.appendChild(mk("p", "qx-pf-hint", "Quranix সম্পূর্ণ ফ্রি ও ওপেন সোর্স (GPL-3.0)।"));
+}
+// [APP-INFO] end

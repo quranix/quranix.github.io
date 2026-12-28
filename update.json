@@ -158,7 +158,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44196
+      "bytes": 44378
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -182,7 +182,7 @@
     },
     {
       "url": "./manifest.json",
-      "bytes": 3774
+      "bytes": 3771
     },
     {
       "url": "./privacy.html",
@@ -206,7 +206,7 @@
     },
     {
       "url": "./src/quran/ayah-audio.css",
-      "bytes": 4341
+      "bytes": 4320
     },
     {
       "url": "./src/quran/full-player.css",
@@ -270,15 +270,15 @@
     },
     {
       "url": "./src/features/features.css",
-      "bytes": 18057
+      "bytes": 18152
     },
     {
       "url": "./src/features/icon-map.css",
-      "bytes": 909
+      "bytes": 1042
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 23057
+      "bytes": 25984
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -286,7 +286,7 @@
     },
     {
       "url": "./src/ui/gestures.js",
-      "bytes": 27578
+      "bytes": 27664
     },
     {
       "url": "./src/quran/hifz.js",
@@ -346,11 +346,11 @@
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 83540
+      "bytes": 83996
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 30778
+      "bytes": 35421
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -358,7 +358,7 @@
     },
     {
       "url": "./src/navigation/launch-handlers.js",
-      "bytes": 6857
+      "bytes": 6976
     },
     {
       "url": "./src/navigation/navigation.js",
@@ -418,15 +418,15 @@
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 72781
+      "bytes": 72527
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
-      "bytes": 4952
+      "bytes": 5381
     },
     {
       "url": "./src/prayer-calendar/reminders.js",
-      "bytes": 29688
+      "bytes": 30207
     },
     {
       "url": "./src/library/saved.js",
@@ -438,11 +438,11 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 7633
+      "bytes": 7622
     },
     {
       "url": "./src/settings/settings.css",
-      "bytes": 29776
+      "bytes": 29789
     },
     {
       "url": "./src/settings/settings.js",
@@ -458,7 +458,7 @@
     },
     {
       "url": "./src/styles/base-search.css",
-      "bytes": 7319
+      "bytes": 7489
     },
     {
       "url": "./src/styles/base-surfaces.css",
@@ -589,7 +589,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12670205,
+  "size_bytes": 12679688,
   "manifest_version": 2,
   "platforms": {
     "browser": {

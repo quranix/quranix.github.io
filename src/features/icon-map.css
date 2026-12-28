@@ -5,6 +5,16 @@
   --qi-s: "\e825";
 }
 
+.ms.qi[data-i="suhoor"] {
+  --qi-o: "\e8be";
+  --qi-s: "\e8bf";
+}
+
+.ms.qi[data-i="iftar"] {
+  --qi-o: "\e8c0";
+  --qi-s: "\e8c1";
+}
+
 .ms.qi[data-i="quran"] {
   --qi-o: "\e81e";
   --qi-s: "\e83a";
