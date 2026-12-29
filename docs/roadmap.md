@@ -12,24 +12,22 @@
 
 ### P0 — Release blockers
 
-* \[ ] **1. বাংলা পাঠের mismatch:** ৫১টি (আগে সংশোধিত ২৭ + বাকি ২৪)। ২৭টি যাচাই, ২৪টি resolve। Clean authoritative source ও redistribution permission ছাড়া text বদল নয়; অনুমান বা `fawazahmed0/quran-api` mirror ভিত্তি নয়। `docs/source/QURAN-DATA-PROVENANCE.md` §10।
+* \[ ] **1. বাংলা পাঠের mismatch:** অ্যাপে ৫১টি সংশোধিত রূপ আছে; যেগুলো স্বাধীনভাবে যাচাই হয়নি (যেমন 3:156, 6:99, 7:181, 11:79, 37:35) সেগুলো যাচাই। Clean authoritative source ও redistribution permission ছাড়া text বদল নয়; অনুমান বা `fawazahmed0/quran-api` mirror ভিত্তি নয়। `docs/source/QURAN-DATA-PROVENANCE.md` §10–11।
 * \[ ] **2. অনুমতি:** আরবি ও বাংলার source/version, attribution ও provenance রাখা; বাংলা অনুবাদ bundled বিতরণের লিখিত অনুমতি, নইলে অনুমোদিত অনুবাদ।
 * \[ ] **3. Quran data generation:** নির্দিষ্ট source snapshot → script → deterministic output ও validation (সূরা/আয়াত alignment, আরবি-বাংলা integrity, ৬,২৩৬ আয়াত)।
-* \[ ] **4. বিভাগের ছবি:** `docs/AI-IMAGES.md`-এ tool, তারিখ, prompt, SHA-256; Meta AI/Gemini terms যাচাই; আটটি উৎস-ফাইল আলাদা রাখা; `npm test`; সিদ্ধান্ত: খুলনার গাছের ফাঁক স্বচ্ছ কি না, খুলনা/সিলেট/ময়মনসিংহের নতুন ছবি।
+* \[ ] **4. বিভাগের ছবি:** Meta AI terms-এ output ব্যবহারের শর্ত যাচাই (`docs/AI-IMAGES.md`); সিদ্ধান্ত: খুলনার গাছের ফাঁক স্বচ্ছ কি না, খুলনা/সিলেট/ময়মনসিংহের নতুন ছবি।
 
 ### P2 — সিদ্ধান্ত বা পরে
 
-* \[ ] **23. Script `defer`:** `index.html`-এর ১৬টি external script-এ `defer` নেই। ৮টি inline script external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
-* \[ ] **24. CSS module split — remaining:** `features.css`-এর topic ও override pass-গুলো `src/`-এর বিষয়ভিত্তিক ফোল্ডারে আগের cascade position-এ সরানো হয়েছে (`docs/CSS-SECTION-MAP.md`)। এখন `features.css` ৭১৫ লাইন ও `base.css`-এর foundation অংশ প্রায় ৪৮৩ লাইন। Shared prayer-tools block `src/prayer-calendar/prayer-tools.css` এবং home/help/dropdown/popup surfaces `src/styles/base-surfaces.css`-এ আলাদা করা হয়েছে; load order মূল source order অনুসরণ করে। বাকি `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা।
+* \[ ] **23. Script `defer`:** `index.html`-এর ৫৬টি external script-এ `defer` নেই। inline script-গুলো (৯টি) external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
+* \[ ] **24. CSS module split — remaining:** `features.css`-এর topic ও override pass-গুলো `src/`-এর বিষয়ভিত্তিক ফোল্ডারে আগের cascade position-এ সরানো হয়েছে (`docs/CSS-SECTION-MAP.md`)। এখন `features.css` ৮২৩ লাইন ও `base.css`-এর foundation অংশ প্রায় ৪৮৩ লাইন। Shared prayer-tools block `src/prayer-calendar/prayer-tools.css` এবং home/help/dropdown/popup surfaces `src/styles/base-surfaces.css`-এ আলাদা করা হয়েছে; load order মূল source order অনুসরণ করে। বাকি `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা।
 
-* \[ ] **65. চার পাতায় হিরো (পরে, অন্য কাজের পর):** কুরআন, হাদিস, দোয়া, লাইব্রেরি। প্রস্তাব: ছোট হিরো, শুধু রঙ ও আইকন, ছবি ছাড়া (এখনো অনুমোদন হয়নি)। ধাপ: ১) নকশা ও PNG ডেমো; ২) কুরআন — শেষ পড়া থেকে শুরু; ৩) হাদিস — শেষ পড়া বই/হাদিসে ফেরা; ৪) দোয়া — সময় অনুযায়ী দোয়া; ৫) লাইব্রেরি — সেভ করা জিনিসের হিসাব; ৬) ফোন/বড় পর্দা, Light/Dark যাচাই ও ভার্সন একবার। আগে দেখে নিতে হবে পাতায় একই বোতাম আছে কি না। PWA ও APK দুটোতেই।
 
 ### বানান, রিপো ও audit
 
-* \[ ] **69. বানান ও unicode typo:** composed `আয়াত` ১৭, `সহীহ` ৭, `বুখারী` ৬, `তিরমিযী` ৩, `তাফসীর` ১ (মোট ৩৪)। Fix তৈরি, push/PR/merge ও live cache `r101` যাচাই বাকি। `tafsir.js`-এর regex এবং `prayer-learn.js`-এর grade তালিকার `সহীহ` বদলাবে না।
+* \[ ] **69. বানান fix যাচাই:** `#78`-এর ঠিক করা বানান live অ্যাপে যাচাই।
 * \[ ] **70. বাকি composed `য়` normalize (সিদ্ধান্ত):** করলে আলাদা mechanical commit; search input ও source text-এর normalization-ও যাচাই।
-* \[ ] **71. `quranix-hadith` ও `quranix-audio`:** license যোগ (আগে মূল উৎসের অনুমতি যাচাই) এবং README শেষবার দেখা।
-* \[ ] **72. Merged `fix/hadith-trailing-comma` branch:** delete করা হবে কিনা সিদ্ধান্ত। `quranix-update` branch delete করা যাবে না।
+* \[ ] **71. `quranix-hadith` ও `quranix-audio`:** মূল উৎসের অনুমতি যাচাই করে license যোগ এবং README শেষবার দেখা। অডিওর মূল উৎস ও স্বত্বাধিকারী এখনো অজানা।
 * \[ ] **73. বাকি audit (ক্রমানুসারে):** runtime console error (আংশিক; reader বাকি), PWA offline ও update flow, storage recovery, audio/download, prayer/calendar, accessibility, responsive layout, performance, SEO, security-র বাকি অংশ, পূর্ণ unicode, browser compatibility।
 
 ### সবশেষে — Release metadata
@@ -62,6 +60,7 @@
 
 * \[ ] **66. APK শর্টকাটের আইকন:** নতুন build-এ আইকন চেপে ধরলে চারটি আলাদা আইকন ও "অডিও", "তাসবিহ" নাম আসে কি না।
 * \[ ] **67. PWA শর্টকাট:** install করা PWA-র আইকন চেপে ধরলে "অডিও" আসে ও অডিও পেজ খোলে কি না।
+* \[ ] **65. চার পাতার হিরো:** কুরআন, হাদিস, দোয়া, লাইব্রেরি—ফোন ও বড় পর্দা, Light/Dark, "চালিয়ে যান" বোতাম ঠিক জায়গায় যায় কি না। PWA ও APK দুটোতেই।
 
 ### Notification
 
