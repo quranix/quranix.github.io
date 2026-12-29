@@ -1,6 +1,6 @@
 # Content sources and permissions
 
-**Last checked:** 2026-12-19 (repo `main`, v2.0.390)
+**Last checked:** 2026-12-19 (repo `main`; source/license evidence snapshot)
 
 এই তালিকায় শুধু repo-র প্রমাণ থেকে যা জানা যায় তা আছে। এটি আইনি ছাড়পত্র নয়।
 

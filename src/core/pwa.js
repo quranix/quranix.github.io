@@ -461,7 +461,7 @@ window.qxAppBadge = (function(){
     var response = await fetch(url,{cache:'no-store'}); if(!response.ok) throw new Error('sw.js থেকে version পাওয়া যায়নি।');
     var source = await response.text(); var match = source.match(/const\s+CACHE\s*=\s*["']quranix-v(\d+\.\d+\.\d+)(?:-r\d+)?["']/);
     if(!match) throw new Error('sw.js থেকে version পড়া যায়নি।');
-    return {version:match[1],versionCode:Number(match[1].split('.').pop())};
+    var versionParts=match[1].split('.').map(Number); return {version:match[1],versionCode:versionParts[0]*1000000+versionParts[1]*1000+versionParts[2]};
   }
 
   function compareVersions(left, right){

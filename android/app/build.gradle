@@ -26,6 +26,7 @@ def quranixVersionParts = quranixVersionName.split('\\.')*.toInteger()
 if (quranixVersionParts.size() != 3 || quranixVersionParts.any { it < 0 || it > 999 }) {
     throw new GradleException("Quranix version must use major.minor.patch with each part between 0 and 999.")
 }
+// Android versionCode = MAJOR * 1,000,000 + FEATURE * 1,000 + PATCH.
 def quranixVersionCode = quranixVersionParts[0] * 1000000 + quranixVersionParts[1] * 1000 + quranixVersionParts[2]
 
 android {

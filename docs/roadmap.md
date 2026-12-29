@@ -1,8 +1,10 @@
 > \*\*ফাইল রক্ষণনীতি (অবশ্যপালনীয়):\*\* এখানে শুধু অসম্পূর্ণ কাজ ও বাকি পরীক্ষাগুলো থাকবে। কোনো কাজ/পরীক্ষা সম্পন্ন বা PASS হলে সঙ্গে সঙ্গে তালিকা থেকে বাদ দিতে হবে। সম্পন্ন কাজের ইতিহাস, PASS তালিকা, পুরোনো চেকলিস্ট বা অপ্রয়োজনীয় নোট রাখা যাবে না। ফাইলকে সংক্ষিপ্ত ও কার্যকর রাখতে হবে।
 
-# Quranix v2.0.390 — Task list ও Checklist
+# Quranix v2.49.0 — Task list ও Checklist
 
 **Scope:** অডিও ও হাদিসের feature কাজ বাদ (নিচের রিপো ও audit item ছাড়া)। PWA, UI, Android APK, Notification, Offline, Quran data integrity, Backup/Restore এবং Runtime verification অন্তর্ভুক্ত।
+
+**Version rule:** Baseline `v2.49.0` (2026-12-29)। Main feature হলে FEATURE +1, PATCH অপরিবর্তিত; user-visible fix হলে PATCH +1, FEATURE অপরিবর্তিত; sub-feature/refactor হলে semantic version অপরিবর্তিত, শুধু `sw.js` cache revision `r` +1। তবে এমন বদল নিয়ে নতুন APK ছাড়তে হলে PATCH +1 (নাহলে অ্যাপ আপডেট দেখাবে না)। কোনো counter reset হবে না; historical PATCH `UNKNOWN`। Android `versionCode` = `MAJOR × 1,000,000 + FEATURE × 1,000 + PATCH` (যেমন `2.49.0` → `2049000`); আলাদা `+1` increment rule নেই।
 
 এই ফাইলে দুটি আলাদা তালিকা, প্রতিটি ১ থেকে শুরু: **Task list** (বাকি implementation/decision-এর কাজ) ও **Checklist** (বাস্তব browser/device-এ বাকি পরীক্ষা)। Source-এ implementation সম্পূর্ণ হলে সেটি Task list-এ থাকবে না; কিন্তু বাস্তব browser/device-এ পরীক্ষা না হওয়া পর্যন্ত সংশ্লিষ্ট বিষয় Checklist-এ থাকবে। উৎস ও অনুমতির বিস্তারিত: `docs/CONTENT-PERMISSIONS.md`।
 

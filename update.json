@@ -378,7 +378,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 53786
+      "bytes": 53863
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -590,7 +590,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23479
+      "bytes": 23476
     },
     {
       "url": "./themes.json",
@@ -605,7 +605,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12225932,
+  "size_bytes": 12226006,
   "manifest_version": 2,
   "platforms": {
     "browser": {
@@ -626,5 +626,5 @@
       "sha256": null
     }
   },
-  "app_version": "2.0.390"
+  "app_version": "2.49.0"
 }
