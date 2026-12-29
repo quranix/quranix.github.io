@@ -457,146 +457,82 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
       container.appendChild(mk("div","pp-mini qx-pf-note","Google OAuth Client ID সেটআপ প্রয়োজন। কোনো Client Secret অ্যাপে রাখা যাবে না।"));
     }
   }
+  // Shows only the step the user is on: sign in, allow Drive, then back up
   function render(container){
     if(!container) return;
     container.innerHTML="";
+    const note=text=>container.appendChild(mk("p","qx-cloud-note",text));
+    if(!CLIENT_ID){ note("এই সংস্করণে Google ব্যাকআপ চালু করা হয়নি।"); return; }
+    if(isNative() && !nativePlugin()){ note("এই সংস্করণে Google সাইন ইন পাওয়া যাচ্ছে না। অ্যাপটি হালনাগাদ করুন।"); return; }
 
-    const status=document.createElement("div");
-    status.className="pp-mini qx-cloud-account-status";
-    status.textContent=user ? ("সংযুক্ত Google Account: "+user.email) : (CLIENT_ID ? "এখনো কোনো Google Account যুক্ত করা হয়নি।" : "Google OAuth Client ID সেটআপ বাকি।");
-    container.appendChild(status);
-
-    const sign=document.createElement("button");
-    sign.type="button";
-    sign.className="pp-btn";
-    sign.textContent=user?"Google Account পরিবর্তন":"Google দিয়ে যুক্ত করুন";
-    sign.disabled=busy || !CLIENT_ID || (isNative() && !nativePlugin());
-    sign.onclick=async()=>{
-      sign.disabled=true;
-      try{await signIn();}
-      catch(e){toast(e.message||"Sign-in ব্যর্থ হয়েছে।");}
-      render(container);
-    };
-    container.appendChild(sign);
-
-    const connect=document.createElement("button");
-    connect.type="button";
-    connect.className="pp-btn";
-    connect.style.marginTop="8px";
-    connect.textContent="Google Drive ব্যবহারের অনুমতি দিন";
-    connect.disabled=busy || !user || !CLIENT_ID;
-    connect.onclick=async()=>{
-      connect.disabled=true;
-      try{await getDriveToken();toast("Google Drive access অনুমোদিত।");}
-      catch(e){toast(e.message||"Drive permission পাওয়া যায়নি।");}
-      render(container);
-    };
-    container.appendChild(connect);
-
-    const autoSection=document.createElement("div");
-    autoSection.className="qx-cloud-auto-section";
-    autoSection.style.marginTop="14px";
-    const autoTitle=document.createElement("div");
-    autoTitle.style.fontWeight="700";
-    autoTitle.textContent="স্বয়ংক্রিয় Cloud Backup";
-    autoSection.appendChild(autoTitle);
-
-    const autoWrap=document.createElement("label");
-    autoWrap.style.display="flex";
-    autoWrap.style.alignItems="flex-start";
-    autoWrap.style.gap="9px";
-    autoWrap.style.margin="8px 0 4px";
-    autoWrap.style.fontSize="14px";
-    autoWrap.style.lineHeight="1.5";
-    const autoCheck=document.createElement("input");
-    autoCheck.type="checkbox";
-    autoCheck.checked=autoBackupEnabled();
-    autoCheck.disabled=busy || !user || !driveToken;
-    autoCheck.style.marginTop="4px";
-    autoCheck.onchange=function(){
-      setAutoBackupEnabled(autoCheck.checked);
-      if(autoCheck.checked) toast("স্বয়ংক্রিয় Cloud Backup চালু হয়েছে।");
-      else toast("স্বয়ংক্রিয় Cloud Backup বন্ধ হয়েছে।");
-      render(container);
-    };
-    const autoText=document.createElement("span");
-    autoText.textContent="ডেটা পরিবর্তনের পর Google Drive-এ ব্যাকআপ আপলোড হবে।";
-    autoWrap.appendChild(autoCheck);
-    autoWrap.appendChild(autoText);
-    autoSection.appendChild(autoWrap);
-
-    const autoNote=document.createElement("div");
-    autoNote.className="pp-mini";
-    autoNote.style.margin="0 0 8px 25px";
-    autoNote.textContent=(!user || !driveToken)
-      ? "চালু করতে আগে Google Account যুক্ত করে Drive ব্যবহারের অনুমতি দিন।"
-      : (autoBackupEnabled() ? "চালু আছে। অফলাইনে পরিবর্তন হলে অনলাইনে এলে আপলোডের চেষ্টা করবে।" : "বন্ধ আছে। চালু করলে বর্তমান ডেটার একটি ব্যাকআপও আপলোড হবে।");
-    autoSection.appendChild(autoNote);
-    container.appendChild(autoSection);
-
-    const actions=document.createElement("div");
-    actions.className="qx-cloud-manual-actions";
-    actions.style.marginTop="12px";
-    const upload=document.createElement("button");
-    upload.type="button";
-    upload.className="pp-btn";
-    upload.textContent="এখনই Cloud Backup আপলোড";
-    upload.disabled=busy || !user || !driveToken || !CLIENT_ID;
-    upload.onclick=async()=>{
-      upload.disabled=true;
-      try{await uploadBackup();}
-      catch(e){toast(e.message||"Cloud Backup ব্যর্থ হয়েছে।");}
-      render(container);
-    };
-    actions.appendChild(upload);
-
-    const restore=document.createElement("button");
-    restore.type="button";
-    restore.className="pp-btn pp-btn-alt";
-    restore.textContent="Google Drive থেকে Restore";
-    restore.disabled=busy || !user || !driveToken || !CLIENT_ID;
-    restore.onclick=async()=>{
-      restore.disabled=true;
-      try{await restoreBackup();}
-      catch(e){toast(e.message||"Cloud Restore ব্যর্থ হয়েছে।");}
-      render(container);
-    };
-    actions.appendChild(restore);
-    container.appendChild(actions);
-
-    if(user){
-      const out=document.createElement("button");
-      out.type="button";
-      out.className="pp-btn";
-      out.style.marginTop="8px";
-      out.style.background="var(--qx-card-bg)";
-      out.style.color="var(--qx-text-color)";
-      out.style.border="1px solid var(--qx-border)";
-      out.textContent="Google Account বিচ্ছিন্ন করুন";
-      out.disabled=busy;
-      out.onclick=async()=>{
-        if(!(await confirmSignOut())) return;
-        try{await signOut();}
-        catch(e){toast(e.message||"Sign out ব্যর্থ হয়েছে।");}
+    const button=(label,cls,action,failText)=>{
+      const b=mk("button",cls,label);
+      b.type="button";
+      b.disabled=busy;
+      b.onclick=async()=>{
+        b.disabled=true;
+        try{await action();}
+        catch(e){toast(e.message||failText);}
         render(container);
       };
-      container.appendChild(out);
+      container.appendChild(b);
+    };
+
+    if(!user){
+      note("আপনার বুকমার্ক, নোট ও অগ্রগতি Google Drive-এ নিরাপদে রাখুন।");
+      button("Google দিয়ে যুক্ত করুন","pp-btn",signIn,"সাইন ইন করা যায়নি।");
+      return;
+    }
+    container.appendChild(mk("p","qx-cloud-user",user.email));
+
+    if(!driveToken){
+      note("ব্যাকআপ রাখতে বা ফিরিয়ে আনতে Google Drive-এর অনুমতি প্রয়োজন।");
+      button("Drive-এর অনুমতি দিন","pp-btn",async()=>{await getDriveToken();toast("Google Drive-এর অনুমতি পাওয়া গেছে।");},"অনুমতি পাওয়া যায়নি।");
     }
 
-    if(isNative() && !nativePlugin()){
-      const note=document.createElement("div");
-      note.className="pp-mini";
-      note.style.marginTop="8px";
-      note.textContent="Android-এর Native Java Google Auth plugin পরের ধাপে যুক্ত হবে।";
-      container.appendChild(note);
+    // Stays usable without a token when it is on, so it can always be turned off
+    const row=mk("label","qx-cloud-auto");
+    const text=mk("span","qx-cloud-auto-text");
+    text.appendChild(mk("b","","স্বয়ংক্রিয় ব্যাকআপ"));
+    text.appendChild(mk("small","","তথ্য বদলালে নিজে থেকেই আপলোড হবে"));
+    const check=document.createElement("input");
+    check.type="checkbox";
+    check.setAttribute("role","switch");
+    check.checked=autoBackupEnabled();
+    check.disabled=busy || (!driveToken && !check.checked);
+    check.onchange=function(){
+      setAutoBackupEnabled(check.checked);
+      toast(check.checked ? "স্বয়ংক্রিয় ব্যাকআপ চালু হয়েছে।" : "স্বয়ংক্রিয় ব্যাকআপ বন্ধ হয়েছে।");
+      render(container);
+    };
+    row.append(text,check);
+    container.appendChild(row);
+
+    if(driveToken){
+      button("এখনই ব্যাকআপ নিন","pp-btn",uploadBackup,"ব্যাকআপ নেওয়া যায়নি।");
+      button("ব্যাকআপ ফিরিয়ে আনুন","pp-btn pp-btn-alt",restoreBackup,"ব্যাকআপ ফিরিয়ে আনা যায়নি।");
     }
-    if(!CLIENT_ID){
-      const note=document.createElement("div");
-      note.className="pp-mini";
-      note.style.marginTop="8px";
-      note.textContent="Google Cloud Console থেকে Web OAuth Client ID তৈরি করে src/library/cloud-sync/cloud-sync.js-এর GOOGLE-CLOUD-CONFIG অংশে বসাতে হবে। কোনো Client Secret এখানে রাখা যাবে না।";
-      container.appendChild(note);
-    }
+
+    const links=mk("div","qx-cloud-links");
+    const change=mk("button","","অ্যাকাউন্ট পরিবর্তন");
+    change.type="button";
+    change.disabled=busy;
+    change.onclick=async()=>{
+      try{await signIn();}
+      catch(e){toast(e.message||"সাইন ইন করা যায়নি।");}
+      render(container);
+    };
+    const out=mk("button","","সংযোগ বিচ্ছিন্ন করুন");
+    out.type="button";
+    out.disabled=busy;
+    out.onclick=async()=>{
+      if(!(await confirmSignOut())) return;
+      try{await signOut();}
+      catch(e){toast(e.message||"সাইন আউট করা যায়নি।");}
+      render(container);
+    };
+    links.append(change,out);
+    container.appendChild(links);
   }
   startAutoBackupMonitor();
   // Load the web identity library before the user clicks Sign in so the OAuth popup

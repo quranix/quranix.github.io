@@ -841,8 +841,7 @@
       + '<p class="pp-mini">অন্য ডিভাইসে Restore করলে সেগুলো আবার Import বা ডাউনলোড করতে হবে।</p>'
       + '</section>';
     var cloudHtml='<section class="ayah qx-sec-card" id="qxCloudBackupSection">'
-      + '<div class="no"><span class="ms">cloud_sync</span><b>Google Account · Cloud Sync</b></div>'
-      + '<p class="qx-muted">Android APK ও ওয়েবসাইটে একই Google Account ব্যবহার করে ব্যক্তিগত ডেটা Backup ও Restore করুন।</p>'
+      + (part==='cloud' ? '' : '<div class="no"><span class="ms">cloud_sync</span><b>Cloud Sync</b></div>')
       + '<div id="qxCloudSyncControls"></div>'
       + '</section>';
     host.innerHTML=(part==='cloud' ? '' : localHtml) + (part==='local' ? '' : cloudHtml);

@@ -202,7 +202,7 @@
     },
     {
       "url": "./src/library/cloud-sync.js",
-      "bytes": 30850
+      "bytes": 28314
     },
     {
       "url": "./src/ui/dialogs.js",
@@ -250,7 +250,7 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 25984
+      "bytes": 27345
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -314,7 +314,7 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 71261
+      "bytes": 71056
     },
     {
       "url": "./src/quran/mushaf.js",
@@ -394,11 +394,11 @@
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
-      "bytes": 5381
+      "bytes": 6050
     },
     {
       "url": "./src/prayer-calendar/reminders.js",
-      "bytes": 30396
+      "bytes": 31356
     },
     {
       "url": "./src/library/saved.js",
@@ -605,7 +605,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12227954,
+  "size_bytes": 12228203,
   "manifest_version": 2,
   "platforms": {
     "browser": {
