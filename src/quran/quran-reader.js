@@ -700,6 +700,8 @@ function renderQuranHome(){
   const qVal = qEl.value.trim();
   /* home top boxes are built by buildHero() (4 square tiles) */
   const heroTab = !qVal && tab !== "all" && tab !== "topic" && tab !== "dict";
+  /* the "all" tab shows the banner too; other tabs get it from the branches below */
+  if (!qVal && tab === "all") app.appendChild(qxPageHero("quran", "menu_book", "আল-কুরআন", ""));
   if (heroTab && !last) app.appendChild(qxPageHero("quran", "menu_book", "আল-কুরআন", toBn(114) + "টি সূরা"));
   if (last && (heroTab || (tab !== "juz" && tab !== "all"))) {
     const sn = last.t === "s" ? surahs.find(x => x.number === last.n) : null;

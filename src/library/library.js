@@ -632,6 +632,7 @@
     var note=document.createElement("small"); note.className="qx-lib-note"; note.textContent="ফাইল শুধু আপনার ডিভাইসে থাকে";
     intro.appendChild(hTitle); intro.appendChild(note);
     head.appendChild(intro); head.appendChild(headActions);
+    wrap.appendChild(qxPageHero("library","","লাইব্রেরি"));
     wrap.appendChild(head);
 
     var s=computeStats();

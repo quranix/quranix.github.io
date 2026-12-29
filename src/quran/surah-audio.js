@@ -186,6 +186,7 @@
     pageMode="player";
     if(window.qxNav && !pageAlreadyOpen) qxNav.subBack=null;
     showOther("বাংলা কুরআন");
+    app.appendChild(qxPageHero("audio", "", "বাংলা কুরআন"));
     const page = document.createElement("section");
     page.className = "qx-full-audio-page";
     page.innerHTML = `

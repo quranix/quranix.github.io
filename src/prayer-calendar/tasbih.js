@@ -54,6 +54,7 @@ function renderTasbih(){
 
   showOther("তাসবিহ");
   app.appendChild(duaTabs("tasbih"));
+  app.appendChild(qxPageHero("tasbih", "", "তাসবিহ"));
   const page = mk("div", "qx-sec-page qx-tsb qx-tsb-page");
   const cur = DHIKR.find(d => d[0] === ts.k) || DHIKR[0];
 

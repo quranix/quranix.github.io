@@ -312,6 +312,7 @@ function qxSavedEmpty(text){
 function renderSaved(){
   if(window.qxNav) qxNav.subBack = (savedFolder || savedView!=="cat") ? qxSavedBack : null;
   showOther("{{star:f}} সংরক্ষিত");
+  app.appendChild(qxPageHero("saved", "", "সংরক্ষিত"));
   const seg = mk("div", "qx-seg");
   [["cat", "ক্যাটাগরি"], ["read", "পড়া"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
     const b = mk("button", o[0] === savedView ? "on" : "", o[1]); b.type = "button";
