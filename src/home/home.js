@@ -3,7 +3,7 @@ function openTodaySheet(){
   const ov = document.createElement("div"); ov.className = "sheet-ov";
   const box = document.createElement("div"); box.className = "sheet-box";
   const head = document.createElement("div"); head.className = "sheet-head";
-  const t = document.createElement("span"); t.textContent = "আজকের আয়াত";
+  const t = document.createElement("span"); t.textContent = "আজকের আয়াত";
   const x = document.createElement("button"); x.textContent = "{{close}}"; x.setAttribute("aria-label", "বন্ধ করুন");
   const close = (refresh) => { ov.remove(); if (refresh && mode === "quran") renderHome(); };
   x.onclick = () => close(true);

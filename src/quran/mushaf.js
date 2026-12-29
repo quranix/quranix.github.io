@@ -475,10 +475,10 @@
   }
   async function fetchMushafMeta(){
     const response = await fetch("./data/mushaf-meta.json");
-    if(!response.ok) throw new Error("মুসহাফের আয়াত-তথ্য লোড করা যায়নি");
+    if(!response.ok) throw new Error("মুসহাফের আয়াত-তথ্য লোড করা যায়নি");
     const meta = await response.json();
     if(!meta || meta.version !== 2 || !Array.isArray(meta.suras) || !Array.isArray(meta.events)){
-      throw new Error("মুসহাফের আয়াত-তথ্য সঠিক নয়");
+      throw new Error("মুসহাফের আয়াত-তথ্য সঠিক নয়");
     }
     return meta;
   }
@@ -549,17 +549,17 @@
     pages.forEach((page,pageIndex)=>page.forEach((line,lineIndex)=>{
       const text=String(line||"");
       for(const match of text.matchAll(/[٠-٩]+/g)){
-        if(suraIndex>=suras.length) throw new Error("ইন্দোপাক মুসহাফে অতিরিক্ত আয়াত নম্বর পাওয়া গেছে");
+        if(suraIndex>=suras.length) throw new Error("ইন্দোপাক মুসহাফে অতিরিক্ত আয়াত নম্বর পাওয়া গেছে");
         if(ayahNo>=Number(suras[suraIndex].ayas)){suraIndex++;ayahNo=0;}
         ayahNo++;
-        if(digitValue(match[0])!==ayahNo) throw new Error("ইন্দোপাক মুসহাফে আয়াত নম্বরের অমিল: পৃষ্ঠা "+(pageIndex+1)+", লাইন "+(lineIndex+1));
+        if(digitValue(match[0])!==ayahNo) throw new Error("ইন্দোপাক মুসহাফে আয়াত নম্বরের অমিল: পৃষ্ঠা "+(pageIndex+1)+", লাইন "+(lineIndex+1));
         const marker={sura:suraIndex+1,aya:ayahNo,ordinal,pageIndex,lineIndex,endIndex:match.index+match[0].length,line:text};
         markers.push(marker);markerByKey.set(marker.sura+":"+marker.aya,marker);
         if(!firstMarkerByPage[pageIndex])firstMarkerByPage[pageIndex]=marker;
         ordinal++;
       }
     }));
-    if(ordinal!==totalAyas) throw new Error("ইন্দোপাক মুসহাফের ৬২৩৬ আয়াতের সব নম্বর যাচাই হয়নি");
+    if(ordinal!==totalAyas) throw new Error("ইন্দোপাক মুসহাফের ৬২৩৬ আয়াতের সব নম্বর যাচাই হয়নি");
     const offsets=[];let offset=0;suras.forEach(x=>{offsets.push(offset);offset+=Number(x.ayas);});
     const ordinalOf=(sura,aya)=>offsets[sura-1]+aya-1;
     function findStartPosition(sura,aya){
@@ -675,7 +675,7 @@
           if(ayahNo >= Number(suras[suraIndex].ayas)){ suraIndex++; ayahNo = 0; }
           ayahNo++;
           const printed = Number(match[1].replace(/[٠-٩]/g,d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)));
-          if(printed !== ayahNo) throw new Error("মাদানি মুসহাফে আয়াত নম্বরের অমিল: পৃষ্ঠা " + (pageIndex+1) + ", লাইন " + (lineIndex+1));
+          if(printed !== ayahNo) throw new Error("মাদানি মুসহাফে আয়াত নম্বরের অমিল: পৃষ্ঠা " + (pageIndex+1) + ", লাইন " + (lineIndex+1));
           const marker = {sura:suraIndex+1,aya:ayahNo,ordinal,pageIndex,lineIndex,endIndex:match.index+match[0].length,line:text};
           markers.push(marker);
           markerByKey.set(keyOf(marker.sura,marker.aya),marker);
@@ -684,7 +684,7 @@
         }
       });
     });
-    if(ordinal !== totalAyas) throw new Error("মাদানি মুসহাফের ৬২৩৬ আয়াতের সব নম্বর যাচাই হয়নি");
+    if(ordinal !== totalAyas) throw new Error("মাদানি মুসহাফের ৬২৩৬ আয়াতের সব নম্বর যাচাই হয়নি");
     function findStartPosition(sura,aya){
       const targetOrdinal = ordinalOf(sura,aya);
       if(targetOrdinal === 0){
@@ -979,7 +979,7 @@
     const infoPageLabel = document.createElement("span");
     infoPage.append(infoPageLabel);
     infoPage.className = "qx-mushaf-ayah-picker-trigger";
-    infoPage.setAttribute("aria-label","আয়াত নির্বাচন করুন");
+    infoPage.setAttribute("aria-label","আয়াত নির্বাচন করুন");
     const infoSurah = document.createElement("span");
     infoSurah.className = "qx-mushaf-info-surah";
     infoSurah.setAttribute("lang","ar");

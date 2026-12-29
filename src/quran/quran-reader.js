@@ -416,7 +416,7 @@ async function getZakariaSurahTranslation(surahNo){
   const rows = Array.isArray(j) ? j : (Array.isArray(j.result) ? j.result : (Array.isArray(j.translations) ? j.translations : []));
   if (!rows.length) throw new Error("QuranEnc অনুবাদের ডেটা পাওয়া যায়নি");
   const cleaned = rows.slice().sort((a,b)=>Number(a.aya||a.ayah||0)-Number(b.aya||b.ayah||0)).map(row => stripTranslationMarkup(row.translation || row.text || ""));
-  if (cleaned.some(text => !text)) throw new Error("QuranEnc অনুবাদে খালি আয়াত রয়েছে");
+  if (cleaned.some(text => !text)) throw new Error("QuranEnc অনুবাদে খালি আয়াত রয়েছে");
   cacheSet(cacheKey, cleaned);
   return cleaned;
 }
@@ -775,7 +775,7 @@ function renderQuranHome(){
     const surahItem = item(s.number, qxSurahBanglaName(s), s.englishNameTranslation, s.name, () => openSurah(s.number));
     surahItem.classList.add("surah-item");
     // The Surah-specific grid label is removed; the revelation and ayah metadata are kept.
-    surahItem.setAttribute("aria-label", "সূরা " + toBn(s.number) + ": " + qxSurahBanglaName(s) + ", " + s.englishNameTranslation + ", " + type + ", আয়াত " + toBn(s.numberOfAyahs));
+    surahItem.setAttribute("aria-label", "সূরা " + toBn(s.number) + ": " + qxSurahBanglaName(s) + ", " + s.englishNameTranslation + ", " + type + ", আয়াত " + toBn(s.numberOfAyahs));
     const number = surahItem.querySelector(".num");
     if (number) number.textContent = toBn(s.number);
     const meta = document.createElement("div");
@@ -788,7 +788,7 @@ function renderQuranHome(){
     revelation.textContent = type;
     const ayahs = document.createElement("span");
     ayahs.className = "surah-ayah-count";
-    ayahs.textContent = toBn(s.numberOfAyahs) + " আয়াত";
+    ayahs.textContent = toBn(s.numberOfAyahs) + " আয়াত";
     meta.append(meaning, revelation, ayahs);
     const oldSmall = surahItem.querySelector(".mid small");
     if (oldSmall) oldSmall.replaceWith(meta);
@@ -815,7 +815,7 @@ document.addEventListener("click", () => document.querySelectorAll(".ayah-menu.o
 function ayahCard(label, ar, bn, a, removable){
   const d = document.createElement("div"); d.className = "ayah";
   d.tabIndex = -1;
-  d.setAttribute("aria-label", label + "। আয়াতের বিষয়বস্তু");
+  d.setAttribute("aria-label", label + "। আয়াতের বিষয়বস্তু");
   if (a) d.dataset.key = bmKey(a);
   const no = document.createElement("div"); no.className = "no";
   const l = document.createElement("span"); l.className = "ayah-number"; l.textContent = label; no.appendChild(l);
@@ -831,7 +831,7 @@ function ayahCard(label, ar, bn, a, removable){
   const openCustomCopy = () => {
     const surahBnName = a && window.QX_BN_SURAH && window.QX_BN_SURAH[a.s.number - 1] ? window.QX_BN_SURAH[a.s.number - 1] : (a && a.s.englishName) || "";
     const ayahTitle = a ? "সূরা " + surahBnName + " · আয়াত " + toBn(a.no) : label;
-    window.qxCustomCopySheet({label:ayahTitle,titleLabel:"শিরোনাম (সূরা ও আয়াত)",ar:ar,bn:bn,en:(a && (a.en || a.english)) || "",refText:"আল-কুরআন"},"copy");
+    window.qxCustomCopySheet({label:ayahTitle,titleLabel:"শিরোনাম (সূরা ও আয়াত)",ar:ar,bn:bn,en:(a && (a.en || a.english)) || "",refText:"আল-কুরআন"},"copy");
   };
   const copyBtn = document.createElement("button");
   copyBtn.className = "icon-btn";

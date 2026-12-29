@@ -2,7 +2,7 @@
 
 # Quranix v2.0.390 — Task list ও Checklist
 
-**Scope:** অডিও ও হাদিসের কাজ বাদ। PWA, UI, Android APK, Notification, Offline, Quran data integrity, Backup/Restore এবং Runtime verification অন্তর্ভুক্ত।
+**Scope:** অডিও ও হাদিসের feature কাজ বাদ (নিচের রিপো ও audit item ছাড়া)। PWA, UI, Android APK, Notification, Offline, Quran data integrity, Backup/Restore এবং Runtime verification অন্তর্ভুক্ত।
 
 এই ফাইলে দুটি আলাদা তালিকা, প্রতিটি ১ থেকে শুরু: **Task list** (বাকি implementation/decision-এর কাজ) ও **Checklist** (বাস্তব browser/device-এ বাকি পরীক্ষা)। Source-এ implementation সম্পূর্ণ হলে সেটি Task list-এ থাকবে না; কিন্তু বাস্তব browser/device-এ পরীক্ষা না হওয়া পর্যন্ত সংশ্লিষ্ট বিষয় Checklist-এ থাকবে। উৎস ও অনুমতির বিস্তারিত: `docs/CONTENT-PERMISSIONS.md`।
 
@@ -21,6 +21,14 @@
 * \[ ] **24. CSS module split — remaining:** `features.css`-এর topic ও override pass-গুলো `src/`-এর বিষয়ভিত্তিক ফোল্ডারে আগের cascade position-এ সরানো হয়েছে (`docs/CSS-SECTION-MAP.md`)। এখন `features.css` ৭১৫ লাইন ও `base.css`-এর foundation অংশ প্রায় ৪৮৩ লাইন। Shared prayer-tools block `src/prayer-calendar/prayer-tools.css` এবং home/help/dropdown/popup surfaces `src/styles/base-surfaces.css`-এ আলাদা করা হয়েছে; load order মূল source order অনুসরণ করে। বাকি `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা।
 
 * \[ ] **65. চার পাতায় হিরো (পরে, অন্য কাজের পর):** কুরআন, হাদিস, দোয়া, লাইব্রেরি। প্রস্তাব: ছোট হিরো, শুধু রঙ ও আইকন, ছবি ছাড়া (এখনো অনুমোদন হয়নি)। ধাপ: ১) নকশা ও PNG ডেমো; ২) কুরআন — শেষ পড়া থেকে শুরু; ৩) হাদিস — শেষ পড়া বই/হাদিসে ফেরা; ৪) দোয়া — সময় অনুযায়ী দোয়া; ৫) লাইব্রেরি — সেভ করা জিনিসের হিসাব; ৬) ফোন/বড় পর্দা, Light/Dark যাচাই ও ভার্সন একবার। আগে দেখে নিতে হবে পাতায় একই বোতাম আছে কি না। PWA ও APK দুটোতেই।
+
+### বানান, রিপো ও audit
+
+* \[ ] **69. বানান ও unicode typo:** composed `আয়াত` ১৭, `সহীহ` ৭, `বুখারী` ৬, `তিরমিযী` ৩, `তাফসীর` ১ (মোট ৩৪)। Fix তৈরি, push/PR/merge ও live cache `r101` যাচাই বাকি। `tafsir.js`-এর regex এবং `prayer-learn.js`-এর grade তালিকার `সহীহ` বদলাবে না।
+* \[ ] **70. বাকি composed `য়` normalize (সিদ্ধান্ত):** করলে আলাদা mechanical commit; search input ও source text-এর normalization-ও যাচাই।
+* \[ ] **71. `quranix-hadith` ও `quranix-audio`:** license যোগ (আগে মূল উৎসের অনুমতি যাচাই) এবং README শেষবার দেখা।
+* \[ ] **72. Merged `fix/hadith-trailing-comma` branch:** delete করা হবে কিনা সিদ্ধান্ত। `quranix-update` branch delete করা যাবে না।
+* \[ ] **73. বাকি audit (ক্রমানুসারে):** runtime console error (আংশিক; reader বাকি), PWA offline ও update flow, storage recovery, audio/download, prayer/calendar, accessibility, responsive layout, performance, SEO, security-র বাকি অংশ, পূর্ণ unicode, browser compatibility।
 
 ### সবশেষে — Release metadata
 

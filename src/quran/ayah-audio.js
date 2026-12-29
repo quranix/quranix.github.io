@@ -986,7 +986,7 @@ function qxSyncPlayButtons(){
       try{
         const item=currentPlaylist[currentPlayIdx];
         if(item && 'mediaSession' in navigator && 'MediaMetadata' in window){
-          navigator.mediaSession.metadata=new MediaMetadata({title:'আয়াত '+toBn(item.no),artist:getReciterName(currentReciter),album:item.s.englishName+' · Quranix'});
+          navigator.mediaSession.metadata=new MediaMetadata({title:'আয়াত '+toBn(item.no),artist:getReciterName(currentReciter),album:item.s.englishName+' · Quranix'});
         }
       }catch(e){}
     });
@@ -1053,7 +1053,7 @@ function qxSyncPlayButtons(){
     try{
       if(item && 'MediaMetadata' in window){
         session.metadata = new MediaMetadata({
-          title: 'আয়াত ' + toBn(item.no),
+          title: 'আয়াত ' + toBn(item.no),
           artist: getReciterName(currentReciter),
           album: item.s.englishName + ' · Quranix'
         });

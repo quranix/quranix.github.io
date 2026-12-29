@@ -274,7 +274,7 @@ function qxSavedEntry(it, after){
     const h = mk("div", "ayah qx-saved-hadith");
     const head = mk("div", "no");
     const bookNames = {
-      bukhari: "বুখারী",
+      bukhari: "বুখারি",
       muslim: "মুসলিম",
       abudawud: "আবু দাউদ",
       tirmidhi: "তিরমিজি",

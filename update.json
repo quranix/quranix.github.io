@@ -186,7 +186,7 @@
     },
     {
       "url": "./src/quran/ayah-audio.js",
-      "bytes": 54574
+      "bytes": 54580
     },
     {
       "url": "./src/quran/full-player.js",
@@ -294,7 +294,7 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 35598
+      "bytes": 35601
     },
     {
       "url": "./src/library/khatam-planner.js",
@@ -314,11 +314,11 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 71258
+      "bytes": 71261
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 83996
+      "bytes": 84020
     },
     {
       "url": "./src/library/my-space.js",
@@ -390,7 +390,7 @@
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 72527
+      "bytes": 72542
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -605,7 +605,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12225881,
+  "size_bytes": 12225932,
   "manifest_version": 2,
   "platforms": {
     "browser": {

@@ -902,7 +902,7 @@ function hadithQxCard(pkgKey, idx, pkgName){
 /* ===== [PAGE: Local Books + Chapters] start ===== */
 /* ===== [CARD: Local Hadith Card] end ===== */
 const HADITH_LOCAL_BOOKS = [
-  {id:'bukhari', name:'সহিহ বুখারী', en:'Sahih Bukhari', chapters:98, start:0},
+  {id:'bukhari', name:'সহিহ বুখারি', en:'Sahih Bukhari', chapters:98, start:0},
   {id:'muslim', name:'সহিহ মুসলিম', en:'Sahih Muslim', chapters:57, start:0},
   {id:'abudawud', name:'সুনানে আবু দাউদ', en:'Sunan Abu Dawud', chapters:43, start:1},
   {id:'tirmidhi', name:'জামে আত-তিরমিজি', en:'Jami at-Tirmidhi', chapters:49, start:1},

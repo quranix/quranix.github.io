@@ -219,7 +219,7 @@
         </div>
       </section>
       <section class="qx-fa-ayahs" aria-label="আয়াত">
-        <div class="qx-fa-tabs"><button type="button" data-tab="all">আয়াত</button><button type="button" data-tab="saved">বুকমার্ক</button><button type="button" data-tab="tafsir">তাফসীর</button></div>
+        <div class="qx-fa-tabs"><button type="button" data-tab="all">আয়াত</button><button type="button" data-tab="saved">বুকমার্ক</button><button type="button" data-tab="tafsir">তাফসির</button></div>
         <div class="qx-fa-ayah-list"></div>
       </section>`;
     app.appendChild(page);
