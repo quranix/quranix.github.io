@@ -117,8 +117,6 @@
     ".qx-mushaf-info{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}",
     ".qx-mushaf-ayah-picker-trigger{justify-self:start;color:var(--qx-meta-color)}",
     ".qx-mushaf-info-surah{justify-self:end}",
-    ".qx-mushaf-info-icon{display:inline-flex;color:var(--qx-main-color)}",
-    ".qx-mushaf-info-icon svg{width:26px;height:26px;stroke-width:2.4}",
     "/* Header mushaf select: borderless, title-style dropdown */",
     ".qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar{border:0;box-shadow:none;outline:0;background:transparent}",
     ".qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select{-webkit-appearance:none;appearance:none;border:1px solid var(--qx-border);outline:0;box-shadow:none;background-color:var(--qx-bg);background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;min-height:44px;max-width:260px;padding:0 34px 0 16px;border-radius:999px;color:var(--qx-text-color);font-size:17px;font-weight:700;text-align:center;text-align-last:center;cursor:pointer}",
@@ -127,7 +125,7 @@
     ".qx-mushaf-overlay .qx-mushaf-info{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:44px;padding:0 4px}",
     ".qx-mushaf-overlay .qx-mushaf-info>*{display:flex;align-items:center;align-self:center;height:44px;margin:0;line-height:1.2}",
     ".qx-mushaf-overlay .qx-mushaf-ayah-picker-trigger{justify-self:start;padding:0 8px;font-size:15px;background:transparent;border:0}",
-    ".qx-mushaf-overlay .qx-mushaf-info-icon{justify-self:center}",
+    ".qx-mushaf-overlay .qx-mushaf-info>.qx-mushaf-play{justify-self:center;justify-content:center;width:44px;color:var(--qx-main-color)}",
     ".qx-mushaf-overlay .qx-mushaf-info-surah{justify-self:end;justify-content:flex-end;min-width:0}",
     "/* Gap between the page and the footer */",
     ".qx-mushaf-overlay .qx-mushaf-viewport{padding-bottom:8px}",
@@ -959,7 +957,9 @@
     function syncPlayButton(){ clearTimeout(playIconTimer); playIconTimer = setTimeout(paintPlayButton,150); }
     const actions = document.createElement("div");
     actions.className = "qx-mushaf-actions";
-    actions.append(playBtn,settingsBtn);
+    const searchBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-search","আয়াত খুঁজুন",MX_ICON.up,() => openAyahPicker());
+    useMs(searchBtn,"search");
+    actions.append(searchBtn,settingsBtn);
     header.appendChild(actions);
 
     const status = document.createElement("p");
@@ -984,11 +984,7 @@
     infoSurah.className = "qx-mushaf-info-surah";
     infoSurah.setAttribute("lang","ar");
     infoSurah.setAttribute("dir","rtl");
-    const infoIcon = document.createElement("span");
-    infoIcon.className = "qx-mushaf-info-icon";
-    infoIcon.setAttribute("aria-hidden","true");
-    infoIcon.appendChild(mxIcon(MX_ICON.up));
-    infoRow.append(infoPage,infoIcon,infoSurah);
+    infoRow.append(infoPage,playBtn,infoSurah);
     const navRow = document.createElement("div");
     navRow.className = "qx-mushaf-navrow";
     const slider = document.createElement("input");
@@ -1363,7 +1359,7 @@ slider.max = String(pages.length);
 slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); });
     slider.addEventListener("change",() => showPage(slider.value));
     layoutSelect.addEventListener("change",() => loadLayout(layoutSelect.value));
-    infoRow.addEventListener("click",openAyahPicker);
+    infoRow.addEventListener("click",event => { if(!event.target.closest(".qx-mushaf-play")) openAyahPicker(); });
     /* Long press on an ayah: play from there */
     let pressTimer = 0, longPressed = false, pressX = 0, pressY = 0;
     const cancelPress = () => clearTimeout(pressTimer);

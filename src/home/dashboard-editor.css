@@ -17,7 +17,7 @@
   width:4px;
   height:4px;
   border-radius:50%;
-  background:var(--qx-c-meta);
+  background:var(--qx-meta-color);
 }
 
 .qx-ptr {

@@ -10,6 +10,7 @@
     initQuickJump();
     renderHome();
     if (typeof window.qxRestoreCurrentPage==="function") window.qxRestoreCurrentPage();
+    document.body.classList.remove("qx-restoring");
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
     if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
     qxHandleLaunchAction() || qxHandleSurahLink() || qxHandleShareTarget();
@@ -17,6 +18,9 @@
     if (!appPrefs.onboarded) {
       setTimeout(() => openHelpModal(true), 400);
     }
-  } catch(e) { msg("সূরার তালিকা লোড করা যায়নি। ইন্টারনেট চেক করুন।"); }
+  } catch(e) {
+    document.body.classList.remove("qx-restoring");
+    msg("সূরার তালিকা লোড করা যায়নি। ইন্টারনেট চেক করুন।");
+  }
 })();
 // [APP-INIT (restore view/nav)] end

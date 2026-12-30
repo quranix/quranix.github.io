@@ -104,7 +104,7 @@ function qxMainHeaderTitle(title){
     .trim();
 
   // The reader and all Quran tabs/sub-pages show the same top-level title.
-  if (mode === "home") return "হোম";
+  if (mode === "home") return "Quranix";
   if (mode === "quran") return "আল-কুরআন";
   if (mode === "prayer") return "নামাজ";
   if (mode === "dua" || mode === "tasbih") return "দোয়া ও তাসবিহ";
@@ -184,7 +184,9 @@ try {
       var y=window.scrollY, d=y-lastY;
       const dd = document.getElementById('gridDropdown'), ov=document.getElementById('gridPopupOverlay');
       var busy=(dd&&dd.classList.contains('open'))||(ov&&ov.classList.contains('open'))||document.querySelector('.modal-overlay,.sheet-ov');
-      if(busy||y<60){ document.body.classList.remove('bars-hidden'); lastY=y; }
+      // Auto-hide only on reading pages: Quran, tafsir, hadith
+      var reading=document.body.matches('.reader-active,.qx-tfp-on')||document.querySelector('#app .hadith-card');
+      if(busy||!reading||y<60){ document.body.classList.remove('bars-hidden'); lastY=y; }
       else if(d>8){ document.body.classList.add('bars-hidden'); lastY=y; }
       else if(d<-8){ document.body.classList.remove('bars-hidden'); lastY=y; }
       ticking=false;
