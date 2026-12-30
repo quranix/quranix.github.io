@@ -845,7 +845,7 @@ function trkPaint(root){
     var qc=trkCard('quran','{{menu_book}}','কুরআন','','');
     var tiles=document.createElement('div'); tiles.className='trk2-tiles';
     tiles.appendChild(mkTile('{{menu_book}}','কুরআন পড়া',trkBn(rd)+'/'+trkBn(tg)+' আয়াত',readPct,goQuran));
-    tiles.appendChild(mkTile('{{calendar_month}}','খতম প্ল্যান',(kh&&kh.days)?trkBn(kh.days)+' দিনের প্ল্যান':'প্ল্যান নেই',null,function(){ if(typeof renderKhatamPopup==='function') renderKhatamPopup(); else goQuran(); }));
+    tiles.appendChild(mkTile('{{calendar_month}}','খতম প্ল্যান',(kh&&kh.days)?trkBn(kh.days)+' দিনের প্ল্যান':'প্ল্যান নেই',null,function(){ if(typeof window.qxOpenKhatamPage==='function') window.qxOpenKhatamPage(); else goQuran(); }));
     tiles.appendChild(mkTile('{{psychology}}','হিফজ',trkBn(Object.keys(mem).length)+'টি আয়াত',null,goQuran));
     qc.appendChild(tiles); root.appendChild(qc);
   }

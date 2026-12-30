@@ -298,7 +298,7 @@
     },
     {
       "url": "./src/library/khatam-planner.js",
-      "bytes": 27174
+      "bytes": 35018
     },
     {
       "url": "./src/library/library.css",
@@ -573,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12011779,
+  "size_bytes": 12019623,
   "manifest_version": 2,
   "platforms": {
     "browser": {

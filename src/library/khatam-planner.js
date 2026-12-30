@@ -232,7 +232,7 @@
      + '<div class="khatam-row"><span>'+khEscape(bn(st.done))+' / '+khEscape(bn(st.total))+' আয়াত ('+khEscape(bn(st.pct))+'%)</span><span>আজ পড়া '+khEscape(bn(st.readToday))+' আয়াত</span></div>'
      + '<div class="khatam-row"><span style="color:var(--qx-main-color);font-weight:700">'+(st.state==='finished'?'প্ল্যান দেখুন':'আজকের পড়া শুরু করুন {{chevron_right}}')+'</span><span>প্ল্যান দেখুন</span></div>';
     box.innerHTML=h;
-    box.onclick=function(){ if(st.state==='finished'||st.state==='future') renderKhatamPopup(); else openAtNext(st); };
+    box.onclick=function(){ openKhatamReadingPage(); };
     return box;
   }
   window.buildKhatamCard=buildKhatamCard;
@@ -424,5 +424,40 @@
       addLog(p,marked?1:-1); save(p);
     }catch(e){}
   };
+
+  // [KHATAM-READING-PAGE] start
+  function openKhatamReadingPage(){
+    var origin=mode==='tracker'?'tracker':mode==='more'?'more':'library';
+    function restoreOrigin(){if(origin==='more'&&typeof renderMySpace==='function'){mode='more';renderMySpace();}else{mode=origin;renderHome();}if(window.qxNav)window.qxNav.commitCurrentPageState();return true;}
+    function renderPage(push){
+      var p=getPlan();if(!p){renderKhatamPopup();return;}ensure(p);
+      if(push&&window.qxNav){window.qxNav.pushSubPage(restoreOrigin,'khatam-reading');window.qxNav.subBack=restoreOrigin;}
+      if(typeof showOther==='function')showOther('খতম প্ল্যান');
+      var sid='qx-khatam-reading-style';
+      if(!document.getElementById(sid)){var css=document.createElement('style');css.id=sid;css.textContent='.qx-kh-page{max-width:980px;margin:auto;padding:12px 14px 80px;color:var(--text)}.qx-kh-head{position:sticky;top:var(--qx-hdr-h,0px);z-index:7;display:flex;align-items:center;gap:10px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--border)}.qx-kh-head button,.qx-kh-manual{border:1px solid var(--border);border-radius:10px;padding:8px 11px;background:var(--card);color:inherit}.qx-kh-title{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qx-kh-days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:14px 0}.qx-kh-day{min-width:0;min-height:62px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.qx-kh-day small{font-size:10px;opacity:.75}.qx-kh-day.today{outline:2px solid var(--qx-main-color)}.qx-kh-day.done{border-color:#29966a}.qx-kh-day.part{border-color:#d29b32}.qx-kh-day.missed{border-color:#c65a5a}.qx-kh-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:12px 0}.qx-kh-list{display:flex;flex-direction:column;gap:7px}.qx-kh-surah{position:sticky;top:calc(var(--qx-hdr-h,0px) + 48px);z-index:5;padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-weight:700}.qx-kh-ayah{display:flex;width:100%;align-items:center;gap:10px;text-align:left;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:inherit}.qx-kh-ayah small{margin-left:auto;opacity:.7}.qx-kh-ayah.current{border-color:var(--qx-main-color);background:color-mix(in srgb,var(--qx-main-color) 10%,var(--card))}.qx-kh-marker{font-size:11px;color:var(--qx-main-color);font-weight:700}@media(max-width:520px){.qx-kh-page{padding-inline:9px}.qx-kh-days{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.qx-kh-day{min-height:56px}}';document.head.appendChild(css);}
+      var ppage=document.createElement('section');ppage.className='qx-kh-page';app.appendChild(ppage);
+      var stats=planStats(p),today=stats.notStarted?1:Math.min(p.days,stats.dayNo),selected=Math.max(1,Math.min(p.days,Number(window.__qxKhSelectedDay)||today));
+      var head=document.createElement('div');head.className='qx-kh-head';head.innerHTML='<button type="button" class="qx-kh-back">‹ ফিরে যান</button><div class="qx-kh-title">খতম প্ল্যান</div><button type="button" class="qx-kh-stat">পরিসংখ্যান</button>';ppage.appendChild(head);
+      head.querySelector('.qx-kh-back').onclick=restoreOrigin;head.querySelector('.qx-kh-stat').onclick=function(){var s=planStats(p);toast('মোট '+bn(s.done)+' / '+bn(TOTAL)+' আয়াত · '+bn(s.pct)+'%');};
+      var days=document.createElement('div');days.className='qx-kh-days';ppage.appendChild(days);
+      function range(i){return {from:origCum(p,i-1),to:origCum(p,i)};}
+      function read(i){var r=range(i);return countOnes(p.bits,r.from,r.to);}
+      function drawDays(){days.innerHTML='';for(var i=1;i<=p.days;i++)(function(day){var r=range(day),n=read(day),date=addDays(p.start,day-1),future=daysBetween(todayStr2(),date)<0,done=!!(p.manualDone&&p.manualDone[day])||n>=r.to-r.from,part=n>0&&!done,miss=!future&&!done&&!part;var b=document.createElement('button');b.type='button';b.className='qx-kh-day'+(day===today?' today':'')+(done?' done':part?' part':miss?' missed':'');b.innerHTML='<b>'+bn(day)+'</b><small>'+khEscape(fmtDate(date).replace(/\\s*\\d{4}.*/,''))+'</small><small>'+(done?'পূর্ণ':part?'আংশিক':future?'আসছে':'মিস')+'</small>';b.onclick=function(){window.__qxKhSelectedDay=day;drawDay(day);};days.appendChild(b);})(i);}
+      function drawDay(day){
+        var old=ppage.querySelector('.qx-kh-content');if(old)old.remove();var r=range(day),n=read(day),count=r.to-r.from,date=addDays(p.start,day-1),content=document.createElement('div');content.className='qx-kh-content';ppage.appendChild(content);
+        var sum=document.createElement('div');sum.className='qx-kh-summary';sum.innerHTML='<div><b>দিন '+bn(day)+' · '+khEscape(fmtDate(date))+'</b><div><small>'+bn(n)+' / '+bn(count)+' আয়াত · '+bn(count?Math.round(n/count*100):0)+'%</small></div></div><button type="button" class="qx-kh-manual">'+(p.manualDone&&p.manualDone[day]?'✓ সম্পন্ন':'দিন সম্পন্ন')+'</button>';content.appendChild(sum);
+        sum.querySelector('button').onclick=function(){p.manualDone=p.manualDone||{};if(p.manualDone[day])delete p.manualDone[day];else p.manualDone[day]=true;save(p);drawDay(day);drawDays();};
+        var list=document.createElement('div');list.className='qx-kh-list';content.appendChild(list);var g=r.from;
+        segments(r.from,r.to).forEach(function(seg){var banner=document.createElement('div');banner.className='qx-kh-surah';banner.textContent=seg.name;list.appendChild(banner);for(var a=seg.from;a<=seg.to;a++){var index=g++,row=document.createElement('button');row.type='button';row.className='qx-kh-ayah';row.dataset.global=index;row.innerHTML='<span>'+khEscape(seg.name)+'</span><b>'+bn(a)+'</b><small>আয়াত</small>'+(index===r.from?'<span class="qx-kh-marker">শুরু</span>':index===r.to-1?'<span class="qx-kh-marker">শেষ</span>':'');row.onclick=function(surah,ayah){return function(){if(window.qxNav)window.qxNav.subBack=function(){renderPage(false);return true;};openSurah(surah,0,ayah);};}(seg.s,a);list.appendChild(row);}});
+        var furthest=-1,timer=0;function focus(){var rows=list.querySelectorAll('.qx-kh-ayah'),mid=window.innerHeight/2,best=null,dist=Infinity;rows.forEach(function(row){var box=row.getBoundingClientRect(),d=Math.abs(box.top+box.height/2-mid);if(d<dist){dist=d;best=row;}});if(!best)return;var index=Number(best.dataset.global);rows.forEach(function(row){row.classList.toggle('current',row===best);});var banner=best.previousElementSibling;while(banner&&!banner.classList.contains('qx-kh-surah'))banner=banner.previousElementSibling;if(banner)head.querySelector('.qx-kh-title').textContent=banner.textContent;if(index>furthest){furthest=index;p.position=Math.max(Number(p.position)||-1,index);var bits=p.bits.split('');for(var j=r.from;j<=index;j++)bits[j]='1';p.bits=bits.join('');if(index===r.to-1){p.manualDone=p.manualDone||{};p.manualDone[day]=true;}save(p);drawDays();var small=sum.querySelector('small');if(small)small.textContent=bn(read(day))+' / '+bn(count)+' আয়াত · '+bn(count?Math.round(read(day)/count*100):0)+'%';}}
+        window.addEventListener('scroll',function(){clearTimeout(timer);timer=setTimeout(focus,80);},{passive:true});focus();
+      }
+      drawDays();drawDay(selected);if(days.children[today-1])setTimeout(function(){days.children[today-1].scrollIntoView({block:'nearest'});},0);if(window.qxNav)window.qxNav.commitCurrentPageState();
+    }
+    renderPage(true);
+  }
+  window.qxOpenKhatamPage=openKhatamReadingPage;
+  // [KHATAM-READING-PAGE] end
+
 })();
 // [KHATAM-PLANNER] end
