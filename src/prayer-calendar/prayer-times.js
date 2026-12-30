@@ -122,6 +122,15 @@ function sunPos(jd){
   const RA = darctan2(dcos(e)*dsin(L), dcos(L))/15;
   return { eqt: q/15 - fixH(RA), decl: darcsin(dsin(e)*dsin(L)) };
 }
+function qxBrowserTimezoneInfo(){
+  try{
+    const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if(!zone) return {zone:"",hasDst:false,known:false};
+    const year=new Date().getFullYear();
+    const offsets=[0,2,4,6,8,10].map(month=>new Date(year,month,15,12).getTimezoneOffset());
+    return {zone:zone,hasDst:new Set(offsets).size>1,known:true};
+  }catch(e){ return {zone:"",hasDst:false,known:false}; }
+}
 function getEffectiveTz(date){
   const baseTz = tzMode === "auto" ? (-date.getTimezoneOffset()/60) : Number(tzMode);
   return baseTz + (tzMode === "auto" ? 0 : (Number(dstAdd) || 0));
@@ -171,6 +180,14 @@ const CITIES = [
   ["লন্ডন",51.5072,-0.1276],
   ["নিউ ইয়র্ক",40.7128,-74.0060]
 ];
+const BD_DIVISION_NAMES = new Set(Object.keys(BD_DISTRICTS));
+const GENERAL_CITIES = CITIES.filter(c => !BD_DIVISION_NAMES.has(c[0]));
+function qxIsBangladeshPlace(place){
+  if(!place) return false;
+  if(place.div && BD_DISTRICTS[place.div]) return true;
+  if(BD_DISTRICTS[place.n]) return true;
+  return Object.keys(BD_DISTRICTS).some(div=>BD_DISTRICTS[div].some(d=>d[0]===place.n));
+}
 const PRAYERS = [["fajr","ফজর"],["sunrise","সূর্যোদয়"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
 let loc = lsGet("loc", { n:"ঢাকা", lat:23.8103, lng:90.4125 });
 // Invalidates image callbacks whenever the prayer view is rendered again.
@@ -268,7 +285,8 @@ function renderPrayerSelectReset(){
   if (!prayerSel) return;
   if (loc.gps) prayerSel.value = "cur";
   else if (loc.manual) prayerSel.value = "manual";
-  else prayerSel.value = String(Math.max(0, CITIES.findIndex(c => c[0] === (loc.div || loc.n))));
+  else if (qxIsBangladeshPlace(loc)) prayerSel.value = "bd";
+  else prayerSel.value = String(Math.max(0, GENERAL_CITIES.findIndex(c => c[0] === loc.n)));
 }
 // [PRAYER-CALC: methods, cities, times, adhan, alerts] end
 // [PAGE: Prayer Alerts] start
@@ -609,7 +627,8 @@ function renderPrayer(){
   sel.setAttribute("aria-label", "নামাজের সময়ের জন্য অবস্থান নির্বাচন");
   if (loc.gps) addOpt(sel, "cur", "আপনার অবস্থান (GPS)");
   if (loc.manual) addOpt(sel, "manual", "" + loc.n);
-  CITIES.forEach((c,i) => addOpt(sel, i, c[0]));
+  else if (qxIsBangladeshPlace(loc)) addOpt(sel, "bd", "বাংলাদেশ · বিভাগ/জেলা");
+  GENERAL_CITIES.forEach((c,i) => addOpt(sel, i, c[0]));
   addOpt(sel, "gps", "GPS দিয়ে খুঁজুন");
   addOpt(sel, "set_manual", "ম্যানুয়াল লোকেশন দিন");
   const status = mk("div","note");
@@ -621,8 +640,8 @@ function renderPrayer(){
       if (box) box.style.display = "block";
       return;
     }
-    if (v === "cur" || v === "manual") return;
-    const c = CITIES[+v]; loc = { n:c[0], lat:c[1], lng:c[2] };
+    if (v === "cur" || v === "manual" || v === "bd") return;
+    const c = GENERAL_CITIES[+v]; if (!c) return; loc = { n:c[0], lat:c[1], lng:c[2] };
     if (BD_DISTRICTS[c[0]]) loc.div = c[0];
     lsSet("loc", loc); renderPrayer();
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
@@ -633,7 +652,7 @@ function renderPrayer(){
   addOpt(as, 2, "মাযহাব: হানাফি"); addOpt(as, 1, "মাযহাব: শাফেয়ি");
   as.value = String(asrF);
   as.onchange = () => { asrF = +as.value; lsSet("asr", asrF); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
-  row.appendChild(sel); row.appendChild(as);
+  row.appendChild(sel);
   cfgBody.appendChild(row);
 
   // District & Thana/Upazila (Bangladesh): shown for divisional cities, Cumilla, GPS and manual entry alike.
@@ -769,8 +788,27 @@ function renderPrayer(){
   Object.entries(CALC_METHODS).forEach(([k, v]) => addOpt(mSel, k, v.name));
   mSel.value = calcMethodKey;
   mSel.onchange = () => { calcMethodKey = mSel.value; lsSet("calcMethod", calcMethodKey); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
-  mLabel.appendChild(mSel);
+  const methodHead = mk("div","qx-pt-method-head");
+  methodHead.appendChild(mk("span","","নামাজের হিসাব পদ্ধতি"));
+  const methodInfo = mk("button","qx-pt-info");
+  methodInfo.type="button";methodInfo.setAttribute("aria-label","করাচি পদ্ধতি সম্পর্কে তথ্য");methodInfo.innerHTML=qxIco("info");
+  methodInfo.onclick=()=>{
+    const existing=settingsCard.querySelector(".qx-pt-info-popup");
+    if(existing){existing.remove();return;}
+    const popup=mk("div","qx-pt-info-popup");
+    popup.appendChild(mk("p","","নামাজের সময় করাচি পদ্ধতিতে (ইসলামিক সায়েন্সেস বিশ্ববিদ্যালয়) হিসাব করা হয়। ইন্টারনেট ছাড়াই ডিভাইসেই এই হিসাব সম্পন্ন হয়। স্থানীয় মসজিদের সময়সূচির সঙ্গে কয়েক মিনিটের পার্থক্য হতে পারে। জামাতের সময়ের ক্ষেত্রে মসজিদের সূচিই অনুসরণ করুন।"));
+    const closeInfo=mk("button","qx-pt-info-close","বন্ধ");
+    closeInfo.type="button";closeInfo.onclick=()=>popup.remove();popup.appendChild(closeInfo);settingsCard.appendChild(popup);
+  };
+  methodHead.appendChild(methodInfo);
+  mLabel.textContent="";
+  mLabel.append(methodHead,mSel);
   mRow.appendChild(mLabel);
+
+  const asrLabel=document.createElement("label");
+  asrLabel.textContent="আসরের হিসাব (মাযহাব)";
+  asrLabel.appendChild(as);
+  mRow.appendChild(asrLabel);
 
   const tzLabel = document.createElement("label");
   tzLabel.textContent = "সময় অঞ্চল";
@@ -788,16 +826,20 @@ function renderPrayer(){
   addOpt(dstSel, "0", "বন্ধ (০ ঘণ্টা)");
   addOpt(dstSel, "1", "চালু (+১ ঘণ্টা)");
   dstSel.value = String(dstAdd);
+  const browserTz=qxBrowserTimezoneInfo();
+  dstSel.disabled=tzMode==="auto";
   dstSel.onchange = () => { dstAdd = Number(dstSel.value); lsSet("dstAdd", dstAdd); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   dstLabel.appendChild(dstSel);
-  const dstHelp = mk("small", "note", "কিছু দেশে গ্রীষ্মকালে ঘড়ি এক ঘণ্টা এগিয়ে রাখা হয়। বাংলাদেশে সাধারণত এটি বন্ধ রাখুন।");
+  const dstHelp = mk("small", "note", tzMode==="auto"
+    ? (browserTz.known ? (browserTz.hasDst ? "অটো মোডে ডিভাইসের সময় অঞ্চল ("+browserTz.zone+") অনুসরণ করা হয়; DST থাকলে browser নিজেই সময় সমন্বয় করে।" : "ডিভাইসের সময় অঞ্চল ("+browserTz.zone+")-এ DST নেই; তাই এই নির্বাচন বন্ধ।") : "অটো মোডে ডিভাইসের সময় অঞ্চল অনুসরণ করা হয়; DST browser নিজেই সমন্বয় করে।")
+    : "ম্যানুয়াল UTC offset-এ DST স্বয়ংক্রিয়ভাবে শনাক্ত করা যায় না; প্রয়োজন হলে এখানে +১ ঘণ্টা বেছে নিন।");
   dstHelp.style.cssText = "display:block;grid-column:1/-1;margin-top:4px;line-height:1.5";
   mRow.appendChild(dstLabel);
   mRow.appendChild(dstHelp);
 
   settingsCard.appendChild(mRow);
   advanced.appendChild(settingsCard);
-  cfgBody.appendChild(advanced);
+  app.appendChild(advanced);
 
   // Countdown tick sound switch
   const tickRow = mk("div", "qx-pt-tick");
@@ -853,7 +895,7 @@ function renderPrayer(){
   });
   listHost.appendChild(list);
   cfgBody.appendChild(status);
-  app.appendChild(mk("div","note",`গণনা: ${activeMethod.name}, ইন্টারনেট ছাড়াই ডিভাইসে হিসাব হয়। স্থানীয় মসজিদের সময়সূচির সাথে কয়েক মিনিটের পার্থক্য হতে পারে; জামাতের সময় মসজিদের সূচিই অনুসরণ করুন।`));
+
 
   /* The countdown is aligned to the device clock's seconds: each tick runs exactly when the second changes, so delay does not build up.
      When the app returns from the background it snaps to the clock time immediately. */
