@@ -992,7 +992,7 @@ function qxIslahReset(){
 function qxIslahText(el,t){ if(el.textContent!==t) el.textContent=t; }
 /* Ring colors live in CSS; JS only sets the sweep angle, and only when it changes. */
 function qxIslahRing(el,pct){
-  var deg=pct<=0?6:Math.round(pct/100*360);
+  var deg=pct<=0?6:Math.round(Math.min(100,pct)/100*300);
   if(el.dataset.deg===String(deg)) return;
   el.dataset.deg=deg;
   el.style.setProperty('--qx-deg',deg+'deg');
