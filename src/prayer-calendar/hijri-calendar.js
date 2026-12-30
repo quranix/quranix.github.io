@@ -90,7 +90,6 @@
   function renderHijri(){
     if(typeof showOther==='function') showOther('{{i_hijri}} হিজরি ক্যালেন্ডার');
     const appEl = document.getElementById('app');
-    appEl.appendChild(qxPageHero('hijri', '', 'হিজরি ক্যালেন্ডার'));
     var h=hijriParts(new Date());
     if(!h){
       var unavailable=document.createElement('div'); unavailable.className='hijri-top';

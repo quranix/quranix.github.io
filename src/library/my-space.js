@@ -605,11 +605,6 @@ function renderAppInfo(){
   // Same-window navigation works in both the PWA and the Android WebView.
   list.appendChild(qxRow("info", "গোপনীয়তা নীতি", "আপনার ডেটা কীভাবে থাকে", function(){ window.location.href = "./privacy.html"; }));
   list.appendChild(qxRow("system_update", "অ্যাপ আপডেট", "নতুন ভার্সন আছে কিনা দেখুন", popup("app-update")));
-  list.appendChild(qxRow("tune", "সেটিংস", "থিম, ফন্ট ও অন্যান্য", function(e){
-    // The menu closes on outside clicks, so this click must not reach the document.
-    if(e) e.stopPropagation();
-    popup("settings")();
-  }));
   app.appendChild(list);
   app.appendChild(mk("p", "qx-pf-hint", "Quranix সম্পূর্ণ ফ্রি ও ওপেন সোর্স (GPL-3.0)।"));
 }

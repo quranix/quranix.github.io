@@ -877,7 +877,6 @@ function renderTracker(){
   if(typeof showOther==='function') showOther('{{bar_chart}} ট্র্যাকার');
   trkSel=trkToday(); trkView='main';
   var appEl=document.getElementById('app');
-  appEl.appendChild(qxPageHero('tracker','','ট্র্যাকার'));
   var root=document.createElement('div'); root.className='trk2';
   appEl.appendChild(root);
   trkPaint(root);

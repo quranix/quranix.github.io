@@ -732,19 +732,7 @@ function getLocalISO(){
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+sign+hh+':'+mm;
 }
 // [UTILS: escape, clean data, timezone, ISO date] end
-/* Banner images by hero kind: [file, height]. All are 1024px wide. */
-const QX_HERO_IMAGES = {
-  quran: ["mihrab-quran-arch", 438],
-  tafsir: ["tafsir-search", 341],
-  dua: ["quran-tasbih", 341],
-  tasbih: ["prayer-mat-tasbih", 341],
-  library: ["study-desk-bookshelf", 438],
-  saved: ["ribbons-bookmarks", 438],
-  tracker: ["daily-amal-tracker", 438],
-  hijri: ["hijri-calendar", 341],
-  audio: ["audio-recitation", 341]
-};
-/* Page hero: a banner image if one is mapped, else a text card with a pattern background. */
+/* Page hero: a text card with a pattern background. */
 function qxPageHero(kind, icon, title, sub, btnText, onClick){
   const make = function(tag, cls, text){
     const el = document.createElement(tag);
@@ -759,23 +747,6 @@ function qxPageHero(kind, icon, title, sub, btnText, onClick){
     btn.onclick = onClick;
     parent.appendChild(btn);
   };
-  const image = QX_HERO_IMAGES[kind];
-  if (image) {
-    const banner = make("section", "qx-hero-banner");
-    const img = make("img", "qx-hero-banner-img");
-    img.src = "assets/images/hero-" + image[0] + ".webp";
-    img.alt = title;
-    img.width = 1024;
-    img.height = image[1];
-    banner.appendChild(img);
-    if (btnText) {
-      const foot = make("div", "qx-hero-banner-foot");
-      foot.appendChild(make("p", "qx-page-hero-sub", sub));
-      addButton(foot);
-      banner.appendChild(foot);
-    }
-    return banner;
-  }
   const hero = make("section", "qx-page-hero qx-page-hero-" + kind);
   const head = make("h2", "qx-page-hero-title");
   const ic = make("span", "ms", icon);

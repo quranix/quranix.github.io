@@ -92,15 +92,6 @@ function renderDua(){
   showOther("দোয়া ও তাসবিহ");
 
   app.appendChild(duaTabs("dua"));
-  const now = qxDuaNameForHour(new Date().getHours());
-  app.appendChild(qxPageHero("dua", "auto_stories", "দোয়া",
-    now ? "এখনকার দোয়া: " + now : "প্রতিদিনের দোয়া ও আমল",
-    now ? "দেখুন" : "", () => {
-      search.value = "";
-      categoryButtons[0][1].click(); // "all" category, so the card is visible
-      const title = Array.from(page.querySelectorAll(".qx-dua-search-item .qx-sec-title")).find(t => t.textContent === now);
-      if(title) title.closest(".qx-dua-search-item").scrollIntoView({ behavior: "smooth", block: "center" });
-    }));
 
   const headerBar = mk("div", "qx-page-headerbar qx-dua-headerbar");
   const search = mk("input", "qx-page-header-search");

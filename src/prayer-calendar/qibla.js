@@ -25,7 +25,6 @@ function stopCompass(){
 
 function renderQiblaView(){
   stopCompass();
-  app.appendChild(qxPageHero("qibla", "explore", "কিবলা", "কাবার দিক খুঁজুন"));
   const qInfo = calcQiblaInfo(loc.lat, loc.lng);
   const card = mk("div", "p3-card qibla-box");
   card.appendChild(mk("b", null, `{{place}} ${loc.n} (${toBn(loc.lat)}°, ${toBn(loc.lng)}°)`));

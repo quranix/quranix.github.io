@@ -337,23 +337,24 @@ function qxHomeHero(){
   btn.setAttribute("aria-label", title);
   btn.innerHTML = qxIco(listening ? "play_arrow" : "menu_book", true);
   btn.onclick = listening ? listen : read;
-  hero.append(tx, btn);
+  const resume = mk("div", "qx-home-resume");
+  resume.append(tx, btn);
+  hero.appendChild(resume);
   qxHomeHeroArt(hero);
   return hero;
 }
 
-// Hero art; the pattern stays if the image fails to load.
+// Hero banner; the resume card stays if the image fails to load.
 function qxHomeHeroArt(hero){
-  const url = new URL("assets/images/quranix-brand-hero.webp", document.baseURI).href;
-  const img = new Image();
-  img.onload = function(){
-    const art = mk("span", "qx-home-hero-art");
-    art.setAttribute("aria-hidden", "true");
-    art.style.backgroundImage = 'url("' + url + '")';
-    hero.classList.add("has-pic");
-    hero.prepend(art);
-  };
-  img.src = url;
+  const banner = mk("div", "qx-home-hero-banner");
+  const img = mk("img", "qx-home-hero-img");
+  img.src = "assets/images/quranix-brand-hero.webp";
+  img.alt = "Quranix";
+  img.decoding = "async";
+  img.onerror = function(){ banner.remove(); };
+  banner.appendChild(img);
+  hero.classList.add("has-pic");
+  hero.prepend(banner);
 }
 
 function renderHomeDashboard(){

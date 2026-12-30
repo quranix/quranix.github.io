@@ -347,11 +347,6 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 .qx-page-hero-learn{--qx-hero-pattern:url("../../assets/images/pattern-mughal.webp");--qx-pat-alpha:.11;}
 .qx-page-hero-qibla{--qx-hero-pattern:url("../../assets/images/pattern-mughal.webp");--qx-pat-alpha:.11;}
 .qx-page-hero-themes{--qx-hero-pattern:url("../../assets/images/pattern-arabic.webp");}
-.qx-hero-banner{grid-column:1/-1;width:100%;max-width:720px;margin:0 auto 14px;}
-.qx-hero-banner-img{display:block;width:100%;height:auto;border-radius:20px;background:var(--qx-main-soft);}
-.qx-hero-banner-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;color:var(--qx-main-color);}
-.qx-hero-banner-foot .qx-page-hero-sub{flex:1 1 180px;margin:0;}
-.qx-hero-banner-foot .qx-page-hero-btn{margin:0;min-height:44px;}
 .qx-page-hero-title{display:flex;align-items:center;gap:8px;margin:0;font-size:24px;line-height:1.4;}
 .qx-page-hero-sub{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere;}
 .qx-page-hero-btn{margin-top:12px;padding:8px 18px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer;}

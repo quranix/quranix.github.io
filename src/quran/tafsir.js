@@ -197,7 +197,6 @@ function renderTafsirPage(){
     '<section class="qx-tfp-panel"><div class="qx-tfp-panel-head"><span class="qx-tfp-chip" data-r="chip"></span><div class="qx-tfp-acts"><button type="button" class="qx-tfp-act" data-r="copybtn" aria-label="কপি" title="কপি">{{content_copy}}</button><button type="button" class="qx-tfp-act" data-r="sharebtn" aria-label="শেয়ার" title="শেয়ার">{{share}}</button></div></div><div class="qx-tfp-copy" data-r="copy" aria-live="polite"></div></section>' +
     '<div class="qx-tfp-nav"><button type="button" class="qx-btn ghost" data-r="prev">{{chevron_left}} আগের অংশ</button><button type="button" class="qx-btn ghost" data-r="next">পরের অংশ {{chevron_right}}</button></div>' +
     '<p class="qx-tfp-credit" data-r="credit"></p>';
-  need().app.appendChild(qxPageHero("tafsir", "menu_book", "তাফসির", "আয়াতের ব্যাখ্যা পড়ুন"));
   need().app.appendChild(root);
   if (!qxTfpKeep) { qxTfpAr = true; qxTfpBn = true; }
   qxTfpApplyShow(root);

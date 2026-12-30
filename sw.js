@@ -31,16 +31,7 @@ const LAZY_ASSETS = [
 
 // Precached when the service worker installs.
 const CORE_ASSETS = [
-  './assets/images/hero-audio-recitation.webp',
-  './assets/images/hero-daily-amal-tracker.webp',
-  './assets/images/hero-hijri-calendar.webp',
-  './assets/images/hero-mihrab-quran-arch.webp',
   './assets/images/hero-offline-download.webp',
-  './assets/images/hero-prayer-mat-tasbih.webp',
-  './assets/images/hero-quran-tasbih.webp',
-  './assets/images/hero-ribbons-bookmarks.webp',
-  './assets/images/hero-study-desk-bookshelf.webp',
-  './assets/images/hero-tafsir-search.webp',
   './assets/images/quranix-brand-hero.webp',
   './',
   './index.html',

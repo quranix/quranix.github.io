@@ -2,19 +2,47 @@
  * Loaded at the former source position in features.css to preserve cascade order.
  */
 
-/* Home hero: date + resume */
+/* Home hero: independent banner, resume card below */
 .qx-home-hero {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
   gap: 10px;
-  min-height: 138px;
   margin: 8px 0 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--qx-border);
+}
+
+.qx-home-hero-banner {
+  overflow: hidden;
   border-radius: var(--qx-radius-lg);
+  background: var(--qx-main-soft);
+}
+
+/* Natural ratio, no crop, so nothing is cut on mobile.
+   Filter softens the hard color while keeping the image clear. */
+.qx-home-hero-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: saturate(.82) contrast(.95);
+}
+
+/* Small resume card: compact on desktop, full width on mobile */
+.qx-home-resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  align-self: flex-start;
+  width: min(420px, 100%);
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
   background: var(--qx-card-bg);
+}
+
+.qx-home-resume .qx-home-hero-btn {
+  width: 40px;
+  height: 40px;
 }
 
 .qx-home-hero-tx {
@@ -52,42 +80,19 @@
   cursor: pointer;
 }
 
-.qx-home-hero-art {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: right center / cover no-repeat;
-  opacity: .22;
-  pointer-events: none;
-  mix-blend-mode: multiply;
+[data-theme="dark"] .qx-home-hero-img {
+  filter: brightness(.94) saturate(.8) contrast(.95);
 }
 
-[data-theme="dark"] .qx-home-hero-art {
-  opacity: .18;
-  mix-blend-mode: normal;
-}
-
-/* PC: the hero's top edge melts into the header */
+/* PC: hero sits independent, centered like the other page heroes */
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
-  body:has(#app > .qx-home-hero) > header {
-    border-bottom-color: transparent;
-  }
-
-  body.inside-page #app:has(> .qx-home-hero) {
-    margin-top: 0;
-  }
-
   .qx-home-hero {
-    min-height: 240px;
-    margin-top: calc(-1 * clamp(16px, 2.5vw, 32px * var(--qx-scale)));
-    padding: 24px 32px;
-    border-top: 0;
-    border-radius: 0 0 var(--qx-radius-lg) var(--qx-radius-lg);
-    background: linear-gradient(180deg, var(--qx-bg), color-mix(in srgb, var(--qx-main-color) 14%, var(--qx-bg)));
+    max-width: 720px;
+    margin-inline: auto;
   }
 
   .qx-home-hero-tx b {
-    font-size: calc(var(--qx-fs-md) * 1.6);
+    font-size: var(--qx-fs-md);
   }
 }
 
