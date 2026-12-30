@@ -331,10 +331,10 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 .qx-flash-answers .qx-flash-hard { margin:0; color:color-mix(in srgb,#ef4444 80%,var(--qx-text-color)); }
 .qx-flash-answers .qx-flash-ok { margin:0; color:color-mix(in srgb,#22c55e 65%,var(--qx-text-color)); }
 .qx-flash-answers[hidden], .qx-flash-card > [hidden] { display:none; }
-.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(:has(.qx-quick-toggles)) {
+.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(.qx-heading-split) {
   justify-content:flex-start; gap:12px;
 }
-.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(:has(.qx-quick-toggles)) .qx-view-toggle { margin-left:0; }
+.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(.qx-heading-split) .qx-view-toggle { margin-left:0; }
 
 /* Page hero */
 .qx-page-hero{position:relative;isolation:isolate;overflow:hidden;grid-column:1/-1;box-sizing:border-box;margin:0 0 14px;padding:18px;border-radius:20px;background:var(--qx-main-soft);color:var(--qx-main-color);}

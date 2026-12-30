@@ -101,6 +101,10 @@ h1 {
   line-height: 1.35;
 }
 
+body.qx-restoring > header > .bar {
+  visibility: hidden;
+}
+
 body.bars-hidden > header {
   transform: translateY(-110%);
 }

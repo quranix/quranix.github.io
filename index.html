@@ -181,6 +181,15 @@
 </head>
 <body class="quran-mode">
 <!-- [SPLASH] start -->
+<script>
+/* Hide the static Home header while a refresh restores another page */
+(function(){
+  var p = history.state && history.state.qxPage;
+  if(!p || p.mode === "home") return;
+  document.body.classList.add("qx-restoring");
+  setTimeout(function(){ document.body.classList.remove("qx-restoring"); }, 6000);
+})();
+</script>
 <div id="qxSplash">
   <img src="assets/icons/icon-192x192.png" alt="Quranix">
   <b>QURANIX</b>

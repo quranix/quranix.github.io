@@ -54,22 +54,16 @@
 
 .qx-home-hero-art {
   position: absolute;
-  top: 0;
-  right: 0;
+  inset: 0;
   z-index: -1;
-  height: 100%;
-  aspect-ratio: 475 / 331;
-  /* Show only the artwork on the right side of the wide brand image */
-  background: 97.45% 100% / auto 103% no-repeat;
-  opacity: .6;
+  background: right center / cover no-repeat;
+  opacity: .22;
   pointer-events: none;
   mix-blend-mode: multiply;
-  -webkit-mask-image: radial-gradient(ellipse 62% 64%, #000 55%, transparent);
-  mask-image: radial-gradient(ellipse 62% 64%, #000 55%, transparent);
 }
 
 [data-theme="dark"] .qx-home-hero-art {
-  opacity: .35;
+  opacity: .18;
   mix-blend-mode: normal;
 }
 
@@ -83,17 +77,6 @@
     margin-top: 0;
   }
 
-  /* Page tools float on the hero instead of taking a row above it */
-  .qx-page-tools:has(+ .qx-home-hero) {
-    position: relative;
-    top: 12px;
-    z-index: 1;
-    align-items: flex-start;
-    height: 0;
-    margin: 0;
-    padding: 0 12px;
-  }
-
   .qx-home-hero {
     min-height: 240px;
     margin-top: calc(-1 * clamp(16px, 2.5vw, 32px * var(--qx-scale)));
@@ -105,11 +88,6 @@
 
   .qx-home-hero-tx b {
     font-size: calc(var(--qx-fs-md) * 1.6);
-  }
-
-  .qx-home-hero-art {
-    right: 24px;
-    opacity: 1;
   }
 }
 

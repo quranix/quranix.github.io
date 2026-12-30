@@ -769,7 +769,7 @@ function renderQuranHome(){
   if (q) list = list.filter(s => String(s.number) === q || s.englishName.toLowerCase().includes(q) || qxSurahBanglaName(s).toLowerCase().includes(q) || s.englishNameTranslation.toLowerCase().includes(q) || s.name.includes(q));
   if (!list.length) return msg("কিছু পাওয়া যায়নি");
 
-  app.appendChild(qxListHeading(toBn(list.length) + "টি সূরা", tab === "all" ? qxQuickToggles() : null));
+  app.appendChild(qxListHeading(toBn(list.length) + "টি সূরা", true));
 
   const surahGrid = qxListGrid();
   list.forEach(s => {
@@ -1029,6 +1029,8 @@ function qxSetHeaderSearchIcon(btn, isGlobal){
   btn.title = label;
 }
 function qxSyncHeader(){
+  // A new page always starts with header and nav visible
+  document.body.classList.remove("bars-hidden");
   const body = document.body;
   const isQuranLanding = mode === "quran" && TABS.some(([key]) => key === tab) && !body.classList.contains("reader-active") && !body.classList.contains("inside-page");
   const isHomeDashboard = mode === "home";

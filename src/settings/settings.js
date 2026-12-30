@@ -464,6 +464,21 @@ function qxOpenSettingsPopup(kind) {
       ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
       section.appendChild(readingLinks);
 
+      // Reading toggles: each switch drives the real button in #gQuick
+      [["tajweedToggle", "palette", "তাজভিদ কালার"], ["wwToggle", "abc", "শব্দে শব্দে"], ["hifzToggle", "psychology", "হিফজ"]].forEach(function(item){
+        const src = document.getElementById(item[0]);
+        if (!src) return;
+        const row = mk("label", "set-row qx-settings-card");
+        const sw = document.createElement("input");
+        sw.type = "checkbox";
+        sw.className = "set-switch";
+        sw.checked = src.classList.contains("on");
+        sw.setAttribute("aria-label", item[2]);
+        sw.onchange = function(){ src.click(); setTimeout(function(){ sw.checked = src.classList.contains("on"); }, 60); };
+        row.append(qxSetIco(item[1]), mk("span", "set-label", item[2]), sw);
+        section.appendChild(row);
+      });
+
       // Screen Wake Lock: preference can be enabled here and is held only inside a reader.
       if (window.qxWakeLock) {
       const wakeSupported = window.qxWakeLock.supported();

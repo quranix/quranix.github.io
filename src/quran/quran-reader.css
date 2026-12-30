@@ -1192,50 +1192,7 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   white-space: nowrap;
 }
 
-/* Quick toggles (Tajweed, Word-by-Word, Hifz) between the surah count and the grid/list buttons */
-.qx-quick-toggles {
-  display: flex;
-  gap: 6px;
-  margin-inline: auto;
-}
-
-.qx-quick-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius);
-  background: var(--qx-card-bg);
-  color: var(--qx-meta-color);
-  font: inherit;
-  cursor: pointer;
-}
-
-.qx-quick-btn .ms {
-  font-size: var(--qx-fs-lg);
-}
-
-.qx-quick-btn > span:not(.ms) {
-  display: none;
-}
-
-.qx-quick-btn.on {
-  background: var(--qx-main-color);
-  border-color: var(--qx-main-color);
-  color: var(--qx-on-main);
-}
-
-@media (min-width: 600px) {
-  .qx-quick-btn > span:not(.ms) {
-    display: inline;
-  }
-}
-
-/* The grid menu keeps these three only while a surah is open; the surah list has its own row */
+/* The grid menu keeps these three only while a surah is open; otherwise use Quran settings */
 body:not(.reader-active) #gQuick > :is(#tajweedToggle, #wwToggle, #hifzToggle) {
   display: none;
 }
@@ -2319,6 +2276,10 @@ body.qx-audio-open .qx-fa-bar{display:none}
   border-radius:var(--qx-radius-pill);
   background:var(--qx-surface);
   scrollbar-width:thin;
+}
+/* No empty track while the page is still loading */
+#tabs:empty {
+  display:none;
 }
 #tabs button {
   flex:1 0 auto;
