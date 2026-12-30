@@ -41,7 +41,7 @@
 
 ### Network
 
-* \[ ] **2. Network behavior:** Wi-Fi/Ethernet-এ prompt ছাড়া download, Cellular/Unknown-এ Ask, Offline-এ stop; Network Information API unsupported হলে Unknown হিসেবে Ask।
+* \[ ] **2. Network behavior:** Wi-Fi/Ethernet-এ prompt ছাড়া; Ask-এ Cellular/Unknown-এ প্রশ্ন; যেকোনো নেটে ১০০ MB-এর বেশি হলেই প্রশ্ন; শুধু Wi-Fi-তে Cellular বন্ধ, Unknown-এ প্রশ্ন; Offline-এ stop। Brave (Unknown)-এ কিছু আটকে না যায়। অনুমতি শুধু ওই ডাউনলোডের জন্য, পছন্দ বদলায় না; বড় ডাউনলোড মোবাইল ডেটায় গেলে বিরতি।
 
 ### Library, UI ও theme
 

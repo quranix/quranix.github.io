@@ -47,6 +47,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(QuranixAppUpdatePlugin.class);
         registerPlugin(QuranixGoogleAuthPlugin.class);
         registerPlugin(QuranixFileSavePlugin.class);
+        registerPlugin(QuranixDownloadServicePlugin.class);
         super.onCreate(savedInstanceState);
 
         driveAuthorizationLauncher = registerForActivityResult(

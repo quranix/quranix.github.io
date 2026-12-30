@@ -26,6 +26,9 @@
 }
 
 
+/* Phones: the raised Quran button in the footer stays above the page */
+body.qx-dm-open:not(.qx-dm-wide) #nav { z-index:99001; }
+body.qx-dm-open:not(.qx-dm-wide) .qx-dm-body { padding-bottom:40px; }
 /* Download manager on wide screens: under the app header, main column plus side column. */
 .qx-dm-side { display:none; }
 @media (min-width:900px){
