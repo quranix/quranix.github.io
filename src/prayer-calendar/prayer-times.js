@@ -800,7 +800,7 @@ function renderPrayer(){
     const closeInfo=mk("button","qx-pt-info-close","বন্ধ");
     closeInfo.type="button";closeInfo.onclick=()=>popup.remove();popup.appendChild(closeInfo);settingsCard.appendChild(popup);
   };
-  methodHead.appendChild(methodInfo);
+  if(calcMethodKey==="karachi") methodHead.appendChild(methodInfo);
   mLabel.textContent="";
   mLabel.append(methodHead,mSel);
   mRow.appendChild(mLabel);
