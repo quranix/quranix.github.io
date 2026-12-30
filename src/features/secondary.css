@@ -504,3 +504,34 @@ nav .nav-brand, nav .nav-update, nav .nav-side { display: none; }
 .qx-cloud-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:12px; }
 .qx-cloud-links button { padding:8px 0; border:0; background:none; color:var(--qx-main-color); font:inherit; font-size:var(--qx-fs-xs); cursor:pointer; }
 /* [CLOUD-SYNC] end */
+
+
+/* Islah progress, open goal arcs and compact metric cards. */
+.qx-islah-progress { width:100%; max-width:640px; margin:0 auto 14px; padding:0 12px; }
+.qx-islah-progress-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:7px; font-size:var(--qx-fs-sm); }
+.qx-islah-progress-head span { color:var(--qx-meta-color); white-space:nowrap; }
+.qx-islah-progress-bar { display:flex; width:100%; height:11px; overflow:hidden; border-radius:999px; background:var(--qx-border); }
+.qx-islah-progress-bar i { display:block; flex:0 1 0; min-width:0; }
+.qx-islah-progress-bar .clean,.qx-islah-progress-legend i.clean { background:var(--qx-success); }
+.qx-islah-progress-bar .lapse,.qx-islah-progress-legend i.lapse { background:var(--qx-danger); }
+.qx-islah-progress-bar .remaining,.qx-islah-progress-legend i.remaining { background:var(--qx-meta-color); }
+.qx-islah-progress-legend { display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px 10px; margin-top:7px; font-size:var(--qx-fs-xs); color:var(--qx-meta-color); }
+.qx-islah-progress-legend i { display:inline-block; width:8px; height:8px; margin-right:4px; border-radius:50%; vertical-align:middle; }
+.qx-islah-rings { margin:8px auto 18px; }
+.qx-islah-gtime { position:absolute; inset:78px; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0; padding:0; border:0; background:transparent; font-size:15px; line-height:1.4; white-space:pre-line; }
+.qx-islah-glist { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:0; }
+.qx-islah-stat-card { display:flex; min-width:0; flex-direction:column; align-items:center; gap:4px; padding:12px 6px; border:1px solid var(--qx-border); border-radius:12px; background:var(--qx-card-bg); text-align:center; }
+.qx-islah-stat-icon { color:var(--qx-main-color); font-size:20px; }
+.qx-islah-stat-card small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
+.qx-islah-stat-card b { font-size:var(--qx-fs-md); overflow-wrap:anywhere; }
+.qx-islah-stat-card > span:last-child { color:var(--qx-meta-color); font-size:10px; line-height:1.3; }
+.qx-islah-goalbtn { margin-top:12px; }
+@media(max-width:380px) {
+  .qx-islah-progress { padding-inline:4px; }
+  .qx-islah-progress-legend { justify-content:flex-start; }
+  .qx-islah-glist { gap:5px; }
+  .qx-islah-stat-card { padding:10px 3px; }
+  .qx-islah-stat-card b { font-size:var(--qx-fs-sm); }
+  .qx-islah-stat-card > span:last-child { font-size:9px; }
+  .qx-islah-gtime { inset:78px 68px; font-size:13px; }
+}
