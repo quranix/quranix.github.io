@@ -1036,6 +1036,18 @@ function trkPaintIslah(root){
   var main=mk('div','qx-islah-main'), tick=null, sheetTick=null, sheetBox=null, closeSheet=null, qi=0, histYm=trkToday().slice(0,7);
   /* Each painter draws into the given target and may return a 1s tick function. */
   function paintHome(target){
+    var progress=mk('section','qx-islah-progress'), progressHead=mk('div','qx-islah-progress-head');
+    var progressLabel=mk('b','','লক্ষ্যের অগ্রগতি'), progressValue=mk('span');
+    progressHead.append(progressLabel,progressValue);
+    var progressBar=mk('div','qx-islah-progress-bar');
+    var cleanBar=mk('i','clean'), lapseBar=mk('i','lapse'), remainingBar=mk('i','remaining');
+    progressBar.append(cleanBar,lapseBar,remainingBar);
+    var legend=mk('div','qx-islah-progress-legend');
+    var cleanLabel=mk('span'), lapseLabel=mk('span'), remainingLabel=mk('span');
+    [[cleanLabel,'clean','পরিষ্কার'],[lapseLabel,'lapse','পদস্খলন'],[remainingLabel,'remaining','বাকি']].forEach(function(item){
+      var dot=mk('i',item[1]);legend.append(dot,item[0]);
+    });
+    progress.append(progressHead,progressBar,legend);
     var quote=mk('div','qx-islah-quote',QX_ISLAH_QUOTES[qi]);
     var circle=mk('div','qx-islah-circle'), days=mk('div','qx-islah-days'), row=mk('div','qx-islah-time');
     var mkCol=function(label){ var c=mk('div'), b=mk('b'); c.append(b,mk('span','',label)); row.appendChild(c); return b; };
@@ -1044,35 +1056,44 @@ function trkPaintIslah(root){
       qxConfirm('টাইমার রিসেট করবেন? বর্তমান স্ট্রিক শেষ হয়ে ০ থেকে শুরু হবে।','রিসেট করুন',function(){ qxIslahReset(); paint(); });
     },'রিসেট');
     circle.append(mk('div','qx-islah-was','এখন পর্যন্ত'),days,row,reset);
-    target.append(quote,circle);
+    target.append(progress,quote,circle);
     var n=0;
     return function(){
-      var p=qxIslahParts(Date.now()-qxIslahLoad().start);
+      var iron=qxIslahLoad(), p=qxIslahParts(Date.now()-iron.start), clean=qxIslahCurDays(iron), seen=Object.create(null);
+      iron.lapses.forEach(function(l){var date=new Date(Number(l.end));if(Number.isFinite(date.getTime()))seen[trkKey(date)]=1;});
+      var lapseDays=Object.keys(seen).length, remaining=Math.max(0,Number(iron.goalDays||0)-clean), total=Math.max(1,clean+lapseDays+remaining);
+      qxIslahText(progressValue,trkBn(clean)+' / '+trkBn(iron.goalDays)+' দিন');
+      [[cleanBar,clean],[lapseBar,lapseDays],[remainingBar,remaining]].forEach(function(item){item[0].style.flexGrow=String(item[1]);});
+      qxIslahText(cleanLabel,trkBn(clean)+' দিন');qxIslahText(lapseLabel,trkBn(lapseDays)+' দিন');qxIslahText(remainingLabel,trkBn(remaining)+' দিন');
+      progressBar.setAttribute('aria-label','পরিষ্কার '+clean+' দিন, পদস্খলন '+lapseDays+' দিন, বাকি '+remaining+' দিন');
+      progressBar.style.setProperty('--qx-islah-total',String(total));
       qxIslahText(days,trkBn(p.d)+' দিন'); qxIslahText(bh,qxIslahPad(p.h)); qxIslahText(bm,qxIslahPad(p.m)); qxIslahText(bs,qxIslahPad(p.s));
       if(++n%8===0){ quote.classList.add('out'); setTimeout(function(){ qi=(qi+1)%QX_ISLAH_QUOTES.length; quote.textContent=QX_ISLAH_QUOTES[qi]; quote.classList.remove('out'); },450); }
     };
   }
   function paintGoal(target){
-    var nums=mk('div','qx-islah-gtime'), rings=mk('div','qx-islah-rings'), list=mk('div','qx-islah-glist');
+    var rings=mk('div','qx-islah-rings'), nums=mk('div','qx-islah-gtime'), list=mk('div','qx-islah-glist');
     var o=mk('div','qx-islah-ring outer'), m=mk('div','qx-islah-ring mid'), c=mk('div','qx-islah-ring inner');
     [o,m,c].forEach(function(r){ qxIslahRing(r,0); });
-    rings.append(o,m,c);
-    var rows=[['goal','লক্ষ্য'],['max','সর্বোচ্চ'],['cur','বর্তমান স্ট্রিক']].map(function(r){
-      var val=mk('b'), line=mk('div','qx-islah-grow');
-      line.append(mk('span','qx-islah-dot '+r[0]),mk('span','',r[1]+': '),val); list.appendChild(line); return val;
+    rings.append(o,m,c,nums);
+    var specs=[['flag','লক্ষ্য'],['military_tech','সর্বোচ্চ'],['local_fire_department','বর্তমান স্ট্রিক']];
+    var rows=specs.map(function(spec){
+      var card=mk('div','qx-islah-stat-card'), icon=mk('span','qx-islah-stat-icon'), label=mk('small','',spec[1]), val=mk('b'), meta=mk('span');
+      icon.innerHTML='{{'+spec[0]+'}}';card.append(icon,label,val,meta);list.appendChild(card);
+      return {value:val,meta:meta};
     });
-    target.append(nums,rings,list,trkBtn('qx-btn qx-islah-goalbtn','লক্ষ্য ঠিক করুন',function(){
+    target.append(rings,list,trkBtn('qx-btn qx-islah-goalbtn','লক্ষ্য ঠিক করুন',function(){
       if(closeSheet) closeSheet();
       qxIslahSetGoal(function(){ openSheet('লক্ষ্য',paintGoal); });
     }));
     return function(){
-      var it=qxIslahLoad(), p=qxIslahParts(Date.now()-it.start), g=it.goalDays, l=qxIslahLongest(it);
-      var gp=Math.min(100,Math.round(p.d/g*100)), lp=l>0?Math.min(100,Math.round(p.d/l*100)):0;
-      qxIslahText(nums,trkBn(p.d)+' : '+qxIslahPad(p.h)+' : '+qxIslahPad(p.m)+' : '+qxIslahPad(p.s));
-      qxIslahRing(o,lp); qxIslahRing(m,gp); qxIslahRing(c,gp);
-      qxIslahText(rows[0],trkBn(p.d)+'/'+trkBn(g)+' ('+trkBn(gp)+'%)');
-      qxIslahText(rows[1],trkBn(p.d)+'/'+trkBn(l)+' ('+trkBn(lp)+'%)');
-      qxIslahText(rows[2],trkBn(p.d)+' দিন');
+      var it=qxIslahLoad(), p=qxIslahParts(Date.now()-it.start), g=Math.max(1,Number(it.goalDays)||1), l=qxIslahLongest(it), scale=Math.max(g,l,p.d,1);
+      var gp=Math.min(100,Math.round(p.d/g*100)), lp=Math.min(100,Math.round(l/g*100));
+      qxIslahText(nums,trkBn(p.d)+' দিন\n'+qxIslahPad(p.h)+':'+qxIslahPad(p.m)+':'+qxIslahPad(p.s));
+      qxIslahRing(o,l/scale*100);qxIslahRing(m,g/scale*100);qxIslahRing(c,p.d/scale*100);
+      qxIslahText(rows[0].value,trkBn(g)+' দিন');qxIslahText(rows[0].meta,'১০০% লক্ষ্য');
+      qxIslahText(rows[1].value,trkBn(l)+' দিন');qxIslahText(rows[1].meta,trkBn(lp)+'% লক্ষ্যের তুলনায়');
+      qxIslahText(rows[2].value,trkBn(p.d)+' দিন');qxIslahText(rows[2].meta,trkBn(gp)+'% লক্ষ্য পূরণ');
     };
   }
   function paintHistory(target){
