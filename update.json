@@ -130,7 +130,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44446
+      "bytes": 44881
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -170,7 +170,7 @@
     },
     {
       "url": "./src/core/app-init.js",
-      "bytes": 976
+      "bytes": 1086
     },
     {
       "url": "./src/quran/asma-ul-husna.js",
@@ -206,7 +206,7 @@
     },
     {
       "url": "./src/ui/dialogs.js",
-      "bytes": 10887
+      "bytes": 11017
     },
     {
       "url": "./src/study/doqx.js",
@@ -214,11 +214,11 @@
     },
     {
       "url": "./src/library/downloads.css",
-      "bytes": 2273
+      "bytes": 2473
     },
     {
       "url": "./src/library/downloads.js",
-      "bytes": 135350
+      "bytes": 146356
     },
     {
       "url": "./src/prayer-calendar/dua.css",
@@ -226,7 +226,7 @@
     },
     {
       "url": "./src/prayer-calendar/dua.js",
-      "bytes": 16336
+      "bytes": 15699
     },
     {
       "url": "./src/core/error-log.js",
@@ -234,7 +234,7 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 22603
+      "bytes": 22120
     },
     {
       "url": "./src/features/ui-states.css",
@@ -278,11 +278,11 @@
     },
     {
       "url": "./src/prayer-calendar/hijri-calendar.js",
-      "bytes": 15377
+      "bytes": 15276
     },
     {
       "url": "./src/home/dashboard-editor.css",
-      "bytes": 1104
+      "bytes": 1108
     },
     {
       "url": "./src/home/home-quick-actions.css",
@@ -290,11 +290,11 @@
     },
     {
       "url": "./src/home/home-layout.css",
-      "bytes": 3302
+      "bytes": 2741
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 35601
+      "bytes": 36568
     },
     {
       "url": "./src/library/khatam-planner.js",
@@ -306,23 +306,27 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 76683
+      "bytes": 76605
     },
     {
       "url": "./src/ui/list-ui.js",
-      "bytes": 7901
+      "bytes": 6303
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 71056
+      "bytes": 76333
+    },
+    {
+      "url": "./src/ui/scrollbar.js",
+      "bytes": 919
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 84020
+      "bytes": 90774
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 35413
+      "bytes": 35141
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -334,7 +338,7 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 8427
+      "bytes": 8614
     },
     {
       "url": "./src/navigation/page-header-controls.js",
@@ -378,19 +382,19 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 61341
+      "bytes": 61767
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
-      "bytes": 7522
+      "bytes": 7404
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 59200
+      "bytes": 58453
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 72739
+      "bytes": 72275
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -402,11 +406,11 @@
     },
     {
       "url": "./src/library/saved.js",
-      "bytes": 27496
+      "bytes": 27424
     },
     {
       "url": "./src/ui/search.js",
-      "bytes": 3100
+      "bytes": 2413
     },
     {
       "url": "./src/settings/settings-panel.css",
@@ -414,15 +418,15 @@
     },
     {
       "url": "./src/settings/settings.css",
-      "bytes": 29789
+      "bytes": 29764
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 46352
+      "bytes": 47022
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 22933
+      "bytes": 23167
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -438,7 +442,11 @@
     },
     {
       "url": "./src/styles/base.css",
-      "bytes": 10031
+      "bytes": 10092
+    },
+    {
+      "url": "./src/styles/scrollbar.css",
+      "bytes": 2042
     },
     {
       "url": "./src/styles/tokens.css",
@@ -450,7 +458,7 @@
     },
     {
       "url": "./src/quran/surah-audio.js",
-      "bytes": 66066
+      "bytes": 66178
     },
     {
       "url": "./src/quran/tafsir-pages.js",
@@ -458,7 +466,7 @@
     },
     {
       "url": "./src/quran/tafsir.js",
-      "bytes": 26023
+      "bytes": 25874
     },
     {
       "url": "./src/quran/tajweed.js",
@@ -470,7 +478,7 @@
     },
     {
       "url": "./src/prayer-calendar/tasbih.js",
-      "bytes": 7177
+      "bytes": 7110
     },
     {
       "url": "./src/settings/themes.js",
@@ -498,55 +506,15 @@
     },
     {
       "url": "./src/library/tracker.js",
-      "bytes": 68779
+      "bytes": 68672
     },
     {
       "url": "./src/core/utils.js",
-      "bytes": 38349
+      "bytes": 37352
     },
     {
       "url": "./src/quran/word-by-word.js",
       "bytes": 11040
-    },
-    {
-      "url": "./assets/images/hero-audio-recitation.webp",
-      "bytes": 22634
-    },
-    {
-      "url": "./assets/images/hero-daily-amal-tracker.webp",
-      "bytes": 28236
-    },
-    {
-      "url": "./assets/images/hero-hijri-calendar.webp",
-      "bytes": 12236
-    },
-    {
-      "url": "./assets/images/hero-mihrab-quran-arch.webp",
-      "bytes": 35468
-    },
-    {
-      "url": "./assets/images/hero-offline-download.webp",
-      "bytes": 19176
-    },
-    {
-      "url": "./assets/images/hero-prayer-mat-tasbih.webp",
-      "bytes": 22966
-    },
-    {
-      "url": "./assets/images/hero-quran-tasbih.webp",
-      "bytes": 17356
-    },
-    {
-      "url": "./assets/images/hero-ribbons-bookmarks.webp",
-      "bytes": 30184
-    },
-    {
-      "url": "./assets/images/hero-study-desk-bookshelf.webp",
-      "bytes": 34316
-    },
-    {
-      "url": "./assets/images/hero-tafsir-search.webp",
-      "bytes": 24526
     },
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -590,7 +558,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23584
+      "bytes": 23163
     },
     {
       "url": "./themes.json",
@@ -605,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12237038,
+  "size_bytes": 12011890,
   "manifest_version": 2,
   "platforms": {
     "browser": {
@@ -626,5 +594,5 @@
       "sha256": null
     }
   },
-  "app_version": "2.50.0"
+  "app_version": "2.51.3"
 }

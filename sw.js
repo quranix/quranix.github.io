@@ -1,4 +1,4 @@
-const CACHE = "quranix-v2.50.0-r4";
+const CACHE = "quranix-v2.51.3-r1";
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -31,7 +31,6 @@ const LAZY_ASSETS = [
 
 // Precached when the service worker installs.
 const CORE_ASSETS = [
-  './assets/images/hero-offline-download.webp',
   './assets/images/quranix-brand-hero.webp',
   './',
   './index.html',
@@ -42,6 +41,7 @@ const CORE_ASSETS = [
   './themes.json',
   './src/styles/tokens.css',
   './src/styles/base.css',
+  './src/styles/scrollbar.css',
   './src/prayer-calendar/prayer-tools.css',
   './src/styles/base-surfaces.css',
   './src/styles/base-search.css',
@@ -158,6 +158,7 @@ const CORE_ASSETS = [
   './src/core/pwa.js',
   './src/library/library.js',
   './src/ui/more-menu.js',
+  './src/ui/scrollbar.js',
   './src/library/cloud-sync.js',
   './src/core/app-init.js',
   './src/study/doqx.js',
