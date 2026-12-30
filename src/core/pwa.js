@@ -626,6 +626,138 @@ window.qxAppBadge = (function(){
     return '<div class="pp-header"><h3>এপ আপডেট</h3><button type="button" class="pp-close" aria-label="বন্ধ করুন"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div>';
   }
 
+  // Early Access: a hidden card, opened by tapping the version line 7 times.
+  var QX_DEV_KEY = 'qxDevCard';
+  var QX_EARLY_BACKUP = 'quranix-backup-early';
+  var qxVersionTaps = 0, qxLastTap = 0;
+
+  function qxEarlySupported(){
+    return !qxIsNativeAndroidApp() && 'serviceWorker' in navigator && !!window.caches && location.protocol !== 'file:';
+  }
+  function qxDevOpen(){ try { return localStorage.getItem(QX_DEV_KEY) === '1'; } catch(error) { return false; } }
+  function qxSetDevOpen(open){ try { localStorage.setItem(QX_DEV_KEY, open ? '1' : '0'); } catch(error) {} }
+
+  // cloud-sync.js reads this flag and pauses Drive uploads.
+  function qxSetEarlyFlag(on){ try { localStorage.setItem('qxEarlyOn', on ? '1' : '0'); } catch(error) {} }
+
+  async function qxEarlyMessage(type, on, onProgress){
+    var registration = await window.qxEnsureServiceWorkerRegistration();
+    var worker = navigator.serviceWorker.controller || (registration && registration.active);
+    if (!worker) throw new Error('অ্যাপ একবার বন্ধ করে আবার খুলুন।');
+    return new Promise(function(resolve, reject){
+      var channel = new MessageChannel();
+      var timer;
+      // The limit counts silence only; every progress message restarts it.
+      function arm(){
+        clearTimeout(timer);
+        timer = setTimeout(function(){ reject(new Error('সাড়া পাওয়া যায়নি। নেট দেখুন বা আগে অ্যাপ আপডেট করুন।')); }, 60000);
+      }
+      arm();
+      channel.port1.onmessage = function(event){
+        if (event.data && event.data.type === 'progress') {
+          arm();
+          if (onProgress) onProgress(event.data.percent);
+          return;
+        }
+        clearTimeout(timer);
+        if (event.data && event.data.ok) { qxSetEarlyFlag(event.data.on); resolve(event.data); }
+        else reject(new Error((event.data && event.data.error) || 'Early Access কাজ করেনি।'));
+      };
+      worker.postMessage({ type: type, on: on }, [channel.port2]);
+    });
+  }
+
+  // Kept outside the early caches so that turning Early Access off keeps it.
+  async function qxSaveEarlyBackup(){
+    if (typeof window.qxGetBackupJson !== 'function') throw new Error('Backup তৈরি করা যায়নি, তাই চালু করা হয়নি।');
+    var cache = await caches.open(QX_EARLY_BACKUP);
+    var last = await cache.match('./__early_backup__');
+    var data = window.qxGetBackupJson();
+    // Keep the two latest copies, so turning on again cannot erase the only good one.
+    if (last) await cache.put('./__early_backup_old__', last);
+    await cache.put('./__early_backup__', new Response(data));
+  }
+
+  async function qxDownloadEarlyBackup(){
+    var cache = await caches.open(QX_EARLY_BACKUP);
+    var copies = [['./__early_backup__', 'quranix-before-early.json'], ['./__early_backup_old__', 'quranix-before-early-old.json']];
+    for (const [key, name] of copies) {
+      const saved = await cache.match(key);
+      if (!saved) continue;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await saved.blob());
+      link.download = name;
+      link.click();
+      setTimeout(function(){ URL.revokeObjectURL(link.href); }, 1000);
+    }
+  }
+
+  function qxRenderDevCard(){
+    var host = document.querySelector('#gridPopupBox .qx-app-update');
+    if (!host || !qxEarlySupported() || !qxDevOpen()) return;
+    var card = document.createElement('div');
+    card.className = 'qx-app-update-summary qx-dev-card';
+    card.innerHTML = '<b>Developer</b><span class="qx-dev-running">চলছে: v' + appVersion() + ' · Stable</span>'
+      + '<label class="qx-dev-row"><b>Early Access</b><input type="checkbox" role="switch" class="qx-dev-switch"></label>'
+      + '<p class="qx-app-update-status" aria-live="polite">পরীক্ষামূলক সংস্করণ। বাগ থাকতে পারে।</p>'
+      + '<div class="qx-app-update-actions"><button type="button" class="qx-app-update-later qx-dev-backup" hidden>Backup নামান</button>'
+      + '<button type="button" class="qx-app-update-later qx-dev-hide">লুকাও</button></div>';
+    host.appendChild(card);
+    var running = card.querySelector('.qx-dev-running');
+    var toggle = card.querySelector('.qx-dev-switch');
+    var note = card.querySelector('.qx-app-update-status');
+    var backup = card.querySelector('.qx-dev-backup');
+
+    function show(state){
+      toggle.checked = !!state.on;
+      running.textContent = 'চলছে: v' + (state.version || appVersion()) + (state.version ? ' · Early' : ' · Stable');
+      if (state.broken) note.textContent = 'Early সংস্করণ ঠিকমতো খোলেনি, তাই Stable চলছে।';
+      else if (state.pending) note.textContent = 'v' + state.pending + ' তৈরি · পরের বার খুললে চালু হবে।';
+      else if (state.on) note.textContent = 'চালুর আগে আপনার ডেটার backup রাখা হয়েছে।';
+    }
+    caches.has(QX_EARLY_BACKUP).then(function(has){ backup.hidden = !has; });
+    qxEarlyMessage('QX_EARLY_STATUS').then(show).catch(function(error){ note.textContent = error.message; });
+
+    toggle.addEventListener('change', async function(){
+      var on = toggle.checked;
+      toggle.disabled = true;
+      note.textContent = on ? 'Backup নিয়ে early ফাইল নামানো হচ্ছে…' : 'Stable-এ ফেরা হচ্ছে…';
+      try {
+        if (on) { await qxSaveEarlyBackup(); backup.hidden = false; }
+        if (on) qxSetEarlyFlag(true);
+        var state = await qxEarlyMessage('QX_EARLY_SET', on, function(percent){ note.textContent = 'early ফাইল নামানো হচ্ছে · ' + percent + '%'; });
+        if (!on) { location.reload(); return; }
+        show(state);
+        if (!state.pending && !state.version) note.textContent = 'নতুন early সংস্করণ এখনো নেই।';
+      } catch(error) {
+        note.textContent = error.message;
+        qxEarlyMessage('QX_EARLY_STATUS').then(function(state){ toggle.checked = !!state.on; }).catch(function(){ toggle.checked = !on; });
+      }
+      toggle.disabled = false;
+    });
+    backup.addEventListener('click', qxDownloadEarlyBackup);
+    card.querySelector('.qx-dev-hide').addEventListener('click', function(){ qxSetDevOpen(false); card.remove(); });
+  }
+
+  function qxCountVersionTap(){
+    var now = Date.now();
+    qxVersionTaps = now - qxLastTap < 2000 ? qxVersionTaps + 1 : 1;
+    qxLastTap = now;
+    if (qxVersionTaps >= 7 && qxEarlySupported() && !qxDevOpen()) { qxSetDevOpen(true); qxRenderDevCard(); }
+  }
+
+  // Tells the worker that this page started, then looks for a newer early build.
+  if (qxEarlySupported()) {
+    window.addEventListener('load', function(){
+      setTimeout(function(){
+        var controller = navigator.serviceWorker.controller;
+        if (!controller) return;
+        if (typeof window.qxGetBackupJson === 'function') controller.postMessage({ type: 'QX_EARLY_BOOT_OK' });
+        controller.postMessage({ type: 'QX_EARLY_CHECK' });
+      }, 1000);
+    });
+  }
+
   function openAppUpdatePopup(){
     var overlay = document.getElementById('gridPopupOverlay');
     var box = document.getElementById('gridPopupBox');
@@ -644,10 +776,10 @@ window.qxAppBadge = (function(){
     box.innerHTML = updatePopupHeader()
       + '<div class="qx-app-update">'
       + '<div class="qx-app-update-summary"><b>' + (available ? 'নতুন আপডেট পাওয়া গেছে' : (known ? 'সর্বশেষ সংস্করণ' : 'আপডেট তথ্য পাওয়া যায়নি')) + '</b>'
-      + '<span id="qxAppUpdateVersion"></span></div>'
+      + '<span id="qxAppUpdateVersion"></span>'
+      + '<button type="button" class="qx-app-update-later qx-app-update-check" id="qxAppUpdateCheck">খুঁজুন</button></div>'
       + '<p class="qx-app-update-status" id="qxAppUpdateStatus" aria-live="polite"></p>'
-      + '<div class="qx-app-update-actions">'
-      + '<button type="button" class="qx-app-update-later" id="qxAppUpdateCheck">আপডেট খুঁজুন</button>'
+      + '<div class="qx-app-update-actions qx-app-update-main-actions"' + (available ? '' : ' hidden') + '>'
       + '<button type="button" class="qx-app-update-later" id="qxAppUpdateLater">এখন না</button>'
       + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && canDownload ? '' : ' disabled') + '><span class="qx-app-update-button-content">' + (androidApk ? 'APK ডাউনলোড করুন' : 'আপডেট করুন') + '</span></button>'
       + '</div>'
@@ -658,12 +790,14 @@ window.qxAppBadge = (function(){
     box.setAttribute('aria-label','এপ আপডেট');
     var versionLabel = document.getElementById('qxAppUpdateVersion');
     if (versionLabel) versionLabel.textContent = version + (androidApk ? ' · Android APK' + (bytes > 0 ? ' · ' + updateSizeLabel(bytes) : '') : ' · ' + updateSizeLabel(bytes));
+    if (versionLabel) versionLabel.addEventListener('click', qxCountVersionTap);
+    qxRenderDevCard();
     var button = document.getElementById('qxAppUpdateNow');
     if (button) button.addEventListener('click', installAppUpdate);
     var checkButton = document.getElementById('qxAppUpdateCheck');
     if (checkButton) checkButton.addEventListener('click', async function(){
       checkButton.disabled = true;
-      checkButton.textContent = 'খোঁজা হচ্ছে…';
+      checkButton.textContent = 'খোঁজা…';
       var status = document.getElementById('qxAppUpdateStatus');
       if (status) status.textContent = 'সর্বশেষ আপডেট খোঁজা হচ্ছে…';
       var registration = appUpdateState.registration;
