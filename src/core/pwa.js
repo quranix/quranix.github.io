@@ -590,12 +590,19 @@ window.qxAppBadge = (function(){
         var waitingWorker=registration&&(registration.waiting||
           (installing&&installing.state==='installed'));
         appUpdateState.available=behind && !waitingWorker && !installing;
-        if(waitingWorker && appUpdateState.currentVersion &&
+        // Declined once: keep the Update button and do not ask again this session.
+        var declinedKey='qx_update_declined_'+published.version, declined=false;
+        try{ declined=!!sessionStorage.getItem(declinedKey); }catch(error){}
+        if(waitingWorker && declined) appUpdateState.available=true;
+        if(waitingWorker && !declined && appUpdateState.currentVersion &&
             !appUpdateState.revisionUpdateInProgress){
           appUpdateState.revisionUpdateInProgress=true;
           qxUpdateAllowed(updateBytes(manifest)).then(function(ok){
             // Declined or waiting for Wi-Fi: show the Update button.
-            if(!ok){ appUpdateState.available=true; setAppUpdateMenu(); return; }
+            if(!ok){
+              try{ sessionStorage.setItem(declinedKey,'1'); }catch(error){}
+              appUpdateState.available=true; setAppUpdateMenu(); return;
+            }
             return applyAppUpdate(registration,manifest,true).then(function(){
               appUpdateState.available=false; setAppUpdateMenu();
               if(typeof window.showToast==='function') window.showToast('আপডেট হয়েছে। অ্যাপ আবার খুললে দেখা যাবে।');
