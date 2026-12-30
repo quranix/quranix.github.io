@@ -283,9 +283,8 @@ function qxBuildAppearancePanel(container) {
   container.appendChild(displayModeSec);
 
   // 1B. Theme selection (local presets + theme catalog)
-  const themeSec = qxAccSection("রং ও থিম", "palette", "অ্যাপের রং ও থিম বদলান");
+  const themeSec = mk("div", "set-sec qx-settings-card");
   const themeGrid = mk("div", "qx-settings-theme-grid");
-  themeSec.appendChild(qxPageHero("themes", "palette", "রং ও থিম", "পছন্দের রঙ বেছে নিন"));
   themeSec.appendChild(themeGrid);
   // All themes come from themes.json; only the currently visible themes are shown here.
   const qxThemeApply = (theme, silent) => window.qxThemeApply(theme, silent);

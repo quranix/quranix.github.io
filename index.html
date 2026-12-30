@@ -665,16 +665,15 @@
     });
   }
 
-  function appLink(){ return location.href.split('#')[0]; }
 
   function onShare(btn){
-    var data = { title: 'Quranix | বাংলা কুরআন', text: 'অর্থসহ বাংলা কুরআন, অডিও ও আরও অনেক কিছু এক অ্যাপে।', url: appLink() };
+    var data = { title: 'Quranix | বাংলা কুরআন', text: 'Quranix | বাংলা কুরআন\nঅনুবাদ • তাফসির • হাদিস • নামাজের সময় • দোয়া', url: 'https://quranix.github.io/' };
     if (navigator.share) {
       navigator.share(data).catch(function(){});
       return;
     }
-    copyText(data.url).then(function(){
-      flashLabel(btn, 'লিংক কপি হয়েছে', ICON_CHECK);
+    copyText(data.text + '\n' + data.url).then(function(){
+      flashLabel(btn, 'লেখা কপি হয়েছে', ICON_CHECK);
     }, function(){
       flashLabel(btn, 'শেয়ার করা যায়নি');
     });

@@ -963,11 +963,6 @@
 
     // ---- NEW MENU ITEMS: toast / share / about / help ----
   function toast(m){ if(typeof showToast==='function') showToast(m); }
-  function shareUrl(){
-    var u=location.href.split('#')[0];
-    var local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    return (/^https?:\/\//.test(u) && !local) ? u : 'https://quranix.github.io/';
-  }
   function fallbackCopy(text,done){
     var ta=document.createElement('textarea');
     ta.value=text; ta.setAttribute('readonly','');
@@ -978,17 +973,18 @@
     if(ok) done(); else toast('লিংক কপি করা যায়নি: '+text);
   }
   function shareApp(){
-    var data={ title:'Quranix | বাংলা কুরআন', text:'Quranix: বাংলা অনুবাদসহ কুরআন পড়ার অ্যাপ।', url:shareUrl() };
+    var data={ title:'Quranix | বাংলা কুরআন', text:'Quranix | বাংলা কুরআন\nঅনুবাদ • তাফসির • হাদিস • নামাজের সময় • দোয়া', url:'https://quranix.github.io/' };
+    var full=data.text+'\n'+data.url;
     var capPlugins = window.Capacitor && window.Capacitor.Plugins;
     if(capPlugins && capPlugins.Share && typeof capPlugins.Share.share === "function"){
       capPlugins.Share.share({ title:data.title, text:data.text, url:data.url, dialogTitle:"Quranix শেয়ার করুন" }).catch(function(){});
       return;
     }
     if(navigator.share){ navigator.share(data).catch(function(){}); return; }
-    var done=function(){ toast('লিংক কপি হয়েছে'); };
+    var done=function(){ toast('লেখা কপি হয়েছে'); };
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(data.url).then(done,function(){ fallbackCopy(data.url,done); });
-    } else fallbackCopy(data.url,done);
+      navigator.clipboard.writeText(full).then(done,function(){ fallbackCopy(full,done); });
+    } else fallbackCopy(full,done);
   }
   function renderAboutPopup(){
     box.innerHTML=head('{{info}} Quranix সম্পর্কে')

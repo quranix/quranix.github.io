@@ -1013,7 +1013,7 @@ function qxIslahSetGoal(done){
   });
 }
 function qxIslahOpenReport(){
-  var periods=[['সাপ্তাহিক',7],['মাসিক',30],['ত্রৈমাসিক',90],['ছয় মাস',182],['বার্ষিক',365]], cur=0;
+  var periods=[['সাপ্তাহিক',7],['মাসিক',30],['ত্রৈমাসিক',90],['ছয় মাস',182]], cur=0;
   qxSheet('রিপোর্ট',function(box,close){
     var tabs=mk('div','qx-trk-tabs'), out=mk('div','qx-islah-report');
     var paint=function(){
