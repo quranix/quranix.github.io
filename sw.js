@@ -1,8 +1,9 @@
-const CACHE = "quranix-v2.49.0-r3";
+const CACHE = "quranix-v2.50.0-r4";
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
 let qxUpdateInProgress = false;
+importScripts('./sw-early.js');
 
 // Cached on first use. Later service worker updates only revalidate copies that are already cached.
 const LAZY_ASSETS = [
@@ -565,5 +566,7 @@ self.addEventListener('fetch', event => {
   // Ignore the query string on navigations (?action=... shortcuts, ?share_*=... share target) so the cached page still opens offline.
   const ignoreSearch = request.mode === 'navigate' || url.pathname.includes('/api/') || url.pathname.includes('quran-data');
   const cacheRequest = ignoreSearch ? new Request(url.origin + url.pathname) : request;
-  event.respondWith(cacheFirst(request, cacheRequest));
+  event.respondWith((async () =>
+    (await qxEarlyRespond(request).catch(() => null)) || cacheFirst(request, cacheRequest)
+  )());
 });
