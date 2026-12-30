@@ -382,7 +382,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 61767
+      "bytes": 61656
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -573,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12011890,
+  "size_bytes": 12011779,
   "manifest_version": 2,
   "platforms": {
     "browser": {

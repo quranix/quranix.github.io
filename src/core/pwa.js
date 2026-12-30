@@ -632,7 +632,7 @@ window.qxAppBadge = (function(){
   var qxVersionTaps = 0, qxLastTap = 0;
 
   function qxEarlySupported(){
-    return !qxIsNativeAndroidApp() && 'serviceWorker' in navigator && !!window.caches && location.protocol !== 'file:';
+    return 'serviceWorker' in navigator && !!window.caches && location.protocol !== 'file:';
   }
   function qxDevOpen(){ try { return localStorage.getItem(QX_DEV_KEY) === '1'; } catch(error) { return false; } }
   function qxSetDevOpen(open){ try { localStorage.setItem(QX_DEV_KEY, open ? '1' : '0'); } catch(error) {} }
@@ -967,7 +967,7 @@ window.qxAppBadge = (function(){
   // Recover first-time Service Worker registration for browser/PWA installs only.
   var qxSwRegistrationPromise = null;
   window.qxEnsureServiceWorkerRegistration = function(){
-    if (qxIsNativeAndroidApp()) return Promise.resolve(null);
+    
     if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:') {
       return Promise.resolve(null);
     }
@@ -986,7 +986,7 @@ window.qxAppBadge = (function(){
   };
 
   // Checking sw.js is tiny; files download only through the network rule.
-  if (!qxIsNativeAndroidApp() && 'serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+  if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', function(){
       navigator.serviceWorker.getRegistration().then(function(existing){
         return existing || navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
