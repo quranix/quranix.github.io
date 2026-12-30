@@ -535,3 +535,5 @@ nav .nav-brand, nav .nav-update, nav .nav-side { display: none; }
   .qx-islah-stat-card > span:last-child { font-size:9px; }
   .qx-islah-gtime { inset:78px 68px; font-size:13px; }
 }
+
+.qx-islah-ring { background:conic-gradient(from 30deg,var(--qx-ring-color) 0deg var(--qx-deg),var(--qx-border) var(--qx-deg) 300deg,transparent 300deg 360deg); }
