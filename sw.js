@@ -2,7 +2,6 @@ const CACHE = "quranix-v2.51.3-r3";
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
-let qxUpdateInProgress = false;
 importScripts('./sw-early.js');
 
 // Cached on first use. Later service worker updates only revalidate copies that are already cached.
@@ -260,22 +259,7 @@ async function previousAppCache() {
   return names.length ? caches.open(names[names.length - 1]) : null;
 }
 
-/* True once this worker controls pages (not waiting). */
-function qxIsActive() {
-  if (self.serviceWorker) return self.serviceWorker.state === 'activated';
-  return !self.registration.waiting;
-}
-
-async function copyCacheEntries(source, target) {
-  const requests = await source.keys();
-  for (const request of requests) {
-    const response = await source.match(request);
-    if (response) await target.put(request, response);
-  }
-}
-
-/* First install of the manual updater: build the core cache and write the marker.
-   Once the marker exists, later versions wait until the user taps the Update button. */
+/* Updates download in the background and go live once every app window is closed. */
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     // A reused CACHE name can point at the currently active offline app.
@@ -289,8 +273,6 @@ self.addEventListener('install', event => {
     }
 
     const previousCache = await previousAppCache();
-    const hasManualUpdater = previousCache && await previousCache.match(UPDATE_SYSTEM_MARKER);
-    if (hasManualUpdater) return;
 
     const cache = await caches.open(CACHE);
     try {
@@ -302,7 +284,8 @@ self.addEventListener('install', event => {
       await syncCachedLazyAssets(cache, previousCache);
       await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
       await cache.put(UPDATE_APPROVED_MARKER, new Response('1'));
-      await self.skipWaiting();
+      // Only a first install takes over at once; an open page keeps its own version.
+      if (!previousCache) await self.skipWaiting();
     } catch (error) {
       await caches.delete(CACHE);
       throw error;
@@ -312,25 +295,14 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    // Do not create an empty CACHE here; it would shadow the approved cache.
-    const cache = (await caches.has(CACHE)) ? await caches.open(CACHE) : null;
-    const updateApproved = cache && await cache.match(UPDATE_APPROVED_MARKER);
-    // A waiting worker may activate merely because the user closed the app.
-    // Keep the previous offline cache until the in-app Update action succeeds.
-    if (updateApproved) await cleanOldCaches();
+    await cleanOldCaches();
     await self.clients.claim();
   })());
 });
 
 async function cacheFirst(request, cacheRequest) {
   const cache = await caches.open(CACHE);
-  let cached = await cache.match(cacheRequest);
-  if (!cached) {
-    // If the new worker auto-activated before the user approved its update,
-    // continue serving the previous app cache without sacrificing offline use.
-    const previous = await previousAppCache();
-    if (previous) cached = await previous.match(cacheRequest);
-  }
+  const cached = await cache.match(cacheRequest);
   if (cached) return cached;
   try {
     const response = await fetch(request);
@@ -374,146 +346,6 @@ self.addEventListener('message', event => {
     if (port) port.postMessage({ version: CACHE.match(/^quranix-(v\d+\.\d+\.\d+)/)?.[1] || '', cacheVersion: CACHE });
     return;
   }
-  if (!event.data || event.data.type !== 'QX_INSTALL_UPDATE') return;
-  const reply = event.ports && event.ports[0];
-  if (qxUpdateInProgress) {
-    if (reply) reply.postMessage({ ok: false, error: 'একটি আপডেট ইতিমধ্যে চলছে। সেটি শেষ হলে আবার চেষ্টা করুন।' });
-    return;
-  }
-  qxUpdateInProgress = true;
-  // Never let a failed update delete the currently active app cache if a
-  // release accidentally reuses its cache name instead of bumping CACHE.
-  let preserveExistingCache = false;
-  event.waitUntil((async () => {
-    try {
-      const cacheNamesBeforeUpdate = await caches.keys();
-      if (cacheNamesBeforeUpdate.includes(CACHE)) {
-        const existingTarget = await caches.open(CACHE);
-        if (await existingTarget.match(UPDATE_SYSTEM_MARKER)) {
-          preserveExistingCache = true;
-          throw new Error('Update cache name matches the active app cache; bump the CACHE version before releasing.');
-        }
-      }
-
-      const files = Array.isArray(event.data.files) ? event.data.files : [];
-      const totalBytes = Math.max(0, Number(event.data.totalBytes) || files.reduce((sum, file) => sum + Math.max(0, Number(file && file.bytes) || 0), 0));
-      if (!files.length) throw new Error('Update file list is empty');
-
-      const manifestUrls = new Set();
-      let manifestBytes = 0;
-      for (const file of files) {
-        const path = typeof file === 'string' ? file : file && file.url;
-        const expectedBytes = typeof file === 'string' ? 0 : Number(file && file.bytes);
-        if (typeof path !== 'string' || !path.trim()) throw new Error('Invalid update path');
-        if (!Number.isSafeInteger(expectedBytes) || expectedBytes <= 0) throw new Error('Invalid expected file size: ' + path);
-        const url = new URL(path, self.registration.scope);
-        if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope) || url.search || url.hash) throw new Error('Update path is outside the app scope');
-        if (manifestUrls.has(url.href)) throw new Error('Duplicate update path: ' + path);
-        manifestUrls.add(url.href);
-        manifestBytes += expectedBytes;
-      }
-      if (totalBytes !== manifestBytes) throw new Error('Update total size does not match file list');
-
-      for (const asset of CORE_ASSETS) {
-        if (asset === './') continue;
-        const requiredUrl = new URL(asset, self.registration.scope).href;
-        if (!manifestUrls.has(requiredUrl)) throw new Error('Update manifest missing core asset: ' + asset);
-      }
-
-      const previousCache = await previousAppCache();
-      if (!previousCache || !(await previousCache.match(UPDATE_SYSTEM_MARKER))) {
-        throw new Error('Previous app cache is unavailable');
-      }
-
-      const cache = await caches.open(CACHE);
-      await copyCacheEntries(previousCache, cache);
-      await syncCachedLazyAssets(cache, previousCache);
-
-      const updated = new Set();
-      let completedBytes = 0;
-      for (let index = 0; index < files.length; index++) {
-        const file = files[index];
-        const path = typeof file === 'string' ? file : file && file.url;
-        const expectedBytes = Math.max(0, Number(file && file.bytes) || 0);
-        if (typeof path !== 'string' || !path.trim()) throw new Error('Invalid update path');
-        const url = new URL(path, self.registration.scope);
-        if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope) || url.search || url.hash) throw new Error('Update path is outside the app scope');
-        if (updated.has(url.href)) continue;
-        updated.add(url.href);
-
-        const response = await fetch(new Request(url.href, { cache: 'no-store' }));
-        if (!response || !response.ok) throw new Error('Could not download ' + path);
-        // In browsers without a readable response stream, arrayBuffer() is the
-        // only fallback. Reject a clearly oversized identity response before
-        // allocating that buffer; compressed Content-Length is not comparable
-        // to the decoded manifest byte count.
-        const contentEncoding = response.headers.get('content-encoding');
-        const declaredLength = Number(response.headers.get('content-length'));
-        if ((!contentEncoding || contentEncoding.toLowerCase() === 'identity') &&
-            Number.isSafeInteger(declaredLength) && declaredLength > expectedBytes) {
-          throw new Error('Downloaded file exceeds manifest size: ' + path);
-        }
-        const headers = new Headers(response.headers);
-        headers.delete('content-length');
-        headers.delete('content-encoding');
-        headers.delete('transfer-encoding');
-        const chunks = [];
-        let fileBytes = 0;
-        if (response.body && typeof response.body.getReader === 'function') {
-          const reader = response.body.getReader();
-          while (true) {
-            const part = await reader.read();
-            if (part.done) break;
-            fileBytes += part.value.byteLength;
-            if (fileBytes > expectedBytes) {
-              try { await reader.cancel(); } catch (cancelError) {}
-              throw new Error('Downloaded file exceeds manifest size: ' + path);
-            }
-            chunks.push(part.value);
-            if (reply) reply.postMessage({
-              type: 'progress',
-              loaded: completedBytes + (expectedBytes > 0 ? Math.min(fileBytes, expectedBytes) : fileBytes),
-              totalBytes: totalBytes,
-              fileIndex: index + 1,
-              fileCount: files.length,
-              path: path
-            });
-          }
-        } else {
-          const buffer = await response.arrayBuffer();
-          chunks.push(buffer);
-          fileBytes = buffer.byteLength;
-        }
-        if (fileBytes !== expectedBytes) {
-          throw new Error('File size mismatch for ' + path + ': expected ' + expectedBytes + ' bytes, received ' + fileBytes);
-        }
-        const storedResponse = new Response(new Blob(chunks, { type: headers.get('content-type') || 'application/octet-stream' }), {
-          status: response.status,
-          statusText: response.statusText,
-          headers: headers
-        });
-        await cache.put(url.href, storedResponse);
-        if (url.pathname.endsWith('/index.html')) {
-          const rootResponse = await cache.match(url.href);
-          if (rootResponse) await cache.put(new URL('./', self.registration.scope).href, rootResponse.clone());
-        }
-        completedBytes += expectedBytes > 0 ? expectedBytes : fileBytes;
-        if (reply) reply.postMessage({ type: 'progress', loaded: completedBytes, totalBytes: totalBytes, fileIndex: index + 1, fileCount: files.length, path: path });
-      }
-
-      await cache.put(UPDATE_SYSTEM_MARKER, new Response('1'));
-      await cache.put(UPDATE_APPROVED_MARKER, new Response('1'));
-      if (qxIsActive()) await cleanOldCaches();
-      else await self.skipWaiting();
-      if (reply) reply.postMessage({ ok: true, count: updated.size });
-    } catch (error) {
-      if (!preserveExistingCache) await caches.delete(CACHE);
-      console.warn('[Quranix SW] App update failed', error);
-      if (reply) reply.postMessage({ ok: false, error: error && error.message ? error.message : 'Update failed' });
-    } finally {
-      qxUpdateInProgress = false;
-    }
-  })());
 });
 
 self.addEventListener('fetch', event => {
