@@ -202,7 +202,7 @@
     },
     {
       "url": "./src/library/cloud-sync.js",
-      "bytes": 28314
+      "bytes": 28585
     },
     {
       "url": "./src/ui/dialogs.js",
@@ -250,7 +250,7 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 27345
+      "bytes": 28323
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -378,7 +378,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 53863
+      "bytes": 61341
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -590,7 +590,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23476
+      "bytes": 23584
     },
     {
       "url": "./themes.json",
@@ -605,7 +605,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12228203,
+  "size_bytes": 12237038,
   "manifest_version": 2,
   "platforms": {
     "browser": {
@@ -626,5 +626,5 @@
       "sha256": null
     }
   },
-  "app_version": "2.49.0"
+  "app_version": "2.50.0"
 }

@@ -176,6 +176,7 @@ The earlier 33-feature report undercounted the app. The expanded 44-feature repo
 | Date | Version | ধরন | কী বদলেছে | FEATURE | PATCH |
 |---|---|---|---|---:|---:|
 | 2026-12-29 | `v2.49.0` | Baseline | অডিট থেকে শুরু; আগের PATCH history **UNKNOWN** | 49 | 0 |
+| 2026-12-30 | `v2.50.0` | Feature | Early Access (PWA) | 50 | 0 |
 
 - Main feature যোগ হলে: **FEATURE +1**, PATCH অপরিবর্তিত।
 - User-visible fix/correction হলে: **PATCH +1**, FEATURE অপরিবর্তিত।

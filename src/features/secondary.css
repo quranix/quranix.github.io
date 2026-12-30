@@ -111,6 +111,57 @@ nav .nav-update.qx-has-update b::after {
   background: var(--qx-card-bg);
 }
 
+.qx-app-update-summary:not(.qx-dev-card) {
+  position: relative;
+  padding-right: 96px;
+}
+
+.qx-app-update-check {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+
+.qx-dev-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0;
+  cursor: pointer;
+}
+
+.qx-dev-switch {
+  appearance: none;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border-radius: 13px;
+  background: var(--qx-border);
+  cursor: pointer;
+}
+
+.qx-dev-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+}
+
+.qx-dev-switch:checked {
+  background: var(--qx-main-color);
+}
+
+.qx-dev-switch:checked::after {
+  left: 23px;
+}
+
 .qx-app-update-summary b {
   font-size: var(--qx-fs-md);
 }
@@ -124,6 +175,18 @@ nav .nav-update.qx-has-update b::after {
 .qx-app-update-status {
   min-height: 1.2em;
   margin: 0;
+}
+
+.qx-app-update-status:empty {
+  display: none;
+}
+
+.qx-app-update-main-actions > button {
+  flex: 1;
+}
+
+.qx-app-update-actions[hidden] {
+  display: none;
 }
 
 .qx-app-update-actions {
