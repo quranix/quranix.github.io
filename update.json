@@ -558,7 +558,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 14481
+      "bytes": 14367
     },
     {
       "url": "./themes.json",
@@ -573,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12025994,
+  "size_bytes": 12025880,
   "manifest_version": 2,
   "platforms": {
     "browser": {
