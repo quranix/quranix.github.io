@@ -58,18 +58,25 @@
     return n;
   }
   // opts: kind('confirm'|'alert'|'prompt'), title, message, okLabel, cancelLabel, danger, defaultValue, placeholder, done(result)
+  var dialogId = 0;
   function openDialog(opts){
+    var previousFocus = document.activeElement;
+    var id = ++dialogId;
     var ov = el('div', 'ac-ov'); ov.style.zIndex = '140';
     var box = el('div', 'ac-box');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.setAttribute('tabindex', '-1');
 
     var head = el('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px';
-    var title = el('b', null, opts.title); title.style.fontSize = '16px';
+    var title = el('b', null, opts.title); title.id = 'qx-dialog-title-' + id; title.style.fontSize = '16px';
+    box.setAttribute('aria-labelledby', title.id);
     var x = el('button', 'close-btn'); x.type = 'button'; x.setAttribute('aria-label', 'বন্ধ করুন');
     x.appendChild(el('span', 'ms', 'close'));
     head.appendChild(title); head.appendChild(x);
 
-    var msg = el('div', null, opts.message); msg.style.cssText = 'line-height:1.7;margin:8px 0;white-space:pre-line';
+    var msg = el('div', null, opts.message); msg.id = 'qx-dialog-description-' + id;
+    msg.style.cssText = 'line-height:1.7;margin:8px 0;white-space:pre-line';
+    box.setAttribute('aria-describedby', msg.id);
     box.appendChild(head); box.appendChild(msg);
 
     var input = null;
@@ -112,11 +119,28 @@
       document.removeEventListener('keydown', onKey, true);
       var value = input ? input.value : null;
       try{ ov.remove(); }catch(e){}
+      if(previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function'){
+        try{ previousFocus.focus(); }catch(e){}
+      }
       if(typeof opts.done === 'function') opts.done(opts.kind === 'prompt' ? (ok ? value : null) : ok);
     }
     function onKey(e){
       if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); finish(false); }
       else if(e.key === 'Enter' && input && document.activeElement === input){ e.preventDefault(); finish(true); }
+      else if(e.key === 'Tab'){
+        var items = Array.prototype.slice.call(box.querySelectorAll(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        )).filter(function(item){
+          return item.getAttribute('aria-hidden') !== 'true' && item.getClientRects().length > 0;
+        });
+        if(!items.length){ e.preventDefault(); box.focus(); return; }
+        var first = items[0], last = items[items.length - 1], active = document.activeElement;
+        if(e.shiftKey && (active === first || !box.contains(active))){
+          e.preventDefault(); last.focus();
+        } else if(!e.shiftKey && (active === last || !box.contains(active))){
+          e.preventDefault(); first.focus();
+        }
+      }
     }
     document.addEventListener('keydown', onKey, true);
     ov.addEventListener('click', function(e){ if(e.target === ov) finish(false); });
