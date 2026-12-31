@@ -185,8 +185,8 @@ const CITIES = [
   ["টরন্টো",43.6532,-79.3832],
 ];
 const BD_DIVISION_NAMES = new Set(Object.keys(BD_DISTRICTS));
-const BD_DISTRICT_NAMES = new Set(Object.values(BD_DISTRICTS).flat().map(d => d[0]));
-const BD_LOCATION_NAMES = new Set([...BD_DIVISION_NAMES, ...BD_DISTRICT_NAMES]);
+const BD_LOCATION_NAMES = new Set(BD_DIVISION_NAMES);
+Object.values(BD_DISTRICTS).forEach(districts => districts.forEach(d => BD_LOCATION_NAMES.add(d[0])));
 const GENERAL_CITIES = CITIES.filter(c => !BD_LOCATION_NAMES.has(c[0]));
 function qxIsBangladeshPlace(place){
   if(!place) return false;
