@@ -12,7 +12,8 @@
 
 ## বিদ্যমান কাজ—পুনরায় বানাবে না
 
-- Khatam plan তৈরি, day status এবং progress হিসাব আছে; কিন্তু এটি এখন popup-ভিত্তিক এবং পূর্ণ reading-flow নেই।
+- Khatam plan তৈরি, day status, progress হিসাব ও পূর্ণ reading page আছে।
+- ইসলাহর তিন-অংশ progress bar, open arc, stat card এবং নামাজের আলাদা `উন্নত হিসাব সেটিংস` group আছে।
 
 ---
 
@@ -25,7 +26,7 @@
 - Global search-এ বাকি:
   - কুরআন: পারা ও তাফসির; বিষয়ের result চাপলে সঠিক বিষয় পেজে যাওয়া।
   - হাদিস: ৬টি বইয়ের অধ্যায় ও হাদিস (বই online, তাই আগে সিদ্ধান্ত)।
-  - প্রবাসী দেশ/area (UI-09-এ তালিকা হওয়ার পর)।
+  - প্রবাসী দেশ/area।
 - ব্যক্তিগত Tracker completion বা reading data search index-এ ঢোকাবে না।
 - Search result category অনুযায়ী group হয়ে আসবে; result চাপলে সরাসরি সংশ্লিষ্ট জায়গায় যাবে।
 
@@ -35,7 +36,7 @@
 
 **Source:** `src/quran/tafsir.js`, `src/features/secondary.css`
 
-- তাফসির পেজের auto-scroll বাটনে double arrow down-এর বদলে Material `play_arrow`/`pause` দেখাবে।
+- তাফসির পেজের auto-scroll বাটনে দুই তীরই থাকবে (play icon নয়), তবে Material-এর `keyboard_double_arrow_down` icon-এ। Icon-টি বর্তমান font subset-এ নেই।
 
 ### UI-06 — Tracker
 
@@ -55,48 +56,17 @@
 - Completion celebration কেবল incomplete → complete transition-এ হবে। Page reopen/refresh-এ আগের completed state দেখে আবার celebration দেখাবে না; user uncheck করে পুনরায় complete করলে আবার দেখাবে।
 - Tracker statistics bottom sheet নয়, আলাদা page হবে; Tracker header/footer থাকবে। পুরোনো `হ্যাবিট` tab-এর নাম/structure বদলে `ইসলাহ` হবে এবং Islah summary/পরিসংখ্যান সেখানেই থাকবে।
 
-### UI-07 — Khatam Plan reading page
+### UI-07 — Khatam Plan reading page (বাকি অংশ)
+
+**Source:** `src/library/khatam-planner.js`, `src/navigation/navigation.js`, `src/ui/more-menu.js`
 
 - খতম পড়ার পেজে scroll করলে header/footer hide হবে (এখন শুধু সূরা, তাফসির ও হাদিস পড়ায় হয়)।
-**Source:** `src/library/khatam-planner.js`, `src/library/tracker.js`, `src/navigation/navigation.js`, Quran reader integration
+- Menu ও search থেকেও পূর্ণ page খুলবে (এখনো পুরোনো popup খোলে)।
+- এখন শুধু ৭টি day-chip দেখায়। প্ল্যানের সব দিনের (৩০ দিনের overview) responsive grid হবে; আগামী দিনও বাছা যাবে; আজকের chip মাঝখানে এনে highlight হবে।
+- Chip-এ পূর্ণ, আংশিক, মিস, আসছে—চার status রঙে আলাদা হবে (এখন শুধু percentage ring)।
+- Ayah-তে tap করলেও current position ধরা হবে।
 
-- বর্তমান popup-ভিত্তিক Plan view-কে পূর্ণ page করো; Library বা Tracker থেকে খুললেও একই page ও Back behavior থাকবে।
-- ৩০ দিনের overview responsive day-chip grid হবে; প্রতিটি chip-এ বার, তারিখ ও ring/status থাকবে। Status: পূর্ণ, আংশিক, মিস, আসছে—রঙে আলাদা হবে। আজকের chip স্বয়ংক্রিয়ভাবে মাঝখানে এনে highlight করবে।
-- Day chip চাপলে সেই দিনের ayah list দেখাবে। Ayah list default-এ expanded থাকবে; বন্ধ accordion নয়।
-- দিনের নির্ধারিত অংশের শুরু ও শেষ ayah-এ দাগ ও লেখাসহ marker থাকবে; প্রতি সূরায় marker repeat করবে না। এক দিনে একাধিক ছোট সূরা থাকলে reading flow continuous হবে; সূরা বদলালে ছোট surah banner দেখাবে।
-- Scroll position অনুযায়ী sticky header-এ বর্তমান সূরার নাম বদলাবে। Header-এর Statistics button আগের মতো sheet খুলবে।
-- Surah list-এ পাঠিয়ে দেবে না; নির্ধারিত আয়াত Khatam page থেকেই Quran reader-এ open/continue হবে।
-- আগাম পড়া অনুমোদিত। আগাম পড়া সংশ্লিষ্ট দিনের progress ও Tracker-এ যোগ হবে; day assignment/date list বদলাবে না।
-- পিছিয়ে থাকা দিনের অংশ আজকের list-এ সরিয়ে আনবে না। ওই দিনের ring খালি/status নির্দিষ্ট তারিখের হিসাবেই থাকবে।
-- User হাতে day complete tick দিতে পারবে। Manual tick ও automatic reading progress একে অন্যের সঙ্গে conflict করবে না।
-- Read progress সর্বোচ্চ অগ্রসর অবস্থান পর্যন্ত থাকবে; পিছনে scroll করলে ring কমবে না। Audio চললে highlighted ayah current; audio ছাড়া auto-scroll, tap বা হাতে scroll করলে viewport-এর মাঝের ayah current। দিনের শেষ ayah viewport-এর মাঝখানে এলে day complete হবে।
-- User explicit tick না দিলেও app reading position/progress ধরে রাখবে।
-
-**সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
-
-### UI-08 — Islah
-
-**Source:** `src/library/tracker.js`, `src/library/tracker.css`
-
-- Progress bar-এ পরিষ্কার দিন, পদস্খলন, বাকি দিন—তিন অংশ থাকবে। উপরে label ও দিনসংখ্যা; নিচে প্রতিটি রঙের legend ও দিনসংখ্যা। Data না থাকলেও zero label/legend দেখা যাবে।
-- Percentage secondary; day count হবে primary metric।
-- Goal area-তে ring নয়, তিনটি open arc থাকবে: outer red = সর্বোচ্চ, middle teal = লক্ষ্য, inner green = current streak; মাঝখানে live timer।
-- নিচে পাশাপাশি তিন card: লক্ষ্য, সর্বোচ্চ, বর্তমান স্ট্রিক—প্রতিটিতে দিনসংখ্যা ও percentage, icon-সহ।
-- Quick goal chips থাকবে না; cards-এর নিচে সরাসরি `লক্ষ্য ঠিক করুন` button।
-- Header, chart ও cards একই horizontal margin অনুসরণ করবে।
-
-### UI-09 — Prayer settings
-
-**Source:** `src/prayer-calendar/prayer-times.js`, `data/district.js`
-
-- Madhhab/Asr method selector-কে Location group থেকে সরিয়ে `উন্নত হিসাব সেটিংস` group-এ নাও।
-- Location selector-এ Bangladesh division ও general location duplicate হবে না। General list-এ Bangladesh division থাকবে না; সেখানে প্রয়োজনীয় overseas country/area থাকবে। Bangladesh division selector-এ কেবল বাংলাদেশের বিভাগ থাকবে; জেলা/উপজেলা flow অক্ষুণ্ণ থাকবে।
-- `উন্নত হিসাব সেটিংস` Location-এর ভিতরের collapsible subsection নয়; Location-এর সমান্তরালে আলাদা group হবে।
-- লম্বা calculation note page-এ সরাসরি থাকবে না। Karachi calculation method-এর বাম পাশে Info button দাও; click করলে floating popup-এ এই text দেখাবে:
-  > নামাজের সময় করাচি পদ্ধতিতে (ইসলামিক সায়েন্সেস বিশ্ববিদ্যালয়) হিসাব করা হয়। ইন্টারনেট ছাড়াই ডিভাইসেই এই হিসাব সম্পন্ন হয়। স্থানীয় মসজিদের সময়সূচির সঙ্গে কয়েক মিনিটের পার্থক্য হতে পারে। জামাতের সময়ের ক্ষেত্রে মসজিদের সূচিই অনুসরণ করুন।
-- যেসব location/timezone-এ DST প্রযোজ্য নয়, সেখানে DST selector disabled থাকবে। বর্তমান generic DST help text সরাও।
-- DST support নির্ধারণে browser timezone-এর নির্ভরযোগ্য তথ্য ব্যবহার করো; country নাম দেখে অনুমান কোরো না। Manual location-এর ক্ষেত্রে selector-এর আচরণ স্পষ্ট রাখো।
-
+**সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
 
 ### UI-10 — Library information architecture
 
@@ -147,7 +117,7 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
 - `Quranix অ্যাপ` popup-কে full page করো। বিদ্যমান itemগুলো page-এ থাকবে: অফলাইনে পড়ুন, অ্যাপ খুলুন, Quranix সম্পর্কে, উৎস ও তথ্যসূত্র, সমস্যার লগ, গোপনীয়তা নীতি। Small screen-এ list, large screen-এ grid।
 - APK build-এ `অ্যাপ খুলুন` item hide; web build-এ থাকবে।
-- `আপডেট চেক` menu থেকে সরিয়ে Quranix app page-এ রাখো।
+- `আপডেট চেক` menu থেকে সরিয়ে Quranix app page-এ রাখো। শুধু APK-তে দেখাবে (browser/PWA-তে update UI নেই)।
 - `সহযোগিতা করুন` popup-কে full page করো; bKash, Nagad, Rocket, Upay একই row-তে থাকবে (ছোট screen-এ overflow নয়)
 
 ---
@@ -206,10 +176,11 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - [ 19] **EPUB ও আগে পড়া/শোনা:** Import না করে Open, Keep, note prompt, reopen-এ chapter/time restore, Open with (cold start-সহ) থেকে Back-এ file manager, page ছাড়লে audio stop; PWA/APK।
 - [ 20] **Bottom nav/settings:** Nav rounded corners, Light/Dark, center Quran button, Keep screen awake card; PWA/APK।
 - [ 21] **Highlights:** Surah name, Arabic line, color dot/filter, surah order, delete popup, Back, Dark theme ও offline Arabic; PWA/APK।
-- [ 22 ] **Update/download network rules:** Wi-Fi/mobile/unknown network-এর তিন setting; mobile-এ একবার permission; browser/PWA auto update; No বললে update button; APK button।
+- [ 22 ] **Update/download network rules:** Wi-Fi/mobile/unknown network-এর তিন setting; mobile-এ একবার permission; browser/PWA নিজে update হয়, কোনো update button বা popup নেই; APK button।
 - [ 23 ] **Desktop breadcrumb:** Mouse PC-তে ≥900px-এ header breadcrumb আসে, touch tablet-এ আসে না—যাচাই।
 
 ---
 
 **Editor delivery rule:** প্রতিটি UI-xx task শেষ হলে changed files, behavior change, data migration impact এবং test result সংক্ষেপে জানাবে। Browser/device test না করলে PASS লিখবে না।
 - [ 24 ] **Audio float:** drag করা জায়গা page বদলে থাকে, app নতুন করে চালু করলে default; sheet খুললে নিচে থাকে; স্ক্রল চলাকালে গতি pill খোলা থাকে, বন্ধ করলে মিলিয়ে যায়; safe area/rotate; PWA ও APK।
+- [ 25 ] **Islah ও নামাজ সেটিংস:** তিন arc ও timer, তিন stat card, progress bar-এর margin; `উন্নত হিসাব সেটিংস`, করাচি info popup, DST selector; 320px, Light/Dark, PWA ও APK।

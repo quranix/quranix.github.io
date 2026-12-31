@@ -122,15 +122,6 @@ function sunPos(jd){
   const RA = darctan2(dcos(e)*dsin(L), dcos(L))/15;
   return { eqt: q/15 - fixH(RA), decl: darcsin(dsin(e)*dsin(L)) };
 }
-function qxBrowserTimezoneInfo(){
-  try{
-    const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if(!zone) return {zone:"",hasDst:false,known:false};
-    const year=new Date().getFullYear();
-    const offsets=[0,2,4,6,8,10].map(month=>new Date(year,month,15,12).getTimezoneOffset());
-    return {zone:zone,hasDst:new Set(offsets).size>1,known:true};
-  }catch(e){ return {zone:"",hasDst:false,known:false}; }
-}
 function getEffectiveTz(date){
   const baseTz = tzMode === "auto" ? (-date.getTimezoneOffset()/60) : Number(tzMode);
   return baseTz + (tzMode === "auto" ? 0 : (Number(dstAdd) || 0));
@@ -178,7 +169,20 @@ const CITIES = [
   ["মদিনা",24.4672,39.6111],
   ["কলকাতা",22.5726,88.3639],
   ["লন্ডন",51.5072,-0.1276],
-  ["নিউ ইয়র্ক",40.7128,-74.0060]
+  ["নিউ ইয়র্ক",40.7128,-74.0060],
+  ["রিয়াদ",24.7136,46.6753],
+  ["জেদ্দা",21.4858,39.1925],
+  ["দাম্মাম",26.4207,50.0888],
+  ["দুবাই",25.2048,55.2708],
+  ["আবুধাবি",24.4539,54.3773],
+  ["দোহা",25.2854,51.531],
+  ["কুয়েত সিটি",29.3759,47.9774],
+  ["মাস্কাট",23.588,58.3829],
+  ["মানামা",26.2285,50.586],
+  ["কুয়ালালামপুর",3.139,101.6869],
+  ["সিঙ্গাপুর",1.3521,103.8198],
+  ["রোম",41.9028,12.4964],
+  ["টরন্টো",43.6532,-79.3832],
 ];
 const BD_DIVISION_NAMES = new Set(Object.keys(BD_DISTRICTS));
 const GENERAL_CITIES = CITIES.filter(c => !BD_DIVISION_NAMES.has(c[0]));
@@ -826,16 +830,10 @@ function renderPrayer(){
   addOpt(dstSel, "0", "বন্ধ (০ ঘণ্টা)");
   addOpt(dstSel, "1", "চালু (+১ ঘণ্টা)");
   dstSel.value = String(dstAdd);
-  const browserTz=qxBrowserTimezoneInfo();
   dstSel.disabled=tzMode==="auto";
   dstSel.onchange = () => { dstAdd = Number(dstSel.value); lsSet("dstAdd", dstAdd); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   dstLabel.appendChild(dstSel);
-  const dstHelp = mk("small", "note", tzMode==="auto"
-    ? (browserTz.known ? (browserTz.hasDst ? "অটো মোডে ডিভাইসের সময় অঞ্চল ("+browserTz.zone+") অনুসরণ করা হয়; DST থাকলে browser নিজেই সময় সমন্বয় করে।" : "ডিভাইসের সময় অঞ্চল ("+browserTz.zone+")-এ DST নেই; তাই এই নির্বাচন বন্ধ।") : "অটো মোডে ডিভাইসের সময় অঞ্চল অনুসরণ করা হয়; DST browser নিজেই সমন্বয় করে।")
-    : "ম্যানুয়াল UTC offset-এ DST স্বয়ংক্রিয়ভাবে শনাক্ত করা যায় না; প্রয়োজন হলে এখানে +১ ঘণ্টা বেছে নিন।");
-  dstHelp.style.cssText = "display:block;grid-column:1/-1;margin-top:4px;line-height:1.5";
   mRow.appendChild(dstLabel);
-  mRow.appendChild(dstHelp);
 
   settingsCard.appendChild(mRow);
   advanced.appendChild(settingsCard);

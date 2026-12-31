@@ -84,13 +84,8 @@
   filter: brightness(.94) saturate(.8) contrast(.95);
 }
 
-/* PC: hero sits independent, centered like the other page heroes */
+/* PC: hero spans the same width as the dashboard cards */
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
-  .qx-home-hero {
-    max-width: 720px;
-    margin-inline: auto;
-  }
-
   .qx-home-hero-tx b {
     font-size: var(--qx-fs-md);
   }

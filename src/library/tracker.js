@@ -1050,7 +1050,7 @@ function trkPaintIslah(root){
     progressBar.append(cleanBar,lapseBar,remainingBar);
     var legend=mk('div','qx-islah-progress-legend');
     var cleanLabel=mk('span'), lapseLabel=mk('span'), remainingLabel=mk('span');
-    [[cleanLabel,'clean','পরিষ্কার'],[lapseLabel,'lapse','পদস্খলন'],[remainingLabel,'remaining','বাকি']].forEach(function(item){
+    [[cleanLabel,'clean'],[lapseLabel,'lapse'],[remainingLabel,'remaining']].forEach(function(item){
       var dot=mk('i',item[1]);legend.append(dot,item[0]);
     });
     progress.append(progressHead,progressBar,legend);
@@ -1070,7 +1070,7 @@ function trkPaintIslah(root){
       var lapseDays=Object.keys(seen).length, remaining=Math.max(0,Number(iron.goalDays||0)-clean), total=Math.max(1,clean+lapseDays+remaining);
       qxIslahText(progressValue,trkBn(clean)+' / '+trkBn(iron.goalDays)+' দিন');
       [[cleanBar,clean],[lapseBar,lapseDays],[remainingBar,remaining]].forEach(function(item){item[0].style.flexGrow=String(item[1]);});
-      qxIslahText(cleanLabel,trkBn(clean)+' দিন');qxIslahText(lapseLabel,trkBn(lapseDays)+' দিন');qxIslahText(remainingLabel,trkBn(remaining)+' দিন');
+      qxIslahText(cleanLabel,'পরিষ্কার '+trkBn(clean)+' দিন');qxIslahText(lapseLabel,'পদস্খলন '+trkBn(lapseDays)+' দিন');qxIslahText(remainingLabel,'বাকি '+trkBn(remaining)+' দিন');
       progressBar.setAttribute('aria-label','পরিষ্কার '+clean+' দিন, পদস্খলন '+lapseDays+' দিন, বাকি '+remaining+' দিন');
       progressBar.style.setProperty('--qx-islah-total',String(total));
       qxIslahText(days,trkBn(p.d)+' দিন'); qxIslahText(bh,qxIslahPad(p.h)); qxIslahText(bm,qxIslahPad(p.m)); qxIslahText(bs,qxIslahPad(p.s));

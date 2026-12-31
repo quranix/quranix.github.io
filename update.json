@@ -290,7 +290,7 @@
     },
     {
       "url": "./src/home/home-layout.css",
-      "bytes": 2741
+      "bytes": 2661
     },
     {
       "url": "./src/home/home.js",
@@ -326,7 +326,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 35139
+      "bytes": 35331
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -374,7 +374,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 55196
+      "bytes": 54297
     },
     {
       "url": "./src/prayer-calendar/prayer-tools.css",
@@ -382,7 +382,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 61656
+      "bytes": 53428
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -506,7 +506,7 @@
     },
     {
       "url": "./src/library/tracker.js",
-      "bytes": 71450
+      "bytes": 71453
     },
     {
       "url": "./src/core/utils.js",
@@ -573,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12032631,
+  "size_bytes": 12023619,
   "manifest_version": 2,
   "platforms": {
     "browser": {

@@ -578,6 +578,7 @@ function qxAppInstallCard(){
   if(installed) status.appendChild(mk("span", "", "✓ এই ডিভাইসে ইনস্টলড"));
   if(native || (navigator.serviceWorker && navigator.serviceWorker.controller)) status.appendChild(mk("span", "", "অফলাইন সক্রিয়"));
   const version = mk("span", "qx-appcard-version");
+  version.onclick = function(){ if(window.qxTapVersion) window.qxTapVersion(); };
   status.appendChild(version);
   fetch("./update.json").then(function(r){ return r.json(); }).then(function(d){
     if(d.app_version) version.textContent = "v" + d.app_version;
@@ -604,7 +605,9 @@ function renderAppInfo(){
   }));
   // Same-window navigation works in both the PWA and the Android WebView.
   list.appendChild(qxRow("info", "গোপনীয়তা নীতি", "আপনার ডেটা কীভাবে থাকে", function(){ window.location.href = "./privacy.html"; }));
-  list.appendChild(qxRow("system_update", "অ্যাপ আপডেট", "নতুন ভার্সন আছে কিনা দেখুন", popup("app-update")));
+  // Only the Android app has its own update system.
+  if(window.qxIsAndroidApp && window.qxIsAndroidApp())
+    list.appendChild(qxRow("system_update", "অ্যাপ আপডেট", "নতুন ভার্সন আছে কিনা দেখুন", popup("app-update")));
   app.appendChild(list);
   app.appendChild(mk("p", "qx-pf-hint", "Quranix সম্পূর্ণ ফ্রি ও ওপেন সোর্স (GPL-3.0)।"));
 }
