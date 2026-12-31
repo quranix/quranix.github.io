@@ -18,7 +18,7 @@ Where to look. Update this file when files are added, moved or removed.
 | Library, My Space, saved, tracker | `src/library/` |
 | Prayer times, reminders, qibla, dua, tasbih, Hijri | `src/prayer-calendar/` |
 | Navigation, Back button, page header | `src/navigation/` (`restore-page.js`, `nav-height.js`) |
-| Grid menu, popups, picker, search, gestures | `src/ui/` (`donate-page.js`) |
+| Grid menu, popups, picker, search, gestures | `src/ui/` (`app-search.js`, `donate-page.js`) |
 | Settings, themes | `src/settings/` |
 | Hadith, document viewer | `src/study/` |
 | Shared styles and icon classes | `src/styles/`, `src/features/` |
