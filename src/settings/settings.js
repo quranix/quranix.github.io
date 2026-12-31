@@ -734,53 +734,80 @@ function renderFontSettingsPage(host) {
   const ar = mk("div", "qx-font-sample-ar", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ");
   ar.setAttribute("lang", "ar"); ar.setAttribute("dir", "rtl");
   const bn = mk("div", "qx-font-sample-bn", "বিসমিল্লাহির রাহমানির রাহিম — নমুনা লেখা");
-  sample.append(ar, bn); host.appendChild(sample);
+  sample.append(ar, bn);
+  host.appendChild(sample);
+
   const paint = () => {
-    ar.style.fontFamily = appPrefs.arFont; ar.style.fontSize = fs + "px";
-    bn.style.fontFamily = appPrefs.bnFont; bn.style.fontSize = (appPrefs.bnFs || 16) + "px";
+    ar.style.fontFamily = appPrefs.arFont;
+    ar.style.fontSize = fs + "px";
+    bn.style.fontFamily = appPrefs.bnFont;
+    bn.style.fontSize = (appPrefs.bnFs || 16) + "px";
   };
-  const save = () => { lsSet("appPrefs", appPrefs); try { localStorage.setItem("fs", String(fs)); } catch (e) {} applyAppPrefs(); paint(); };
+  const save = () => {
+    lsSet("appPrefs", appPrefs);
+    try { localStorage.setItem("fs", String(fs)); } catch (e) {}
+    document.documentElement.style.setProperty("--qx-fs-ar-base", fs + "px");
+    applyAppPrefs();
+    paint();
+  };
   const group = (label, options, key) => {
     const wrap = mk("section", "qx-font-page-group");
     wrap.appendChild(mk("h3", "qx-font-page-heading", label));
     options.forEach(([value, name]) => {
       const row = qxRow("text_fields", name, "", () => {
-        appPrefs[key] = value; save();
+        appPrefs[key] = value;
+        save();
         wrap.querySelectorAll(".qx-font-option").forEach(item => {
-          const on = item.dataset.value === value;
-          item.classList.toggle("on", on); item.setAttribute("aria-pressed", String(on));
+          const on = item.dataset.value === String(value);
+          item.classList.toggle("on", on);
+          item.setAttribute("aria-pressed", String(on));
           item.querySelector(".qx-row-go").innerHTML = on ? "{{check}}" : "";
         });
       });
-      row.classList.add("qx-settings-card", "qx-font-option"); row.dataset.value = value;
-      const on = appPrefs[key] === value;
-      row.classList.toggle("on", on); row.setAttribute("aria-pressed", String(on));
+      row.classList.add("qx-settings-card", "qx-font-option");
+      row.dataset.value = String(value);
+      const on = String(appPrefs[key]) === String(value);
+      row.classList.toggle("on", on);
+      row.setAttribute("aria-pressed", String(on));
       row.querySelector(".qx-row-go").innerHTML = on ? "{{check}}" : "";
       wrap.appendChild(row);
     });
     host.appendChild(wrap);
   };
+
+  group("অ্যাপের সাইজ", [["lite", "বড়"], ["medium", "মাঝারি"], ["small", "ছোট"]], "uiSize");
   group("আরবি ফন্ট", AR_FONTS, "arFont");
   group("বাংলা ফন্ট", BN_FONTS, "bnFont");
+
   const sizeGroup = mk("section", "qx-font-page-group");
   sizeGroup.appendChild(mk("h3", "qx-font-page-heading", "লেখার আকার"));
-  [["আরবি", "ar"], ["বাংলা", "bn"]].forEach(([label, key]) => {
-    const row = mk("div", "set-row qx-font-page-size");
-    const value = mk("span", "set-label", label);
-    const minus = mk("button", "qx-font-size-btn", "A−"); minus.type = "button";
-    const number = mk("strong", "qx-font-size-value", toBn(key === "ar" ? fs : appPrefs.bnFs || 16));
-    const plus = mk("button", "qx-font-size-btn", "A+"); plus.type = "button";
-    const change = delta => {
-      if (key === "ar") fs = Math.max(20, Math.min(52, fs + delta));
-      else appPrefs.bnFs = Math.max(13, Math.min(24, (appPrefs.bnFs || 16) + delta));
-      number.textContent = toBn(key === "ar" ? fs : appPrefs.bnFs); save();
+  const sizeRow = (label, key, min, max) => {
+    const row = mk("div", "qx-font-page-size");
+    const value = mk("strong", "qx-font-size-value", toBn(key === "ar" ? fs : (appPrefs.bnFs || 16)));
+    const title = mk("span", "set-label", label);
+    const minus = mk("button", "qx-font-size-btn", "A−");
+    const plus = mk("button", "qx-font-size-btn", "A+");
+    minus.type = plus.type = "button";
+    minus.setAttribute("aria-label", label + " কমান");
+    plus.setAttribute("aria-label", label + " বাড়ান");
+    const update = delta => {
+      if (key === "ar") fs = Math.max(min, Math.min(max, fs + delta));
+      else appPrefs.bnFs = Math.max(min, Math.min(max, (appPrefs.bnFs || 16) + delta));
+      value.textContent = toBn(key === "ar" ? fs : appPrefs.bnFs);
+      save();
     };
-    minus.onclick = () => change(-1); plus.onclick = () => change(1);
-    row.append(value, minus, number, plus); sizeGroup.appendChild(row);
-  });
-  host.appendChild(sizeGroup); paint();
+    minus.onclick = () => update(-1);
+    plus.onclick = () => update(1);
+    row.append(title, minus, value, plus);
+    return row;
+  };
+  sizeGroup.append(
+    sizeRow("আরবি লেখার আকার", "ar", 20, 52),
+    sizeRow("বাংলা লেখার আকার", "bn", 13, 24)
+  );
+  host.appendChild(sizeGroup);
+  paint();
 }
-
 function renderSettingsSubPage(sub, host) {
   if (sub === "help") return openHelpModal(false, host);
   if (sub === "font") return renderFontSettingsPage(host);
@@ -830,12 +857,20 @@ function renderSettingsPage() {
   const editionName = QX_EDITIONS.find(item => item[0] === (currentEdition || "bn.bengali"))?.[1] || "";
   const tafsirName = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(item => String(item[0]) === String(tafsirId))?.[1] || "";
   const reciterName = typeof getReciterName === "function" ? getReciterName(currentReciter) : "";
-  const fontLink = qxRow("format_size", "ফন্ট কাস্টমাইজেশন", "আরবি ও বাংলা ফন্ট", () => openSettingsModal("font"));
+  const arabicFontName = AR_FONTS.find(item => item[0] === appPrefs.arFont)?.[1] || AR_FONTS[0][1];
+  const bengaliFontName = BN_FONTS.find(item => item[0] === appPrefs.bnFont)?.[1] || BN_FONTS[0][1];
+  const savedTheme = lsGet("qx_theme_config", null);
+  const themeName = savedTheme && (savedTheme.name_bn || savedTheme.name) || (savedTheme && savedTheme.id === "default" ? "Quranix" : "ডিফল্ট থিম");
+  const displayNames = { light: "Light", dark: "Dark", system: "System" };
+  const displayName = displayNames[window.qxGetDisplayMode()] || "System";
+  const gestureCount = QX_GESTURES.filter(item => qxGestureOn(item.id)).length;
+  const gestureSummary = gestureCount + "/" + QX_GESTURES.length + " জেসচার চালু · " + (appPrefs.reducedMotion ? "অ্যানিমেশন কম" : "স্বাভাবিক অ্যানিমেশন");
+  const fontLink = qxRow("format_size", "ফন্ট কাস্টমাইজেশন", arabicFontName + " · " + bengaliFontName, () => openSettingsModal("font"));
   const audioLink = qxRow("headphones", "অডিও", reciterName, () => openSettingsItem("audio"));
   const tafsirLink = qxRow("auto_stories", "তাফসির", tafsirName, () => openSettingsItem("tafsir"));
   const translationLink = qxRow("translate", "অনুবাদ", editionName, () => openSettingsItem("translation"));
-  const appearanceLink = qxRow("palette", "রং ও থিম", "থিম ও ডিসপ্লে মোড", () => openSettingsItem("appearance"));
-  const gestureLink = qxRow("swipe_right", "জেসচার ও অ্যানিমেশন", "জেসচার ও অ্যানিমেশন চালু বা বন্ধ করুন", () => openSettingsItem("gestures"));
+  const appearanceLink = qxRow("palette", "রং ও থিম", themeName + " · " + displayName, () => openSettingsItem("appearance"));
+  const gestureLink = qxRow("swipe_right", "জেসচার ও অ্যানিমেশন", gestureSummary, () => openSettingsItem("gestures"));
   [fontLink, audioLink, tafsirLink, translationLink, appearanceLink, gestureLink].forEach(link => link.classList.add("qx-settings-card"));
   settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink, appearanceLink, gestureLink);
   body.appendChild(settingsLinks);
