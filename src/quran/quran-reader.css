@@ -1005,13 +1005,14 @@ body.ww-on .ayah .ar .ww-word {
 }
 
 .surah-item .ar-name {
-  flex: 0 0 auto;
+  flex: 0 1 34%;
+  min-width: 0;
   max-width: 34%;
   overflow-wrap: anywhere;
   text-align: right;
   font-size: calc(22px * var(--qx-scale));
   line-height: 1.5;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 body.inside-page .ayah .ar {
