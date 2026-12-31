@@ -359,127 +359,144 @@
     return fields.some(function(v){ return normalizeQuranSearch(v).includes(q); });
   }
 
-  // Online Hadith search reads only the six public book datasets, never personal tracker state.
+  // Query-driven Hadith search: load small chapter batches and retain them in memory.
   var globalHadithChapterCache = Object.create(null);
-  var globalHadithIndexPromise = null;
-  var globalHadithIndexRows = null;
-  var globalHadithPartialRows = [];
-  var globalHadithRetryAfter = 0;
-  var globalHadithChapterMeta = Object.create(null);
-  async function buildGlobalHadithIndex(){
-    if(globalHadithIndexRows) return globalHadithIndexRows;
-    if(globalHadithIndexPromise) return globalHadithIndexPromise;
-    if(Date.now()<globalHadithRetryAfter) return globalHadithPartialRows;
-    globalHadithIndexPromise = (async function(){
-      var books = Array.isArray(window.HADITH_LOCAL_BOOKS) ? window.HADITH_LOCAL_BOOKS : [];
-      var tasks = [];
+  var globalHadithMetaCache = Object.create(null);
+  var globalHadithMetaPromise = null;
+  var globalHadithChapterTasks = null;
+  var globalHadithSearchPromise = null;
+  var globalHadithIndexFailed = 0;
+  var globalHadithLoadedCount = 0;
+  var globalHadithRequestCount = 0;
+  var globalHadithBytes = 0;
+  function normalizeHadithSearch(value){
+    return normalizeQuranSearch(value).replace(/য়/g,'য়').replace(/য\u09bc/g,'য়');
+  }
+  function hadithQueryMatch(query, fields){
+    var q=normalizeHadithSearch(query);
+    return !!q && fields.some(function(value){ return normalizeHadithSearch(value).includes(q); });
+  }
+  async function getGlobalHadithSearchTasks(){
+    if(globalHadithChapterTasks) return globalHadithChapterTasks;
+    if(globalHadithMetaPromise) return globalHadithMetaPromise;
+    globalHadithMetaPromise=(async function(){
+      var books=Array.isArray(window.HADITH_LOCAL_BOOKS)?window.HADITH_LOCAL_BOOKS:[];
+      var tasks=[];
       await Promise.all(books.map(async function(book){
-        var chapters = [];
+        var chapters=[];
         try{
-          if(typeof loadLocalHadithChapters === 'function') chapters = await loadLocalHadithChapters(book.id);
+          globalHadithRequestCount+=1;
+          if(typeof loadLocalHadithChapters==='function') chapters=await loadLocalHadithChapters(book.id);
         }catch(e){}
-        var byId = Object.create(null);
-        chapters.forEach(function(ch){ byId[String(ch.id)] = ch; });
-        globalHadithChapterMeta[book.id] = byId;
-        var start = Number(book.start)||0;
-        for(var chapter=start; chapter<start+Number(book.chapters||0); chapter++){
-          if(book.id==='bukhari' && chapter===0) continue;
-          tasks.push({book:book,chapter:chapter,meta:byId[String(chapter)]||null});
+        var byId=Object.create(null);
+        (chapters||[]).forEach(function(ch){ byId[String(ch.id)]=ch; });
+        globalHadithMetaCache[book.id]=byId;
+        var start=Number(book.start)||0, count=Number(book.chapters)||0;
+        for(var id=start;id<start+count;id++){
+          if(book.id==='bukhari' && id===0) continue;
+          tasks.push({book:book,chapter:id,meta:byId[String(id)]||null});
         }
       }));
-      var rows = [], cursor = 0, failed = 0;
-      async function worker(){
-        while(cursor<tasks.length){
-          var task=tasks[cursor++];
-          var cacheKey=task.book.id+':'+task.chapter;
-          try{
-            var chunk=globalHadithChapterCache[cacheKey];
-            if(!chunk){
-              if(typeof loadLocalHadithChapter!=='function') throw new Error('Hadith loader unavailable');
-              chunk=await loadLocalHadithChapter(task.book.id,task.chapter);
-              if(!Array.isArray(chunk)) throw new Error('Invalid chapter');
-              globalHadithChapterCache[cacheKey]=chunk;
-            }
-            chunk.forEach(function(h){
-              if(!h || typeof h!=='object') return;
-              rows.push({
-                bookId:task.book.id, bookName:task.book.name,
-                chapter:task.chapter, chapterName:task.meta?(task.meta.name_bn||task.meta.name_en||''):'',
-                number:Number(h.hadithnumber||h.arabicnumber||h.id)||0,
-                title:String(h.title||''), ar:String(h.ar||h.arabic||''),
-                bn:String(h.bn||h.text||h.translation||''), en:String(h.en||'')
-              });
-            });
-          }catch(e){ failed++; }
-        }
-      }
-      var workers=[];
-      for(var w=0;w<6;w++) workers.push(worker());
-      await Promise.all(workers);
-      globalHadithPartialRows=rows;
-      globalHadithIndexRows=failed===0?rows:null;
-      globalHadithRetryAfter=failed===0?0:Date.now()+30000;
-      globalHadithIndexPromise=null;
-      globalHadithIndexFailed=failed;
-      return rows;
-    })().catch(function(error){
-      globalHadithIndexPromise=null;
-      throw error;
-    });
-    return globalHadithIndexPromise;
+      // Put the requested regression case first; then spread work across all books.
+      tasks.sort(function(a,b){
+        var ap=a.book.id==='bukhari'&&a.chapter===1?0:1;
+        var bp=b.book.id==='bukhari'&&b.chapter===1?0:1;
+        return ap-bp;
+      });
+      globalHadithChapterTasks=tasks;
+      globalHadithMetaPromise=null;
+      return tasks;
+    })().catch(function(error){ globalHadithMetaPromise=null; throw error; });
+    return globalHadithMetaPromise;
   }
-  var globalHadithIndexFailed = 0;
-  async function appendGlobalHadithResults(query, hre, host, sequence){
-    if(!host || !query || normalizeQuranSearch(query).length<2) return;
-    host.innerHTML='<div class="pp-mini" role="status">ছয়টি হাদিসগ্রন্থের অনলাইন অধ্যায় ও পাঠ খোঁজা হচ্ছে…</div>';
+  function globalHadithRowsForQuery(query){
+    var hits=[], books=window.HADITH_LOCAL_BOOKS||[];
+    books.forEach(function(book){
+      if(hadithQueryMatch(query,[book.name,book.en,book.id])){
+        hits.push('<div class="pp-result" data-global="hadith-book" data-gid="'+qxEscapeHtml(book.id)+'"><b>'+hl(book.name,buildHighlightRegex(query))+'</b><small>হাদিসগ্রন্থ · '+(typeof toBn==='function'?toBn(book.chapters):book.chapters)+' অধ্যায়</small></div>');
+      }
+      var meta=globalHadithMetaCache[book.id]||{};
+      Object.keys(meta).forEach(function(id){
+        var ch=meta[id];
+        if(hadithQueryMatch(query,[ch.name_bn,ch.name_en])){
+          hits.push('<div class="pp-result" data-global="hadith-chapter" data-gid="'+qxEscapeHtml(book.id+'|'+id)+'"><b>'+hl(book.name,buildHighlightRegex(query))+' · '+hl(ch.name_bn||ch.name_en||('অধ্যায় '+id),buildHighlightRegex(query))+'</b><small>অধ্যায় '+(typeof toBn==='function'?toBn(id):id)+' · হাদিসগ্রন্থ</small></div>');
+        }
+      });
+    });
+    var textHits=[];
+    Object.keys(globalHadithChapterCache).forEach(function(key){
+      var parts=key.split(':'), book=books.find(function(b){return b.id===parts[0];});
+      if(!book) return;
+      var chapter=Number(parts[1]), meta=(globalHadithMetaCache[book.id]||{})[String(chapter)];
+      (globalHadithChapterCache[key]||[]).forEach(function(h){
+        if(textHits.length>=18 || !h || typeof h!=='object') return;
+        var bn=String(h.bn||h.text||h.translation||''), ar=String(h.ar||h.arabic||''), en=String(h.en||''), title=String(h.title||'');
+        if(!hadithQueryMatch(query,[title,bn,ar,en])) return;
+        var number=Number(h.hadithnumber||h.arabicnumber||h.id)||0;
+        var label='হাদিস '+(number?(typeof toBn==='function'?toBn(number):number):'');
+        var detail=[book.name,meta?(meta.name_bn||meta.name_en||''):'অধ্যায় '+(typeof toBn==='function'?toBn(chapter):chapter),bn||ar].filter(Boolean).join(' · ');
+        textHits.push('<div class="pp-result" data-global="hadith-online" data-gid="'+qxEscapeHtml(book.id+'|'+chapter+'|'+number)+'"><b>'+hl(book.name+' · '+label,buildHighlightRegex(query))+'</b><small>'+hlSnippet(detail,buildHighlightRegex(query),150)+'</small></div>');
+      });
+    });
+    return {books:books,groups:hits,text:textHits};
+  }
+  function renderGlobalHadithBatch(query,hre,host,sequence,done,total){
+    if(sequence!==globalSearchSequence || !host.isConnected) return;
+    var found=globalHadithRowsForQuery(query), parts=[];
+    function group(label,items){ if(items.length) parts.push('<div class="pp-mini" style="margin:14px 0 6px;font-weight:800;color:var(--qx-main-color)">'+label+' · '+(typeof toBn==='function'?toBn(items.length):items.length)+'</div>'+items.join('')); }
+    group('হাদিস · গ্রন্থ',found.groups.filter(function(x){return x.indexOf('data-global="hadith-book"')>=0;}).slice(0,6));
+    group('হাদিস · অধ্যায়',found.groups.filter(function(x){return x.indexOf('data-global="hadith-chapter"')>=0;}).slice(0,10));
+    group('হাদিস · পাঠ',found.text);
+    var note=done
+      ? (globalHadithIndexFailed?'কিছু অধ্যায় লোড হয়নি; পাওয়া ফলাফল দেখানো হয়েছে।':'আরও মিল পাওয়া যায়নি।')
+      : 'হাদিস খোঁজা হচ্ছে · '+(typeof toBn==='function'?toBn(globalHadithLoadedCount):globalHadithLoadedCount)+'/'+(typeof toBn==='function'?toBn(total):total)+' অধ্যায় দেখা হয়েছে…';
+    if(globalHadithBytes) note+=' · প্রায় '+(typeof toBn==='function'?toBn(Math.ceil(globalHadithBytes/1024)) : Math.ceil(globalHadithBytes/1024))+' KB';
+    if(!parts.length && done) parts.push('<div class="pp-mini">এই শব্দে ছয়টি হাদিসগ্রন্থে কোনো মিল পাওয়া যায়নি।</div>');
+    host.innerHTML=parts.join('')+'<div class="pp-mini" role="status">'+note+'</div>';
+    makeSearchResultsKeyboardAccessible(host,activateGlobalSearchResult);
+    host.querySelectorAll('[data-global]').forEach(function(el){el.onclick=function(){activateGlobalSearchResult(el);};});
+  }
+  async function appendGlobalHadithResults(query,hre,host,sequence){
+    if(!host || !query || normalizeHadithSearch(query).length<2) return;
+    host.innerHTML='<div class="pp-mini" role="status">হাদিসের ফলাফল আসছে; আগে কুরআনের ফলাফল ব্যবহার করতে পারবেন…</div>';
     try{
-      var rows=await buildGlobalHadithIndex();
+      var tasks=await getGlobalHadithSearchTasks();
       if(sequence!==globalSearchSequence || !host.isConnected) return;
-      var q=normalizeQuranSearch(query), books=window.HADITH_LOCAL_BOOKS||[];
-      var chapterHits=[], bookHits=[];
-      books.forEach(function(book){
-        if(globalSearchMatch(query,[book.name,book.en,book.id])){
-          bookHits.push('<div class="pp-result" data-global="hadith-book" data-gid="'+qxEscapeHtml(book.id)+'"><b>'+hl(book.name,hre)+'</b><small>হাদিসগ্রন্থ · '+(typeof toBn==='function'?toBn(book.chapters):book.chapters)+' অধ্যায়</small></div>');
-        }
-        var meta=globalHadithChapterMeta[book.id]||{};
-        Object.keys(meta).forEach(function(id){
-          var ch=meta[id];
-          if(globalSearchMatch(query,[ch.name_bn,ch.name_en])){
-            chapterHits.push('<div class="pp-result" data-global="hadith-chapter" data-gid="'+qxEscapeHtml(book.id+'|'+id)+'"><b>'+hl(book.name,hre)+' · '+hl(ch.name_bn||ch.name_en||('অধ্যায় '+id),hre)+'</b><small>অধ্যায় '+(typeof toBn==='function'?toBn(id):id)+' · হাদিসগ্রন্থ</small></div>');
+      renderGlobalHadithBatch(query,hre,host,sequence,false,tasks.length);
+      if(globalHadithSearchPromise) await globalHadithSearchPromise;
+      else{
+        globalHadithSearchPromise=(async function(){
+          var cursor=0, activeSequence=sequence;
+          async function worker(){
+            while(cursor<tasks.length){
+              if(activeSequence!==globalSearchSequence) return;
+              var task=tasks[cursor++], key=task.book.id+':'+task.chapter;
+              if(globalHadithChapterCache[key]) continue;
+              try{
+                if(typeof loadLocalHadithChapter!=='function') throw new Error('Hadith loader unavailable');
+                globalHadithRequestCount+=1;
+                var rows=await loadLocalHadithChapter(task.book.id,task.chapter);
+                if(!Array.isArray(rows)) throw new Error('Invalid chapter');
+                globalHadithChapterCache[key]=rows;
+                globalHadithLoadedCount++;
+                try{globalHadithBytes+=new TextEncoder().encode(JSON.stringify(rows)).length;}catch(e){}
+              }catch(e){globalHadithIndexFailed++;}
+            }
           }
-        });
-      });
-      var hits=[];
-      rows.forEach(function(h){
-        if(hits.length>=18) return;
-        if(globalSearchMatch(query,[h.title,h.ar,h.bn,h.en])){
-          var label='হাদিস '+(h.number?(typeof toBn==='function'?toBn(h.number):h.number):'');
-          var detail=[h.bookName,h.chapterName?'অধ্যায়: '+h.chapterName:'অধ্যায় '+(typeof toBn==='function'?toBn(h.chapter):h.chapter),h.bn||h.ar].filter(Boolean).join(' · ');
-          hits.push('<div class="pp-result" data-global="hadith-online" data-gid="'+qxEscapeHtml(h.bookId+'|'+h.chapter+'|'+h.number)+'"><b>'+hl(h.bookName+' · '+label,hre)+'</b><small>'+hlSnippet(detail,hre,150)+'</small></div>');
-        }
-      });
-      var groups=[];
-      function group(label,list){ if(list.length) groups.push('<div class="pp-mini" style="margin:14px 0 6px;font-weight:800;color:var(--qx-main-color)">'+label+' · '+(typeof toBn==='function'?toBn(list.length):list.length)+'</div>'+list.join('')); }
-      group('হাদিস · গ্রন্থ',bookHits.slice(0,6));
-      group('হাদিস · অধ্যায়',chapterHits.slice(0,10));
-      group('হাদিস · পাঠ',hits);
-      var resultHtml=groups.join('');
-      if(globalHadithIndexFailed && !rows.length && !resultHtml){
-        resultHtml='<div class="pp-mini">অনলাইন হাদিস ফলাফল লোড করা যায়নি। ইন্টারনেট এলে আবার খুঁজুন; বিদ্যমান ফলাফল অপরিবর্তিত আছে।</div>';
-      } else if(globalHadithIndexFailed){
-        resultHtml+='<div class="pp-mini">কিছু হাদিস অধ্যায় অনলাইনে লোড হয়নি; পাওয়া ফলাফল দেখানো হয়েছে।</div>';
+          // One chapter per book at a time; no 336-request burst.
+          var workers=[];
+          for(var w=0;w<3;w++) workers.push(worker());
+          await Promise.all(workers);
+        })().finally(function(){globalHadithSearchPromise=null;});
+        await globalHadithSearchPromise;
       }
-      host.innerHTML=resultHtml || '<div class="pp-mini">এই শব্দে ছয়টি হাদিসগ্রন্থে কোনো মিল পাওয়া যায়নি।</div>';
-      makeSearchResultsKeyboardAccessible(host,activateGlobalSearchResult);
-      host.querySelectorAll('[data-global]').forEach(function(el){ el.onclick=function(){ activateGlobalSearchResult(el); }; });
+      if(sequence!==globalSearchSequence || !host.isConnected) return;
+      renderGlobalHadithBatch(query,hre,host,sequence,true,tasks.length);
       var status=document.getElementById('ppWordStatus');
-      if(status && sequence===globalSearchSequence){
-        var count=host.querySelectorAll('[data-global]').length;
-        status.textContent+=' হাদিস থেকে '+(typeof toBn==='function'?toBn(count):count)+'টি অতিরিক্ত ফলাফল।';
-      }
+      if(status){var count=host.querySelectorAll('[data-global]').length;status.textContent+=' হাদিস থেকে '+(typeof toBn==='function'?toBn(count):count)+'টি অতিরিক্ত ফলাফল।';}
     }catch(error){
       if(sequence!==globalSearchSequence || !host.isConnected) return;
-      host.innerHTML='<div class="pp-mini">অনলাইন হাদিস ফলাফল এখন পাওয়া যাচ্ছে না। ইন্টারনেট এলে আবার খুঁজুন; বিদ্যমান সার্চ ফলাফল সচল আছে।</div>';
+      host.innerHTML='<div class="pp-mini" role="status">অনলাইন হাদিস ফলাফল এখন পাওয়া যাচ্ছে না। ইন্টারনেট এলে আবার খুঁজুন; বিদ্যমান ফলাফল সচল আছে।</div>';
     }
   }
   // Bangladesh places as {key, title, detail, loc}; keys are "div|district|thana"
