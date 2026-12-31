@@ -284,5 +284,6 @@ html[data-reduced-motion] .qx-fd.flip b {
 .qx-pt-method-head > span { font-weight:600; }
 .qx-pt-info { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; padding:0; border:1px solid var(--qx-border); border-radius:50%; background:var(--qx-card-bg); color:var(--qx-main-color); cursor:pointer; }
 .qx-pt-info-popup { position:fixed; z-index:1500; top:50%; left:16px; right:16px; width:auto; max-width:360px; margin:auto; padding:16px; transform:translateY(-50%); border:1px solid var(--qx-border); border-radius:14px; background:var(--qx-card-bg); color:var(--qx-text-color); box-shadow:var(--qx-shadow); }
+.qx-pt-info-popup > strong { display:block; margin-bottom:8px; }
 .qx-pt-info-popup p { margin:0; line-height:1.65; }
 .qx-pt-info-close { display:block; margin:12px 0 0 auto; padding:7px 14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-bg); color:var(--qx-text-color); font:inherit; cursor:pointer; }

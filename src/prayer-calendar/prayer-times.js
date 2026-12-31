@@ -165,7 +165,6 @@ const CITIES = [
   ["বরিশাল",22.7010,90.3535],
   ["রংপুর",25.7439,89.2752],
   ["ময়মনসিংহ",24.7471,90.4203],
-  ["কুমিল্লা",23.4607,91.1809],
   ["মক্কা",21.4225,39.8262],
   ["মদিনা",24.4672,39.6111],
   ["কলকাতা",22.5726,88.3639],
@@ -186,7 +185,9 @@ const CITIES = [
   ["টরন্টো",43.6532,-79.3832],
 ];
 const BD_DIVISION_NAMES = new Set(Object.keys(BD_DISTRICTS));
-const GENERAL_CITIES = CITIES.filter(c => !BD_DIVISION_NAMES.has(c[0]));
+const BD_LOCATION_NAMES = new Set(BD_DIVISION_NAMES);
+Object.values(BD_DISTRICTS).forEach(districts => districts.forEach(d => BD_LOCATION_NAMES.add(d[0])));
+const GENERAL_CITIES = CITIES.filter(c => !BD_LOCATION_NAMES.has(c[0]));
 function qxIsBangladeshPlace(place){
   if(!place) return false;
   if(place.div && BD_DISTRICTS[place.div]) return true;
@@ -811,8 +812,8 @@ function renderPrayer(){
     return lb;
   };
   mGrid.appendChild(mkField("mLocName", "স্থানের নাম", "text", loc.n, "যেমন: কুমিল্লা / টোকিও", true));
-  mGrid.appendChild(mkField("mLocLat", "অক্ষাংশ (Latitude)", "number", loc.lat));
-  mGrid.appendChild(mkField("mLocLng", "দ্রাঘিমাংশ (Longitude)", "number", loc.lng));
+  mGrid.appendChild(mkField("mLocLat", "অক্ষাংশ", "number", loc.lat));
+  mGrid.appendChild(mkField("mLocLng", "দ্রাঘিমাংশ", "number", loc.lng));
   const mSave = mk("button", null, "লোকেশন সংরক্ষণ করুন");
   mSave.style.cssText = "margin-top:8px;width:100%;background:var(--qx-main-color);color:var(--qx-on-main);border-color:var(--qx-main-color);font-weight:600;";
   mSave.onclick = () => {
@@ -853,18 +854,22 @@ function renderPrayer(){
   mSel.value = calcMethodKey;
   mSel.onchange = () => { calcMethodKey = mSel.value; lsSet("calcMethod", calcMethodKey); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   const methodHead = mk("div","qx-pt-method-head");
-  methodHead.appendChild(mk("span","","নামাজের হিসাব পদ্ধতি"));
+  const methodTitle = mk("span","","নামাজের হিসাব পদ্ধতি");
   const methodInfo = mk("button","qx-pt-info");
   methodInfo.type="button";methodInfo.setAttribute("aria-label","করাচি পদ্ধতি সম্পর্কে তথ্য");methodInfo.innerHTML=qxIco("info");
   methodInfo.onclick=()=>{
     const existing=settingsCard.querySelector(".qx-pt-info-popup");
     if(existing){existing.remove();return;}
     const popup=mk("div","qx-pt-info-popup");
-    popup.appendChild(mk("p","","নামাজের সময় করাচি পদ্ধতিতে (ইসলামিক সায়েন্সেস বিশ্ববিদ্যালয়) হিসাব করা হয়। ইন্টারনেট ছাড়াই ডিভাইসেই এই হিসাব সম্পন্ন হয়। স্থানীয় মসজিদের সময়সূচির সঙ্গে কয়েক মিনিটের পার্থক্য হতে পারে। জামাতের সময়ের ক্ষেত্রে মসজিদের সূচিই অনুসরণ করুন।"));
+    popup.setAttribute("role","dialog");
+    popup.setAttribute("aria-label","করাচি হিসাব পদ্ধতির তথ্য");
+    popup.appendChild(mk("strong","","করাচি হিসাব পদ্ধতি"));
+    popup.appendChild(mk("p","","ইসলামিক সায়েন্সেস বিশ্ববিদ্যালয়, করাচির পদ্ধতিতে ফজরের হিসাব সূর্যোদয়ের আগে ১৮° এবং এশার হিসাব সূর্যাস্তের পরে ১৮° সূর্য-অবনমন ধরে করা হয়। হিসাব ডিভাইসেই সম্পন্ন হয়; স্থানীয় মসজিদের সময়সূচির সঙ্গে কয়েক মিনিট পার্থক্য হতে পারে। জামাতের সময়ের জন্য স্থানীয় মসজিদের সূচি অনুসরণ করুন।"));
     const closeInfo=mk("button","qx-pt-info-close","বন্ধ");
     closeInfo.type="button";closeInfo.onclick=()=>popup.remove();popup.appendChild(closeInfo);settingsCard.appendChild(popup);
   };
-  if(calcMethodKey==="karachi") methodHead.appendChild(methodInfo);
+  if(calcMethodKey==="karachi") methodHead.append(methodInfo,methodTitle);
+  else methodHead.appendChild(methodTitle);
   mLabel.textContent="";
   mLabel.append(methodHead,mSel);
   mRow.appendChild(mLabel);
