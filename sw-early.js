@@ -78,7 +78,7 @@ function qxEarlyIndex(manifest) {
 async function qxEarlyCheck(report) {
   const state = await qxEarlyRead();
   if (!state || !state.on) return state;
-  const response = await fetch(QX_EARLY_RAW + 'dev/early.json', { cache: 'no-store' });
+  const response = await fetch(QX_EARLY_RAW + 'early/early.json', { cache: 'no-store' });
   if (!response.ok) throw new Error('Early তালিকা পাওয়া যায়নি।');
   const manifest = await response.json();
   if (!/^[0-9a-f]{40}$/.test(manifest.commit) || !/^\d+\.\d+\.\d+$/.test(manifest.version) || !Array.isArray(manifest.files)) {
