@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "7508b044bef1ae942765a5c81609ff149e3ac8a8",
+  "commit": "bffc24497563cb3fda683b07db01da56a6da1cc2",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -44,8 +44,8 @@
     },
     {
       "url": "./src/styles/base.css",
-      "bytes": 10092,
-      "sha256": "7f243eca0e5042dbbf817e3e3c39ba28aaa8238f5a7c36b753292ea4eaf5f69d"
+      "bytes": 10105,
+      "sha256": "297f3ea627c5a7932ae673cb2f06ab6effa205a05c092a492a15bf2c7f303d9c"
     },
     {
       "url": "./src/styles/scrollbar.css",
@@ -414,8 +414,8 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 8751,
-      "sha256": "f1d16a3d051369d9d32f8a8281c821379481b38b82bdc112c0a9d2d631b9887a"
+      "bytes": 8879,
+      "sha256": "ff8a72d16295a60c33f6baa20f78a8dbfee39ff11599fe2b9c0aeff0821cdfe7"
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -524,8 +524,8 @@
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 90774,
-      "sha256": "5a7644cbdd16ec4ab2e890ea9b773eb57d43aebb2b5c7b48dfc9065527a475e4"
+      "bytes": 90589,
+      "sha256": "cdc9557f35585dde6dc0e1b3563db6bd2ee6e84618a42cb3e808d188fe53dbf2"
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",

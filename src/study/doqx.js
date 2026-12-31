@@ -61,7 +61,9 @@ var DOQX_CSS = [
   ".qx-ed-b{font-weight:700}.qx-ed-i{font-style:italic}",
   ".qx-doc-dom-hit{color:inherit;background:rgba(255,213,0,.6);border-radius:2px}",
   ".qx-doc-dom-hit-cur{background:rgba(255,120,0,.75)}",
-  ".qx-doc-panel{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:65%;overflow:auto;overscroll-behavior:contain;padding:10px;background:var(--qx-card-bg,#fff);border-top:1px solid var(--qx-border,#ddd);box-shadow:0 -4px 14px rgba(0,0,0,.18)}",
+  ".qx-doc-library-panels{display:contents}",
+  ".qx-doc-library-panels>.qx-doc-panel{z-index:4}",
+  ".qx-doc-panel{box-sizing:border-box;position:absolute;inset-inline:0;bottom:0;width:100%;max-width:100%;max-height:65%;overflow:auto;overscroll-behavior:contain;padding:10px;background:var(--qx-card-bg,#fff);border-top:1px solid var(--qx-border,#ddd);box-shadow:0 -4px 14px rgba(0,0,0,.18)}",
   ".qx-doc-panel[hidden]{display:none}",
   ".qx-doc-panel-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}",
   ".qx-doc-panel-head strong{flex:1}",
@@ -71,7 +73,8 @@ var DOQX_CSS = [
   ".qx-doc-panel-title{margin:8px 0 6px;font-size:var(--qx-fs-sm,14px);font-weight:600;color:var(--qx-meta-color,#666)}",
   ".qx-doc-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}",
   ".qx-doc-grow{flex:1;justify-content:flex-start;text-align:start}",
-  ".qx-doc-toc>.qx-doc-btn{height:auto;min-height:36px;padding-block:6px;border-color:transparent;background:var(--qx-main-soft,#E6F2F0)}",
+  ".qx-doc-toc>.qx-doc-btn{box-sizing:border-box;width:100%;height:auto;min-height:36px;padding:7px 10px;border:0;border-radius:9px;background:var(--qx-chip-bg,var(--qx-main-soft,#E6F2F0));color:var(--qx-text-color,#222);text-align:start}",
+  ".qx-doc-toc>.qx-doc-btn:hover,.qx-doc-toc>.qx-doc-btn:focus-visible{background:var(--qx-main-soft,#E6F2F0)}",
   ".qx-doc-note{padding:8px 10px;margin-bottom:8px;border:1px solid var(--qx-border,#ddd);border-radius:var(--qx-radius-lg,12px);background:var(--qx-bg,#F5F5F5)}",
   ".qx-doc-note-snippet{margin-bottom:4px;font-style:italic;color:var(--qx-meta-color,#666);font-size:var(--qx-fs-sm,14px)}",
   ".qx-doc-note-snippet[hidden]{display:none}",
@@ -86,9 +89,9 @@ var DOQX_CSS = [
   ".qx-doc-body{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}",
   ".qx-doc-msg{margin:24px 16px;text-align:center;color:var(--qx-meta-color,#666)}",
   ".qx-doc-msg.qx-doc-err{color:var(--qx-danger,#B3261E)}",
-  ".qx-doc-search{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;background:var(--qx-card-bg,#fff);border-bottom:1px solid var(--qx-border,#ddd)}",
+  ".qx-doc-search{box-sizing:border-box;display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;min-width:0;padding:6px 10px;background:var(--qx-card-bg,#fff);border-bottom:1px solid var(--qx-border,#ddd)}",
   ".qx-doc-search[hidden]{display:none}",
-  ".qx-doc-searchinput{flex:1;min-width:8em;height:36px;padding:0 10px;border:1px solid var(--qx-border,#ddd);border-radius:var(--qx-radius-lg,12px);background:var(--qx-bg,#F5F5F5);color:var(--qx-text-color,#222);font:inherit;font-size:var(--qx-fs-sm,14px)}",
+  ".qx-doc-searchinput{box-sizing:border-box;flex:1;min-width:0;width:100%;height:36px;padding:0 10px;border:1px solid var(--qx-border,#ddd);border-radius:var(--qx-radius-lg,12px);background:var(--qx-bg,#F5F5F5);color:var(--qx-text-color,#222);font:inherit;font-size:var(--qx-fs-sm,14px)}",
   ".qx-doc-searchinfo{min-width:5.5em;font-size:var(--qx-fs-sm,14px);color:var(--qx-meta-color,#666);text-align:center}",
   ".qx-doc-scroll{flex:1;min-height:0;overflow:auto;position:relative;background:color-mix(in srgb,var(--qx-text-color,#222) 9%,var(--qx-bg,#F5F5F5));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}",
   ".qx-doc-pages{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px " + PAGE_PAD + "px;min-width:max-content}",
@@ -119,8 +122,8 @@ var DOQX_CSS = [
   ".qx-md blockquote>:last-child{margin-bottom:0}",
   ".qx-md hr{border:0;border-top:1px solid var(--qx-border,#ddd);margin:1.5em 0}",
   ".qx-md code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}",
-  ".qx-md .qx-md-code{padding:.1em .4em;border-radius:6px;background:color-mix(in srgb,var(--qx-text-color,#222) 9%,var(--qx-bg,#F5F5F5))}",
-  ".qx-md pre{position:relative;padding:12px 14px;overflow:auto;border-radius:var(--qx-radius-lg,12px);background:color-mix(in srgb,var(--qx-text-color,#222) 9%,var(--qx-bg,#F5F5F5));white-space:pre;direction:ltr;text-align:left}",
+  ".qx-md .qx-md-code{padding:.1em .4em;border-radius:6px;background:var(--qx-code-bg,color-mix(in srgb,var(--qx-text-color,#222) 9%,var(--qx-bg,#F5F5F5)));color:var(--qx-text-color,#222)}",
+  ".qx-md pre{box-sizing:border-box;position:relative;max-width:100%;padding:12px 14px;overflow:auto;border-radius:var(--qx-radius-lg,12px);background:var(--qx-code-bg,color-mix(in srgb,var(--qx-text-color,#222) 9%,var(--qx-bg,#F5F5F5)));color:var(--qx-text-color,#222);white-space:pre;direction:ltr;text-align:left}",
   ".qx-md pre[data-lang]::before{content:attr(data-lang);display:block;margin-bottom:6px;font-size:.78em;color:var(--qx-meta-color,#666)}",
   ".qx-md pre code{padding:0;background:none}",
   ".qx-md a{color:var(--qx-main-color,#0F766E);text-decoration:underline}",
@@ -1474,7 +1477,12 @@ function createEditor(shell, opts){
      getPos(), getLabel(), getSnippet(), goTo(pos), canGo(pos). */
 function createLibraryTools(library, api){
   var panel = el("div", "qx-doc-panel");
+  var notesPanel = el("div", "qx-doc-panel");
+  var panelHost = el("div", "qx-doc-library-panels");
   panel.hidden = true;
+  notesPanel.hidden = true;
+  panelHost.appendChild(panel);
+  panelHost.appendChild(notesPanel);
   panel.setAttribute("role", "region");
   panel.tabIndex = -1;
   var head = el("div", "qx-doc-panel-head");
@@ -1509,7 +1517,7 @@ function createLibraryTools(library, api){
   panel.appendChild(list);
 
   var pending = null;
-  var mode = "marks"; // one sheet, showing either "marks" or "notes"
+  var mode = "marks";
 
   function formatDate(stamp){
     try { return new Date(stamp).toLocaleDateString(); } catch(e){ return ""; }
@@ -1521,7 +1529,8 @@ function createLibraryTools(library, api){
   }
 
   function render(){
-    var hadFocus = panel.contains(document.activeElement);
+    var activePanel = mode === "marks" ? panel : notesPanel;
+    var hadFocus = activePanel.contains(document.activeElement);
     list.textContent = "";
     var marks = mode === "marks" ? (library.bookmarks() || []).slice().reverse() : [];
     var notes = mode === "notes" ? (library.notes() || []).slice().reverse() : [];
@@ -1554,30 +1563,37 @@ function createLibraryTools(library, api){
         list.appendChild(card);
       });
     }
-    if (hadFocus && !panel.contains(document.activeElement)) panel.focus();
+    if (hadFocus && !activePanel.contains(document.activeElement)) activePanel.focus();
   }
 
   function opener(){ return mode === "marks" ? bookmarkBtn : panelBtn; }
   function toggle(next){
-    if (!panel.hidden && mode === next) { close(); return; }
+    if ((!panel.hidden || !notesPanel.hidden) && mode === next) { close(); return; }
     hideForm();
     mode = next;
+    var activePanel = mode === "marks" ? panel : notesPanel;
+    activePanel.appendChild(head);
+    activePanel.appendChild(form);
+    activePanel.appendChild(list);
+    panel.hidden = mode !== "marks";
+    notesPanel.hidden = mode !== "notes";
     title.textContent = mode === "marks" ? "বুকমার্ক" : "নোট";
-    panel.setAttribute("aria-label", title.textContent);
+    activePanel.setAttribute("aria-label", title.textContent);
     addMarkBtn.hidden = mode !== "marks";
     newNoteBtn.hidden = mode !== "notes";
-    panel.hidden = false;
     render();
   }
   function hideForm(){
     var hadFocus = form.contains(document.activeElement);
     form.hidden = true;
     pending = null;
-    if (hadFocus) (panel.hidden ? panelBtn : newNoteBtn).focus();
+    if (hadFocus) (activePanelHidden() ? opener() : newNoteBtn).focus();
   }
+  function activePanelHidden(){ return panel.hidden && notesPanel.hidden; }
   function close(){
-    var hadFocus = panel.contains(document.activeElement);
+    var hadFocus = panel.contains(document.activeElement) || notesPanel.contains(document.activeElement);
     panel.hidden = true;
+    notesPanel.hidden = true;
     hideForm();
     if (hadFocus) opener().focus();
   }
@@ -1621,10 +1637,10 @@ function createLibraryTools(library, api){
 
   return {
     keepBtn: keepBtn,
-    panel: panel,
+    panel: panelHost,
     bookmarkBtn: bookmarkBtn,
     panelBtn: panelBtn,
-    isOpen: function(){ return !panel.hidden; },
+    isOpen: function(){ return !panel.hidden || !notesPanel.hidden; },
     close: close
   };
 }
