@@ -375,7 +375,7 @@ function renderHomeDashboard(){
       title: "আরও ব্যবহার করুন",
       items: [
         { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"দৈনন্দিন আমলের অগ্রগতি", action:function(){ setMode("tracker"); } },
-        { id:"ramadan", icon:"nightlight", title:"রমজান", sub:"রমজানের তথ্য ও আমল", action:function(){ setMode("ramadan"); } },
+        { id:"ramadan", icon:"i_ramadan", title:"রমজান", sub:"রমজানের তথ্য ও আমল", action:function(){ setMode("ramadan"); } },
         { id:"hijri", icon:"i_hijri", title:"হিজরি ক্যালেন্ডার", sub:"হিজরি তারিখ ও মাস", action:function(){ setMode("hijri"); } },
         { id:"asma", icon:"i_asma", title:"আসমাউল হুসনা", sub:"আল্লাহর সুন্দর নামসমূহ", action:function(){ setMode("asma"); } }
       ]
