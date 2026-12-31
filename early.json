@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "9736422e6451b94a509e7e237dbf22d0ea36cd58",
+  "commit": "b3a93a0ab38123ef574c95e803bbc9b40727deb6",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -209,8 +209,8 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 35181,
-      "sha256": "b203b64805f4497d6260498d70d33327f5dd1646cc515d748852872f0c73401b"
+      "bytes": 36115,
+      "sha256": "2852e9a5dfd70c227676be99ffd4866c22eeabbdb6c2269888637dee46d9d990"
     },
     {
       "url": "./src/library/library.css",
@@ -449,8 +449,8 @@
     },
     {
       "url": "./src/quran/tafsir.js",
-      "bytes": 26167,
-      "sha256": "e922f0f47e6a5c1067925e70f81437cc3521269ee3792ce7733ac8cb437cce99"
+      "bytes": 26247,
+      "sha256": "ea4d1f1d8e8eab622230385fc8613a70a7a9c0884d9fa03ca22d4121336537bd"
     },
     {
       "url": "./src/library/downloads.js",
@@ -469,8 +469,8 @@
     },
     {
       "url": "./src/library/tracker.js",
-      "bytes": 76260,
-      "sha256": "ad08a0c68d01e6610546852fc16599ed2648580cd580c2d2abe3aea8f14afe92"
+      "bytes": 77465,
+      "sha256": "62da789db5eabda5efc22a27a613640ba177b22f6b25bd9d58c14402a7752091"
     },
     {
       "url": "./src/quran/asma-ul-husna.js",

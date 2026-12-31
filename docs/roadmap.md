@@ -49,15 +49,6 @@
 - Settings list-এর সব item-এ একই right chevron `>` থাকবে, কারো `⌄` থাকবে না। Card-এর ভিতরে আলাদা dropdown/control কিছু থাকবে না। Card-এর নিচে selected value ছোট subtitle হিসেবে দেখাবে, যেমন তেলাওয়াতকারীর নাম, অনুবাদের নাম বা থিমের নাম।
 
 
-### UI-19 — Tafsir settings layout
-
-- Tafsir-এর settings sheet-এর নাম হবে `তাফসির সেটিংস`; Quran settings-এর বর্তমান নাম অপরিবর্তিত থাকবে।
-- Sheet-এর height content অনুযায়ী হবে; নিচে অপ্রয়োজনীয় ফাঁকা জায়গা থাকবে না।
-- Option তিনটি group-এ সাজাতে হবে: `পাঠ` (ফন্ট নির্বাচন, পাঠের আকার, আরামদায়ক লাইন), `দেখানো` (আরবি দেখাও, অনুবাদ দেখাও), `সাধারণ` (পছন্দ মনে রাখো, স্ক্রিন জাগ্রত রাখুন)।
-- সব row একই মাপের হবে; box/card-এর বদলে subtle divider থাকবে এবং প্রতিটি row-তে ছোট outline icon থাকবে।
-- পাঠের আকারের control হবে এক pill-এর ভিতরে: A− / ১৭ / A+।
-- নিচের `বন্ধ করুন` button থাকবে না; শুধু header-এর উপরের X থাকবে।
-
 ### UI-13 — Ramadan icon
 
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
@@ -73,7 +64,6 @@
 ### UI-06 — Tracker
 
 - Quran reading, Khatam ও Hifz card-এর progress bar-এ প্রকৃত progress দেখাও। Khatam plan বিদ্যমান; Quran reading ও Hifz-এও plan যোগ করো। বর্তমানে Quran reading tile-এর progress আছে, Khatam/Hifz tile-এর bar placeholder/ghost।
-- Tracker-এর `ইসলাহ` tab-এ ইসলাহর পরিসংখ্যান থাকবে; আলাদা bottom sheet/page-এ বিচ্ছিন্ন থাকবে না।
 - Tracker-এ `আজকের পড়া শুরু করুন` action থাকবে; label হবে `আজকের পড়া দেখুন`, action Khatam reading page খুলবে।
 
 ### UI-07 — Khatam Plan reading page
@@ -106,13 +96,6 @@
 
 **সম্পন্ন ধরা হবে যখন:** বাংলাদেশি বিভাগ duplicate হয় না এবং Karachi popup position/content ঠিক থাকে।
 
-### UI-17 — Islah arc ও alignment
-
-- Ring-এর বদলে তিনটি খোলা arc ও মাঝখানে timer থাকবে। Arc color স্পষ্টভাবে assign করতে হবে: বাইরের arc লাল (সর্বোচ্চ), মাঝের arc টিল (লক্ষ্য), ভেতরের arc সবুজ (বর্তমান streak)। CSS variable অনির্ধারিত রেখে arc background invalid রাখা যাবে না।
-- Header, progress area, arc/timer, stat cards ও নিচের controls—সব একই left/right margin ও alignment মেনে চলবে।
-
-**সম্পন্ন ধরা হবে যখন:** তিন arc-এর রং ও ক্রম বাস্তবে render হয়, timer মাঝখানে থাকে এবং 320px থেকে desktop-এ margin consistent থাকে।
-
 ### UI-18 — Quranix app ও Support page
 
 - Menu থেকে Update Check item সরিয়ে Quranix App dedicated page-এর ভিতরে নিতে হবে; menu-তে duplicate update entry থাকবে না।
@@ -135,7 +118,6 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - **অধ্যয়ন ও আমল**
   1. `পাঠের অগ্রগতি`: header-এ [অগ্রগতি] [ইতিহাস]; history-এর আলাদা card নয়।
   2. `খতম প্ল্যান`।
-  3. `আমল ট্র্যাকার`।
 
 বিদ্যমান Library storage ও reader API বদলানোর আগে migration impact পরীক্ষা করবে। পুরোনো saved data হারানো বা duplicate record তৈরি করা যাবে না।
 
