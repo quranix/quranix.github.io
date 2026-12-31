@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "43f707958473830f7d729628edaf9e3d9303c2a2",
+  "commit": "a060d710a2fe2294c944f0ef5d4cf26325f598fe",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -9,8 +9,8 @@
     },
     {
       "url": "./index.html",
-      "bytes": 25220,
-      "sha256": "437d5d10a291b8deecfcb9345edb6103a34c64be698cda5defe7ef6e1f7697eb"
+      "bytes": 25271,
+      "sha256": "8e7b7a57d63afc9d6bcafd045e235d64771ff791d9689e066fc3aab5b0d53a42"
     },
     {
       "url": "./privacy.html",
@@ -658,9 +658,14 @@
       "sha256": "f6217fcaa82c4fea1061a89ae9522d7d5577ea7f2e4ccf8888f491c7017fd71a"
     },
     {
+      "url": "./src/ui/app-search.js",
+      "bytes": 57845,
+      "sha256": "9c8c867d37527ffb01f0f8e314ef78fbc261d22fdc092e8c174008754d3dff5f"
+    },
+    {
       "url": "./src/ui/more-menu.js",
-      "bytes": 91899,
-      "sha256": "364fd760015a2e4e0cef48a51ad3ba68341590c6a38227214a3b932e2b09c578"
+      "bytes": 36760,
+      "sha256": "db7fdfff82a5fa5013818ced7f186229adb113f9bfeebcf97ff452366192cf00"
     },
     {
       "url": "./src/ui/scrollbar.js",
