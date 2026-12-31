@@ -46,14 +46,22 @@ body.qx-tfp-on #title { display: none; }
 body.bars-hidden .qx-tfp-scroll-controls { bottom: calc(20px + env(safe-area-inset-bottom)); }
 /* No floating audio button on the tafsir page */
 body.qx-tfp-on .audio-float > #audioFloatBtn { display: none; }
-/* Tafsir settings sheet: three groups of equal rows */
+/* Tafsir settings: compact groups with equal divider rows. */
+.qx-tfs-group { margin: 0 0 14px; }
+.qx-tfs-group:last-child { margin-bottom: 0; }
 .qx-tfs-group h4 { margin: 0 4px 6px; font-size: var(--qx-fs-sm); color: var(--qx-meta-color); }
-.qx-tfs-card { overflow: hidden; border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); border: 1px solid var(--qx-border); }
-.qx-tfs-card > .qx-row, .settings-body .qx-tfs-card > .set-row { width: 100%; box-sizing: border-box; min-height: calc(56px * var(--qx-scale)); margin: 0; padding: calc(8px * var(--qx-scale)) calc(12px * var(--qx-scale)); gap: 12px; border: 0; border-radius: 0; font-size: var(--qx-fs-md); }
+.qx-tfs-card { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+.qx-tfs-card > .qx-row, .settings-body .qx-tfs-card > .set-row {
+  display: flex; align-items: center; width: 100%; box-sizing: border-box;
+  min-height: calc(56px * var(--qx-scale)); margin: 0;
+  padding: calc(8px * var(--qx-scale)) calc(12px * var(--qx-scale));
+  gap: 12px; border: 0; border-radius: 0; background: transparent;
+  font-size: var(--qx-fs-md);
+}
 .qx-tfs-card > * + * { border-top: 1px solid var(--qx-border); }
-.settings-body .qx-tfs-card > .set-row + .set-row, .settings-body .qx-tfs-card > .qx-row + .set-row { border-top: 1px solid var(--qx-border); }
 .qx-tfs-pill { display: flex; align-items: center; flex-shrink: 0; border: 1px solid var(--qx-border); border-radius: var(--qx-radius-pill); }
 .qx-tfs-pill button { min-width: 44px; min-height: 40px; border: 0; background: none; color: var(--qx-text-color); font: inherit; font-weight: 700; cursor: pointer; }
+.qx-tfs-pill button:focus-visible { outline: 2px solid var(--qx-main-color); outline-offset: -2px; border-radius: var(--qx-radius-pill); }
 .qx-tfs-pill output { min-width: 2.4em; text-align: center; }
 .qx-tfp-scroll-toggle[aria-pressed="true"] .qx-tfp-double-down,
 .qx-tfp-scroll-toggle:not([aria-pressed="true"]) .qx-tfp-toggle-state { display: none; }
