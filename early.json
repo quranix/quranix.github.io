@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "07c5bcfdb9b66302281234a8b2690cee9189a339",
+  "commit": "8b62010eb375e8888c3d2f7a77c6a4f30935482c",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -9,8 +9,8 @@
     },
     {
       "url": "./index.html",
-      "bytes": 42752,
-      "sha256": "3a4fb3fb77f00bfd6f5505b9a167785a4b994ba68a0848a625c34de35e7f3eb8"
+      "bytes": 42160,
+      "sha256": "3d4ed6cc0f66c51820c67864b4f3b64650961924c31bc9084d6d4ae4b9aab26e"
     },
     {
       "url": "./privacy.html",
@@ -144,8 +144,8 @@
     },
     {
       "url": "./src/ui/support.css",
-      "bytes": 355,
-      "sha256": "b59ba7c4f090e539d3b67d0e49c97af485e8e2b02df3d348953479741a8b64d7"
+      "bytes": 3151,
+      "sha256": "7ecc397bb3a69d45f32145cfc12f26e38f282532eab6fa7896e570d5a9ba1794"
     },
     {
       "url": "./src/features/features.css",
@@ -209,8 +209,8 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 36115,
-      "sha256": "2852e9a5dfd70c227676be99ffd4866c22eeabbdb6c2269888637dee46d9d990"
+      "bytes": 37009,
+      "sha256": "65ecd1fd9a21cece22eb75f834006f0b8c1da812f4a72e009c3efcbe27a5e296"
     },
     {
       "url": "./src/library/library.css",
@@ -419,8 +419,8 @@
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 17385,
-      "sha256": "d2a319dac19911877edd948cc6207ded6cefda1516b5baeaba508f1287e0673b"
+      "bytes": 17717,
+      "sha256": "ead52dbe1ed74521fd886d88a702d1e2bc1e4b5dd7fc438d7416522450226ef4"
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -469,8 +469,8 @@
     },
     {
       "url": "./src/library/tracker.js",
-      "bytes": 77465,
-      "sha256": "62da789db5eabda5efc22a27a613640ba177b22f6b25bd9d58c14402a7752091"
+      "bytes": 77456,
+      "sha256": "0861700d4c9e836446e3435174cdd29cd1a2f82f0f45243c31cc7206437f2f27"
     },
     {
       "url": "./src/quran/asma-ul-husna.js",
@@ -614,8 +614,8 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 80772,
-      "sha256": "7641f5bfbc4cb489fea8cb7f5a4cac1cd112e8913037ed521fc1aaca5870b493"
+      "bytes": 80730,
+      "sha256": "0e7f220b24fefe4eead67af22b7842404b0bdcfa8e53e49536a82f94b06237f3"
     },
     {
       "url": "./src/ui/scrollbar.js",

@@ -71,18 +71,11 @@
 
 **সম্পন্ন ধরা হবে যখন:** page transition, নির্ধারিত scroll behavior, Mushaf slider ও refresh-এ visibility সঠিক থাকে; PWA/APK-তে যাচাই হয়।
 
-### UI-17 — Islah open arc ও alignment
-
-- Ring-এর বদলে তিনটি open arc থাকবে: বাইরের arc লাল (সর্বোচ্চ), মাঝের arc টিল (লক্ষ্য), ভেতরের arc সবুজ (বর্তমান streak)। CSS variable নির্ধারিত ও valid হতে হবে।
-- Timer তিনটি arc-এর মাঝখানে থাকবে। Header, progress area, arc/timer, stat cards ও নিচের controls একই left/right margin ও alignment মেনে চলবে।
-
-**সম্পন্ন ধরা হবে যখন:** তিন arc-এর রং ও ক্রম render হয়, Timer কেন্দ্রে থাকে এবং 320px থেকে desktop পর্যন্ত alignment consistent থাকে; PWA/APK-তে যাচাই হয়।
-
 ### UI-06 — Tracker
 
 - Quran reading, Khatam ও Hifz card-এর progress bar-এ প্রকৃত progress দেখাও। Khatam plan বিদ্যমান; Quran reading ও Hifz-এও plan যোগ করো। বর্তমানে Quran reading tile-এর progress আছে, Khatam/Hifz tile-এর bar placeholder/ghost।
 - Tracker-এ `আজকের পড়া শুরু করুন` action থাকবে; label হবে `আজকের পড়া দেখুন`, action Khatam reading page খুলবে।
-- Tracker-এর `ইসলাহ` tab-এই ইসলাহর পরিসংখ্যান দেখাবে; আলাদা bottom sheet বা page-এ বিচ্ছিন্ন থাকবে না। এই কাজের dependency: UI-17-এর Islah open arc ও alignment।
+- Tracker-এর `ইসলাহ` tab-এই ইসলাহর পরিসংখ্যান দেখাবে; আলাদা bottom sheet বা page-এ বিচ্ছিন্ন থাকবে না।
 
 ### UI-07 — Khatam Plan reading page
 
@@ -98,13 +91,6 @@
 
 **সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
 
-
-### UI-18 — Quranix app ও Support page
-
-- Menu থেকে Update Check item সরিয়ে Quranix App dedicated page-এর ভিতরে নিতে হবে; menu-তে duplicate update entry থাকবে না।
-- Support/Donation sheet-এর বদলে dedicated page হবে। bKash, Nagad, Rocket ও Upay চারটি payment option উপযুক্ত wide layout-এ এক সারিতে থাকবে; ছোট screen-এ layout ভাঙবে না।
-
----
 
 ## G2 — Library
 
