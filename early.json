@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "a4a4afdd862d83281865e50503d9455bd579e134",
+  "commit": "cbd135d33707d0bde7e2ebfb05962f1b2bcfd84a",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -209,8 +209,8 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 38367,
-      "sha256": "7f347832e608dc79a66f362030ff4e9f01fdd37bfca2fd26833e8801a04add3d"
+      "bytes": 39285,
+      "sha256": "6b5531cc8274a933d3513d3d455bdcbff9a6ef1ab9826a4b9b00474a3e35299e"
     },
     {
       "url": "./src/library/library.css",
@@ -434,8 +434,8 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 49242,
-      "sha256": "67e4cf4c4cadd91c9c6dd2cacc8761a80e5d1c92c931cf368de7853e3dc97d58"
+      "bytes": 49266,
+      "sha256": "a926d1e17dd4a2188b4515d5e82365d87249b76777ef25fad7e4f64774791cc7"
     },
     {
       "url": "./src/ui/gestures.js",
@@ -574,8 +574,8 @@
     },
     {
       "url": "./src/library/khatam-planner.js",
-      "bytes": 43313,
-      "sha256": "f9cda5a662c320bea6c2b67c4a94c04da9bd8593a1b242b0b848a5fb28aed2a9"
+      "bytes": 43922,
+      "sha256": "95f0ff5b9e1e71950869f3d5f45d00d19b5ea8fcaba4d84745130a1160ed2786"
     },
     {
       "url": "./src/home/home.js",
