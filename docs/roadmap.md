@@ -80,13 +80,6 @@
 **সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
 
 
-### UI-16 — Namaz location ও হিসাব সেটিংস
-
-- General location list থেকে বাংলাদেশের বিভাগ/জেলা বাদ দিতে হবে; সেখানে শুধু বাংলাদেশি প্রবাসীদের ব্যবহৃত বিদেশি দেশ/area থাকবে। বাংলাদেশের বিভাগ কেবল Bangladesh divisions list-এ থাকবে; duplicate location থাকবে না।
-- Karachi method option-এর বাম পাশে Info button থাকবে; click করলে নির্ধারিত Karachi calculation note floating popup-এ দেখাবে, page-এর নিচে লম্বা note থাকবে না।
-
-**সম্পন্ন ধরা হবে যখন:** বাংলাদেশি বিভাগ duplicate হয় না এবং Karachi popup position/content ঠিক থাকে।
-
 ### UI-18 — Quranix app ও Support page
 
 - Menu থেকে Update Check item সরিয়ে Quranix App dedicated page-এর ভিতরে নিতে হবে; menu-তে duplicate update entry থাকবে না।

@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "bffc24497563cb3fda683b07db01da56a6da1cc2",
+  "commit": "51a17c798e189c5f1011fceb467dbda8969d9f6a",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -214,8 +214,8 @@
     },
     {
       "url": "./src/library/library.css",
-      "bytes": 17150,
-      "sha256": "334dab2d7b8d6e40cf9959688de1678f2e01b496402c4b0a6d4cf4320ae48660"
+      "bytes": 17650,
+      "sha256": "256deb418b093c5f21be281b48742901aaa4ce9ec1e56b61b9d64fd2c1c44926"
     },
     {
       "url": "./assets/fonts/material-symbols-rounded-w300.woff2",
@@ -634,8 +634,8 @@
     },
     {
       "url": "./src/study/doqx.js",
-      "bytes": 105717,
-      "sha256": "de369b398d092e470e5b76c914ed732ed6d8b2e5cfb841d85ede80ae89626f0f"
+      "bytes": 106944,
+      "sha256": "eed16592ec0101c22790b658d322e7468183643e196a3f142f223336b7f9dba5"
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
