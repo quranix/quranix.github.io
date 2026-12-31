@@ -2,7 +2,7 @@ name: Build Early Access list
 
 on:
   push:
-    branches: [dev]
+    branches: [early]
 
 permissions:
   contents: write
