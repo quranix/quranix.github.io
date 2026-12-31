@@ -1204,7 +1204,7 @@
     );
     const tip = document.createElement("p");
     tip.className = "qx-mushaf-tip";
-    tip.textContent = "পৃষ্ঠায় একবার ট্যাপ করলে হেডার ও ফুটার লুকায়, আবার ট্যাপ করলে ফিরে আসে।";
+    tip.textContent = "নিচের স্লাইডার দিয়ে পৃষ্ঠা বদলান; হেডার ও ফুটার সবসময় দৃশ্যমান থাকবে।";
     sheet.appendChild(tip);
 
     function openSheet(){
@@ -1491,12 +1491,6 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
     viewport.addEventListener("pointerup",cancelPress);
     viewport.addEventListener("pointercancel",cancelPress);
     viewport.addEventListener("contextmenu",event => { if(event.target.closest(".qx-mushaf-aya")) event.preventDefault(); });
-
-    viewport.addEventListener("click",event => {
-      if(longPressed){ longPressed = false; return; }
-      if(!event.target.closest(".qx-mushaf-page")) return;
-      document.body.classList.toggle("qx-mushaf-full",overlay.classList.toggle("qx-mushaf-controls-hidden"));
-    });
 
     /* Swipe: a rightward drag goes to the next page (right-to-left book order) */
     let touchX = null, touchY = null;
