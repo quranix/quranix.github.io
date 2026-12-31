@@ -1228,7 +1228,10 @@ function trkPaintIslah(root){
     var rings=mk('div','qx-islah-arcs'), nums=mk('div','qx-islah-gtime'), list=mk('div','qx-islah-glist');
     var o=mk('div','qx-islah-arc outer'), m=mk('div','qx-islah-arc mid'), c=mk('div','qx-islah-arc inner');
     [o,m,c].forEach(function(r){ qxIslahArc(r,0); });
-    rings.append(o,m,c,nums);
+    var reset=trkBtn('qx-islah-reset','{{restart_alt}}',function(){
+      qxConfirm('টাইমার রিসেট করবেন? বর্তমান স্ট্রিক শেষ হয়ে ০ থেকে শুরু হবে।','রিসেট করুন',function(){ qxIslahReset(); paint(); });
+    },'রিসেট');
+    rings.append(o,m,c,nums,reset);
     var specs=[['flag','লক্ষ্য'],['military_tech','সর্বোচ্চ'],['local_fire_department','বর্তমান স্ট্রিক']];
     var rows=specs.map(function(spec){
       var card=mk('div','qx-islah-stat-card'), icon=mk('span','qx-islah-stat-icon'), label=mk('small','',spec[1]), val=mk('b'), meta=mk('span');
