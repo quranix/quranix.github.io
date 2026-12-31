@@ -199,13 +199,24 @@ const QX_PRAYER_TIME_ZONES = {
   "ঢাকা":"Asia/Dhaka", "চট্টগ্রাম":"Asia/Dhaka", "সিলেট":"Asia/Dhaka",
   "রাজশাহী":"Asia/Dhaka", "খুলনা":"Asia/Dhaka", "বরিশাল":"Asia/Dhaka",
   "রংপুর":"Asia/Dhaka", "ময়মনসিংহ":"Asia/Dhaka", "কুমিল্লা":"Asia/Dhaka",
+  "Dhaka":"Asia/Dhaka", "Chittagong":"Asia/Dhaka", "Chattogram":"Asia/Dhaka",
+  "Sylhet":"Asia/Dhaka", "Rajshahi":"Asia/Dhaka", "Khulna":"Asia/Dhaka",
+  "Barishal":"Asia/Dhaka", "Barisal":"Asia/Dhaka", "Rangpur":"Asia/Dhaka",
+  "Mymensingh":"Asia/Dhaka", "Cumilla":"Asia/Dhaka", "Comilla":"Asia/Dhaka",
   "মক্কা":"Asia/Riyadh", "মদিনা":"Asia/Riyadh", "রিয়াদ":"Asia/Riyadh",
   "জেদ্দা":"Asia/Riyadh", "দাম্মাম":"Asia/Riyadh",
+  "Makkah":"Asia/Riyadh", "Mecca":"Asia/Riyadh", "Madinah":"Asia/Riyadh",
+  "Medina":"Asia/Riyadh", "Riyadh":"Asia/Riyadh", "Jeddah":"Asia/Riyadh", "Dammam":"Asia/Riyadh",
   "কলকাতা":"Asia/Kolkata", "লন্ডন":"Europe/London", "নিউ ইয়র্ক":"America/New_York",
   "দুবাই":"Asia/Dubai", "আবুধাবি":"Asia/Dubai", "দোহা":"Asia/Qatar",
   "কুয়েত সিটি":"Asia/Kuwait", "মাস্কাট":"Asia/Muscat", "মানামা":"Asia/Bahrain",
   "কুয়ালালামপুর":"Asia/Kuala_Lumpur", "সিঙ্গাপুর":"Asia/Singapore",
-  "রোম":"Europe/Rome", "টরন্টো":"America/Toronto"
+  "রোম":"Europe/Rome", "টরন্টো":"America/Toronto",
+  "Kolkata":"Asia/Kolkata", "London":"Europe/London", "New York":"America/New_York",
+  "New York City":"America/New_York", "Dubai":"Asia/Dubai", "Abu Dhabi":"Asia/Dubai",
+  "Doha":"Asia/Qatar", "Kuwait City":"Asia/Kuwait", "Muscat":"Asia/Muscat",
+  "Manama":"Asia/Bahrain", "Kuala Lumpur":"Asia/Kuala_Lumpur", "Singapore":"Asia/Singapore",
+  "Rome":"Europe/Rome", "Toronto":"America/Toronto"
 };
 function qxDeviceTimeZone(){
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch(e){ return null; }

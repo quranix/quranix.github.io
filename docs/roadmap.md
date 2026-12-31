@@ -100,7 +100,7 @@
 
 **সম্পন্ন ধরা হবে যখন:** page transition, scroll ও refresh-এ নির্ধারিত visibility বজায় থাকে; PWA/APK উভয়টিতে পরীক্ষা হয়।
 
-### UI-16 — Namaz location ও DST
+### UI-16 — Namaz location ও হিসাব সেটিংস
 
 - General location list থেকে বাংলাদেশের বিভাগ/জেলা বাদ দিতে হবে; সেখানে শুধু বাংলাদেশি প্রবাসীদের ব্যবহৃত বিদেশি দেশ/area থাকবে। বাংলাদেশের বিভাগ কেবল Bangladesh divisions list-এ থাকবে; duplicate location থাকবে না।
 - Karachi method option-এর বাম পাশে Info button থাকবে; click করলে নির্ধারিত Karachi calculation note floating popup-এ দেখাবে, page-এর নিচে লম্বা note থাকবে না।
