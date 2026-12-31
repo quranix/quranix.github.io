@@ -162,6 +162,7 @@ const CORE_ASSETS = [
   './src/library/backup-restore.js',
   './src/core/pwa.js',
   './src/library/library.js',
+  './src/ui/app-search.js',
   './src/ui/more-menu.js',
   './src/ui/scrollbar.js',
   './src/library/cloud-sync.js',
