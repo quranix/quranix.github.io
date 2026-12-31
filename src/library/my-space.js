@@ -10,8 +10,8 @@ function renderMySpace(){
     ]},
     {title:"অধ্যয়ন ও আমল",items:[
       {id:"progress",icon:"trending_up",title:"পাঠের অগ্রগতি",sub:"অগ্রগতি ও ইতিহাস",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("progress");}},
-      {id:"khatam",icon:"q_khatam",title:"খতম প্ল্যান",sub:"কুরআন পড়ার পরিকল্পনা",action:function(){if(typeof window.qxOpenKhatamPage==="function")window.qxOpenKhatamPage();}},
-      {id:"tracker",icon:"bar_chart",title:"আমল ট্র্যাকার",sub:"প্রতিদিনের অগ্রগতি ও হিসাব",action:function(){setMode("tracker");}}
+      {id:"khatam",icon:"q_khatam",title:"খতম পরিকল্পনা",sub:"কুরআন পড়ার পরিকল্পনা",action:function(){if(typeof window.qxOpenKhatamPage==="function")window.qxOpenKhatamPage();}},
+      {id:"tracker",icon:"bar_chart",title:"আমল অনুসরণ",sub:"প্রতিদিনের অগ্রগতি ও হিসাব",action:function(){setMode("tracker");}}
     ]}
   ];
   app.innerHTML="";
@@ -509,7 +509,7 @@ function renderMySpace(){
       if(window.QXCloudSync && typeof window.QXCloudSync.renderAccount === "function"){
         window.QXCloudSync.renderAccount(accountControls);
       }else{
-        accountControls.appendChild(_mk("p", "qx-muted", "Cloud Sync মডিউল লোড হয়নি।"));
+        accountControls.appendChild(_mk("p", "qx-muted", "ক্লাউড সিঙ্ক মডিউল লোড হয়নি।"));
       }
       card.appendChild(accountControls);
       app.appendChild(card);
@@ -520,18 +520,18 @@ function renderMySpace(){
       const openBackup = function(type){
         return function(){
           if(typeof window.openGridPopup === "function") window.openGridPopup(type);
-          else if(typeof showToast === "function") showToast("Backup & Restore এখন খোলা যাচ্ছে না।");
+          else if(typeof showToast === "function") showToast("ব্যাকআপ ও পুনরুদ্ধার এখন খোলা যাচ্ছে না।");
         };
       };
       dataList.appendChild(qxRow("download", "লোকাল ব্যাকআপ", "JSON ফাইলে ব্যাকআপ ও রিস্টোর", openBackup("backup-local")));
-      dataList.appendChild(qxRow("backup", "Cloud Sync", "Google Account দিয়ে ব্যাকআপ", openBackup("backup-cloud")));
+      dataList.appendChild(qxRow("backup", "ক্লাউড সিঙ্ক", "গুগল অ্যাকাউন্ট দিয়ে ব্যাকআপ", openBackup("backup-cloud")));
       app.appendChild(dataList);
       // Last backup status: a light reminder after 30 days or when none exists.
       const lastBackup = typeof window.qxLastBackupInfo === "function" ? window.qxLastBackupInfo() : null;
       const backupStatus = !lastBackup ? "এখনো কোনো ব্যাকআপ নেওয়া হয়নি। "
-        : lastBackup.days >= 30 ? "সর্বশেষ ব্যাকআপ " + lastBackup.date + " (" + lastBackup.days.toLocaleString("bn-BD") + " দিন আগে)। নতুন একটি Backup রাখুন। "
+        : lastBackup.days >= 30 ? "সর্বশেষ ব্যাকআপ " + lastBackup.date + " (" + lastBackup.days.toLocaleString("bn-BD") + " দিন আগে)। নতুন একটি ব্যাকআপ নিন। "
         : "সর্বশেষ ব্যাকআপ: " + lastBackup.date + "। ";
-      app.appendChild(_mk("p", "qx-pf-hint", backupStatus + "বুকমার্ক, নোট ও পাঠের ইতিহাস এই ডিভাইসেই থাকে। ডিভাইস বদলানোর আগে একটি Backup রাখুন।"));
+      app.appendChild(_mk("p", "qx-pf-hint", backupStatus + "বুকমার্ক, নোট ও পাঠের ইতিহাস এই ডিভাইসেই থাকে। ডিভাইস বদলানোর আগে একটি ব্যাকআপ নিন।"));
 
       app.appendChild(_mk("h4", "qx-gh", "অ্যাপ"));
       const aboutList = _mk("div", "qx-list qx-list-spaced");
