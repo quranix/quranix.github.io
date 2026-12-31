@@ -11,7 +11,9 @@ const files = [
   'manifest.json',
   'privacy.html',
   'sw.js',
-  'themes.json'
+  'sw-early.js',
+  'themes.json',
+  'update.json'
 ];
 
 const folders = [

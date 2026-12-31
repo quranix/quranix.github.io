@@ -347,7 +347,7 @@ body.inside-page #app:has(.qx-islah-main) { margin-bottom: 0; }
 .trk2-two[hidden], .trk2-two [hidden] { display: none; }
 .trk2-confetti { position: fixed; top: 0; z-index: 2000; pointer-events: none; font-style: normal; }
 
-nav .nav-brand, nav .nav-update, nav .nav-side { display: none; }
+nav .nav-brand, nav .nav-update, nav .nav-side, nav .nav-version { display: none; }
 
 /* [SIDEBAR] Left rail on desktop with a mouse; touch screens keep the bottom bar */
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
@@ -392,6 +392,7 @@ nav .nav-brand, nav .nav-update, nav .nav-side { display: none; }
   nav .nav-update { display: flex; margin-top: auto; }
   nav .nav-update > span { display: none; }
   nav .nav-update b { position: relative; }
+  nav .nav-version:not(:empty) { display: block; margin-top: auto; padding: 8px 2px; text-align: center; font-size: var(--qx-fs-xs); color: var(--qx-meta-color); }
   nav button {
     flex: 0 0 auto;
     min-height: calc(64px * var(--qx-scale));
@@ -476,6 +477,7 @@ nav .nav-brand, nav .nav-update, nav .nav-side { display: none; }
   }
   nav button span { font-size: calc(15px * var(--qx-scale)); text-align: left; }
   nav .nav-update > span { display: inline; }
+  nav .nav-version:not(:empty) { padding-inline: 14px; text-align: left; }
   nav .nav-update[data-version]::after {
     content: attr(data-version);
     margin-left: auto;

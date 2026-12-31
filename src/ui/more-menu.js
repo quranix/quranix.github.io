@@ -70,6 +70,8 @@
   function closePopup(){ overlay.classList.remove('open'); box.innerHTML=''; box.classList.remove('wide','wide-fixed','qx-global-search','qx-quran-search'); box.removeAttribute('role'); box.removeAttribute('aria-modal'); box.removeAttribute('aria-label'); }
   window.closeGridPopup=closePopup;
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && overlay.classList.contains('open')) closePopup(); });
+  // Menu and search open the full page; the 'pwa' popup stays for install help.
+  function openAppPage(){ closeDropdown(); closePopup(); setMode('appinfo'); }
   function openPopup(type){
     if(type==='settings'){ closeDropdown(); closePopup(); openSettingsModal(); return; }
     if(type==='help' || type.indexOf('backup')===0){ closeDropdown(); closePopup(); openSettingsModal(type); return; }
@@ -102,7 +104,7 @@
     else if(type==='asma'){ if(typeof setMode==='function') setMode('asma'); }
     else if(type==='tracker'){ if(typeof setMode==='function') setMode('tracker'); }
   }
-  dd.querySelectorAll('[data-popup]').forEach(function(btn){ btn.onclick=function(e){ e.stopPropagation(); openPopup(btn.dataset.popup); }; });
+  dd.querySelectorAll('[data-popup]').forEach(function(btn){ btn.onclick=function(e){ e.stopPropagation(); if(btn.dataset.popup==='pwa') openAppPage(); else openPopup(btn.dataset.popup); }; });
   window.openGridPopup=openPopup;
   function head(title){ return '<div class="pp-header"><h3>'+title+'</h3><button type="button" class="pp-close" aria-label="বন্ধ করুন" onclick="document.getElementById(\'gridPopupOverlay\').classList.remove(\'open\')">{{close}}</button></div>'; }
   function renderPwaPopup(){
@@ -614,7 +616,8 @@
       if(['font','translation','appearance'].indexOf(setKey)!==-1){ if(typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup(setKey); }
       else if(setKey){ if(typeof openSettingsModal==='function') openSettingsModal(setKey); }
       else if(key==='khatam'&&typeof window.renderKhatamPopup==='function') window.renderKhatamPopup();
-      else if(['downloads','backup','settings','pwa','help','share'].indexOf(key)!==-1 && typeof window.openGridPopup==='function') window.openGridPopup(key);
+      else if(key==='pwa'){ if(window.closeGridPopup) window.closeGridPopup(); if(typeof setMode==='function') setMode('appinfo'); }
+      else if(['downloads','backup','settings','help','share'].indexOf(key)!==-1 && typeof window.openGridPopup==='function') window.openGridPopup(key);
       else if(key==='donate' && typeof window.qxOpenDonate==='function') window.qxOpenDonate();
       else if(key==='donate'){ /* Do nothing when the support page is missing; setMode('donate') must not be called */ }
       else if(typeof setMode==='function') setMode(key);

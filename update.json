@@ -130,7 +130,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44406
+      "bytes": 44458
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -250,7 +250,7 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 35029
+      "bytes": 35286
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -314,7 +314,7 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 76333
+      "bytes": 76670
     },
     {
       "url": "./src/ui/scrollbar.js",
@@ -330,7 +330,7 @@
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 17144
+      "bytes": 17385
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -382,7 +382,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 53428
+      "bytes": 53743
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -573,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12023619,
+  "size_bytes": 12024821,
   "manifest_version": 2,
   "platforms": {
     "browser": {

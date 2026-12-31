@@ -138,7 +138,11 @@ function handleBackNavigation(){
     }
   }
   if(mode==="saved" && typeof window.qxSavedBack==="function" && window.qxSavedBack()) return true;
-  if(mode==="appinfo"){ _origSetMode("more"); qxNav.commitCurrentPageState(); return true; }
+  if(mode==="appinfo"){
+    if(window.qxAppInfoFrom) qxRestorePageState(window.qxAppInfoFrom);
+    else _origSetMode("more");
+    qxNav.commitCurrentPageState(); return true;
+  }
   // Settings returns to the page it was opened from.
   if(mode==="settings"){
     if(window.qxSettingsSub && !window.qxSettingsDirect){ window.qxSettingsSub=null; _origSetMode("settings"); }
@@ -322,6 +326,8 @@ setMode=function(m){
     if(m==="quran" && window.qxFullAudioPageOpen) window.qxFullAudioPageOpen=false;
     const result=_origSetMode(m);qxNav.commitCurrentPageState();return result;
   }
+  // The app page's Back returns to wherever it was opened from.
+  if(m==="appinfo" && !window.qxRestoringBack) window.qxAppInfoFrom=qxCapturePageState();
   qxNav.pushMode();
   qxNav.subBack=null;
   if(m!=="quran") window.qxFullAudioPageOpen=false;

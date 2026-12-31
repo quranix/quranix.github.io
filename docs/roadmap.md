@@ -115,9 +115,7 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 **Source:** `src/ui/more-menu.js`, `src/navigation/navigation.js`, `index.html`, সংশ্লিষ্ট app-info/donation modules
 
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
-- `Quranix অ্যাপ` popup-কে full page করো। বিদ্যমান itemগুলো page-এ থাকবে: অফলাইনে পড়ুন, অ্যাপ খুলুন, Quranix সম্পর্কে, উৎস ও তথ্যসূত্র, সমস্যার লগ, গোপনীয়তা নীতি। Small screen-এ list, large screen-এ grid।
-- APK build-এ `অ্যাপ খুলুন` item hide; web build-এ থাকবে।
-- `আপডেট চেক` menu থেকে সরিয়ে Quranix app page-এ রাখো। শুধু APK-তে দেখাবে (browser/PWA-তে update UI নেই)।
+- `অ্যাপ ও তথ্য` page-এর তালিকা বড় screen-এ grid হবে; ছোট screen-এ list থাকবে।
 - `সহযোগিতা করুন` popup-কে full page করো; bKash, Nagad, Rocket, Upay একই row-তে থাকবে (ছোট screen-এ overflow নয়)
 
 ---

@@ -822,6 +822,12 @@ window.qxAppBadge = (function(){
   var sideUpdate = document.getElementById('navUpdate');
   if (sideUpdate) sideUpdate.addEventListener('click', openAppUpdatePopup);
 
+  // Version tag at the foot of the desktop sidebar.
+  fetch('./update.json').then(function(r){ return r.json(); }).then(function(d){
+    var tag = document.getElementById('navVersion');
+    if (tag && d.app_version) tag.textContent = 'v' + d.app_version;
+  }).catch(function(){}); // The version tag is optional.
+
   // Recover first-time Service Worker registration for browser/PWA installs only.
   var qxSwRegistrationPromise = null;
   window.qxEnsureServiceWorkerRegistration = function(){
