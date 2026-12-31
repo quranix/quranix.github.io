@@ -78,6 +78,10 @@
     count: function () { return read().length; },
     clear: function () { try { localStorage.removeItem(KEY); } catch (e) {} },
     buildReport: buildReport,
+    record: function (error, kind, where) {
+      var message = error && error.message ? error.message : error;
+      add(kind || "error", message, where || "", error && error.stack);
+    },
     export: exportLog
   };
 })();
