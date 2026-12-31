@@ -470,7 +470,7 @@
         globalHadithSearchPromise=(async function(){
           var cursor=0;
           while(cursor<tasks.length){
-            var batch=tasks.slice(cursor,cursor+3);
+            var batch=tasks.slice(cursor,cursor+1);
             cursor+=batch.length;
             await Promise.all(batch.map(async function(task){
               var key=task.book.id+':'+task.chapter;
