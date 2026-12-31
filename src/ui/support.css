@@ -19,3 +19,142 @@
   line-height: 1.35;
 }
 
+
+#app .qx-donate {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#app .qx-donate-hero,
+#app .qx-send-card,
+#app .qx-how,
+#app .qx-other {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius-lg);
+  background: var(--qx-card-bg);
+}
+#app .qx-donate-hero {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+#app .qx-donate-heart {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--qx-radius-pill);
+  background: var(--qx-main-soft);
+  color: var(--qx-main-color);
+}
+#app .qx-donate-heart svg {
+  width: 22px;
+  height: 22px;
+}
+#app .qx-donate-voluntary {
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-xs);
+}
+#app .qx-send-card {
+  display: grid;
+  gap: 12px;
+}
+#app .qx-send-label {
+  color: var(--qx-text-color);
+  font-size: var(--qx-fs-md);
+  font-weight: 700;
+}
+#app .qx-copy-btn,
+#app .qx-send-chip,
+#app .qx-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
+  background: transparent;
+  color: var(--qx-text-color);
+  font: inherit;
+  font-size: var(--qx-fs-sm);
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#app .qx-copy-btn {
+  width: 100%;
+  border-color: var(--qx-border-accent);
+  color: var(--qx-main-color);
+}
+#app .qx-send-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+#app .qx-send-chip {
+  width: 100%;
+  border-color: var(--chip-color, var(--qx-border));
+}
+#app .qx-send-chip:focus-visible,
+#app .qx-copy-btn:focus-visible,
+#app .qx-share-btn:focus-visible {
+  outline: 2px solid var(--qx-main-color);
+  outline-offset: 2px;
+}
+#app .qx-send-chip:disabled,
+#app .qx-copy-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+#app .qx-send-hint {
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-xs);
+  line-height: 1.6;
+}
+#app .qx-how summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+#app .qx-steps {
+  margin: 12px 0 0;
+  padding-inline-start: 22px;
+  color: var(--qx-meta-color);
+  font-size: var(--qx-fs-sm);
+  line-height: 1.8;
+}
+#app .qx-other {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+#app .qx-share-btn svg,
+#app .qx-copy-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#app .qx-thanks {
+  text-align: center;
+}
+@media (min-width: 600px) {
+  #app .qx-send-chips {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
