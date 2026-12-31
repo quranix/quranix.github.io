@@ -1492,6 +1492,10 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
     viewport.addEventListener("pointercancel",cancelPress);
     viewport.addEventListener("contextmenu",event => { if(event.target.closest(".qx-mushaf-aya")) event.preventDefault(); });
 
+    viewport.addEventListener("click",() => {
+      if(longPressed) longPressed = false;
+    });
+
     /* Swipe: a rightward drag goes to the next page (right-to-left book order) */
     let touchX = null, touchY = null;
     viewport.addEventListener("touchstart",event => {
