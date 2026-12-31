@@ -1087,7 +1087,7 @@ function qxIslahReset(){
 /* Write text only when it changed, to avoid needless DOM work every second. */
 function qxIslahText(el,t){ if(el.textContent!==t) el.textContent=t; }
 /* Ring colors live in CSS; JS only sets the sweep angle, and only when it changes. */
-function qxIslahRing(el,pct){
+function qxIslahArc(el,pct){
   var deg=pct<=0?6:Math.round(Math.min(100,pct)/100*300);
   if(el.dataset.deg===String(deg)) return;
   el.dataset.deg=deg;
@@ -1179,9 +1179,9 @@ function trkPaintIslah(root){
     };
   }
   function paintGoal(target){
-    var rings=mk('div','qx-islah-rings'), nums=mk('div','qx-islah-gtime'), list=mk('div','qx-islah-glist');
-    var o=mk('div','qx-islah-ring outer'), m=mk('div','qx-islah-ring mid'), c=mk('div','qx-islah-ring inner');
-    [o,m,c].forEach(function(r){ qxIslahRing(r,0); });
+    var rings=mk('div','qx-islah-arcs'), nums=mk('div','qx-islah-gtime'), list=mk('div','qx-islah-glist');
+    var o=mk('div','qx-islah-arc outer'), m=mk('div','qx-islah-arc mid'), c=mk('div','qx-islah-arc inner');
+    [o,m,c].forEach(function(r){ qxIslahArc(r,0); });
     rings.append(o,m,c,nums);
     var specs=[['flag','লক্ষ্য'],['military_tech','সর্বোচ্চ'],['local_fire_department','বর্তমান স্ট্রিক']];
     var rows=specs.map(function(spec){
@@ -1197,7 +1197,7 @@ function trkPaintIslah(root){
       var it=qxIslahLoad(), p=qxIslahParts(Date.now()-it.start), g=Math.max(1,Number(it.goalDays)||1), l=qxIslahLongest(it), scale=Math.max(g,l,p.d,1);
       var gp=Math.min(100,Math.round(p.d/g*100)), lp=Math.min(100,Math.round(l/g*100));
       qxIslahText(nums,trkBn(p.d)+' দিন\n'+qxIslahPad(p.h)+':'+qxIslahPad(p.m)+':'+qxIslahPad(p.s));
-      qxIslahRing(o,l/scale*100);qxIslahRing(m,g/scale*100);qxIslahRing(c,p.d/scale*100);
+      qxIslahArc(o,l/scale*100);qxIslahArc(m,g/scale*100);qxIslahArc(c,p.d/scale*100);
       qxIslahText(rows[0].value,trkBn(g)+' দিন');qxIslahText(rows[0].meta,'১০০% লক্ষ্য');
       qxIslahText(rows[1].value,trkBn(l)+' দিন');qxIslahText(rows[1].meta,trkBn(lp)+'% লক্ষ্যের তুলনায়');
       qxIslahText(rows[2].value,trkBn(p.d)+' দিন');qxIslahText(rows[2].meta,trkBn(gp)+'% লক্ষ্য পূরণ');
