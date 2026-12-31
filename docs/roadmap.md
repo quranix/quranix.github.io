@@ -17,13 +17,20 @@
 
 ---
 
-## G1 — সার্চ, নেভিগেশন, সেটিংস
+## একসাথে কাজের নিয়ম
 
-**ফাইল:** `src/ui/more-menu.js`, `src/navigation/navigation.js`, `src/library/khatam-planner.js`, `src/settings/settings.js`, `src/settings/settings-panel.css`, `index.html`, app-info module, CSS module-গুলো
+- G1–G4 একসাথে চলতে পারে। প্রতি গ্রুপ শুধু নিজের ফাইল বদলাবে।
+- অন্য গ্রুপের ফাইল লাগলে আগে সেই গ্রুপকে জানাবে।
+- এই roadmap ফাইল শুধু একজন আপডেট করবে।
+- G5 ও G6 অনেক ফাইলে হাত দেয়, তাই বাকিদের কাজ শেষে একজন করবে।
+
+---
+
+## G1 — সার্চ, সেটিংস, মেনু, Tracker ও খতম
+
+**ফাইল:** `src/ui/more-menu.js`, `src/settings/settings.js`, `settings-panel.css`, `src/library/tracker.js`, `tracker.css`, `tracker-layout.css`, `khatam-planner.js`, `src/navigation/navigation.js`, `back-navigation.js`, `page-header-controls.js`, `src/home/home.js`, `index.html`
 
 ### UI-04 — App-wide search
-
-**Source:** `src/ui/more-menu.js`, প্রয়োজনে সংশ্লিষ্ট feature data modules
 
 - Global search-এ বাকি:
   - হাদিস: ৬টি বইয়ের অধ্যায় ও হাদিস (বই online, তাই আগে সিদ্ধান্ত)।
@@ -32,21 +39,7 @@
 
 **সম্পন্ন ধরা হবে যখন:** হাদিস থেকে test query পাওয়া যায় এবং result সঠিক destination-এ খোলে।
 
-### UI-07 — Khatam Plan reading page
-
-**Source:** `src/library/khatam-planner.js`, `src/navigation/navigation.js`
-
-- খতম পড়ার পেজে scroll করলে header/footer hide হবে (এখন শুধু সূরা, তাফসির ও হাদিস পড়ায় হয়)।
-
-- এখন শুধু ৭টি day-chip দেখায়। প্ল্যানের সব দিনের (৩০ দিনের overview) responsive grid হবে; আগামী দিনও বাছা যাবে; আজকের chip মাঝখানে এনে highlight হবে।
-- Chip-এ পূর্ণ, আংশিক, মিস, আসছে—চার status রঙে আলাদা হবে (এখন শুধু percentage ring)।
-- Ayah-তে tap করলেও current position ধরা হবে।
-
-**সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
-
 ### UI-12 — Settings
-
-**Source:** `src/settings/settings.js`, `src/settings/settings-panel.css`, `index.html`
 
 - Quranix ও Shanti theme card-এর width/left-right alignment Display mode buttons-এর outer edge-এর সঙ্গে মিলবে; gap-ও সমান হবে।
 - বর্তমানে settings item একেকটা একেকভাবে খোলে। Audio, Tafsir, Translation, Appearance, Gesture/Animation—সব settings item একই ধরনের bottom sheet খুলবে। Font customization হবে আলাদা full page।
@@ -57,40 +50,30 @@
 
 ### UI-13 — Ramadan icon
 
-**Source:** `src/ui/more-menu.js`, `src/navigation/navigation.js`, `index.html`, সংশ্লিষ্ট app-info module
-
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
 
-- [ ] **7. সার্চ ফাইলের নাম (পরে):** পুরো অ্যাপ সার্চ `src/ui/more-menu.js`-এ মেশানো; কাজ অনুযায়ী আলাদা ফাইলে (যেমন `app-search.js`) নেওয়া। `index.html` ও `sw.js`-ও বদলাতে হবে।
-
-### অন্যান্য
-
-- [ ] **5. Script `defer`:** `index.html`-এর ৫৬টি external script-এ `defer` নেই। inline script-গুলো (৯টি) external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
-- [ ] **6. CSS module split — remaining:** `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা। বর্তমান map: `docs/CSS-SECTION-MAP.md`।
-- [ ] **7. সার্চ ফাইলের নাম (পরে):** পুরো অ্যাপ সার্চ `src/ui/more-menu.js`-এ মেশানো; কাজ অনুযায়ী আলাদা ফাইলে (যেমন `app-search.js`) নেওয়া। `index.html` ও `sw.js`-ও বদলাতে হবে।
-
----
-
-## G2 — Tracker
-
-**ফাইল:** `src/library/tracker.js`, `tracker.css`, `tracker-layout.css`
-
 ### UI-06 — Tracker
-
-**Source:** `src/library/tracker.js`, `src/library/tracker.css`, `src/library/tracker-layout.css`
 
 - Quran reading, Khatam ও Hifz card-এর progress bar-এ প্রকৃত progress দেখাও। Khatam plan বিদ্যমান; Quran reading ও Hifz-এও plan যোগ করো। বর্তমানে Quran reading tile-এর progress আছে, Khatam/Hifz tile-এর bar placeholder/ghost।
 - Tracker-এ `আজকের পড়া শুরু করুন` action থাকবে; label হবে `আজকের পড়া দেখুন`, action Khatam reading page খুলবে।
 
+### UI-07 — Khatam Plan reading page
+
+- খতম পড়ার পেজে scroll করলে header/footer hide হবে (এখন শুধু সূরা, তাফসির ও হাদিস পড়ায় হয়)।
+
+- এখন শুধু ৭টি day-chip দেখায়। প্ল্যানের সব দিনের (৩০ দিনের overview) responsive grid হবে; আগামী দিনও বাছা যাবে; আজকের chip মাঝখানে এনে highlight হবে।
+- Chip-এ পূর্ণ, আংশিক, মিস, আসছে—চার status রঙে আলাদা হবে (এখন শুধু percentage ring)।
+- Ayah-তে tap করলেও current position ধরা হবে।
+
+**সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
+
 ---
 
-## G3 — Library
+## G2 — Library
 
 **ফাইল:** `src/library/library.js`, `my-space.js`, `saved.js`, `library.css`, `src/study/doqx.js`
 
 ### UI-10 — Library information architecture
-
-**Source:** `src/library/my-space.js`, `src/library/library.js`, `src/library/saved.js`, `src/library/library.css`
 
 Library landing page-এ মোট ৬টি card থাকবে—৩টি `আমার সংরক্ষণ`, ৩টি `অধ্যয়ন ও আমল`; empty placeholder card থাকবে না।
 
@@ -107,8 +90,6 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 
 ### UI-11 — Library reader polish
 
-**Source:** `src/library/library.js`, document reader integration `src/study/doqx.js` (যদি বর্তমান tree-তে থাকে), Library CSS
-
 - Grid sheet-এর horizontal alignment ঠিক করো; left clipping বা পাশের page দেখা যাবে না।
 - Statistics card-এ number, label ও sub-value-র মধ্যে যথেষ্ট gap থাকবে; `0মোট বই0 B` ধরনের concatenated text/overlap হবে না।
 - Reader search box সঠিক horizontal alignment-এ থাকবে।
@@ -121,36 +102,39 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 
 ---
 
-## G4 — Quran data
+## G3 — Quran data
 
 **ফাইল:** Quran data, generation script, provenance docs
 
 - [ ] **1. বাংলা পাঠের mismatch:** অ্যাপে ৫১টি সংশোধিত রূপ আছে; যেগুলো স্বাধীনভাবে যাচাই হয়নি (যেমন 3:156, 6:99, 7:181, 11:79, 37:35) সেগুলো যাচাই। Clean authoritative source ও redistribution permission ছাড়া text বদল নয়; অনুমান বা `fawazahmed0/quran-api` mirror ভিত্তি নয়। `docs/source/QURAN-DATA-PROVENANCE.md` §10–11।
 - [ ] **2. অনুমতি:** আরবি ও বাংলার source/version, attribution ও provenance রাখা; বাংলা অনুবাদ bundled বিতরণের লিখিত অনুমতি, নইলে অনুমোদিত অনুবাদ।
 - [ ] **3. Quran data generation:** নির্দিষ্ট source snapshot → script → deterministic output ও validation (সূরা/আয়াত alignment, আরবি-বাংলা integrity, ৬,২৩৬ আয়াত)।
+- [ ] **8. বানান fix যাচাই:** `#78`-এর ঠিক করা বানান live অ্যাপে যাচাই।
 
 ---
 
-## G5 — বিভাগের ছবি
+## G4 — ছবি ও লাইসেন্স
 
-**ফাইল:** বিভাগের ছবি, `docs/AI-IMAGES.md`
+**ফাইল:** বিভাগের ছবি, `docs/AI-IMAGES.md`, `quranix-hadith` ও `quranix-audio` repo
 
 - [ ] **4. বিভাগের ছবি:** Meta AI terms-এ output ব্যবহারের শর্ত যাচাই (`docs/AI-IMAGES.md`); সিদ্ধান্ত: খুলনার গাছের ফাঁক স্বচ্ছ কি না, খুলনা/সিলেট/ময়মনসিংহের নতুন ছবি।
+- [ ] **10. `quranix-hadith` ও `quranix-audio`:** মূল উৎসের অনুমতি যাচাই করে license যোগ এবং README শেষবার দেখা। অডিওর মূল উৎস ও স্বত্বাধিকারী এখনো অজানা।
 
 ---
 
-## G6 — নির্দিষ্ট ফাইল নেই
+## G5 — পুরো অ্যাপ (একা)
 
-**ফাইল:** যাচাই, লাইসেন্স, audit
+**ফাইল:** অনেক ফাইল
 
-- [ ] **8. বানান fix যাচাই:** `#78`-এর ঠিক করা বানান live অ্যাপে যাচাই।
+- [ ] **5. Script `defer`:** `index.html`-এর ৫৬টি external script-এ `defer` নেই। inline script-গুলো (৯টি) external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
+- [ ] **6. CSS module split — remaining:** `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা। বর্তমান map: `docs/CSS-SECTION-MAP.md`।
+- [ ] **7. সার্চ ফাইলের নাম (পরে):** পুরো অ্যাপ সার্চ `src/ui/more-menu.js`-এ মেশানো; কাজ অনুযায়ী আলাদা ফাইলে (যেমন `app-search.js`) নেওয়া। `index.html` ও `sw.js`-ও বদলাতে হবে।
 - [ ] **9. বাকি composed `য়` normalize (সিদ্ধান্ত):** করলে আলাদা mechanical commit; search input ও source text-এর normalization-ও যাচাই।
-- [ ] **10. `quranix-hadith` ও `quranix-audio`:** মূল উৎসের অনুমতি যাচাই করে license যোগ এবং README শেষবার দেখা। অডিওর মূল উৎস ও স্বত্বাধিকারী এখনো অজানা।
 - [ ] **11. বাকি audit:** runtime console error (reader-সহ), PWA offline/update, storage recovery, audio/download, prayer/calendar, accessibility, responsive layout, performance, SEO, security, পূর্ণ Unicode ও browser compatibility।
 
 ---
 
-## G7 — সবশেষে
+## G6 — সবশেষে
 
 **ফাইল:** `update.json`, validation
 

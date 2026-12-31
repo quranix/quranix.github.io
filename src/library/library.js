@@ -67,6 +67,11 @@
   function bmSave(m){ lsSetLib(BM_KEY, m); }
   function addBookmark(fileId, pos, label){
     var m=bmMap(); if(!m[fileId]) m[fileId]=[];
+    // Labels hold the page or the rounded percent, so they also act as the tolerance.
+    if(m[fileId].some(function(x){ return label ? x.label===label : x.pos===pos; })){
+      if(typeof showToast==="function") showToast("এখানে আগেই বুকমার্ক আছে");
+      return null;
+    }
     m[fileId].push({id:uid(), pos:pos, label:label||"বুকমার্ক", at:Date.now()});
     bmSave(m); return m[fileId];
   }
@@ -86,7 +91,7 @@
       restore: function(){ var f=libList().find(function(x){return x.id===id;})||{}; return {scrollTop:f.scrollTop||0, page:f.page||0}; },
       saveProgress: function(pct, extra){ updateProgress(id, pct, extra); },
       bookmarks: function(){ return bmMap()[id]||[]; },
-      addBookmark: function(pos, label){ addBookmark(id, pos, label); },
+      addBookmark: function(pos, label){ return !!addBookmark(id, pos, label); },
       removeBookmark: function(bmId){ var m=bmMap(); m[id]=(m[id]||[]).filter(function(x){return x.id!==bmId;}); bmSave(m); },
       notes: function(){ return noteMap()[id]||[]; },
       addNote: function(pos, text, snippet){ return addNote(id, pos, text, snippet); },
@@ -126,7 +131,7 @@
         lsSetLib(RECENT_KEY, all);
       },
       bookmarks: function(){ return inner?inner.bookmarks():[]; },
-      addBookmark: function(pos, label){ return ask().then(function(ok){ if(ok) inner.addBookmark(pos, label); return ok; }); },
+      addBookmark: function(pos, label){ return ask().then(function(ok){ return ok && inner.addBookmark(pos, label); }); },
       removeBookmark: function(bmId){ if(inner) inner.removeBookmark(bmId); },
       notes: function(){ return inner?inner.notes():[]; },
       addNote: function(pos, text, snippet){ return ask().then(function(ok){ if(ok) inner.addNote(pos, text, snippet); return ok; }); },
@@ -284,7 +289,7 @@
     var searchToggle=document.createElement("button"); searchToggle.className="qx-lib-tbtn"; searchToggle.innerHTML="{{search}}"; searchToggle.title="খুঁজুন";
     var fsDown=document.createElement("button"); fsDown.textContent="A-"; fsDown.className="qx-lib-tbtn"; fsDown.onclick=function(){ var c=wrap.querySelector(".qx-lib-content"); var s=parseInt(getComputedStyle(c).fontSize)||16; c.style.fontSize=Math.max(12,s-2)+"px"; };
     var fsUp=document.createElement("button"); fsUp.textContent="A+"; fsUp.className="qx-lib-tbtn"; fsUp.onclick=function(){ var c=wrap.querySelector(".qx-lib-content"); var s=parseInt(getComputedStyle(c).fontSize)||16; c.style.fontSize=Math.min(32,s+2)+"px"; };
-    var bmBtn=document.createElement("button"); bmBtn.className="qx-lib-tbtn"; bmBtn.innerHTML="{{bookmark}}"; bmBtn.title="বুকমার্ক"; bmBtn.onclick=function(){ var content=wrap.querySelector(".qx-lib-content"); var pos=content.scrollTop; addBookmark(meta.id, pos, "পৃষ্ঠা "+Math.round((pos/content.scrollHeight)*100)+"%"); if(typeof showToast==="function") showToast("বুকমার্ক যোগ হয়েছে"); renderBmList(); };
+    var bmBtn=document.createElement("button"); bmBtn.className="qx-lib-tbtn"; bmBtn.innerHTML="{{bookmark}}"; bmBtn.title="বুকমার্ক"; bmBtn.onclick=function(){ var content=wrap.querySelector(".qx-lib-content"); var pos=content.scrollTop; if(addBookmark(meta.id, pos, "পৃষ্ঠা "+Math.round((pos/content.scrollHeight)*100)+"%") && typeof showToast==="function") showToast("বুকমার্ক যোগ হয়েছে"); renderBmList(); };
     var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}"; noteBtn.title="নোট"; noteBtn.onclick=function(){ var content=wrap.querySelector(".qx-lib-content"); var snippet=getSelectedSnippet(); promptNote("", function(val){ if(!val) return; addNote(meta.id, content.scrollTop, val, snippet); if(typeof showToast==="function") showToast("নোট সংরক্ষিত"); renderNoteList(); }); };
     actions.appendChild(searchToggle); actions.appendChild(fsDown); actions.appendChild(fsUp); actions.appendChild(bmBtn); actions.appendChild(noteBtn);
     toolbar.appendChild(title); toolbar.appendChild(actions);

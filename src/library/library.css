@@ -35,8 +35,8 @@
 .qx-lib-continue-btn{margin-inline:auto 32px}
 .qx-lib-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
 .qx-lib-stat-card{padding:13px;border:1px solid var(--qx-border-color,rgba(127,127,127,.2));border-radius:12px;background:var(--qx-card-bg,rgba(127,127,127,.05))}
-.qx-lib-stat-card strong{display:block;font-size:clamp(19px,3vw,25px);line-height:1.3}
-.qx-lib-stat-sub,.qx-lib-stat-card small{color:var(--qx-meta-color,#737373);font-size:12px}
+.qx-lib-stat-card b{display:block;font-size:clamp(19px,3vw,25px);line-height:1.3}
+.qx-lib-stat-sub,.qx-lib-stat-card small{display:block;color:var(--qx-meta-color,#737373);font-size:12px}
 .qx-lib-progress-chart,.qx-lib-col-breakdown{display:flex;flex-direction:column;gap:10px}
 .qx-lib-prog-row,.qx-lib-col-breakdown-row{display:grid;grid-template-columns:minmax(70px,1fr) minmax(80px,2fr) auto;align-items:center;gap:9px}
 .qx-lib-prog-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
