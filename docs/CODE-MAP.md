@@ -10,7 +10,7 @@ Where to look. Update this file when files are added, moved or removed.
 | Home | `src/home/` |
 | Quran reader | `src/quran/quran-reader.js` |
 | Mushaf | `src/quran/mushaf.js` (its CSS is inside the file) |
-| Ayah audio, full player | `src/quran/ayah-audio.js`, `full-player.js` |
+| Ayah audio, full player | `src/quran/ayah-audio.js`, `src/quran/full-player.js` |
 | Surah audio | `src/quran/surah-audio.js` |
 | Tafsir, word by word, tajweed, hifz | `src/quran/` |
 | Downloads, offline, network prompt | `src/library/downloads.js` |
