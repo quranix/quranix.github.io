@@ -414,15 +414,15 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 7622
+      "bytes": 9300
     },
     {
       "url": "./src/settings/settings.css",
-      "bytes": 29528
+      "bytes": 30006
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 46952
+      "bytes": 50780
     },
     {
       "url": "./src/styles/base-components.css",
@@ -558,7 +558,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 14367
+      "bytes": 14368
     },
     {
       "url": "./themes.json",
@@ -573,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12037868,
+  "size_bytes": 12043853,
   "manifest_version": 2,
   "platforms": {
     "browser": {
