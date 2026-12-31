@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "c0615c5b0c6dba3d6287935eabb48096470a22a9",
+  "commit": "cc49e8698121c373488dd4f319de54c6d108e482",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -9,8 +9,8 @@
     },
     {
       "url": "./index.html",
-      "bytes": 42160,
-      "sha256": "3d4ed6cc0f66c51820c67864b4f3b64650961924c31bc9084d6d4ae4b9aab26e"
+      "bytes": 25220,
+      "sha256": "437d5d10a291b8deecfcb9345edb6103a34c64be698cda5defe7ef6e1f7697eb"
     },
     {
       "url": "./privacy.html",
@@ -371,6 +371,51 @@
       "url": "./src/core/error-log.js",
       "bytes": 4028,
       "sha256": "74991f213bbac84788e265583caa70eddf74c2c2ce981b542941b58f56169f61"
+    },
+    {
+      "url": "./src/core/icons-pending.js",
+      "bytes": 145,
+      "sha256": "23ebdb94d593bde624e2f63b24f0f02b0b322ecfb962ff5600fd3fafba481fe9"
+    },
+    {
+      "url": "./src/core/theme-first-paint.js",
+      "bytes": 2418,
+      "sha256": "62eceade12ecfa05c3058bfc4f9b7c948f421f3051d9d0eca43686acca7c3587"
+    },
+    {
+      "url": "./src/core/in-app-detect.js",
+      "bytes": 1084,
+      "sha256": "cbf20790f2cf747171d102c12ffd40c5c5fe1127b8d20fe46e1cb36a2e55e0d1"
+    },
+    {
+      "url": "./src/navigation/restore-page.js",
+      "bytes": 308,
+      "sha256": "4151d695a9d3fd4296ddbda2dd4b54eb5ea26673bbecbe7ab4a1339d3440fc50"
+    },
+    {
+      "url": "./src/quran/audio-bar-height.js",
+      "bytes": 691,
+      "sha256": "73846b989b80d479055669c3ccd6157a105b50b2c0a884277f29f6a1a97be2ad"
+    },
+    {
+      "url": "./src/quran/reader-progress-offset.js",
+      "bytes": 519,
+      "sha256": "8578657c21610353102fc1c5e9505f39d77c93f22b9ae6d4386afb386dc3c4db"
+    },
+    {
+      "url": "./src/ui/donate-page.js",
+      "bytes": 11416,
+      "sha256": "380a8b926d889b06d1bea9c8061eebe06a07d4edd076842e5000da5bd138a6d9"
+    },
+    {
+      "url": "./src/core/splash-hide.js",
+      "bytes": 485,
+      "sha256": "3d86fd430b00f95f8330811a3ae5aeef823cecd6031295961bd704b30190f742"
+    },
+    {
+      "url": "./src/navigation/nav-height.js",
+      "bytes": 546,
+      "sha256": "c31a8464b21cd8a63a9ca302c4705a1104715d884661f88359245c58763e1cb7"
     },
     {
       "url": "./src/core/utils.js",
