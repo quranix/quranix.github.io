@@ -25,22 +25,11 @@
 
 **সম্পন্ন ধরা হবে যখন:** হাদিস থেকে test query পাওয়া যায় এবং result সঠিক destination-এ খোলে।
 
-### UI-12 — Settings
-
-- ব্যবহার নির্দেশিকার (`settings.js`) সেটিংস অংশে পুরোনো লেখা আছে: ফন্ট বদলাতে ‘সম্পন্ন’/‘বাতিল’ চাপতে বলে, অথচ ফন্ট পেজে এখন সঙ্গে সঙ্গে save হয়।
 
 ### UI-13 — Ramadan icon
 
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
 
-
-### UI-07 — Khatam Plan reading page
-
-- Scroll-এ header hide হলে ৭ দিনের chip strip উপরে উঠবে (এখন header-এর জায়গা ফাঁকা থাকে, তার ভিতর দিয়ে লেখা দেখা যায়)।
-- Chip-এ পূর্ণ, আংশিক, মিস, আসছে—চার status রঙে আলাদা হবে (এখন শুধু percentage ring)।
-- Ayah-তে tap করলেও current position ধরা হবে।
-
-**সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
 
 
 ## G2 — Library
