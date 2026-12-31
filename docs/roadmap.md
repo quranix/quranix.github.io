@@ -64,7 +64,6 @@
 ### UI-06 — Tracker
 
 - Quran reading, Khatam ও Hifz card-এর progress bar-এ প্রকৃত progress দেখাও। Khatam plan বিদ্যমান; Quran reading ও Hifz-এও plan যোগ করো। বর্তমানে Quran reading tile-এর progress আছে, Khatam/Hifz tile-এর bar placeholder/ghost।
-- Tracker-এর `ইসলাহ` tab-এ ইসলাহর পরিসংখ্যান থাকবে; আলাদা bottom sheet/page-এ বিচ্ছিন্ন থাকবে না।
 - Tracker-এ `আজকের পড়া শুরু করুন` action থাকবে; label হবে `আজকের পড়া দেখুন`, action Khatam reading page খুলবে।
 
 ### UI-07 — Khatam Plan reading page
@@ -96,13 +95,6 @@
 - Karachi method option-এর বাম পাশে Info button থাকবে; click করলে নির্ধারিত Karachi calculation note floating popup-এ দেখাবে, page-এর নিচে লম্বা note থাকবে না।
 
 **সম্পন্ন ধরা হবে যখন:** বাংলাদেশি বিভাগ duplicate হয় না এবং Karachi popup position/content ঠিক থাকে।
-
-### UI-17 — Islah arc ও alignment
-
-- Ring-এর বদলে তিনটি খোলা arc ও মাঝখানে timer থাকবে। Arc color স্পষ্টভাবে assign করতে হবে: বাইরের arc লাল (সর্বোচ্চ), মাঝের arc টিল (লক্ষ্য), ভেতরের arc সবুজ (বর্তমান streak)। CSS variable অনির্ধারিত রেখে arc background invalid রাখা যাবে না।
-- Header, progress area, arc/timer, stat cards ও নিচের controls—সব একই left/right margin ও alignment মেনে চলবে।
-
-**সম্পন্ন ধরা হবে যখন:** তিন arc-এর রং ও ক্রম বাস্তবে render হয়, timer মাঝখানে থাকে এবং 320px থেকে desktop-এ margin consistent থাকে।
 
 ### UI-18 — Quranix app ও Support page
 
