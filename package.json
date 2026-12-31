@@ -15,7 +15,8 @@
     "validate:quran-sources": "node scripts/compare-quran-sources.mjs",
     "validate:themes": "node scripts/validate-theme-contrast.mjs",
     "validate:repo": "node scripts/validate-repository-consistency.mjs",
-    "postinstall": "node scripts/patch-capacitor-security.mjs"
+    "postinstall": "node scripts/patch-capacitor-security.mjs",
+    "generate:quran-data": "node scripts/generate-quran-data.mjs"
   },
   "repository": {
     "type": "git",
