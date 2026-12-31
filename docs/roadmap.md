@@ -13,7 +13,7 @@
 ## বিদ্যমান কাজ—পুনরায় বানাবে না
 
 - Khatam plan তৈরি, day status, progress হিসাব ও পূর্ণ reading page আছে।
-- ইসলাহর তিন-অংশ progress bar ও stat card-এর কাঠামো আছে; কিন্তু open arc-এর রং নির্ধারণের variable সেট হয় না, তাই লাল/টিল/সবুজ arc-কে সম্পন্ন ধরা যাবে না। নামাজে আলাদা `উন্নত হিসাব সেটিংস` group আছে; বাকি location/DST আচরণ আলাদা task।
+- ইসলাহর তিন-অংশ progress bar, তিন open arc ও stat card আছে। নামাজে আলাদা `উন্নত হিসাব সেটিংস` group আছে; বাকি location/DST আচরণ আলাদা task।
 
 ---
 
@@ -32,62 +32,32 @@
 
 ### UI-04 — App-wide search
 
-- Global search পুরো অ্যাপনির্ভর হবে, শুধু Quran-কেন্দ্রিক নয়: Quran (সূরা/আয়াত/পারা/বিষয়/শব্দার্থ/তাফসির), Hadith (বই/অধ্যায়/হাদিস), Dua/Tasbih, Namaz education ও জেলা/উপজেলা, Library books এবং feature/settings pages (Tracker, Khatam, Hijri calendar, Settings)। Result category অনুযায়ী group হবে এবং tap করলে সরাসরি destination খুলবে।
-- হাদিস: ৬টি বইয়ের অধ্যায় ও হাদিস (বই online, তাই আগে সিদ্ধান্ত)।
-- Search history-তে typing-এর প্রতিটি intermediate string জমবে না; completed/latest search-টাই save হবে। History বড় হলে retention/limit policy নির্ধারণ করে user-friendly presentation রাখতে হবে।
-- ব্যক্তিগত Tracker completion বা reading data search index-এ ঢোকাবে না।
-- Search result category অনুযায়ী group হয়ে আসবে; result চাপলে সরাসরি সংশ্লিষ্ট জায়গায় যাবে।
+- হাদিস: ৬টি বইয়ের অধ্যায় ও হাদিস সার্চে আনা (এখন শুধু বইয়ের নাম ও অ্যাপে থাকা হাদিস আসে)। বই online, তাই আগে সিদ্ধান্ত।
 
-**সম্পন্ন ধরা হবে যখন:** হাদিস থেকে test query পাওয়া যায় এবং result সঠিক destination-এ খোলে।
+**সম্পন্ন ধরা হবে যখন:** হাদিস থেকে test query পাওয়া যায় এবং result সঠিক destination-এ খোলে।
 
 ### UI-12 — Settings
 
-- Quranix ও Shanti theme card-এর width/left-right alignment Display mode buttons-এর outer edge-এর সঙ্গে মিলবে; gap-ও সমান হবে।
-- বর্তমানে settings item একেকটা একেকভাবে খোলে। Audio, Tafsir, Translation, Appearance, Gesture/Animation—সব settings item একই ধরনের bottom sheet খুলবে। Font customization হবে আলাদা full page।
-- Font customization page-এ sample text sticky থাকবে; font পরিবর্তন করলে preview সঙ্গে সঙ্গে বদলাবে এবং পরিবর্তন সঙ্গে সঙ্গে save হবে। Cancel/Done button থাকবে না; page navigation দিয়েই বের হওয়া যাবে।
-- সব sheet-এর style Translation sheet-এর মতো হবে: header-এ title + top-right X; selected option border/check; বাকি option simple divider row। Bottom Close button নয়; height content অনুযায়ী, নিচে খালি জায়গা থাকবে না।
-- Translation card-এ inline dropdown থাকবে না; card tap করলে standard sheet খুলবে।
-- Settings list-এর সব item-এ একই right chevron `>` থাকবে, কারো `⌄` থাকবে না। Card-এর ভিতরে আলাদা dropdown/control কিছু থাকবে না। Card-এর নিচে selected value ছোট subtitle হিসেবে দেখাবে, যেমন তেলাওয়াতকারীর নাম, অনুবাদের নাম বা থিমের নাম।
-
+- ব্যবহার নির্দেশিকার (`settings.js`) সেটিংস অংশে পুরোনো লেখা আছে: ফন্ট বদলাতে ‘সম্পন্ন’/‘বাতিল’ চাপতে বলে, অথচ ফন্ট পেজে এখন সঙ্গে সঙ্গে save হয়।
 
 ### UI-13 — Ramadan icon
 
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
 
-### UI-14 — Home hero ও drag reorder
+### UI-14 — Home hero
 
-- Hero card-এ background image পুরো card জুড়ে cover করবে এবং opacity কম থাকবে।
-- Dashboard item drag handle ধরে smooth drag-and-drop হবে; এক gesture-এ একাধিক position অতিক্রম করে যেকোনো valid position-এ নেওয়া যাবে।
-- Drag handle-এর color Light/Dark theme-এ স্পষ্ট ও readable থাকবে।
-
-**সম্পন্ন ধরা হবে যখন:** mouse/touch drag, auto-scroll, reorder persistence ও Dark mode contrast PWA এবং APK-তে যাচাই করা হবে।
+- Hero card-এর background image পুরো card জুড়ে cover করবে (এখন `contain`); opacity কম থাকবে।
 
 ### UI-15 — Header/footer visibility
 
-- Page transition বা Quran menu/page-এ প্রবেশের সময় Header/Footer visible state থেকে শুরু হবে; আগের page-এর hidden state নতুন page-এ carry হবে না।
-- Scroll hide/show policy Surah reading, Tafsir reading ও Hadith reading page-এ প্রযোজ্য হবে। Khatam reading page-এর Header/Footer behavior শুধু UI-07-তেই থাকবে; এখানে পুনরায় লেখা হবে না। Surah list, Juz, topic, word-meaning list, Home, Namaz, Dua list, Library, Tracker ও Settings-এ Header/Footer স্থির থাকবে।
-- Mushaf-এ page slider দিয়ে page বদলাবে; Header/Footer সবসময় visible থাকবে।
-- Refresh-এর সময় Header-এর নিচে দেখা অস্থায়ী horizontal flash line সরাতে হবে।
-
-**সম্পন্ন ধরা হবে যখন:** page transition, নির্ধারিত scroll behavior, Mushaf slider ও refresh-এ visibility সঠিক থাকে; PWA/APK-তে যাচাই হয়।
-
-### UI-06 — Tracker
-
-- Quran reading, Khatam ও Hifz card-এর progress bar-এ প্রকৃত progress দেখাও। Khatam plan বিদ্যমান; Quran reading ও Hifz-এও plan যোগ করো। বর্তমানে Quran reading tile-এর progress আছে, Khatam/Hifz tile-এর bar placeholder/ghost।
-- Tracker-এ `আজকের পড়া শুরু করুন` action থাকবে; label হবে `আজকের পড়া দেখুন`, action Khatam reading page খুলবে।
-- Tracker-এর `ইসলাহ` tab-এই ইসলাহর পরিসংখ্যান দেখাবে; আলাদা bottom sheet বা page-এ বিচ্ছিন্ন থাকবে না।
+- Refresh-এর সময় Header-এর নিচে দেখা অস্থায়ী horizontal flash line সরাতে হবে।
 
 ### UI-07 — Khatam Plan reading page
 
-- খতম প্ল্যানের entry bottom sheet নয়, dedicated page খুলবে; Library থেকেও একই dedicated page খুলবে।
-- খতম পড়ার পেজে scroll করলে header/footer hide হবে (এখন শুধু সূরা, তাফসির ও হাদিস পড়ায় হয়)।
-
-- এখন শুধু ৭টি day-chip দেখায়। প্ল্যানের সব দিনের (৩০ দিনের overview) responsive grid হবে; আগামী দিনও বাছা যাবে; আজকের chip মাঝখানে এনে highlight হবে।
+- Plan না থাকলে entry এখনো bottom sheet-এ plan form খোলে; dedicated page খুলবে।
+- Scroll-এ header hide হলে ৭ দিনের chip strip উপরে উঠবে (এখন header-এর জায়গা ফাঁকা থাকে, তার ভিতর দিয়ে লেখা দেখা যায়)।
 - Chip-এ পূর্ণ, আংশিক, মিস, আসছে—চার status রঙে আলাদা হবে (এখন শুধু percentage ring)।
 - Ayah-তে tap করলেও current position ধরা হবে।
-- দিনের reading list-এ পুরো continuous অংশের শুরু ও শেষ প্রান্তে marker থাকবে; প্রতিটি সূরার জন্য আলাদা start/end marker নয়।
-- Current ayah নির্ধারণ: audio চললে highlighted ayah; audio না চললে auto-scroll, tap বা manual scroll-এ screen-এর মাঝের ayah। Manual tick list-এ থাকবে।
-- আগাম পড়ার Log যে দিনের জন্য পড়া হয়েছে, সেই দিনের তারিখেই সংরক্ষণ হবে; future reading আজকের Log-এ যোগ হবে না। Day list-এর তারিখ স্থির থাকবে।
 
 **সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
 
@@ -96,31 +66,9 @@
 
 **ফাইল:** `src/library/library.js`, `my-space.js`, `saved.js`, `library.css`, `src/study/doqx.js`
 
-### UI-10 — Library information architecture
-
-Library landing page-এ মোট ৬টি card থাকবে—৩টি `আমার সংরক্ষণ`, ৩টি `অধ্যয়ন ও আমল`; empty placeholder card থাকবে না।
-
-- **আমার সংরক্ষণ**
-  1. `কিউবুক`: PDF, EPUB, লেখা। Card title `বই ও ফাইল` নয়; এখানে audio collection item দেখাবে না।
-  2. `সংরক্ষিত`: পুরোনো `বুকমার্ক ও সংরক্ষিত` নাম থাকবে না; tabs—বুকমার্ক / পড়া / মুখস্থ / হাইলাইট।
-  3. `কিউবাজ`: পুরোনো `আমার ফোল্ডার` নাম থাকবে না; user-created collection/folder; ভিতরে tabs—নোট / ফ্ল্যাশকার্ড। Flashcard-এ user সূরা/আয়াত বেছে নেবে; app review box ও revision date পরিচালনা করবে। এটি Hifz completion marker থেকে আলাদা revision system।
-- **অধ্যয়ন ও আমল**
-  1. `পাঠের অগ্রগতি`: header-এ [অগ্রগতি] [ইতিহাস]; history-এর আলাদা card নয়।
-  2. `খতম প্ল্যান`।
-  3. `আমল ট্র্যাকার`। অধ্যয়ন ও আমল বিভাগের তৃতীয় Card হিসেবে বিদ্যমান Tracker-এ যাবে; আলাদা data store তৈরি করবে না।
-
-বিদ্যমান Library storage ও reader API বদলানোর আগে migration impact পরীক্ষা করবে। পুরোনো saved data হারানো বা duplicate record তৈরি করা যাবে না।
-
 ### UI-11 — Library reader polish
 
 - Grid sheet-এর horizontal alignment ঠিক করো; left clipping বা পাশের page দেখা যাবে না।
-- Statistics card-এ number, label ও sub-value-র মধ্যে যথেষ্ট gap থাকবে; `0মোট বই0 B` ধরনের concatenated text/overlap হবে না।
-- Reader search box সঠিক horizontal alignment-এ থাকবে।
-- TOC indentation heading level অনুযায়ী consistent হবে।
-- Reader menu item (সম্পাদনা, শেয়ার, লাইব্রেরি খুলুন)-এ icon থাকবে।
-- TOC item-এর border বাদ দিয়ে subtle color-chip/active-state style দাও।
-- Bookmark ও Note আলাদা sheet হবে: Bookmark button-এ শুধু bookmark, Note button-এ শুধু note; এক sheet-এ দুই ধরনের list মেশাবে না।
-- একই File position-এ Duplicate Bookmark আটকাতে position normalize করে tolerance-based duplicate check করতে হবে; বিদ্যমান Bookmark data অক্ষত রাখতে হবে।
 
 ---
 
@@ -199,3 +147,5 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - [ 25 ] **Islah ও নামাজ সেটিংস:** তিন arc ও timer, তিন stat card, progress bar-এর margin; `উন্নত হিসাব সেটিংস`, করাচি info popup, DST selector; 320px, Light/Dark, PWA ও APK।
 - [ 26 ] **সার্চ:** পারা, তাফসির (নাম ও আয়াত), বিষয়, প্রবাসী শহর/দেশ আর খতম প্ল্যানের result সঠিক পেজ খোলে ও Back ঠিক থাকে; PWA/APK।
 - [ 27 ] **প্রবাসী নামাজের সময়:** device-এর timezone আলাদা হলে বিদেশি শহরের সময় ভুল আসে কি না।
+- [ 28 ] **Library reader:** statistics card-এর number/label ফাঁক, reader search box-এর alignment, TOC indent ও chip, menu icon, আলাদা Bookmark/Note sheet; PWA/APK।
+- [ 29 ] **Tracker ও Font page:** তিন tile-এর bar, কুরআন/হিফজ plan, `আজকের পড়া দেখুন`, ইসলাহ tab-এর পরিসংখ্যান; ফন্ট বদলালে preview ও save; 320px, Dark, PWA/APK।
