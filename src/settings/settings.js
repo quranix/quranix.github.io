@@ -320,6 +320,7 @@ function qxBuildAppearancePanel(container) {
 }
 
 function qxOpenSettingsPopup(kind) {
+  if (kind === "font") { openSettingsModal("font"); return; }
   const overlay = document.getElementById("gridPopupOverlay"), box = document.getElementById("gridPopupBox");
   if (!overlay || !box) return;
   const dd = document.getElementById("gridDropdown"), gm = document.getElementById("gridMenu");
@@ -331,6 +332,8 @@ function qxOpenSettingsPopup(kind) {
     tafsir: "তাফসির পরিবর্তন",
     audio: "অডিও পরিবর্তন",
     appearance: "রং ও থিম",
+    gestures: "জেসচার ও অ্যানিমেশন",
+    gestures: "জেসচার ও অ্যানিমেশন",
     content: "অনুবাদ, তাফসির ও অডিও"
   };
   const draft = {
@@ -409,10 +412,6 @@ function qxOpenSettingsPopup(kind) {
   if (kind === "appearance") {
     qxBuildAppearancePanel(section);
     body.appendChild(section);
-    const appearanceActions = mk("div", "qx-settings-page-actions");
-    const appearanceClose = mk("button", "switch-btn on", "বন্ধ করুন"); appearanceClose.type = "button"; appearanceClose.onclick = close;
-    appearanceActions.appendChild(appearanceClose);
-    body.appendChild(appearanceActions);
     box.appendChild(body);
     overlay.classList.add("open");
     return;
@@ -539,17 +538,56 @@ function qxOpenSettingsPopup(kind) {
     fill();
     section.append(sample, cards, reset);
   } else {
-    if (kind === "translation" || kind === "content") {
-      section.appendChild(choiceField("অনুবাদ", QX_EDITIONS, val => draft.edition === val, val => { draft.edition = val; }));
-    }
-    if (kind === "tafsir" || kind === "content") {
-      section.appendChild(choiceField("তাফসির", (typeof TAFSIRS !== "undefined" ? TAFSIRS : []), val => String(draft.tafsir) === String(val), val => { draft.tafsir = val; }));
-    }
-    if (kind === "audio" || kind === "content") {
-      section.appendChild(choiceField("তেলাওয়াতকারী (অডিও)", (typeof RECITERS !== "undefined" ? RECITERS : []), val => String(draft.reciter) === String(val), val => { draft.reciter = val; }));
+    const addChoices = (icon, options, selected, apply, message) => {
+      options.forEach(([value, label]) => {
+        const active = String(value) === String(selected);
+        const row = qxRow(icon, label, "", () => {
+          apply(value);
+          showToast(message);
+          section.querySelectorAll(".qx-settings-choice").forEach(other => {
+            const on = other === row;
+            other.setAttribute("aria-pressed", String(on));
+            other.querySelector(".qx-row-go").innerHTML = on ? "{{check}}" : "";
+          });
+        });
+        row.classList.add("qx-settings-card", "qx-settings-choice");
+        row.setAttribute("aria-pressed", String(active));
+        row.querySelector(".qx-row-go").innerHTML = active ? "{{check}}" : "";
+        section.appendChild(row);
+      });
+    };
+    if (kind === "translation") addChoices("translate", QX_EDITIONS, draft.edition, applyEdition, "অনুবাদ সেটিংস সংরক্ষণ করা হয়েছে");
+    if (kind === "tafsir") addChoices("auto_stories", typeof TAFSIRS !== "undefined" ? TAFSIRS : [], draft.tafsir, applyTafsir, "তাফসির সেটিংস সংরক্ষণ করা হয়েছে");
+    if (kind === "audio") addChoices("headphones", typeof RECITERS !== "undefined" ? RECITERS : [], draft.reciter, applyReciter, "অডিও সেটিংস সংরক্ষণ করা হয়েছে");
+    if (kind === "gestures") {
+      QX_GESTURES.forEach(g => {
+        const row = mk("label", "set-row qx-settings-card");
+        const lab = mk("span", "set-label", g.label);
+        lab.appendChild(mk("small", "qx-g-hint", g.hint));
+        const sw = document.createElement("input");
+        sw.type = "checkbox"; sw.className = "set-switch"; sw.checked = qxGestureOn(g.id);
+        sw.setAttribute("aria-label", g.label);
+        sw.onchange = () => qxGestureSet(g.id, sw.checked);
+        row.append(qxSetIco(g.icon), lab, sw);
+        section.appendChild(row);
+      });
+      const motionRow = mk("label", "set-row qx-settings-card");
+      const motionLab = mk("span", "set-label", "অ্যানিমেশন কম");
+      motionLab.appendChild(mk("small", "qx-g-hint", "অ্যানিমেশন কমিয়ে কর্মক্ষমতা ও ব্যাটারি সাশ্রয় করুন"));
+      const motionToggle = document.createElement("input");
+      motionToggle.type = "checkbox"; motionToggle.className = "set-switch"; motionToggle.checked = !!appPrefs.reducedMotion;
+      motionToggle.setAttribute("aria-label", "অ্যানিমেশন কম");
+      motionToggle.onchange = () => { appPrefs.reducedMotion = motionToggle.checked; lsSet("appPrefs", appPrefs); applyAppPrefs(); };
+      motionRow.append(qxSetIco("animation"), motionLab, motionToggle);
+      section.appendChild(motionRow);
     }
   }
   body.appendChild(section);
+  if (["translation", "tafsir", "audio", "gestures"].includes(kind)) {
+    box.appendChild(body);
+    overlay.classList.add("open");
+    return;
+  }
   if (tafsirSheet) {
     // Tafsir settings apply instantly; the header X closes the sheet.
     box.appendChild(body);
@@ -640,7 +678,7 @@ window.qxOpenSettingsPopup = qxOpenSettingsPopup;
 
 // Settings and its sub-pages are full pages; every entry point goes through here.
 const QX_SETTINGS_SUBS = {
-  tafsir: "তাফসির", audio: "অডিও", help: "ব্যবহার নির্দেশিকা",
+  font: "ফন্ট কাস্টমাইজেশন", tafsir: "তাফসির", audio: "অডিও", help: "ব্যবহার নির্দেশিকা",
   backup: "ব্যাকআপ ও রিস্টোর", "backup-local": "লোকাল ব্যাকআপ", "backup-cloud": "Cloud Sync"
 };
 function openSettingsModal(sub) {
@@ -691,8 +729,61 @@ function qxSettingsChoiceList(icon, options, current, apply, message) {
   return list;
 }
 
+function renderFontSettingsPage(host) {
+  const sample = mk("div", "qx-font-sample");
+  const ar = mk("div", "qx-font-sample-ar", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ");
+  ar.setAttribute("lang", "ar"); ar.setAttribute("dir", "rtl");
+  const bn = mk("div", "qx-font-sample-bn", "বিসমিল্লাহির রাহমানির রাহিম — নমুনা লেখা");
+  sample.append(ar, bn); host.appendChild(sample);
+  const paint = () => {
+    ar.style.fontFamily = appPrefs.arFont; ar.style.fontSize = fs + "px";
+    bn.style.fontFamily = appPrefs.bnFont; bn.style.fontSize = (appPrefs.bnFs || 16) + "px";
+  };
+  const save = () => { lsSet("appPrefs", appPrefs); try { localStorage.setItem("fs", String(fs)); } catch (e) {} applyAppPrefs(); paint(); };
+  const group = (label, options, key) => {
+    const wrap = mk("section", "qx-font-page-group");
+    wrap.appendChild(mk("h3", "qx-font-page-heading", label));
+    options.forEach(([value, name]) => {
+      const row = qxRow("text_fields", name, "", () => {
+        appPrefs[key] = value; save();
+        wrap.querySelectorAll(".qx-font-option").forEach(item => {
+          const on = item.dataset.value === value;
+          item.classList.toggle("on", on); item.setAttribute("aria-pressed", String(on));
+          item.querySelector(".qx-row-go").innerHTML = on ? "{{check}}" : "";
+        });
+      });
+      row.classList.add("qx-settings-card", "qx-font-option"); row.dataset.value = value;
+      const on = appPrefs[key] === value;
+      row.classList.toggle("on", on); row.setAttribute("aria-pressed", String(on));
+      row.querySelector(".qx-row-go").innerHTML = on ? "{{check}}" : "";
+      wrap.appendChild(row);
+    });
+    host.appendChild(wrap);
+  };
+  group("আরবি ফন্ট", AR_FONTS, "arFont");
+  group("বাংলা ফন্ট", BN_FONTS, "bnFont");
+  const sizeGroup = mk("section", "qx-font-page-group");
+  sizeGroup.appendChild(mk("h3", "qx-font-page-heading", "লেখার আকার"));
+  [["আরবি", "ar"], ["বাংলা", "bn"]].forEach(([label, key]) => {
+    const row = mk("div", "set-row qx-font-page-size");
+    const value = mk("span", "set-label", label);
+    const minus = mk("button", "qx-font-size-btn", "A−"); minus.type = "button";
+    const number = mk("strong", "qx-font-size-value", toBn(key === "ar" ? fs : appPrefs.bnFs || 16));
+    const plus = mk("button", "qx-font-size-btn", "A+"); plus.type = "button";
+    const change = delta => {
+      if (key === "ar") fs = Math.max(20, Math.min(52, fs + delta));
+      else appPrefs.bnFs = Math.max(13, Math.min(24, (appPrefs.bnFs || 16) + delta));
+      number.textContent = toBn(key === "ar" ? fs : appPrefs.bnFs); save();
+    };
+    minus.onclick = () => change(-1); plus.onclick = () => change(1);
+    row.append(value, minus, number, plus); sizeGroup.appendChild(row);
+  });
+  host.appendChild(sizeGroup); paint();
+}
+
 function renderSettingsSubPage(sub, host) {
   if (sub === "help") return openHelpModal(false, host);
+  if (sub === "font") return renderFontSettingsPage(host);
   if (sub === "tafsir") {
     host.appendChild(mk("p", "qx-pf-hint", "অফলাইনে পড়তে আগে ডাউনলোড করুন"));
     host.appendChild(qxSettingsChoiceList("auto_stories", typeof TAFSIRS !== "undefined" ? TAFSIRS : [], tafsirId, applyTafsir, "তাফসির সেটিংস সংরক্ষণ করা হয়েছে"));
@@ -733,18 +824,20 @@ function renderSettingsPage() {
   // Settings section builder is shared with the appearance popup (qxAccSection).
   const accSection = qxAccSection;
 
-  // At the top of Settings: font, and translation, tafsir and audio (open separate pages).
+  // Font is a page; all other settings open a bottom sheet.
   const settingsLinks = mk("div", "qx-settings-links");
-  const openSettingsItem = kind => {
-    if (typeof window.qxOpenSettingsPopup === "function") window.qxOpenSettingsPopup(kind);
-  };
-  const fontLink = qxRow("format_size", "ফন্ট পরিবর্তন", "আরবি ও বাংলা ফন্ট", () => openSettingsItem("font"));
-  const audioLink = qxRow("headphones", "অডিও পরিবর্তন", "তেলাওয়াতকারী নির্বাচন", () => openSettingsModal("audio"));
-  const tafsirLink = qxRow("auto_stories", "তাফসির", "তাফসির নির্বাচন", () => openSettingsModal("tafsir"));
-  const translationLink = pickCard("translate", "অনুবাদ", QX_EDITIONS, currentEdition || "bn.bengali", applyEdition, "অনুবাদ সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন");
+  const openSettingsItem = kind => window.qxOpenSettingsPopup(kind);
+  const editionName = QX_EDITIONS.find(item => item[0] === (currentEdition || "bn.bengali"))?.[1] || "";
+  const tafsirName = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(item => String(item[0]) === String(tafsirId))?.[1] || "";
+  const reciterName = typeof getReciterName === "function" ? getReciterName(currentReciter) : "";
+  const fontLink = qxRow("format_size", "ফন্ট কাস্টমাইজেশন", "আরবি ও বাংলা ফন্ট", () => openSettingsModal("font"));
+  const audioLink = qxRow("headphones", "অডিও", reciterName, () => openSettingsItem("audio"));
+  const tafsirLink = qxRow("auto_stories", "তাফসির", tafsirName, () => openSettingsItem("tafsir"));
+  const translationLink = qxRow("translate", "অনুবাদ", editionName, () => openSettingsItem("translation"));
   const appearanceLink = qxRow("palette", "রং ও থিম", "থিম ও ডিসপ্লে মোড", () => openSettingsItem("appearance"));
-  [fontLink, audioLink, tafsirLink, translationLink, appearanceLink].forEach(function(link){ link.classList.add("qx-settings-card"); });
-  settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink, appearanceLink);
+  const gestureLink = qxRow("swipe_right", "জেসচার ও অ্যানিমেশন", "জেসচার ও অ্যানিমেশন চালু বা বন্ধ করুন", () => openSettingsItem("gestures"));
+  [fontLink, audioLink, tafsirLink, translationLink, appearanceLink, gestureLink].forEach(link => link.classList.add("qx-settings-card"));
+  settingsLinks.append(fontLink, audioLink, tafsirLink, translationLink, appearanceLink, gestureLink);
   body.appendChild(settingsLinks);
 
 
@@ -758,31 +851,7 @@ function renderSettingsPage() {
   langSec.hidden = true; langSec.style.display = "none"; // The language block stays built and will be shown once English is ready
   body.appendChild(langSec);
 
-  // 3. Gesture and animation (small switches at the right; gesture rows come from the QX_GESTURES list)
-  const gesSec = accSection("জেসচার ও অ্যানিমেশন", "swipe_right", "জেসচার ও অ্যানিমেশন চালু বা বন্ধ করুন", true);
-  QX_GESTURES.forEach(g => {
-    const row = mk("label", "set-row");
-    const lab = mk("span", "set-label", g.label);
-    lab.appendChild(mk("small", "qx-g-hint", g.hint));
-    const sw = document.createElement("input");
-    sw.type = "checkbox"; sw.className = "set-switch"; sw.checked = qxGestureOn(g.id);
-    sw.setAttribute("aria-label", g.label);
-    sw.onchange = () => qxGestureSet(g.id, sw.checked);
-    row.appendChild(qxSetIco(g.icon)); row.appendChild(lab); row.appendChild(sw);
-    gesSec.appendChild(row);
-  });
-  const motionRow = mk("label", "set-row");
-  const motionLab = mk("span", "set-label", "অ্যানিমেশন কম");
-  motionLab.appendChild(mk("small", "qx-g-hint", "অ্যানিমেশন কমিয়ে কর্মক্ষমতা ও ব্যাটারি সাশ্রয় করুন"));
-  motionRow.appendChild(qxSetIco("animation"));
-  motionRow.appendChild(motionLab);
-  const motionToggle = document.createElement("input");
-  motionToggle.type = "checkbox"; motionToggle.className = "set-switch"; motionToggle.checked = !!appPrefs.reducedMotion;
-  motionToggle.setAttribute("aria-label", "অ্যানিমেশন কম");
-  motionToggle.onchange = () => { appPrefs.reducedMotion = motionToggle.checked; lsSet("appPrefs", appPrefs); applyAppPrefs(); };
-  motionRow.appendChild(motionToggle);
-  gesSec.appendChild(motionRow);
-  body.appendChild(gesSec);
+  // Gesture and animation controls are available in their own bottom sheet.
 
   content.appendChild(body);
   app.appendChild(content);

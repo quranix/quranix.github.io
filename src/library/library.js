@@ -517,7 +517,7 @@
 
   // STATS
   function computeStats(){
-    var list=libList(); var notes=noteMap(); var bms=bmMap(); var cols=colList();
+    var list=libList().filter(function(item){return item.kind!=="audio";}); var notes=noteMap(); var bms=bmMap(); var cols=colList();
     var total=list.length;
     var finished=list.filter(function(x){return (x.progress||0)>=100;}).length;
     var inProg=list.filter(function(x){return (x.progress||0)>0 && (x.progress||0)<100;}).length;
@@ -625,6 +625,7 @@
 
   // Every file opens straight away; "রাখুন" in the reader stores it.
   function openPicked(f){
+    if(detectKind(f)==="audio"){if(typeof showToast==="function")showToast("কিউবুকে অডিও ফাইল রাখা যায় না");return;}
     window.qxLibraryEphemeralOpen=true;
     beginReaderBack({name:f&&f.name||"file"},"ephemeral");
     if(typeof window.qxOpenDocFile==='function') window.qxOpenDocFile(f, null);
@@ -635,16 +636,16 @@
     window.qxLibraryViewState=null;
     window.qxLibraryEphemeralOpen=false;
     qxNav.subBack=null;
-    showOther("লাইব্রেরি");
-    var list=libList();
+    showOther("কিউবুক");
+    var list=libList().filter(function(item){return item.kind!=="audio";});
     var cols=colList();
     var wrap=document.createElement("div"); wrap.className="qx-lib-page";
     var head=document.createElement("div"); head.className="qx-lib-page-head";
-    var hTitle=document.createElement("h2"); hTitle.textContent="লাইব্রেরি"; hTitle.className="qx-lib-page-title";
+    var hTitle=document.createElement("h2"); hTitle.textContent="কিউবুক"; hTitle.className="qx-lib-page-title";
     var headActions=document.createElement("div"); headActions.className="qx-lib-page-actions";
     var statBtn=document.createElement("button"); statBtn.className="qx-btn qx-lib-col-create"; statBtn.innerHTML="{{q_stats}} পরিসংখ্যান"; statBtn.type="button"; statBtn.onclick=function(){ window.qxLibraryShowStats(); };
     var importBtn=document.createElement("button"); importBtn.className="qx-btn qx-lib-import"; importBtn.innerHTML="{{upload}} ফাইল খুলুন"; importBtn.type="button";
-    importBtn.onclick=function(){ var input=document.createElement("input"); input.type="file"; input.accept=".pdf,.txt,.md,.markdown,.epub,.mp3,.m4a,.ogg,.wav"; input.onchange=function(){ var f=input.files[0]; if(f) openPicked(f); }; input.click(); };
+    importBtn.onclick=function(){ var input=document.createElement("input"); input.type="file"; input.accept=".pdf,.txt,.md,.markdown,.epub"; input.onchange=function(){ var f=input.files[0]; if(f) openPicked(f); }; input.click(); };
     var newColBtn=document.createElement("button"); newColBtn.className="qx-btn qx-lib-col-create"; newColBtn.innerHTML="{{create_new_folder}} ফোল্ডার"; newColBtn.type="button"; newColBtn.onclick=function(){ promptCollection(function(name){ createCollection(name); window.renderLibrary(); }); };
     statBtn.classList.add("qx-lib-stats-btn");
     headActions.appendChild(importBtn); headActions.appendChild(newColBtn); headActions.appendChild(statBtn);
@@ -719,7 +720,7 @@
       if(kinds.pdf) chipWrap.appendChild(mkChip("PDF","kind","pdf",kinds.pdf));
       if(kinds.epub) chipWrap.appendChild(mkChip("EPUB","kind","epub",kinds.epub));
       if(kinds.md||kinds.txt) chipWrap.appendChild(mkChip("টেক্সট","kind","text", (kinds.md||0)+(kinds.txt||0)));
-      if(kinds.audio) chipWrap.appendChild(mkChip("অডিও","kind","audio",kinds.audio));
+      // Audio files remain in storage and backup, but are not part of Qubook.
       cols.forEach(function(col){ chipWrap.appendChild(mkChip(col.name, "collection", col.id, col.fileIds.length, true)); });
     }
     renderChips();
@@ -744,7 +745,7 @@
       }).sort(sortFiles);
       if(!filtered.length){
         var empty=document.createElement("div"); empty.className="qx-lib-empty";
-        empty.innerHTML="<div style='font-size:48px;opacity:.4'>{{library_books}}</div><p>"+(activeFilter.type!=="all"?"এই ফোল্ডারে কোনো ফাইল নেই":"লাইব্রেরিতে এখনো কিছু রাখা হয়নি")+"</p><small>PDF, TXT, MD, EPUB ও অডিও সমর্থিত। ফাইল শুধু আপনার ডিভাইসে থাকবে।</small>";
+        empty.innerHTML="<div style='font-size:48px;opacity:.4'>{{library_books}}</div><p>"+(activeFilter.type!=="all"?"এই ফোল্ডারে কোনো ফাইল নেই":"কিউবুকে এখনো কোনো বই বা লেখা রাখা হয়নি")+"</p><small>PDF, TXT, MD ও EPUB সমর্থিত। ফাইল শুধু আপনার ডিভাইসে থাকবে।</small>";
         grid.appendChild(empty); return;
       }
       filtered.forEach(function(meta){

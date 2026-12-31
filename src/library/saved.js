@@ -313,15 +313,17 @@ function renderSaved(){
   if(window.qxNav) qxNav.subBack = (savedFolder || savedView!=="cat") ? qxSavedBack : null;
   showOther("{{star:f}} সংরক্ষিত");
   const seg = mk("div", "qx-seg");
-  [["cat", "ক্যাটাগরি"], ["read", "পড়া"], ["folders", "আমার ফোল্ডার"], ["mem", "মুখস্থ"]].forEach(function(o){
+  [["cat","বুকমার্ক"],["read","পড়া"],["mem","মুখস্থ"],["highlight","হাইলাইট"]].forEach(function(o){
     const b = mk("button", o[0] === savedView ? "on" : "", o[1]); b.type = "button";
     b.onclick = function(){ qxSavedNavigate(o[0], null); };
     seg.appendChild(b);
   });
   app.appendChild(seg);
-  if (savedView === "cat") renderSavedByCategory();
-  else if (savedView === "read") renderSavedRead();
-  else if (savedView === "mem") renderSavedMemorized();
+  if(savedView==="cat")renderSavedByCategory();
+  else if(savedView==="read")renderSavedRead();
+  else if(savedView==="mem")renderSavedMemorized();
+  else if(savedView==="highlight"&&typeof window.qxMySpaceRenderHighlights==="function")window.qxMySpaceRenderHighlights(app);
+  else if(savedView==="highlight")qxSavedEmpty("হাইলাইট লোড করা যায়নি");
   else renderSavedFolders();
   if(window.qxNav) qxNav.commitCurrentPageState();
 }

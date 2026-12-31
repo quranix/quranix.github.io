@@ -1,73 +1,33 @@
 // [PAGE: My Space] start
 function renderMySpace(){
-  if (!window.qxRestoringBack && window.qxMySpaceResetNavigation) window.qxMySpaceResetNavigation();
+  if(!window.qxRestoringBack&&window.qxMySpaceResetNavigation)window.qxMySpaceResetNavigation();
   showOther("লাইব্রেরি");
-  function _ls(k, def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v!=null?v:def; }catch(e){ return def; } }
-  const highlightsCount = (function(){ try{ const h=_ls("highlights",{}); return Object.keys(h).length; }catch(e){ return 0; } })();
-  const notesCount = (function(){ try{ const n=_ls("notes",{}); return Object.keys(n).length; }catch(e){ return 0; } })();
-  const historyCount = (function(){ try{ const rh=_ls("readingHistory",[]); return Array.isArray(rh)?rh.length:0; }catch(e){ return 0; } })();
-  const savedCount = (function(){ try{ return (typeof saved !== "undefined" && saved && Array.isArray(saved.items)) ? saved.items.length : 0; }catch(e){ return 0; } })();
-  const groups = [
-    {
-      title: "আমার সংরক্ষণ",
-      items: [
-        { id:"files", icon:"library_books", title:"বই ও ফাইল", sub:"আপনার PDF, EPUB, লেখা ও অডিও", action:function(){ setMode("library"); } },
-        { id:"saved", icon:"bookmark", title:"বুকমার্ক ও সংরক্ষিত", sub: savedCount? (toBn(savedCount)+" টি সংরক্ষিত আইটেম") : "বুকমার্ক, ফেভারিট ও সংরক্ষিত আইটেম", action:function(){ setMode("saved"); } },
-        { id:"highlights", icon:"palette", title:"হাইলাইট", sub: highlightsCount? (toBn(highlightsCount)+" টি আয়াত হাইলাইট করা") : "রঙিন মার্ক করা আয়াত", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("highlights"); else setMode("saved"); } },
-        { id:"notes", icon:"edit_note", title:"নোট", sub: notesCount? (toBn(notesCount)+" টি নোট") : "আয়াতে যোগ করা ব্যক্তিগত নোট", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("notes"); else setMode("saved"); } },
-        { id:"collections", icon:"collections_bookmark", title:"স্টাডি কালেকশন", sub:"বিষয়ভিত্তিক সংগ্রহ", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("collections"); } }
-      ]
-    },
-    {
-      title: "পাঠ ও কার্যক্রম",
-      items: [
-        { id:"history", icon:"q_history", title:"পাঠের ইতিহাস", sub: historyCount? (toBn(historyCount)+" টি সাম্প্রতিক পাঠ") : "সাম্প্রতিক পাঠের তালিকা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("history"); } },
-        { id:"progress", icon:"q_progress", title:"পাঠের অগ্রগতি", sub:"পড়ার অগ্রগতি ও পরিসংখ্যান", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("progress"); } }
-      ]
-    },
-    {
-      title: "অধ্যয়ন ও আমল",
-      items: [
-        { id:"flashcards", icon:"style", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } },
-        { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"প্রতিদিনের অগ্রগতি ও হিসাব", action:function(){ setMode("tracker"); } },
-        { id:"khatam", icon:"q_khatam", title:"খতম প্ল্যান", sub:"কুরআন পড়ার পরিকল্পনা", action:function(){ if(typeof window.qxOpenKhatamPage === "function") window.qxOpenKhatamPage(); } }
-      ]
-    }
+  const groups=[
+    {title:"আমার সংরক্ষণ",items:[
+      {id:"qubook",icon:"library_books",title:"কিউবুক",sub:"PDF, EPUB ও লেখা",action:function(){setMode("library");}},
+      {id:"saved",icon:"bookmark",title:"সংরক্ষিত",sub:"বুকমার্ক, পড়া, মুখস্থ ও হাইলাইট",action:function(){setMode("saved");}},
+      {id:"qubaz",icon:"collections_bookmark",title:"কিউবাজ",sub:"নোট ও ফ্ল্যাশকার্ড",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("qubaz");}}
+    ]},
+    {title:"অধ্যয়ন ও আমল",items:[
+      {id:"progress",icon:"trending_up",title:"পাঠের অগ্রগতি",sub:"অগ্রগতি ও ইতিহাস",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("progress");}},
+      {id:"khatam",icon:"q_khatam",title:"খতম প্ল্যান",sub:"কুরআন পড়ার পরিকল্পনা",action:function(){if(typeof window.qxOpenKhatamPage==="function")window.qxOpenKhatamPage();}},
+      {id:"tracker",icon:"bar_chart",title:"আমল ট্র্যাকার",sub:"প্রতিদিনের অগ্রগতি ও হিসাব",action:function(){setMode("tracker");}}
+    ]}
   ];
-
-  const draw = function(){
-    app.innerHTML = "";
-    const editGroups = groups.map(function(group){
-      return {
-        title: group.title,
-        items: group.items.map(function(item){
-          return { id:item.id, title:item.title, icon:item.icon };
-        })
-      };
+  app.innerHTML="";
+  groups.forEach(function(group){
+    const section=mk("section","qx-library-home-section");
+    section.appendChild(mk("h2","qx-more-tools-divider",group.title));
+    const grid=mk("div","qx-library-home-grid");
+    group.items.forEach(function(item){
+      const card=mk("button","qx-library-home-card");card.type="button";
+      const icon=mk("span","ms qx-library-home-icon",item.icon);icon.setAttribute("aria-hidden","true");
+      const copy=mk("span","qx-library-home-copy");copy.appendChild(mk("b","",item.title));copy.appendChild(mk("small","",item.sub));
+      card.append(icon,copy);card.onclick=item.action;grid.appendChild(card);
     });
-    const tools = qxPageTools("myspace", editGroups, draw);
-    app.appendChild(tools);
-
-    const viewClass = "qx-list qx-list-spaced qx-vw-" + qxPageView("myspace");
-    groups.forEach(function(group){
-      const arranged = qxPageArrange("myspace", group.items.map(function(item){
-        return { id:item.id, item:item };
-      })).visible;
-      if(!arranged.length) return;
-      const section = mk("section", "qx-more-group");
-      section.appendChild(mk("h2", "qx-more-tools-divider", group.title));
-      const list = mk("div", viewClass);
-      arranged.forEach(function(entry){
-        const item = entry.item;
-        list.appendChild(qxRow(item.icon, item.title, item.sub, item.action));
-      });
-      section.appendChild(list);
-      app.appendChild(section);
-    });
-  };
-  draw();
+    section.appendChild(grid);app.appendChild(section);
+  });
 }
-
 /* ===========================================================================
  * [MY-SPACE-DETAIL] start - Highlights, Notes, History, Progress, Collections, Flashcards, Search History
  * =========================================================================== */
@@ -152,8 +112,8 @@ function renderMySpace(){
     return "সূরা " + (name || toBn(parts[0])) + " · আয়াত " + toBn(parts[1]);
   }
 
-  function renderHighlights(){
-    renderListPage("হাইলাইট", function(app){
+  function renderHighlights(container){
+    const draw=function(app){
       const data=_ls("highlights",{});
       const keys=Object.keys(data).filter(k=>data[k]).sort(function(x,y){
         const a=x.split(":").map(Number), b=y.split(":").map(Number);
@@ -195,7 +155,7 @@ function renderMySpace(){
             const fresh=_ls("highlights",{}); delete fresh[k]; _set("highlights", fresh);
             // the reader keeps its own copy; without this a later highlight restores the deleted one
             if(typeof ayahHighlights==="object") delete ayahHighlights[k];
-            renderHighlights();
+            if(container)renderHighlights(container);else renderHighlights();
             if(typeof showToast==="function") showToast("হাইলাইট মুছা হয়েছে");
           });
         };
@@ -214,11 +174,14 @@ function renderMySpace(){
           bySurah[n].forEach(function(t){ const a=ayahs[t.no-1]; if(a) t.el.textContent=cleanText(a); });
         }).catch(function(){});
       });
-    }, "highlights");
+    };
+    if(container){draw(container);return;}
+    renderListPage("হাইলাইট",draw,"highlights");
   }
+  window.qxMySpaceRenderHighlights=renderHighlights;
 
-  function renderNotes(){
-    renderListPage("{{edit_note}} নোট", function(app){
+  function renderNotes(container){
+    const draw=function(app){
       const data=_ls("notes",{});
       const keys=Object.keys(data);
       if(!keys.length){
@@ -232,11 +195,13 @@ function renderMySpace(){
         list.appendChild(row);
       });
       app.appendChild(list);
-    }, "notes");
+    };
+    if(container){draw(container);return;}
+    renderListPage("{{edit_note}} নোট",draw,"notes");
   }
 
-  function renderHistory(){
-    renderListPage("{{history}} পাঠের ইতিহাস", function(app){
+  function renderHistory(container){
+    const draw=function(app){
       const hist=_ls("readingHistory",[]);
       if(!Array.isArray(hist) || !hist.length){
         const empty=_mk("div","qx-empty"); empty.innerHTML="<b>ইতিহাস খালি</b><small>পড়া শুরু করলে এখানে দেখাবে</small>";
@@ -254,13 +219,24 @@ function renderMySpace(){
         list.appendChild(row);
       });
       const clearBtn=_mk("button","qx-btn danger","ইতিহাস মুছুন"); clearBtn.type="button";
-      clearBtn.onclick=function(){ window.qxShowConfirm("পড়ার ইতিহাস মুছবেন?",function(){ _set("readingHistory", []); renderHistory(); },null,{title:"ইতিহাস মুছুন",okLabel:"মুছুন",danger:true}); };
-      app.appendChild(list); app.appendChild(clearBtn);
-    }, "history");
+      clearBtn.onclick=function(){window.qxShowConfirm("পড়ার ইতিহাস মুছবেন?",function(){_set("readingHistory",[]);if(container)renderProgress();else renderHistory();},null,{title:"ইতিহাস মুছুন",okLabel:"মুছুন",danger:true});};
+      app.appendChild(list);app.appendChild(clearBtn);
+    };
+    if(container){draw(container);return;}
+    renderListPage("{{history}} পাঠের ইতিহাস",draw,"history");
   }
 
+  let progressView="progress";
   function renderProgress(){
-    renderListPage("{{q_stats}} অগ্রগতি", function(app){
+    renderListPage("পাঠের অগ্রগতি",function(app){
+      const tabs=_mk("div","qx-seg qx-library-tabs");
+      [["progress","অগ্রগতি"],["history","ইতিহাস"]].forEach(function(tab){
+        const button=_mk("button",progressView===tab[0]?"on":"",tab[1]);button.type="button";
+        button.setAttribute("aria-pressed",progressView===tab[0]?"true":"false");
+        button.onclick=function(){progressView=tab[0];renderProgress();};tabs.appendChild(button);
+      });
+      app.appendChild(tabs);
+      if(progressView==="history"){const body=_mk("div","qx-library-tab-body");app.appendChild(body);renderHistory(body);return;}
       const svc = window.qxReadingPosService;
       const prog = svc && typeof svc.getProgress==="function" ? svc.getProgress() : {totalSurahs:114, readSurahs:0, percent:0, last:null};
       const card=_mk("div","ayah qx-sec-card");
@@ -342,6 +318,7 @@ function renderMySpace(){
   }
 
   let flashcardsAnswered = 0;
+  let qubazTab="notes";
 
   function flashDate(t){ return new Date(t).toLocaleDateString("bn-BD", {day:"numeric", month:"long"}); }
 
@@ -359,22 +336,24 @@ function renderMySpace(){
 
   function arabicLine(cls){ const e=_mk("div",cls); e.dir="rtl"; e.lang="ar"; return e; }
 
-  function addFlashcard(){
+  function addFlashcard(onDone){
     window.QXPicker.openSurahAyah({
       title: "কার্ডের আয়াত বাছো",
       surahs: surahs.map(s => ({ name: qxSurahBanglaName(s), count: s.numberOfAyahs })),
       onSelect: function(s, a){
         const key=s+":"+a, cards=_ls("flashcards",[]);
-        if(cards.some(c=>c.key===key)){ showToast("এই আয়াতের কার্ড আগে থেকেই আছে"); return; }
-        cards.push({key:key, box:0, due:Date.now(), interval:0}); _set("flashcards", cards); renderFlashcards();
+        if(cards.some(c=>c.key===key)){showToast("এই আয়াতের কার্ড আগে থেকেই আছে");return;}
+        cards.push({key:key,box:0,due:Date.now(),interval:0});_set("flashcards",cards);
+        if(typeof onDone==="function")onDone();else renderFlashcards();
       }
     });
   }
 
-  function renderFlashcards(){
+  function renderFlashcards(container){
     window.qxFlashcardSessionCards=null;
-    renderListPage("{{style}} ফ্ল্যাশকার্ড", function(app){
-      const cards=_ls("flashcards",[]);
+    const draw=function(app){
+      const rawCards=_ls("flashcards",[]),seenCards=new Set();
+      const cards=rawCards.filter(function(card){if(!card||typeof card.key!=="string"||seenCards.has(card.key))return false;seenCards.add(card.key);return true;});
       const now=Date.now();
       const due = cards.filter(c=> !c.due || c.due <= now);
       const top=_mk("div","ayah qx-sec-card qx-flash-top");
@@ -391,7 +370,7 @@ function renderMySpace(){
         const count=cards.filter(c=>new Date(c.due).toDateString()===day).length;
         top.append(_mk("b","","আজকের রিভিশন নেই"), _mk("small","qx-muted","পরের রিভিশন: "+flashDate(next)+" · "+toBn(count)+" টি কার্ড"));
       }
-      const add=_mk("button","qx-btn ghost","+ কার্ড যোগ করো"); add.type="button"; add.onclick=addFlashcard;
+      const add=_mk("button","qx-btn ghost","+ কার্ড যোগ করো");add.type="button";add.onclick=function(){addFlashcard(container?renderQubaz:renderFlashcards);};
       top.appendChild(add);
       app.appendChild(top);
 
@@ -405,7 +384,7 @@ function renderMySpace(){
         del.setAttribute("aria-label", label+" কার্ড মুছুন");
         del.onclick=function(){
           qxConfirm(label+" কার্ড মুছবেন?", "মুছুন", function(){
-            _set("flashcards", _ls("flashcards",[]).filter(x=>x.key!==c.key)); renderFlashcards();
+            _set("flashcards",_ls("flashcards",[]).filter(x=>x.key!==c.key));if(container)renderQubaz();else renderFlashcards();
           });
         };
         const ar=arabicLine("qx-highlight-ar");
@@ -415,7 +394,38 @@ function renderMySpace(){
         fillAyah(c.key, ar);
       });
       app.appendChild(list);
-    }, "flashcards");
+    };
+    if(container){draw(container);return;}
+    renderListPage("ফ্ল্যাশকার্ড",draw,"flashcards");
+  }
+
+  function renderQubaz(){
+    renderListPage("কিউবাজ",function(app){
+      const tabs=_mk("div","qx-seg qx-library-tabs");
+      [["notes","নোট"],["flashcards","ফ্ল্যাশকার্ড"]].forEach(function(tab){
+        const button=_mk("button",qubazTab===tab[0]?"on":"",tab[1]);button.type="button";
+        button.setAttribute("aria-pressed",qubazTab===tab[0]?"true":"false");
+        button.onclick=function(){qubazTab=tab[0];renderQubaz();};tabs.appendChild(button);
+      });
+      app.appendChild(tabs);
+      const body=_mk("div","qx-library-tab-body");app.appendChild(body);
+      if(qubazTab==="flashcards"){renderFlashcards(body);return;}
+      renderNotes(body);
+      body.appendChild(_mk("h3","qx-gh","কালেকশন ও ফোল্ডার"));
+      const cols=_ls("studyCollections",[]);
+      const add=_mk("button","qx-btn","+ নতুন ফোল্ডার");add.type="button";
+      add.onclick=function(){window.qxShowPrompt("ফোল্ডারের নাম লিখুন:","",function(name){
+        const clean=String(name||"").trim();if(!clean)return;
+        const current=_ls("studyCollections",[]);
+        if(current.some(function(item){return String(item.name||"").trim().toLocaleLowerCase()===clean.toLocaleLowerCase();})){showToast("এই ফোল্ডার আগে থেকেই আছে");return;}
+        current.push({id:"col_"+Date.now(),name:clean,items:[],createdAt:Date.now()});_set("studyCollections",current);renderQubaz();
+      },{title:"নতুন ফোল্ডার",okLabel:"তৈরি"});};
+      body.appendChild(add);
+      if(!cols.length){body.appendChild(_mk("div","qx-empty","কোনো ফোল্ডার নেই"));return;}
+      const list=_mk("div","qx-list qx-list-spaced"),shown=new Set();
+      cols.forEach(function(col){if(!col||!col.id||shown.has(col.id))return;shown.add(col.id);const items=Array.isArray(col.items)?col.items:[];list.appendChild(qxRow("folder_open",col.name,toBn(items.length)+" টি আয়াত",function(){renderCollectionDetail(col.id);}));});
+      body.appendChild(list);
+    },"qubaz");
   }
 
   // The queue is edited in place, so returning from "open ayah" resumes where the user left
@@ -460,7 +470,7 @@ function renderMySpace(){
         fillAyah(c.key, ar, bn);
       };
       showCard();
-    }, "flashcard-session", function(){ return restoreMySpacePage(container ? renderQubaz : renderFlashcards); });
+    }, "flashcard-session", function(){ return restoreMySpacePage(container?renderQubaz:renderFlashcards); });
   }
 
   function renderMySpaceUtilityPage(title, description, icon, actionLabel, action){
@@ -524,12 +534,13 @@ function renderMySpace(){
       case "profile":
         renderMySpaceProfilePage();
         break;
-      case "highlights": renderHighlights(); break;
-      case "notes": renderNotes(); break;
-      case "history": renderHistory(); break;
-      case "progress": renderProgress(); break;
-      case "collections": renderCollections(); break;
-      case "flashcards": renderFlashcards(); break;
+      case "highlights":renderHighlights();break;
+      case "notes":qubazTab="notes";renderQubaz();break;
+      case "history":progressView="history";renderProgress();break;
+      case "progress":progressView="progress";renderProgress();break;
+      case "qubaz":renderQubaz();break;
+      case "collections":qubazTab="notes";renderQubaz();break;
+      case "flashcards":qubazTab="flashcards";renderQubaz();break;
       default: if(typeof renderMySpace==="function") renderMySpace(); break;
     }
   };

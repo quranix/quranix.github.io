@@ -316,3 +316,21 @@ body.inside-page .ayah .no > .ayah-number {
   box-shadow: 0 0 0 3px var(--qx-main-soft);
 }
 .g-menu-item.qx-settings-card[hidden]{display:none;}
+
+/* UI-12 settings list and font page */
+.qx-settings-links .qx-row.qx-settings-card { min-height: calc(68px * var(--qx-scale)); }
+.qx-settings-links .qx-row.qx-settings-card .qx-row-go { margin-left: auto; flex: 0 0 auto; }
+.qx-font-page-group { margin: 0 0 14px; }
+.qx-font-page-heading { margin: 12px 0 8px; color: var(--qx-meta-color); font-size: var(--qx-fs-sm); font-weight: 700; }
+.qx-font-page-size { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-bottom: 1px solid var(--qx-border); }
+.qx-font-size-btn { width: 40px; height: 38px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-weight: 700; }
+.qx-font-size-value { min-width: 28px; text-align: center; color: var(--qx-main-color); }
+
+/* UI-12 settings list and font page */
+.qx-settings-links .qx-row.qx-settings-card { min-height: calc(68px * var(--qx-scale)); }
+.qx-settings-links .qx-row.qx-settings-card .qx-row-go { margin-left: auto; flex: 0 0 auto; }
+.qx-font-page-group { margin: 0 0 14px; }
+.qx-font-page-heading { margin: 12px 0 8px; color: var(--qx-meta-color); font-size: var(--qx-fs-sm); font-weight: 700; }
+.qx-font-page-size { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-bottom: 1px solid var(--qx-border); }
+.qx-font-size-btn { width: 40px; height: 38px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-weight: 700; }
+.qx-font-size-value { min-width: 28px; text-align: center; color: var(--qx-main-color); }
