@@ -19,13 +19,6 @@
 
 **ফাইল:** `src/ui/more-menu.js`, `src/settings/settings.js`, `settings-panel.css`, `src/library/tracker.js`, `tracker.css`, `tracker-layout.css`, `src/features/secondary.css`, `khatam-planner.js`, `src/navigation/navigation.js`, `back-navigation.js`, `page-header-controls.js`, `src/home/home.js`, `src/prayer-calendar/prayer-times.js`, `index.html`
 
-### UI-04 — App-wide search
-
-- হাদিস: ৬টি বইয়ের অধ্যায় ও হাদিস সার্চে আনা (এখন শুধু বইয়ের নাম ও অ্যাপে থাকা হাদিস আসে)। বই online, তাই আগে সিদ্ধান্ত।
-
-**সম্পন্ন ধরা হবে যখন:** হাদিস থেকে test query পাওয়া যায় এবং result সঠিক destination-এ খোলে।
-
-
 
 ### UI-13 — Ramadan icon
 
@@ -33,12 +26,6 @@
 
 
 
-
-
-
-## G2 — Library
-
-**ফাইল:** `src/library/library.js`, `my-space.js`, `saved.js`, `library.css`, `src/study/doqx.js`
 
 
 
