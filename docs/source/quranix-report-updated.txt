@@ -148,7 +148,7 @@ TOTAL CHUNK FILES: 337
 ======================================================================
 
 LICENSE NOTES:
-- Arabic text: Public domain (classical hadith)
+- Arabic text: Rights status not established by this report. Do not infer public-domain status for a particular digital edition or compilation from the classical age of the underlying material; verify the source-specific terms.
 - English translations: Mixed - Sunnah.com (CC BY-NC, check), some original
 - Bengali translations: HadithBD, Islamic Foundation, Al Hadith - check individual licenses
 - Auto-filled & Fallback entries: Derived work, marked with bn_source/en_source
@@ -208,7 +208,7 @@ Script/module integration:
 
 Data audit boundary:
 - 2026-12-15 record-level audit: 337 chapter files, 34,329 records; 174 Arabic-empty records and 313 records carrying schema flags.
-- 2026-12-16 metadata recheck: all six collections' chapter entry counts, IDs, English/Bengali titles and chapter record totals match their `meta.json` values. See `docs/implementation/qx-hadith-review.md`, section 0.1.
+- 2026-12-16 metadata recheck: all six collections' chapter entry counts, IDs, English/Bengali titles and chapter record totals match their `meta.json` values. See `docs/qx-hadith-review.md`, section 0.1.
 - Metadata consistency does not establish source freshness or verify the missing Arabic text/schema flags. Do not infer that the 174 Arabic-empty records or 313 flagged records were corrected.
 
 ================================================================================
