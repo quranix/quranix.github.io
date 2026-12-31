@@ -15,19 +15,10 @@
 - Khatam plan তৈরি, day status, progress হিসাব ও পূর্ণ reading page আছে।
 - ইসলাহর তিন-অংশ progress bar, তিন open arc ও stat card আছে। নামাজে আলাদা `উন্নত হিসাব সেটিংস` group আছে; বাকি location/DST আচরণ আলাদা task।-
 
-## G1 — সার্চ, সেটিংস, মেনু, Tracker ও খতম
-
-**ফাইল:** `src/ui/more-menu.js`, `src/settings/settings.js`, `settings-panel.css`, `src/library/tracker.js`, `tracker.css`, `tracker-layout.css`, `src/features/secondary.css`, `khatam-planner.js`, `src/navigation/navigation.js`, `back-navigation.js`, `page-header-controls.js`, `src/home/home.js`, `src/prayer-calendar/prayer-times.js`, `index.html`
-
 
 ### UI-13 — Ramadan icon
 
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
-
-
-
-
-
 
 ---
 
@@ -61,7 +52,7 @@
 
 ---
 
-## G6 — সবশেষে
+## G0 — সবশেষে
 
 **ফাইল:** `update.json`, validation
 
