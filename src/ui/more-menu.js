@@ -365,6 +365,7 @@
   var globalHadithMetaPromise = null;
   var globalHadithChapterTasks = null;
   var globalHadithSearchPromise = null;
+  var globalHadithActiveSearch = null;
   var globalHadithIndexFailed = 0;
   var globalHadithLoadedCount = 0;
   var globalHadithRequestCount = 0;
@@ -459,6 +460,7 @@
   async function appendGlobalHadithResults(query,hre,host,sequence){
     if(!host || !query || normalizeHadithSearch(query).length<2) return;
     host.innerHTML='<div class="pp-mini" role="status">হাদিসের ফলাফল আসছে; আগে কুরআনের ফলাফল ব্যবহার করতে পারবেন…</div>';
+    globalHadithActiveSearch={query:query,hre:hre,host:host,sequence:sequence};
     try{
       var tasks=await getGlobalHadithSearchTasks();
       if(sequence!==globalSearchSequence || !host.isConnected) return;
@@ -466,12 +468,13 @@
       if(globalHadithSearchPromise) await globalHadithSearchPromise;
       else{
         globalHadithSearchPromise=(async function(){
-          var cursor=0, activeSequence=sequence;
-          async function worker(){
-            while(cursor<tasks.length){
-              if(activeSequence!==globalSearchSequence) return;
-              var task=tasks[cursor++], key=task.book.id+':'+task.chapter;
-              if(globalHadithChapterCache[key]) continue;
+          var cursor=0;
+          while(cursor<tasks.length){
+            var batch=tasks.slice(cursor,cursor+3);
+            cursor+=batch.length;
+            await Promise.all(batch.map(async function(task){
+              var key=task.book.id+':'+task.chapter;
+              if(globalHadithChapterCache[key]) return;
               try{
                 if(typeof loadLocalHadithChapter!=='function') throw new Error('Hadith loader unavailable');
                 globalHadithRequestCount+=1;
@@ -481,12 +484,12 @@
                 globalHadithLoadedCount++;
                 try{globalHadithBytes+=new TextEncoder().encode(JSON.stringify(rows)).length;}catch(e){}
               }catch(e){globalHadithIndexFailed++;}
+            }));
+            if(globalHadithActiveSearch){
+              var active=globalHadithActiveSearch;
+              renderGlobalHadithBatch(active.query,active.hre,active.host,active.sequence,false,tasks.length);
             }
           }
-          // One chapter per book at a time; no 336-request burst.
-          var workers=[];
-          for(var w=0;w<3;w++) workers.push(worker());
-          await Promise.all(workers);
         })().finally(function(){globalHadithSearchPromise=null;});
         await globalHadithSearchPromise;
       }
