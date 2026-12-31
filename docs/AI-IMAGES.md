@@ -39,6 +39,26 @@ effect-ও Meta AI দিয়ে করা।
 | রংপুর | `data/districts/rangpur.webp` | `583736a65e58a1581a0f11055dfc44fa21e3a57a17caad8a62bbfd51c6abeb69` |
 | ময়মনসিংহ | `data/districts/mymensingh.webp` | `670513715f1ec4cd6b017d3df2a994004428c4d6988efb28b4e6f6aa0b44ce91` |
 
+## ছবির স্বচ্ছতা ও পুনঃব্যবহার পর্যালোচনা — ২০২৬-১২-৩১
+
+নিচের তিনটি WebP ফাইলের bytes ও alpha metadata পরীক্ষা করা হয়েছে;
+এটি ছবির দৃশ্যমান নকশা/উপযুক্ততার review, নতুন ছবি তৈরি বা প্রতিস্থাপন নয়।
+
+| বিভাগ | ফাইল | স্বচ্ছতা | সিদ্ধান্ত |
+|---|---|---|---|
+| খুলনা | `data/districts/khulna_sundarbans.webp` | **স্বচ্ছ নয়** — WebP `VP8 ` lossy chunk; alpha channel নেই। গাছের ফাঁকসহ পটভূমি সাদা/opaque। | গাছের ফাঁক দিয়ে page background দেখানোর design হলে নতুন transparent-background ছবি দরকার। |
+| সিলেট | `data/districts/sylhet.webp` | **স্বচ্ছ** — WebP `VP8X` alpha flag আছে। | চা-বাগানের illustration বিষয়ের সঙ্গে মানানসই; আপাতত নতুন ছবি দরকার নেই। |
+| ময়মনসিংহ | `data/districts/mymensingh.webp` | **স্বচ্ছ** — WebP `VP8X` alpha flag আছে। | প্রাসাদ/ঐতিহাসিক স্থাপনার illustration হিসেবে গ্রহণযোগ্য; আপাতত নতুন ছবি দরকার নেই। |
+
+- খুলনার বর্তমান ছবিতে সাদা পটভূমি থাকায় গাছের ফাঁক স্বচ্ছ নয়;
+  শুধু file extension বা ছবির চারপাশের সাদা অংশ দেখে transparency
+  ধরে নেওয়া যাবে না।
+- সিলেট ও ময়মনসিংহের alpha channel আছে; দৃশ্যমান প্রান্তে
+  antialiasing/halo আছে কি না, target background-এ UI review করা
+  ভালো। নতুন ছবি বাধ্যতামূলক নয়।
+- এই সিদ্ধান্তে কোনো image asset, hash, app code বা cache file
+  পরিবর্তন করা হয়নি।
+
 ## আগের বিভাগের ছবি
 
 আগে `assets/images/divisions/`-এ আলাদা ৮টি ছবি ছিল,
@@ -58,9 +78,36 @@ SHA-256 ছিল:
 
 ## Tool-এর terms
 
-- Meta AI: https://www.facebook.com/legal/ai-terms
-  দেখা: ২০২৬-১২-২১ ও ২০২৬-১২-২৫। মূল পাতা সরাসরি পড়া
-  যায়নি, output ব্যবহারের শর্ত যাচাই বাকি।
+- Meta AI consumer: https://www.facebook.com/legal/ai-terms
+  পুনরায় যাচাই: ২০২৬-১২-৩১। Meta-র California AB 587
+  Terms of Service Report (প্রকাশ: ২০২৬-১০-০১), Appendix D-তে
+  Meta AIs Terms of Service-এর কার্যকর তারিখ ২০২৬-০৫-১৩।
+  মূল Facebook পাতা login wall-এ আটকে থাকায় ওই সরকারি
+  report-এ প্রকাশিত terms copy দিয়ে যাচাই করা হয়েছে।
+  * Section 2.A: Prompt-এর ওপর ব্যবহারকারীর বিদ্যমান অধিকার
+    থাকে; Prompt জমা দেওয়ার অধিকার/অনুমতি ব্যবহারকারীর থাকতে হবে।
+  * Section 2.A-তে Output-এর মালিকানা বা বাণিজ্যিক পুনর্বিতরণের
+    স্পষ্ট লাইসেন্স দেওয়া নেই। তাই শুধু এই consumer terms দেখে
+    Quranix-এ Output বাণিজ্যিকভাবে পুনর্বিতরণের অনুমতি নিশ্চিত
+    বলা যায় না।
+  * Section 2.C ও 3.A: AI interaction/Content Meta service
+    চালানো, রক্ষণাবেক্ষণ, উন্নতি, নিরাপত্তা ও policy enforcement-এ
+    ব্যবহার/পর্যালোচনা হতে পারে।
+  * Section 2.D: Output-এর নির্ভুলতা/উপযুক্ততা যাচাইয়ের দায়
+    ব্যবহারকারীর; Section 5 অনুযায়ী third-party materials-এর
+    অধিকারও আলাদা ঝুঁকি।
+  * Section 4-এর Meta-র AI technology-র মালিকানা Output-এর
+    মালিকানা বলে ধরে নেওয়া যাবে না।
+  * Meta Model API-এর terms আলাদা: সেখানে Input/Output-এর
+    অধিকার ব্যবহারকারীর বলে স্পষ্ট লেখা আছে এবং commercial
+    use উদ্দেশ্য হিসেবে উল্লেখ আছে। কিন্তু এই ছবিগুলো consumer
+    Meta AI দিয়ে তৈরি বলে নথিভুক্ত; API terms এগুলোর ক্ষেত্রে
+    প্রযোজ্য ধরে নেওয়া যাবে না।
+  সিদ্ধান্ত: Output-এর commercial redistribution permission
+  নিশ্চিত নয়। ছবিগুলো আপাতত ব্যবহৃত হলেও অধিকার-নিশ্চয়তা
+  না পাওয়া পর্যন্ত এটিকে আইনগতভাবে clear বলে চিহ্নিত করা যাবে না।
+  Meta AI terms পরিবর্তন হতে পারে; release/redistribution-এর
+  আগে আবার যাচাই করতে হবে।
 - Gemini অ্যাপ (consumer): https://policies.google.com/terms
   যাচাই: ২০২৬-১২-২৫। terms কার্যকর ২০২৬-০৭-৩০ থেকে।
   এতে বলা আছে, Google-এর সার্ভিস দিয়ে তৈরি মৌলিক content-এর
