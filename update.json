@@ -374,7 +374,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 58033
+      "bytes": 58380
     },
     {
       "url": "./src/prayer-calendar/prayer-tools.css",
@@ -573,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12037521,
+  "size_bytes": 12037868,
   "manifest_version": 2,
   "platforms": {
     "browser": {

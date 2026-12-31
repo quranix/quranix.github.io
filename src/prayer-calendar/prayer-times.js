@@ -221,10 +221,18 @@ const QX_PRAYER_TIME_ZONES = {
 function qxDeviceTimeZone(){
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch(e){ return null; }
 }
+function qxTimeZoneForPlaceName(name){
+  const value = String(name || "").trim().toLocaleLowerCase();
+  const key = Object.keys(QX_PRAYER_TIME_ZONES).find(city => {
+    const candidate = city.toLocaleLowerCase();
+    return value === candidate || value.startsWith(candidate + ",");
+  });
+  return key ? QX_PRAYER_TIME_ZONES[key] : null;
+}
 function qxPrayerTimeZone(){
   if (loc && typeof loc.timeZone === "string" && loc.timeZone) return loc.timeZone;
   if (loc && (loc.div || qxIsBangladeshPlace(loc))) return "Asia/Dhaka";
-  return QX_PRAYER_TIME_ZONES[loc && loc.n] || qxDeviceTimeZone();
+  return qxTimeZoneForPlaceName(loc && loc.n) || (loc && loc.gps ? qxDeviceTimeZone() : null);
 }
 function qxTimeZoneOffset(date, timeZone){
   try {
@@ -815,7 +823,7 @@ function renderPrayer(){
       showToast("সঠিক Latitude (-90 থেকে 90) ও Longitude (-180 থেকে 180) দিন");
       return;
     }
-    loc = { n: nm, lat: la, lng: ln, manual: true, timeZone:QX_PRAYER_TIME_ZONES[nm] || qxDeviceTimeZone() };
+    loc = { n: nm, lat: la, lng: ln, manual: true, timeZone:qxTimeZoneForPlaceName(nm) };
     lsSet("loc", loc);
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
     if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
