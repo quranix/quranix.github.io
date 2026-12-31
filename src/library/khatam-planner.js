@@ -473,12 +473,14 @@
         var names=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'], first=Math.max(1,today-6);
         for(var i=first;i<=first+6;i++)(function(day){
           var r=range(day), date=addDays(p.start,day-1), d=parse(date);
-          var outside=day>p.days, pct=outside?0:ticked(day)?100:Math.round(read(day)/Math.max(1,r.to-r.from)*100);
-          var isToday=date===todayStr2();
+          var outside=day>p.days, isFuture=outside||daysBetween(todayStr2(),date)>0;
+          var amount=outside?0:read(day), full=!outside&&(ticked(day)||amount>=r.to-r.from);
+          var pct=outside?0:full?100:Math.round(amount/Math.max(1,r.to-r.from)*100);
+          var isToday=date===todayStr2(), status=full?'status-full':isFuture?'status-upcoming':amount>0||isToday?'status-partial':'status-missed';
           var b=document.createElement('button');b.type='button';
-          b.className='trk2-day'+(day===selected?' sel':'')+(isToday?' today':'');
+          b.className='trk2-day '+status+(day===selected?' sel':'')+(isToday?' today':'');
           b.setAttribute('aria-pressed',day===selected?'true':'false');
-          b.setAttribute('aria-label',fmtDate(date)+', '+bn(pct)+'% সম্পন্ন');
+          b.setAttribute('aria-label',fmtDate(date)+', '+(full?'পূর্ণ':isFuture?'আসছে':amount>0||isToday?'আংশিক':'মিস')+', '+bn(pct)+'% সম্পন্ন');
           b.innerHTML='<small>'+(isToday?'আজ':names[d.getDay()])+'</small><span class="trk2-day-ring" style="--p:'+pct+'"><b>'+bn(d.getDate())+'</b></span>';
           b.disabled=outside;
         b.onclick=function(){selected=day;drawDays();drawDay(day);window.scrollTo(0,0);};
@@ -541,6 +543,12 @@
           head.querySelector('.qx-kh-title').textContent=row.dataset.surah;
           markThrough(Number(row.dataset.global));
         }
+        list.addEventListener('click',function(event){
+          var row=event.target.closest?event.target.closest('.qx-kh-ayah'):null;
+          if(!row||!list.contains(row))return;
+          touched=true;
+          setCurrent(row);
+        });
         function focusAudio(){
           if(typeof audioObj==='undefined'||typeof currentPlaylist==='undefined'||audioObj.paused||audioObj.ended||typeof currentPlayIdx==='undefined')return false;
           var item=currentPlaylist[currentPlayIdx];if(!item||!item.s)return false;
