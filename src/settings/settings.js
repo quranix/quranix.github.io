@@ -499,44 +499,6 @@ function qxOpenSettingsPopup(kind) {
       section.appendChild(wakeRow);
       }
     }
-  } else if (kind === "font") {
-    /* Sample stays on top; the cards below are rebuilt on reset. */
-    const sample = mk("div", "qx-font-sample");
-    const arText = mk("div", "qx-font-sample-ar", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ");
-    arText.setAttribute("lang","ar"); arText.setAttribute("dir","rtl");
-    const bnText = mk("div", "qx-font-sample-bn", "বিসমিল্লাহির রাহমানির রাহিম — নমুনা লেখা");
-    sample.append(arText, bnText);
-    const cards = mk("div", "qx-font-cards");
-    const paint = () => {
-      arText.style.fontSize = draft.fs + "px"; arText.style.fontFamily = draft.arFont;
-      bnText.style.fontSize = draft.bnFs + "px"; bnText.style.fontFamily = draft.bnFont;
-    };
-    const card = (...rows) => { const c = mk("div", "qx-font-card"); c.append(...rows); return c; };
-    const pick = (label, options, key) => {
-      const row = choiceField(label, options, val => draft[key] === val, val => { draft[key] = val; paint(); });
-      row.classList.add("qx-settings-pick");
-      return row;
-    };
-    const fill = () => {
-      cards.textContent = "";
-      cards.append(
-        card(pick("অ্যাপের সাইজ", [["lite", "বড়"], ["medium", "মাঝারি"], ["small", "ছোট"]], "uiSize")),
-        card(pick("আরবি ফন্ট", AR_FONTS, "arFont"),
-          sizeRow("আরবি আকার", () => toBn(draft.fs), () => { draft.fs = Math.max(20, draft.fs - 2); }, () => { draft.fs = Math.min(52, draft.fs + 2); }, "A−", "A+")),
-        card(pick("বাংলা ফন্ট", BN_FONTS, "bnFont"),
-          sizeRow("বাংলা আকার", () => toBn(draft.bnFs), () => { draft.bnFs = Math.max(13, draft.bnFs - 1); }, () => { draft.bnFs = Math.min(24, draft.bnFs + 1); }, "অ−", "অ+"))
-      );
-      paint();
-    };
-    /* Sliders update the draft first, then this repaints the sample. */
-    cards.addEventListener("input", paint);
-    const reset = mk("button", "switch-btn qx-font-reset", "ডিফল্টে ফেরান"); reset.type = "button";
-    reset.onclick = () => {
-      Object.assign(draft, { uiSize: "small", fs: 30, bnFs: 16, arFont: AR_FONTS[0][0], bnFont: BN_FONTS[0][0] });
-      fill();
-    };
-    fill();
-    section.append(sample, cards, reset);
   } else {
     const addChoices = (icon, options, selected, apply, message) => {
       options.forEach(([value, label]) => {
@@ -633,17 +595,6 @@ function qxOpenSettingsPopup(kind) {
       const reciterMini = document.getElementById("gReciterMini");
       if (reciterMini && typeof getReciterName === "function") reciterMini.textContent = getReciterName(currentReciter);
       showToast("কুরআন সেটিংস সংরক্ষণ করা হয়েছে");
-    } else if (kind === "font") {
-      appPrefs.uiSize = draft.uiSize;
-      appPrefs.bnFs = draft.bnFs;
-      appPrefs.arFont = draft.arFont;
-      appPrefs.bnFont = draft.bnFont;
-      fs = draft.fs;
-      try { localStorage.setItem("fs", String(fs)); } catch (e) {}
-      document.documentElement.style.setProperty("--qx-fs-ar-base", fs + "px");
-      lsSet("appPrefs", appPrefs);
-      applyAppPrefs();
-      showToast("ফন্ট সেটিংস সংরক্ষণ করা হয়েছে");
     } else {
       if (kind === "translation" || kind === "content") applyEdition(draft.edition);
       if (kind === "tafsir" || kind === "content") applyTafsir(draft.tafsir);
