@@ -13,18 +13,7 @@
 ## বিদ্যমান কাজ—পুনরায় বানাবে না
 
 - Khatam plan তৈরি, day status, progress হিসাব ও পূর্ণ reading page আছে।
-- ইসলাহর তিন-অংশ progress bar, তিন open arc ও stat card আছে। নামাজে আলাদা `উন্নত হিসাব সেটিংস` group আছে; বাকি location/DST আচরণ আলাদা task।
-
----
-
-## একসাথে কাজের নিয়ম
-
-- G1–G4 একসাথে চলতে পারে। প্রতি গ্রুপ শুধু নিজের ফাইল বদলাবে।
-- অন্য গ্রুপের ফাইল লাগলে আগে সেই গ্রুপকে জানাবে।
-- এই roadmap ফাইল শুধু একজন আপডেট করবে।
-- G5 ও G6 অনেক ফাইলে হাত দেয়, তাই বাকিদের কাজ শেষে একজন করবে।
-
----
+- ইসলাহর তিন-অংশ progress bar, তিন open arc ও stat card আছে। নামাজে আলাদা `উন্নত হিসাব সেটিংস` group আছে; বাকি location/DST আচরণ আলাদা task।-
 
 ## G1 — সার্চ, সেটিংস, মেনু, Tracker ও খতম
 
@@ -44,17 +33,9 @@
 
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
 
-### UI-14 — Home hero
-
-- Hero card-এর background image পুরো card জুড়ে cover করবে (এখন `contain`); opacity কম থাকবে।
-
-### UI-15 — Header/footer visibility
-
-- Refresh-এর সময় Header-এর নিচে দেখা অস্থায়ী horizontal flash line সরাতে হবে।
 
 ### UI-07 — Khatam Plan reading page
 
-- Plan না থাকলে entry এখনো bottom sheet-এ plan form খোলে; dedicated page খুলবে।
 - Scroll-এ header hide হলে ৭ দিনের chip strip উপরে উঠবে (এখন header-এর জায়গা ফাঁকা থাকে, তার ভিতর দিয়ে লেখা দেখা যায়)।
 - Chip-এ পূর্ণ, আংশিক, মিস, আসছে—চার status রঙে আলাদা হবে (এখন শুধু percentage ring)।
 - Ayah-তে tap করলেও current position ধরা হবে।
@@ -93,8 +74,6 @@
 ---
 
 ## G5 — পুরো অ্যাপ (একা)
-
-**ফাইল:** অনেক ফাইল
 
 - [ ] **5. Script `defer`:** `index.html`-এর ৫৬টি external script-এ `defer` নেই। inline script-গুলো (৯টি) external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
 - [ ] **6. CSS module split — remaining:** `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা। বর্তমান map: `docs/CSS-SECTION-MAP.md`।
