@@ -208,7 +208,7 @@ Script/module integration:
 
 Data audit boundary:
 - 2026-12-15 record-level audit: 337 chapter files, 34,329 records; 174 Arabic-empty records and 313 records carrying schema flags.
-- 2026-12-16 metadata recheck: all six collections' chapter entry counts, IDs, English/Bengali titles and chapter record totals match their `meta.json` values. See `docs/implementation/qx-hadith-review.md`, section 0.1.
+- 2026-12-16 metadata recheck: all six collections' chapter entry counts, IDs, English/Bengali titles and chapter record totals match their `meta.json` values. See `docs/qx-hadith-review.md`, section 0.1.
 - Metadata consistency does not establish source freshness or verify the missing Arabic text/schema flags. Do not infer that the 174 Arabic-empty records or 313 flagged records were corrected.
 
 ================================================================================
