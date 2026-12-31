@@ -363,10 +363,13 @@
   var globalHadithChapterCache = Object.create(null);
   var globalHadithIndexPromise = null;
   var globalHadithIndexRows = null;
+  var globalHadithPartialRows = [];
+  var globalHadithRetryAfter = 0;
   var globalHadithChapterMeta = Object.create(null);
   async function buildGlobalHadithIndex(){
     if(globalHadithIndexRows) return globalHadithIndexRows;
     if(globalHadithIndexPromise) return globalHadithIndexPromise;
+    if(Date.now()<globalHadithRetryAfter) return globalHadithPartialRows;
     globalHadithIndexPromise = (async function(){
       var books = Array.isArray(window.HADITH_LOCAL_BOOKS) ? window.HADITH_LOCAL_BOOKS : [];
       var tasks = [];
@@ -413,7 +416,9 @@
       var workers=[];
       for(var w=0;w<6;w++) workers.push(worker());
       await Promise.all(workers);
-      globalHadithIndexRows=rows;
+      globalHadithPartialRows=rows;
+      globalHadithIndexRows=failed===0?rows:null;
+      globalHadithRetryAfter=failed===0?0:Date.now()+30000;
       globalHadithIndexPromise=null;
       globalHadithIndexFailed=failed;
       return rows;
@@ -458,10 +463,13 @@
       group('হাদিস · গ্রন্থ',bookHits.slice(0,6));
       group('হাদিস · অধ্যায়',chapterHits.slice(0,10));
       group('হাদিস · পাঠ',hits);
-      host.innerHTML=groups.join('') || '<div class="pp-mini">এই শব্দে ছয়টি হাদিসগ্রন্থে কোনো মিল পাওয়া যায়নি।</div>';
-      if(globalHadithIndexFailed && !rows.length){
-        host.innerHTML='<div class="pp-mini">অনলাইন হাদিস ফলাফল লোড করা যায়নি। ইন্টারনেট এলে আবার খুঁজুন; বিদ্যমান ফলাফল অপরিবর্তিত আছে।</div>';
+      var resultHtml=groups.join('');
+      if(globalHadithIndexFailed && !rows.length && !resultHtml){
+        resultHtml='<div class="pp-mini">অনলাইন হাদিস ফলাফল লোড করা যায়নি। ইন্টারনেট এলে আবার খুঁজুন; বিদ্যমান ফলাফল অপরিবর্তিত আছে।</div>';
+      } else if(globalHadithIndexFailed){
+        resultHtml+='<div class="pp-mini">কিছু হাদিস অধ্যায় অনলাইনে লোড হয়নি; পাওয়া ফলাফল দেখানো হয়েছে।</div>';
       }
+      host.innerHTML=resultHtml || '<div class="pp-mini">এই শব্দে ছয়টি হাদিসগ্রন্থে কোনো মিল পাওয়া যায়নি।</div>';
       makeSearchResultsKeyboardAccessible(host,activateGlobalSearchResult);
       host.querySelectorAll('[data-global]').forEach(function(el){ el.onclick=function(){ activateGlobalSearchResult(el); }; });
       var status=document.getElementById('ppWordStatus');
