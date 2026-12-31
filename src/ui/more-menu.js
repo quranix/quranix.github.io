@@ -686,7 +686,7 @@
       else if(key==='pwa'){ if(window.closeGridPopup) window.closeGridPopup(); if(typeof setMode==='function') setMode('appinfo'); }
       else if(['downloads','backup','settings','help','share'].indexOf(key)!==-1 && typeof window.openGridPopup==='function') window.openGridPopup(key);
       else if(key==='donate' && typeof window.qxOpenDonate==='function') window.qxOpenDonate();
-      else if(key==='donate'){ /* The support page script is missing. */ }
+      else if(key==='donate'){ }
       else if(typeof setMode==='function') setMode(key);
     }
   }
