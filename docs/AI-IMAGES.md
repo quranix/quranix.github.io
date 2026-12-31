@@ -13,7 +13,7 @@ effect-ও Meta AI দিয়ে করা।
   images" commit-গুলোতে একে একে মুছে ফেলা হয়।
 - ২০২৬-১২-২৫ তারিখে commit `2265290^` থেকে ছবিগুলো ফিরিয়ে
   আনা হয়। ফেরত আনার সময় সব ফাইলের নাম ছোট হাতের অক্ষরে
-  একই style-এ করা হয়। মোট আকার 13.26 MB।
+  একই style-এ করা হয়। বর্তমান `early` tree-তে ৬৫টি tracked WebP-এর মোট আকার ৫,৮৫৬,০৩২ bytes (প্রায় ৫.৮৬ MB)।
 - জেলা select করলে নামাজ পাতার হিরোতে শুধু ওই জেলার একটি
   ছবি load করার চেষ্টা হয়। ছবি offline-এ unavailable হলে বা
   load fail করলে pattern design থাকে; "AI দিয়ে তৈরি ছবি"
@@ -111,7 +111,9 @@ SHA-256 ছিল:
 - Gemini অ্যাপ (consumer): https://policies.google.com/terms
   যাচাই: ২০২৬-১২-২৫। terms কার্যকর ২০২৬-০৭-৩০ থেকে।
   এতে বলা আছে, Google-এর সার্ভিস দিয়ে তৈরি মৌলিক content-এর
-  মালিকানা Google দাবি করবে না।
+  মালিকানা Google দাবি করবে না। এটি কেবল Google-এর ownership claim
+  সম্পর্কে; ব্যবহারকারীর commercial use, public redistribution বা
+  app-bundling-এর জন্য স্বতন্ত্র লাইসেন্স/অনুমতি দেয়—এমন প্রমাণ নয়।
 - Gemini API / AI Studio:
   https://ai.google.dev/gemini-api/terms-archive/terms_11_20_25
   এই সংস্করণে বলা আছে, Google তৈরি content-এর মালিকানা

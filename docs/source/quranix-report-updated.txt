@@ -148,7 +148,7 @@ TOTAL CHUNK FILES: 337
 ======================================================================
 
 LICENSE NOTES:
-- Arabic text: Public domain (classical hadith)
+- Arabic text: Rights status not established by this report. Do not infer public-domain status for a particular digital edition or compilation from the classical age of the underlying material; verify the source-specific terms.
 - English translations: Mixed - Sunnah.com (CC BY-NC, check), some original
 - Bengali translations: HadithBD, Islamic Foundation, Al Hadith - check individual licenses
 - Auto-filled & Fallback entries: Derived work, marked with bn_source/en_source
