@@ -1,0 +1,1 @@
+document.documentElement.classList.add('icons-pending');setTimeout(function(){document.documentElement.classList.remove('icons-pending');},2500);

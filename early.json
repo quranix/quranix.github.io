@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "03fa008359d2a13669c7210fdcd304c11534e5eb",
+  "commit": "4d8751ee3afc16c89631b7f5dee61bbc14b3cae6",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -369,8 +369,8 @@
     },
     {
       "url": "./src/core/error-log.js",
-      "bytes": 3837,
-      "sha256": "1b76f11f35bd18110a87681d45926504a0700e5931dfb1cf33410846ed1e5384"
+      "bytes": 4028,
+      "sha256": "74991f213bbac84788e265583caa70eddf74c2c2ce981b542941b58f56169f61"
     },
     {
       "url": "./src/core/utils.js",
@@ -409,8 +409,8 @@
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 71295,
-      "sha256": "090e468a58164955f2927e8f45f9bea245be9c0ed18be4b8226beb0eb4ea96e6"
+      "bytes": 71599,
+      "sha256": "631e2f217489a005a10a42c36fe1e23e7667fd6962c7090905ed2b3970012977"
     },
     {
       "url": "./src/navigation/navigation.js",
@@ -629,8 +629,8 @@
     },
     {
       "url": "./src/core/app-init.js",
-      "bytes": 1086,
-      "sha256": "cc1a982beca8fa77b787d2b25e96a9c5889ca1b8a7d4ce559bb8639c57580f77"
+      "bytes": 1269,
+      "sha256": "1e37121e50ce3f754ecc6332bcd0455b4876ab70eef7f31d3ce3af474febfb0f"
     },
     {
       "url": "./src/study/doqx.js",

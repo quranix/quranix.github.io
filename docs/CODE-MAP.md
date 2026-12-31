@@ -4,11 +4,11 @@ Where to look. Update this file when files are added, moved or removed.
 
 | Area | Files |
 |---|---|
-| Startup, utilities, errors | `src/core/` (`app-init.js`, `utils.js`, `error-log.js`) |
+| Startup, utilities, errors | `src/core/` (`app-init.js`, `utils.js`, `error-log.js`, `icons-pending.js`, `theme-first-paint.js`, `in-app-detect.js`, `splash-hide.js`) |
 | PWA, app update, badge | `src/core/pwa.js`, `sw.js`, `update.json` |
 | Permissions | `src/core/permissions.js` |
 | Home | `src/home/` |
-| Quran reader | `src/quran/quran-reader.js` |
+| Quran reader | `src/quran/` (`quran-reader.js`, `audio-bar-height.js`, `reader-progress-offset.js`) |
 | Mushaf | `src/quran/mushaf.js` (its CSS is inside the file) |
 | Ayah audio, full player | `src/quran/ayah-audio.js`, `full-player.js` |
 | Surah audio | `src/quran/surah-audio.js` |
@@ -17,8 +17,8 @@ Where to look. Update this file when files are added, moved or removed.
 | Backup, cloud sync | `src/library/backup-restore.js`, `cloud-sync.js` |
 | Library, My Space, saved, tracker | `src/library/` |
 | Prayer times, reminders, qibla, dua, tasbih, Hijri | `src/prayer-calendar/` |
-| Navigation, Back button, page header | `src/navigation/` |
-| Grid menu, popups, picker, search, gestures | `src/ui/` |
+| Navigation, Back button, page header | `src/navigation/` (`restore-page.js`, `nav-height.js`) |
+| Grid menu, popups, picker, search, gestures | `src/ui/` (`donate-page.js`) |
 | Settings, themes | `src/settings/` |
 | Hadith, document viewer | `src/study/` |
 | Shared styles and icon classes | `src/styles/`, `src/features/` |
