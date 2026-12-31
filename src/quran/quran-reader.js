@@ -1143,6 +1143,11 @@ window.qxWakeLock = (function(){
 // [WAKE-LOCK: optional keep-screen-awake while reading] end
 
 // [PAGE: Surah Reader] start
+function qxLogReaderError(error, where){
+  console.error("[Quranix] Reader failed: " + where, error);
+  if (window.qxErrorLog && typeof window.qxErrorLog.record === "function") window.qxErrorLog.record(error, "reader", where);
+}
+
 async function openSurah(n, y, targetAyah){
   const renderToken = ++readerRenderToken;
   qxReaderUserScrolled = false;
@@ -1212,6 +1217,7 @@ async function openSurah(n, y, targetAyah){
     requestAnimationFrame(updateReaderProgress);
     requestAnimationFrame(() => requestAnimationFrame(qxStartAutoScroll));
   } catch(e) {
+    qxLogReaderError(e, "openSurah");
     if (renderToken === readerRenderToken) msg("লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।");
   }
 }
@@ -1247,6 +1253,7 @@ async function openJuz(n, y){
     requestAnimationFrame(updateReaderProgress);
     requestAnimationFrame(() => requestAnimationFrame(qxStartAutoScroll));
   } catch(e) {
+    qxLogReaderError(e, "openJuz");
     if (renderToken === readerRenderToken) msg("লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।");
   }
 }
