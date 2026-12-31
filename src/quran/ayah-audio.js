@@ -671,7 +671,7 @@ function stopAudio(){
 audioPlayPause.onclick = () => {
   if (!audioObj.src) return;
   if (audioObj.paused) {
-    audioObj.play().then(() => audioPlayPause.textContent = "{{pause}}").catch(() => {});
+    audioObj.play().then(() => { audioPlayPause.textContent = "{{pause}}"; audioPlayPause.setAttribute("aria-label", "অডিও বিরতি দাও"); }).catch(err => { if(!qxIsAbortError(err)){ showToast("অডিও চালু করা যায়নি। আবার চেষ্টা করুন।"); audioPlayPause.textContent = "{{play_arrow}}"; audioPlayPause.setAttribute("aria-label", "আবার চালাও"); } });
   } else {
     audioObj.pause();
     audioPlayPause.textContent = "{{play_arrow}}";
