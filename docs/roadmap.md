@@ -49,15 +49,6 @@
 - Settings list-এর সব item-এ একই right chevron `>` থাকবে, কারো `⌄` থাকবে না। Card-এর ভিতরে আলাদা dropdown/control কিছু থাকবে না। Card-এর নিচে selected value ছোট subtitle হিসেবে দেখাবে, যেমন তেলাওয়াতকারীর নাম, অনুবাদের নাম বা থিমের নাম।
 
 
-### UI-19 — Tafsir settings layout
-
-- Tafsir-এর settings sheet-এর নাম হবে `তাফসির সেটিংস`; Quran settings-এর বর্তমান নাম অপরিবর্তিত থাকবে।
-- Sheet-এর height content অনুযায়ী হবে; নিচে অপ্রয়োজনীয় ফাঁকা জায়গা থাকবে না।
-- Option তিনটি group-এ সাজাতে হবে: `পাঠ` (ফন্ট নির্বাচন, পাঠের আকার, আরামদায়ক লাইন), `দেখানো` (আরবি দেখাও, অনুবাদ দেখাও), `সাধারণ` (পছন্দ মনে রাখো, স্ক্রিন জাগ্রত রাখুন)।
-- সব row একই মাপের হবে; box/card-এর বদলে subtle divider থাকবে এবং প্রতিটি row-তে ছোট outline icon থাকবে।
-- পাঠের আকারের control হবে এক pill-এর ভিতরে: A− / ১৭ / A+।
-- নিচের `বন্ধ করুন` button থাকবে না; শুধু header-এর উপরের X থাকবে।
-
 ### UI-13 — Ramadan icon
 
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
