@@ -220,6 +220,15 @@ function buildGoalCard(){
     return out;
   }
 
+  function cleanStudyPlan(raw){
+    if (!isObj(raw) || !validDateKey(raw.startDate)) return null;
+    var days=toInt(raw.days,1,730,0), dailyTarget=toInt(raw.dailyTarget,1,6236,0);
+    return days && dailyTarget ? {startDate:raw.startDate,days:days,dailyTarget:dailyTarget} : null;
+  }
+  function cleanStudyPlans(raw){
+    return {quran:cleanStudyPlan(raw&&raw.quran),hifz:cleanStudyPlan(raw&&raw.hifz)};
+  }
+
   /* Validate and normalise any tracker object (stored data, backup file, old schema v1). */
   function clean(source){
     if (!isObj(source)) return undefined;
@@ -237,7 +246,8 @@ function buildGoalCard(){
       dhikr: cleanDayFlags(source.dhikr, ["morning", "evening", "sleep", "durud"]),
       habits: habits,
       settings: cleanSettings(source.settings),
-      iron: cleanIron(source.iron)
+      iron: cleanIron(source.iron),
+      plans: cleanStudyPlans(source.plans)
     };
   }
 
@@ -418,6 +428,37 @@ function trkSave(d){
 }
 function trkDateOffset(n){ var d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function trkBn(n){ return (typeof toBn==='function'?toBn(n):String(n)); }
+function trkOpenStudyPlan(type,root){
+  var title=type==='quran'?'কুরআন পড়ার প্ল্যান':'হিফজ প্ল্যান';
+  var current=trkLoad().plans[type], fallbackTarget=type==='quran'?(goalData.target||10):1;
+  qxSheet(title,function(box,close){
+    var start=mk('input','qx-input');start.type='date';start.value=current?current.startDate:trkToday();
+    var days=mk('input','qx-input');days.type='number';days.min='1';days.max='730';days.value=current?current.days:30;days.inputMode='numeric';
+    var target=mk('input','qx-input');target.type='number';target.min='1';target.max='6236';target.value=current?current.dailyTarget:fallbackTarget;target.inputMode='numeric';
+    [['শুরুর তারিখ',start],['প্ল্যান কত দিন চলবে (১–৭৩০)',days],['প্রতিদিনের লক্ষ্য (আয়াত)',target]].forEach(function(item){
+      box.append(mk('label','trk2-plan-label',item[0]),item[1]);
+    });
+    var save=mk('button','qx-btn trk2-sheet-save','প্ল্যান সংরক্ষণ করুন');save.type='button';
+    save.onclick=function(){
+      var count=Number(days.value),perDay=Number(target.value);
+      if(!start.value){start.focus();return;}
+      if(!Number.isInteger(count)||count<1||count>730){days.focus();showToast('১ থেকে ৭৩০ দিনের মধ্যে দিন');return;}
+      if(!Number.isInteger(perDay)||perDay<1||perDay>6236){target.focus();showToast('প্রতিদিনের লক্ষ্য ১–৬২৩৬ আয়াত দিন');return;}
+      var ok=window.qxTrackerStore.update(function(data){
+        data.plans=data.plans||{};
+        data.plans[type]={startDate:start.value,days:count,dailyTarget:perDay};
+      });
+      if(!ok)return;
+      if(type==='quran'){
+        if(goalData.date!==todayStr()) goalData={target:goalData.target||10,date:todayStr(),readKeys:[]};
+        goalData.target=perDay;lsSet('goal',goalData);
+      }
+      close();trkPaint(root);
+    };
+    box.appendChild(save);
+  });
+}
+
 function trkBars(vals, color){
   var labels=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'], h='';
   for (var i=-6;i<=0;i++){
@@ -858,22 +899,39 @@ function trkPaint(root){
     var readPct=tg>0?Math.min(100,Math.round(rd/tg*100)):0;
     var mkTile=function(icon,title,val,pct,fn){
       var t=document.createElement('button'); t.type='button'; t.className='trk2-tile';
+      var value=Math.max(0,Math.min(100,Number(pct)||0));
       t.innerHTML='<span class="trk2-tile-ico">'+icon+'</span><b>'+title+'</b><small>'+val+'</small>'
-        +'<span class="trk2-prog'+(pct===null?' ghost':'')+'"'+(pct===null?' aria-hidden="true"':' role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"')+'><i style="width:'+(pct||0)+'%"></i></span>';
+        +'<span class="trk2-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+value+'"><i style="width:'+value+'%"></i></span>';
       t.onclick=fn; return t;
     };
     var qc=trkCard('quran','{{menu_book}}','কুরআন','','');
     var tiles=document.createElement('div'); tiles.className='trk2-tiles';
     tiles.appendChild(mkTile('{{menu_book}}','কুরআন পড়া',trkBn(rd)+'/'+trkBn(tg)+' আয়াত',readPct,goQuran));
-    var khDone=(kh&&typeof kh.bits==='string')?kh.bits.split('1').length-1:0;
-    var memCount=Object.keys(mem).length, ofAll=function(n){ return Math.min(100,Math.round(n/6236*100)); };
+    var khDone=(kh&&typeof kh.bits==='string'&&/^[01]{6236}$/.test(kh.bits))?(kh.bits.match(/1/g)||[]).length:0;
+    var meta=window.SURAH_META||[];
+    var memCount=Object.keys(mem).filter(function(key){
+      var parts=key.split(':'),surah=Number(parts[0]),ayah=Number(parts[1]),info=meta[surah-1];
+      return parts.length===2&&info&&Number(info.n)===surah&&Number.isInteger(ayah)&&ayah>=1&&ayah<=Number(info.ayahs);
+    }).length;
+    var ofAll=function(n){ return Math.min(100,Math.round(n/6236*100)); };
     tiles.appendChild(mkTile('{{calendar_month}}','খতম প্ল্যান',(kh&&kh.days)?trkBn(kh.days)+' দিনের প্ল্যান':'প্ল্যান নেই',ofAll(khDone),function(){ if(typeof window.renderKhatamPopup==='function') window.renderKhatamPopup(); else goQuran(); }));
     tiles.appendChild(mkTile('{{psychology}}','হিফজ',trkBn(memCount)+'টি আয়াত',ofAll(memCount),goQuran));
     qc.appendChild(tiles);
+    var plans=trkLoad().plans||{},planRow=document.createElement('div');planRow.className='trk2-plan-row';
+    [['quran','কুরআন পড়ার প্ল্যান'],['hifz','হিফজ প্ল্যান']].forEach(function(item){
+      var plan=plans[item[0]],button=document.createElement('button');button.type='button';button.className='trk2-plan-btn';
+      button.innerHTML='<b>'+item[1]+'</b><small>'+(plan?trkBn(plan.dailyTarget)+' আয়াত/দিন · '+trkBn(plan.days)+' দিন':'প্ল্যান তৈরি করুন')+'</small>';
+      button.onclick=function(){trkOpenStudyPlan(item[0],root);};planRow.appendChild(button);
+    });
+    qc.appendChild(planRow);
     var goalBtn=document.createElement('button'); goalBtn.type='button'; goalBtn.className='trk2-goal-btn';
     goalBtn.textContent='দিনে কত আয়াত পড়বেন: '+trkBn(tg);
     goalBtn.onclick=function(){ qxOpenReadGoal(function(){ trkPaint(root); }); };
-    qc.appendChild(goalBtn); root.appendChild(qc);
+    qc.appendChild(goalBtn);
+    var readBtn=document.createElement('button');readBtn.type='button';readBtn.className='trk2-read-today';
+    readBtn.textContent='আজকের পড়া দেখুন';
+    readBtn.onclick=function(){ if(typeof window.qxOpenKhatamPage==='function') window.qxOpenKhatamPage(); else if(typeof window.renderKhatamPopup==='function') window.renderKhatamPopup(); };
+    qc.appendChild(readBtn);root.appendChild(qc);
   }
 
   // Amal and habits (daily ones always; weekday habits only on their days)
@@ -1107,25 +1165,21 @@ function qxIslahSetGoal(done){
     box.append(p,inp,save);
   });
 }
-function qxIslahOpenReport(){
-  var periods=[['সাপ্তাহিক',7],['মাসিক',30],['ত্রৈমাসিক',90],['ছয় মাস',182]], cur=0;
-  qxSheet('রিপোর্ট',function(box,close){
-    var tabs=mk('div','qx-trk-tabs'), out=mk('div','qx-islah-report');
-    var paint=function(){
-      var iron=qxIslahLoad(), days=periods[cur][1], from=Date.now()-days*QX_ISLAH_DAY;
-      var laps=iron.lapses.filter(function(l){ return l.end>=from; }).length;
-      var streak=qxIslahCurDays(iron), clean=Math.max(0,Math.min(streak,days)), pct=Math.round(clean/days*100);
-      out.innerHTML='';
-      var bar=mk('i'); bar.style.width=pct+'%'; bar.style.background=pct>=90?'var(--qx-success)':pct>=70?'var(--qx-warning)':'var(--qx-danger)';
-      var track=mk('div','qx-islah-rbar'); track.appendChild(bar);
-      out.append(mk('b','','গত '+trkBn(days)+' দিন'),
-        mk('p','','পরিষ্কার দিন: '+trkBn(clean)+' · পদস্খলন: '+trkBn(laps)+' · বর্তমান স্ট্রিক: '+trkBn(streak)+' দিন'),
-        track, mk('small','',trkBn(pct)+'% সফল'));
-      Array.prototype.forEach.call(tabs.children,function(b,i){ b.classList.toggle('on',i===cur); });
-    };
-    periods.forEach(function(p,i){ tabs.appendChild(trkBtn('',p[0],function(){ cur=i; paint(); })); });
-    box.append(tabs,out); paint();
-  });
+function qxIslahPaintReport(target){
+  var periods=[['সাপ্তাহিক',7],['মাসিক',30],['ত্রৈমাসিক',90],['ছয় মাস',182]],cur=0;
+  var tabs=mk('div','qx-trk-tabs qx-islah-period-tabs'),out=mk('div','qx-islah-report');
+  function paint(){
+    var iron=qxIslahLoad(),days=periods[cur][1],now=Date.now(),from=now-days*QX_ISLAH_DAY;
+    var laps=iron.lapses.filter(function(l){return l.end>=from&&l.end<=now;}).length;
+    var streak=qxIslahCurDays(iron),clean=Math.max(0,Math.min(streak,days)),pct=Math.round(clean/days*100);
+    out.textContent='';
+    var summary=mk('p','','পরিষ্কার দিন: '+trkBn(clean)+' · পদস্খলন: '+trkBn(laps)+' · বর্তমান স্ট্রিক: '+trkBn(streak)+' দিন');
+    var track=mk('div','qx-islah-rbar'),fill=mk('i');fill.style.width=pct+'%';track.appendChild(fill);
+    out.append(mk('b','','গত '+trkBn(days)+' দিন'),summary,track,mk('small','',trkBn(pct)+'% সফল'));
+    Array.prototype.forEach.call(tabs.children,function(button,i){button.classList.toggle('on',i===cur);});
+  }
+  periods.forEach(function(period,i){tabs.appendChild(trkBtn('',period[0],function(){cur=i;paint();}));});
+  target.append(tabs,out);paint();return paint;
 }
 function trkPaintIslah(root){
   qxIslahCache=null;
@@ -1145,13 +1199,6 @@ function trkPaintIslah(root){
     });
     progress.append(progressHead,progressBar,legend);
     var quote=mk('div','qx-islah-quote',QX_ISLAH_QUOTES[qi]);
-    var circle=mk('div','qx-islah-circle'), days=mk('div','qx-islah-days'), row=mk('div','qx-islah-time');
-    var mkCol=function(label){ var c=mk('div'), b=mk('b'); c.append(b,mk('span','',label)); row.appendChild(c); return b; };
-    var bh=mkCol('ঘণ্টা'), bm=mkCol('মিনিট'), bs=mkCol('সেকেন্ড');
-    var reset=trkBtn('qx-islah-reset','{{restart_alt}}',function(){
-      qxConfirm('টাইমার রিসেট করবেন? বর্তমান স্ট্রিক শেষ হয়ে ০ থেকে শুরু হবে।','রিসেট করুন',function(){ qxIslahReset(); paint(); });
-    },'রিসেট');
-    circle.append(mk('div','qx-islah-was','এখন পর্যন্ত'),days,row,reset);
     var overview=mk('div','qx-islah-overview');
     var metric=function(label,meta){
       var card=mk('div','qx-islah-stat-card'), value=mk('b'), caption=mk('small','',label);
@@ -1159,10 +1206,10 @@ function trkPaintIslah(root){
     };
     var totalValue=metric('মোট','পরিষ্কার দিন'), weekValue=metric('এই সপ্তাহ','গত ৭ দিনে পরিষ্কার দিন');
     var streakValue=metric('ধারাবাহিকতা','বর্তমান স্ট্রিক · দিন'), percentValue=metric('শতাংশ','মোট সময়ের মধ্যে');
-    target.append(progress,quote,circle,overview);
+    target.append(progress,quote,overview);
     var n=0;
     return function(){
-      var iron=qxIslahLoad(), p=qxIslahParts(Date.now()-iron.start), clean=qxIslahCurDays(iron), summary=qxIslahStats(iron,Date.now()), seen=Object.create(null);
+      var iron=qxIslahLoad(),summary=qxIslahStats(iron,Date.now()),seen=Object.create(null);
       qxIslahText(totalValue,trkBn(summary.total));
       qxIslahText(weekValue,trkBn(summary.week)+'/৭');
       qxIslahText(streakValue,trkBn(summary.streak));
@@ -1174,7 +1221,6 @@ function trkPaintIslah(root){
       qxIslahText(cleanLabel,'পরিষ্কার '+trkBn(clean)+' দিন');qxIslahText(lapseLabel,'পদস্খলন '+trkBn(lapseDays)+' দিন');qxIslahText(remainingLabel,'বাকি '+trkBn(remaining)+' দিন');
       progressBar.setAttribute('aria-label','পরিষ্কার '+clean+' দিন, পদস্খলন '+lapseDays+' দিন, বাকি '+remaining+' দিন');
       progressBar.style.setProperty('--qx-islah-total',String(total));
-      qxIslahText(days,trkBn(p.d)+' দিন'); qxIslahText(bh,qxIslahPad(p.h)); qxIslahText(bm,qxIslahPad(p.m)); qxIslahText(bs,qxIslahPad(p.s));
       if(++n%8===0){ quote.classList.add('out'); setTimeout(function(){ qi=(qi+1)%QX_ISLAH_QUOTES.length; quote.textContent=QX_ISLAH_QUOTES[qi]; quote.classList.remove('out'); },450); }
     };
   }
@@ -1190,8 +1236,7 @@ function trkPaintIslah(root){
       return {value:val,meta:meta};
     });
     target.append(rings,list,trkBtn('qx-btn qx-islah-goalbtn','লক্ষ্য ঠিক করুন',function(){
-      if(closeSheet) closeSheet();
-      qxIslahSetGoal(function(){ openSheet('লক্ষ্য',paintGoal); });
+      qxIslahSetGoal(function(){ paint(); });
     }));
     return function(){
       var it=qxIslahLoad(), p=qxIslahParts(Date.now()-it.start), g=Math.max(1,Number(it.goalDays)||1), l=qxIslahLongest(it), scale=Math.max(g,l,p.d,1);
@@ -1234,12 +1279,16 @@ function trkPaintIslah(root){
       if(sheetTick) sheetTick();
     });
   }
+  var goalTick=null,reportTick=null;
   function paint(){
-    main.textContent=''; tick=paintHome(main); tick();
+    main.textContent='';
+    var homeTick=paintHome(main);
+    goalTick=paintGoal(main);
+    reportTick=qxIslahPaintReport(main);
+    tick=function(){homeTick();if(goalTick)goalTick();if(reportTick)reportTick();};
+    tick();
     var tabs=mk('div','qx-trk-tabs qx-islah-tabs');
-    tabs.append(trkBtn('','লক্ষ্য',function(){ openSheet('লক্ষ্য',paintGoal); }),
-      trkBtn('','ইতিহাস',function(){ openSheet('ইতিহাস',paintHistory); }),
-      trkBtn('','রিপোর্ট',qxIslahOpenReport));
+    tabs.append(trkBtn('','ইতিহাস',function(){openSheet('ইতিহাস',paintHistory);}));
     main.appendChild(tabs);
   }
   root.textContent='';

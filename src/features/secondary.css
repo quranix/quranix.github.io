@@ -563,7 +563,9 @@ nav .nav-brand, nav .nav-update, nav .nav-side, nav .nav-version { display: none
 .qx-islah-main > .qx-islah-progress,
 .qx-islah-main > .qx-islah-quote,
 .qx-islah-main > .qx-islah-overview,
-.qx-islah-main > .qx-islah-tabs { width:100%; max-width:640px; box-sizing:border-box; margin-inline:auto; }
+.qx-islah-main > .qx-islah-tabs,
+.qx-islah-main > .qx-islah-period-tabs,
+.qx-islah-main > .qx-islah-report { width:100%; max-width:640px; box-sizing:border-box; margin-inline:auto; }
 .qx-islah-arcs { box-sizing:border-box; }
 .qx-islah-glist, .qx-islah-goalbtn { width:100%; max-width:640px; box-sizing:border-box; margin-inline:auto; }
 .trk2:has(> .qx-islah-main) > .trk2-bar { left:var(--qx-page-pad,12px); right:var(--qx-page-pad,12px); max-width:616px; margin-inline:auto; box-sizing:border-box; }
@@ -600,3 +602,15 @@ nav .nav-brand, nav .nav-update, nav .nav-side, nav .nav-version { display: none
 .qx-kh-stats-total strong { font-size: 30px; color: var(--qx-main-color); }
 .qx-kh-stats-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--qx-border); }
 .qx-kh-stats-row:last-child { border-bottom: 0; }
+
+/* Inline Islah period report; statistics stay inside the Islah tab. */
+.qx-islah-report { padding:12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); }
+.qx-islah-report p { margin:8px 0; line-height:1.6; }
+.qx-islah-report small { color:var(--qx-meta-color); }
+.qx-islah-period-tabs { margin:4px auto 0; }
+.trk2-plan-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
+.trk2-plan-btn { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:10px; border:1px solid var(--qx-border); border-radius:var(--qx-radius); background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; text-align:left; cursor:pointer; }
+.trk2-plan-btn small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
+.trk2-plan-label { display:block; margin:10px 0 4px; color:var(--qx-meta-color); font-size:var(--qx-fs-sm); }
+.trk2-read-today { width:100%; min-height:44px; margin-top:10px; border:0; border-radius:var(--qx-radius); background:var(--qx-main-color); color:var(--qx-on-main); font:inherit; font-weight:700; cursor:pointer; }
+@media(max-width:360px) { .trk2-plan-row { gap:6px; } .trk2-plan-btn { padding:8px 6px; font-size:var(--qx-fs-sm); } }
