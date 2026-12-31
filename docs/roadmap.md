@@ -80,15 +80,6 @@
 **সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
 
 
-### UI-15 — Header/footer visibility
-
-- Quran menu/page-এ প্রবেশের সময় header ও footer visible অবস্থায় শুরু হবে; আগের page-এর hidden state নতুন page-এ carry হবে না।
-- Scroll hide/show policy নির্দিষ্ট হবে: hide/show হবে Surah reading, Tafsir reading, Hadith reading ও Khatam reading page-এ; স্থির থাকবে Surah list, Juz, topic, word-meaning list, Home, Namaz, Dua list, Library, Tracker ও Settings-এ।
-- Mushaf-এ page slider দিয়ে বদলাবে; header/footer সবসময় visible থাকবে।
-- Refresh-এর সময় header-এর নিচে যে অস্থায়ী horizontal flash line দেখা যায় তা সরাতে হবে।
-
-**সম্পন্ন ধরা হবে যখন:** page transition, scroll ও refresh-এ নির্ধারিত visibility বজায় থাকে; PWA/APK উভয়টিতে পরীক্ষা হয়।
-
 ### UI-16 — Namaz location ও হিসাব সেটিংস
 
 - General location list থেকে বাংলাদেশের বিভাগ/জেলা বাদ দিতে হবে; সেখানে শুধু বাংলাদেশি প্রবাসীদের ব্যবহৃত বিদেশি দেশ/area থাকবে। বাংলাদেশের বিভাগ কেবল Bangladesh divisions list-এ থাকবে; duplicate location থাকবে না।
