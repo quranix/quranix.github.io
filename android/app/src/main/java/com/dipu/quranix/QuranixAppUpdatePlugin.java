@@ -133,7 +133,7 @@ public class QuranixAppUpdatePlugin extends Plugin {
             };
             IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                getContext().registerReceiver(downloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                getContext().registerReceiver(downloadReceiver, filter, Context.RECEIVER_EXPORTED);
             } else {
                 getContext().registerReceiver(downloadReceiver, filter);
             }
