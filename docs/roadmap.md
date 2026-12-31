@@ -44,6 +44,7 @@
 
 - Quranix ও Shanti theme card-এর width/left-right alignment Display mode buttons-এর outer edge-এর সঙ্গে মিলবে; gap-ও সমান হবে।
 - বর্তমানে settings item একেকটা একেকভাবে খোলে। Audio, Tafsir, Translation, Appearance, Gesture/Animation—সব settings item একই ধরনের bottom sheet খুলবে। Font customization হবে আলাদা full page।
+- Font customization page-এ sample text sticky থাকবে; font পরিবর্তন করলে preview সঙ্গে সঙ্গে বদলাবে এবং পরিবর্তন সঙ্গে সঙ্গে save হবে। Cancel/Done button থাকবে না; page navigation দিয়েই বের হওয়া যাবে।
 - সব sheet-এর style Translation sheet-এর মতো হবে: header-এ title + top-right X; selected option border/check; বাকি option simple divider row। Bottom Close button নয়; height content অনুযায়ী, নিচে খালি জায়গা থাকবে না।
 - Translation card-এ inline dropdown থাকবে না; card tap করলে standard sheet খুলবে।
 - Settings list-এর সব item-এ একই right chevron `>` থাকবে, কারো `⌄` থাকবে না। Card-এর ভিতরে আলাদা dropdown/control কিছু থাকবে না। Card-এর নিচে selected value ছোট subtitle হিসেবে দেখাবে, যেমন তেলাওয়াতকারীর নাম, অনুবাদের নাম বা থিমের নাম।
@@ -61,10 +62,27 @@
 
 **সম্পন্ন ধরা হবে যখন:** mouse/touch drag, auto-scroll, reorder persistence ও Dark mode contrast PWA এবং APK-তে যাচাই করা হবে।
 
+### UI-15 — Header/footer visibility
+
+- Page transition বা Quran menu/page-এ প্রবেশের সময় Header/Footer visible state থেকে শুরু হবে; আগের page-এর hidden state নতুন page-এ carry হবে না।
+- Scroll hide/show policy Surah reading, Tafsir reading ও Hadith reading page-এ প্রযোজ্য হবে। Khatam reading page-এর Header/Footer behavior শুধু UI-07-তেই থাকবে; এখানে পুনরায় লেখা হবে না। Surah list, Juz, topic, word-meaning list, Home, Namaz, Dua list, Library, Tracker ও Settings-এ Header/Footer স্থির থাকবে।
+- Mushaf-এ page slider দিয়ে page বদলাবে; Header/Footer সবসময় visible থাকবে।
+- Refresh-এর সময় Header-এর নিচে দেখা অস্থায়ী horizontal flash line সরাতে হবে।
+
+**সম্পন্ন ধরা হবে যখন:** page transition, নির্ধারিত scroll behavior, Mushaf slider ও refresh-এ visibility সঠিক থাকে; PWA/APK-তে যাচাই হয়।
+
+### UI-17 — Islah open arc ও alignment
+
+- Ring-এর বদলে তিনটি open arc থাকবে: বাইরের arc লাল (সর্বোচ্চ), মাঝের arc টিল (লক্ষ্য), ভেতরের arc সবুজ (বর্তমান streak)। CSS variable নির্ধারিত ও valid হতে হবে।
+- Timer তিনটি arc-এর মাঝখানে থাকবে। Header, progress area, arc/timer, stat cards ও নিচের controls একই left/right margin ও alignment মেনে চলবে।
+
+**সম্পন্ন ধরা হবে যখন:** তিন arc-এর রং ও ক্রম render হয়, Timer কেন্দ্রে থাকে এবং 320px থেকে desktop পর্যন্ত alignment consistent থাকে; PWA/APK-তে যাচাই হয়।
+
 ### UI-06 — Tracker
 
 - Quran reading, Khatam ও Hifz card-এর progress bar-এ প্রকৃত progress দেখাও। Khatam plan বিদ্যমান; Quran reading ও Hifz-এও plan যোগ করো। বর্তমানে Quran reading tile-এর progress আছে, Khatam/Hifz tile-এর bar placeholder/ghost।
 - Tracker-এ `আজকের পড়া শুরু করুন` action থাকবে; label হবে `আজকের পড়া দেখুন`, action Khatam reading page খুলবে।
+- Tracker-এর `ইসলাহ` tab-এই ইসলাহর পরিসংখ্যান দেখাবে; আলাদা bottom sheet বা page-এ বিচ্ছিন্ন থাকবে না। এই কাজের dependency: UI-17-এর Islah open arc ও alignment।
 
 ### UI-07 — Khatam Plan reading page
 
@@ -76,6 +94,7 @@
 - Ayah-তে tap করলেও current position ধরা হবে।
 - দিনের reading list-এ পুরো continuous অংশের শুরু ও শেষ প্রান্তে marker থাকবে; প্রতিটি সূরার জন্য আলাদা start/end marker নয়।
 - Current ayah নির্ধারণ: audio চললে highlighted ayah; audio না চললে auto-scroll, tap বা manual scroll-এ screen-এর মাঝের ayah। Manual tick list-এ থাকবে।
+- আগাম পড়ার Log যে দিনের জন্য পড়া হয়েছে, সেই দিনের তারিখেই সংরক্ষণ হবে; future reading আজকের Log-এ যোগ হবে না। Day list-এর তারিখ স্থির থাকবে।
 
 **সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
 
@@ -102,6 +121,7 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - **অধ্যয়ন ও আমল**
   1. `পাঠের অগ্রগতি`: header-এ [অগ্রগতি] [ইতিহাস]; history-এর আলাদা card নয়।
   2. `খতম প্ল্যান`।
+  3. `আমল ট্র্যাকার`। অধ্যয়ন ও আমল বিভাগের তৃতীয় Card হিসেবে বিদ্যমান Tracker-এ যাবে; আলাদা data store তৈরি করবে না।
 
 বিদ্যমান Library storage ও reader API বদলানোর আগে migration impact পরীক্ষা করবে। পুরোনো saved data হারানো বা duplicate record তৈরি করা যাবে না।
 
@@ -114,6 +134,7 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - Reader menu item (সম্পাদনা, শেয়ার, লাইব্রেরি খুলুন)-এ icon থাকবে।
 - TOC item-এর border বাদ দিয়ে subtle color-chip/active-state style দাও।
 - Bookmark ও Note আলাদা sheet হবে: Bookmark button-এ শুধু bookmark, Note button-এ শুধু note; এক sheet-এ দুই ধরনের list মেশাবে না।
+- একই File position-এ Duplicate Bookmark আটকাতে position normalize করে tolerance-based duplicate check করতে হবে; বিদ্যমান Bookmark data অক্ষত রাখতে হবে।
 
 ---
 
