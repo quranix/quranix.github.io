@@ -566,6 +566,10 @@ nav .nav-brand, nav .nav-update, nav .nav-side, nav .nav-version { display: none
 .qx-islah-main > .qx-islah-tabs { width:100%; max-width:640px; box-sizing:border-box; margin-inline:auto; }
 .qx-islah-arcs { box-sizing:border-box; }
 .qx-islah-glist, .qx-islah-goalbtn { width:100%; max-width:640px; box-sizing:border-box; margin-inline:auto; }
+.trk2:has(> .qx-islah-main) > .trk2-bar { left:var(--qx-page-pad,12px); right:var(--qx-page-pad,12px); max-width:616px; margin-inline:auto; box-sizing:border-box; }
+@media (min-width:900px) and (hover:hover) and (pointer:fine) {
+  .trk2:has(> .qx-islah-main) > .trk2-bar { left:calc(var(--qx-side-w) + env(safe-area-inset-left) + var(--qx-page-pad,12px)); right:var(--qx-page-pad,12px); }
+}
 
 /* [KHATAM-READING] */
 .qx-kh-page { max-width: 760px; margin: 0 auto; padding-bottom: 50vh; color: var(--qx-text-color); }
