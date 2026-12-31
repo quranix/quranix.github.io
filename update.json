@@ -589,11 +589,11 @@
       "delivery": "separate_apk",
       "description": "Android APK আপডেট আলাদা APK ডাউনলোড ও ইনস্টলেশনের মাধ্যমে হবে।",
       "package_name": "com.dipu.quranix",
-      "download_url": "https://github.com/quranix/quranix.github.io/releases/download/v2.51.3/Quranix-v2.51.3.apk",
+      "download_url": "https://github.com/quranix/quranix.github.io/releases/download/v2.51.9/Quranix-v2.51.9.apk",
       "size_bytes": null,
       "sha256": null,
       "release_page_url": "https://github.com/quranix/quranix.github.io/releases/latest"
     }
   },
-  "app_version": "2.51.3"
+  "app_version": "2.51.9"
 }
