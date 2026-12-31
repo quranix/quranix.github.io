@@ -130,7 +130,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44881
+      "bytes": 44406
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -186,7 +186,7 @@
     },
     {
       "url": "./src/quran/ayah-audio.js",
-      "bytes": 54580
+      "bytes": 55789
     },
     {
       "url": "./src/quran/full-player.js",
@@ -234,7 +234,7 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 22120
+      "bytes": 22349
     },
     {
       "url": "./src/features/ui-states.css",
@@ -250,7 +250,7 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 28323
+      "bytes": 35029
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -298,7 +298,7 @@
     },
     {
       "url": "./src/library/khatam-planner.js",
-      "bytes": 35018
+      "bytes": 43276
     },
     {
       "url": "./src/library/library.css",
@@ -326,7 +326,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 35141
+      "bytes": 35139
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -370,11 +370,11 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.css",
-      "bytes": 9352
+      "bytes": 10911
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 52207
+      "bytes": 55196
     },
     {
       "url": "./src/prayer-calendar/prayer-tools.css",
@@ -390,11 +390,11 @@
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 58453
+      "bytes": 57601
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 72275
+      "bytes": 71286
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -422,7 +422,7 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 47022
+      "bytes": 46952
     },
     {
       "url": "./src/styles/base-components.css",
@@ -466,7 +466,7 @@
     },
     {
       "url": "./src/quran/tafsir.js",
-      "bytes": 25874
+      "bytes": 26224
     },
     {
       "url": "./src/quran/tajweed.js",
@@ -506,7 +506,7 @@
     },
     {
       "url": "./src/library/tracker.js",
-      "bytes": 68672
+      "bytes": 71450
     },
     {
       "url": "./src/core/utils.js",
@@ -558,7 +558,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 23163
+      "bytes": 14481
     },
     {
       "url": "./themes.json",
@@ -573,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12019623,
+  "size_bytes": 12032631,
   "manifest_version": 2,
   "platforms": {
     "browser": {

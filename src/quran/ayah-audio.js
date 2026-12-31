@@ -227,18 +227,36 @@ function qxSetAudioExpanded(open){
   zone.textContent = '×';
   document.body.appendChild(zone);
   let start = null, dragged = false, suppressClick = false;
+  // Dragged position lives in memory only, so an app restart goes back to default
+  let saved = null;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  document.body.appendChild(probe);
+  const place = p => {
+    const s = wrap.style;
+    if(!p){ s.left = s.top = s.right = s.bottom = ''; return null; }
+    const inset = getComputedStyle(probe), size = btn.offsetWidth || 56, view = document.documentElement;
+    const clamp = (v, before, after, max) => Math.max(parseFloat(before) + 4, Math.min(v, max - size - parseFloat(after) - 4));
+    const x = clamp(p.x, inset.paddingLeft, inset.paddingRight, view.clientWidth);
+    const y = clamp(p.y, inset.paddingTop, inset.paddingBottom, window.innerHeight);
+    s.left = x + 'px'; s.top = y + 'px'; s.right = s.bottom = 'auto';
+    return { x: x, y: y };
+  };
+  window.addEventListener('resize', () => place(saved));
+  let current = null;
   const isOverZone = e => {
     const r = zone.getBoundingClientRect();
     return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= r.width;
   };
   const reset = () => {
-    start = null; dragged = false;
-    wrap.style.transform = '';
+    start = null; dragged = false; current = null;
+    place(saved);
     zone.classList.remove('show', 'over');
   };
   btn.addEventListener('pointerdown', e => {
     suppressClick = false;
-    start = { x: e.clientX, y: e.clientY };
+    const r = wrap.getBoundingClientRect();
+    start = { x: e.clientX, y: e.clientY, left: r.left, top: r.top };
     btn.setPointerCapture(e.pointerId);
   });
   btn.addEventListener('pointermove', e => {
@@ -246,7 +264,7 @@ function qxSetAudioExpanded(open){
     const dx = e.clientX - start.x, dy = e.clientY - start.y;
     if(!dragged && Math.hypot(dx, dy) < 10) return;
     dragged = true;
-    wrap.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    current = place({ x: start.left + dx, y: start.top + dy });
     zone.classList.add('show');
     zone.classList.toggle('over', isOverZone(e));
   });
@@ -254,6 +272,7 @@ function qxSetAudioExpanded(open){
     if(!start) return;
     const drop = dragged && isOverZone(e);
     suppressClick = dragged;
+    if(dragged && !drop) saved = current;
     reset();
     if(!drop) return;
     if(wrap.dataset.player === 'full'){

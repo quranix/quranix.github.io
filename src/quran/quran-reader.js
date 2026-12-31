@@ -148,32 +148,26 @@ window.addEventListener("scroll", () => {
   const focus = document.getElementById("qxReaderFocus");
   const home = document.getElementById("qxReaderHome");
   const floatBar = document.getElementById("qxAutoScrollFloat");
-  const floatToggle = document.getElementById("qxAutoScrollFloatToggle");
-  const collapse = document.getElementById("qxAutoScrollCollapse");
+  const readerTop = document.getElementById("qxReaderTop");
   const speedGroup = floatBar && floatBar.querySelector(".qx-auto-scroll-speed");
   const slower = document.getElementById("qxAutoScrollSlower");
   const faster = document.getElementById("qxAutoScrollFaster");
   const speedValue = document.getElementById("qxAutoScrollValue");
-  if (!toggle || !focus || !home || !floatBar || !floatToggle || !collapse || !speedGroup || !slower || !faster || !speedValue) return;
+  if (!toggle || !focus || !home || !floatBar || !speedGroup || !slower || !faster || !speedValue) return;
 
   const speeds = [18, 24, 30, 36, 48];
   const bn = value => String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
   const factor = () => (window.qxAutoScroll.speed() / 24).toFixed(2).replace(/\.00$/, "");
-  let floatCollapsed = false;
   function sync(){
     const enabled = window.qxAutoScroll.enabled();
     const speed = window.qxAutoScroll.speed();
     const index = speeds.indexOf(speed);
     const focused = document.body.classList.contains("qx-reader-focus");
     const mainIcon = toggle.querySelector(".ms");
-    const floatIcon = floatToggle.querySelector(".ms");
-    if (mainIcon) mainIcon.textContent = enabled ? "" : "play_arrow";
-    if (floatIcon) floatIcon.textContent = enabled ? "pause" : "play_arrow";
-    toggle.setAttribute("aria-label", enabled ? "অটো স্ক্রল কন্ট্রোল দেখান" : "অটো স্ক্রল চালু করুন");
-    toggle.setAttribute("title", enabled ? "কন্ট্রোল দেখান" : "অটো স্ক্রল");
+    if (mainIcon) mainIcon.textContent = enabled ? "pause" : "play_arrow";
+    toggle.setAttribute("aria-label", enabled ? "অটো স্ক্রল পজ করুন" : "অটো স্ক্রল চালু করুন");
+    toggle.setAttribute("title", enabled ? "পজ" : "অটো স্ক্রল");
     toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
-    floatToggle.setAttribute("aria-label", enabled ? "অটো স্ক্রল পজ করুন" : "অটো স্ক্রল চালু করুন");
-    floatToggle.setAttribute("title", enabled ? "পজ" : "চালু");
     focus.setAttribute("aria-pressed", focused ? "true" : "false");
     focus.setAttribute("aria-label", focused ? "ফোকাস মোড বন্ধ করুন" : "ফোকাস মোড চালু করুন");
     focus.setAttribute("title", focused ? "ফোকাস বন্ধ" : "ফোকাস");
@@ -184,28 +178,12 @@ window.addEventListener("scroll", () => {
     speedValue.textContent = bn(factor()) + "×";
     slower.disabled = index <= 0;
     faster.disabled = index >= speeds.length - 1;
-    floatBar.hidden = !enabled || floatCollapsed;
-    bar.classList.toggle("is-panel-open", !floatBar.hidden);
-    bar.classList.toggle("is-scrolling", enabled);
+    // Speed pill stays open while auto scroll is on
+    floatBar.classList.toggle("is-shown", enabled);
     document.body.classList.toggle("qx-manual-auto-scroll-on", enabled);
   }
   toggle.addEventListener("click", function(){
-    if(window.qxAutoScroll.enabled()){
-      floatCollapsed = false;
-      sync();
-    } else {
-      floatCollapsed = false;
-      window.qxAutoScroll.setEnabled(true);
-    }
-  });
-  floatToggle.addEventListener("click", function(){
     window.qxAutoScroll.setEnabled(!window.qxAutoScroll.enabled());
-    if(!window.qxAutoScroll.enabled()) floatCollapsed = false;
-    sync();
-  });
-  collapse.addEventListener("click", function(){
-    floatCollapsed = true;
-    sync();
   });
   focus.addEventListener("click", function(){
     qxSetReaderFocus(!document.body.classList.contains("qx-reader-focus"));
@@ -223,9 +201,9 @@ window.addEventListener("scroll", () => {
     const index = speeds.indexOf(window.qxAutoScroll.speed());
     if(index < speeds.length - 1) window.qxAutoScroll.setSpeed(speeds[index + 1]);
   });
-  const readerTop = document.getElementById("qxReaderTop");
-  if(readerTop) readerTop.addEventListener("click", function(){
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  readerTop.addEventListener("click", function(){
+    // A smooth scroll would be cancelled by the running auto scroll
+    window.scrollTo({ top: 0, behavior: window.qxAutoScroll.enabled() ? "auto" : "smooth" });
   });
   document.addEventListener("qx-auto-scroll-change", sync);
   sync();

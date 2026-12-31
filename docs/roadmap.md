@@ -1,47 +1,24 @@
-# Quranix v2.49.0 — Roadmap
+# Quranix — Roadmap
 
 **রিপো:** `quranix/quranix.github.io`  
-**বেসলাইন:** `main` branch, 2026-12-30  
-**উদ্দেশ্য:** নিচের অসম্পূর্ণ UI/UX ও feature কাজগুলো বাস্তবায়ন করা। এটাই `docs/roadmap.md` এবং একমাত্র task list; UI কাজ, বিদ্যমান release task ও device checklist এখানেই আছে। একই কাজ অন্য section-এ আলাদা task হিসেবে ধরা যাবে না।
-
-> **গুরুত্বপূর্ণ:** বর্তমান source code দেখে কাজগুলো ছাঁটাই করা হয়েছে। এটি source-code audit, browser/device PASS নয়। কোনো feature আংশিক আছে বলে সেটিকে সম্পূর্ণ ধরে নিও না; আগে সংশ্লিষ্ট flow চালিয়ে দেখো। ইতিমধ্যে থাকা logic অকারণে rewrite কোরো না।
+**বেসলাইন:** `dev` branch  
+**এটাই `docs/roadmap.md` এবং একমাত্র task list; UI কাজ, বিদ্যমান release task ও device checklist এখানেই আছে। একই কাজ অন্য section-এ আলাদা task হিসেবে ধরা যাবে না। কাজ শেষে লিস্ট থেকে নির্দিষ্ট আইটেম রিমুভ করে ফেলবে। এই ফাইল শুধু Pending task and checklist হিসেবে থাকবে।
 
 ## কাজ শুরুর নিয়ম
 
-1. আগে `docs/CODE-MAP.md` এবং সংশ্লিষ্ট source file পড়ো। Script/CSS load order `index.html`-এ নির্ধারিত—কারণ ছাড়া বদলাবে না।
-2. বিদ্যমান localStorage/IndexedDB key, backup format, navigation/back behavior ও offline support অক্ষুণ্ণ রাখবে। Data migration লাগলে backward-compatible করবে।
-3. প্রতিটি কাজ ছোট, আলাদা পরিবর্তনে করো। একই feature-এর JS ও CSS একসঙ্গে ঠিক করা যায়, কিন্তু unrelated refactor নয়।
-4. Light/Dark/System, বাংলা/আরবি font, 320px থেকে desktop, PWA ও Android APK—সবখানে layout পরীক্ষা করবে।
-5. কোনো item বাস্তবে ঠিক থাকলে সেটি আবার implement করবে না; শুধু সংশ্লিষ্ট test/checklist-এ evidence যোগ করবে।
-6. কাজ শেষে `npm test`; source/asset বদলালে সবশেষে `npm run update:sizes`, তারপর আবার `npm test`।
+1. বিদ্যমান localStorage/IndexedDB key, backup format, navigation/back behavior ও offline support অক্ষুণ্ণ রাখবে। Data migration লাগলে backward-compatible করবে।
+2.Light/Dark/System, বাংলা/আরবি font, 320px থেকে desktop, PWA ও Android APK—সবখানে layout পরীক্ষা করবে।
+3. কোনো item বাস্তবে ঠিক থাকলে সেটি আবার implement করবে না; শুধু সংশ্লিষ্ট test/checklist-এ evidence যোগ করবে।
 
 ## বিদ্যমান কাজ—পুনরায় বানাবে না
 
-- Home dashboard editor-এ pointer-based drag reorder, auto-scroll এবং card add/remove আছে। সমস্যা থাকলে interaction polish ও dark-mode handle contrast ঠিক করো; পুরো editor নতুন করে লিখবে না।
-- Home hero-তে image asset আছে, কিন্তু এখন art ডান পাশে সীমিতভাবে বসে। এটিকে full-cover background করতে হবে।
-- Home/More থেকে global search, Quran search, recent/favorite history ও history API আছে।
-- Tracker-এ ৩০ দিনের heat grid, Islah view, habit editor এবং completion celebration আছে। এগুলোকে নতুন করে বানাবে না; নিচের নির্দিষ্ট gap পূরণ করবে।
 - Khatam plan তৈরি, day status এবং progress হিসাব আছে; কিন্তু এটি এখন popup-ভিত্তিক এবং পূর্ণ reading-flow নেই।
-- Prayer-এ calculation method, madhhab, Bangladesh division/district/upazila এবং DST selector আছে; এগুলোর অবস্থান ও আচরণ নিচের roadmap অনুযায়ী বদলাতে হবে।
-- Library-তে IndexedDB file storage, PDF/EPUB/TXT/MD reader, bookmarks, notes, collections ও progress আছে। এগুলো অক্ষুণ্ণ রেখে information architecture ও reader UX ঠিক করো।
 
 ---
 
 ## UI/UX ও feature কাজ
 
-### UI-01 — Home dashboard
-
-**Source:** `src/home/home.js`, `src/home/home-layout.css`, `src/home/dashboard-editor.css`
-
-- Header title `হোম` নয়, `Quranix` দেখাবে।
-- Dashboard edit/view controls Hero section-এর **নিচে** থাকবে; বর্তমানে editor controls Hero-এর আগে append হচ্ছে।
-- Hero image পুরো card জুড়ে cover করবে; opacity কম থাকবে, text/button স্পষ্ট থাকবে। Light ও Dark theme-এ contrast ঠিক রাখবে; image load না হলে বর্তমান fallback pattern থাকবে।
-- Drag reorder-এ item একাধিক position পার হতে পারবে, drag চলাকালে smooth placeholder/position feedback থাকবে এবং list edge-এ auto-scroll কাজ করবে।
-- Drag handle icon Dark mode-এ হালকা ও clear/visible থাকবে; Light mode-এও স্পষ্ট থাকবে। Pointer, touch ও keyboard reorder পরীক্ষা করবে।
-
-**সম্পন্ন ধরা হবে যখন:** controls Hero-এর নিচে, image full-cover, এবং item-কে এক drag-এ তালিকার যেকোনো অবস্থানে নেওয়া যায়; refresh-এর পর order থাকে।
-
-### UI-02 — App-wide search
+### UI-04 — App-wide search
 
 **Source:** `src/ui/more-menu.js`, প্রয়োজনে সংশ্লিষ্ট feature data modules
 
@@ -54,44 +31,11 @@
 
 **সম্পন্ন ধরা হবে যখন:** বাকি category থেকে test query পাওয়া যায় এবং result সঠিক destination-এ খোলে।
 
-### UI-03 — Header/footer ও Quran/Mushaf controls
-
-**Source:** `src/navigation/navigation.js`, `src/navigation/page-header-controls.js`, `src/quran/quran-reader.js`, `src/quran/mushaf.js`
-
-- Page navigation-এর সময় আগের page-এর header/footer hidden state carry হবে না। নতুন page-এ ঢোকার সময় default visibility reset হবে; Quran menu-তে ঢুকলেই header/footer hide হবে না।
-- Scroll-based hide/show কেবল reading flow-তে: সূরা পড়া, তাফসির পড়া, হাদিস পড়া ও Khatam reading page। স্থির তালিকা/পেজে header/footer স্থির থাকবে—Home, সূরা/পারা/বিষয়/শব্দার্থের তালিকা, নামাজ, দোয়া তালিকা, Library, Tracker, Settings।
-- Mushaf-এ page swipe/slider দিয়ে বদলাবে; header/footer সবসময় দৃশ্যমান থাকবে। Mushaf খোলার সময় app-এর header/nav hide হওয়া এবং Mushaf-এর নিজস্ব controls—দুটোর আচরণ আলাদা করে যাচাই করো।
-- Quran/Mushaf header-এর Play action ও footer center-এর expand/search action অদলবদল করো: header-এ Search icon/action, footer center-এ Play/Pause। Search বোঝাতে chevron ব্যবহার করবে না।
-- Surah list-এর toolbar সরল ও compact এক লাইনের row হবে: বামে শুধু `১১৪টি সূরা`, ডানে Grid/List switch। Tajweed, Word-by-word ও Hifz controls এই page থেকে সরিয়ে উপরে ডানের slider settings-এ রাখো।
-- Refresh-এর সময় header-এর নিচে যে অস্থায়ী horizontal line দেখা যায়, সেটি সরাও।
-
-**সম্পন্ন ধরা হবে যখন:** page-to-page navigation-এ visibility leak নেই; নির্ধারিত reading page ছাড়া header/footer অকারণে hide হয় না; Mushaf-এর button placement/meaning স্পষ্ট।
-
-### UI-04 — Tafsir settings ও audio visibility
-
-**Source:** `src/quran/tafsir.js`, `src/quran/ayah-audio.js`, `src/settings/settings.js`
-
-- Tafsir page-এ floating audio button দেখাবে না; অন্য page-এ audio player-এর বর্তমান আচরণ অক্ষুণ্ণ থাকবে।
-- Tafsir settings-এর শিরোনাম হবে `তাফসির সেটিংস`; Quran settings-এর নাম বদলাবে না।
-- Existing controls গুছিয়ে তিন group করো:
-  - **পাঠ:** font selection, text size, comfortable line spacing।
-  - **দেখানো:** Arabic show/hide, translation show/hide।
-  - **সাধারণ:** remember preferences, keep screen awake।
-- একই মাপের row, subtle divider, ছোট outline icon ব্যবহার করো। Text size control হবে এক pill-এ `A− | মান | A+`।
-- Sheet content অনুযায়ী height নেবে; অপ্রয়োজনীয় ফাঁকা জায়গা বা নিচের আলাদা Close button থাকবে না—শুধু top-right X।
-
-**সম্পন্ন ধরা হবে যখন:** Tafsir settings এক sheet-এ ধারাবাহিকভাবে কাজ করে, পছন্দ save/restore হয় এবং audio float Tafsir page-এ অনুপস্থিত থাকে।
-
 ### UI-05 — Audio floating button ও auto-scroll
 
-**Source:** `src/quran/ayah-audio.js`, `src/quran/quran-reader.js`, সংশ্লিষ্ট audio/reader CSS
+**Source:** `src/quran/tafsir.js`, `src/features/secondary.css`
 
-- Floating audio button drag করে যে স্থানে রাখা হবে, সেই position app-এর page বদলালেও বজায় থাকবে। App পুরোপুরি নতুন করে চালু হলে default position-এ ফিরবে। Safe area ও viewport resize-এ button screen-এর বাইরে যাবে না।
-- বর্তমানে drag শুধু temporary CSS transform করে; স্থায়ী position save/restore যোগ করো।
-- Auto-scroll controls এক compact pill হবে: `Back to top | − | speed | +`; আলাদা বড় গোল button নয়। Icon size, outline style, color ও shadow audio float-এর সঙ্গে সামঞ্জস্যপূর্ণ হবে।
-- যেকোনো sheet/dialog খুললে audio float sheet-এর নিচে থাকবে বা সাময়িকভাবে সরবে—কোনো control ঢাকবে না। Sheet বন্ধ হলে আগের position-এ ফিরবে।
-
-**সম্পন্ন ধরা হবে যখন:** drag position page navigation-এ থাকে, app restart-এ default হয়, এবং sheet খোলা অবস্থায় button কোনো content/control ঢাকে না।
+- তাফসির পেজের auto-scroll বাটনে double arrow down-এর বদলে Material `play_arrow`/`pause` দেখাবে।
 
 ### UI-06 — Tracker
 
@@ -111,10 +55,9 @@
 - Completion celebration কেবল incomplete → complete transition-এ হবে। Page reopen/refresh-এ আগের completed state দেখে আবার celebration দেখাবে না; user uncheck করে পুনরায় complete করলে আবার দেখাবে।
 - Tracker statistics bottom sheet নয়, আলাদা page হবে; Tracker header/footer থাকবে। পুরোনো `হ্যাবিট` tab-এর নাম/structure বদলে `ইসলাহ` হবে এবং Islah summary/পরিসংখ্যান সেখানেই থাকবে।
 
-**সম্পন্ন ধরা হবে যখন:** Year chart সঠিক ১২ মাস দেখায়; plan progress বাস্তব data-নির্ভর; editor controls compact; celebration transition-based; statistics আলাদা navigable page।
-
 ### UI-07 — Khatam Plan reading page
 
+- খতম পড়ার পেজে scroll করলে header/footer hide হবে (এখন শুধু সূরা, তাফসির ও হাদিস পড়ায় হয়)।
 **Source:** `src/library/khatam-planner.js`, `src/library/tracker.js`, `src/navigation/navigation.js`, Quran reader integration
 
 - বর্তমান popup-ভিত্তিক Plan view-কে পূর্ণ page করো; Library বা Tracker থেকে খুললেও একই page ও Back behavior থাকবে।
@@ -142,8 +85,6 @@
 - Quick goal chips থাকবে না; cards-এর নিচে সরাসরি `লক্ষ্য ঠিক করুন` button।
 - Header, chart ও cards একই horizontal margin অনুসরণ করবে।
 
-**সম্পন্ন ধরা হবে যখন:** চারটি period-ই সঠিক range দেখায়; zero-data ও populated-data—দুই অবস্থাতেই legend/count বোঝা যায়; arc ও summary card live data দেখায়।
-
 ### UI-09 — Prayer settings
 
 **Source:** `src/prayer-calendar/prayer-times.js`, `data/district.js`
@@ -156,7 +97,6 @@
 - যেসব location/timezone-এ DST প্রযোজ্য নয়, সেখানে DST selector disabled থাকবে। বর্তমান generic DST help text সরাও।
 - DST support নির্ধারণে browser timezone-এর নির্ভরযোগ্য তথ্য ব্যবহার করো; country নাম দেখে অনুমান কোরো না। Manual location-এর ক্ষেত্রে selector-এর আচরণ স্পষ্ট রাখো।
 
-**সম্পন্ন ধরা হবে যখন:** Location ও calculation settings আলাদা group; Bangladesh location hierarchy-তে duplicate নেই; DST কেবল প্রযোজ্য location-এ selectable।
 
 ### UI-10 — Library information architecture
 
@@ -189,8 +129,6 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - একই file position-এ duplicate bookmark আটকাও; position normalize করে tolerance-based duplicate check করো।
 - Dark mode-এ code/text block-এর background ও foreground theme token ব্যবহার করবে; light background + light text হবে না।
 
-**সম্পন্ন ধরা হবে যখন:** Reader search/TOC/menu alignment ঠিক, bookmark duplicate হয় না, bookmark/note পৃথক এবং Dark mode-এ code readable।
-
 ### UI-12 — Settings
 
 **Source:** `src/settings/settings.js`, `src/settings/settings-panel.css`, `index.html`
@@ -202,8 +140,6 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - Settings list-এর সব item-এ একই right chevron `>` থাকবে, কারো `⌄` থাকবে না। Card-এর ভিতরে আলাদা dropdown/control কিছু থাকবে না। Card-এর নিচে selected value ছোট subtitle হিসেবে দেখাবে, যেমন তেলাওয়াতকারীর নাম, অনুবাদের নাম বা থিমের নাম।
 - Font customization page-এ Back + `ফন্ট কাস্টমাইজেশন` title থাকবে; sample text sticky থাকবে এবং font change করলে live update হবে। পরিবর্তন সঙ্গে সঙ্গে save হবে; Cancel/Done buttons থাকবে না।
 
-**সম্পন্ন ধরা হবে যখন:** Settings sheets consistent; font customization সত্যিকারের page; appearance layout একই alignment grid অনুসরণ করে।
-
 ### UI-13 — Menu ও Quranix app page
 
 **Source:** `src/ui/more-menu.js`, `src/navigation/navigation.js`, `index.html`, সংশ্লিষ্ট app-info/donation modules
@@ -212,9 +148,7 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - `Quranix অ্যাপ` popup-কে full page করো। বিদ্যমান itemগুলো page-এ থাকবে: অফলাইনে পড়ুন, অ্যাপ খুলুন, Quranix সম্পর্কে, উৎস ও তথ্যসূত্র, সমস্যার লগ, গোপনীয়তা নীতি। Small screen-এ list, large screen-এ grid।
 - APK build-এ `অ্যাপ খুলুন` item hide; web build-এ থাকবে।
 - `আপডেট চেক` menu থেকে সরিয়ে Quranix app page-এ রাখো।
-- `সহযোগিতা করুন` popup-কে full page করো; bKash, Nagad, Rocket, Upay একই row-তে থাকবে (ছোট screen-এ overflow নয়)।
-
-**সম্পন্ন ধরা হবে যখন:** Web/APK-তে item visibility সঠিক, app-info/support page আলাদা page হিসেবে Back navigation-সহ কাজ করে।
+- `সহযোগিতা করুন` popup-কে full page করো; bKash, Nagad, Rocket, Upay একই row-তে থাকবে (ছোট screen-এ overflow নয়)
 
 ---
 
@@ -229,49 +163,53 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 
 ### P2 — সিদ্ধান্ত বা পরে
 
-- [ ] **23. Script `defer`:** `index.html`-এর ৫৬টি external script-এ `defer` নেই। inline script-গুলো (৯টি) external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
-- [ ] **24. CSS module split — remaining:** `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা। বর্তমান map: `docs/CSS-SECTION-MAP.md`।
+- [ ] **5. Script `defer`:** `index.html`-এর ৫৬টি external script-এ `defer` নেই। inline script-গুলো (৯টি) external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
+- [ ] **6. CSS module split — remaining:** `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা। বর্তমান map: `docs/CSS-SECTION-MAP.md`।
 
-- [ ] **74. সার্চ ফাইলের নাম (পরে):** পুরো অ্যাপ সার্চ `src/ui/more-menu.js`-এ মেশানো; কাজ অনুযায়ী আলাদা ফাইলে (যেমন `app-search.js`) নেওয়া। `index.html` ও `sw.js`-ও বদলাতে হবে।
+- [ ] **7. সার্চ ফাইলের নাম (পরে):** পুরো অ্যাপ সার্চ `src/ui/more-menu.js`-এ মেশানো; কাজ অনুযায়ী আলাদা ফাইলে (যেমন `app-search.js`) নেওয়া। `index.html` ও `sw.js`-ও বদলাতে হবে।
 
 ### বানান, রিপো ও audit
 
-- [ ] **69. বানান fix যাচাই:** `#78`-এর ঠিক করা বানান live অ্যাপে যাচাই।
-- [ ] **70. বাকি composed `য়` normalize (সিদ্ধান্ত):** করলে আলাদা mechanical commit; search input ও source text-এর normalization-ও যাচাই।
-- [ ] **71. `quranix-hadith` ও `quranix-audio`:** মূল উৎসের অনুমতি যাচাই করে license যোগ এবং README শেষবার দেখা। অডিওর মূল উৎস ও স্বত্বাধিকারী এখনো অজানা।
-- [ ] **73. বাকি audit:** runtime console error (reader-সহ), PWA offline/update, storage recovery, audio/download, prayer/calendar, accessibility, responsive layout, performance, SEO, security, পূর্ণ Unicode ও browser compatibility।
+- [ ] **8. বানান fix যাচাই:** `#78`-এর ঠিক করা বানান live অ্যাপে যাচাই।
+- [ ] **9. বাকি composed `য়` normalize (সিদ্ধান্ত):** করলে আলাদা mechanical commit; search input ও source text-এর normalization-ও যাচাই।
+- [ ] **10. `quranix-hadith` ও `quranix-audio`:** মূল উৎসের অনুমতি যাচাই করে license যোগ এবং README শেষবার দেখা। অডিওর মূল উৎস ও স্বত্বাধিকারী এখনো অজানা।
+- [ ] **11. বাকি audit:** runtime console error (reader-সহ), PWA offline/update, storage recovery, audio/download, prayer/calendar, accessibility, responsive layout, performance, SEO, security, পূর্ণ Unicode ও browser compatibility।
 
 ### সবশেষে — Release metadata
 
-- [ ] **26.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা।
-- [ ] **27.** Release-এর আগে full static validation: `npm test` এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization সবশেষে আবার করতে হবে।
+- [ ] **12.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা।
+- [ ] **13.** Release-এর আগে full static validation: `npm test` এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization সবশেষে আবার করতে হবে।
 
 ## Existing device/browser Checklist — বাকি পরীক্ষা
 
+- [ 1 ] Home: touch drag reorder, auto-scroll, refresh-এর পর order, Dark mode handle।
+- [ 2 ] Header/footer: সূরা/তাফসির/হাদিসে scroll hide, অন্য পেজে স্থির; Mushaf-এ Search/Play ও full-screen; PWA ও APK।
+
 নিচেরগুলো নতুন implementation task নয়; বাস্তব browser/device-এ পরীক্ষা করতে হবে।
 
-- [ ] **অ্যাপ সার্চ:** নামাজ শিক্ষা, হিজরি, সেটিংস, লাইব্রেরি ফাইল, জেলা/উপজেলার result চাপলে সঠিক জায়গায় খোলে ও Back ঠিক থাকে; লোকেশন বদলের আগে জিজ্ঞেস করে; সাম্প্রতিক খোঁজে অর্ধেক শব্দ জমে না; PWA/APK।
-- [ ] **Confirm box:** সার্চ পপআপের উপরে আসে, বাটন এক সারিতে; PWA/APK।
-- [ ] **Network:** Wi-Fi/Ethernet-এ prompt ছাড়া download, Cellular/Unknown-এ Ask, Offline-এ stop; Network Information API unsupported হলে Unknown হিসেবে Ask।
-- [ ] **Library/UI/theme:** Font scaling, Arabic/Bengali wrapping, safe-area, clipping/overflow; 320, 360, 375, 390, 412, 430, 540, 600, 680, 768px-এ Home, prayer, popup, Library ও reader পরীক্ষা। Ramadan, grid menu, Library item এবং নামাজের tab 320–599px-এ real device-এ দেখুন।
-- [ ] **Library backup boundary:** Backup-এ metadata থাকে কিন্তু file blob থাকে না—UI-তে স্পষ্ট কি না; same browser restore-এ IndexedDB blob অক্ষত; new device-এ missing-file state ও re-import flow সঠিক।
-- [ ] **Accessibility:** Keyboard navigation, focus order, screen-reader labels, visible focus, contrast, Light/Dark/System, font scaling; ছোট touch target, TalkBack, dialog focus এবং Android system font size পরীক্ষা।
-- [ ] **Android SEND/VIEW:** PDF/EPUB/TXT/MD ও shared text; cold start/already-running, URI permission, MIME/extension fallback, unsupported/oversized file ও cleanup।
-- [ ] **Android launcher shortcuts:** প্রতিটি action cold start/already-running অবস্থায় সঠিক destination-এ যায় কি না।
-- [ ] **APK shortcuts:** নতুন build-এ long-press করলে চারটি আলাদা icon ও `অডিও`, `তাসবিহ` নাম আসে কি না।
-- [ ] **PWA shortcut:** Installed PWA icon long-press করলে `অডিও` আসে ও audio page খোলে কি না।
-- [ ] **Four hero pages:** Quran, Hadith, Dua, Library—phone/desktop, Light/Dark এবং Continue button; PWA ও APK।
-- [ ] **Notification:** Foreground, background, force-stop, restart ও permission change-এর পর delivery; Exact-alarm access না থাকলে inexact fallback ও permission না থাকলে safe behavior।
-- [ ] **Backup/Restore:** Multi-key import-এর মাঝখানে storage failure rollback; invalid/oversized backup, malformed JSON, read/quota/write failure ও UI completion।
-- [ ] **Offline Tracker:** Assets/font loading, localStorage persistence, force-stop/restart এবং Android storage behavior।
-- [ ] **Tafsir regression:** Loading, success, missing data, fetch failure, retry, rapid surah switching, error recovery; slow network-এ timeout-এর পর retry।
-- [ ] **Profile/Tracker:** Profile-এ Backup & Data এবং App আলাদা; sign-in card; desktop tracker bar alignment; PWA/APK।
-- [ ] **EPUB ও আগে পড়া/শোনা:** Import না করে Open, Keep, note prompt, reopen-এ chapter/time restore, Open with (cold start-সহ) থেকে Back-এ file manager, page ছাড়লে audio stop; PWA/APK।
-- [ ] **Bottom nav/settings:** Nav rounded corners, Light/Dark, center Quran button, Keep screen awake card; PWA/APK।
-- [ ] **Highlights:** Surah name, Arabic line, color dot/filter, surah order, delete popup, Back, Dark theme ও offline Arabic; PWA/APK।
-- [ ] **Update/download network rules:** Wi-Fi/mobile/unknown network-এর তিন setting; mobile-এ একবার permission; browser/PWA auto update; No বললে update button; APK button।
-- [ ] **Desktop breadcrumb:** Mouse PC-তে ≥900px-এ header breadcrumb আসে, touch tablet-এ আসে না—যাচাই।
+- [ 3 ] **অ্যাপ সার্চ:** নামাজ শিক্ষা, হিজরি, সেটিংস, লাইব্রেরি ফাইল, জেলা/উপজেলার result চাপলে সঠিক জায়গায় খোলে ও Back ঠিক থাকে; লোকেশন বদলের আগে জিজ্ঞেস করে; সাম্প্রতিক খোঁজে অর্ধেক শব্দ জমে না; PWA/APK।
+- [ 4 ] **Confirm box:** সার্চ পপআপের উপরে আসে, বাটন এক সারিতে; PWA/APK।
+- [ 5 ] **Network:** Wi-Fi/Ethernet-এ prompt ছাড়া download, Cellular/Unknown-এ Ask, Offline-এ stop; Network Information API unsupported হলে Unknown হিসেবে Ask।
+- [ 6 ] **Library/UI/theme:** Font scaling, Arabic/Bengali wrapping, safe-area, clipping/overflow; 320, 360, 375, 390, 412, 430, 540, 600, 680, 768px-এ Home, prayer, popup, Library ও reader পরীক্ষা। Ramadan, grid menu, Library item এবং নামাজের tab 320–599px-এ real device-এ দেখুন।
+- [ 7 ] **Library backup boundary:** Backup-এ metadata থাকে কিন্তু file blob থাকে না—UI-তে স্পষ্ট কি না; same browser restore-এ IndexedDB blob অক্ষত; new device-এ missing-file state ও re-import flow সঠিক।
+- [ 8 ] **Accessibility:** Keyboard navigation, focus order, screen-reader labels, visible focus, contrast, Light/Dark/System, font scaling; ছোট touch target, TalkBack, dialog focus এবং Android system font size পরীক্ষা।
+- [ 9 ] **Android SEND/VIEW:** PDF/EPUB/TXT/MD ও shared text; cold start/already-running, URI permission, MIME/extension fallback, unsupported/oversized file ও cleanup।
+- [ 10 ] **Android launcher shortcuts:** প্রতিটি action cold start/already-running অবস্থায় সঠিক destination-এ যায় কি না।
+- [ 11 ] **APK shortcuts:** নতুন build-এ long-press করলে চারটি আলাদা icon ও `অডিও`, `তাসবিহ` নাম আসে কি না।
+- [ 12 ] **PWA shortcut:** Installed PWA icon long-press করলে `অডিও` আসে ও audio page খোলে কি না।
+- [ 13 ] **Four hero pages:** Quran, Hadith, Dua, Library—phone/desktop, Light/Dark এবং Continue button; PWA ও APK।
+- [ 14 ] **Notification:** Foreground, background, force-stop, restart ও permission change-এর পর delivery; Exact-alarm access না থাকলে inexact fallback ও permission না থাকলে safe behavior।
+- [ 15 ] **Backup/Restore:** Multi-key import-এর মাঝখানে storage failure rollback; invalid/oversized backup, malformed JSON, read/quota/write failure ও UI completion।
+- [ 16 ] **Offline Tracker:** Assets/font loading, localStorage persistence, force-stop/restart এবং Android storage behavior।
+- [ 17 ] **Tafsir regression:** Loading, success, missing data, fetch failure, retry, rapid surah switching, error recovery; slow network-এ timeout-এর পর retry।
+- [ 18] **Profile/Tracker:** Profile-এ Backup & Data এবং App আলাদা; sign-in card; desktop tracker bar alignment; PWA/APK।
+- [ 19] **EPUB ও আগে পড়া/শোনা:** Import না করে Open, Keep, note prompt, reopen-এ chapter/time restore, Open with (cold start-সহ) থেকে Back-এ file manager, page ছাড়লে audio stop; PWA/APK।
+- [ 20] **Bottom nav/settings:** Nav rounded corners, Light/Dark, center Quran button, Keep screen awake card; PWA/APK।
+- [ 21] **Highlights:** Surah name, Arabic line, color dot/filter, surah order, delete popup, Back, Dark theme ও offline Arabic; PWA/APK।
+- [ 22 ] **Update/download network rules:** Wi-Fi/mobile/unknown network-এর তিন setting; mobile-এ একবার permission; browser/PWA auto update; No বললে update button; APK button।
+- [ 23 ] **Desktop breadcrumb:** Mouse PC-তে ≥900px-এ header breadcrumb আসে, touch tablet-এ আসে না—যাচাই।
 
 ---
 
 **Editor delivery rule:** প্রতিটি UI-xx task শেষ হলে changed files, behavior change, data migration impact এবং test result সংক্ষেপে জানাবে। Browser/device test না করলে PASS লিখবে না।
+- [ 24 ] **Audio float:** drag করা জায়গা page বদলে থাকে, app নতুন করে চালু করলে default; sheet খুললে নিচে থাকে; স্ক্রল চলাকালে গতি pill খোলা থাকে, বন্ধ করলে মিলিয়ে যায়; safe area/rotate; PWA ও APK।

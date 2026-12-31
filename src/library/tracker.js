@@ -22,6 +22,29 @@ function toggleReadAyah(k){
 }
 
 // [CARD: Reading Goal] start
+// Daily ayah target, shared by the goal card and the Tracker
+function qxOpenReadGoal(onSave){
+  window.qxShowPrompt(
+    "প্রতিদিন কয়টি আয়াত পড়বেন? বেছে নিন বা নিজের সংখ্যা লিখুন (১–৬২৩৬)।",
+    String(goalData.target || 10),
+    function(val){
+      if (val === null) return;
+      const raw = String(val).trim().replace(/[০-৯]/g, d => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+      const num = /^\d+$/.test(raw) ? parseInt(raw, 10) : NaN;
+      if (!Number.isInteger(num) || num < 1 || num > 6236) {
+        showToast("১ থেকে ৬২৩৬ এর মধ্যে সংখ্যা দিন");
+        return;
+      }
+      goalData.target = num;
+      lsSet("goal", goalData);
+      onSave();
+    },
+    { title: "লক্ষ্য পরিবর্তন", okLabel: "সংরক্ষণ", suggestions: [
+      { v: "5", t: "৫ আয়াত" }, { v: "10", t: "১০ আয়াত" }, { v: "20", t: "২০ আয়াত" }
+    ] }
+  );
+}
+
 function buildGoalCard(){
   if (goalData.date !== todayStr()) {
     goalData = { target: goalData.target || 10, date: todayStr(), readKeys: [] };
@@ -49,29 +72,7 @@ function buildGoalCard(){
   editBtn.className = "qx-goal-edit-btn";
   editBtn.style.cssText = "padding:6px 12px;font-size:var(--qx-fs-xs);border-radius:999px;border:1px solid var(--qx-border);background:var(--qx-card-bg);cursor:pointer;white-space:nowrap;transform:translateY(-6px);";
 
-  const openGoalOptions = () => {
-    window.qxShowPrompt(
-      "প্রতিদিন কয়টি আয়াত পড়বেন? বেছে নিন বা নিজের সংখ্যা লিখুন (১–৬২৩৬)।",
-      String(target),
-      function(val){
-        if (val === null) return;
-        const raw = String(val).trim().replace(/[০-৯]/g, d => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
-        const num = /^\d+$/.test(raw) ? parseInt(raw, 10) : NaN;
-        if (!Number.isInteger(num) || num < 1 || num > 6236) {
-          showToast("১ থেকে ৬২৩৬ এর মধ্যে সংখ্যা দিন");
-          return;
-        }
-        goalData.target = num;
-        lsSet("goal", goalData);
-        box.replaceWith(buildGoalCard());
-      },
-      { title: "লক্ষ্য পরিবর্তন", okLabel: "সংরক্ষণ", suggestions: [
-        { v: "5", t: "৫ আয়াত" }, { v: "10", t: "১০ আয়াত" }, { v: "20", t: "২০ আয়াত" }
-      ] }
-    );
-  };
-
-  editBtn.onclick = openGoalOptions;
+  editBtn.onclick = () => qxOpenReadGoal(() => box.replaceWith(buildGoalCard()));
 
   top.appendChild(left);
   top.appendChild(editBtn);
@@ -760,11 +761,12 @@ function trkOpenSettings(root){
   });
 }
 /* Confetti once per day when everything due today is done. */
-var trkCelebrated='';
+// Last seen done state per date, so only a live incomplete to complete change celebrates
+var trkSeen={};
 function trkCelebrate(d,st){
-  if(st.pct<100){ trkCelebrated=''; return; }
-  if(trkCelebrated===trkSel || !d.settings || !d.settings.celebration || !document.body.animate) return;
-  trkCelebrated=trkSel;
+  var done=st.pct>=100, was=trkSeen[trkSel];
+  trkSeen[trkSel]=done;
+  if(!done || was!==false || !d.settings || !d.settings.celebration || !document.body.animate) return;
   for(var i=0;i<24;i++){
     var p=mk('i','trk2-confetti'); p.textContent=['🎉','✨','⭐'][i%3]; p.style.left=(Math.random()*96)+'vw';
     document.body.appendChild(p);
@@ -847,7 +849,11 @@ function trkPaint(root){
     tiles.appendChild(mkTile('{{menu_book}}','কুরআন পড়া',trkBn(rd)+'/'+trkBn(tg)+' আয়াত',readPct,goQuran));
     tiles.appendChild(mkTile('{{calendar_month}}','খতম প্ল্যান',(kh&&kh.days)?trkBn(kh.days)+' দিনের প্ল্যান':'প্ল্যান নেই',null,function(){ if(typeof window.qxOpenKhatamPage==='function') window.qxOpenKhatamPage(); else goQuran(); }));
     tiles.appendChild(mkTile('{{psychology}}','হিফজ',trkBn(Object.keys(mem).length)+'টি আয়াত',null,goQuran));
-    qc.appendChild(tiles); root.appendChild(qc);
+    qc.appendChild(tiles);
+    var goalBtn=document.createElement('button'); goalBtn.type='button'; goalBtn.className='trk2-goal-btn';
+    goalBtn.textContent='দিনে কত আয়াত পড়বেন: '+trkBn(tg);
+    goalBtn.onclick=function(){ qxOpenReadGoal(function(){ trkPaint(root); }); };
+    qc.appendChild(goalBtn); root.appendChild(qc);
   }
 
   // Amal and habits (daily ones always; weekday habits only on their days)
