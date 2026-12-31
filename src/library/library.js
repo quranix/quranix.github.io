@@ -538,8 +538,8 @@
     var list=libList(); var cols=colList(); var notes=noteMap();
     var wrap=document.createElement("div"); wrap.className="qx-lib-page";
     var head=document.createElement("div"); head.className="qx-lib-page-head";
-    var hTitle=document.createElement("h2"); hTitle.className="qx-lib-page-title"; hTitle.textContent="লাইব্রেরি পরিসংখ্যান";
-    var back=document.createElement("button"); back.className="qx-btn"; back.textContent="← লাইব্রেরি"; back.onclick=function(){ if(window.qxHandleBackAction) window.qxHandleBackAction(); else window.renderLibrary(); };
+    var hTitle=document.createElement("h2"); hTitle.className="qx-lib-page-title"; hTitle.textContent="কিউবুক পরিসংখ্যান";
+    var back=document.createElement("button"); back.className="qx-btn"; back.textContent="← কিউবুক"; back.onclick=function(){ if(window.qxHandleBackAction) window.qxHandleBackAction(); else window.renderLibrary(); };
     head.appendChild(hTitle); head.appendChild(back); wrap.appendChild(head);
 
     var statsGrid=document.createElement("div"); statsGrid.className="qx-lib-stats-grid";

@@ -283,7 +283,7 @@ function renderMySpace(){
     }, "collections");
   }
 
-  function renderCollectionDetail(colId){
+  function renderCollectionDetail(colId, returnToQubaz){
     renderListPage("{{folder_open}} কালেকশন", function(app){
       const cols=_ls("studyCollections",[]);
       const col=cols.find(c=>c.id===colId);
@@ -314,7 +314,7 @@ function renderMySpace(){
         else renderCollections();
       };
       app.appendChild(back);
-    }, "collection:" + colId, function(){ return restoreMySpacePage(renderCollections); });
+    }, "collection:" + colId, function(){ return restoreMySpacePage(returnToQubaz ? renderQubaz : renderCollections); });
   }
 
   let flashcardsAnswered = 0;
@@ -423,7 +423,18 @@ function renderMySpace(){
       body.appendChild(add);
       if(!cols.length){body.appendChild(_mk("div","qx-empty","কোনো ফোল্ডার নেই"));return;}
       const list=_mk("div","qx-list qx-list-spaced"),shown=new Set();
-      cols.forEach(function(col){if(!col||!col.id||shown.has(col.id))return;shown.add(col.id);const items=Array.isArray(col.items)?col.items:[];list.appendChild(qxRow("folder_open",col.name,toBn(items.length)+" টি আয়াত",function(){renderCollectionDetail(col.id);}));});
+      cols.forEach(function(col){
+        if(!col||!col.id||shown.has(col.id))return;
+        shown.add(col.id);
+        const items=Array.isArray(col.items)?col.items:[];
+        const row=qxRow("folder_open",col.name,toBn(items.length)+" টি আয়াত",function(){renderCollectionDetail(col.id,true);});
+        const del=_mk("button","qx-btn ghost","মুছুন");del.type="button";
+        del.onclick=function(e){e.stopPropagation();window.qxShowConfirm("এই ফোল্ডারটি মুছবেন? ভেতরের আয়াত-তালিকা মুছে যাবে।",function(){
+          const current=_ls("studyCollections",[]).filter(function(item){return item.id!==col.id;});
+          _set("studyCollections",current);renderQubaz();
+        },null,{title:"ফোল্ডার মুছুন",okLabel:"মুছুন",danger:true});};
+        row.appendChild(del);list.appendChild(row);
+      });
       body.appendChild(list);
     },"qubaz");
   }
