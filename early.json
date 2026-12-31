@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "618f0aadec0645eca8c9bceb802df920b69f0323",
+  "commit": "7e35f98881d8cee1924ef156012ba875d46f299d",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -479,8 +479,8 @@
     },
     {
       "url": "./src/quran/ayah-audio.js",
-      "bytes": 55789,
-      "sha256": "aca317088e418ff6bb8bbf7c45443c39ff0b51eabdd6f44571cb44c47f90a246"
+      "bytes": 56151,
+      "sha256": "2b54d5fdb6cfb2fe2069d01eee6742117d0068c51af942826e052502ac636967"
     },
     {
       "url": "./src/quran/full-player.js",
@@ -529,8 +529,8 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 58872,
-      "sha256": "84adca18fb74c5ba41151b04bfcea8ff8329670bbfa8e819f99cafa802031ab5"
+      "bytes": 58862,
+      "sha256": "2ef3a8f769a32c063914eba47f92bc654382627c4d170e15936789c2596dcd5a"
     },
     {
       "url": "./data/prayer-learn-data.js",
