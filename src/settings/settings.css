@@ -1002,3 +1002,15 @@ body.inside-page .ayah .bn {
 @media(max-width:360px){.qx-display-mode-options{gap:5px;padding-inline:9px}.qx-settings-display-mode{font-size:12px}}
 
 /* [SETTINGS] end */
+
+/* UI-12: keep theme cards aligned with the display-mode controls. */
+.qx-settings-theme-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 10px 12px 12px;
+  gap: 8px;
+}
+.qx-settings-theme-card { width: 100%; min-width: 0; }
+
+/* UI-12: align the theme cards with the display-mode buttons. */
+.qx-settings-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 10px 12px 12px; gap: 8px; }
+.qx-settings-theme-card { width: 100%; min-width: 0; }
