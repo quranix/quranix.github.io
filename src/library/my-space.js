@@ -10,8 +10,8 @@ function renderMySpace(){
     ]},
     {title:"অধ্যয়ন ও আমল",items:[
       {id:"progress",icon:"trending_up",title:"পাঠের অগ্রগতি",sub:"অগ্রগতি ও ইতিহাস",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("progress");}},
-      {id:"khatam",icon:"q_khatam",title:"খতম পরিকল্পনা",sub:"কুরআন পড়ার পরিকল্পনা",action:function(){if(typeof window.qxOpenKhatamPage==="function")window.qxOpenKhatamPage();}},
-      {id:"tracker",icon:"bar_chart",title:"আমল অনুসরণ",sub:"প্রতিদিনের অগ্রগতি ও হিসাব",action:function(){setMode("tracker");}}
+      {id:"khatam",icon:"q_khatam",title:"খতম প্ল্যান",sub:"কুরআন পড়ার পরিকল্পনা",action:function(){if(typeof window.qxOpenKhatamPage==="function")window.qxOpenKhatamPage();}},
+      {id:"tracker",icon:"bar_chart",title:"আমল ট্র্যাকার",sub:"প্রতিদিনের অগ্রগতি ও হিসাব",action:function(){setMode("tracker");}}
     ]}
   ];
   app.innerHTML="";
