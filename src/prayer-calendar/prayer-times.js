@@ -148,7 +148,7 @@ function calcDay(date, lat, lng, asrF){
     maghrib: maghribH,
     isha: ishaH
   };
-  const base = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime(), out = {};
+  const base = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()), out = {};
   for (const k in raw) { const h = raw[k] + tz - lng/15; out[k] = isNaN(h) ? null : new Date(Math.round((base + h*3600000)/60000)*60000); }
   return out;
 }
