@@ -13,7 +13,7 @@
 ## বিদ্যমান কাজ—পুনরায় বানাবে না
 
 - Khatam plan তৈরি, day status, progress হিসাব ও পূর্ণ reading page আছে।
-- ইসলাহর তিন-অংশ progress bar, open arc, stat card এবং নামাজের আলাদা `উন্নত হিসাব সেটিংস` group আছে।
+- ইসলাহর তিন-অংশ progress bar ও stat card-এর কাঠামো আছে; কিন্তু open arc-এর রং নির্ধারণের variable সেট হয় না, তাই লাল/টিল/সবুজ arc-কে সম্পন্ন ধরা যাবে না। নামাজে আলাদা `উন্নত হিসাব সেটিংস` group আছে; বাকি location/DST আচরণ আলাদা task।
 
 ---
 
@@ -28,12 +28,13 @@
 
 ## G1 — সার্চ, সেটিংস, মেনু, Tracker ও খতম
 
-**ফাইল:** `src/ui/more-menu.js`, `src/settings/settings.js`, `settings-panel.css`, `src/library/tracker.js`, `tracker.css`, `tracker-layout.css`, `khatam-planner.js`, `src/navigation/navigation.js`, `back-navigation.js`, `page-header-controls.js`, `src/home/home.js`, `index.html`
+**ফাইল:** `src/ui/more-menu.js`, `src/settings/settings.js`, `settings-panel.css`, `src/library/tracker.js`, `tracker.css`, `tracker-layout.css`, `src/features/secondary.css`, `khatam-planner.js`, `src/navigation/navigation.js`, `back-navigation.js`, `page-header-controls.js`, `src/home/home.js`, `src/prayer-calendar/prayer-times.js`, `index.html`
 
 ### UI-04 — App-wide search
 
-- Global search-এ বাকি:
-  - হাদিস: ৬টি বইয়ের অধ্যায় ও হাদিস (বই online, তাই আগে সিদ্ধান্ত)।
+- Global search পুরো অ্যাপনির্ভর হবে, শুধু Quran-কেন্দ্রিক নয়: Quran (সূরা/আয়াত/পারা/বিষয়/শব্দার্থ/তাফসির), Hadith (বই/অধ্যায়/হাদিস), Dua/Tasbih, Namaz education ও জেলা/উপজেলা, Library books এবং feature/settings pages (Tracker, Khatam, Hijri calendar, Settings)। Result category অনুযায়ী group হবে এবং tap করলে সরাসরি destination খুলবে।
+- হাদিস: ৬টি বইয়ের অধ্যায় ও হাদিস (বই online, তাই আগে সিদ্ধান্ত)।
+- Search history-তে typing-এর প্রতিটি intermediate string জমবে না; completed/latest search-টাই save হবে। History বড় হলে retention/limit policy নির্ধারণ করে user-friendly presentation রাখতে হবে।
 - ব্যক্তিগত Tracker completion বা reading data search index-এ ঢোকাবে না।
 - Search result category অনুযায়ী group হয়ে আসবে; result চাপলে সরাসরি সংশ্লিষ্ট জায়গায় যাবে।
 
@@ -62,20 +63,63 @@
 
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
 
+### UI-14 — Home hero ও drag reorder
+
+- Hero card-এ background image পুরো card জুড়ে cover করবে এবং opacity কম থাকবে।
+- Dashboard item drag handle ধরে smooth drag-and-drop হবে; এক gesture-এ একাধিক position অতিক্রম করে যেকোনো valid position-এ নেওয়া যাবে।
+- Drag handle-এর color Light/Dark theme-এ স্পষ্ট ও readable থাকবে।
+
+**সম্পন্ন ধরা হবে যখন:** mouse/touch drag, auto-scroll, reorder persistence ও Dark mode contrast PWA এবং APK-তে যাচাই করা হবে।
+
 ### UI-06 — Tracker
 
 - Quran reading, Khatam ও Hifz card-এর progress bar-এ প্রকৃত progress দেখাও। Khatam plan বিদ্যমান; Quran reading ও Hifz-এও plan যোগ করো। বর্তমানে Quran reading tile-এর progress আছে, Khatam/Hifz tile-এর bar placeholder/ghost।
+- Tracker-এর `ইসলাহ` tab-এ ইসলাহর পরিসংখ্যান থাকবে; আলাদা bottom sheet/page-এ বিচ্ছিন্ন থাকবে না।
 - Tracker-এ `আজকের পড়া শুরু করুন` action থাকবে; label হবে `আজকের পড়া দেখুন`, action Khatam reading page খুলবে।
 
 ### UI-07 — Khatam Plan reading page
 
+- খতম প্ল্যানের entry bottom sheet নয়, dedicated page খুলবে; Library থেকেও একই dedicated page খুলবে।
 - খতম পড়ার পেজে scroll করলে header/footer hide হবে (এখন শুধু সূরা, তাফসির ও হাদিস পড়ায় হয়)।
 
 - এখন শুধু ৭টি day-chip দেখায়। প্ল্যানের সব দিনের (৩০ দিনের overview) responsive grid হবে; আগামী দিনও বাছা যাবে; আজকের chip মাঝখানে এনে highlight হবে।
 - Chip-এ পূর্ণ, আংশিক, মিস, আসছে—চার status রঙে আলাদা হবে (এখন শুধু percentage ring)।
 - Ayah-তে tap করলেও current position ধরা হবে।
+- দিনের reading list-এ পুরো continuous অংশের শুরু ও শেষ প্রান্তে marker থাকবে; প্রতিটি সূরার জন্য আলাদা start/end marker নয়।
+- Current ayah নির্ধারণ: audio চললে highlighted ayah; audio না চললে auto-scroll, tap বা manual scroll-এ screen-এর মাঝের ayah। Manual tick list-এ থাকবে।
+- আগাম পড়ার log যে দিনের জন্য পড়া হয়েছে সেই দিনেই যুক্ত হবে; future reading-কে আজকের log-এ বসানো যাবে না। Day list তারিখ অনুযায়ী fixed থাকবে।
 
 **সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
+
+
+### UI-15 — Header/footer visibility
+
+- Quran menu/page-এ প্রবেশের সময় header ও footer visible অবস্থায় শুরু হবে; আগের page-এর hidden state নতুন page-এ carry হবে না।
+- Scroll hide/show policy নির্দিষ্ট হবে: hide/show হবে Surah reading, Tafsir reading, Hadith reading ও Khatam reading page-এ; স্থির থাকবে Surah list, Juz, topic, word-meaning list, Home, Namaz, Dua list, Library, Tracker ও Settings-এ।
+- Mushaf-এ page slider দিয়ে বদলাবে; header/footer সবসময় visible থাকবে।
+- Refresh-এর সময় header-এর নিচে যে অস্থায়ী horizontal flash line দেখা যায় তা সরাতে হবে।
+
+**সম্পন্ন ধরা হবে যখন:** page transition, scroll ও refresh-এ নির্ধারিত visibility বজায় থাকে; PWA/APK উভয়টিতে পরীক্ষা হয়।
+
+### UI-16 — Namaz location ও DST
+
+- General location list থেকে বাংলাদেশের বিভাগ/জেলা বাদ দিতে হবে; সেখানে শুধু বাংলাদেশি প্রবাসীদের ব্যবহৃত বিদেশি দেশ/area থাকবে। বাংলাদেশের বিভাগ কেবল Bangladesh divisions list-এ থাকবে; duplicate location থাকবে না।
+- Karachi method option-এর বাম পাশে Info button থাকবে; click করলে নির্ধারিত Karachi calculation note floating popup-এ দেখাবে, page-এর নিচে লম্বা note থাকবে না।
+- যেসব দেশে Daylight Saving Time প্রযোজ্য নয়, সেসব দেশের location/timezone নির্বাচন করলে DST option disabled থাকবে; শুধু tzMode=auto-তে disable করলেই হবে না।
+
+**সম্পন্ন ধরা হবে যখন:** বাংলাদেশি বিভাগ duplicate হয় না, Karachi popup position/content ঠিক থাকে এবং DST eligibility country/timezone অনুযায়ী কাজ করে।
+
+### UI-17 — Islah arc ও alignment
+
+- Ring-এর বদলে তিনটি খোলা arc ও মাঝখানে timer থাকবে। Arc color স্পষ্টভাবে assign করতে হবে: বাইরের arc লাল (সর্বোচ্চ), মাঝের arc টিল (লক্ষ্য), ভেতরের arc সবুজ (বর্তমান streak)। CSS variable অনির্ধারিত রেখে arc background invalid রাখা যাবে না।
+- Header, progress area, arc/timer, stat cards ও নিচের controls—সব একই left/right margin ও alignment মেনে চলবে।
+
+**সম্পন্ন ধরা হবে যখন:** তিন arc-এর রং ও ক্রম বাস্তবে render হয়, timer মাঝখানে থাকে এবং 320px থেকে desktop-এ margin consistent থাকে।
+
+### UI-18 — Quranix app ও Support page
+
+- Menu থেকে Update Check item সরিয়ে Quranix App dedicated page-এর ভিতরে নিতে হবে; menu-তে duplicate update entry থাকবে না।
+- Support/Donation sheet-এর বদলে dedicated page হবে। bKash, Nagad, Rocket ও Upay চারটি payment option উপযুক্ত wide layout-এ এক সারিতে থাকবে; ছোট screen-এ layout ভাঙবে না।
 
 ---
 
@@ -158,7 +202,7 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - [ 1 ] Home: touch drag reorder, auto-scroll, refresh-এর পর order, Dark mode handle।
 - [ 2 ] Header/footer: সূরা/তাফসির/হাদিসে scroll hide, অন্য পেজে স্থির; Mushaf-এ Search/Play ও full-screen; PWA ও APK।
 
-নিচেরগুলো নতুন implementation task নয়; বাস্তব browser/device-এ পরীক্ষা করতে হবে।
+নিচেরগুলো verification checklist; এগুলোতে কোনো issue থাকলে সংশ্লিষ্ট G-group-এর implementation task-ও সম্পন্ন করতে হবে। শুধু checklist-এ থাকা fix-এর বিকল্প নয়।
 
 - [ 3 ] **অ্যাপ সার্চ:** নামাজ শিক্ষা, হিজরি, সেটিংস, লাইব্রেরি ফাইল, জেলা/উপজেলার result চাপলে সঠিক জায়গায় খোলে ও Back ঠিক থাকে; লোকেশন বদলের আগে জিজ্ঞেস করে; সাম্প্রতিক খোঁজে অর্ধেক শব্দ জমে না; PWA/APK।
 - [ 4 ] **Confirm box:** সার্চ পপআপের উপরে আসে, বাটন এক সারিতে; PWA/APK।
