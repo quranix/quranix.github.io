@@ -124,7 +124,8 @@ function sunPos(jd){
 }
 function getEffectiveTz(date){
   const baseTz = tzMode === "auto" ? (-date.getTimezoneOffset()/60) : Number(tzMode);
-  return baseTz + (tzMode === "auto" ? 0 : (Number(dstAdd) || 0));
+  const dst = tzMode !== "auto" && qxPrayerLocationHasDst() ? (Number(dstAdd) || 0) : 0;
+  return baseTz + dst;
 }
 function calcDay(date, lat, lng, asrF){
   const m = CALC_METHODS[calcMethodKey] || CALC_METHODS.karachi;
@@ -194,6 +195,46 @@ function qxIsBangladeshPlace(place){
 }
 const PRAYERS = [["fajr","ফজর"],["sunrise","সূর্যোদয়"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"]];
 let loc = lsGet("loc", { n:"ঢাকা", lat:23.8103, lng:90.4125 });
+const QX_PRAYER_TIME_ZONES = {
+  "ঢাকা":"Asia/Dhaka", "চট্টগ্রাম":"Asia/Dhaka", "সিলেট":"Asia/Dhaka",
+  "রাজশাহী":"Asia/Dhaka", "খুলনা":"Asia/Dhaka", "বরিশাল":"Asia/Dhaka",
+  "রংপুর":"Asia/Dhaka", "ময়মনসিংহ":"Asia/Dhaka", "কুমিল্লা":"Asia/Dhaka",
+  "মক্কা":"Asia/Riyadh", "মদিনা":"Asia/Riyadh", "রিয়াদ":"Asia/Riyadh",
+  "জেদ্দা":"Asia/Riyadh", "দাম্মাম":"Asia/Riyadh",
+  "কলকাতা":"Asia/Kolkata", "লন্ডন":"Europe/London", "নিউ ইয়র্ক":"America/New_York",
+  "দুবাই":"Asia/Dubai", "আবুধাবি":"Asia/Dubai", "দোহা":"Asia/Qatar",
+  "কুয়েত সিটি":"Asia/Kuwait", "মাস্কাট":"Asia/Muscat", "মানামা":"Asia/Bahrain",
+  "কুয়ালালামপুর":"Asia/Kuala_Lumpur", "সিঙ্গাপুর":"Asia/Singapore",
+  "রোম":"Europe/Rome", "টরন্টো":"America/Toronto"
+};
+function qxDeviceTimeZone(){
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch(e){ return null; }
+}
+function qxPrayerTimeZone(){
+  if (loc && typeof loc.timeZone === "string" && loc.timeZone) return loc.timeZone;
+  if (loc && (loc.div || qxIsBangladeshPlace(loc))) return "Asia/Dhaka";
+  return QX_PRAYER_TIME_ZONES[loc && loc.n] || qxDeviceTimeZone();
+}
+function qxTimeZoneOffset(date, timeZone){
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone, year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
+    }).formatToParts(date).reduce((out, part) => {
+      if (part.type !== "literal") out[part.type] = Number(part.value);
+      return out;
+    }, {});
+    return (Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second) - date.getTime()) / 60000;
+  } catch(e){ return null; }
+}
+function qxPrayerLocationHasDst(){
+  const timeZone = qxPrayerTimeZone();
+  if (!timeZone) return false;
+  const year = new Date().getUTCFullYear();
+  const winter = qxTimeZoneOffset(new Date(Date.UTC(year, 0, 15, 12)), timeZone);
+  const summer = qxTimeZoneOffset(new Date(Date.UTC(year, 6, 15, 12)), timeZone);
+  return winter !== null && summer !== null && winter !== summer;
+}
 // Invalidates image callbacks whenever the prayer view is rendered again.
 let qxPrayerHeroImageRequest = 0;
 let asrF = lsGet("asr", 2);
@@ -270,7 +311,7 @@ function useGps(status){
   const guarded = Promise.race([getPosition, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 20000))]);
   guarded.then(p => {
     const lat = Number(p.coords.latitude.toFixed(4)), lng = Number(p.coords.longitude.toFixed(4));
-    loc = { n:"আপনার অবস্থান (GPS)", lat:lat, lng:lng, gps:true };
+    loc = { n:"আপনার অবস্থান (GPS)", lat:lat, lng:lng, gps:true, timeZone:qxDeviceTimeZone() };
     // In Bangladesh the division, district and thana/upazila fields fill in automatically; prayer times are still calculated from the real GPS position.
     const place = gpsNearestPlace(lat, lng);
     if (place) {
@@ -645,7 +686,7 @@ function renderPrayer(){
       return;
     }
     if (v === "cur" || v === "manual" || v === "bd") return;
-    const c = GENERAL_CITIES[+v]; if (!c) return; loc = { n:c[0], lat:c[1], lng:c[2] };
+    const c = GENERAL_CITIES[+v]; if (!c) return; loc = { n:c[0], lat:c[1], lng:c[2], timeZone:QX_PRAYER_TIME_ZONES[c[0]] || null };
     if (BD_DISTRICTS[c[0]]) loc.div = c[0];
     lsSet("loc", loc); renderPrayer();
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
@@ -763,7 +804,7 @@ function renderPrayer(){
       showToast("সঠিক Latitude (-90 থেকে 90) ও Longitude (-180 থেকে 180) দিন");
       return;
     }
-    loc = { n: nm, lat: la, lng: ln, manual: true };
+    loc = { n: nm, lat: la, lng: ln, manual: true, timeZone:QX_PRAYER_TIME_ZONES[nm] || qxDeviceTimeZone() };
     lsSet("loc", loc);
     if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications();
     if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications();
@@ -829,8 +870,11 @@ function renderPrayer(){
   const dstSel = document.createElement("select");
   addOpt(dstSel, "0", "বন্ধ (০ ঘণ্টা)");
   addOpt(dstSel, "1", "চালু (+১ ঘণ্টা)");
+  const dstEligible = qxPrayerLocationHasDst();
+  if (!dstEligible && Number(dstAdd) !== 0) { dstAdd = 0; lsSet("dstAdd", 0); }
   dstSel.value = String(dstAdd);
-  dstSel.disabled=tzMode==="auto";
+  dstSel.disabled = tzMode === "auto" || !dstEligible;
+  if (!dstEligible) dstSel.title = "এই লোকেশনে ডে-লাইট সেভিংস প্রযোজ্য নয়";
   dstSel.onchange = () => { dstAdd = Number(dstSel.value); lsSet("dstAdd", dstAdd); renderPrayer(); if (alertCfg.enabled && typeof window.qxSyncPrayerNotifications === "function") window.qxSyncPrayerNotifications(); if (typeof window.qxSyncReminderNotifications === "function") window.qxSyncReminderNotifications(); };
   dstLabel.appendChild(dstSel);
   mRow.appendChild(dstLabel);
