@@ -101,8 +101,9 @@ h1 {
   line-height: 1.35;
 }
 
-body.qx-restoring > header > .bar {
+body.qx-restoring > header {
   visibility: hidden;
+  transition: none;
 }
 
 body.bars-hidden > header {
