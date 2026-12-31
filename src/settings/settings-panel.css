@@ -317,20 +317,51 @@ body.inside-page .ayah .no > .ayah-number {
 }
 .g-menu-item.qx-settings-card[hidden]{display:none;}
 
-/* UI-12 settings list and font page */
+/* UI-12 settings list, sheets and font page */
 .qx-settings-links .qx-row.qx-settings-card { min-height: calc(68px * var(--qx-scale)); }
 .qx-settings-links .qx-row.qx-settings-card .qx-row-go { margin-left: auto; flex: 0 0 auto; }
 .qx-font-page-group { margin: 0 0 14px; }
 .qx-font-page-heading { margin: 12px 0 8px; color: var(--qx-meta-color); font-size: var(--qx-fs-sm); font-weight: 700; }
 .qx-font-page-size { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-bottom: 1px solid var(--qx-border); }
+.qx-font-page-size .set-label { flex: 1; min-width: 0; }
 .qx-font-size-btn { width: 40px; height: 38px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-weight: 700; }
 .qx-font-size-value { min-width: 28px; text-align: center; color: var(--qx-main-color); }
 
-/* UI-12 settings list and font page */
-.qx-settings-links .qx-row.qx-settings-card { min-height: calc(68px * var(--qx-scale)); }
-.qx-settings-links .qx-row.qx-settings-card .qx-row-go { margin-left: auto; flex: 0 0 auto; }
-.qx-font-page-group { margin: 0 0 14px; }
-.qx-font-page-heading { margin: 12px 0 8px; color: var(--qx-meta-color); font-size: var(--qx-fs-sm); font-weight: 700; }
-.qx-font-page-size { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-bottom: 1px solid var(--qx-border); }
-.qx-font-size-btn { width: 40px; height: 38px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-weight: 700; }
-.qx-font-size-value { min-width: 28px; text-align: center; color: var(--qx-main-color); }
+/* Keep theme cards aligned with the display-mode button group. */
+.qx-settings-page-section .qx-settings-theme-grid {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px 12px;
+  gap: 8px;
+}
+.qx-settings-page-section .qx-display-mode-options {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px 12px;
+  gap: 8px;
+}
+
+/* Unselected choices are simple divider rows; the selected choice is outlined. */
+.qx-settings-page-section > .qx-settings-choice {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--qx-border);
+  border-radius: 0;
+  background: transparent;
+}
+.qx-settings-page-section > .qx-settings-choice[aria-pressed="true"] {
+  border: 1px solid var(--qx-border-accent);
+  border-radius: var(--qx-radius);
+  background: var(--qx-main-soft);
+}
+.qx-settings-page-section > .qx-settings-choice .qx-row-go {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.qx-settings-page-section { min-height: 0; }
+.qx-font-sample { top: 0; }
