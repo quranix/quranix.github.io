@@ -576,7 +576,16 @@ nav .nav-brand, nav .nav-update, nav .nav-side, nav .nav-version { display: none
 /* [KHATAM-READING] */
 .qx-kh-page { max-width: 760px; margin: 0 auto; padding-bottom: 50vh; color: var(--qx-text-color); }
 .qx-kh-top { position: sticky; top: var(--qx-hdr-h, 62px); z-index: 7; padding-top: 8px; background: var(--qx-bg); border-bottom: 1px solid var(--qx-border); }
+body.bars-hidden .qx-kh-top { top: 0; }
 .qx-kh-top .trk2-day:disabled { opacity: .4; cursor: default; }
+.qx-kh-top .trk2-day.status-full { color: var(--qx-success); border-color: var(--qx-success); background: var(--qx-success-soft); }
+.qx-kh-top .trk2-day.status-full .trk2-day-ring { border-color: var(--qx-success); }
+.qx-kh-top .trk2-day.status-partial { color: var(--qx-warning); border-color: var(--qx-warning); background: var(--qx-warning-soft); }
+.qx-kh-top .trk2-day.status-partial .trk2-day-ring { border-color: var(--qx-warning); }
+.qx-kh-top .trk2-day.status-missed { color: var(--qx-danger); border-color: var(--qx-danger); background: var(--qx-danger-soft); }
+.qx-kh-top .trk2-day.status-missed .trk2-day-ring { border-color: var(--qx-danger); }
+.qx-kh-top .trk2-day.status-upcoming { color: var(--qx-meta-color); border-color: var(--qx-border); background: var(--qx-card-bg); }
+.qx-kh-top .trk2-day.status-upcoming .trk2-day-ring { border-color: var(--qx-border); }
 .qx-kh-head { display: flex; align-items: center; gap: 10px; padding: 4px 0 8px; }
 .qx-kh-title { flex: 1; min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .qx-kh-head button, .qx-kh-manual { flex-shrink: 0; min-height: 40px; padding: 6px 12px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius-pill); background: var(--qx-card-bg); color: inherit; font: inherit; cursor: pointer; }
