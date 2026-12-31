@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "51ea035dc145c442378ac00d17c9187c5ed67cff",
+  "commit": "43f707958473830f7d729628edaf9e3d9303c2a2",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -454,8 +454,8 @@
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 71599,
-      "sha256": "631e2f217489a005a10a42c36fe1e23e7667fd6962c7090905ed2b3970012977"
+      "bytes": 71788,
+      "sha256": "42a193fb4018ea4c73eb18cd8e11fa0f03e7fe316271079d89ff17296c125999"
     },
     {
       "url": "./src/navigation/navigation.js",

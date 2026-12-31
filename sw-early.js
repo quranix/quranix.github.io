@@ -98,6 +98,9 @@ async function qxEarlyCheck(report) {
       if (report) report(Math.floor(done++ * 100 / manifest.files.length));
       const url = new URL(file.url, self.registration.scope);
       if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) throw new Error('ফাইলের ঠিকানা অ্যাপের বাইরে।');
+      const cached = await cache.match(url.href);
+      if (cached && await qxSha256(cached) === file.sha256) continue;
+      if (cached) await cache.delete(url.href);
       const stable = await qxStableMatch(url.href);
       if (stable && await qxSha256(stable) === file.sha256) { same.push(url.pathname); continue; }
       // Uncached lazy files are fetched on first use instead.
@@ -106,7 +109,7 @@ async function qxEarlyCheck(report) {
       }
     }
   } catch (error) {
-    await caches.delete(name);
+    // Keep verified entries so a later retry can reuse them.
     throw error;
   }
 
@@ -186,7 +189,7 @@ async function qxEarlyCommand(type, on, report) {
   if (type === 'QX_EARLY_SET') {
     await qxEarlyLock(async () => {
       if (on) await qxEarlyWrite(Object.assign({ boots: 0 }, await qxEarlyRead(), { on: true, bad: null }));
-      else { await caches.delete(QX_EARLY_STATE); await qxEarlyDrop(); }
+      else { await caches.delete(QX_EARLY_STATE); }
     });
     if (on) return qxEarlyCheck(report);
   }
