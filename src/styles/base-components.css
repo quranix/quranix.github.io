@@ -63,6 +63,10 @@
   align-items: flex-end;
   justify-content: center;
 }
+/* A sheet opened from the grid popup (#gridPopupOverlay, z 10060) sits above it */
+#gridPopupOverlay.open ~ .sheet-ov { z-index: 10070; }
+.sheet-actions { display: flex; gap: 10px; }
+.sheet-actions .qx-btn { flex: 1; min-width: 0; }
 
 .sheet-box {
   width: 100%;

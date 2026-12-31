@@ -139,25 +139,48 @@ try{ qxP7DownloadHelpers(); }catch(e){}
 .qx-audio-all-button:active { transform:scale(.99); }
 .qx-audio-all-button:focus-visible { outline:2px solid var(--qx-main-color); outline-offset:2px; }
 .qx-audio-all-button[data-qx-stop="1"] { border-color:#d96a2b; }
-.qx-audio-all-button > .ms { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:var(--qx-main-color); color:var(--qx-card-bg); font-size:24px; flex:none; }
+.qx-audio-all-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:var(--qx-main-color); color:var(--qx-card-bg); flex:none; }
+.qx-audio-all-end { margin-left:auto; display:grid; place-items:center; color:var(--qx-main-color); flex:none; }
+.qx-audio-all-button svg { width:24px; height:24px; }
+.qx-audio-all-row { display:flex; align-items:stretch; gap:8px; margin:0 0 8px; }
+.qx-audio-all-row .qx-audio-all-button { flex:1; min-width:0; margin:0; }
+.qx-audio-all-delete { flex:0 0 52px; display:grid; place-items:center; border:1px solid #e5534b; border-radius:calc(var(--qx-radius-lg) + 2px); background:transparent; color:#e5534b; cursor:pointer; }
+.qx-audio-all-delete[hidden] { display:none; }
+.qx-audio-all-delete svg { width:22px; height:22px; }
+.qx-dl-delete svg { width:16px; height:16px; flex:none; }
+.qx-dl-act button.qx-dl-icon { flex:0 0 40px; width:40px; height:40px; min-height:40px; padding:0; }
+.qx-dl-icon svg { width:20px; height:20px; }
+.qx-job-min { flex:0 0 36px; width:36px; height:36px; display:grid; place-items:center; padding:0; border:1px solid var(--qx-border); border-radius:50%; background:transparent; color:var(--qx-text-color); cursor:pointer; }
+.qx-job-min svg { width:18px; height:18px; }
 .qx-audio-all-copy { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; }
 .qx-audio-all-copy b { font-size:var(--qx-fs-sm); line-height:1.4; }
 .qx-audio-all-copy small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
 .qx-dl-act button.is-primary { border-color:var(--qx-main-color); background:var(--qx-main-color); color:var(--qx-card-bg); }
 .qx-dl-act button.is-quiet { border-color:transparent; color:var(--qx-meta-color); }
 .qx-dl-act button.is-quiet:hover, .qx-dl-act button.is-quiet:focus-visible { border-color:var(--qx-border); color:var(--qx-text-color); }
+.qx-dl-act button.qx-dl-delete, .qx-dl-act button.qx-dl-delete:hover { gap:6px; color:#e5534b; }
 .qx-dl-act button:focus-visible { outline:2px solid var(--qx-main-color); outline-offset:2px; }
 .qx-file-path b { font-size:var(--qx-fs-lg); }
 .qx-file-path small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); }
 .qx-file-view.is-active { color:var(--qx-main-color); border-color:var(--qx-main-color); background:var(--qx-main-soft); }
 .qx-file-path > .ms { color:var(--qx-main-color); font-size:22px; }
-.qx-file-list .dl-item.qx-set-row > button { flex:0 0 auto; width:auto; min-width:84px; height:36px; min-height:36px; align-self:center; margin:0; padding:0 14px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-pill); background:var(--qx-main-soft); color:var(--qx-main-color); font:inherit; font-size:var(--qx-fs-xs); font-weight:700; text-align:center; white-space:nowrap; cursor:pointer; }
+.qx-file-list .dl-item.qx-set-row > button { flex:0 0 auto; display:flex; align-items:center; gap:8px; width:auto; min-height:44px; align-self:center; margin:0; padding:0; border:0; background:transparent; color:var(--qx-meta-color); font:inherit; font-size:var(--qx-fs-xs); font-weight:700; white-space:nowrap; cursor:pointer; }
+.qx-switch-track { position:relative; width:44px; height:24px; border-radius:12px; background:var(--qx-border); transition:background .15s ease; }
+.qx-switch-track::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.35); transition:transform .15s ease; }
+.qx-set-row > button[aria-checked="true"] { color:var(--qx-main-color); }
+.qx-set-row > button[aria-checked="true"] .qx-switch-track { background:var(--qx-main-color); }
+.qx-set-row > button[aria-checked="true"] .qx-switch-track::after { transform:translateX(20px); }
 .qx-net-card { display:flex; flex-direction:column; gap:10px; padding:14px; margin:0 0 8px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:var(--qx-card-bg); }
 .qx-net-card b { color:var(--qx-text-color); font-size:var(--qx-fs-sm); }
 .qx-net-card small { color:var(--qx-meta-color); font-size:var(--qx-fs-xs); line-height:1.6; }
-.qx-net-seg { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.qx-net-seg button { min-width:0; min-height:42px; margin:0; padding:8px 6px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:transparent; color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); font-weight:700; line-height:1.3; cursor:pointer; transition:background .15s ease, color .15s ease, border-color .15s ease; }
-.qx-net-seg button.is-active { border-color:var(--qx-main-color); background:var(--qx-main-soft); color:var(--qx-main-color); }
+.qx-net-seg { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px; }
+.qx-net-seg button { display:flex; align-items:center; gap:12px; min-width:0; min-height:56px; margin:0; padding:10px 12px; border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); background:transparent; color:var(--qx-text-color); font:inherit; text-align:left; line-height:1.4; cursor:pointer; transition:background .15s ease, border-color .15s ease; }
+.qx-net-seg button svg { flex:0 0 22px; width:22px; height:22px; color:var(--qx-meta-color); }
+.qx-net-text { display:flex; flex:1; flex-direction:column; min-width:0; }
+.qx-net-dot { flex:0 0 18px; width:18px; height:18px; box-sizing:border-box; border:2px solid var(--qx-meta-color); border-radius:50%; }
+.qx-net-seg button.is-active { border-color:var(--qx-main-color); background:var(--qx-main-soft); }
+.qx-net-seg button.is-active svg { color:var(--qx-main-color); }
+.qx-net-seg button.is-active .qx-net-dot { border:6px solid var(--qx-main-color); }
 .qx-net-seg button:focus-visible { outline:2px solid var(--qx-main-color); outline-offset:2px; }
 @media(max-width:599px) {
   .qx-file-folder { padding:11px 34px 11px 11px; }
@@ -195,6 +218,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   var renderSequence = 0;
   var currentFolder = null;
   var settingsOpen = false;
+  var jobMinimized = false;
   var pageEl = null;
   var pageNavUp = null;
   var prevBodyOverflow = '';
@@ -264,15 +288,17 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   }
 
   // 'ask' mode: set when the person approves a download on cellular data.
-  var askMeteredApproved = false;
-
-  function networkMode() {
-    return readSettings().networkMode;
-  }
-
-  function meteredAllowed() {
+  // Set when the person approves the prompt. It covers only the download that asked.
+  var lastGrant = false;
+  var webSurahGrant = false;
+  // True when this download must not use the current network without approval.
+  function jobBlocked(item, kind) {
+    if (kind === 'none') return true;
+    if (kind === 'wifi') return false;
     var mode = networkMode();
-    return mode === 'mobile' || (mode === 'ask' && askMeteredApproved);
+    if (mode === 'mobile') return !!(item && item.large && !item.metered);
+    if (mode === 'wifi' && kind === 'cellular') return true;
+    return !(item && item.metered);
   }
 
   function packageKey(type, id) {
@@ -643,13 +669,14 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         number: Number(number),
         url: fullAudioUrl(file),
         fileName: file,
-        allowMetered: meteredAllowed(),
+        allowMetered: !jobBlocked(surahBatch || { metered: lastGrant }, 'cellular'),
         expectedBytes: item.bytes
       });
     }
 
     if (!window.caches) throw new Error('এই browser-এ offline storage সমর্থিত নয়');
     keepStorage();
+    webSurahGrant = surahBatch ? surahBatch.metered : lastGrant;
     var key = Number(number);
     var running = webDownloadStatus(key, file);
     if (running) return running;
@@ -754,6 +781,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     var open = pageIsOpen();
     var wide = wideScreen.matches && open;
     document.body.classList.toggle('qx-dm-wide', wide);
+    document.body.classList.toggle('qx-dm-open', open);
     if (!open) return;
     document.body.classList.remove('bars-hidden');
     var header = document.querySelector('body > header');
@@ -809,7 +837,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     fullAudioRenderToken++;
     pageEl.classList.remove('is-open');
     pageEl.replaceChildren();
-    document.body.classList.remove('qx-dm-wide');
+    document.body.classList.remove('qx-dm-wide', 'qx-dm-open');
     document.body.style.overflow = prevBodyOverflow;
     currentFolder = null;
     settingsOpen = false;
@@ -958,20 +986,31 @@ try{ qxP7DownloadHelpers(); }catch(e){}
   function handleNetworkChange(status) {
     latestNativeNetworkStatus = status || latestNativeNetworkStatus;
     var kind = networkKindFromStatus(status);
-    var unknownNeedsApproval = networkMode() !== 'mobile' && kind === 'unknown' && !askMeteredApproved;
-    var networkRestricted = kind === 'none' || (!meteredAllowed() && kind === 'cellular') || unknownNeedsApproval;
-    if (networkRestricted && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
+    // Web surah downloads stop as a group; they share the last approval.
+    var surah = surahBatch || { metered: webSurahGrant };
+    if (jobBlocked(surah, kind) && (webDownloads.size || (surahBatch && !fullAudioNativePlugin()))) {
       stopWebSurahDownloads();
       toast(kind === 'none'
         ? 'ইন্টারনেট বিচ্ছিন্ন হওয়ায় সূরার অডিও ডাউনলোড বন্ধ করা হয়েছে'
         : 'অনুমোদিত নেটওয়ার্ক না থাকায় সূরার অডিও ডাউনলোড বন্ধ করা হয়েছে');
     }
     var job = activeJob;
-    if (!job || job.finished || job.paused || !networkRestricted) return;
+    if (!job || job.finished || job.paused || !jobBlocked(job, kind)) return;
     job.paused = true;
     job.pausedByNet = true;
     setProgress(job, kind === 'none' ? 'বিরতিতে আছে · ইন্টারনেট সংযোগ নেই' : 'বিরতিতে আছে · অনুমোদিত নেটওয়ার্ক নেই');
     syncPauseButton();
+    if (kind !== 'none' && !(networkMode() === 'wifi' && kind === 'cellular')) {
+      askDownloadNetwork(kind).then(function (ok) {
+        if (!ok || activeJob !== job || job.cancelled || !job.paused) return;
+        job.metered = true;
+        job.paused = false;
+        job.pausedByNet = false;
+        setProgress(job, 'ডাউনলোড হচ্ছে');
+        syncPauseButton();
+      });
+      return;
+    }
     toast(kind === 'none'
       ? 'ইন্টারনেট বিচ্ছিন্ন হওয়ায় ডাউনলোড বিরতিতে রাখা হয়েছে'
       : kind === 'unknown'
@@ -1016,7 +1055,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     }
   })();
 
-  function askChoice(titleText, noteText, noLabel, yesLabel) {
+  function askChoice(titleText, noteText, noLabel, yesLabel, checkText, onCheck) {
     return new Promise(function (resolve) {
       var wrap = document.createElement('div');
       wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(0,0,0,.55);';
@@ -1030,7 +1069,9 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       note.textContent = noteText;
       var row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:8px;margin-top:6px;';
+      var check = null;
       function done(value) {
+        if (value && check && check.checked) onCheck();
         wrap.remove();
         resolve(value);
       }
@@ -1044,7 +1085,19 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         return b;
       }
       row.append(btn(noLabel, false, false), btn(yesLabel, true, true));
-      card.append(title, note, row);
+      card.append(title, note);
+      if (checkText) {
+        var label = document.createElement('label');
+        label.style.cssText = 'display:flex;gap:8px;align-items:flex-start;font-size:var(--qx-fs-sm);line-height:1.5;cursor:pointer;';
+        check = document.createElement('input');
+        check.type = 'checkbox';
+        check.style.cssText = 'flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--qx-main-color);';
+        var text = document.createElement('span');
+        text.textContent = checkText;
+        label.append(check, text);
+        card.appendChild(label);
+      }
+      card.appendChild(row);
       wrap.appendChild(card);
       wrap.addEventListener('click', function (event) { if (event.target === wrap) done(false); });
       document.body.appendChild(wrap);
@@ -1057,7 +1110,10 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     var note = kind === 'cellular'
       ? 'আপনি বর্তমানে মোবাইল ডেটা ব্যবহার করছেন। এই ডাউনলোডে আপনার ডেটা প্যাকেজ থেকে ডেটা খরচ হবে। চালিয়ে যেতে চান?'
       : 'নেটওয়ার্কের ধরন শনাক্ত করা যায়নি। মোবাইল ডেটা হলে আপনার ডেটা প্যাকেজ থেকে ডেটা খরচ হতে পারে। চালিয়ে যেতে চান?';
-    return askChoice((kind === 'cellular' ? 'মোবাইল ডেটায় ডাউনলোড' : 'অজানা নেটওয়ার্কে ডাউনলোড') + size, note, 'বাতিল', 'চালিয়ে যান');
+    return askChoice((kind === 'cellular' ? 'মোবাইল ডেটায় ডাউনলোড' : 'অজানা নেটওয়ার্কে ডাউনলোড') + size, note, 'বাতিল', 'চালিয়ে যান',
+      // Only "ask" mode offers this; Wi-Fi only must not be switched from a prompt.
+      networkMode() === 'ask' ? 'আর জিজ্ঞাসা করবেন না (১০০ MB-এর বেশি হলে তবুও করা হবে)' : '',
+      function () { writeSettings({ networkMode: 'mobile' }); });
   }
 
   // Runs silently, so there is no settings row for it.
@@ -1076,34 +1132,29 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     }).catch(function () { packagesChecked = false; });
   }
 
-  // Shared by downloads and app updates. opts.bytes: size when known.
-  var SMALL_BYTES = 100 * 1024 * 1024;
+  // Shared by downloads and app updates. opts.bytes: size when known; opts.large: big but size unknown.
+  var LARGE_BYTES = 100 * 1024 * 1024;
   async function networkAllowed(opts) {
     opts = opts || {};
     keepStorage();
+    lastGrant = false;
     var mode = networkMode();
     var kind = await getConnectionKind();
     if (kind === 'none') {
       toast('ইন্টারনেট সংযোগ নেই');
       return false;
     }
-    if (kind === 'wifi' || kind === 'ethernet' || mode === 'mobile') return true;
-    if (kind === 'cellular') {
-      if (mode !== 'ask') {
-        toast('মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
-        return false;
-      }
-      if (!(await askDownloadNetwork(kind, opts.bytes))) return false;
-      writeSettings({ networkMode: 'mobile' });
-      return true;
+    var large = !!opts.large || opts.bytes > LARGE_BYTES;
+    if (kind === 'wifi' || kind === 'ethernet') return true;
+    if (kind === 'cellular' && mode === 'wifi') {
+      toast('মোবাইল ডেটায় করতে ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
+      return false;
     }
-    // Unknown type: small files go through with a notice, big ones ask.
-    if (opts.bytes > 0 && opts.bytes <= SMALL_BYTES) {
-      toast('নেটওয়ার্কের ধরন জানা যাচ্ছে না। মোবাইল ডেটা হলে ডেটা খরচ হবে।');
-      return true;
-    }
+    // Any network: only large downloads need approval.
+    if (mode === 'mobile' && !large) return true;
+    // Unknown type with Wi-Fi only also asks, so the person decides.
     if (!(await askDownloadNetwork(kind, opts.bytes))) return false;
-    askMeteredApproved = true;
+    lastGrant = true;
     return true;
   }
 
@@ -1146,8 +1197,23 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     writePackageMeta(all);
   }
 
+  // APK: a foreground service keeps the app alive while a package downloads.
+  function syncDownloadService(job) {
+    var plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.QuranixDownloadService;
+    if (!plugin) return;
+    // Stop when done or paused by hand; a network pause keeps it for auto resume.
+    var stop = !job || job.finished || job.cancelled || (job.paused && !job.pausedByNet);
+    var percent = !stop && job.total ? Math.min(100, Math.round(job.done / job.total * 100)) : 0;
+    var state = stop ? 'stop' : job.label + '|' + percent;
+    if (state === syncDownloadService.last) return;
+    syncDownloadService.last = state;
+    var call = stop ? plugin.stop() : plugin.update({ title: job.label, percent: percent });
+    call.catch(function () { syncDownloadService.last = ''; });
+  }
+
   function setProgress(job, message) {
     if (!job || activeJob !== job) return;
+    syncDownloadService(job);
 
     var percent = job.total ? Math.min(100, Math.round(job.done / job.total * 100)) : 0;
     var status = document.getElementById('qxPackageStatus');
@@ -1319,7 +1385,6 @@ try{ qxP7DownloadHelpers(); }catch(e){}
             };
           });
           await contentPut(key, rows);
-          job.bytes += new Blob([JSON.stringify(rows)]).size;
           setProgress(job, 'তাফসির ডাউনলোড হচ্ছে');
           updatePackageRecord(job.key, {
             done: job.done,
@@ -1339,6 +1404,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         };
       });
       await contentPut(key, rows);
+      job.bytes += new Blob([JSON.stringify(rows)]).size;
     }
   }
 
@@ -1500,7 +1566,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       return;
     }
 
-    if (!(await networkAllowed())) return;
+    if (!(await networkAllowed({ large: type === 'audio' }))) return;
 
     if (type === 'audio' && readSettings().confirmAudio) {
       var approved = await confirmAction(
@@ -1524,6 +1590,8 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       id: String(id),
       label: String(label || id),
       key: packageKey(type, id),
+      large: type === 'audio' || PACKAGE_MB[type + '|' + id] > 100,
+      metered: lastGrant,
       done: 0,
       total: type === 'mushaf' ? 2 : ((type === 'audio' || type === 'tafsir') ? 6236 : 114),
       bytes: 0,
@@ -1552,6 +1620,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
 
       await renderDownloadsPopup('refresh');
 
+      syncDownloadService(job);
       if (type === 'translation') await downloadTranslation(id, job);
       if (type === 'tafsir') await downloadTafsir(id, job);
       if (type === 'audio') await downloadAudio(id, job);
@@ -1590,6 +1659,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         'ডাউনলোড সম্পূর্ণ হয়নি: ' + (error.message || 'অজানা সমস্যা'));
     } finally {
       job.finished = true;
+      syncDownloadService(job);
       if (activeJob === job) activeJob = null;
       try {
         await renderDownloadsPopup('refresh');
@@ -1779,6 +1849,33 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     return button;
   }
 
+  function lineIcon(path) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  }
+  var ICON_DOWNLOAD = lineIcon('<path d="M12 4v11m-5-4 5 5 5-5M5 20h14"/>');
+  var ICON_CLOSE = lineIcon('<path d="M6 6l12 12M18 6 6 18"/>');
+  var ICON_DONE = lineIcon('<path d="M5 13l4 4L19 7"/>');
+  var ICON_AUDIO = lineIcon('<path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z"/>');
+  var ICON_BIN = lineIcon('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>');
+
+  function deleteButton(action) {
+    var button = createButton('', action, 'is-quiet');
+    button.classList.add('qx-dl-delete');
+    button.innerHTML = ICON_BIN + '<span>মুছুন</span>';
+    return button;
+  }
+
+  // Download sizes in MB. Translations are estimates; the rest are measured from the source files.
+  var PACKAGE_MB = {
+    'mushaf|madina-15': 1.6, 'translation|bn.zakaria': 3, 'translation|en.pickthall': 2.5,
+    'tafsir|164': 86, 'tafsir|32': 9, 'tafsir|33': 13
+  };
+  function packageSize(type, id) {
+    var mb = PACKAGE_MB[type + '|' + id];
+    if (!mb) return '';
+    return (type === 'translation' ? 'প্রায় ' : '') + mb + ' MB';
+  }
+
   var TYPE_ICON = { translation: 'translate', tafsir: 'menu_book', audio: 'headphones', mushaf: 'auto_stories' };
   var TYPE_SUB = { tafsir: 'সব সূরার তাফসির' };
 
@@ -1846,9 +1943,12 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         runPackage(record.type, record.id, record.label);
       }, 'is-primary'));
     }
-    actions.push(createButton('মুছুন', function () {
+    actions.push(deleteButton(function () {
       deletePackage(type, record.id || key.split('|')[1]);
-    }, 'is-quiet'));
+    }));
+
+    var size = packageSize(type, record.id || key.split('|')[1]);
+    if (size) stateText += ' · ' + size;
 
     var row = makeCard(type, record.label || key, stateText, record.status === 'complete', actions);
     row.dataset.qxCategory = type;
@@ -2235,12 +2335,17 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       // Downloads
       content.appendChild(makeSectionHeader('ডাউনলোড'));
       var downloadList = makeListContainer();
-      var NET_OPTIONS = [['wifi', 'Wi-Fi'], ['mobile', 'মোবাইল ডেটা'], ['ask', 'মোবাইল ডেটায় জিজ্ঞাসা']];
-      var NET_DESC = {
-        wifi: 'শুধু Wi-Fi-তে ডাউনলোড হবে। কোনো প্রশ্ন করা হবে না।',
-        mobile: 'যেকোনো নেটে ডাউনলোড হবে, মোবাইল ডেটাতেও।',
-        ask: 'Wi-Fi/Ethernet-এ সরাসরি ডাউনলোড হবে। মোবাইল ডেটা বা অজানা নেটওয়ার্কে ডাউনলোডের আগে অনুমতি চাওয়া হবে।'
+      var svg = function (path) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
       };
+      var NET_OPTIONS = [
+        ['wifi', 'শুধু Wi-Fi', 'মোবাইল ডেটায় ডাউনলোড হবে না',
+          svg('<path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4.5 4.5 0 0 1 6 0M12 19.5h.01"/>')],
+        ['mobile', 'যেকোনো নেটওয়ার্ক', '১০০ MB-এর বেশি হলে অনুমতি লাগবে',
+          svg('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>')],
+        ['ask', 'প্রতিবার জিজ্ঞাসা', 'Wi-Fi-তে সরাসরি, অন্য নেটে অনুমতি নিয়ে',
+          svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>')]
+      ];
       var netCard = document.createElement('div');
       netCard.className = 'qx-net-card';
       var netTitle = document.createElement('b');
@@ -2255,7 +2360,9 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         optionBtn.type = 'button';
         optionBtn.setAttribute('role', 'radio');
         optionBtn.dataset.qxMode = option[0];
-        optionBtn.textContent = option[1];
+        optionBtn.innerHTML = option[3] + '<span class="qx-net-text"><b></b><small></small></span><span class="qx-net-dot"></span>';
+        optionBtn.querySelector('b').textContent = option[1];
+        optionBtn.querySelector('small').textContent = option[2];
         optionBtn.onclick = function () {
           if (option[0] === networkMode()) return;
           if (option[0] === 'mobile') {
@@ -2266,7 +2373,6 @@ try{ qxP7DownloadHelpers(); }catch(e){}
             });
             return;
           }
-          askMeteredApproved = false;
           writeSettings({ networkMode: option[0] });
           refreshNetwork();
         };
@@ -2280,15 +2386,14 @@ try{ qxP7DownloadHelpers(); }catch(e){}
           optionBtn.classList.toggle('is-active', on);
           optionBtn.setAttribute('aria-checked', on ? 'true' : 'false');
         });
-        var head = NET_DESC[mode];
-        netDesc.textContent = head + ' · নেটওয়ার্ক যাচাই করা হচ্ছে…';
+        netDesc.textContent = 'নেটওয়ার্ক যাচাই করা হচ্ছে…';
         getConnectionKind().then(function (kind) {
           if (!netDesc.isConnected) return;
-          var now = kind === 'wifi' ? 'বর্তমান নেটওয়ার্ক: Wi-Fi'
-            : kind === 'cellular' ? 'বর্তমান নেটওয়ার্ক: মোবাইল ডেটা'
+          netDesc.textContent = kind === 'wifi' ? 'এখন সংযুক্ত: Wi-Fi'
+            : kind === 'cellular' ? 'এখন সংযুক্ত: মোবাইল ডেটা'
             : kind === 'none' ? 'ইন্টারনেট সংযোগ নেই'
-            : 'বর্তমান নেটওয়ার্ক শনাক্ত করা যায়নি';
-          netDesc.textContent = head + ' · ' + now;
+            : mode === 'mobile' ? 'নেটওয়ার্কের ধরন জানা যাচ্ছে না'
+            : 'নেটওয়ার্কের ধরন জানা যাচ্ছে না, ডাউনলোডের আগে জিজ্ঞাসা করা হবে';
         }).catch(function () {});
       }
       netCard.append(netTitle, netDesc, netSeg);
@@ -2297,9 +2402,16 @@ try{ qxP7DownloadHelpers(); }catch(e){}
 
       var audioToggle = createButton('', function () {
         writeSettings({ confirmAudio: !readSettings().confirmAudio });
-        audioToggle.textContent = readSettings().confirmAudio ? 'চালু' : 'বন্ধ';
-      }, 'qx-btn ghost');
-      audioToggle.textContent = readSettings().confirmAudio ? 'চালু' : 'বন্ধ';
+        syncAudioToggle();
+      }, 'qx-switch');
+      audioToggle.setAttribute('role', 'switch');
+      audioToggle.setAttribute('aria-label', 'অডিও ডাউনলোডের আগে সতর্কবার্তা');
+      function syncAudioToggle() {
+        var on = !!readSettings().confirmAudio;
+        audioToggle.setAttribute('aria-checked', on ? 'true' : 'false');
+        audioToggle.innerHTML = '<span>' + (on ? 'চালু' : 'বন্ধ') + '</span><span class="qx-switch-track"></span>';
+      }
+      syncAudioToggle();
       downloadList.appendChild(makeSettingRow(
         'অডিও ডাউনলোডের আগে সতর্কবার্তা',
         'পুরো কুরআনের অডিও ডাউনলোডের আগে নিশ্চিত করতে জিজ্ঞাসা করবে',
@@ -2319,7 +2431,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       var record = packages[packageKey(type, id)];
       if (record && record.status) return;
       var btn = createButton(buttonLabel, function () { runPackage(type, id, title); }, 'is-primary');
-      var row = makeCard(type, title, '', false, [btn]);
+      var row = makeCard(type, title, packageSize(type, id), false, [btn]);
       row.dataset.qxCategory = category;
       rows.push(row);
       parent.appendChild(row);
@@ -2352,16 +2464,31 @@ try{ qxP7DownloadHelpers(); }catch(e){}
 
     var manifestTotalBytes = 0;
 
-    function syncBatchButton(stop) {
+    function syncBatchButton(stop, allDone) {
       var btn = document.getElementById('qxAudioAllBtn');
       if (!btn) return;
+      var done = !stop && !!allDone;
       btn.dataset.qxStop = stop ? '1' : '';
-      var icon = btn.querySelector('.qx-audio-all-icon');
-      var label = btn.querySelector('.qx-audio-all-label');
-      var size = btn.querySelector('.qx-audio-all-size');
-      if (icon) icon.textContent = stop ? 'close' : 'download';
-      if (label) label.textContent = stop ? 'সব ডাউনলোড বন্ধ করুন' : 'সব ১১৪টি ডাউনলোড';
-      if (size) size.textContent = stop ? 'চলমান ডাউনলোড বাতিল করুন' : 'মোট ফাইল · ' + formatFileSize(manifestTotalBytes);
+      btn.dataset.qxDone = done ? '1' : '';
+      btn.querySelector('.qx-audio-all-icon').innerHTML = done ? ICON_DONE : ICON_AUDIO;
+      btn.querySelector('.qx-audio-all-end').innerHTML = stop ? ICON_CLOSE : done ? '' : ICON_DOWNLOAD;
+      btn.querySelector('.qx-audio-all-label').textContent = stop ? 'সব ডাউনলোড বন্ধ করুন' : done ? 'সব ১১৪টি ডাউনলোড সম্পন্ন' : 'সব ১১৪টি ডাউনলোড';
+      btn.querySelector('.qx-audio-all-size').textContent = stop ? 'চলমান ডাউনলোড বাতিল করুন' : 'মোট ফাইল · ' + formatFileSize(manifestTotalBytes);
+      var remove = document.getElementById('qxAudioAllDelete');
+      if (remove) remove.hidden = !done;
+    }
+
+    async function deleteAllSurahAudio() {
+      if (!(await confirmAction('ডাউনলোড করা ১১৪টি সূরার অডিও সব মুছে ফেলবেন?'))) return;
+      var api = window.qxSurahAudioDownloads;
+      try {
+        var manifest = await api.manifest();
+        for (var i = 0; i < manifest.length; i++) await api.remove(manifest[i].number, manifest[i].file);
+        toast('সব সূরার অডিও মুছে ফেলা হয়েছে');
+      } catch (error) {
+        toast('সব ফাইল মুছে ফেলা যায়নি');
+      }
+      refreshVisibleSurahRows();
     }
 
     function refreshVisibleSurahRows() {
@@ -2397,14 +2524,16 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       var toolbar = makeListContainer();
       var downloadAllBtn = createButton('সব ১১৪টি ডাউনলোড', async function () {
         if (downloadAllBtn.dataset.qxStop) { await stopAllSurahDownloads(); return; }
-        if (surahBatch) return; // still starting
+        if (surahBatch || downloadAllBtn.dataset.qxDone) return; // still starting, or nothing left
         var batch = surahBatch = { stopped: false };
         try {
           if (!navigator.onLine) { toast('ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন'); return; }
-          if (!(await networkAllowed())) return;
           var api = window.qxSurahAudioDownloads;
           var manifest = await api.manifest();
           manifestTotalBytes = manifest.reduce(function (sum, item) { return sum + Number(item.bytes || 0); }, 0);
+          batch.large = manifestTotalBytes > LARGE_BYTES;
+          if (!(await networkAllowed({ bytes: manifestTotalBytes }))) return;
+          batch.metered = lastGrant;
           if (readSettings().confirmAudio) {
             var approved = await confirmAction('১১৪টি পূর্ণ সূরার অডিও ডাউনলোড হবে। মোট ফাইলের আকার প্রায় ' + formatFileSize(manifestTotalBytes) + '। চালিয়ে যাবেন?');
             if (!approved) return;
@@ -2418,7 +2547,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
             var state = stateByNumber.get(Number(item.number));
             if (state === 'complete' || state === 'pending' || state === 'running' || state === 'paused') continue;
             // Browsers without connection events still get checked between surahs.
-            if (!api.isNative() && !meteredAllowed() && await getConnectionKind() === 'cellular') {
+            if (!api.isNative() && jobBlocked(batch, await getConnectionKind())) {
               batch.stopped = true;
               toast('মোবাইল ডেটায় যাওয়ায় সূরার অডিও ডাউনলোড বন্ধ করা হয়েছে');
               break;
@@ -2445,12 +2574,20 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       }, 'is-primary');
       downloadAllBtn.id = 'qxAudioAllBtn';
       downloadAllBtn.className = 'qx-audio-all-button';
-      downloadAllBtn.innerHTML = '<span class="ms qxi qx-audio-all-icon" data-i="download" aria-hidden="true"></span><span class="qx-audio-all-copy"><b class="qx-audio-all-label">সব ১১৪টি ডাউনলোড</b><small class="qx-audio-all-size">মোট ফাইল · হিসাব হচ্ছে…</small></span>';
-      toolbar.appendChild(downloadAllBtn);
+      downloadAllBtn.innerHTML = '<span class="qx-audio-all-icon">' + ICON_AUDIO + '</span><span class="qx-audio-all-copy"><b class="qx-audio-all-label">সব ১১৪টি ডাউনলোড</b><small class="qx-audio-all-size">মোট ফাইল · হিসাব হচ্ছে…</small></span><span class="qx-audio-all-end">' + ICON_DOWNLOAD + '</span>';
+      var allRow = document.createElement('div');
+      allRow.className = 'qx-audio-all-row';
+      var allDelete = createButton('', deleteAllSurahAudio, 'qx-audio-all-delete');
+      allDelete.id = 'qxAudioAllDelete';
+      allDelete.hidden = true;
+      allDelete.setAttribute('aria-label', 'সব অডিও মুছুন');
+      allDelete.innerHTML = ICON_BIN;
+      allRow.append(downloadAllBtn, allDelete);
+      toolbar.appendChild(allRow);
       content.appendChild(toolbar);
       window.qxSurahAudioDownloads.manifest().then(function (items) {
         manifestTotalBytes = items.reduce(function (sum, item) { return sum + Number(item.bytes || 0); }, 0);
-        syncBatchButton(!!surahBatch);
+        syncBatchButton(!!surahBatch, !!downloadAllBtn.dataset.qxDone);
       }).catch(function () {});
 
       var list = makeListContainer();
@@ -2459,33 +2596,55 @@ try{ qxP7DownloadHelpers(); }catch(e){}
 
       var surahRows = new Map();   // surah number -> { row, title, mode, stateText }
 
+      function paintPlayButton(button) {
+        var state = window.qxGetFullSurahAudioState ? window.qxGetFullSurahAudioState() : {};
+        var playing = state.number === Number(button.dataset.qxPlay) && state.playing;
+        if (button.dataset.qxPlaying === String(playing)) return;
+        button.dataset.qxPlaying = String(playing);
+        button.innerHTML = '<span class="ms" aria-hidden="true">' + (playing ? 'pause' : 'play_arrow') + '</span>';
+        button.setAttribute('aria-label', playing ? 'পজ করুন' : 'চালু করুন');
+      }
+      function syncPlayButtons() {
+        list.querySelectorAll('button[data-qx-play]').forEach(paintPlayButton);
+      }
+      var playTimer = window.setInterval(function () {
+        if (!list.isConnected) { window.clearInterval(playTimer); return; }
+        syncPlayButtons();
+      }, 500);
+
       function surahAudioActions(item, title, status, complete, percent) {
         var actions = [];
         if (complete) {
-          var playButton = createButton('চালু করুন', async function () {
-            if (typeof window.qxOpenFullSurahAudioPage !== 'function' || typeof window.qxPlayFullSurahFromStart !== 'function') {
-              toast('পূর্ণ সূরা অডিও প্লেয়ার পাওয়া যায়নি');
+          var playButton = createButton('', async function () {
+            if (typeof window.qxPlayFullSurahFromStart !== 'function') {
+              toast('পূর্ণ সূরা অডিও প্লেয়ার পাওয়া যায়নি');
               return;
             }
-            window.qxOpenFullSurahAudioPage(Number(item.number));
-            await window.qxPlayFullSurahFromStart(Number(item.number));
+            var number = Number(item.number);
+            var state = window.qxGetFullSurahAudioState();
+            // Same surah: pause or resume. Another one: start it.
+            if (state.number === number) await window.qxToggleFullSurahAudio(number);
+            else await window.qxPlayFullSurahFromStart(number);
+            syncPlayButtons();
           }, 'is-primary');
-          var playIcon = document.createElement('span');
-          playIcon.className = 'ms';
-          playIcon.setAttribute('aria-hidden', 'true');
-          playIcon.textContent = 'play_arrow';
-          playButton.prepend(playIcon);
+          playButton.classList.add('qx-dl-icon');
+          playButton.dataset.qxPlay = item.number;
+          paintPlayButton(playButton);
           actions.push(playButton);
-          actions.push(createButton('মুছুন', async function () {
+          var removeButton = deleteButton(async function () {
             var approved = await confirmAction('“' + title + '” Download folder থেকে মুছে ফেলবেন?');
             if (!approved) return;
             try {
               await window.qxSurahAudioDownloads.remove(item.number, item.file);
               await refreshSurahAudioRows();
             } catch (error) {
-              toast('ফাইল মুছে ফেলা যায়নি');
+              toast('ফাইল মুছে ফেলা যায়নি');
             }
-          }, 'is-quiet'));
+          });
+          removeButton.classList.add('qx-dl-icon');
+          removeButton.setAttribute('aria-label', 'মুছুন');
+          removeButton.innerHTML = ICON_BIN;
+          actions.push(removeButton);
         } else if (status.status === 'running' || status.status === 'pending' || status.status === 'paused') {
           var cancelButton = createButton('বাতিল', async function () {
             var approved = await confirmAction('“' + title + '” এর চলমান ডাউনলোড বাতিল করবেন?');
@@ -2501,9 +2660,9 @@ try{ qxP7DownloadHelpers(); }catch(e){}
           cancelButton.style.setProperty('--qx-dl-progress', Math.max(0, Math.min(100, Number(percent) || 0)) + '%');
           actions.push(cancelButton);
         } else {
-          actions.push(createButton('ডাউনলোড', async function () {
+          var getButton = createButton('', async function () {
             if (!navigator.onLine) { toast('ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন'); return; }
-            if (!(await networkAllowed())) return;
+            if (!(await networkAllowed({ bytes: item.bytes }))) return;
             try {
               var pending = window.qxSurahAudioDownloads.download(item.number, item.file);
               window.setTimeout(function () { refreshSurahAudioRows().catch(function () {}); }, 300);
@@ -2512,7 +2671,11 @@ try{ qxP7DownloadHelpers(); }catch(e){}
             } catch (error) {
               toast('ডাউনলোড শুরু করা যায়নি: ' + (error.message || 'অজানা সমস্যা'));
             }
-          }, 'is-primary'));
+          }, 'is-primary');
+          getButton.classList.add('qx-dl-icon');
+          getButton.setAttribute('aria-label', 'ডাউনলোড');
+          getButton.innerHTML = ICON_DOWNLOAD;
+          actions.push(getButton);
         }
         return actions;
       }
@@ -2526,9 +2689,11 @@ try{ qxP7DownloadHelpers(); }catch(e){}
         var statuses = await window.qxSurahAudioDownloads.getAll();
         if (token !== fullAudioRenderToken) return;
         fullAudioStatusesCache = statuses;
-        syncBatchButton(!!surahBatch || statuses.some(isActiveStatus));
         var stateByNumber = new Map(statuses.map(function (item) {
           return [Number(item.number), item];
+        }));
+        syncBatchButton(!!surahBatch || statuses.some(isActiveStatus), manifest.length > 0 && manifest.every(function (item) {
+          return (stateByNumber.get(Number(item.number)) || {}).status === 'complete';
         }));
         var changed = false;
         var polling = false;
@@ -2543,14 +2708,19 @@ try{ qxP7DownloadHelpers(); }catch(e){}
             ? Math.min(100, Math.round((Number(status.bytesDownloaded) || 0) / totalBytes * 100))
             : 0;
           var sizeLabel = formatFileSize(Number(item.bytes) || totalBytes);
-          var stateText = complete ? 'ডাউনলোড সম্পন্ন · Download/Quranix'
+          var stateText = complete ? ''
             : status.status === 'running' ? 'ডাউনলোড হচ্ছে · ' + bnDigits(percent) + '%'
             : status.status === 'pending' ? 'ডাউনলোডের অপেক্ষায়'
             : status.status === 'paused' ? 'ডাউনলোড বিরতিতে আছে'
             : status.status === 'failed' ? 'ডাউনলোড ব্যর্থ · আবার চেষ্টা করুন'
             : status.status === 'missing' ? 'ফাইল পাওয়া যায়নি · আবার ডাউনলোড করুন'
-            : 'এখনো ডাউনলোড করা হয়নি';
-          stateText += ' · ' + sizeLabel;
+            : '';
+          // Idle and downloaded rows show the ayah count, so both have the same height.
+          if (!stateText && window.SURAH_META) {
+            var info = window.SURAH_META.find(function (m) { return Number(m.n) === Number(item.number); });
+            if (info) stateText = bnDigits(info.ayahs) + ' আয়াত';
+          }
+          stateText += (stateText ? ' · ' : '') + sizeLabel;
           var mode = complete ? 'complete' : (active ? 'active' : 'idle');
           var entry = surahRows.get(Number(item.number));
 
@@ -2734,12 +2904,12 @@ try{ qxP7DownloadHelpers(); }catch(e){}
     search.addEventListener('input', renderView);
 
     var progressBox = document.createElement('div');
-    progressBox.style.cssText = 'padding:12px;margin:0 12px calc(12px + env(safe-area-inset-bottom));border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);display:none;flex-shrink:0;background:var(--qx-card-bg);';
+    progressBox.style.cssText = 'padding:12px;margin:0 12px calc(36px + env(safe-area-inset-bottom));border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);display:none;flex-shrink:0;background:var(--qx-card-bg);';
     if (activeJob && !activeJob.finished) {
       progressBox.style.display = 'block';
       var progressTitle = document.createElement('div');
       progressTitle.id = 'qxPackageStatus';
-      progressTitle.style.cssText = 'font-size:var(--qx-fs-sm);color:var(--qx-text-color);font-weight:700;margin-bottom:8px;';
+      progressTitle.style.cssText = 'font-size:var(--qx-fs-sm);color:var(--qx-text-color);font-weight:700;flex:1;min-width:0;';
       progressTitle.textContent = activeJob.paused ? 'বিরতিতে আছে' : 'ডাউনলোড হচ্ছে';
       var progressBar = document.createElement('div');
       progressBar.className = 'qx-file-storage-track';
@@ -2748,7 +2918,7 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       progressBar.appendChild(progressFill);
       var progressPct = document.createElement('div');
       progressPct.id = 'qxPackagePct';
-      progressPct.style.cssText = 'font-size:var(--qx-fs-xs);color:var(--qx-meta-color);margin-top:6px;';
+      progressPct.style.cssText = 'font-size:var(--qx-fs-xs);color:var(--qx-meta-color);';
       progressPct.textContent = '০%';
       var actions = document.createElement('div');
       actions.style.cssText = 'display:flex;gap:8px;margin-top:10px;';
@@ -2764,17 +2934,16 @@ try{ qxP7DownloadHelpers(); }catch(e){}
             toast('ইন্টারনেট সংযোগ না থাকায় ডাউনলোড চালানো যাচ্ছে না');
             return;
           }
-          if (!meteredAllowed() && (resumeKind === 'cellular' || resumeKind === 'unknown')) {
-            if (networkMode() === 'ask') {
-              if (!(await askDownloadNetwork(resumeKind))) {
-                toast('অনুমতি না দেওয়ায় ডাউনলোড পুনরায় শুরু করা হয়নি।');
-                return;
-              }
-              askMeteredApproved = true;
-            } else {
+          if (jobBlocked(activeJob, resumeKind)) {
+            if (networkMode() === 'wifi' && resumeKind === 'cellular') {
               toast('Wi-Fi ছাড়া চালিয়ে যাওয়া যাবে না। ডাউনলোড সেটিংসে নেটওয়ার্ক পছন্দ বদলান');
               return;
             }
+            if (!(await askDownloadNetwork(resumeKind))) {
+              toast('অনুমতি না দেওয়ায় ডাউনলোড পুনরায় শুরু করা হয়নি।');
+              return;
+            }
+            activeJob.metered = true;
           }
           activeJob.paused = false;
           activeJob.pausedByNet = false;
@@ -2790,7 +2959,21 @@ try{ qxP7DownloadHelpers(); }catch(e){}
       cancelBtn.textContent = 'বাতিল';
       cancelBtn.onclick = function () { activeJob.cancelled = true; };
       actions.append(pauseBtn, cancelBtn);
-      progressBox.append(progressTitle, progressBar, progressPct, actions);
+      var head = document.createElement('div');
+      head.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:8px;';
+      var minBtn = createButton('', function () {
+        jobMinimized = !jobMinimized;
+        syncMinimized();
+      }, 'qx-job-min');
+      function syncMinimized() {
+        actions.style.display = jobMinimized ? 'none' : 'flex';
+        head.style.marginBottom = jobMinimized ? '4px' : '8px';
+        minBtn.innerHTML = lineIcon(jobMinimized ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>');
+        minBtn.setAttribute('aria-label', jobMinimized ? 'বড় করুন' : 'ছোট করুন');
+      }
+      syncMinimized();
+      head.append(progressTitle, progressPct, minBtn);
+      progressBox.append(head, progressBar, actions);
     }
 
     function navUp() {

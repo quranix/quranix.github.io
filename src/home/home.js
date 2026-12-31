@@ -133,12 +133,12 @@ function qxOpenCardSheet(page, groups, onChange){
   function startDrag(e, row, list, gi){
     if (e.button != null && e.button > 0) return;
     e.preventDefault();
-    const grip = e.currentTarget;
-    try{ grip.setPointerCapture(e.pointerId); }catch(_){}
+    // Listen on window: moving the row in the DOM drops pointer capture on the grip
+    const id = e.pointerId, grab = e.clientY - row.getBoundingClientRect().top;
+    let y = e.clientY, frame = 0;
     row.classList.add("dragging");
-    const move = (ev) => {
-      const y = ev.clientY, br = box.getBoundingClientRect();
-      if (y < br.top + 50) box.scrollTop -= 12; else if (y > br.bottom - 50) box.scrollTop += 12;
+    const place = () => {
+      row.style.transform = "";
       let before = null;
       const sibs = list.querySelectorAll(".qx-de-row:not(.dragging)");
       for (let i = 0; i < sibs.length; i++) {
@@ -147,13 +147,33 @@ function qxOpenCardSheet(page, groups, onChange){
       }
       if (before) { if (row.nextElementSibling !== before) list.insertBefore(row, before); }
       else if (list.lastElementChild !== row) list.appendChild(row);
+      // The row follows the finger but stays inside its own group
+      const lr = list.getBoundingClientRect(), rr = row.getBoundingClientRect();
+      const top = Math.max(lr.top, Math.min(lr.bottom - rr.height, y - grab));
+      row.style.transform = "translateY(" + (top - rr.top) + "px)";
     };
-    const up = () => {
-      grip.removeEventListener("pointermove", move); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up);
+    const tick = () => {
+      if (!row.isConnected) return stop();
+      const br = box.getBoundingClientRect(), old = box.scrollTop;
+      if (y < br.top + 60) box.scrollTop -= 8; else if (y > br.bottom - 60) box.scrollTop += 8;
+      if (box.scrollTop !== old) place();
+      frame = requestAnimationFrame(tick);
+    };
+    const move = (ev) => { if (ev.pointerId === id) { y = ev.clientY; place(); } };
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+    };
+    const up = (ev) => {
+      if (ev.pointerId !== id) return;
+      stop();
+      if (!row.isConnected) return;
+      row.style.transform = "";
       row.classList.remove("dragging");
       applyGroup(gi, Array.prototype.map.call(list.querySelectorAll(".qx-de-row"), r => r.dataset.id));
     };
-    grip.addEventListener("pointermove", move); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    frame = requestAnimationFrame(tick);
   }
 
   function draw(focusId){
@@ -317,23 +337,24 @@ function qxHomeHero(){
   btn.setAttribute("aria-label", title);
   btn.innerHTML = qxIco(listening ? "play_arrow" : "menu_book", true);
   btn.onclick = listening ? listen : read;
-  hero.append(tx, btn);
+  const resume = mk("div", "qx-home-resume");
+  resume.append(tx, btn);
+  hero.appendChild(resume);
   qxHomeHeroArt(hero);
   return hero;
 }
 
-// Hero art; the pattern stays if the image fails to load.
+// Hero banner; the resume card stays if the image fails to load.
 function qxHomeHeroArt(hero){
-  const url = new URL("assets/images/quranix-brand-hero.webp", document.baseURI).href;
-  const img = new Image();
-  img.onload = function(){
-    const art = mk("span", "qx-home-hero-art");
-    art.setAttribute("aria-hidden", "true");
-    art.style.backgroundImage = 'url("' + url + '")';
-    hero.classList.add("has-pic");
-    hero.prepend(art);
-  };
-  img.src = url;
+  const banner = mk("div", "qx-home-hero-banner");
+  const img = mk("img", "qx-home-hero-img");
+  img.src = "assets/images/quranix-brand-hero.webp";
+  img.alt = "Quranix";
+  img.decoding = "async";
+  img.onerror = function(){ banner.remove(); };
+  banner.appendChild(img);
+  hero.classList.add("has-pic");
+  hero.prepend(banner);
 }
 
 function renderHomeDashboard(){
@@ -366,9 +387,8 @@ function renderHomeDashboard(){
 
   const draw = function(){
     app.innerHTML = "";
-    app.appendChild(qxPageTools("home", editGroups, draw));
-
     app.appendChild(qxHomeHero());
+    app.appendChild(qxPageTools("home", editGroups, draw));
 
     groups.forEach(function(group){
       const section = mk("section", "qx-home-group");

@@ -171,12 +171,13 @@ function qxAskName(title, initial, ok){
     box.appendChild(inp); box.appendChild(go); setTimeout(function(){ inp.focus(); }, 60);
   });
 }
-function qxConfirm(text, okLabel, ok){
+function qxConfirm(text, okLabel, ok, okClass){
   qxSheet(text, function(box, close){
-    const go = mk("button", "qx-btn danger", okLabel); go.type = "button";
-    go.onclick = function(){ close(); ok(); };
+    const row = mk("div", "sheet-actions");
     const no = mk("button", "qx-btn ghost", "বাতিল"); no.type = "button"; no.onclick = close;
-    box.appendChild(go); box.appendChild(no);
+    const go = mk("button", okClass === undefined ? "qx-btn danger" : ("qx-btn " + okClass).trim(), okLabel); go.type = "button";
+    go.onclick = function(){ close(); ok(); };
+    row.appendChild(no); row.appendChild(go); box.appendChild(row);
   });
 }
 /* ===========================================================================

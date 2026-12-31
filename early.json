@@ -1,0 +1,771 @@
+{
+  "version": "2.52.0",
+  "commit": "9ebc2e9f1e5e3a94a0aebcbef620fbe7bcd436e9",
+  "files": [
+    {
+      "url": "./assets/images/quranix-brand-hero.webp",
+      "bytes": 32972,
+      "sha256": "d8d62d93a330ddee27b2b0c10c48795fe5755d524241760577b65c4b5db6e790"
+    },
+    {
+      "url": "./index.html",
+      "bytes": 44458,
+      "sha256": "1fc7f4c1c8e24a71595302eb9a6aabccc2c00954bad8fecbcccea5886b1bd966"
+    },
+    {
+      "url": "./privacy.html",
+      "bytes": 9323,
+      "sha256": "f31e932f247e686797f30f2dc1a737f1ed4ef64e26a226c6ae11ebd95585bcc7"
+    },
+    {
+      "url": "./src/quran/translation-report.html",
+      "bytes": 2970,
+      "sha256": "0462b96dba04fac6ccdf05399060722159fc9eeafc918a5b825183e4dd821e1a"
+    },
+    {
+      "url": "./src/quran/translation-report.json",
+      "bytes": 2035,
+      "sha256": "677bdba659ff03e9e0a8069b9db28002b0e24ead29094b1ca62099ab45264575"
+    },
+    {
+      "url": "./manifest.json",
+      "bytes": 3771,
+      "sha256": "9ab1917819c25ca980bab8c1352a67cbbba41f1d293e0c70e179602e101f2449"
+    },
+    {
+      "url": "./themes.json",
+      "bytes": 3383,
+      "sha256": "1568b3dcca607f14535cf29910c4e3217bcbb6bdab3961b5cbeb46804e33f4e3"
+    },
+    {
+      "url": "./src/styles/tokens.css",
+      "bytes": 11270,
+      "sha256": "8ef7eaf707901f9106d90d81d435338bc82b55d8959f65bca8bdd172d59cd3d9"
+    },
+    {
+      "url": "./src/styles/base.css",
+      "bytes": 10092,
+      "sha256": "7f243eca0e5042dbbf817e3e3c39ba28aaa8238f5a7c36b753292ea4eaf5f69d"
+    },
+    {
+      "url": "./src/styles/scrollbar.css",
+      "bytes": 2042,
+      "sha256": "9cbec2d2a9b1764ee1190b5bc9a88e2414ab71545af1b22e6765d4b637fb0b9c"
+    },
+    {
+      "url": "./src/prayer-calendar/prayer-tools.css",
+      "bytes": 3058,
+      "sha256": "d89c638d3b79a1b3feb0fd6ccb4ba58e67f234ae148dc402d4298a083ced355b"
+    },
+    {
+      "url": "./src/styles/base-surfaces.css",
+      "bytes": 5038,
+      "sha256": "16de70771e9733ac72fb7b67084969db46cf0bdd0babb767a98b036b5442c0cd"
+    },
+    {
+      "url": "./src/styles/base-search.css",
+      "bytes": 7489,
+      "sha256": "8233e8197b768c31b50c103f2aa6d6403ae2ba3eb4c5bee73abe8ef39de57cd4"
+    },
+    {
+      "url": "./src/styles/base-components.css",
+      "bytes": 23167,
+      "sha256": "3ccb4d33c6593b715d82a01491bedfb887149c4f030ff34a7ec929eb563744e0"
+    },
+    {
+      "url": "./src/styles/base-responsive.css",
+      "bytes": 6968,
+      "sha256": "d87ab314687dc4c8943923a03467e3738f7edd28ab41da157bfc95c6a5cc2428"
+    },
+    {
+      "url": "./src/quran/quran-reader.css",
+      "bytes": 57601,
+      "sha256": "276ec9131d2c9c97e2618fd5638ce6482197b746b082910808cc405b4cfdcf02"
+    },
+    {
+      "url": "./src/ui/picker.css",
+      "bytes": 10586,
+      "sha256": "c97d613cb647fa32a122f63ab8412a6beab4219833297c12390c6f605cb68c9f"
+    },
+    {
+      "url": "./src/features/shared-ui.css",
+      "bytes": 5768,
+      "sha256": "1ec85a376a270c3f2c47d97e6d9c163dacf90ffcc287036b4d0c257d0baff783"
+    },
+    {
+      "url": "./src/features/icon-map.css",
+      "bytes": 1042,
+      "sha256": "e4bc176aedde8e320128231ecd0fcf81f109188b2b085b01e486144cd57336d2"
+    },
+    {
+      "url": "./src/prayer-calendar/prayer-times.css",
+      "bytes": 10911,
+      "sha256": "320a636ac7e58ff800733c96fa1e5307984e01c870b5f70e79ebdb98fcd631b2"
+    },
+    {
+      "url": "./src/prayer-calendar/hijri-calendar.css",
+      "bytes": 5246,
+      "sha256": "6525a0e503a1fd79e231bf7da6b8b5342ec63c921fbb64b1f80e65037a5fb30b"
+    },
+    {
+      "url": "./src/prayer-calendar/tasbih.css",
+      "bytes": 4030,
+      "sha256": "f24327fc3e6d3f2261c926063ef612a05da9f78c58430fe0b4ff5dc06f9b2dde"
+    },
+    {
+      "url": "./src/library/tracker.css",
+      "bytes": 2377,
+      "sha256": "f1b411d25c3fc362a1e9bfa825178f20c4068da2e0f56de08c6152a9964bac67"
+    },
+    {
+      "url": "./src/prayer-calendar/dua.css",
+      "bytes": 3057,
+      "sha256": "265eceec3b83f9e184eca1c8f616ca744b3a03add7ca0cb227f1a95cc8fb43b2"
+    },
+    {
+      "url": "./src/quran/topics-dictionary.css",
+      "bytes": 8112,
+      "sha256": "0c4380ba859eee7070e6a7b73ca55daed9568e0c510fa8fa2778f48a7f5f7a12"
+    },
+    {
+      "url": "./src/settings/settings-panel.css",
+      "bytes": 7622,
+      "sha256": "c63f640da6dfa014d0929fb9b7a85a64da1d4a55218ea428d2f49ae5f1f29fee"
+    },
+    {
+      "url": "./src/home/dashboard-editor.css",
+      "bytes": 1108,
+      "sha256": "ec86ed6d695faa0508c58b33175a8862204d860f3748edb10104f5658616aa4a"
+    },
+    {
+      "url": "./src/library/downloads.css",
+      "bytes": 2473,
+      "sha256": "e110a6d332e74ef9dc0befac24d4c635324b9a192177221a6043f76b3a63e918"
+    },
+    {
+      "url": "./src/ui/support.css",
+      "bytes": 382,
+      "sha256": "c2a16b0576518d2dae3b634b58b12d749a0421b931f91f4f5d231c7d824c083f"
+    },
+    {
+      "url": "./src/features/features.css",
+      "bytes": 18152,
+      "sha256": "d31590aeab33a4f3942967d30a4fe98cad147d3c8c7251f20bae6c4854f893b0"
+    },
+    {
+      "url": "./src/home/home-layout.css",
+      "bytes": 2661,
+      "sha256": "785e136cf017ed7ad7eed5949d284940d566de8b0fe7048bbba0ae6589d40fc4"
+    },
+    {
+      "url": "./src/home/home-quick-actions.css",
+      "bytes": 3705,
+      "sha256": "06dbefc3a89ad579b56662d653746bc94ed17b31b30c3cc3acbbd4aa5c89e019"
+    },
+    {
+      "url": "./src/prayer-calendar/prayer-times-layout.css",
+      "bytes": 584,
+      "sha256": "ca5a90c6f9a2c415d869f8c83d4017c1ee65d3b10878686e254f1f9291d9c097"
+    },
+    {
+      "url": "./src/prayer-calendar/hijri-calendar-ui.css",
+      "bytes": 1890,
+      "sha256": "82cca106e600925bf53b9e1122e1ff89b26bd963528e3181feba592dbadc6d7f"
+    },
+    {
+      "url": "./src/library/tracker-layout.css",
+      "bytes": 4903,
+      "sha256": "2a2651e70221209c205c6a758539a94b62336e681b80012c5c3938d2adcef22b"
+    },
+    {
+      "url": "./src/quran/ayah-audio.css",
+      "bytes": 4320,
+      "sha256": "3fe8c725c5b738cc3cc12567d7df0df9a381ba5c44ca74672893495ab17546a1"
+    },
+    {
+      "url": "./src/quran/full-player.css",
+      "bytes": 4204,
+      "sha256": "e969a918fd5dbc8fcb16728827d4a5f6f1b73c3522911674347c5bfa6e979ec1"
+    },
+    {
+      "url": "./src/features/ui-states.css",
+      "bytes": 23481,
+      "sha256": "ed62c10e6b463195ac7cc44fad8f68e026102caa5022b92c0d0a649ad9bc52ed"
+    },
+    {
+      "url": "./src/features/app-components.css",
+      "bytes": 22349,
+      "sha256": "688508ab1e808ed8b768d7ae6ef6ca636a68152d0f01db68bf6aae23be1117c0"
+    },
+    {
+      "url": "./src/prayer-calendar/reminders.css",
+      "bytes": 6050,
+      "sha256": "438c9ed221975577d3f1d1f6be902def43a96ebf9b93436841f272ef1e1744d8"
+    },
+    {
+      "url": "./src/settings/settings.css",
+      "bytes": 29764,
+      "sha256": "d0bc8cfd5d7351de28ec40e0dd20bfca31951361c3ca9b5e341c97668097e026"
+    },
+    {
+      "url": "./src/features/secondary.css",
+      "bytes": 35286,
+      "sha256": "c7d02acacf22b30d9d68880eba475bfe66eb4ac4976320e6461c4efed8ed8e5a"
+    },
+    {
+      "url": "./src/library/library.css",
+      "bytes": 15564,
+      "sha256": "4c3488da0a46b31cfdde61bd495d8b821a63049233fcc5281f71d55ec97f89ff"
+    },
+    {
+      "url": "./assets/fonts/material-symbols-rounded-w300.woff2",
+      "bytes": 42252,
+      "sha256": "4da6c22fa867f33ebebf5e61c8549613e4bacc28075079fab5f62befa39f86a4"
+    },
+    {
+      "url": "./assets/fonts/islamic-icons.ttf",
+      "bytes": 267948,
+      "sha256": "3bd52340d85c7687a4e2e750a24db10c12fae17b7d4f11f3d20ec0ec2f7abb11"
+    },
+    {
+      "url": "./assets/fonts/quranix-icons.woff2",
+      "bytes": 33124,
+      "sha256": "bccfdea57ddf06c331f47d7bd75ff7c14835ea924740405bdcf03b6f6a7b5d4b"
+    },
+    {
+      "url": "./assets/fonts/hind-siliguri-400.woff2",
+      "bytes": 45064,
+      "sha256": "6f8bdbfe1c07cbd518004f8c39da260fc83e9f8244407425066cc461cc75b5a6"
+    },
+    {
+      "url": "./assets/fonts/noorehuda.ttf",
+      "bytes": 187176,
+      "sha256": "5e6955d0d426f94a9adafa99c2957a6fca7a31cb6f98411987a3a460917a9a36"
+    },
+    {
+      "url": "./assets/fonts/hind-siliguri-300.woff2",
+      "bytes": 39260,
+      "sha256": "89cfc03e9600bee5423a2891888c405239e853d0cdc5a2fc7d0f7161ee479a4d"
+    },
+    {
+      "url": "./assets/fonts/hind-siliguri-500.woff2",
+      "bytes": 45160,
+      "sha256": "50866112becb8bcbf115d4265b383bfa3313f7c789a94452d37b0a798c29e60d"
+    },
+    {
+      "url": "./assets/fonts/hind-siliguri-600.woff2",
+      "bytes": 44672,
+      "sha256": "360361d00b0855da11eb67608c1f0e91907cc6322ca7606c0cc0a0cb6284e4f5"
+    },
+    {
+      "url": "./assets/fonts/hind-siliguri-700.woff2",
+      "bytes": 40332,
+      "sha256": "f7c3a17108111f9c0c5b3a5ade3fdd203ea8a55928e61ea54ab75a85c96a6729"
+    },
+    {
+      "url": "./assets/fonts/noto-naskh-arabic.woff2",
+      "bytes": 99072,
+      "sha256": "a2315ded6a143ab73714fc422d6d33494d1eb9b76db3851bb7e7b354eeeff4c0"
+    },
+    {
+      "url": "./assets/fonts/amiri-quran.woff2",
+      "bytes": 65408,
+      "sha256": "3725ce308c441da26ade392785d0c8db2c47d149baf1af93d264b0674160bdf5"
+    },
+    {
+      "url": "./assets/fonts/scheherazade-new.woff2",
+      "bytes": 122912,
+      "sha256": "06a06c0edee42b2b0e19326566af551ffe29685d8c2314a661321d22660c5f57"
+    },
+    {
+      "url": "./assets/fonts/noto-serif-bengali-400.woff2",
+      "bytes": 72632,
+      "sha256": "18cde9b04923a1c900738b853012a9e0848768afd860c3a9cad04c5d3673a2b1"
+    },
+    {
+      "url": "./assets/fonts/noto-serif-bengali-700.woff2",
+      "bytes": 86472,
+      "sha256": "48e2058354e172de7342fc47ad08b39b9988fed26545d92e29e93195bcf4e4d8"
+    },
+    {
+      "url": "./assets/fonts/kalpurush.ttf",
+      "bytes": 314592,
+      "sha256": "83613a03e53aad8337f2be9fb974409a23c1d99b3b4b494567ba9d156c492b01"
+    },
+    {
+      "url": "./assets/icons/icon-192x192.png",
+      "bytes": 58255,
+      "sha256": "413da610258122165835c8bcc005bafb881e524795aafd41f6c6d816933640dd"
+    },
+    {
+      "url": "./assets/icons/favicon.ico",
+      "bytes": 16839,
+      "sha256": "d0bd297f94b109001158f5692c36df9364952fd91c0d4bd496683781f28c5534"
+    },
+    {
+      "url": "./assets/icons/apple-touch-icon.png",
+      "bytes": 36623,
+      "sha256": "f74bbb7c30f87a8be587dc39818dca0ab811341bfee5d0dc93c120bfa3dc4fea"
+    },
+    {
+      "url": "./assets/fonts/TiroBangla-Regular-bn.woff2",
+      "bytes": 120464,
+      "sha256": "5dbdef7810fa6ad4b9ae88d4b48d8168fa6ffa8c27b9ac5b773ac1ca763fde6e"
+    },
+    {
+      "url": "./assets/fonts/TiroBangla-Italic-bn.woff2",
+      "bytes": 126048,
+      "sha256": "6dbb7ef0540b0f7f106b1f88be4894712478e5a1b99818974fcf05f7194d63ec"
+    },
+    {
+      "url": "./data/quran-data.js",
+      "bytes": 3537706,
+      "sha256": "8e93e9f67d62c9145ba0d8202f296656a22b28b3a7a67fc467cde8dbba97d125"
+    },
+    {
+      "url": "./data/topics-data.js",
+      "bytes": 94832,
+      "sha256": "23d8b4db14cad533cf9fad5ab186eabb1c50c06c30f4f9ba359fa7e3720bda1a"
+    },
+    {
+      "url": "./data/dictionary-data.js",
+      "bytes": 30570,
+      "sha256": "dc25a62b70202e3c3ab494baddb51784c1f3729fad0977cb86e3e49a0f96528f"
+    },
+    {
+      "url": "./data/district.js",
+      "bytes": 34253,
+      "sha256": "583594a1847b7ce04a7871428789a4a1f4642fa8789ffeecf466176d1edb9d03"
+    },
+    {
+      "url": "./data/mushaf-indopak-15.json",
+      "bytes": 1453184,
+      "sha256": "d48d82345657499bf51ec6f27ab78cd2be5936932a7870b51b8c1259421ba7e8"
+    },
+    {
+      "url": "./data/mushaf-meta.json",
+      "bytes": 54450,
+      "sha256": "9c31c3cfaf02261531025c81183d14faf70cbbcd72c315474d8f54fe22e64f41"
+    },
+    {
+      "url": "./assets/images/mushaf-indopak-plain.svg",
+      "bytes": 15828,
+      "sha256": "81db620dee6494e583e6ca00ce2b59d743025ef0fe2d04f9792b8fd6ac27cf20"
+    },
+    {
+      "url": "./assets/images/mushaf-indopak-star.svg",
+      "bytes": 16881,
+      "sha256": "ade82cea2325f11d4806a7e473217dc119fd92b127afb9370a90879ec39ecea4"
+    },
+    {
+      "url": "./assets/fonts/digitalkhatt-indopak-vf.woff2",
+      "bytes": 130144,
+      "sha256": "9f0f946050df015d9166706d7795f08dc43e092b8d2e9c739b1b935fe9bc820f"
+    },
+    {
+      "url": "./data/tafsir-groups.js",
+      "bytes": 14012,
+      "sha256": "76a5579e58d369bb16d97a1120242686a6416fc13ba2d5cde5d77578a763696b"
+    },
+    {
+      "url": "./src/core/error-log.js",
+      "bytes": 3837,
+      "sha256": "1b76f11f35bd18110a87681d45926504a0700e5931dfb1cf33410846ed1e5384"
+    },
+    {
+      "url": "./src/core/utils.js",
+      "bytes": 37352,
+      "sha256": "27f1183ca89faa6998422b3bd0a96ccf38d477eefff5ebd52c23104c49fdfb91"
+    },
+    {
+      "url": "./src/ui/picker.js",
+      "bytes": 25519,
+      "sha256": "6d7439dc3b299d9db498d6e6ccb4b2696795ad0d88b55fc4d71f42421f12f2ab"
+    },
+    {
+      "url": "./src/ui/dialogs.js",
+      "bytes": 11017,
+      "sha256": "1bef4f1d089c8bff1111f869b33cedf3cf87ac5743d5024a49fca60b9898537a"
+    },
+    {
+      "url": "./src/ui/list-ui.js",
+      "bytes": 6303,
+      "sha256": "fd5313d225055bd3b97c09ba955ec00aadc7468da369e9e7cd713d6e034a0828"
+    },
+    {
+      "url": "./src/ui/accessibility.js",
+      "bytes": 3891,
+      "sha256": "3c724905976b42c341f4f56d120a9ddd43dd615de36e75c59a82ba9a28187892"
+    },
+    {
+      "url": "./src/settings/themes.js",
+      "bytes": 12208,
+      "sha256": "000b23eb3e30344046dd7ee9abf4005c1f13cdcb9eafb46cd95d268495ef74cb"
+    },
+    {
+      "url": "./src/core/permissions.js",
+      "bytes": 17794,
+      "sha256": "3b4a5684de30a1a79090004a5aadd631dc351898d3e551e9595f485b4349489a"
+    },
+    {
+      "url": "./src/quran/quran-reader.js",
+      "bytes": 71286,
+      "sha256": "b7c33d4631c20d03fd0b05d4c98409b324a0efe18c749abc07810bf4df2421e3"
+    },
+    {
+      "url": "./src/navigation/navigation.js",
+      "bytes": 8614,
+      "sha256": "5077a874f5faf7c633265b54d409b26d149a446f3dded97837436201f7580d67"
+    },
+    {
+      "url": "./src/navigation/back-navigation.js",
+      "bytes": 17385,
+      "sha256": "d2a319dac19911877edd948cc6207ded6cefda1516b5baeaba508f1287e0673b"
+    },
+    {
+      "url": "./src/navigation/launch-handlers.js",
+      "bytes": 6976,
+      "sha256": "fcc2d9174eabbb075c8e64d151ede8da82f65e11496e8dc80d1a04c5238371a3"
+    },
+    {
+      "url": "./src/navigation/page-header-controls.js",
+      "bytes": 26824,
+      "sha256": "6bc9d8e7341c817ada19fff50536122ae1bcb94a5c7017ab7746d5f6db739eb9"
+    },
+    {
+      "url": "./src/settings/settings.js",
+      "bytes": 46952,
+      "sha256": "aa1330e82672e258403620e0ec5e0e19b34a01b2b7c2f263c454450c491d7e7a"
+    },
+    {
+      "url": "./src/ui/gestures.js",
+      "bytes": 27664,
+      "sha256": "83628aa44f1d187bdfba289ae1525c8dbcd055c394067f22abd0cdfba2b1eb25"
+    },
+    {
+      "url": "./src/quran/tafsir-pages.js",
+      "bytes": 2228,
+      "sha256": "e3bbc2169ed040f09e1e312392481c070bea4bda34aa8abd6b4097d475d6c931"
+    },
+    {
+      "url": "./src/quran/tafsir.js",
+      "bytes": 26224,
+      "sha256": "23d05627ae6a86470644b76204a491dbb5208c6484f9cbafb604cf5523dcc2fb"
+    },
+    {
+      "url": "./src/library/downloads.js",
+      "bytes": 146356,
+      "sha256": "fb5aca2972b80adb816d3197bbb1ede1bccf5660b4a5a5585b11b9fc6a994710"
+    },
+    {
+      "url": "./data/hadith-data.js",
+      "bytes": 63480,
+      "sha256": "d9cbb769195129928c6b401a745ef41f3f3fbfee2078ee3cbd56aad6cc5c7093"
+    },
+    {
+      "url": "./src/study/hadith.js",
+      "bytes": 78597,
+      "sha256": "948f4fc593b3de82046339a4f665ec5d661ed9e3a84a4bfac74b58cd653326a9"
+    },
+    {
+      "url": "./src/library/tracker.js",
+      "bytes": 71453,
+      "sha256": "bd08ed426ae527eb378082fcb772b9e888f5881477ae535006d30695ac950ad4"
+    },
+    {
+      "url": "./src/quran/asma-ul-husna.js",
+      "bytes": 26103,
+      "sha256": "b1420af3d4a1ace7a8298f8ca8614bfc1a8bb351d13c1c88f610c3423eda7e49"
+    },
+    {
+      "url": "./src/quran/ayah-audio.js",
+      "bytes": 55789,
+      "sha256": "aca317088e418ff6bb8bbf7c45443c39ff0b51eabdd6f44571cb44c47f90a246"
+    },
+    {
+      "url": "./src/quran/full-player.js",
+      "bytes": 11769,
+      "sha256": "c8cc03a5856f672821565ca872f3be9958c840ea21bc5fe79b2aef93cd253e5a"
+    },
+    {
+      "url": "./src/quran/ayah-cards.js",
+      "bytes": 25945,
+      "sha256": "0f417d2ac5e8a38ff883426a797febfe19b1df37cd4972afbb89a7c268874066"
+    },
+    {
+      "url": "./src/quran/tajweed.js",
+      "bytes": 5083,
+      "sha256": "7e0169087b5a1c2f040389acdb7f8d1ec7f90fe83ef94836fa08357e108147b0"
+    },
+    {
+      "url": "./src/quran/word-by-word.js",
+      "bytes": 11040,
+      "sha256": "aba2c1bd32cd497ccc011cb5a3751fc6e4cde4b83412b9ba7f45a84408d8d3b1"
+    },
+    {
+      "url": "./src/quran/hifz.js",
+      "bytes": 4690,
+      "sha256": "0f9286b08498ac0ca62e480a8883045a2f9a461c5c537a2033d33a9303046574"
+    },
+    {
+      "url": "./src/quran/topics.js",
+      "bytes": 5099,
+      "sha256": "5a7011ea795987cc399cd5d253f14e5ccc80b80674c4fb3d0ee0f6dd51f8d931"
+    },
+    {
+      "url": "./src/quran/dictionary.js",
+      "bytes": 8533,
+      "sha256": "253c8ff4c4db10b74c6093cead88999b1fa7ff990d84ddc7c383c47a73be3668"
+    },
+    {
+      "url": "./src/quran/surah-audio.js",
+      "bytes": 66178,
+      "sha256": "97ac9db229ba9289325a4c4c6a2b437abb7df5ea27d85059161b87b66c19a13c"
+    },
+    {
+      "url": "./src/quran/mushaf.js",
+      "bytes": 90774,
+      "sha256": "5a7644cbdd16ec4ab2e890ea9b773eb57d43aebb2b5c7b48dfc9065527a475e4"
+    },
+    {
+      "url": "./src/prayer-calendar/prayer-times.js",
+      "bytes": 54297,
+      "sha256": "0ab6479198e3d2d7c9d4d8abbe98595a651c801f278f5a967ae44f32c5ac8d6f"
+    },
+    {
+      "url": "./data/prayer-learn-data.js",
+      "bytes": 19303,
+      "sha256": "ae382d5f6f647a39d2e6847c275357d947455eb7724e319eeab8866df4d109d2"
+    },
+    {
+      "url": "./src/prayer-calendar/prayer-learn.js",
+      "bytes": 7407,
+      "sha256": "91d24f2bf4b5afa66ed70e2d0d5edad7d835aa0137ff8ecaf3acb27254bc68a7"
+    },
+    {
+      "url": "./src/prayer-calendar/qibla.js",
+      "bytes": 7404,
+      "sha256": "44fb07ae56f92a1ad19cb475701456abcd34219566e84158ebd0ef597eb96110"
+    },
+    {
+      "url": "./src/prayer-calendar/reminders.js",
+      "bytes": 31356,
+      "sha256": "93afe5a722c0d4d283bd099e270c306193f16fed84e2a91f30048ca3f8a6a8c4"
+    },
+    {
+      "url": "./data/hijri-events-data.js",
+      "bytes": 12552,
+      "sha256": "f7d154b42c05fb8b4fcad23dfee648403b1a747d196b92b050bc901d61be5bf5"
+    },
+    {
+      "url": "./src/prayer-calendar/hijri-calendar.js",
+      "bytes": 15276,
+      "sha256": "15b93d7c51e7711392de45f3b055606a7055abadbf5b41f83c60e14e896e7b9f"
+    },
+    {
+      "url": "./src/prayer-calendar/tasbih.js",
+      "bytes": 7110,
+      "sha256": "bbbe813feffc6ef8043cef76e68615232a94dff904bd2ab7ed21decdcf70d334"
+    },
+    {
+      "url": "./src/prayer-calendar/dua.js",
+      "bytes": 15699,
+      "sha256": "66de60d38477cfe70f877ec2754e30ef41f4590301157365ae8a2f429156462b"
+    },
+    {
+      "url": "./src/library/khatam-planner.js",
+      "bytes": 43276,
+      "sha256": "bed646f314c6650bf9ddcbd1478d3967c98d92e75466919d5b269865f123dd32"
+    },
+    {
+      "url": "./src/home/home.js",
+      "bytes": 36568,
+      "sha256": "9bfb775214f022a0fe9606a15fbf9d624bcb465ad944c2a38b91dfd289d3ee1d"
+    },
+    {
+      "url": "./src/library/my-space.js",
+      "bytes": 35331,
+      "sha256": "21d736475fe84d75410a7b5082b520e32337e9584b255ad9e4cefdba8bab287d"
+    },
+    {
+      "url": "./src/library/saved.js",
+      "bytes": 27424,
+      "sha256": "352363418554e4fd097362d0b66b86fc10ea8164410eea66078592b7646d1692"
+    },
+    {
+      "url": "./src/ui/search.js",
+      "bytes": 2413,
+      "sha256": "a1000607a8d6627c5823ec70f055863102e3db93a0d0fc3545af2b0298fbc818"
+    },
+    {
+      "url": "./src/library/backup-restore.js",
+      "bytes": 34371,
+      "sha256": "be58b8a3417aeb4b88a2343050520daaafbd270049faaf0c51216cc951f3392d"
+    },
+    {
+      "url": "./src/core/pwa.js",
+      "bytes": 54916,
+      "sha256": "5bcaf0843a8780193b4dea7dc63f0c717fa56b6cd417ddfdd9ac3b095f0ae722"
+    },
+    {
+      "url": "./src/library/library.js",
+      "bytes": 76605,
+      "sha256": "a095ae5e4171b5422d285db54465c7c00f99fa8a470f4c610c813f9f0293534b"
+    },
+    {
+      "url": "./src/ui/more-menu.js",
+      "bytes": 76670,
+      "sha256": "66d792e59abe6cbab92c8dd902481fc385cd2f82d577a1185c2308e3bd2237f1"
+    },
+    {
+      "url": "./src/ui/scrollbar.js",
+      "bytes": 919,
+      "sha256": "906cb482f714ab268f9a2a58433ba6e4c36fb376f88c4f655d4474889b02b999"
+    },
+    {
+      "url": "./src/library/cloud-sync.js",
+      "bytes": 28585,
+      "sha256": "b6f5e9cfd74c960080ade23a131ac8919fa31ed08ff1504f66bbb470782c9336"
+    },
+    {
+      "url": "./src/core/app-init.js",
+      "bytes": 1086,
+      "sha256": "cc1a982beca8fa77b787d2b25e96a9c5889ca1b8a7d4ce559bb8639c57580f77"
+    },
+    {
+      "url": "./src/study/doqx.js",
+      "bytes": 104463,
+      "sha256": "066ecf4e36ef685fe711e8e730e197298f40581296e8f8b004a93662992d4fb5"
+    },
+    {
+      "url": "./assets/libs/pdf.min.mjs",
+      "bytes": 474284,
+      "sha256": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440"
+    },
+    {
+      "url": "./assets/libs/pdf.worker.min.mjs",
+      "bytes": 1271915,
+      "sha256": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa"
+    },
+    {
+      "url": "./assets/libs/wasm/jbig2.wasm",
+      "bytes": 103671,
+      "sha256": "466f45c2a61a698152fb5400c27e56ff2ceb73dcb71fde3fc366a502308eaab0"
+    },
+    {
+      "url": "./assets/libs/wasm/openjpeg.wasm",
+      "bytes": 220817,
+      "sha256": "7ea4b2b04613370ad4e9c1162da750cc88b4b176eac0d0c164b3caff23fc0a46"
+    },
+    {
+      "url": "./assets/libs/wasm/qcms_bg.wasm",
+      "bytes": 96589,
+      "sha256": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e"
+    },
+    {
+      "url": "./audio/surah-audio-manifest.json",
+      "bytes": 16424,
+      "sha256": "8fb6481a735e50475c5dab65888944e333f20f8578a1791abcdfe2bc40823301"
+    },
+    {
+      "url": "./assets/images/pattern-arabic.webp",
+      "bytes": 18914,
+      "sha256": "4707e98a3d06f5a9cb3635fd582373ed746adfc57ccd37f84f7f7fed1a51206e"
+    },
+    {
+      "url": "./assets/images/pattern-khatam.webp",
+      "bytes": 12632,
+      "sha256": "391be64c5d48bf0f55676c6ad87979df05d23a2e46e9abcf6cd619bcc1aceb78"
+    },
+    {
+      "url": "./assets/images/pattern-irani.webp",
+      "bytes": 69930,
+      "sha256": "b5065d29c83a566d07fa5afba6ec85ac02ccb18aac0a61f759803f93f61b356e"
+    },
+    {
+      "url": "./assets/images/pattern-jamdani.webp",
+      "bytes": 18038,
+      "sha256": "85a6e31c625ca02ebf98bbf56c430b7766de05608c4382ba1bece062dd4ccd99"
+    },
+    {
+      "url": "./assets/images/pattern-mughal.webp",
+      "bytes": 64042,
+      "sha256": "3709135b93898faadfc4ae5087b7901d14f559951d6a44eb1077619fcc9493cd"
+    },
+    {
+      "url": "./assets/images/pattern-art-deco.webp",
+      "bytes": 66842,
+      "sha256": "d3e39819bf490a595f8a22d944c9cd8d079d27cedc8a29c580351054e216d641"
+    },
+    {
+      "url": "./assets/images/pattern-siriyan.webp",
+      "bytes": 49288,
+      "sha256": "f1fd838963efe0d2116da5d86a8a182d592401f4e2faaf29116b48b86760eadb"
+    },
+    {
+      "url": "./assets/images/pattern-turkey.webp",
+      "bytes": 71178,
+      "sha256": "4ba46883c2b34e200a4c5f1589e7b5d3a458904dbf79a57150ebb081281169aa"
+    },
+    {
+      "url": "./assets/images/pattern-palestine.webp",
+      "bytes": 33526,
+      "sha256": "d191391d04f4edf479946b7c9ef94d46ce60988b85bc287e66d4367c4033e066"
+    },
+    {
+      "url": "./assets/images/mushaf-madina-plain.svg",
+      "bytes": 5086,
+      "sha256": "58e99a2b1dbdf64944c08881a7f940ab29668eaeb0e160972e708b76ba2fa95e"
+    },
+    {
+      "url": "./assets/images/mushaf-madina-rosette.svg",
+      "bytes": 6030,
+      "sha256": "77755f2cd47127947ee80b214f71ecf5e3d6aba76101f85296db031c019b4fea"
+    },
+    {
+      "url": "./data/districts/dhaka_lalbagh_fort.webp",
+      "bytes": 67376,
+      "sha256": "6773482f8fc8e994668eac7fa5393bee60ecddb831f857be86e807059b49ac17"
+    },
+    {
+      "url": "./data/districts/chattogram_port.webp",
+      "bytes": 67304,
+      "sha256": "3fd64fb347442bc7728f8a1a5cd0cadf7d15d5e2b11eb3c4666552dbc39f6316"
+    },
+    {
+      "url": "./data/districts/rajshahi_puthia_temple_mango_silk.webp",
+      "bytes": 52284,
+      "sha256": "cbdbe46e6ce6ac26e01c3815cf463f54f020c63755e52cc23b757fcd24ac74b8"
+    },
+    {
+      "url": "./data/districts/khulna_sundarbans.webp",
+      "bytes": 64518,
+      "sha256": "fc25d25b347766adad171d10cf93601cb6c80ff994b3a1ed246a8a82fadc649c"
+    },
+    {
+      "url": "./data/districts/barishal.webp",
+      "bytes": 108760,
+      "sha256": "ee4834b0e6760cb01711fc37ecd2d0fbc15ad99164c4763c74a2a509d2c04f21"
+    },
+    {
+      "url": "./data/districts/sylhet.webp",
+      "bytes": 84954,
+      "sha256": "c623bc97d960199b1189265de3526fe93153c6b25dabdd0e85c37f0e3ec2e3da"
+    },
+    {
+      "url": "./data/districts/rangpur.webp",
+      "bytes": 70226,
+      "sha256": "583736a65e58a1581a0f11055dfc44fa21e3a57a17caad8a62bbfd51c6abeb69"
+    },
+    {
+      "url": "./data/districts/mymensingh.webp",
+      "bytes": 71574,
+      "sha256": "670513715f1ec4cd6b017d3df2a994004428c4d6988efb28b4e6f6aa0b44ce91"
+    },
+    {
+      "url": "./assets/icons/icon-maskable-192x192.png",
+      "bytes": 34301,
+      "sha256": "4791106f284e7ed33cdc8aa072cdc72813593d83789265be8f0cb0edb2405002"
+    }
+  ]
+}

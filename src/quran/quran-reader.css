@@ -568,75 +568,36 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   color: var(--qx-main-color);
 }
 
-#quranFeatureControls .qx-fc-extra {
-  flex: 0 0 auto;
-  width: 42px;
-  min-width: 42px;
-  padding: 0;
-}
-
-/* With auto scroll on, the control panel joins the same footer row, left of the auto scroll button */
+/* Speed pill in the footer row, shown while auto scroll is on */
 #quranFeatureControls .qx-auto-scroll-float {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 4px;
-  height: 42px;
-  padding: 3px;
-  border: 1px solid var(--qx-border);
-  border-radius: 14px;
-  background: var(--qx-card-bg);
-}
-
-#quranFeatureControls .qx-auto-scroll-float[hidden] {
   display: none;
-}
-
-#quranFeatureControls .qx-auto-scroll-float > button {
   flex: 0 0 auto;
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  min-height: 34px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--qx-tile-bg);
-  color: var(--qx-text-color);
-}
-
-#quranFeatureControls .qx-auto-scroll-float #qxAutoScrollFloatToggle {
-  background: var(--qx-main-color);
-  color: var(--qx-on-main);
-}
-
-#quranFeatureControls .qx-auto-scroll-float .qx-auto-scroll-speed {
-  display: inline-flex;
   align-items: center;
-  flex: 0 0 auto;
-  gap: 0;
-  height: 34px;
+  height: 42px;
   padding: 0 2px;
   border: 1px solid var(--qx-border);
-  border-radius: 12px;
-  background: var(--qx-tile-bg);
+  border-radius: 999px;
 }
 
-#quranFeatureControls .qx-auto-scroll-float .qx-auto-scroll-speed button {
-  flex: 0 0 auto;
-  width: 26px;
-  min-width: 26px;
-  height: 30px;
-  min-height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
+#quranFeatureControls .qx-auto-scroll-float.is-shown {
+  display: flex;
+}
+
+#quranFeatureControls .qx-auto-scroll-speed {
+  display: inline-flex;
+  align-items: center;
+}
+
+#quranFeatureControls .qx-auto-scroll-float button {
+  width: 36px;
+  height: 38px;
+  min-height: 38px;
   background: transparent;
-  color: var(--qx-text-color);
+  color: var(--qx-main-color);
 }
 
-#quranFeatureControls .qx-auto-scroll-float .qx-auto-scroll-speed output {
-  min-width: 34px;
+#quranFeatureControls .qx-auto-scroll-speed output {
+  min-width: 36px;
   color: var(--qx-text-color);
   font-size: var(--qx-fs-sm);
   font-weight: 700;
@@ -644,17 +605,23 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   font-variant-numeric: tabular-nums;
 }
 
-/* While the panel is open, other buttons show icons only and extra buttons are hidden to save space */
-#quranFeatureControls.is-panel-open > button {
-  padding: 0 6px;
+#quranFeatureControls .qx-fc-extra {
+  width: 42px;
+  min-width: 42px;
 }
 
-#quranFeatureControls.is-panel-open > button > span:not(.ms) {
-  display: none;
-}
+@media (max-width: 359px) {
+  #quranFeatureControls {
+    gap: 3px;
+  }
 
-#quranFeatureControls.is-panel-open > .qx-fc-extra {
-  display: none;
+  #quranFeatureControls .qx-auto-scroll-float button {
+    width: 30px;
+  }
+
+  #quranFeatureControls .qx-auto-scroll-speed output {
+    min-width: 30px;
+  }
 }
 
 #quranFeatureControls button:disabled {
@@ -1192,50 +1159,7 @@ body.inside-page .ayah .icon-btn:focus-visible, body.inside-page .ayah .star:foc
   white-space: nowrap;
 }
 
-/* Quick toggles (Tajweed, Word-by-Word, Hifz) between the surah count and the grid/list buttons */
-.qx-quick-toggles {
-  display: flex;
-  gap: 6px;
-  margin-inline: auto;
-}
-
-.qx-quick-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius);
-  background: var(--qx-card-bg);
-  color: var(--qx-meta-color);
-  font: inherit;
-  cursor: pointer;
-}
-
-.qx-quick-btn .ms {
-  font-size: var(--qx-fs-lg);
-}
-
-.qx-quick-btn > span:not(.ms) {
-  display: none;
-}
-
-.qx-quick-btn.on {
-  background: var(--qx-main-color);
-  border-color: var(--qx-main-color);
-  color: var(--qx-on-main);
-}
-
-@media (min-width: 600px) {
-  .qx-quick-btn > span:not(.ms) {
-    display: inline;
-  }
-}
-
-/* The grid menu keeps these three only while a surah is open; the surah list has its own row */
+/* The grid menu keeps these three only while a surah is open; otherwise use Quran settings */
 body:not(.reader-active) #gQuick > :is(#tajweedToggle, #wwToggle, #hifzToggle) {
   display: none;
 }
@@ -1546,7 +1470,8 @@ html:not([data-theme="dark"]):not([data-hc]) .surah-meta .surah-ayah-count {
   left: auto;
   right: 12px;
   bottom: calc(12px + env(safe-area-inset-bottom));
-  z-index: 1002;
+  /* Below every sheet, including Khatam statistics (30) */
+  z-index: 25;
   transform: none;
   transition: bottom .25s ease, right .25s ease;
 }
@@ -2319,6 +2244,10 @@ body.qx-audio-open .qx-fa-bar{display:none}
   border-radius:var(--qx-radius-pill);
   background:var(--qx-surface);
   scrollbar-width:thin;
+}
+/* No empty track while the page is still loading */
+#tabs:empty {
+  display:none;
 }
 #tabs button {
   flex:1 0 auto;

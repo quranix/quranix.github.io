@@ -70,6 +70,8 @@
   function closePopup(){ overlay.classList.remove('open'); box.innerHTML=''; box.classList.remove('wide','wide-fixed','qx-global-search','qx-quran-search'); box.removeAttribute('role'); box.removeAttribute('aria-modal'); box.removeAttribute('aria-label'); }
   window.closeGridPopup=closePopup;
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && overlay.classList.contains('open')) closePopup(); });
+  // Menu and search open the full page; the 'pwa' popup stays for install help.
+  function openAppPage(){ closeDropdown(); closePopup(); setMode('appinfo'); }
   function openPopup(type){
     if(type==='settings'){ closeDropdown(); closePopup(); openSettingsModal(); return; }
     if(type==='help' || type.indexOf('backup')===0){ closeDropdown(); closePopup(); openSettingsModal(type); return; }
@@ -102,7 +104,7 @@
     else if(type==='asma'){ if(typeof setMode==='function') setMode('asma'); }
     else if(type==='tracker'){ if(typeof setMode==='function') setMode('tracker'); }
   }
-  dd.querySelectorAll('[data-popup]').forEach(function(btn){ btn.onclick=function(e){ e.stopPropagation(); openPopup(btn.dataset.popup); }; });
+  dd.querySelectorAll('[data-popup]').forEach(function(btn){ btn.onclick=function(e){ e.stopPropagation(); if(btn.dataset.popup==='pwa') openAppPage(); else openPopup(btn.dataset.popup); }; });
   window.openGridPopup=openPopup;
   function head(title){ return '<div class="pp-header"><h3>'+title+'</h3><button type="button" class="pp-close" aria-label="বন্ধ করুন" onclick="document.getElementById(\'gridPopupOverlay\').classList.remove(\'open\')">{{close}}</button></div>'; }
   function renderPwaPopup(){
@@ -351,6 +353,42 @@
     if(!q) return false;
     return fields.some(function(v){ return normalizeQuranSearch(v).includes(q); });
   }
+  // Bangladesh places as {key, title, detail, loc}; keys are "div|district|thana"
+  function searchPlaces(){
+    var out=[];
+    if(typeof BD_DISTRICTS==='undefined' || typeof CITIES==='undefined') return out;
+    var thanas=typeof BD_THANAS!=='undefined'?BD_THANAS:{};
+    Object.keys(BD_DISTRICTS).forEach(function(div){
+      var c=CITIES.find(function(x){return x[0]===div;});
+      if(c) out.push({key:div+'||',name:div,title:div+' বিভাগ',detail:'বিভাগীয় সদর',loc:{n:c[0],lat:c[1],lng:c[2],div:div}});
+    });
+    Object.keys(BD_DISTRICTS).forEach(function(div){
+      BD_DISTRICTS[div].forEach(function(d){
+        out.push({key:div+'|'+d[0]+'|',name:d[0],title:d[0]+' জেলা',detail:div+' বিভাগ',loc:{n:d[0],lat:d[1],lng:d[2],div:div,dist:d[0]}});
+      });
+    });
+    Object.keys(BD_DISTRICTS).forEach(function(div){
+      BD_DISTRICTS[div].forEach(function(d){
+        (thanas[d[0]]||[]).forEach(function(t){
+          out.push({key:div+'|'+d[0]+'|'+t[0],name:t[0],title:t[0]+' থানা/উপজেলা',detail:d[0]+' জেলা · '+div+' বিভাগ',loc:{n:t[0],lat:t[1],lng:t[2],div:div,dist:d[0],thana:t[0]}});
+        });
+      });
+    });
+    return out;
+  }
+  // Ask first: the saved location drives prayer times and notifications
+  function confirmSearchPlace(key){
+    var place=searchPlaces().find(function(p){return p.key===key;});
+    if(!place || typeof qxConfirm!=='function') return;
+    qxConfirm('নামাজের লোকেশন '+place.title+' করবেন?','লোকেশন বদলান',function(){
+      loc=Object.assign({},place.loc); lsSet('loc',loc);
+      if(typeof alertCfg!=='undefined' && alertCfg.enabled && typeof window.qxSyncPrayerNotifications==='function') window.qxSyncPrayerNotifications();
+      if(typeof window.qxSyncReminderNotifications==='function') window.qxSyncReminderNotifications();
+      prayerSubTab='times';
+      if(typeof setMode==='function') setMode('prayer');
+      window.scrollTo(0,0);
+    },'');
+  }
   function buildGlobalSearchResults(query, hre){
     var groups=[];
     function addGroup(label, rows){
@@ -445,6 +483,36 @@
     }
     addGroup('কালিমা',rows.slice(0,6));
 
+    // Bangladesh places for prayer times
+    rows=[];
+    searchPlaces().forEach(function(p){
+      if(rows.length<8 && globalSearchMatch(query,[p.name])) rows.push(row('place',p.key,p.title,p.detail));
+    });
+    addGroup('এলাকা · নামাজের সময়',rows);
+
+    // Prayer learning chapters
+    rows=[];
+    if(typeof NAMAZ_NABVI_DATA!=='undefined' && Array.isArray(NAMAZ_NABVI_DATA)){
+      NAMAZ_NABVI_DATA.forEach(function(c){
+        var fields=[c.title,c.subtitle,c.ar,c.bn_meaning,c.hadith&&c.hadith.text].concat(c.topics||[],c.content||[]);
+        if(!globalSearchMatch(query,fields)) return;
+        var hit=(c.content||[]).find(function(p){ return globalSearchMatch(query,[p]); });
+        rows.push(row('learn',c.id,c.title,hit||c.subtitle||''));
+      });
+    }
+    addGroup('নামাজ শিক্ষা',rows.slice(0,6));
+
+    // Saved Library files (name and type only; notes and reading data stay out)
+    rows=[];
+    if(typeof window.qxLibraryExport==='function'){
+      (window.qxLibraryExport().list||[]).forEach(function(f){
+        if(!f || !f.id) return;
+        var kind=f.kind==='audio'?'অডিও':String(f.kind||'').toUpperCase();
+        if(globalSearchMatch(query,[f.name,kind])) rows.push(row('library',f.id,f.name||'অজানা ফাইল',kind+' · লাইব্রেরি'));
+      });
+    }
+    addGroup('লাইব্রেরির ফাইল',rows.slice(0,6));
+
     // More-menu features and readable pages (titles/descriptions only; no personal Tracker records)
     var features=[
       ['khatam','খতম প্ল্যান','পড়ার পরিকল্পনা'],
@@ -461,7 +529,15 @@
       ['pwa','Quranix অ্যাপ','ইনস্টল ও অ্যাপ ব্যবহার'],
       ['help','Help Center','ব্যবহার নির্দেশিকা'],
       ['share','শেয়ার','Quranix অন্যদের জানান'],
-      ['donate','সহযোগিতা করুন','Quranix-কে সহায়তা']
+      ['donate','সহযোগিতা করুন','Quranix-কে সহায়তা'],
+      ['hijri','হিজরি ক্যালেন্ডার','আরবি তারিখ ও মাস'],
+      ['set-font','ফন্ট পরিবর্তন','সেটিংস · আরবি ও বাংলা ফন্ট'],
+      ['set-translation','অনুবাদ পরিবর্তন','সেটিংস · অনুবাদ নির্বাচন'],
+      ['set-tafsir','তাফসির নির্বাচন','সেটিংস · তাফসির'],
+      ['set-audio','অডিও পরিবর্তন','সেটিংস · তেলাওয়াতকারী নির্বাচন'],
+      ['set-appearance','রং ও থিম','সেটিংস · ডিসপ্লে মোড'],
+      ['set-backup-local','লোকাল ব্যাকআপ','সেটিংস · ব্যাকআপ ও রিস্টোর'],
+      ['set-backup-cloud','Cloud Sync','সেটিংস · ক্লাউড ব্যাকআপ']
     ];
     rows=[];
     features.forEach(function(f){
@@ -473,7 +549,7 @@
         if(globalSearchMatch(query,[s.title,s.sub])) rows.push(row('feature',k,s.title,s.sub||'Quranix বিভাগ'));
       });
     }
-    addGroup('অন্যান্য ফিচার ও পেজ',rows.slice(0,8));
+    addGroup('অন্যান্য ফিচার ও পেজ',rows.slice(0,12));
     return groups.join('');
   }
   function activateGlobalSearchResult(el){
@@ -523,9 +599,25 @@
       var topic=typeof QX_TOPICS!=='undefined'?QX_TOPICS[Number(key)]:null;
       if(topic&&topic.ayahs&&topic.ayahs[0]&&typeof openSurah==='function') openSurah(topic.ayahs[0][0],0,topic.ayahs[0][1]);
       else if(typeof setMode==='function'){ tab='topic'; setMode('quran'); }
+    } else if(type==='place'){
+      confirmSearchPlace(key);
+    } else if(type==='learn'){
+      // Set the target first so the prayer page opens on this chapter
+      prayerSubTab='learn';
+      window.qxNamazChapter=key;
+      if(typeof setMode==='function') setMode('prayer');
+      window.scrollTo(0,0);
+    } else if(type==='library'){
+      // Enter the Library first so Back from the reader lands there
+      if(typeof setMode==='function') setMode('library');
+      if(typeof window.qxOpenLibraryFile==='function') window.qxOpenLibraryFile(key);
     } else if(type==='feature'){
-      if(key==='khatam'&&typeof window.renderKhatamPopup==='function') window.renderKhatamPopup();
-      else if(['downloads','backup','settings','pwa','help','share'].indexOf(key)!==-1 && typeof window.openGridPopup==='function') window.openGridPopup(key);
+      var setKey=key.indexOf('set-')===0?key.slice(4):'';
+      if(['font','translation','appearance'].indexOf(setKey)!==-1){ if(typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup(setKey); }
+      else if(setKey){ if(typeof openSettingsModal==='function') openSettingsModal(setKey); }
+      else if(key==='khatam'&&typeof window.renderKhatamPopup==='function') window.renderKhatamPopup();
+      else if(key==='pwa'){ if(window.closeGridPopup) window.closeGridPopup(); if(typeof setMode==='function') setMode('appinfo'); }
+      else if(['downloads','backup','settings','help','share'].indexOf(key)!==-1 && typeof window.openGridPopup==='function') window.openGridPopup(key);
       else if(key==='donate' && typeof window.qxOpenDonate==='function') window.qxOpenDonate();
       else if(key==='donate'){ /* Do nothing when the support page is missing; setMode('donate') must not be called */ }
       else if(typeof setMode==='function') setMode(key);
@@ -667,7 +759,7 @@
       else if(el.dataset.ayah && typeof openSurah==='function'){ var parts=el.dataset.ayah.split(':'); openSurah(parseInt(parts[0],10),0,parseInt(parts[1],10)); }
     }
     makeSearchResultsKeyboardAccessible(resEl,activateWordResult);
-    resEl.querySelectorAll('[data-surah],[data-ayah]').forEach(function(el){ el.onclick=function(){ activateWordResult(el); }; });
+    resEl.querySelectorAll('[data-surah],[data-ayah],[data-global]').forEach(function(el){ el.onclick=function(){ activateWordResult(el); }; });
     // Also sync home list filtering
     if(qEl && mode==='quran'){ qEl.value=word; }
   }
@@ -874,11 +966,6 @@
 
     // ---- NEW MENU ITEMS: toast / share / about / help ----
   function toast(m){ if(typeof showToast==='function') showToast(m); }
-  function shareUrl(){
-    var u=location.href.split('#')[0];
-    var local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    return (/^https?:\/\//.test(u) && !local) ? u : 'https://quranix.github.io/';
-  }
   function fallbackCopy(text,done){
     var ta=document.createElement('textarea');
     ta.value=text; ta.setAttribute('readonly','');
@@ -889,17 +976,18 @@
     if(ok) done(); else toast('লিংক কপি করা যায়নি: '+text);
   }
   function shareApp(){
-    var data={ title:'Quranix | বাংলা কুরআন', text:'Quranix: বাংলা অনুবাদসহ কুরআন পড়ার অ্যাপ।', url:shareUrl() };
+    var data={ title:'Quranix | বাংলা কুরআন', text:'Quranix | বাংলা কুরআন\nঅনুবাদ • তাফসির • হাদিস • নামাজের সময় • দোয়া', url:'https://quranix.github.io/' };
+    var full=data.text+'\n'+data.url;
     var capPlugins = window.Capacitor && window.Capacitor.Plugins;
     if(capPlugins && capPlugins.Share && typeof capPlugins.Share.share === "function"){
       capPlugins.Share.share({ title:data.title, text:data.text, url:data.url, dialogTitle:"Quranix শেয়ার করুন" }).catch(function(){});
       return;
     }
     if(navigator.share){ navigator.share(data).catch(function(){}); return; }
-    var done=function(){ toast('লিংক কপি হয়েছে'); };
+    var done=function(){ toast('লেখা কপি হয়েছে'); };
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(data.url).then(done,function(){ fallbackCopy(data.url,done); });
-    } else fallbackCopy(data.url,done);
+      navigator.clipboard.writeText(full).then(done,function(){ fallbackCopy(full,done); });
+    } else fallbackCopy(full,done);
   }
   function renderAboutPopup(){
     box.innerHTML=head('{{info}} Quranix সম্পর্কে')

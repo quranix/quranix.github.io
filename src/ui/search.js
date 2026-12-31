@@ -39,7 +39,7 @@
 })();
 /* [SEARCH-HISTORY] end */
 /* ===========================================================================
- * [UNIFIED-SEARCH-ENHANCE] start - Bangla/Arabic/English normalization + history UI hooks
+ * [UNIFIED-SEARCH-ENHANCE] start - Bangla/Arabic/English normalization
  * =========================================================================== */
 (function(){
   function normalizeUnified(text){
@@ -54,24 +54,5 @@
     return s;
   }
   window.qxNormalizeUnified = normalizeUnified;
-  function patchSearch(){
-    try{
-      if(typeof doWordSearch==="function" && !doWordSearch._qxHistoryPatched){
-        const orig = doWordSearch;
-        const wrapped = function(q){
-          const res = orig.apply(this, arguments);
-          try{
-            const qq = String(q||"").trim();
-            if(qq.length>=2 && window.qxSearchHistory) window.qxSearchHistory.pushHistory(qq);
-          }catch(e){}
-          return res;
-        };
-        wrapped._qxHistoryPatched=true;
-        window.doWordSearch=wrapped;
-      }
-    }catch(e){}
-  }
-  setTimeout(patchSearch, 800);
-  document.addEventListener("DOMContentLoaded", ()=>setTimeout(patchSearch, 1200));
 })();
 /* [UNIFIED-SEARCH-ENHANCE] end */

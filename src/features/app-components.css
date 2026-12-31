@@ -24,6 +24,7 @@
 .trk2-card-h h3 { margin:0; flex:1; font-size:var(--qx-fs-md); font-weight:800; }
 .trk2-card-ico { color:var(--qx-main-color); display:inline-flex; }
 .trk2-cnt { font-size:var(--qx-fs-sm); color:var(--qx-meta-color); font-variant-numeric:tabular-nums; }
+.trk2-goal-btn { width:100%; margin-top:8px; padding:9px 12px; border:1px solid var(--qx-border); border-radius:999px; background:transparent; color:var(--qx-main-color); font:inherit; font-size:var(--qx-fs-sm); cursor:pointer; }
 .trk2-card-sub { font-size:var(--qx-fs-xs); color:var(--qx-meta-color); margin:0 0 6px; }
 .trk2-roza { border-color:color-mix(in srgb, var(--qx-main-color) 35%, var(--qx-border)); background:color-mix(in srgb, var(--qx-main-color) 6%, var(--qx-card-bg)); }
 .trk2-roza-btn { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:56px; margin:8px 0; padding:10px 14px; border:1.5px solid var(--qx-border); border-radius:14px; background:var(--qx-card-bg); color:var(--qx-text-color); font:inherit; font-weight:700; text-align:left; cursor:pointer; }
@@ -71,7 +72,7 @@
 @media (prefers-reduced-motion:reduce) { .trk2-chk, .trk2-prog i { transition:none; } }
 .trk2-stats3 { grid-template-columns:repeat(3,1fr); }
 .trk2-sheet { max-height:75vh; overflow-y:auto; padding-bottom:8px; }
-.trk2-heatgrid { display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin-bottom:6px; }
+.trk2-heatgrid { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; margin-bottom:6px; }
 .trk2-heat { aspect-ratio:1; display:grid; place-items:center; border-radius:6px; font-size:var(--qx-fs-xs); font-variant-numeric:tabular-nums; color:var(--qx-text-color); background:color-mix(in srgb, var(--qx-main-color) calc(var(--a) * 100%), var(--qx-border)); }
 .trk2-heat[style*="--a:1"] { color:var(--qx-on-main); }
 .trk2-heat.today { outline:2px solid var(--qx-main-color); outline-offset:1px; }
@@ -331,10 +332,10 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 .qx-flash-answers .qx-flash-hard { margin:0; color:color-mix(in srgb,#ef4444 80%,var(--qx-text-color)); }
 .qx-flash-answers .qx-flash-ok { margin:0; color:color-mix(in srgb,#22c55e 65%,var(--qx-text-color)); }
 .qx-flash-answers[hidden], .qx-flash-card > [hidden] { display:none; }
-.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(:has(.qx-quick-toggles)) {
+.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(.qx-heading-split) {
   justify-content:flex-start; gap:12px;
 }
-.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(:has(.qx-quick-toggles)) .qx-view-toggle { margin-left:0; }
+.surah-list-heading:not(:has(.qx-search)):not(:has(.qx-topic-sort)):not(.qx-heading-split) .qx-view-toggle { margin-left:0; }
 
 /* Page hero */
 .qx-page-hero{position:relative;isolation:isolate;overflow:hidden;grid-column:1/-1;box-sizing:border-box;margin:0 0 14px;padding:18px;border-radius:20px;background:var(--qx-main-soft);color:var(--qx-main-color);}
@@ -347,11 +348,6 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 .qx-page-hero-learn{--qx-hero-pattern:url("../../assets/images/pattern-mughal.webp");--qx-pat-alpha:.11;}
 .qx-page-hero-qibla{--qx-hero-pattern:url("../../assets/images/pattern-mughal.webp");--qx-pat-alpha:.11;}
 .qx-page-hero-themes{--qx-hero-pattern:url("../../assets/images/pattern-arabic.webp");}
-.qx-hero-banner{grid-column:1/-1;width:100%;max-width:720px;margin:0 auto 14px;}
-.qx-hero-banner-img{display:block;width:100%;height:auto;border-radius:20px;background:var(--qx-main-soft);}
-.qx-hero-banner-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;color:var(--qx-main-color);}
-.qx-hero-banner-foot .qx-page-hero-sub{flex:1 1 180px;margin:0;}
-.qx-hero-banner-foot .qx-page-hero-btn{margin:0;min-height:44px;}
 .qx-page-hero-title{display:flex;align-items:center;gap:8px;margin:0;font-size:24px;line-height:1.4;}
 .qx-page-hero-sub{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere;}
 .qx-page-hero-btn{margin-top:12px;padding:8px 18px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer;}

@@ -186,7 +186,6 @@
     pageMode="player";
     if(window.qxNav && !pageAlreadyOpen) qxNav.subBack=null;
     showOther("বাংলা কুরআন");
-    app.appendChild(qxPageHero("audio", "", "বাংলা কুরআন"));
     const page = document.createElement("section");
     page.className = "qx-full-audio-page";
     page.innerHTML = `
@@ -418,7 +417,9 @@
             if (!navigator.onLine) throw new Error("ডাউনলোড করতে ইন্টারনেট সংযোগ প্রয়োজন");
             if (typeof window.qxNetworkAllowed === "function") {
               // The Download Manager applies the Wi-Fi / mobile data / ask-every-time setting and shows its own messages.
-              if (!(await window.qxNetworkAllowed())) { const handled = new Error(""); handled.qxHandled = true; throw handled; }
+              const files = await window.qxSurahAudioDownloads.manifest();
+              const file = files.find(item => Number(item.number) === Number(s.number));
+              if (!(await window.qxNetworkAllowed({ bytes: file && file.bytes }))) { const handled = new Error(""); handled.qxHandled = true; throw handled; }
             } else {
               let downloadSettings = {};
               try { downloadSettings = JSON.parse(localStorage.getItem("quranix_dm_settings") || "{}"); } catch(e) {}

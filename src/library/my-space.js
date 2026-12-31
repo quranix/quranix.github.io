@@ -30,7 +30,7 @@ function renderMySpace(){
       items: [
         { id:"flashcards", icon:"style", title:"ফ্ল্যাশকার্ড ও রিভিশন", sub:"শব্দার্থ ও হিফজ পুনরালোচনা", action:function(){ if(window.qxMySpaceOpen) window.qxMySpaceOpen("flashcards"); } },
         { id:"tracker", icon:"bar_chart", title:"আমল ট্র্যাকার", sub:"প্রতিদিনের অগ্রগতি ও হিসাব", action:function(){ setMode("tracker"); } },
-        { id:"khatam", icon:"q_khatam", title:"খতম প্ল্যান", sub:"কুরআন পড়ার পরিকল্পনা", action:function(){ if(typeof window.renderKhatamPopup === "function") window.renderKhatamPopup(); } }
+        { id:"khatam", icon:"q_khatam", title:"খতম প্ল্যান", sub:"কুরআন পড়ার পরিকল্পনা", action:function(){ if(typeof window.qxOpenKhatamPage === "function") window.qxOpenKhatamPage(); } }
       ]
     }
   ];
@@ -578,6 +578,7 @@ function qxAppInstallCard(){
   if(installed) status.appendChild(mk("span", "", "✓ এই ডিভাইসে ইনস্টলড"));
   if(native || (navigator.serviceWorker && navigator.serviceWorker.controller)) status.appendChild(mk("span", "", "অফলাইন সক্রিয়"));
   const version = mk("span", "qx-appcard-version");
+  version.onclick = function(){ if(window.qxTapVersion) window.qxTapVersion(); };
   status.appendChild(version);
   fetch("./update.json").then(function(r){ return r.json(); }).then(function(d){
     if(d.app_version) version.textContent = "v" + d.app_version;
@@ -604,12 +605,9 @@ function renderAppInfo(){
   }));
   // Same-window navigation works in both the PWA and the Android WebView.
   list.appendChild(qxRow("info", "গোপনীয়তা নীতি", "আপনার ডেটা কীভাবে থাকে", function(){ window.location.href = "./privacy.html"; }));
-  list.appendChild(qxRow("system_update", "অ্যাপ আপডেট", "নতুন ভার্সন আছে কিনা দেখুন", popup("app-update")));
-  list.appendChild(qxRow("tune", "সেটিংস", "থিম, ফন্ট ও অন্যান্য", function(e){
-    // The menu closes on outside clicks, so this click must not reach the document.
-    if(e) e.stopPropagation();
-    popup("settings")();
-  }));
+  // Only the Android app has its own update system.
+  if(window.qxIsAndroidApp && window.qxIsAndroidApp())
+    list.appendChild(qxRow("system_update", "অ্যাপ আপডেট", "নতুন ভার্সন আছে কিনা দেখুন", popup("app-update")));
   app.appendChild(list);
   app.appendChild(mk("p", "qx-pf-hint", "Quranix সম্পূর্ণ ফ্রি ও ওপেন সোর্স (GPL-3.0)।"));
 }

@@ -283,9 +283,8 @@ function qxBuildAppearancePanel(container) {
   container.appendChild(displayModeSec);
 
   // 1B. Theme selection (local presets + theme catalog)
-  const themeSec = qxAccSection("রং ও থিম", "palette", "অ্যাপের রং ও থিম বদলান");
+  const themeSec = mk("div", "set-sec qx-settings-card");
   const themeGrid = mk("div", "qx-settings-theme-grid");
-  themeSec.appendChild(qxPageHero("themes", "palette", "রং ও থিম", "পছন্দের রঙ বেছে নিন"));
   themeSec.appendChild(themeGrid);
   // All themes come from themes.json; only the currently visible themes are shown here.
   const qxThemeApply = (theme, silent) => window.qxThemeApply(theme, silent);
@@ -399,7 +398,8 @@ function qxOpenSettingsPopup(kind) {
   box.innerHTML = "";
   box.classList.remove("wide", "wide-fixed");
   const header = mk("div", "pp-header");
-  header.appendChild(mk("h3", null, titles[kind] || titles.content));
+  const tafsirSheet = kind === "quran" && !!document.querySelector("#app .qx-tfp");
+  header.appendChild(mk("h3", null, tafsirSheet ? "তাফসির সেটিংস" : (titles[kind] || titles.content)));
   const x = mk("button", "pp-close", "{{close}}"); x.type = "button"; x.setAttribute("aria-label", "বন্ধ করুন");
   header.appendChild(x);
   box.appendChild(header);
@@ -418,24 +418,16 @@ function qxOpenSettingsPopup(kind) {
     return;
   }
   if (kind === "quran") {
-    const tafsirPage = !!document.querySelector("#app .qx-tfp");
-    if (tafsirPage) {
-      const fontLinks = mk("div", "qx-settings-links");
+    if (tafsirSheet) {
       const fontRow = qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); });
-      fontRow.classList.add("qx-settings-card");
-      fontLinks.appendChild(fontRow);
-      section.appendChild(fontLinks);
-
-      if (window.QX_TAFSIR && typeof window.QX_TAFSIR.appendSettings === "function") {
-        window.QX_TAFSIR.appendSettings(section);
-      }
+      let tafsirWakeRow = null;
 
       // Screen Wake Lock: keep the screen awake while reading tafsir.
       if (window.qxWakeLock) {
         const wakeSupported = window.qxWakeLock.supported();
-        const wakeRow = mk("label", "set-row qx-settings-card qx-wake-card");
+        const wakeRow = mk("label", "set-row qx-tfs-row");
         const wakeLab = mk("span", "set-label", "স্ক্রিন জাগ্রত রাখুন");
-        wakeLab.appendChild(mk("small", "qx-g-hint", wakeSupported ? "তাফসির পড়ার সময় স্ক্রিন বন্ধ হওয়া ঠেকায়; ব্যাটারি বেশি খরচ হতে পারে" : "এই ব্রাউজারে স্ক্রিন জাগ্রত রাখার সুবিধা সমর্থিত নয়"));
+        if (!wakeSupported) wakeLab.appendChild(mk("small", "qx-g-hint", "এই ব্রাউজারে স্ক্রিন জাগ্রত রাখার সুবিধা সমর্থিত নয়"));
         const wakeSwitch = document.createElement("input");
         wakeSwitch.type = "checkbox";
         wakeSwitch.className = "set-switch";
@@ -453,7 +445,10 @@ function qxOpenSettingsPopup(kind) {
         wakeRow.appendChild(qxSetIco("wb_sunny"));
         wakeRow.appendChild(wakeLab);
         wakeRow.appendChild(wakeSwitch);
-        section.appendChild(wakeRow);
+        tafsirWakeRow = wakeRow;
+      }
+      if (window.QX_TAFSIR && typeof window.QX_TAFSIR.appendSettings === "function") {
+        window.QX_TAFSIR.appendSettings(section, { fontRow: fontRow, wakeRow: tafsirWakeRow });
       }
     } else {
       const readingLinks = mk("div", "qx-settings-links");
@@ -463,6 +458,21 @@ function qxOpenSettingsPopup(kind) {
         qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); })
       ].forEach(function(row){ row.classList.add("qx-settings-card"); readingLinks.appendChild(row); });
       section.appendChild(readingLinks);
+
+      // Reading toggles: each switch drives the real button in #gQuick
+      [["tajweedToggle", "palette", "তাজভিদ কালার"], ["wwToggle", "abc", "শব্দে শব্দে"], ["hifzToggle", "psychology", "হিফজ"]].forEach(function(item){
+        const src = document.getElementById(item[0]);
+        if (!src) return;
+        const row = mk("label", "set-row qx-settings-card");
+        const sw = document.createElement("input");
+        sw.type = "checkbox";
+        sw.className = "set-switch";
+        sw.checked = src.classList.contains("on");
+        sw.setAttribute("aria-label", item[2]);
+        sw.onchange = function(){ src.click(); setTimeout(function(){ sw.checked = src.classList.contains("on"); }, 60); };
+        row.append(qxSetIco(item[1]), mk("span", "set-label", item[2]), sw);
+        section.appendChild(row);
+      });
 
       // Screen Wake Lock: preference can be enabled here and is held only inside a reader.
       if (window.qxWakeLock) {
@@ -540,6 +550,12 @@ function qxOpenSettingsPopup(kind) {
     }
   }
   body.appendChild(section);
+  if (tafsirSheet) {
+    // Tafsir settings apply instantly; the header X closes the sheet.
+    box.appendChild(body);
+    overlay.classList.add("open");
+    return;
+  }
   const settingHints = {
     translation: "কিছু অনুবাদ অনলাইনে লোড হয়; অফলাইনে পড়তে আগে ডাউনলোড করুন।",
     tafsir: "তাফসির অফলাইনে পড়তে সংশ্লিষ্ট প্যাকেজ আগে ডাউনলোড করুন।",

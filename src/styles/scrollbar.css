@@ -1,0 +1,71 @@
+/* [GLOBAL-SCROLLBAR] start
+   WHAT IT IS: Global scrollbar. Default thin and light so basic users can
+   see the area scrolls. While scrolling it becomes slightly thicker and
+   darker, then returns to thin. Scroll state class comes from
+   src/ui/scrollbar.js.
+   LOAD ORDER: After tokens.css and base.css, linked from index.html.
+   EDIT RULES: .p3-tabs and .qfp-wheel must stay scrollbar-free.
+   .qx-ed-mirror thumb must stay transparent.
+*/
+:root {
+  --qx-scrollbar-thumb: color-mix(in srgb, var(--qx-meta-color, #8a8f98) 45%, transparent);
+  --qx-scrollbar-thumb-active: color-mix(in srgb, var(--qx-meta-color, #8a8f98) 75%, transparent);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--qx-scrollbar-thumb) transparent;
+}
+*.qx-scrolling {
+  scrollbar-color: var(--qx-scrollbar-thumb-active) transparent;
+}
+
+/* Chrome, Edge, Safari. Track space stays 8px so layout does not move.
+   Transparent border makes the visible thumb 3px by default and 6px
+   while scrolling or hovering the thumb. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--qx-scrollbar-thumb);
+  background-clip: padding-box;
+  border: 2.5px solid transparent;
+  border-radius: 999px;
+  transition: border-width 0.18s ease, background-color 0.18s ease;
+}
+.qx-scrolling::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:hover {
+  background: var(--qx-scrollbar-thumb-active);
+  background-clip: padding-box;
+  border-width: 1px;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Areas that must not show a scrollbar */
+.p3-tabs,
+.qfp-wheel {
+  scrollbar-width: none;
+}
+.p3-tabs::-webkit-scrollbar,
+.qfp-wheel::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Editor mirror overlay keeps a transparent thumb */
+.qx-ed-mirror {
+  scrollbar-color: transparent transparent;
+}
+.qx-ed-mirror::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-color: transparent;
+}
+/* [GLOBAL-SCROLLBAR] end */

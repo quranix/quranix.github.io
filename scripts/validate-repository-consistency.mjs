@@ -11,6 +11,7 @@ const read = (file) => readFile(path.join(root, file), "utf8");
 const expectedStyles = [
   "src/styles/tokens.css",
   "src/styles/base.css",
+  "src/styles/scrollbar.css",
   "src/prayer-calendar/prayer-tools.css",
   "src/styles/base-surfaces.css",
   "src/styles/base-search.css",
@@ -102,7 +103,8 @@ const expectedScripts = [
   "src/library/library.js",
   "src/ui/more-menu.js",
   "src/library/cloud-sync.js",
-  "src/core/app-init.js"
+  "src/core/app-init.js",
+  "src/ui/scrollbar.js"
 ];
 
 function compareOrder(label, actual, expected) {

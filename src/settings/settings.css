@@ -502,7 +502,7 @@ body.inside-page .ayah .bn {
   background:none;
   cursor:grab;
   touch-action:none;
-  opacity:.35;
+  opacity:.85;
 }
 
 .qx-de-num {
@@ -660,7 +660,6 @@ body.inside-page .ayah .bn {
   z-index:2;
   background:var(--qx-hover);
   box-shadow:0 8px 20px rgba(0,0,0,.12);
-  transform:scale(1.01);
   border-radius:10px;
 }
 

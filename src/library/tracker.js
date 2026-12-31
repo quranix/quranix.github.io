@@ -22,6 +22,29 @@ function toggleReadAyah(k){
 }
 
 // [CARD: Reading Goal] start
+// Daily ayah target, shared by the goal card and the Tracker
+function qxOpenReadGoal(onSave){
+  window.qxShowPrompt(
+    "প্রতিদিন কয়টি আয়াত পড়বেন? বেছে নিন বা নিজের সংখ্যা লিখুন (১–৬২৩৬)।",
+    String(goalData.target || 10),
+    function(val){
+      if (val === null) return;
+      const raw = String(val).trim().replace(/[০-৯]/g, d => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+      const num = /^\d+$/.test(raw) ? parseInt(raw, 10) : NaN;
+      if (!Number.isInteger(num) || num < 1 || num > 6236) {
+        showToast("১ থেকে ৬২৩৬ এর মধ্যে সংখ্যা দিন");
+        return;
+      }
+      goalData.target = num;
+      lsSet("goal", goalData);
+      onSave();
+    },
+    { title: "লক্ষ্য পরিবর্তন", okLabel: "সংরক্ষণ", suggestions: [
+      { v: "5", t: "৫ আয়াত" }, { v: "10", t: "১০ আয়াত" }, { v: "20", t: "২০ আয়াত" }
+    ] }
+  );
+}
+
 function buildGoalCard(){
   if (goalData.date !== todayStr()) {
     goalData = { target: goalData.target || 10, date: todayStr(), readKeys: [] };
@@ -49,29 +72,7 @@ function buildGoalCard(){
   editBtn.className = "qx-goal-edit-btn";
   editBtn.style.cssText = "padding:6px 12px;font-size:var(--qx-fs-xs);border-radius:999px;border:1px solid var(--qx-border);background:var(--qx-card-bg);cursor:pointer;white-space:nowrap;transform:translateY(-6px);";
 
-  const openGoalOptions = () => {
-    window.qxShowPrompt(
-      "প্রতিদিন কয়টি আয়াত পড়বেন? বেছে নিন বা নিজের সংখ্যা লিখুন (১–৬২৩৬)।",
-      String(target),
-      function(val){
-        if (val === null) return;
-        const raw = String(val).trim().replace(/[০-৯]/g, d => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
-        const num = /^\d+$/.test(raw) ? parseInt(raw, 10) : NaN;
-        if (!Number.isInteger(num) || num < 1 || num > 6236) {
-          showToast("১ থেকে ৬২৩৬ এর মধ্যে সংখ্যা দিন");
-          return;
-        }
-        goalData.target = num;
-        lsSet("goal", goalData);
-        box.replaceWith(buildGoalCard());
-      },
-      { title: "লক্ষ্য পরিবর্তন", okLabel: "সংরক্ষণ", suggestions: [
-        { v: "5", t: "৫ আয়াত" }, { v: "10", t: "১০ আয়াত" }, { v: "20", t: "২০ আয়াত" }
-      ] }
-    );
-  };
-
-  editBtn.onclick = openGoalOptions;
+  editBtn.onclick = () => qxOpenReadGoal(() => box.replaceWith(buildGoalCard()));
 
   top.appendChild(left);
   top.appendChild(editBtn);
@@ -760,11 +761,12 @@ function trkOpenSettings(root){
   });
 }
 /* Confetti once per day when everything due today is done. */
-var trkCelebrated='';
+// Last seen done state per date, so only a live incomplete to complete change celebrates
+var trkSeen={};
 function trkCelebrate(d,st){
-  if(st.pct<100){ trkCelebrated=''; return; }
-  if(trkCelebrated===trkSel || !d.settings || !d.settings.celebration || !document.body.animate) return;
-  trkCelebrated=trkSel;
+  var done=st.pct>=100, was=trkSeen[trkSel];
+  trkSeen[trkSel]=done;
+  if(!done || was!==false || !d.settings || !d.settings.celebration || !document.body.animate) return;
   for(var i=0;i<24;i++){
     var p=mk('i','trk2-confetti'); p.textContent=['🎉','✨','⭐'][i%3]; p.style.left=(Math.random()*96)+'vw';
     document.body.appendChild(p);
@@ -845,9 +847,13 @@ function trkPaint(root){
     var qc=trkCard('quran','{{menu_book}}','কুরআন','','');
     var tiles=document.createElement('div'); tiles.className='trk2-tiles';
     tiles.appendChild(mkTile('{{menu_book}}','কুরআন পড়া',trkBn(rd)+'/'+trkBn(tg)+' আয়াত',readPct,goQuran));
-    tiles.appendChild(mkTile('{{calendar_month}}','খতম প্ল্যান',(kh&&kh.days)?trkBn(kh.days)+' দিনের প্ল্যান':'প্ল্যান নেই',null,function(){ if(typeof renderKhatamPopup==='function') renderKhatamPopup(); else goQuran(); }));
+    tiles.appendChild(mkTile('{{calendar_month}}','খতম প্ল্যান',(kh&&kh.days)?trkBn(kh.days)+' দিনের প্ল্যান':'প্ল্যান নেই',null,function(){ if(typeof window.qxOpenKhatamPage==='function') window.qxOpenKhatamPage(); else goQuran(); }));
     tiles.appendChild(mkTile('{{psychology}}','হিফজ',trkBn(Object.keys(mem).length)+'টি আয়াত',null,goQuran));
-    qc.appendChild(tiles); root.appendChild(qc);
+    qc.appendChild(tiles);
+    var goalBtn=document.createElement('button'); goalBtn.type='button'; goalBtn.className='trk2-goal-btn';
+    goalBtn.textContent='দিনে কত আয়াত পড়বেন: '+trkBn(tg);
+    goalBtn.onclick=function(){ qxOpenReadGoal(function(){ trkPaint(root); }); };
+    qc.appendChild(goalBtn); root.appendChild(qc);
   }
 
   // Amal and habits (daily ones always; weekday habits only on their days)
@@ -877,7 +883,6 @@ function renderTracker(){
   if(typeof showOther==='function') showOther('{{bar_chart}} ট্র্যাকার');
   trkSel=trkToday(); trkView='main';
   var appEl=document.getElementById('app');
-  appEl.appendChild(qxPageHero('tracker','','ট্র্যাকার'));
   var root=document.createElement('div'); root.className='trk2';
   appEl.appendChild(root);
   trkPaint(root);
@@ -993,7 +998,7 @@ function qxIslahReset(){
 function qxIslahText(el,t){ if(el.textContent!==t) el.textContent=t; }
 /* Ring colors live in CSS; JS only sets the sweep angle, and only when it changes. */
 function qxIslahRing(el,pct){
-  var deg=pct<=0?6:Math.round(pct/100*360);
+  var deg=pct<=0?6:Math.round(Math.min(100,pct)/100*300);
   if(el.dataset.deg===String(deg)) return;
   el.dataset.deg=deg;
   el.style.setProperty('--qx-deg',deg+'deg');
@@ -1013,7 +1018,7 @@ function qxIslahSetGoal(done){
   });
 }
 function qxIslahOpenReport(){
-  var periods=[['সাপ্তাহিক',7],['মাসিক',30],['ত্রৈমাসিক',90],['ছয় মাস',182],['বার্ষিক',365]], cur=0;
+  var periods=[['সাপ্তাহিক',7],['মাসিক',30],['ত্রৈমাসিক',90],['ছয় মাস',182]], cur=0;
   qxSheet('রিপোর্ট',function(box,close){
     var tabs=mk('div','qx-trk-tabs'), out=mk('div','qx-islah-report');
     var paint=function(){
@@ -1037,6 +1042,18 @@ function trkPaintIslah(root){
   var main=mk('div','qx-islah-main'), tick=null, sheetTick=null, sheetBox=null, closeSheet=null, qi=0, histYm=trkToday().slice(0,7);
   /* Each painter draws into the given target and may return a 1s tick function. */
   function paintHome(target){
+    var progress=mk('section','qx-islah-progress'), progressHead=mk('div','qx-islah-progress-head');
+    var progressLabel=mk('b','','লক্ষ্যের অগ্রগতি'), progressValue=mk('span');
+    progressHead.append(progressLabel,progressValue);
+    var progressBar=mk('div','qx-islah-progress-bar');
+    var cleanBar=mk('i','clean'), lapseBar=mk('i','lapse'), remainingBar=mk('i','remaining');
+    progressBar.append(cleanBar,lapseBar,remainingBar);
+    var legend=mk('div','qx-islah-progress-legend');
+    var cleanLabel=mk('span'), lapseLabel=mk('span'), remainingLabel=mk('span');
+    [[cleanLabel,'clean'],[lapseLabel,'lapse'],[remainingLabel,'remaining']].forEach(function(item){
+      var dot=mk('i',item[1]);legend.append(dot,item[0]);
+    });
+    progress.append(progressHead,progressBar,legend);
     var quote=mk('div','qx-islah-quote',QX_ISLAH_QUOTES[qi]);
     var circle=mk('div','qx-islah-circle'), days=mk('div','qx-islah-days'), row=mk('div','qx-islah-time');
     var mkCol=function(label){ var c=mk('div'), b=mk('b'); c.append(b,mk('span','',label)); row.appendChild(c); return b; };
@@ -1045,35 +1062,44 @@ function trkPaintIslah(root){
       qxConfirm('টাইমার রিসেট করবেন? বর্তমান স্ট্রিক শেষ হয়ে ০ থেকে শুরু হবে।','রিসেট করুন',function(){ qxIslahReset(); paint(); });
     },'রিসেট');
     circle.append(mk('div','qx-islah-was','এখন পর্যন্ত'),days,row,reset);
-    target.append(quote,circle);
+    target.append(progress,quote,circle);
     var n=0;
     return function(){
-      var p=qxIslahParts(Date.now()-qxIslahLoad().start);
+      var iron=qxIslahLoad(), p=qxIslahParts(Date.now()-iron.start), clean=qxIslahCurDays(iron), seen=Object.create(null);
+      iron.lapses.forEach(function(l){var date=new Date(Number(l.end));if(Number.isFinite(date.getTime()))seen[trkKey(date)]=1;});
+      var lapseDays=Object.keys(seen).length, remaining=Math.max(0,Number(iron.goalDays||0)-clean), total=Math.max(1,clean+lapseDays+remaining);
+      qxIslahText(progressValue,trkBn(clean)+' / '+trkBn(iron.goalDays)+' দিন');
+      [[cleanBar,clean],[lapseBar,lapseDays],[remainingBar,remaining]].forEach(function(item){item[0].style.flexGrow=String(item[1]);});
+      qxIslahText(cleanLabel,'পরিষ্কার '+trkBn(clean)+' দিন');qxIslahText(lapseLabel,'পদস্খলন '+trkBn(lapseDays)+' দিন');qxIslahText(remainingLabel,'বাকি '+trkBn(remaining)+' দিন');
+      progressBar.setAttribute('aria-label','পরিষ্কার '+clean+' দিন, পদস্খলন '+lapseDays+' দিন, বাকি '+remaining+' দিন');
+      progressBar.style.setProperty('--qx-islah-total',String(total));
       qxIslahText(days,trkBn(p.d)+' দিন'); qxIslahText(bh,qxIslahPad(p.h)); qxIslahText(bm,qxIslahPad(p.m)); qxIslahText(bs,qxIslahPad(p.s));
       if(++n%8===0){ quote.classList.add('out'); setTimeout(function(){ qi=(qi+1)%QX_ISLAH_QUOTES.length; quote.textContent=QX_ISLAH_QUOTES[qi]; quote.classList.remove('out'); },450); }
     };
   }
   function paintGoal(target){
-    var nums=mk('div','qx-islah-gtime'), rings=mk('div','qx-islah-rings'), list=mk('div','qx-islah-glist');
+    var rings=mk('div','qx-islah-rings'), nums=mk('div','qx-islah-gtime'), list=mk('div','qx-islah-glist');
     var o=mk('div','qx-islah-ring outer'), m=mk('div','qx-islah-ring mid'), c=mk('div','qx-islah-ring inner');
     [o,m,c].forEach(function(r){ qxIslahRing(r,0); });
-    rings.append(o,m,c);
-    var rows=[['goal','লক্ষ্য'],['max','সর্বোচ্চ'],['cur','বর্তমান স্ট্রিক']].map(function(r){
-      var val=mk('b'), line=mk('div','qx-islah-grow');
-      line.append(mk('span','qx-islah-dot '+r[0]),mk('span','',r[1]+': '),val); list.appendChild(line); return val;
+    rings.append(o,m,c,nums);
+    var specs=[['flag','লক্ষ্য'],['military_tech','সর্বোচ্চ'],['local_fire_department','বর্তমান স্ট্রিক']];
+    var rows=specs.map(function(spec){
+      var card=mk('div','qx-islah-stat-card'), icon=mk('span','qx-islah-stat-icon'), label=mk('small','',spec[1]), val=mk('b'), meta=mk('span');
+      icon.innerHTML='{{'+spec[0]+'}}';card.append(icon,label,val,meta);list.appendChild(card);
+      return {value:val,meta:meta};
     });
-    target.append(nums,rings,list,trkBtn('qx-btn qx-islah-goalbtn','লক্ষ্য ঠিক করুন',function(){
+    target.append(rings,list,trkBtn('qx-btn qx-islah-goalbtn','লক্ষ্য ঠিক করুন',function(){
       if(closeSheet) closeSheet();
       qxIslahSetGoal(function(){ openSheet('লক্ষ্য',paintGoal); });
     }));
     return function(){
-      var it=qxIslahLoad(), p=qxIslahParts(Date.now()-it.start), g=it.goalDays, l=qxIslahLongest(it);
-      var gp=Math.min(100,Math.round(p.d/g*100)), lp=l>0?Math.min(100,Math.round(p.d/l*100)):0;
-      qxIslahText(nums,trkBn(p.d)+' : '+qxIslahPad(p.h)+' : '+qxIslahPad(p.m)+' : '+qxIslahPad(p.s));
-      qxIslahRing(o,lp); qxIslahRing(m,gp); qxIslahRing(c,gp);
-      qxIslahText(rows[0],trkBn(p.d)+'/'+trkBn(g)+' ('+trkBn(gp)+'%)');
-      qxIslahText(rows[1],trkBn(p.d)+'/'+trkBn(l)+' ('+trkBn(lp)+'%)');
-      qxIslahText(rows[2],trkBn(p.d)+' দিন');
+      var it=qxIslahLoad(), p=qxIslahParts(Date.now()-it.start), g=Math.max(1,Number(it.goalDays)||1), l=qxIslahLongest(it), scale=Math.max(g,l,p.d,1);
+      var gp=Math.min(100,Math.round(p.d/g*100)), lp=Math.min(100,Math.round(l/g*100));
+      qxIslahText(nums,trkBn(p.d)+' দিন\n'+qxIslahPad(p.h)+':'+qxIslahPad(p.m)+':'+qxIslahPad(p.s));
+      qxIslahRing(o,l/scale*100);qxIslahRing(m,g/scale*100);qxIslahRing(c,p.d/scale*100);
+      qxIslahText(rows[0].value,trkBn(g)+' দিন');qxIslahText(rows[0].meta,'১০০% লক্ষ্য');
+      qxIslahText(rows[1].value,trkBn(l)+' দিন');qxIslahText(rows[1].meta,trkBn(lp)+'% লক্ষ্যের তুলনায়');
+      qxIslahText(rows[2].value,trkBn(p.d)+' দিন');qxIslahText(rows[2].meta,trkBn(gp)+'% লক্ষ্য পূরণ');
     };
   }
   function paintHistory(target){

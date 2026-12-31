@@ -149,41 +149,56 @@ function qxTfpApplyShow(root){
   const none = !qxTfpAr && !qxTfpBn;
   root.querySelector('[data-r="verses"]').hidden = none;
 }
-function qxTfpSwitchRow(box, text, on, change){
-  const row = document.createElement("label");
-  row.className = "set-row qx-tfp-setting-row";
-  row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:var(--qx-fs-md);";
-  const name = document.createElement("span"); name.textContent = text;
+/* One settings row: outline icon, label, control. */
+function qxTfpRow(card, tag, icon, text, control){
+  const row = document.createElement(tag);
+  row.className = "set-row qx-tfs-row";
+  const name = document.createElement("span"); name.className = "set-label"; name.textContent = text;
+  row.append(qxSetIco(icon), name, control);
+  card.appendChild(row);
+}
+function qxTfpSwitchRow(card, icon, text, on, change){
   const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = on;
   cb.className = "set-switch";
   cb.setAttribute("aria-label", text);
   cb.onchange = () => change(cb.checked);
-  row.append(name, cb); box.appendChild(row);
+  qxTfpRow(card, "label", icon, text, cb);
 }
-function qxTfpAppendSettings(box){
+function qxTfpGroup(box, title){
+  const group = document.createElement("div"); group.className = "qx-tfs-group";
+  const head = document.createElement("h4"); head.textContent = title;
+  const card = document.createElement("div"); card.className = "qx-tfs-card";
+  group.append(head, card); box.appendChild(group);
+  return card;
+}
+/* extra.fontRow and extra.wakeRow are built by the settings module. */
+function qxTfpAppendSettings(box, extra){
   const root = document.querySelector("#app .qx-tfp");
   if (!root || !box) return false;
-  const row = document.createElement("div");
-  row.className = "set-row qx-tfp-setting-row";
-  row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;font-size:var(--qx-fs-md);";
-  const label = document.createElement("span"); label.textContent = "পাঠের আকার";
-  const ctl = document.createElement("div"); ctl.style.cssText = "display:flex;align-items:center;gap:8px;";
-  const down = document.createElement("button"); down.type = "button"; down.className = "qx-btn ghost"; down.textContent = "A−"; down.setAttribute("aria-label", "লেখা ছোট করুন");
-  const val = document.createElement("span"); val.style.cssText = "min-width:2.4em;text-align:center;"; val.textContent = need().toBn(qxTfpFont);
-  const up = document.createElement("button"); up.type = "button"; up.className = "qx-btn ghost"; up.textContent = "A+"; up.setAttribute("aria-label", "লেখা বড় করুন");
+  const read = qxTfpGroup(box, "পাঠ");
+  if (extra && extra.fontRow) read.appendChild(extra.fontRow);
+  const size = document.createElement("div"); size.className = "qx-tfs-pill";
+  const down = document.createElement("button"); down.type = "button"; down.textContent = "A−"; down.setAttribute("aria-label", "লেখা ছোট করুন");
+  const val = document.createElement("output"); val.textContent = need().toBn(qxTfpFont);
+  const up = document.createElement("button"); up.type = "button"; up.textContent = "A+"; up.setAttribute("aria-label", "লেখা বড় করুন");
   down.onclick = () => { qxTfpApplyFont(root, qxTfpFont - 1); val.textContent = need().toBn(qxTfpFont); };
   up.onclick = () => { qxTfpApplyFont(root, qxTfpFont + 1); val.textContent = need().toBn(qxTfpFont); };
-  ctl.append(down, val, up); row.append(label, ctl); box.appendChild(row);
+  size.append(down, val, up);
+  qxTfpRow(read, "div", "format_size", "পাঠের আকার", size);
+  qxTfpSwitchRow(read, "menu_book", "আরামদায়ক লাইন", qxTfpRoomy, on => qxTfpApplyRoomy(root, on));
 
-  qxTfpSwitchRow(box, "আরামদায়ক লাইন", qxTfpRoomy, on => qxTfpApplyRoomy(root, on));
-  qxTfpSwitchRow(box, "আরবি দেখাও", qxTfpAr, on => { qxTfpAr = on; qxTfpApplyShow(root); });
-  qxTfpSwitchRow(box, "অনুবাদ দেখাও", qxTfpBn, on => { qxTfpBn = on; qxTfpApplyShow(root); });
-  qxTfpSwitchRow(box, "পছন্দ মনে রাখো", qxTfpKeep, on => { qxTfpKeep = on; need().lsSet("tfpRemember", on); qxTfpApplyShow(root); });
+  const show = qxTfpGroup(box, "দেখানো");
+  qxTfpSwitchRow(show, "auto_stories", "আরবি দেখাও", qxTfpAr, on => { qxTfpAr = on; qxTfpApplyShow(root); });
+  qxTfpSwitchRow(show, "translate", "অনুবাদ দেখাও", qxTfpBn, on => { qxTfpBn = on; qxTfpApplyShow(root); });
+
+  const general = qxTfpGroup(box, "সাধারণ");
+  qxTfpSwitchRow(general, "bookmark", "পছন্দ মনে রাখো", qxTfpKeep, on => { qxTfpKeep = on; need().lsSet("tfpRemember", on); qxTfpApplyShow(root); });
+  if (extra && extra.wakeRow) general.appendChild(extra.wakeRow);
   return true;
 }
 function qxTfpOpenSettings(){
   if (!document.querySelector("#app .qx-tfp") || typeof window.qxSheet !== "function") return false;
-  window.qxSheet("তাফসির পাঠের সেটিংস", function(box){ qxTfpAppendSettings(box); });
+  window.qxSheet("তাফসির সেটিংস", function(box){ qxTfpAppendSettings(box); });
   return true;
 }
 
@@ -197,7 +212,6 @@ function renderTafsirPage(){
     '<section class="qx-tfp-panel"><div class="qx-tfp-panel-head"><span class="qx-tfp-chip" data-r="chip"></span><div class="qx-tfp-acts"><button type="button" class="qx-tfp-act" data-r="copybtn" aria-label="কপি" title="কপি">{{content_copy}}</button><button type="button" class="qx-tfp-act" data-r="sharebtn" aria-label="শেয়ার" title="শেয়ার">{{share}}</button></div></div><div class="qx-tfp-copy" data-r="copy" aria-live="polite"></div></section>' +
     '<div class="qx-tfp-nav"><button type="button" class="qx-btn ghost" data-r="prev">{{chevron_left}} আগের অংশ</button><button type="button" class="qx-btn ghost" data-r="next">পরের অংশ {{chevron_right}}</button></div>' +
     '<p class="qx-tfp-credit" data-r="credit"></p>';
-  need().app.appendChild(qxPageHero("tafsir", "menu_book", "তাফসির", "আয়াতের ব্যাখ্যা পড়ুন"));
   need().app.appendChild(root);
   if (!qxTfpKeep) { qxTfpAr = true; qxTfpBn = true; }
   qxTfpApplyShow(root);

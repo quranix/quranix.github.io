@@ -117,8 +117,6 @@
     ".qx-mushaf-info{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}",
     ".qx-mushaf-ayah-picker-trigger{justify-self:start;color:var(--qx-meta-color)}",
     ".qx-mushaf-info-surah{justify-self:end}",
-    ".qx-mushaf-info-icon{display:inline-flex;color:var(--qx-main-color)}",
-    ".qx-mushaf-info-icon svg{width:26px;height:26px;stroke-width:2.4}",
     "/* Header mushaf select: borderless, title-style dropdown */",
     ".qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar{border:0;box-shadow:none;outline:0;background:transparent}",
     ".qx-mushaf-overlay .qx-mushaf-header .qx-mushaf-toolbar select{-webkit-appearance:none;appearance:none;border:1px solid var(--qx-border);outline:0;box-shadow:none;background-color:var(--qx-bg);background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;min-height:44px;max-width:260px;padding:0 34px 0 16px;border-radius:999px;color:var(--qx-text-color);font-size:17px;font-weight:700;text-align:center;text-align-last:center;cursor:pointer}",
@@ -127,7 +125,7 @@
     ".qx-mushaf-overlay .qx-mushaf-info{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:44px;padding:0 4px}",
     ".qx-mushaf-overlay .qx-mushaf-info>*{display:flex;align-items:center;align-self:center;height:44px;margin:0;line-height:1.2}",
     ".qx-mushaf-overlay .qx-mushaf-ayah-picker-trigger{justify-self:start;padding:0 8px;font-size:15px;background:transparent;border:0}",
-    ".qx-mushaf-overlay .qx-mushaf-info-icon{justify-self:center}",
+    ".qx-mushaf-overlay .qx-mushaf-info>.qx-mushaf-play{justify-self:center;justify-content:center;width:44px;color:var(--qx-main-color)}",
     ".qx-mushaf-overlay .qx-mushaf-info-surah{justify-self:end;justify-content:flex-end;min-width:0}",
     "/* Gap between the page and the footer */",
     ".qx-mushaf-overlay .qx-mushaf-viewport{padding-bottom:8px}",
@@ -143,7 +141,32 @@
     "body.qx-mushaf-open #audioTitle{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     "body.qx-mushaf-open #audioBar:not(.qx-expanded){padding-bottom:10px}",
     /* Search and settings sheets must not be covered; audio keeps playing */
-    "html.qx-picker-open body.qx-mushaf-open .audio-bar,html.qx-picker-open body.qx-mushaf-open .audio-float,body.qx-mushaf-open.qx-mushaf-sheet-open .audio-bar,body.qx-mushaf-open.qx-mushaf-sheet-open .audio-float{visibility:hidden}"
+    "html.qx-picker-open body.qx-mushaf-open .audio-bar,html.qx-picker-open body.qx-mushaf-open .audio-float,body.qx-mushaf-open.qx-mushaf-sheet-open .audio-float{visibility:hidden}",
+    /* [MUSHAF-SIDE] Surah and juz list on the right, wide mouse PCs only */
+    ".qx-mushaf-side{display:none}",
+    "@media (min-width:1200px) and (hover:hover) and (pointer:fine){"
+      + ".qx-mushaf-overlay{--qx-mside-w:calc(280px * var(--qx-scale,1));padding-right:var(--qx-mside-w)}"
+      + ".qx-mushaf-side{position:absolute;top:0;right:0;bottom:0;width:var(--qx-mside-w);display:flex;flex-direction:column;background:var(--qx-card-bg);border-left:1px solid var(--qx-border);box-sizing:border-box;padding-bottom:var(--qx-mbar-h,0px)}"
+      + ".qx-mushaf-overlay.qx-mushaf-controls-hidden{padding-right:0}"
+      + ".qx-mushaf-overlay.qx-mushaf-controls-hidden .qx-mushaf-side{display:none}"
+      /* The ayah player docks under the list */
+      + "body.qx-mushaf-open:not(.qx-mushaf-full) #audioBar:not(.qx-expanded){left:auto;right:0;bottom:0;width:calc(280px * var(--qx-scale,1));max-width:none;margin:0;box-sizing:border-box;border-width:1px 0 0 1px;border-radius:0}"
+      + "body.qx-mushaf-open:not(.qx-mushaf-full) #audioBar:not(.qx-expanded) .audio-inner{grid-template-columns:minmax(0,1fr) auto}"
+      + "body.qx-mushaf-open:not(.qx-mushaf-full) #audioBar:not(.qx-expanded) .audio-top-actions{grid-area:1 / 2}"
+      + "body.qx-mushaf-open:not(.qx-mushaf-full) #audioBar:not(.qx-expanded) .audio-ctrls{grid-area:2 / 1 / auto / -1;justify-content:center}"
+      + "body.qx-mushaf-open:not(.qx-mushaf-full) #audioBar:not(.qx-expanded) .audio-status{grid-area:3 / 1 / auto / -1}"
+      + "body.qx-mushaf-open:not(.qx-mushaf-full) .audio-float{right:calc(280px * var(--qx-scale,1) + 28px)}"
+    + "}",
+    ".qx-mushaf-side-tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--qx-border)}",
+    ".qx-mushaf-side-tabs button{flex:1;min-height:36px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-bg);color:var(--qx-text-color);font:inherit;cursor:pointer}",
+    ".qx-mushaf-side-tabs button[aria-pressed=true]{border-color:var(--qx-main-color);color:var(--qx-main-color);font-weight:700}",
+    ".qx-mushaf-side-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px}",
+    ".qx-mushaf-side-list[hidden]{display:none}",
+    ".qx-mushaf-side-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:var(--qx-radius);background:transparent;color:var(--qx-text-color);font:inherit;text-align:left;cursor:pointer}",
+    ".qx-mushaf-side-item:hover{background:var(--qx-bg)}",
+    ".qx-mushaf-side-item[aria-current=true]{background:var(--qx-bg);box-shadow:inset 3px 0 0 var(--qx-main-color);color:var(--qx-main-color)}",
+    ".qx-mushaf-side-num{flex:none;min-width:30px;color:var(--qx-meta-color);font-size:var(--qx-fs-sm)}",
+    ".qx-mushaf-side-item small{display:block;color:var(--qx-meta-color);font-size:var(--qx-fs-sm)}"
   ].join("\n");
   document.head.appendChild(style);
 })();
@@ -276,6 +299,88 @@
         line.style.transform = "scaleX(" + (box.width / measuredWidth) + ")";
       }
     });
+  }
+
+  /* [MUSHAF-SIDE] Surah and juz list; onPick(sura, aya) moves the page */
+  function makeMushafSide(onPick){
+    const el = document.createElement("aside");
+    el.className = "qx-mushaf-side";
+    el.setAttribute("aria-label","সূরা ও পারার তালিকা");
+    const tabs = document.createElement("div");
+    tabs.className = "qx-mushaf-side-tabs";
+    el.appendChild(tabs);
+    let picked = null, shownPage = 1, info = null;
+
+    const views = ["সূরা","পারা"].map((label,index) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.textContent = label;
+      tab.addEventListener("click",() => select(index));
+      tabs.appendChild(tab);
+      const list = document.createElement("div");
+      list.className = "qx-mushaf-side-list";
+      el.appendChild(list);
+      return {tab,list,items:[]};
+    });
+
+    // Scroll only the list, never the overlay around it
+    function reveal(view){
+      const item = view.list.querySelector("[aria-current=true]");
+      if(!item || !view.list.clientHeight) return;
+      const box = view.list.getBoundingClientRect(), row = item.getBoundingClientRect();
+      if(row.top < box.top || row.bottom > box.bottom) view.list.scrollTop += row.top - box.top - (box.height - row.height) / 2;
+    }
+    function select(index){
+      views.forEach((view,i) => {
+        view.tab.setAttribute("aria-pressed",String(i === index));
+        view.list.hidden = i !== index;
+      });
+      reveal(views[index]);
+    }
+    function addItem(view,type,number,title,note,sura,aya){
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "qx-mushaf-side-item";
+      const num = document.createElement("span");
+      num.className = "qx-mushaf-side-num";
+      num.textContent = mxBn(number);
+      const text = document.createElement("span");
+      const sub = document.createElement("small");
+      sub.textContent = note;
+      text.append(title,sub);
+      item.append(num,text);
+      item.addEventListener("click",() => {
+        picked = {type,number,page:0};
+        onPick(sura,aya);
+      });
+      view.list.appendChild(item);
+      view.items.push(item);
+    }
+    function mark(view,number){
+      view.items.forEach((item,i) => item.setAttribute("aria-current",String(i + 1 === number)));
+      reveal(view);
+    }
+
+    select(0);
+    return {
+      el,
+      setData(names,meta){
+        views.forEach(view => { view.list.replaceChildren(); view.items = []; });
+        names.forEach((sura,i) => addItem(views[0],0,i+1,sura.name,mxBn(sura.count) + " আয়াত",i+1,1));
+        meta.events.filter(event => event.type === "juz").forEach(event => {
+          const number = Number(event.index), sura = Number(event.sura), aya = Number(event.aya);
+          addItem(views[1],1,number,"পারা " + mxBn(number),names[sura-1].name + ", আয়াত " + mxBn(aya),sura,aya);
+        });
+      },
+      // A picked entry stays marked while its page is open (short surahs share pages)
+      setPage(page,surah,juz){
+        shownPage = page;
+        info = [surah,juz];
+        if(picked && !picked.page) picked.page = shownPage;
+        if(picked && picked.page !== shownPage) picked = null;
+        views.forEach((view,i) => mark(view,picked && picked.type === i ? picked.number : info[i]));
+      }
+    };
   }
 
   function addButton(parent, label, text, handler){
@@ -904,6 +1009,7 @@
       }
       if(window.qxMushafPageApi === showPage) delete window.qxMushafPageApi;
       if(mushafResizeObserver) mushafResizeObserver.disconnect();
+      if(barObserver) barObserver.disconnect();
       overlay.remove();
       document.removeEventListener("keydown",onMushafKeyDown);
       document.body.classList.remove("qx-mushaf-open","qx-mushaf-sheet-open","qx-mushaf-full");
@@ -959,7 +1065,9 @@
     function syncPlayButton(){ clearTimeout(playIconTimer); playIconTimer = setTimeout(paintPlayButton,150); }
     const actions = document.createElement("div");
     actions.className = "qx-mushaf-actions";
-    actions.append(playBtn,settingsBtn);
+    const searchBtn = mxIconButton("qx-mushaf-iconbtn qx-mushaf-search","আয়াত খুঁজুন",MX_ICON.up,() => openAyahPicker());
+    useMs(searchBtn,"search");
+    actions.append(searchBtn,settingsBtn);
     header.appendChild(actions);
 
     const status = document.createElement("p");
@@ -984,11 +1092,7 @@
     infoSurah.className = "qx-mushaf-info-surah";
     infoSurah.setAttribute("lang","ar");
     infoSurah.setAttribute("dir","rtl");
-    const infoIcon = document.createElement("span");
-    infoIcon.className = "qx-mushaf-info-icon";
-    infoIcon.setAttribute("aria-hidden","true");
-    infoIcon.appendChild(mxIcon(MX_ICON.up));
-    infoRow.append(infoPage,infoIcon,infoSurah);
+    infoRow.append(infoPage,playBtn,infoSurah);
     const navRow = document.createElement("div");
     navRow.className = "qx-mushaf-navrow";
     const slider = document.createElement("input");
@@ -1215,15 +1319,18 @@
         return current;
       });
     }
+    function surahNames(){
+      return mushafMeta.suras.map((sura,index) => ({
+        name: String((window.QX_BN_SURAH && window.QX_BN_SURAH[index]) || sura.bname || sura.tname || sura.name || "").replace(/^[\s0-9\u0966-\u096F\u09E6-\u09EF\u0660-\u0669.\-–—)]+/,""),
+        count: Number(sura.ayas)
+      }));
+    }
     function openAyahPicker(){
       if(!mushafMeta || !mushafMeta.suras) return;
       ayahPick = window.QXPicker.openSurahAyah({
         container: overlay,
         surah: pageSuraIndex[pageNo-1] || 1,
-        surahs: mushafMeta.suras.map((sura,index) => ({
-          name: String((window.QX_BN_SURAH && window.QX_BN_SURAH[index]) || sura.bname || sura.tname || sura.name || "").replace(/^[\s0-9\u0966-\u096F\u09E6-\u09EF\u0660-\u0669.\-–—)]+/,""),
-          count: Number(sura.ayas)
-        })),
+        surahs: surahNames(),
         onSelect: jumpToAyah
       });
     }
@@ -1247,6 +1354,8 @@
 slider.max = String(pages.length);
       slider.value = String(pageNo);
       updateInfo(pageNo);
+      const frameData = layout === "indopak15" ? indopakFrameData : madinaFrameData;
+      side.setPage(pageNo,pageSuraIndex[pageNo-1] || 1,(frameData && frameData.juzByPage[pageNo-1]) || 1);
       previous.disabled = pageNo === 1;
       next.disabled = pageNo === pages.length;
       viewport.replaceChildren(makePage(pages,pageNo-1,layout,madinaFrameTemplates,madinaFrameData,pageSurah[pageNo-1],indopakFrameTemplates,indopakFrameData,ayahSegments && ayahSegments.parts[pageNo-1]));
@@ -1353,6 +1462,7 @@ slider.max = String(pages.length);
         ayahSegments = buildAyahSegments(pages);
         const current = audioBar.style.display === "block" && currentPlaylist[currentPlayIdx];
         playingAyah = current ? ayahOrdinal(current.s.number,current.no) : -1;
+        side.setData(surahNames(),mushafMeta);
         const savedPage = Number(localStorage.getItem("qx_mushaf_page")) || 1;
         showPage(savedPage);
       } catch(error){
@@ -1363,7 +1473,7 @@ slider.max = String(pages.length);
 slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); });
     slider.addEventListener("change",() => showPage(slider.value));
     layoutSelect.addEventListener("change",() => loadLayout(layoutSelect.value));
-    infoRow.addEventListener("click",openAyahPicker);
+    infoRow.addEventListener("click",event => { if(!event.target.closest(".qx-mushaf-play")) openAyahPicker(); });
     /* Long press on an ayah: play from there */
     let pressTimer = 0, longPressed = false, pressX = 0, pressY = 0;
     const cancelPress = () => clearTimeout(pressTimer);
@@ -1404,7 +1514,10 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
       if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) showPage(pageNo + (dx > 0 ? 1 : -1));
     },{passive:true});
 
-    overlay.append(header,status,viewport,navigation,sheetWrap);
+    const side = makeMushafSide(jumpToAyah);
+    const barObserver = window.ResizeObserver ? new ResizeObserver(() => side.el.style.setProperty("--qx-mbar-h",audioBar.offsetHeight + "px")) : null;
+    if(barObserver) barObserver.observe(audioBar);
+    overlay.append(header,status,viewport,navigation,side.el,sheetWrap);
     document.body.appendChild(overlay);
     document.body.classList.add("qx-mushaf-open");
     applyView();

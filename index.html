@@ -144,6 +144,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="src/styles/tokens.css">
 <link rel="stylesheet" href="src/styles/base.css">
+<link rel="stylesheet" href="src/styles/scrollbar.css">
 <link rel="stylesheet" href="src/prayer-calendar/prayer-tools.css">
 <link rel="stylesheet" href="src/styles/base-surfaces.css">
 <link rel="stylesheet" href="src/styles/base-search.css">
@@ -181,6 +182,15 @@
 </head>
 <body class="quran-mode">
 <!-- [SPLASH] start -->
+<script>
+/* Hide the static Home header while a refresh restores another page */
+(function(){
+  var p = history.state && history.state.qxPage;
+  if(!p || p.mode === "home") return;
+  document.body.classList.add("qx-restoring");
+  setTimeout(function(){ document.body.classList.remove("qx-restoring"); }, 6000);
+})();
+</script>
 <div id="qxSplash">
   <img src="assets/icons/icon-192x192.png" alt="Quranix">
   <b>QURANIX</b>
@@ -289,13 +299,9 @@
 
 <!-- [QURAN-READER-CONTROLS] start -->
 <div id="quranFeatureControls" role="group" aria-label="কুরআন পাঠের নিয়ন্ত্রণ">
-  <button id="qxReaderTop" class="qx-fc-extra" type="button" aria-label="সূরার শুরুতে যান" title="উপরে">
-    <span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_up</span>
-  </button>
+  <button id="qxReaderTop" class="qx-fc-extra" type="button" aria-label="সূরার শুরুতে যান" title="উপরে"><span class="ms" aria-hidden="true" data-nosnippet>keyboard_arrow_up</span></button>
   <!-- [QURAN-READER-CONTROLS > Auto scroll panel] -->
   <div id="qxAutoScrollFloat" class="qx-auto-scroll-float" hidden role="group" aria-label="অটো স্ক্রল কন্ট্রোল">
-    <button id="qxAutoScrollCollapse" type="button" aria-label="অটো স্ক্রল বার গুটিয়ে রাখুন" title="গুটিয়ে রাখুন"><span class="ms" aria-hidden="true" data-nosnippet>chevron_left</span></button>
-    <button id="qxAutoScrollFloatToggle" type="button" aria-label="অটো স্ক্রল পজ করুন" title="পজ"><span class="ms" aria-hidden="true" data-nosnippet>pause</span></button>
     <div class="qx-auto-scroll-speed" aria-label="অটো স্ক্রলের গতি">
       <button id="qxAutoScrollSlower" type="button" aria-label="স্ক্রল ধীর করুন" title="ধীর করুন"><span class="ms" aria-hidden="true" data-nosnippet>remove</span></button>
       <output id="qxAutoScrollValue" aria-live="polite">১×</output>
@@ -330,6 +336,7 @@
   <!-- Desktop sidebar only -->
   <button type="button" data-m="appinfo" class="nav-side"><b><span class="ms" aria-hidden="true" data-nosnippet>info</span></b><span>অ্যাপ ও তথ্য</span></button>
   <button type="button" id="navUpdate" class="nav-update" aria-label="অ্যাপ আপডেট" title="অ্যাপ আপডেট"><b><span class="ms" aria-hidden="true" data-nosnippet>system_update</span></b><span>অ্যাপ আপডেট</span></button>
+  <span id="navVersion" class="nav-version"></span>
 </nav>
 <!-- [FOOTER-MENU] end -->
 
@@ -656,16 +663,15 @@
     });
   }
 
-  function appLink(){ return location.href.split('#')[0]; }
 
   function onShare(btn){
-    var data = { title: 'Quranix | বাংলা কুরআন', text: 'অর্থসহ বাংলা কুরআন, অডিও ও আরও অনেক কিছু এক অ্যাপে।', url: appLink() };
+    var data = { title: 'Quranix | বাংলা কুরআন', text: 'Quranix | বাংলা কুরআন\nঅনুবাদ • তাফসির • হাদিস • নামাজের সময় • দোয়া', url: 'https://quranix.github.io/' };
     if (navigator.share) {
       navigator.share(data).catch(function(){});
       return;
     }
-    copyText(data.url).then(function(){
-      flashLabel(btn, 'লিংক কপি হয়েছে', ICON_CHECK);
+    copyText(data.text + '\n' + data.url).then(function(){
+      flashLabel(btn, 'লেখা কপি হয়েছে', ICON_CHECK);
     }, function(){
       flashLabel(btn, 'শেয়ার করা যায়নি');
     });
@@ -728,6 +734,7 @@
 </script>
 
 
+<script src="src/ui/scrollbar.js"></script>
 </body>
 
 </html>
