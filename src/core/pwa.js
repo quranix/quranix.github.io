@@ -750,8 +750,8 @@ window.qxAppBadge = (function(){
       + '<button type="button" class="qx-app-update-later qx-app-update-check" id="qxAppUpdateCheck">খুঁজুন</button></div>'
       + '<p class="qx-app-update-status" id="qxAppUpdateStatus" aria-live="polite"></p>'
       + '<div class="qx-app-update-actions qx-app-update-main-actions"' + (available ? '' : ' hidden') + '>'
-      + '<button type="button" class="qx-app-update-later" id="qxAppUpdateLater">এখন না</button>'
-      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && canDownload ? '' : ' disabled') + '><span class="qx-app-update-button-content">' + (androidApk ? 'APK ডাউনলোড করুন' : 'আপডেট করুন') + '</span></button>'
+      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && canDownload ? '' : ' disabled') + '><span class="qx-app-update-button-content">' + (androidApk ? 'অ্যাপে ডাউনলোড করুন' : 'আপডেট করুন') + '</span></button>'
+      + '<button type="button" class="qx-app-update-later" id="qxAppUpdateBrowser">ব্রাউজারে খুলুন</button>'
       + '</div>'
       + '</div>';
     overlay.classList.add('open');
@@ -783,12 +783,32 @@ window.qxAppBadge = (function(){
           : (appUpdateState.error || 'আপডেট খোঁজা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
       }
     });
-    var later = document.getElementById('qxAppUpdateLater');
-    if (later) later.addEventListener('click', function(){ overlay.classList.remove('open'); });
+    var browser = document.getElementById('qxAppUpdateBrowser');
+    if (browser) browser.addEventListener('click', openAppUpdateInBrowser);
+  }
+
+  async function openAppUpdateInBrowser(){
+    var manifest = appUpdateState.manifest;
+    var android = manifest && manifest.platforms && manifest.platforms.android;
+    var cap = window.Capacitor;
+    var updater = cap && cap.Plugins && cap.Plugins.QuranixAppUpdate;
+    var url = android && android.release_page_url;
+    var status = document.getElementById('qxAppUpdateStatus');
+    if (!url || !updater || typeof updater.openDownloadPage !== 'function') {
+      if (status) status.textContent = 'GitHub Releases-এর ঠিকানা পাওয়া যায়নি।';
+      return;
+    }
+    try {
+      await updater.openDownloadPage({ url: url });
+      if (status) status.textContent = 'GitHub Releases খোলা হয়েছে।';
+    } catch(error) {
+      if (status) status.textContent = error && error.message ? error.message : 'ব্রাউজারে খোলা যায়নি।';
+    }
   }
 
   async function installAppUpdate(){
     var button = document.getElementById('qxAppUpdateNow');
+    var browser = document.getElementById('qxAppUpdateBrowser');
     var status = document.getElementById('qxAppUpdateStatus');
     var manifest = appUpdateState.manifest;
     if (!button || !manifest || !appUpdateState.available || !qxIsNativeAndroidApp()) return;
@@ -800,22 +820,23 @@ window.qxAppBadge = (function(){
     var android = manifest.platforms && manifest.platforms.android;
     var cap = window.Capacitor;
     var updater = cap && cap.Plugins && cap.Plugins.QuranixAppUpdate;
-    if (!android || !android.download_url || !updater || typeof updater.openDownloadPage !== 'function') {
+    if (!android || !android.download_url || !updater || typeof updater.downloadAndInstall !== 'function') {
       if (status) status.textContent = 'APK ডাউনলোডের ঠিকানা বা native updater পাওয়া যায়নি।';
+      if (browser) browser.hidden = false;
       return;
     }
     button.disabled = true;
-    if (status) status.textContent = 'APK ডাউনলোড পেজ খোলা হচ্ছে…';
+    if (status) status.textContent = 'APK ডাউনলোড হচ্ছে…';
     try {
-      await updater.openDownloadPage({ url: android.download_url });
-      if (status) status.textContent = 'GitHub Releases খুলেছে। সর্বশেষ APK ডাউনলোড করে ইনস্টল করুন।';
+      await updater.downloadAndInstall({ url: android.download_url });
+      if (status) status.textContent = 'ডাউনলোড সম্পন্ন। ইনস্টল prompt খোলা হয়েছে।';
     } catch(error) {
-      if (status) status.textContent = error && error.message ? error.message : 'APK ডাউনলোড পেজ খোলা যায়নি।';
+      if (status) status.textContent = (error && error.message ? error.message : 'অ্যাপে APK ডাউনলোড ব্যর্থ হয়েছে।') + ' ব্রাউজার দিয়ে ডাউনলোড করতে পারেন।';
+      if (browser) browser.hidden = false;
     } finally {
       button.disabled = false;
     }
   }
-
 
   window.qxCheckAppUpdate = checkAppUpdate;
   window.qxOpenAppUpdate = openAppUpdatePopup;
