@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "9736422e6451b94a509e7e237dbf22d0ea36cd58",
+  "commit": "c29f4024b94f02c6e2c6165a8a20db9b0a65dc84",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -209,8 +209,8 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 35181,
-      "sha256": "b203b64805f4497d6260498d70d33327f5dd1646cc515d748852872f0c73401b"
+      "bytes": 35289,
+      "sha256": "0710a622b30de3bccb031dc29ef5e57b2c6517a115bafd05bd1b42af8e064f4a"
     },
     {
       "url": "./src/library/library.css",
@@ -449,8 +449,8 @@
     },
     {
       "url": "./src/quran/tafsir.js",
-      "bytes": 26167,
-      "sha256": "e922f0f47e6a5c1067925e70f81437cc3521269ee3792ce7733ac8cb437cce99"
+      "bytes": 26247,
+      "sha256": "ea4d1f1d8e8eab622230385fc8613a70a7a9c0884d9fa03ca22d4121336537bd"
     },
     {
       "url": "./src/library/downloads.js",
