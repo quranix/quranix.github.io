@@ -142,3 +142,31 @@ The developer downloaded the Bengali translation file directly from Tanzil's tra
 - This was checked by pattern only. Cases that are not entity fragments (for example 3:156, 6:99, 7:181, 11:79, 37:35) have repaired forms that are not independently verified.
 - Result: the Bengali array is derived from Tanzil `bn.bengali`, with the 51 repairs above. No change was made to `data/quran-data.js`.
 - Redistribution permission is unchanged and still open (section 3). A permission request was sent through the Tanzil website contact form on 2026-12-19; no reply is recorded yet. Keep the reply, with its date, as written evidence.
+
+
+## 12. Current provenance and permission status — 2026-12-31
+
+### Arabic payload
+- The generation script requests AlQuran Cloud edition ID `quran-uthmani` from `https://api.alquran.cloud/v1/quran/quran-uthmani`.
+- The 2026-12-19 captured response was 2,109,200 bytes, SHA-256 `0df03e1d6da4fc8138208fec1688f2b416f0dd4ebbd514179f3e5e0fbaf4195f`. Comparison: 6,235 exact ayah matches, one whitespace-only difference (1:1), zero text mismatches.
+- Attribution identifies AlQuran Cloud as the immediate API provider and `quran-uthmani` as the edition. The original editorial/source lineage is not independently established by this evidence.
+- AlQuran Cloud terms (last updated 2026-11-13) allow Quran text to be used, stored and shown if kept exactly unchanged, including diacritics and spelling, and credited when republished. The same terms disclaim express written authorization for specific use cases. Follow the exactness and attribution conditions; do not infer a broader blanket license.
+- Tanzil's text license is separate. Do not attribute this payload to Tanzil under that license unless its exact source lineage is confirmed.
+
+### Bengali payload and bundled redistribution
+- App attribution: Muhiuddin Khan · source: AlQuran Cloud. The retained direct-source record identifies Tanzil file `bn.bengali`, translator Muhiuddin Khan, last update 2011-04-30, source Tanzil.net; 2,157,534 bytes, SHA-256 `175697eaa9b0106bb96ecb388ff145f02a9bceb82e70e2ec879cc227b8bc0a1a`.
+- Direct comparison (2026-12-19): 6,185 exact matches and 51 text differences. Describe the bundled array as Tanzil `bn.bengali`-derived with historical repairs, not an untouched upstream copy.
+- AlQuran Cloud credits list Muhiuddin Khan, but its terms say translations remain the copyright of translators/reciters and it gives no express written authorization for specific use cases. Attribution is not redistribution permission.
+- Tanzil translation terms say translations are for non-commercial purposes, other use requires permission from translator/publisher, and redistribution on another website is prohibited unless direct permission is granted by Tanzil Project. Bundling in a public repository, offline PWA and APK is redistribution; free/non-commercial status does not remove that separate restriction.
+- Section 11 records a Tanzil contact-form permission request on 2026-12-19. No written reply or permission grant is present in the repository evidence reviewed here. This does not prove no reply exists elsewhere; permission cannot currently be verified.
+
+### Audit conclusion
+1. Arabic: immediate provider, edition ID, endpoint, snapshot fingerprint, comparison and attribution are documented. Original editorial lineage is not independently established. Public AlQuran Cloud terms permit unchanged use/display subject to their conditions.
+2. Bengali: translator, upstream file ID/date, source, fingerprint, repair history and attribution are documented. Written permission for bundled redistribution is **not verified**.
+3. Do not add a license, claim legal clearance, or alter Quran text based on attribution, free availability, an API response or a derivative mirror. Keep G3 task 2 open until written permission covering public repository hosting and PWA/APK/offline distribution is recorded, or a demonstrably compatible translation is selected.
+
+Primary terms rechecked 2026-12-31:
+- AlQuran Cloud Terms: https://alquran.cloud/terms-and-conditions
+- AlQuran Cloud Credits: https://alquran.cloud/credits
+- Tanzil translation terms: https://tanzil.net/trans/
+- Tanzil Quran text license (separate): https://tanzil.net/docs/Text_License
