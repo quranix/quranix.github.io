@@ -81,14 +81,15 @@ if (!manifest.platforms || typeof manifest.platforms !== "object" || Array.isArr
   const android = manifest.platforms.android;
   if (android) {
     if (android.package_name !== "com.dipu.quranix") fail("platforms.android.package_name must be com.dipu.quranix.");
-    try {
-      const url = new URL(android.download_url);
-      if (url.protocol !== "https:" || url.hostname !== "github.com" ||
-          url.pathname !== "/quranix/quranix.github.io/releases/latest") {
-        fail("platforms.android.download_url must point to the Quranix GitHub Releases page.");
-      }
-    } catch {
-      fail("platforms.android.download_url must be a valid HTTPS URL.");
+    const version = manifest.app_version;
+    const expectedApkUrl = typeof version === "string"
+      ? "https://github.com/quranix/quranix.github.io/releases/download/v" + version + "/Quranix-v" + version + ".apk"
+      : "";
+    if (android.download_url !== expectedApkUrl) {
+      fail("platforms.android.download_url must point to the versioned Quranix APK release asset.");
+    }
+    if (android.release_page_url !== "https://github.com/quranix/quranix.github.io/releases/latest") {
+      fail("platforms.android.release_page_url must point to the latest Quranix GitHub Releases page.");
     }
     if (android.size_bytes !== null && (!Number.isSafeInteger(android.size_bytes) || android.size_bytes <= 0)) {
       fail("platforms.android.size_bytes must be null or a positive integer.");
