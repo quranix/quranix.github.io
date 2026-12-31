@@ -72,6 +72,11 @@
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && overlay.classList.contains('open')) closePopup(); });
   // Menu and search open the full page; the 'pwa' popup stays for install help.
   function openAppPage(){ closeDropdown(); closePopup(); setMode('appinfo'); }
+  // Full reading page; it shows the setup popup when there is no plan
+  function openKhatam(){
+    closePopup();
+    if(typeof window.qxOpenKhatamPage==='function') window.qxOpenKhatamPage();
+  }
   function openPopup(type){
     if(type==='settings'){ closeDropdown(); closePopup(); openSettingsModal(); return; }
     if(type==='help' || type.indexOf('backup')===0){ closeDropdown(); closePopup(); openSettingsModal(type); return; }
@@ -89,7 +94,7 @@
     else if(type==='tafsir') renderTafsirPopup();
     else if(type==='font') renderFontPopup();
     else if(type==='source') renderSourcePopup();
-    else if(type==='khatam') renderKhatamPopup();
+    else if(type==='khatam') openKhatam();
     else if(type==='downloads'){
       if(typeof window.renderDownloadsPopup === 'function') window.renderDownloadsPopup('open');
       else toast('ডাউনলোড ম্যানেজার লোড হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
@@ -374,6 +379,15 @@
         });
       });
     });
+    // Cities outside Bangladesh, searchable by city or country name
+    var countries={'মক্কা':'সৌদি আরব','মদিনা':'সৌদি আরব','রিয়াদ':'সৌদি আরব','জেদ্দা':'সৌদি আরব','দাম্মাম':'সৌদি আরব',
+      'দুবাই':'সংযুক্ত আরব আমিরাত','আবুধাবি':'সংযুক্ত আরব আমিরাত','দোহা':'কাতার','কুয়েত সিটি':'কুয়েত','মাস্কাট':'ওমান',
+      'মানামা':'বাহরাইন','কুয়ালালামপুর':'মালয়েশিয়া','সিঙ্গাপুর':'সিঙ্গাপুর','রোম':'ইতালি','লন্ডন':'যুক্তরাজ্য',
+      'নিউ ইয়র্ক':'যুক্তরাষ্ট্র','টরন্টো':'কানাডা','কলকাতা':'ভারত'};
+    CITIES.forEach(function(c){
+      var country=countries[c[0]];
+      if(country) out.push({key:'abroad|'+c[0],name:c[0],country:country,title:c[0],detail:country,loc:{n:c[0],lat:c[1],lng:c[2]}});
+    });
     return out;
   }
   // Ask first: the saved location drives prayer times and notifications
@@ -388,6 +402,35 @@
       if(typeof setMode==='function') setMode('prayer');
       window.scrollTo(0,0);
     },'');
+  }
+  // "তাফসির <name>" or "তাফসির <surah> <ayah>"
+  function tafsirMatches(query){
+    var word=/তাফস[িী]র|tafs(i|ee)r/i;
+    if(!word.test(query) || typeof TAFSIRS==='undefined') return [];
+    function norm(t){ return normalizeQuranSearch(t).replace(/ী/g,'ি'); }
+    function short(t){ return norm(t).replace(/^(সুরা|সূরা)/,'').replace(/^আল/,''); }
+    var rest=query.replace(word,' ').trim(), out=[];
+    TAFSIRS.forEach(function(t){
+      if(!rest || norm(t[1]).indexOf(norm(rest))>=0) out.push({key:'book:'+t[0],title:t[1],detail:'তাফসির'});
+    });
+    var ascii=rest.replace(/[০-৯]/g,function(c){ return String(c.charCodeAt(0)-0x09E6); });
+    var m=ascii.match(/^(.*?)[\s:]*(\d+)?(?:[\s:]+(\d+))?$/);
+    if(!rest || !m) return out;
+    var name=short(m[1]||''), first=m[2]?Number(m[2]):0, ayah=m[3]?Number(m[3]):0, found=[];
+    if(name){
+      ayah=first||1;
+      BN_SURAH.forEach(function(n,i){ if(short(n).indexOf(name)>=0) found.push(i+1); });
+      // An exact name wins over partial ones
+      var exact=found.filter(function(n){ return short(BN_SURAH[n-1])===name; });
+      if(exact.length) found=exact;
+    } else if(first>=1 && first<=114){ found=[first]; ayah=ayah||1; }
+    found.slice(0,4).forEach(function(n){
+      var info=(typeof surahs!=='undefined'&&surahs)?surahs[n-1]:null;
+      if(ayah<1 || (info && ayah>info.numberOfAyahs)) return;
+      var bnAyah=typeof toBn==='function'?toBn(ayah):ayah;
+      out.push({key:'ayah:'+n+':'+ayah,title:'তাফসির — '+BN_SURAH[n-1]+' · আয়াত '+bnAyah,detail:'আল-কুরআন'});
+    });
+    return out;
   }
   function buildGlobalSearchResults(query, hre){
     var groups=[];
@@ -464,6 +507,19 @@
     }
     addGroup('৯৯ নাম · আসমাউল হুসনা',rows.slice(0,6));
 
+    // Para (only when the query names one, so a bare number stays quiet)
+    rows=[];
+    if(typeof openJuz==='function' && /পারা|para|juz/i.test(query)){
+      for(var n=1;n<=30;n++){
+        var bnNo=typeof toBn==='function'?toBn(n):String(n);
+        if(globalSearchMatch(query,['পারা '+bnNo,bnNo+' পারা','para '+n,'juz '+n,'পারা '+n,n+' পারা']))
+          rows.push(row('juz',String(n),'পারা '+bnNo,'আল-কুরআন'));
+      }
+    }
+    addGroup('পারা',rows.slice(0,6));
+
+    addGroup('তাফসির',tafsirMatches(query).map(function(t){ return row('tafsir',t.key,t.title,t.detail); }));
+
     // Quran topic index
     rows=[];
     if(typeof QX_TOPICS!=='undefined' && Array.isArray(QX_TOPICS)){
@@ -486,7 +542,7 @@
     // Bangladesh places for prayer times
     rows=[];
     searchPlaces().forEach(function(p){
-      if(rows.length<8 && globalSearchMatch(query,[p.name])) rows.push(row('place',p.key,p.title,p.detail));
+      if(rows.length<8 && globalSearchMatch(query,[p.name,p.country||''])) rows.push(row('place',p.key,p.title,p.detail));
     });
     addGroup('এলাকা · নামাজের সময়',rows);
 
@@ -595,10 +651,21 @@
         var target=cards.find(function(c){return c.textContent.indexOf(kd.title)>=0;});
         if(target){target.classList.add('open');target.scrollIntoView({behavior:'smooth',block:'center'});}
       },100);
+    } else if(type==='tafsir'){
+      var tp=key.split(':');
+      if(tp[0]==='ayah'){ qxTfpOpenAt(Number(tp[1]),Number(tp[2])); }
+      else {
+        tafsirId=Number(tp[1]); if(typeof lsSet==='function') lsSet('tafsirId',tafsirId);
+        tab='tafsir'; if(typeof setMode==='function') setMode('quran');
+      }
+    } else if(type==='juz'){
+      openJuz(Number(key),0);
     } else if(type==='topic'){
       var topic=typeof QX_TOPICS!=='undefined'?QX_TOPICS[Number(key)]:null;
-      if(topic&&topic.ayahs&&topic.ayahs[0]&&typeof openSurah==='function') openSurah(topic.ayahs[0][0],0,topic.ayahs[0][1]);
-      else if(typeof setMode==='function'){ tab='topic'; setMode('quran'); }
+      // Show the topic list first so Back from the detail page lands there
+      tab='topic';
+      if(typeof setMode==='function') setMode('quran');
+      if(topic&&typeof renderTopicDetail==='function'){ renderTopicDetail(topic); window.scrollTo(0,0); }
     } else if(type==='place'){
       confirmSearchPlace(key);
     } else if(type==='learn'){
@@ -615,7 +682,7 @@
       var setKey=key.indexOf('set-')===0?key.slice(4):'';
       if(['font','translation','appearance'].indexOf(setKey)!==-1){ if(typeof window.qxOpenSettingsPopup==='function') window.qxOpenSettingsPopup(setKey); }
       else if(setKey){ if(typeof openSettingsModal==='function') openSettingsModal(setKey); }
-      else if(key==='khatam'&&typeof window.renderKhatamPopup==='function') window.renderKhatamPopup();
+      else if(key==='khatam') openKhatam();
       else if(key==='pwa'){ if(window.closeGridPopup) window.closeGridPopup(); if(typeof setMode==='function') setMode('appinfo'); }
       else if(['downloads','backup','settings','help','share'].indexOf(key)!==-1 && typeof window.openGridPopup==='function') window.openGridPopup(key);
       else if(key==='donate' && typeof window.qxOpenDonate==='function') window.qxOpenDonate();

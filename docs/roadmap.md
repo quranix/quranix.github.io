@@ -1,7 +1,7 @@
 # Quranix — Roadmap
 
 **রিপো:** `quranix/quranix.github.io`  
-**বেসলাইন:** `main` branch  
+**বেসলাইন:** `early` branch  
 **এটাই `docs/roadmap.md` এবং একমাত্র task list; UI কাজ, বিদ্যমান release task ও device checklist এখানেই আছে। একই কাজ অন্য section-এ আলাদা task হিসেবে ধরা যাবে না। কাজ শেষে লিস্ট থেকে নির্দিষ্ট আইটেম রিমুভ করে ফেলবে। এই ফাইল শুধু Pending task and checklist হিসেবে থাকবে।
 
 ## কাজ শুরুর নিয়ম
@@ -17,20 +17,63 @@
 
 ---
 
-## UI/UX ও feature কাজ
+## G1 — সার্চ, নেভিগেশন, সেটিংস
+
+**ফাইল:** `src/ui/more-menu.js`, `src/navigation/navigation.js`, `src/library/khatam-planner.js`, `src/settings/settings.js`, `src/settings/settings-panel.css`, `index.html`, app-info module, CSS module-গুলো
 
 ### UI-04 — App-wide search
 
 **Source:** `src/ui/more-menu.js`, প্রয়োজনে সংশ্লিষ্ট feature data modules
 
 - Global search-এ বাকি:
-  - কুরআন: পারা ও তাফসির; বিষয়ের result চাপলে সঠিক বিষয় পেজে যাওয়া।
   - হাদিস: ৬টি বইয়ের অধ্যায় ও হাদিস (বই online, তাই আগে সিদ্ধান্ত)।
-  - প্রবাসী দেশ/area।
 - ব্যক্তিগত Tracker completion বা reading data search index-এ ঢোকাবে না।
 - Search result category অনুযায়ী group হয়ে আসবে; result চাপলে সরাসরি সংশ্লিষ্ট জায়গায় যাবে।
 
-**সম্পন্ন ধরা হবে যখন:** বাকি category থেকে test query পাওয়া যায় এবং result সঠিক destination-এ খোলে।
+**সম্পন্ন ধরা হবে যখন:** হাদিস থেকে test query পাওয়া যায় এবং result সঠিক destination-এ খোলে।
+
+### UI-07 — Khatam Plan reading page
+
+**Source:** `src/library/khatam-planner.js`, `src/navigation/navigation.js`
+
+- খতম পড়ার পেজে scroll করলে header/footer hide হবে (এখন শুধু সূরা, তাফসির ও হাদিস পড়ায় হয়)।
+
+- এখন শুধু ৭টি day-chip দেখায়। প্ল্যানের সব দিনের (৩০ দিনের overview) responsive grid হবে; আগামী দিনও বাছা যাবে; আজকের chip মাঝখানে এনে highlight হবে।
+- Chip-এ পূর্ণ, আংশিক, মিস, আসছে—চার status রঙে আলাদা হবে (এখন শুধু percentage ring)।
+- Ayah-তে tap করলেও current position ধরা হবে।
+
+**সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
+
+### UI-12 — Settings
+
+**Source:** `src/settings/settings.js`, `src/settings/settings-panel.css`, `index.html`
+
+- Quranix ও Shanti theme card-এর width/left-right alignment Display mode buttons-এর outer edge-এর সঙ্গে মিলবে; gap-ও সমান হবে।
+- বর্তমানে settings item একেকটা একেকভাবে খোলে। Audio, Tafsir, Translation, Appearance, Gesture/Animation—সব settings item একই ধরনের bottom sheet খুলবে। Font customization হবে আলাদা full page।
+- সব sheet-এর style Translation sheet-এর মতো হবে: header-এ title + top-right X; selected option border/check; বাকি option simple divider row। Bottom Close button নয়; height content অনুযায়ী, নিচে খালি জায়গা থাকবে না।
+- Translation card-এ inline dropdown থাকবে না; card tap করলে standard sheet খুলবে।
+- Settings list-এর সব item-এ একই right chevron `>` থাকবে, কারো `⌄` থাকবে না। Card-এর ভিতরে আলাদা dropdown/control কিছু থাকবে না। Card-এর নিচে selected value ছোট subtitle হিসেবে দেখাবে, যেমন তেলাওয়াতকারীর নাম, অনুবাদের নাম বা থিমের নাম।
+- Font customization page-এ Back + `ফন্ট কাস্টমাইজেশন` title থাকবে; sample text sticky থাকবে এবং font change করলে live update হবে। পরিবর্তন সঙ্গে সঙ্গে save হবে; Cancel/Done buttons থাকবে না।
+
+### UI-13 — Ramadan icon
+
+**Source:** `src/ui/more-menu.js`, `src/navigation/navigation.js`, `index.html`, সংশ্লিষ্ট app-info module
+
+- Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
+
+- [ ] **7. সার্চ ফাইলের নাম (পরে):** পুরো অ্যাপ সার্চ `src/ui/more-menu.js`-এ মেশানো; কাজ অনুযায়ী আলাদা ফাইলে (যেমন `app-search.js`) নেওয়া। `index.html` ও `sw.js`-ও বদলাতে হবে।
+
+### অন্যান্য
+
+- [ ] **5. Script `defer`:** `index.html`-এর ৫৬টি external script-এ `defer` নেই। inline script-গুলো (৯টি) external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
+- [ ] **6. CSS module split — remaining:** `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা। বর্তমান map: `docs/CSS-SECTION-MAP.md`।
+- [ ] **7. সার্চ ফাইলের নাম (পরে):** পুরো অ্যাপ সার্চ `src/ui/more-menu.js`-এ মেশানো; কাজ অনুযায়ী আলাদা ফাইলে (যেমন `app-search.js`) নেওয়া। `index.html` ও `sw.js`-ও বদলাতে হবে।
+
+---
+
+## G2 — Tracker
+
+**ফাইল:** `src/library/tracker.js`, `tracker.css`, `tracker-layout.css`
 
 ### UI-06 — Tracker
 
@@ -39,17 +82,11 @@
 - Quran reading, Khatam ও Hifz card-এর progress bar-এ প্রকৃত progress দেখাও। Khatam plan বিদ্যমান; Quran reading ও Hifz-এও plan যোগ করো। বর্তমানে Quran reading tile-এর progress আছে, Khatam/Hifz tile-এর bar placeholder/ghost।
 - Tracker-এ `আজকের পড়া শুরু করুন` action থাকবে; label হবে `আজকের পড়া দেখুন`, action Khatam reading page খুলবে।
 
-### UI-07 — Khatam Plan reading page (বাকি অংশ)
+---
 
-**Source:** `src/library/khatam-planner.js`, `src/navigation/navigation.js`, `src/ui/more-menu.js`
+## G3 — Library
 
-- খতম পড়ার পেজে scroll করলে header/footer hide হবে (এখন শুধু সূরা, তাফসির ও হাদিস পড়ায় হয়)।
-- Menu ও search থেকেও পূর্ণ page খুলবে (এখনো পুরোনো popup খোলে)।
-- এখন শুধু ৭টি day-chip দেখায়। প্ল্যানের সব দিনের (৩০ দিনের overview) responsive grid হবে; আগামী দিনও বাছা যাবে; আজকের chip মাঝখানে এনে highlight হবে।
-- Chip-এ পূর্ণ, আংশিক, মিস, আসছে—চার status রঙে আলাদা হবে (এখন শুধু percentage ring)।
-- Ayah-তে tap করলেও current position ধরা হবে।
-
-**সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
+**ফাইল:** `src/library/library.js`, `my-space.js`, `saved.js`, `library.css`, `src/study/doqx.js`
 
 ### UI-10 — Library information architecture
 
@@ -82,52 +119,45 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - একই file position-এ duplicate bookmark আটকাও; position normalize করে tolerance-based duplicate check করো।
 - Dark mode-এ code/text block-এর background ও foreground theme token ব্যবহার করবে; light background + light text হবে না।
 
-### UI-12 — Settings
-
-**Source:** `src/settings/settings.js`, `src/settings/settings-panel.css`, `index.html`
-
-- Quranix ও Shanti theme card-এর width/left-right alignment Display mode buttons-এর outer edge-এর সঙ্গে মিলবে; gap-ও সমান হবে।
-- বর্তমানে settings item একেকটা একেকভাবে খোলে। Audio, Tafsir, Translation, Appearance, Gesture/Animation—সব settings item একই ধরনের bottom sheet খুলবে। Font customization হবে আলাদা full page।
-- সব sheet-এর style Translation sheet-এর মতো হবে: header-এ title + top-right X; selected option border/check; বাকি option simple divider row। Bottom Close button নয়; height content অনুযায়ী, নিচে খালি জায়গা থাকবে না।
-- Translation card-এ inline dropdown থাকবে না; card tap করলে standard sheet খুলবে।
-- Settings list-এর সব item-এ একই right chevron `>` থাকবে, কারো `⌄` থাকবে না। Card-এর ভিতরে আলাদা dropdown/control কিছু থাকবে না। Card-এর নিচে selected value ছোট subtitle হিসেবে দেখাবে, যেমন তেলাওয়াতকারীর নাম, অনুবাদের নাম বা থিমের নাম।
-- Font customization page-এ Back + `ফন্ট কাস্টমাইজেশন` title থাকবে; sample text sticky থাকবে এবং font change করলে live update হবে। পরিবর্তন সঙ্গে সঙ্গে save হবে; Cancel/Done buttons থাকবে না।
-
-### UI-13 — Ramadan icon
-
-**Source:** `src/ui/more-menu.js`, `src/navigation/navigation.js`, `index.html`, সংশ্লিষ্ট app-info/donation modules
-
-- Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
-
 ---
 
-## Existing repository task list — অপরিবর্তিত
+## G4 — Quran data
 
-### P0 — Release blockers
+**ফাইল:** Quran data, generation script, provenance docs
 
 - [ ] **1. বাংলা পাঠের mismatch:** অ্যাপে ৫১টি সংশোধিত রূপ আছে; যেগুলো স্বাধীনভাবে যাচাই হয়নি (যেমন 3:156, 6:99, 7:181, 11:79, 37:35) সেগুলো যাচাই। Clean authoritative source ও redistribution permission ছাড়া text বদল নয়; অনুমান বা `fawazahmed0/quran-api` mirror ভিত্তি নয়। `docs/source/QURAN-DATA-PROVENANCE.md` §10–11।
 - [ ] **2. অনুমতি:** আরবি ও বাংলার source/version, attribution ও provenance রাখা; বাংলা অনুবাদ bundled বিতরণের লিখিত অনুমতি, নইলে অনুমোদিত অনুবাদ।
 - [ ] **3. Quran data generation:** নির্দিষ্ট source snapshot → script → deterministic output ও validation (সূরা/আয়াত alignment, আরবি-বাংলা integrity, ৬,২৩৬ আয়াত)।
+
+---
+
+## G5 — বিভাগের ছবি
+
+**ফাইল:** বিভাগের ছবি, `docs/AI-IMAGES.md`
+
 - [ ] **4. বিভাগের ছবি:** Meta AI terms-এ output ব্যবহারের শর্ত যাচাই (`docs/AI-IMAGES.md`); সিদ্ধান্ত: খুলনার গাছের ফাঁক স্বচ্ছ কি না, খুলনা/সিলেট/ময়মনসিংহের নতুন ছবি।
 
-### P2 — সিদ্ধান্ত বা পরে
+---
 
-- [ ] **5. Script `defer`:** `index.html`-এর ৫৬টি external script-এ `defer` নেই। inline script-গুলো (৯টি) external script-এর global-এর ওপর নির্ভর করে, তাই `defer` দিলে load-ক্রম ভাঙতে পারে। প্রথম screen ধীর প্রমাণিত হলেই করুন; PWA ও APK-তে পরীক্ষা করে।
-- [ ] **6. CSS module split — remaining:** `features.css` ও base module-এ কেবল contiguous, topic-coherent block আলাদা করা যাবে, শুধু ফাইল ছোট করার জন্য নয়। প্রতিটি extraction-এর পরে CSS load order, static validation এবং browser/PWA/APK visual regression পরীক্ষা। বর্তমান map: `docs/CSS-SECTION-MAP.md`।
+## G6 — নির্দিষ্ট ফাইল নেই
 
-- [ ] **7. সার্চ ফাইলের নাম (পরে):** পুরো অ্যাপ সার্চ `src/ui/more-menu.js`-এ মেশানো; কাজ অনুযায়ী আলাদা ফাইলে (যেমন `app-search.js`) নেওয়া। `index.html` ও `sw.js`-ও বদলাতে হবে।
-
-### বানান, রিপো ও audit
+**ফাইল:** যাচাই, লাইসেন্স, audit
 
 - [ ] **8. বানান fix যাচাই:** `#78`-এর ঠিক করা বানান live অ্যাপে যাচাই।
 - [ ] **9. বাকি composed `য়` normalize (সিদ্ধান্ত):** করলে আলাদা mechanical commit; search input ও source text-এর normalization-ও যাচাই।
 - [ ] **10. `quranix-hadith` ও `quranix-audio`:** মূল উৎসের অনুমতি যাচাই করে license যোগ এবং README শেষবার দেখা। অডিওর মূল উৎস ও স্বত্বাধিকারী এখনো অজানা।
 - [ ] **11. বাকি audit:** runtime console error (reader-সহ), PWA offline/update, storage recovery, audio/download, prayer/calendar, accessibility, responsive layout, performance, SEO, security, পূর্ণ Unicode ও browser compatibility।
 
-### সবশেষে — Release metadata
+---
+
+## G7 — সবশেষে
+
+**ফাইল:** `update.json`, validation
 
 - [ ] **12.** সব source, data, style ও asset change শেষ হলে একবারই `npm run update:sizes` চালিয়ে `update.json`-এর প্রকৃত Git blob byte size আপডেট করা।
 - [ ] **13.** Release-এর আগে full static validation: `npm test` এবং Android bundle validation workflow। কোনো source edit হলে metadata finalization সবশেষে আবার করতে হবে।
+
+---
 
 ## Existing device/browser Checklist — বাকি পরীক্ষা
 
@@ -158,8 +188,8 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - [ 22 ] **Update/download network rules:** Wi-Fi/mobile/unknown network-এর তিন setting; mobile-এ একবার permission; browser/PWA নিজে update হয়, কোনো update button বা popup নেই; APK button।
 - [ 23 ] **Desktop breadcrumb:** Mouse PC-তে ≥900px-এ header breadcrumb আসে, touch tablet-এ আসে না—যাচাই।
 
----
 
-**Editor delivery rule:** প্রতিটি UI-xx task শেষ হলে changed files, behavior change, data migration impact এবং test result সংক্ষেপে জানাবে। Browser/device test না করলে PASS লিখবে না।
 - [ 24 ] **Audio float:** drag করা জায়গা page বদলে থাকে, app নতুন করে চালু করলে default; sheet খুললে নিচে থাকে; স্ক্রল চলাকালে গতি pill খোলা থাকে, বন্ধ করলে মিলিয়ে যায়; safe area/rotate; PWA ও APK।
 - [ 25 ] **Islah ও নামাজ সেটিংস:** তিন arc ও timer, তিন stat card, progress bar-এর margin; `উন্নত হিসাব সেটিংস`, করাচি info popup, DST selector; 320px, Light/Dark, PWA ও APK।
+- [ 26 ] **সার্চ:** পারা, তাফসির (নাম ও আয়াত), বিষয়, প্রবাসী শহর/দেশ আর খতম প্ল্যানের result সঠিক পেজ খোলে ও Back ঠিক থাকে; PWA/APK।
+- [ 27 ] **প্রবাসী নামাজের সময়:** device-এর timezone আলাদা হলে বিদেশি শহরের সময় ভুল আসে কি না।

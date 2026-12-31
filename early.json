@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "9ebc2e9f1e5e3a94a0aebcbef620fbe7bcd436e9",
+  "commit": "4acb4195e4b4a4d580727039f0673ec90b032e34",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -9,8 +9,8 @@
     },
     {
       "url": "./index.html",
-      "bytes": 44458,
-      "sha256": "1fc7f4c1c8e24a71595302eb9a6aabccc2c00954bad8fecbcccea5886b1bd966"
+      "bytes": 42752,
+      "sha256": "3a4fb3fb77f00bfd6f5505b9a167785a4b994ba68a0848a625c34de35e7f3eb8"
     },
     {
       "url": "./privacy.html",
@@ -144,8 +144,8 @@
     },
     {
       "url": "./src/ui/support.css",
-      "bytes": 382,
-      "sha256": "c2a16b0576518d2dae3b634b58b12d749a0421b931f91f4f5d231c7d824c083f"
+      "bytes": 355,
+      "sha256": "b59ba7c4f090e539d3b67d0e49c97af485e8e2b02df3d348953479741a8b64d7"
     },
     {
       "url": "./src/features/features.css",
@@ -194,8 +194,8 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 22349,
-      "sha256": "688508ab1e808ed8b768d7ae6ef6ca636a68152d0f01db68bf6aae23be1117c0"
+      "bytes": 23700,
+      "sha256": "052057b31cebab564cb0dce572e63bdb2007e45afe7aa354c970645e84f2115f"
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -204,13 +204,13 @@
     },
     {
       "url": "./src/settings/settings.css",
-      "bytes": 29764,
-      "sha256": "d0bc8cfd5d7351de28ec40e0dd20bfca31951361c3ca9b5e341c97668097e026"
+      "bytes": 29528,
+      "sha256": "f874e4bdc6e10623f9b4c335781f43b1f9a731444bca8341860de0fd9a1b6e40"
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 35286,
-      "sha256": "c7d02acacf22b30d9d68880eba475bfe66eb4ac4976320e6461c4efed8ed8e5a"
+      "bytes": 35181,
+      "sha256": "b203b64805f4497d6260498d70d33327f5dd1646cc515d748852872f0c73401b"
     },
     {
       "url": "./src/library/library.css",
@@ -219,8 +219,8 @@
     },
     {
       "url": "./assets/fonts/material-symbols-rounded-w300.woff2",
-      "bytes": 42252,
-      "sha256": "4da6c22fa867f33ebebf5e61c8549613e4bacc28075079fab5f62befa39f86a4"
+      "bytes": 39592,
+      "sha256": "37bf7736323d0bd5d1756611e03290b3085ad34ccefea9c13adc0d3b7383d72d"
     },
     {
       "url": "./assets/fonts/islamic-icons.ttf",
@@ -409,13 +409,13 @@
     },
     {
       "url": "./src/quran/quran-reader.js",
-      "bytes": 71286,
-      "sha256": "b7c33d4631c20d03fd0b05d4c98409b324a0efe18c749abc07810bf4df2421e3"
+      "bytes": 71295,
+      "sha256": "090e468a58164955f2927e8f45f9bea245be9c0ed18be4b8226beb0eb4ea96e6"
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 8614,
-      "sha256": "5077a874f5faf7c633265b54d409b26d149a446f3dded97837436201f7580d67"
+      "bytes": 8751,
+      "sha256": "f1d16a3d051369d9d32f8a8281c821379481b38b82bdc112c0a9d2d631b9887a"
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -429,8 +429,8 @@
     },
     {
       "url": "./src/navigation/page-header-controls.js",
-      "bytes": 26824,
-      "sha256": "6bc9d8e7341c817ada19fff50536122ae1bcb94a5c7017ab7746d5f6db739eb9"
+      "bytes": 26864,
+      "sha256": "781b456a8b09a37139b31ac88551abe079c381836d20c0e074d1794ea76b59cb"
     },
     {
       "url": "./src/settings/settings.js",
@@ -449,8 +449,8 @@
     },
     {
       "url": "./src/quran/tafsir.js",
-      "bytes": 26224,
-      "sha256": "23d05627ae6a86470644b76204a491dbb5208c6484f9cbafb604cf5523dcc2fb"
+      "bytes": 26167,
+      "sha256": "e922f0f47e6a5c1067925e70f81437cc3521269ee3792ce7733ac8cb437cce99"
     },
     {
       "url": "./src/library/downloads.js",
@@ -469,8 +469,8 @@
     },
     {
       "url": "./src/library/tracker.js",
-      "bytes": 71453,
-      "sha256": "bd08ed426ae527eb378082fcb772b9e888f5881477ae535006d30695ac950ad4"
+      "bytes": 76260,
+      "sha256": "ad08a0c68d01e6610546852fc16599ed2648580cd580c2d2abe3aea8f14afe92"
     },
     {
       "url": "./src/quran/asma-ul-husna.js",
@@ -584,8 +584,8 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 35331,
-      "sha256": "21d736475fe84d75410a7b5082b520e32337e9584b255ad9e4cefdba8bab287d"
+      "bytes": 35329,
+      "sha256": "f408c03c12a1e40ea23e393b7304207cc80f01b32dbfe6b85d2f89adb10a6b3d"
     },
     {
       "url": "./src/library/saved.js",
@@ -614,8 +614,8 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 76670,
-      "sha256": "66d792e59abe6cbab92c8dd902481fc385cd2f82d577a1185c2308e3bd2237f1"
+      "bytes": 76624,
+      "sha256": "6b00a543a627dc126de97f52a45615525960a33aa481f203b7b2987db6ea079a"
     },
     {
       "url": "./src/ui/scrollbar.js",
