@@ -166,6 +166,7 @@ function qxTfpSwitchRow(card, icon, text, on, change){
 }
 function qxTfpGroup(box, title){
   const group = document.createElement("div"); group.className = "qx-tfs-group";
+  group.setAttribute("role", "group"); group.setAttribute("aria-label", title);
   const head = document.createElement("h4"); head.textContent = title;
   const card = document.createElement("div"); card.className = "qx-tfs-card";
   group.append(head, card); box.appendChild(group);

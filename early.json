@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "24c58e957ba9a5af383e990b82d24ccb32212a7b",
+  "commit": "9736422e6451b94a509e7e237dbf22d0ea36cd58",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -129,8 +129,8 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 7622,
-      "sha256": "c63f640da6dfa014d0929fb9b7a85a64da1d4a55218ea428d2f49ae5f1f29fee"
+      "bytes": 9300,
+      "sha256": "3d2ed2efe6eadfdfc0a2ea65f12e90436564ea5a33388f984e048429b5f5dcd8"
     },
     {
       "url": "./src/home/dashboard-editor.css",
@@ -204,8 +204,8 @@
     },
     {
       "url": "./src/settings/settings.css",
-      "bytes": 29528,
-      "sha256": "f874e4bdc6e10623f9b4c335781f43b1f9a731444bca8341860de0fd9a1b6e40"
+      "bytes": 30006,
+      "sha256": "6ac4ce862294f4ea285ca35023c62db68a9463ea1fae3c2dad2cbe493c66f500"
     },
     {
       "url": "./src/features/secondary.css",
@@ -434,8 +434,8 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 46952,
-      "sha256": "aa1330e82672e258403620e0ec5e0e19b34a01b2b7c2f263c454450c491d7e7a"
+      "bytes": 50780,
+      "sha256": "33d9483a99cf6dee20015dd27328f05f7ac07121767a86f787d7378d65989c1c"
     },
     {
       "url": "./src/ui/gestures.js",
