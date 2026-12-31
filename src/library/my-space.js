@@ -460,7 +460,7 @@ function renderMySpace(){
         fillAyah(c.key, ar, bn);
       };
       showCard();
-    }, "flashcard-session", function(){ return restoreMySpacePage(renderFlashcards); });
+    }, "flashcard-session", function(){ return restoreMySpacePage(container ? renderQubaz : renderFlashcards); });
   }
 
   function renderMySpaceUtilityPage(title, description, icon, actionLabel, action){
