@@ -121,7 +121,6 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - Reader menu item (সম্পাদনা, শেয়ার, লাইব্রেরি খুলুন)-এ icon থাকবে।
 - TOC item-এর border বাদ দিয়ে subtle color-chip/active-state style দাও।
 - Bookmark ও Note আলাদা sheet হবে: Bookmark button-এ শুধু bookmark, Note button-এ শুধু note; এক sheet-এ দুই ধরনের list মেশাবে না।
-- Dark mode-এ code/text block-এর background ও foreground theme token ব্যবহার করবে; light background + light text হবে না।
 
 ---
 
