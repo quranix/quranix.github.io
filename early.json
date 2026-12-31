@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "64a12394f43d8c96afcc827705b6624c3782af4c",
+  "commit": "c7458d80c9a4cd85ab134f19282ef986f324b3f9",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -529,8 +529,8 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 54297,
-      "sha256": "0ab6479198e3d2d7c9d4d8abbe98595a651c801f278f5a967ae44f32c5ac8d6f"
+      "bytes": 57165,
+      "sha256": "d91b774a5f5f255d5ad0fea957292356d62b483e1b94239ece3904dcf5a1008e"
     },
     {
       "url": "./data/prayer-learn-data.js",

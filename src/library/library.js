@@ -65,14 +65,29 @@
   }
   function bmMap(){ return lsGetLib(BM_KEY, {}); }
   function bmSave(m){ lsSetLib(BM_KEY, m); }
+  function normalizeBookmarkPosition(pos){
+    var value=Number(pos);
+    return Number.isFinite(value) && value>=0 ? Math.round(value) : null;
+  }
+  function isPageBookmark(label){ return /^পৃষ্ঠা\s*\d+/u.test(String(label||"")); }
   function addBookmark(fileId, pos, label){
+    var normalizedPos=normalizeBookmarkPosition(pos);
+    if(normalizedPos===null) return null;
     var m=bmMap(); if(!m[fileId]) m[fileId]=[];
-    // Labels hold the page or the rounded percent, so they also act as the tolerance.
-    if(m[fileId].some(function(x){ return label ? x.label===label : x.pos===pos; })){
+    var pageBookmark=isPageBookmark(label);
+    var duplicate=m[fileId].some(function(item){
+      if(isPageBookmark(item.label)!==pageBookmark) return false;
+      var existingPos=normalizeBookmarkPosition(item.pos);
+      if(existingPos===null) return false;
+      var sameLabel=!!label && item.label===label;
+      var tolerance=pageBookmark?0:24;
+      return sameLabel || Math.abs(existingPos-normalizedPos)<=tolerance;
+    });
+    if(duplicate){
       if(typeof showToast==="function") showToast("এখানে আগেই বুকমার্ক আছে");
       return null;
     }
-    m[fileId].push({id:uid(), pos:pos, label:label||"বুকমার্ক", at:Date.now()});
+    m[fileId].push({id:uid(), pos:normalizedPos, label:label||"বুকমার্ক", at:Date.now()});
     bmSave(m); return m[fileId];
   }
   function noteMap(){ return lsGetLib(NOTE_KEY, {}); }

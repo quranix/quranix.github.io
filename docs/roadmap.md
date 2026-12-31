@@ -87,7 +87,6 @@
 - Ayah-তে tap করলেও current position ধরা হবে।
 - দিনের reading list-এ পুরো continuous অংশের শুরু ও শেষ প্রান্তে marker থাকবে; প্রতিটি সূরার জন্য আলাদা start/end marker নয়।
 - Current ayah নির্ধারণ: audio চললে highlighted ayah; audio না চললে auto-scroll, tap বা manual scroll-এ screen-এর মাঝের ayah। Manual tick list-এ থাকবে।
-- আগাম পড়ার log যে দিনের জন্য পড়া হয়েছে সেই দিনেই যুক্ত হবে; future reading-কে আজকের log-এ বসানো যাবে না। Day list তারিখ অনুযায়ী fixed থাকবে।
 
 **সম্পন্ন ধরা হবে যখন:** day plan fixed থাকে, আগাম/পিছিয়ে পড়ার হিসাব সঠিক, progress reload-এ থাকে, এবং reading page থেকে day/ayah navigation নির্ভরযোগ্য।
 
@@ -105,9 +104,8 @@
 
 - General location list থেকে বাংলাদেশের বিভাগ/জেলা বাদ দিতে হবে; সেখানে শুধু বাংলাদেশি প্রবাসীদের ব্যবহৃত বিদেশি দেশ/area থাকবে। বাংলাদেশের বিভাগ কেবল Bangladesh divisions list-এ থাকবে; duplicate location থাকবে না।
 - Karachi method option-এর বাম পাশে Info button থাকবে; click করলে নির্ধারিত Karachi calculation note floating popup-এ দেখাবে, page-এর নিচে লম্বা note থাকবে না।
-- যেসব দেশে Daylight Saving Time প্রযোজ্য নয়, সেসব দেশের location/timezone নির্বাচন করলে DST option disabled থাকবে; শুধু tzMode=auto-তে disable করলেই হবে না।
 
-**সম্পন্ন ধরা হবে যখন:** বাংলাদেশি বিভাগ duplicate হয় না, Karachi popup position/content ঠিক থাকে এবং DST eligibility country/timezone অনুযায়ী কাজ করে।
+**সম্পন্ন ধরা হবে যখন:** বাংলাদেশি বিভাগ duplicate হয় না এবং Karachi popup position/content ঠিক থাকে।
 
 ### UI-17 — Islah arc ও alignment
 
@@ -151,7 +149,6 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - Reader menu item (সম্পাদনা, শেয়ার, লাইব্রেরি খুলুন)-এ icon থাকবে।
 - TOC item-এর border বাদ দিয়ে subtle color-chip/active-state style দাও।
 - Bookmark ও Note আলাদা sheet হবে: Bookmark button-এ শুধু bookmark, Note button-এ শুধু note; এক sheet-এ দুই ধরনের list মেশাবে না।
-- একই file position-এ duplicate bookmark আটকাও; position normalize করে tolerance-based duplicate check করো।
 - Dark mode-এ code/text block-এর background ও foreground theme token ব্যবহার করবে; light background + light text হবে না।
 
 ---

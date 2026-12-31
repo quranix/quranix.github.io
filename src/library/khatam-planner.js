@@ -90,7 +90,7 @@
   function countOnes(bits,a,b){ var n=0; for(var i=a;i<b;i++) if(bits.charCodeAt(i)===49) n++; return n; }
   function firstZero(bits){ var i=bits.indexOf('0'); return i<0?TOTAL:i; }
   function getPlan(){ var p=load(); return p?ensure(p):null; }
-  function addLog(p,delta){ var t=todayStr2(); p.log[t]=Math.max(0,(p.log[t]||0)+delta); }
+  function addLog(p,delta,date){ var t=validDateString(date)?date:todayStr2(); p.log[t]=Math.max(0,(p.log[t]||0)+delta); }
 
   /* Splits n ayahs evenly over k days (extra ayahs go one each to the first days) */
   function split(n,k){
@@ -532,7 +532,7 @@
           var bits=p.bits.split(''), moved=0;
           for(var j=r.from;j<=index;j++){ if(bits[j]!=='1'){ bits[j]='1'; moved++; } }
           if(!moved) return;
-          p.bits=bits.join('');p.position=Math.max(Number(p.position)||0,index);addLog(p,moved);save(p);
+          p.bits=bits.join('');p.position=Math.max(Number(p.position)||0,index);addLog(p,moved,date);save(p);
           paintSummary();drawDays();
         }
         function setCurrent(row){

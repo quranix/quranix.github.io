@@ -298,7 +298,7 @@
     },
     {
       "url": "./src/library/khatam-planner.js",
-      "bytes": 43276
+      "bytes": 43313
     },
     {
       "url": "./src/library/library.css",
@@ -306,7 +306,7 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 76927
+      "bytes": 77557
     },
     {
       "url": "./src/ui/list-ui.js",
@@ -374,7 +374,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 54297
+      "bytes": 57165
     },
     {
       "url": "./src/prayer-calendar/prayer-tools.css",
@@ -573,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12033118,
+  "size_bytes": 12036653,
   "manifest_version": 2,
   "platforms": {
     "browser": {
