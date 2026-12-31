@@ -19,6 +19,8 @@
       setTimeout(() => openHelpModal(true), 400);
     }
   } catch(e) {
+    console.error("[Quranix] App startup failed", e);
+    if (window.qxErrorLog && typeof window.qxErrorLog.record === "function") window.qxErrorLog.record(e, "startup", "app-init");
     document.body.classList.remove("qx-restoring");
     msg("সূরার তালিকা লোড করা যায়নি। ইন্টারনেট চেক করুন।");
   }
