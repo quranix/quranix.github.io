@@ -88,6 +88,7 @@ function qxNavHighlight(m){
   });
 }
 function setMode(m){
+  document.body.classList.remove("bars-hidden");
   mode = m; qEl.value = "";
   qxNavHighlight(m);
   renderHome();
@@ -137,6 +138,7 @@ function qxPageTransition(){
   app.classList.add("qx-page-enter");
 }
 function showOther(title){
+  document.body.classList.remove("bars-hidden");
   stopTimer();
   const leavingFullAudioPage = !!document.querySelector(".qx-full-audio-page") && title !== "বাংলা কুরআন";
   if(leavingFullAudioPage) window.qxFullAudioPageOpen = false;
@@ -185,8 +187,8 @@ try {
       var y=window.scrollY, d=y-lastY;
       const dd = document.getElementById('gridDropdown'), ov=document.getElementById('gridPopupOverlay');
       var busy=(dd&&dd.classList.contains('open'))||(ov&&ov.classList.contains('open'))||document.querySelector('.modal-overlay,.sheet-ov');
-      // Auto-hide only on reading pages: Quran, tafsir, hadith
-      var reading=document.body.matches('.reader-active,.qx-tfp-on')||document.querySelector('#app .hadith-card');
+      // Auto-hide only on Surah, Tafsir, Hadith and Khatam reading pages.
+      var reading=document.body.matches('.reader-active,.qx-tfp-on')||!!document.querySelector('#app .hadith-card,#app .qx-kh-page');
       if(busy||!reading||y<60){ document.body.classList.remove('bars-hidden'); lastY=y; }
       else if(d>8){ document.body.classList.add('bars-hidden'); lastY=y; }
       else if(d<-8){ document.body.classList.remove('bars-hidden'); lastY=y; }
