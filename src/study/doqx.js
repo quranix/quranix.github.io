@@ -89,7 +89,7 @@ var DOQX_CSS = [
   ".qx-doc-searchinput{flex:1;min-width:8em;height:36px;padding:0 10px;border:1px solid var(--qx-border,#ddd);border-radius:var(--qx-radius-lg,12px);background:var(--qx-bg,#F5F5F5);color:var(--qx-text-color,#222);font:inherit;font-size:var(--qx-fs-sm,14px)}",
   ".qx-doc-searchinfo{min-width:5.5em;font-size:var(--qx-fs-sm,14px);color:var(--qx-meta-color,#666);text-align:center}",
   ".qx-doc-scroll{flex:1;min-height:0;overflow:auto;position:relative;background:var(--qx-surface,#E5E7EB);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}",
-  ".qx-doc-pages{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px " + PAGE_PAD + "px;min-width:max-content}",
+  ".qx-doc-pages{box-sizing:border-box;display:flex;width:100%;min-width:0;flex-direction:column;align-items:center;align-items:safe center;gap:12px;padding:12px " + PAGE_PAD + "px}",
   ".qx-doc-page{position:relative;flex:none;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);--scale-round-x:1px;--scale-round-y:1px}",
   ".qx-doc-page::before{content:attr(data-page);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa0a6;font-size:28px}",
   ".qx-doc-canvas{position:absolute;left:0;top:0;display:block}",
