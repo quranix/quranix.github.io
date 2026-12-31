@@ -53,6 +53,7 @@ function renderHome(){
   if (mode === "more") return renderMySpace();
   if (mode === "saved") return renderSaved();
   if (mode === "appinfo") return renderAppInfo();
+  if (mode === "donate") return (typeof window.qxRenderDonatePage === "function" ? window.qxRenderDonatePage() : renderHomeDashboard());
   if (mode === "settings") return renderSettingsPage();
   if (mode === "dict") return renderDictPage();
   if (mode === "library") return (typeof window.renderLibrary === "function" ? window.renderLibrary() : renderHomeDashboard());

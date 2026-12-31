@@ -1,7 +1,7 @@
 # Quranix — Roadmap
 
 **রিপো:** `quranix/quranix.github.io`  
-**বেসলাইন:** `dev` branch  
+**বেসলাইন:** `main` branch  
 **এটাই `docs/roadmap.md` এবং একমাত্র task list; UI কাজ, বিদ্যমান release task ও device checklist এখানেই আছে। একই কাজ অন্য section-এ আলাদা task হিসেবে ধরা যাবে না। কাজ শেষে লিস্ট থেকে নির্দিষ্ট আইটেম রিমুভ করে ফেলবে। এই ফাইল শুধু Pending task and checklist হিসেবে থাকবে।
 
 ## কাজ শুরুর নিয়ম
@@ -32,29 +32,12 @@
 
 **সম্পন্ন ধরা হবে যখন:** বাকি category থেকে test query পাওয়া যায় এবং result সঠিক destination-এ খোলে।
 
-### UI-05 — Audio floating button ও auto-scroll
-
-**Source:** `src/quran/tafsir.js`, `src/features/secondary.css`
-
-- তাফসির পেজের auto-scroll বাটনে দুই তীরই থাকবে (play icon নয়), তবে Material-এর `keyboard_double_arrow_down` icon-এ। Icon-টি বর্তমান font subset-এ নেই।
-
 ### UI-06 — Tracker
 
 **Source:** `src/library/tracker.js`, `src/library/tracker.css`, `src/library/tracker-layout.css`
 
-- বর্তমান ৩০ দিনের heat grid-কে চার row-তে balanced layout করো। Summary-তে একই ধরনের item একসঙ্গে group করো।
-- ৩০ দিনের view-এর পাশে `বছর` tab যোগ করো; সেখানে ১২ মাসের vertical bar chart থাকবে।
 - Quran reading, Khatam ও Hifz card-এর progress bar-এ প্রকৃত progress দেখাও। Khatam plan বিদ্যমান; Quran reading ও Hifz-এও plan যোগ করো। বর্তমানে Quran reading tile-এর progress আছে, Khatam/Hifz tile-এর bar placeholder/ghost।
 - Tracker-এ `আজকের পড়া শুরু করুন` action থাকবে; label হবে `আজকের পড়া দেখুন`, action Khatam reading page খুলবে।
-- Habit editor layout:
-  - Name ও Track একই row-তে; আলাদা name label নয়, placeholder ব্যবহার করো।
-  - Icon ও color picker একই row-তে থাকবে; default-এ collapsed, click করলে grid নিচে খুলবে, একটি খুললে অন্যটি বন্ধ এবং বাছাই করলেই grid বন্ধ হবে।
-  - Icon/color grid সমান cell; selected হলে cell-এর size বদলাবে না।
-  - Weekday chips icon/color row-এর নিচে এক সারিতে ৭টি সমান মাপের হবে; selected chip ভরা রঙে, বাকিগুলো খালি outline-এ থাকবে।
-  - Suggestion area, repetition/interval এবং start/end date যেমন আছে তেমন থাকবে।
-  - Save button-এর বামে Cancel ছোট outline, Save বড় filled button; শুধু তারিখের ঘরের ডানের calendar icon-এর color কালো নয়, হালকা/theme-aware হবে।
-- Completion celebration কেবল incomplete → complete transition-এ হবে। Page reopen/refresh-এ আগের completed state দেখে আবার celebration দেখাবে না; user uncheck করে পুনরায় complete করলে আবার দেখাবে।
-- Tracker statistics bottom sheet নয়, আলাদা page হবে; Tracker header/footer থাকবে। পুরোনো `হ্যাবিট` tab-এর নাম/structure বদলে `ইসলাহ` হবে এবং Islah summary/পরিসংখ্যান সেখানেই থাকবে।
 
 ### UI-07 — Khatam Plan reading page (বাকি অংশ)
 
@@ -110,13 +93,11 @@ Library landing page-এ মোট ৬টি card থাকবে—৩টি `�
 - Settings list-এর সব item-এ একই right chevron `>` থাকবে, কারো `⌄` থাকবে না। Card-এর ভিতরে আলাদা dropdown/control কিছু থাকবে না। Card-এর নিচে selected value ছোট subtitle হিসেবে দেখাবে, যেমন তেলাওয়াতকারীর নাম, অনুবাদের নাম বা থিমের নাম।
 - Font customization page-এ Back + `ফন্ট কাস্টমাইজেশন` title থাকবে; sample text sticky থাকবে এবং font change করলে live update হবে। পরিবর্তন সঙ্গে সঙ্গে save হবে; Cancel/Done buttons থাকবে না।
 
-### UI-13 — Menu ও Quranix app page
+### UI-13 — Ramadan icon
 
 **Source:** `src/ui/more-menu.js`, `src/navigation/navigation.js`, `index.html`, সংশ্লিষ্ট app-info/donation modules
 
 - Ramadan menu icon-কে অন্য menu icon-এর visual weight-এর সঙ্গে সামঞ্জস্যপূর্ণ করো।
-- `অ্যাপ ও তথ্য` page-এর তালিকা বড় screen-এ grid হবে; ছোট screen-এ list থাকবে।
-- `সহযোগিতা করুন` popup-কে full page করো; bKash, Nagad, Rocket, Upay একই row-তে থাকবে (ছোট screen-এ overflow নয়)
 
 ---
 

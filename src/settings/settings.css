@@ -719,14 +719,16 @@ body.inside-page .ayah .bn {
 
 /* ---------- Support / donate ---------- */
 
-#gridPopupBox .qx-donate {
+#app .qx-donate {
   width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
   color: var(--qx-text-color);
   font-family: inherit;
 }
 
 /* Hero: heart, title, short message, optional tag */
-#gridPopupBox .qx-donate .qx-donate-hero {
+#app .qx-donate .qx-donate-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -735,7 +737,7 @@ body.inside-page .ayah .bn {
   padding: 6px 4px 10px;
 }
 
-#gridPopupBox .qx-donate .qx-donate-heart {
+#app .qx-donate .qx-donate-heart {
   display: grid;
   place-items: center;
   width: calc(56px * var(--qx-scale));
@@ -745,17 +747,17 @@ body.inside-page .ayah .bn {
   color: #e84c70;
 }
 
-#gridPopupBox .qx-donate .qx-donate-heart svg {
+#app .qx-donate .qx-donate-heart svg {
   width: 28px;
   height: 28px;
 }
 
-#gridPopupBox .qx-donate .qx-donate-voluntary {
+#app .qx-donate .qx-donate-voluntary {
   display: none;
 }
 
 /* Send-money card: the number is hidden, only a copy button; below it, the wallets you can send to */
-#gridPopupBox .qx-donate .qx-send-card {
+#app .qx-donate .qx-send-card {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -768,13 +770,13 @@ body.inside-page .ayah .bn {
   text-align: center;
 }
 
-#gridPopupBox .qx-donate .qx-send-label {
+#app .qx-donate .qx-send-label {
   color: var(--qx-meta-color);
   font-size: var(--qx-fs-sm);
   font-weight: 650;
 }
 
-#gridPopupBox .qx-donate .qx-copy-btn {
+#app .qx-donate .qx-copy-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -793,36 +795,37 @@ body.inside-page .ayah .bn {
   transition: transform .12s ease, opacity .18s ease;
 }
 
-#gridPopupBox .qx-donate .qx-copy-btn:active {
+#app .qx-donate .qx-copy-btn:active {
   transform: scale(.98);
 }
 
-#gridPopupBox .qx-donate .qx-copy-btn:disabled {
+#app .qx-donate .qx-copy-btn:disabled {
   opacity: .6;
   cursor: default;
 }
 
-#gridPopupBox .qx-donate .qx-copy-btn:focus-visible,
-#gridPopupBox .qx-donate .qx-share-btn:focus-visible,
-#gridPopupBox .qx-donate .qx-how summary:focus-visible {
+#app .qx-donate .qx-copy-btn:focus-visible,
+#app .qx-donate .qx-share-btn:focus-visible,
+#app .qx-donate .qx-how summary:focus-visible {
   outline: 2px solid var(--qx-main-color);
   outline-offset: 2px;
 }
 
-#gridPopupBox .qx-donate .qx-send-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+#app .qx-donate .qx-send-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
-#gridPopupBox .qx-donate .qx-send-chip {
-  display: inline-flex;
+#app .qx-donate .qx-send-chip {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  min-width: 0;
+  padding: 10px 2px;
   border: 1px solid var(--qx-border);
-  border-radius: var(--qx-radius-pill);
+  border-radius: var(--qx-radius);
   background: var(--qx-tile-bg);
   color: inherit;
   font: inherit;
@@ -831,23 +834,23 @@ body.inside-page .ayah .bn {
   cursor: pointer;
 }
 
-#gridPopupBox .qx-donate .qx-send-chip:active {
+#app .qx-donate .qx-send-chip:active {
   filter: brightness(.94);
 }
 
-#gridPopupBox .qx-donate .qx-send-chip:focus-visible {
+#app .qx-donate .qx-send-chip:focus-visible {
   outline: 2px solid var(--qx-main-color);
   outline-offset: 2px;
 }
 
-#gridPopupBox .qx-donate .qx-send-hint {
+#app .qx-donate .qx-send-hint {
   margin-top: 8px;
   color: var(--qx-meta-color);
   font-size: var(--qx-fs-xs);
   text-align: center;
 }
 
-#gridPopupBox .qx-donate .qx-send-chip::before {
+#app .qx-donate .qx-send-chip::before {
   content: "";
   width: 8px;
   height: 8px;
@@ -856,14 +859,14 @@ body.inside-page .ayah .bn {
 }
 
 /* How to send: opens and closes in place, not a separate page */
-#gridPopupBox .qx-donate .qx-how {
+#app .qx-donate .qx-how {
   margin-bottom: 14px;
   border: 1px solid var(--qx-border);
   border-radius: calc(14px * var(--qx-scale));
   background: var(--qx-card-bg);
 }
 
-#gridPopupBox .qx-donate .qx-how summary {
+#app .qx-donate .qx-how summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -877,11 +880,11 @@ body.inside-page .ayah .bn {
   list-style: none;
 }
 
-#gridPopupBox .qx-donate .qx-how summary::-webkit-details-marker {
+#app .qx-donate .qx-how summary::-webkit-details-marker {
   display: none;
 }
 
-#gridPopupBox .qx-donate .qx-how summary svg {
+#app .qx-donate .qx-how summary svg {
   flex: 0 0 24px;
   width: 24px;
   height: 24px;
@@ -889,11 +892,11 @@ body.inside-page .ayah .bn {
   transition: transform .2s ease;
 }
 
-#gridPopupBox .qx-donate .qx-how[open] summary svg {
+#app .qx-donate .qx-how[open] summary svg {
   transform: rotate(180deg);
 }
 
-#gridPopupBox .qx-donate .qx-steps {
+#app .qx-donate .qx-steps {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -903,7 +906,7 @@ body.inside-page .ayah .bn {
   counter-reset: qx-step;
 }
 
-#gridPopupBox .qx-donate .qx-steps li {
+#app .qx-donate .qx-steps li {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -912,7 +915,7 @@ body.inside-page .ayah .bn {
   counter-increment: qx-step;
 }
 
-#gridPopupBox .qx-donate .qx-steps li::before {
+#app .qx-donate .qx-steps li::before {
   content: counter(qx-step, bengali);
   flex: 0 0 26px;
   display: grid;
@@ -927,7 +930,7 @@ body.inside-page .ayah .bn {
 }
 
 /* Ways to help besides money */
-#gridPopupBox .qx-donate .qx-other {
+#app .qx-donate .qx-other {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -935,13 +938,13 @@ body.inside-page .ayah .bn {
   text-align: center;
 }
 
-#gridPopupBox .qx-donate .qx-other h3 {
+#app .qx-donate .qx-other h3 {
   margin: 0;
   font-size: var(--qx-fs-md);
   font-weight: 750;
 }
 
-#gridPopupBox .qx-donate .qx-share-btn {
+#app .qx-donate .qx-share-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -959,30 +962,30 @@ body.inside-page .ayah .bn {
   cursor: pointer;
 }
 
-#gridPopupBox .qx-donate .qx-share-btn:active {
+#app .qx-donate .qx-share-btn:active {
   background: var(--qx-hover);
 }
 
 /* Notice and thank-you */
 
-#gridPopupBox .qx-donate .qx-thanks {
+#app .qx-donate .qx-thanks {
   padding: 4px 4px 2px;
   text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce){
-#gridPopupBox .qx-donate * {
+#app .qx-donate * {
     transition: none;
   }
 
 }
 
-#gridPopupBox .qx-donate .qx-copy-btn svg {
+#app .qx-donate .qx-copy-btn svg {
   width: 20px;
   height: 20px;
 }
 
-#gridPopupBox .qx-donate .qx-share-btn svg {
+#app .qx-donate .qx-share-btn svg {
   width: 20px;
   height: 20px;
 }

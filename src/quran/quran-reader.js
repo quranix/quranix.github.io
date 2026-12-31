@@ -599,7 +599,7 @@ function renderTabs(){
 // [TABS: Quran tab bar] end
 
 /* Keep the current mode and tab across a refresh (saved under the "qxNav" key). */
-var QX_NAV_MODES = ["home","quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict","appinfo","settings"];
+var QX_NAV_MODES = ["home","quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict","appinfo","donate","settings"];
 function qxSaveNav(){ lsSet("qxNav", { mode: mode, tab: tab }); }
 function qxRestoreNav(){
   const sv = lsGet("qxNav", null);
@@ -615,7 +615,7 @@ function qxSaveView(){
 function qxRestoreView(){
   try {
     var v = lsGet("quranix_view", null); if (!v) return;
-    var okModes = ["home","quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict","appinfo","settings"];
+    var okModes = ["home","quran","prayer","tasbih","dua","tracker","asma","hijri","hadith","more","saved","dict","appinfo","donate","settings"];
     var legacyHomeTab = v.tab === "home" || v.tab === "qmenu";
     var okTab = legacyHomeTab || v.tab === "tafsir" || TABS.some(function(t){ return t[0] === v.tab && t[0] !== "bm"; });
     var okMode = okModes.indexOf(v.mode) >= 0 || !!QX_SECTIONS[v.mode];
@@ -1013,7 +1013,7 @@ function qxSyncHeader(){
   backBtn.style.display = isMainLanding ? "none" : "";
   /* Pages opened straight from the nav; the desktop sidebar hides back on these. */
   body.classList.toggle("qx-rail-root", body.classList.contains("inside-page") && !body.classList.contains("reader-active") &&
-    ["লাইব্রেরি", "নামাজ", "দোয়া ও তাসবিহ", "অ্যাপ ও তথ্য"].includes(titleEl.textContent));
+    ["লাইব্রেরি", "নামাজ", "দোয়া ও তাসবিহ", "Quranix অ্যাপ"].includes(titleEl.textContent));
   if (tabsEl) tabsEl.style.display = isQuranLanding ? "" : "none";
   /* Quran pages search the Quran; Home and My Space use the global search. */
   const searchButton = document.getElementById("headerSearchBtn");

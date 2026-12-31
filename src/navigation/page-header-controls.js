@@ -301,7 +301,7 @@
     dua: "দোয়া ও তাসবিহ", tasbih: "দোয়া ও তাসবিহ",
     hadith: "হাদিস", more: "লাইব্রেরি", saved: "সংরক্ষিত",
     dict: "শব্দার্থ", tracker: "ট্র্যাকার", asma: "৯৯ নাম",
-    hijri: "হিজরি ক্যালেন্ডার", library: "লাইব্রেরি", appinfo: "অ্যাপ ও তথ্য", settings: "সেটিংস"
+    hijri: "হিজরি ক্যালেন্ডার", library: "লাইব্রেরি", appinfo: "Quranix অ্যাপ", donate: "সহযোগিতা করুন", settings: "সেটিংস"
   };
 
   function breadcrumbLeaf(currentMode, rootLabel){

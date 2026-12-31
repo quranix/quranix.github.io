@@ -514,7 +514,7 @@ function renderMySpace(){
 
       app.appendChild(_mk("h4", "qx-gh", "অ্যাপ"));
       const aboutList = _mk("div", "qx-list qx-list-spaced");
-      aboutList.appendChild(qxRow("info", "অ্যাপ ও তথ্য", "ইনস্টল, পরিচিতি ও সহায়তা", function(){ setMode("appinfo"); }));
+      aboutList.appendChild(qxRow("info", "Quranix অ্যাপ", "ইনস্টল, পরিচিতি ও সহায়তা", function(){ setMode("appinfo"); }));
       app.appendChild(aboutList);
     }, "profile");
   }
@@ -587,10 +587,10 @@ function qxAppInstallCard(){
   return card;
 }
 function renderAppInfo(){
-  showOther("অ্যাপ ও তথ্য");
+  showOther("Quranix অ্যাপ");
   app.appendChild(qxAppInstallCard());
   app.appendChild(mk("h4", "qx-gh", "তথ্য ও সহায়তা"));
-  const list = mk("div", "qx-list qx-list-spaced");
+  const list = mk("div", "qx-list qx-list-spaced qx-appinfo-list");
   const popup = function(type){
     return function(){ if(typeof window.openGridPopup === "function") window.openGridPopup(type); };
   };

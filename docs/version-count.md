@@ -84,7 +84,7 @@ The sub-feature column lists the user-visible workflows and supported content/to
 - **কুরআন** — `data-m="quran"`; browse tabs and Quran reader
 - **দোয়া ও তাসবিহ** — `data-m="dua"`; Dua and Tasbih
 - **লাইব্রেরি** — `data-m="more"`; My Space hub and saved/file/study tools
-- Desktop-only **অ্যাপ ও তথ্য** — `data-m="appinfo"`
+- Desktop-only **Quranix অ্যাপ** — `data-m="appinfo"`
 - App update shortcut — `navUpdate`
 
 ### More menu (`index.html`, `src/ui/more-menu.js`)

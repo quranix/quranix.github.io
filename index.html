@@ -334,7 +334,7 @@
   <!-- [FOOTER-MENU > My Space item] -->
   <button type="button" data-m="more"><b><span class="ms" aria-hidden="true" data-nosnippet>bookmarks</span></b><span>লাইব্রেরি</span></button>
   <!-- Desktop sidebar only -->
-  <button type="button" data-m="appinfo" class="nav-side"><b><span class="ms" aria-hidden="true" data-nosnippet>info</span></b><span>অ্যাপ ও তথ্য</span></button>
+  <button type="button" data-m="appinfo" class="nav-side"><b><span class="ms" aria-hidden="true" data-nosnippet>info</span></b><span>Quranix অ্যাপ</span></button>
   <button type="button" id="navUpdate" class="nav-update" aria-label="অ্যাপ আপডেট" title="অ্যাপ আপডেট"><b><span class="ms" aria-hidden="true" data-nosnippet>system_update</span></b><span>অ্যাপ আপডেট</span></button>
   <span id="navVersion" class="nav-version"></span>
 </nav>
@@ -442,7 +442,7 @@
 
 <!-- [SUPPORT-QURANIX-SCRIPT] start -->
 <script>
-/* [DONATE-POPUP] start */
+/* [DONATE-PAGE] start */
 (function(){
   /* Wallets with the same number are shown in one card; different numbers get separate cards. */
   var WALLETS = [
@@ -457,10 +457,6 @@
   var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
   var ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>';
   var ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>';
-
-  var overlay = document.getElementById('gridPopupOverlay');
-  var box = document.getElementById('gridPopupBox');
-  if (!overlay || !box) return;
 
   /* A number containing x is treated as a placeholder that has not been filled in yet. */
   function isReady(number){ return !/x/i.test(number); }
@@ -485,20 +481,6 @@
     if (gm) gm.setAttribute('aria-expanded', 'false');
   }
 
-  function closePopup(){
-    overlay.classList.remove('open');
-    box.removeAttribute('role');
-    box.removeAttribute('aria-modal');
-    box.removeAttribute('aria-label');
-  }
-
-  function isDonateOpen(){ return !!box.querySelector('.qx-donate'); }
-
-  function headerHtml(title){
-    return '<div class="pp-header"><h3>' + title + '</h3>' +
-      '<button type="button" class="pp-close" data-qx-act="close" aria-label="বন্ধ করুন"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div>';
-  }
-
   function sendCardHtml(group){
     var ready = isReady(group.number);
     var chips = '';
@@ -519,7 +501,7 @@
     var cards = '';
     var groups = groupByNumber();
     for (var i = 0; i < groups.length; i++) { cards += sendCardHtml(groups[i]); }
-    return '<div class="qx-donate">' + headerHtml('সহযোগিতা করুন') +
+    return '<div class="qx-donate">' +
       '<div class="qx-donate-hero">' +
         '<div class="qx-donate-heart">' + ICON_HEART + '</div>' +
         '<h2>Quranix-কে সহযোগিতা করুন</h2>' +
@@ -541,32 +523,6 @@
       '</div>' +
       '<p class="qx-thanks">জাযাকাল্লাহু খাইরান। আল্লাহ আপনার সহযোগিতা কবুল করুন।</p>' +
       '</div>';
-  }
-
-  function render(html){
-    box.innerHTML = html;
-    box.scrollTop = 0;
-  }
-
-  /* On close, focus returns to the element that opened the popup. */
-  var lastFocus = null;
-  new MutationObserver(function(){
-    if (!lastFocus || overlay.classList.contains('open')) return;
-    var target = lastFocus.offsetParent ? lastFocus : document.getElementById('gridMenu');
-    lastFocus = null;
-    if (target) target.focus();
-  }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
-
-  function openDonate(){
-    lastFocus = document.activeElement;
-    closeMenu();
-    box.className = '';
-    box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-modal', 'true');
-    box.setAttribute('aria-label', 'সহযোগিতা করুন');
-    render(donatePageHtml());
-    overlay.classList.add('open');
-    setTimeout(function(){ var close = box.querySelector('.pp-close'); if (close) close.focus(); }, 60);
   }
 
   function copyText(text){
@@ -677,28 +633,31 @@
     });
   }
 
-  /* Hook used by openPopup('donate') in the settings module, search results and the menu to open the support popup. */
-  window.qxOpenDonate = openDonate;
-
-  box.addEventListener('click', function(e){
+  function onClick(e){
     var el = e.target && e.target.closest ? e.target.closest('[data-qx-act]') : null;
-    if (!el || !isDonateOpen()) return;
+    if (!el) return;
     var act = el.getAttribute('data-qx-act');
-    if (act === 'close') closePopup();
-    else if (act === 'copy') onCopy(el);
+    if (act === 'copy') onCopy(el);
     else if (act === 'share') onShare(el);
     else if (act === 'wallet') onWallet(el);
-  });
+  }
 
-  overlay.addEventListener('click', function(e){
-    if (e.target === overlay && isDonateOpen()) closePopup();
-  });
+  /* Called by the router for mode "donate". */
+  window.qxRenderDonatePage = function(){
+    showOther('সহযোগিতা করুন');
+    var host = document.createElement('div');
+    host.innerHTML = donatePageHtml();
+    host.addEventListener('click', onClick);
+    app.appendChild(host);
+  };
 
-  document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && overlay.classList.contains('open') && isDonateOpen()) closePopup();
-  });
+  /* Used by the menu and search results to open the support page. */
+  window.qxOpenDonate = function(){
+    closeMenu();
+    if (window.closeGridPopup) window.closeGridPopup();
+    setMode('donate');
+  };
 })();
-/* [DONATE-POPUP] end */
 </script>
 <!-- [SUPPORT-QURANIX-SCRIPT] end -->
 
