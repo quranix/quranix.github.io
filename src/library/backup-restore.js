@@ -444,6 +444,11 @@ function importUserBackup(file, onDone, onFail, opts){
       return;
     }
     const snapSaved = (opts && opts.noSnapshot) ? false : qxSaveRestoreSnapshot();
+    if(!(opts && opts.noSnapshot) && !snapSaved){
+      showToast("আগের ডেটার নিরাপদ কপি রাখা যায়নি। স্টোরেজে জায়গা করে আবার Restore করুন।");
+      fail();
+      return;
+    }
     try{
       // Raw keys are plain strings in their own modules, so they must not be JSON-quoted.
       entries.forEach(([key, value]) => localStorage.setItem(key, QX_RAW_BACKUP_KEYS.has(key) ? String(value) : JSON.stringify(value)));
