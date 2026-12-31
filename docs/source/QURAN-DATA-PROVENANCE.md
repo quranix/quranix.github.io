@@ -64,7 +64,7 @@ The previously referenced 27-entry repair set is recoverable from Git history:
 - Pre-repair snapshot: commit `a62d202e35debfba4472aa321394343186e5e491`.
 - Repair commit: `1d1294646c80e4c2c6e96e71be9a0dc7513ad7df` (message: “Repair 27 corrupted Bengali Quran ayah strings”).
 - The commit changes exactly 27 Bengali ayah strings. Comparing the parent snapshot with the repair commit reproduces the exact 27-entry set.
-- Comparing the repaired snapshot with current `main` confirms all 27 entries remain in corrected form. 23 entries are byte-for-byte unchanged from the repair commit; 4 entries have later wording/spacing refinements at 22:3, 23:68, 28:46 and 30:18. No entry has reverted to its pre-repair corrupted form.
+- Comparing the repaired snapshot with the `main` snapshot used for that historical audit confirmed all 27 entries remained in corrected form. 23 entries are byte-for-byte unchanged from the repair commit; 4 entries have later wording/spacing refinements at 22:3, 23:68, 28:46 and 30:18. No entry has reverted to its pre-repair corrupted form.
 
 | Surah:Ayah | Surah:Ayah | Surah:Ayah |
 |---|---|---|
