@@ -1,6 +1,6 @@
 {
   "version": "2.52.0",
-  "commit": "5100e44ddf3ffff8823bb7680d953e871d557fa3",
+  "commit": "da3837ccbec1e74a95990527aa01b4ee391ad601",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -604,8 +604,8 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 53743,
-      "sha256": "d4fca5f8398ce23bcf7700ee51944212aaea9ea6f8e407ef34f67aed74170a33"
+      "bytes": 54916,
+      "sha256": "5bcaf0843a8780193b4dea7dc63f0c717fa56b6cd417ddfdd9ac3b095f0ae722"
     },
     {
       "url": "./src/library/library.js",
