@@ -1209,7 +1209,7 @@ function trkPaintIslah(root){
     target.append(progress,quote,overview);
     var n=0;
     return function(){
-      var iron=qxIslahLoad(),summary=qxIslahStats(iron,Date.now()),seen=Object.create(null);
+      var iron=qxIslahLoad(),clean=qxIslahCurDays(iron),summary=qxIslahStats(iron,Date.now()),seen=Object.create(null);
       qxIslahText(totalValue,trkBn(summary.total));
       qxIslahText(weekValue,trkBn(summary.week)+'/৭');
       qxIslahText(streakValue,trkBn(summary.streak));
