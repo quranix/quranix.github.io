@@ -137,9 +137,14 @@
     box.querySelector('#quranixPopupLog').onclick=async function(){
       if(!window.qxErrorLog) return;
       if(!window.qxErrorLog.count()){ window.showToast('কোনো ত্রুটি রেকর্ড হয়নি'); return; }
-      var res=await window.qxErrorLog.export();
-      if(res==='saved') window.showToast('লগ Downloads ফোল্ডারে সংরক্ষিত');
-      else if(res==='downloaded') window.showToast('লগ ফাইল ডাউনলোড হয়েছে');
+      var button=this;
+      if(button.disabled) return;
+      button.disabled=true; button.style.opacity='.5';
+      try{
+        var res=await window.qxErrorLog.export();
+        if(res==='saved') window.showToast('লগ Downloads ফোল্ডারে সংরক্ষিত');
+        else if(res==='downloaded') window.showToast('লগ ফাইল ডাউনলোড হয়েছে');
+      } finally { button.disabled=false; button.style.opacity=''; }
     };
     // Same-window navigation works in both the PWA and the Android WebView.
     box.querySelector('#quranixPopupPrivacy').onclick=function(){ window.location.href='./privacy.html'; };

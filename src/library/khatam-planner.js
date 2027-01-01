@@ -434,8 +434,37 @@
       var stats=planStats(p),today=stats.notStarted?1:Math.min(p.days,stats.dayNo),selected=today;
       var top=document.createElement('div');top.className='qx-kh-top';ppage.appendChild(top);
       var days=document.createElement('div');days.className='trk2-strip';days.setAttribute('role','group');days.setAttribute('aria-label','দিন বাছাই করুন');top.appendChild(days);
-      var head=document.createElement('div');head.className='qx-kh-head';head.innerHTML='<button type="button" class="qx-kh-back">‹ ফিরে যান</button><div class="qx-kh-title">খতম প্ল্যান</div><button type="button" class="qx-kh-stat">পরিসংখ্যান</button>';top.appendChild(head);
-      head.querySelector('.qx-kh-back').onclick=restoreOrigin;
+      /* The day's controls live in a sheet opened from the header, in place of app search. */
+      var daySum=null, daySheet=null;
+      function closeDaySheet(){ if(!daySheet)return; daySheet.remove();daySheet=null;document.removeEventListener('keydown',onSheetKey); }
+      function onSheetKey(event){ if(event.key==='Escape')closeDaySheet(); }
+      function openDaySheet(){
+        if(!daySum)return;
+        closeDaySheet();
+        var overlay=document.createElement('div');overlay.className='qx-kh-stats-overlay';overlay.setAttribute('role','presentation');
+        var panel=document.createElement('section');panel.className='qx-kh-stats-sheet';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','খতম প্ল্যানের সেটিংস');
+        var title=document.createElement('div');title.className='qx-kh-stats-title';
+        var heading=document.createElement('b');heading.textContent='খতম প্ল্যান';
+        var close=document.createElement('button');close.type='button';close.className='qx-kh-manual';close.textContent='বন্ধ';close.onclick=closeDaySheet;
+        var stat=document.createElement('button');stat.type='button';stat.className='qx-kh-manual qx-kh-stat';stat.textContent='পরিসংখ্যান';
+        stat.onclick=function(){closeDaySheet();openStats();};
+        title.append(heading,close);panel.append(title,daySum,stat);overlay.appendChild(panel);ppage.appendChild(overlay);daySheet=overlay;
+        overlay.onclick=function(event){if(event.target===overlay)closeDaySheet();};
+        document.addEventListener('keydown',onSheetKey);close.focus();
+      }
+      var search=document.getElementById('headerSearchBtn');
+      if(search){
+        var gear=document.createElement('button');gear.type='button';gear.className='header-btn';gear.setAttribute('aria-label','খতম প্ল্যানের সেটিংস');gear.title='সেটিংস';
+        gear.innerHTML='<span class="ms" aria-hidden="true" data-nosnippet>settings</span>';gear.onclick=openDaySheet;
+        search.parentNode.insertBefore(gear,search);search.classList.add('qx-kh-off');
+        /* Any way of leaving the page removes it, so put search back then. */
+        var leave=new MutationObserver(function(){
+          if(ppage.isConnected)return;
+          leave.disconnect();gear.remove();document.removeEventListener('keydown',onSheetKey);
+          if(!app.querySelector('.qx-kh-page'))search.classList.remove('qx-kh-off');
+        });
+        leave.observe(app,{childList:true});
+      }
       function openStats(){
         var s=planStats(p), completed=0,partial=0,missed=0,upcoming=0;
         for(var d=1;d<=p.days;d++){
@@ -463,7 +492,6 @@
         close.onclick=closeStats;overlay.onclick=function(event){if(event.target===overlay)closeStats();};
         document.addEventListener('keydown',onKey);close.focus();
       }
-      head.querySelector('.qx-kh-stat').onclick=openStats;
       function range(i){return {from:origCum(p,i-1),to:origCum(p,i)};}
       function read(i){var r=range(i);return countOnes(p.bits,r.from,r.to);}
       function ticked(i){return !!(p.ticks[i]||(p.manualDone&&p.manualDone[i]));}
@@ -500,7 +528,7 @@
         var content=document.createElement('div');content.className='qx-kh-content';ppage.appendChild(content);
         var sum=document.createElement('div');sum.className='qx-kh-summary';
         sum.innerHTML='<div><b>দিন '+bn(day)+' · '+khEscape(fmtDate(date))+'</b><small></small></div><div class="qx-kh-actions"><button type="button" class="qx-kh-manual qx-kh-resume">যেখানে থেমেছিলেন</button><button type="button" class="qx-kh-manual qx-kh-tick"></button></div>';
-        content.appendChild(sum);
+        closeDaySheet();daySum=sum;
         var info=sum.querySelector('small'), mark=sum.querySelector('.qx-kh-tick'), resume=sum.querySelector('.qx-kh-resume');
         function paintSummary(){
           var n=read(day), byTick=ticked(day), full=n>=count;
@@ -540,7 +568,6 @@
         function setCurrent(row){
           list.querySelectorAll('.qx-kh-ayah.current').forEach(function(item){item.classList.remove('current');});
           row.classList.add('current');
-          head.querySelector('.qx-kh-title').textContent=row.dataset.surah;
           markThrough(Number(row.dataset.global));
         }
         list.addEventListener('click',function(event){
@@ -585,6 +612,7 @@
         resume.onclick=function(){
           var index=r.from, bits=(getPlan()||p).bits;
           while(index<r.to-1&&bits[index]==='1') index++;
+          closeDaySheet();
           loader.load(index+10).then(function(){
             var row=list.querySelector('.qx-kh-ayah[data-global="'+index+'"]');
             if(!row) return;
@@ -657,7 +685,6 @@
             load(next+BATCH).then(watch);
           },{rootMargin:'0px 0px 1200px 0px'});
         }
-        head.querySelector('.qx-kh-title').textContent=items.length?items[0].seg.name:'খতম প্ল্যান';
         load(observer?r.from+BATCH:r.to).then(watch);
         return {
           load:function(upto){return load(upto).then(watch);},

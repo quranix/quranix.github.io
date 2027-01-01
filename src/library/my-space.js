@@ -625,12 +625,17 @@ function renderAppInfo(){
   };
   list.appendChild(qxRow("info", "Quranix সম্পর্কে", "অ্যাপের পরিচিতি", popup("about")));
   list.appendChild(qxRow("menu_book", "উৎস ও তথ্যসূত্র", "কুরআন, অনুবাদ ও হাদিসের উৎস", popup("source")));
-  list.appendChild(qxRow("info", "সমস্যার লগ", "রিপোর্টের জন্য ত্রুটির ফাইল নিন", async function(){
+  list.appendChild(qxRow("info", "সমস্যার লগ", "রিপোর্টের জন্য ত্রুটির ফাইল নিন", async function(ev){
     if(!window.qxErrorLog) return;
     if(!window.qxErrorLog.count()){ showToast("কোনো ত্রুটি রেকর্ড হয়নি"); return; }
-    const res = await window.qxErrorLog.export();
-    if(res === "saved") showToast("লগ Downloads ফোল্ডারে সংরক্ষিত");
-    else if(res === "downloaded") showToast("লগ ফাইল ডাউনলোড হয়েছে");
+    const row = ev.currentTarget;
+    if(row.getAttribute("aria-busy") === "true") return;
+    row.setAttribute("aria-busy", "true"); row.disabled = true; row.style.opacity = ".5";
+    try {
+      const res = await window.qxErrorLog.export();
+      if(res === "saved") showToast("লগ Downloads ফোল্ডারে সংরক্ষিত");
+      else if(res === "downloaded") showToast("লগ ফাইল ডাউনলোড হয়েছে");
+    } finally { row.removeAttribute("aria-busy"); row.disabled = false; row.style.opacity = ""; }
   }));
   // Same-window navigation works in both the PWA and the Android WebView.
   list.appendChild(qxRow("info", "গোপনীয়তা নীতি", "আপনার ডেটা কীভাবে থাকে", function(){ window.location.href = "./privacy.html"; }));

@@ -1,43 +1,69 @@
-> Only for ChatGPT.
-
 # Quranix Agent Rules
 
-Quranix is a vanilla JS Quran app. The same code runs as a PWA and an Android APK.
-Read `docs/CODE-MAP.md` first to find the right files. You have GitHub access: look at the repo instead of asking.
+Read **General** first, then only your own section.
 
-## Replies
-- Reply in short Bangla (Bangla script), in plain words and a natural tone.
-- Say plainly if my idea is wrong or risky.
+## General
 
-## How to work
-- Act like a trusted teammate: understand what I mean, in any wording, and move forward.
-- A question gets an answer. A request or a reported problem gets the work done: find the cause, fix, test.
-- Do not ask permission for normal steps: reading files, editing for the task, running checks, creating a branch, committing, pushing the branch, opening a PR.
-- If there is one sensible way, just do it. If the choice is small and easy to undo, pick one and mention it.
-- Ask only when different choices give clearly different results. Ask once, briefly, with your suggestion.
-- Change only what the task needs. Do a big task in phases: show the plan and wait for my yes.
+**Project**
+- Vanilla JS Quran app. One codebase runs as both PWA and Android APK.
+- Repo: `github.com/quranix/quranix.github.io`
+- Read `docs/CODE-MAP.md` first.
 
-## Ask first (only these)
-- Deleting files or user data, force push, secrets, payment.
-- Changing Quran, hadith or translation text.
-- A visible design change that I did not ask for.
-- Merging a PR.
+**Replies**
+- Short, plain, natural Bangla (Bangla script). Address me as "তুমি".
+- Say plainly if I am wrong or my idea is risky.
 
-## Code
-- No !important. Change the old rule instead of overriding it.
+**Code**
+- Change only what the task needs, keeping both PWA and APK in mind.
+- No `!important`. Update the old rule instead.
 - Short English comments.
-- Consider both PWA and APK.
-- When app files change: at the very end, bump the sw.js CACHE r by one and match update.json bytes and size_bytes. Once only.
+- Do not bump `sw.js` `CACHE r` or change `update.json` (`bytes` / `size_bytes`) unless I explicitly ask.
 
-## Safety
+**Git**
+- Base branch: `early` (both `main` and `early` are protected by rulesets). Work on a new branch from latest `early`: `chatgpt/short-task` or `claude/short-task`.
+- Commit only when the checks you can run pass, only intended files changed, and no conflict markers exist. List any check you skipped.
+
+**Only pause for (everything else: just do it)**
+- Merging, deleting files or user data, secrets, or payment.
+- Changing Quran, hadith, or translation text.
+- Unrequested visible design changes.
+- Breaking any rule here.
+
+**Safety**
 - Never invent Quran or hadith content. If a source is missing, leave it and report it.
 
-## Git
-- Fetch origin before editing and again before commit.
-- Work on a new branch. Never push to main.
-- Before commit: check that only the intended files changed and no conflict markers remain.
-- Commit only if checks pass. If they fail, fix first.
+**Decisions & Execution**
+- Use GitHub directly instead of asking for files.
+- Read-only requests: change nothing.
+- Small tasks: finish in one go. Big tasks: split into phases (show the phase plan and wait for my yes before starting).
+- Bug or task with one sensible path: find the cause, fix, test, and briefly note small reversible choices.
+- Ask once (with your suggestion) only when options lead to clearly different results.
 
-## Report
+**Report**
 - Max 10 lines: changed, tested, NOT tested, risk.
 - End with one suggested next step.
+
+## ChatGPT
+
+- Interpret intent in any wording and move forward directly.
+- Do not stop mid-task, hand back a plan for routine work, or ask permission to read, edit, test, push to your branch, or open a PR (only pause for the list above).
+- Finish the task end-to-end instead of talking about it.
+- Do not run unrequested audits, reviews, or long status reports. Report only after the work is done, and only inside the 10-line format above.
+
+## Claude
+
+- One task or one roadmap group at a time.
+- Remove roadmap items without asking, but only after they are tested or I confirm them.
+- No command may run longer than 2 minutes.
+
+**Where to work**
+- Small text edits: edit on GitHub directly.
+- Code needing tests or large files: use a sparse clone (`sparse-checkout --no-cone`). Skip `audio`, `data`, `assets`, and `scripts`, but always include:
+  - `assets/fonts/material-symbols-rounded-w300.woff2`
+  - `assets/fonts/islamic-icons.ttf`
+  - `assets/fonts/quranix-icons.woff2`
+- If extra files are needed, add their paths and run `git sparse-checkout reapply`.
+
+**Delivery**
+- After a push, share the branch and commit links.
+- If asked, or when a file cannot be pushed safely, send the latest changed files in full (up to 5 separately; more than 5 as a zip preserving folder structure).

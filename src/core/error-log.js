@@ -55,23 +55,50 @@
     return head.join("\n") + "\n" + (body.length ? body : ["(no errors recorded)"]).join("\n\n");
   }
 
-  async function exportLog() {
+  // Opens the share sheet once for a saved log. Cancel or no support: nothing else happens.
+  async function shareNative(P, name, text) {
+    var saved = await P.Filesystem.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
+    await P.Share.share({ title: name, files: [saved.uri], dialogTitle: "Quranix error log" });
+  }
+
+  async function shareWeb(name, text) {
+    try {
+      var file = new File([text], name, { type: "text/plain" });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: name, files: [file] });
+      }
+    } catch (e) {}
+  }
+
+  async function writeLog() {
     var text = await buildReport();
-    var name = "quranix-error-log-" + new Date().toISOString().slice(0, 10) + ".txt";
-    if (typeof window.qxSaveToDownloads === "function" && await window.qxSaveToDownloads(name, "text/plain", text, false)) return "saved";
+    var stamp = new Date().toISOString().slice(0, 19).replace("T", "_").replace(/:/g, "-");
+    var name = "quranix-error-log-" + stamp + ".txt";
     var P = window.Capacitor && window.Capacitor.Plugins;
-    if (P && P.Filesystem && P.Share) {
-      try {
-        var saved = await P.Filesystem.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
-        await P.Share.share({ title: name, files: [saved.uri], dialogTitle: "Quranix error log" });
-        return "shared";
-      } catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return "cancelled"; }
+    var canShareNative = !!(P && P.Filesystem && P.Share);
+    if (typeof window.qxSaveToDownloads === "function" && await window.qxSaveToDownloads(name, "text/plain", text, false)) {
+      if (canShareNative) { try { await shareNative(P, name, text); } catch (e) {} }
+      return "saved";
+    }
+    if (canShareNative) {
+      try { await shareNative(P, name, text); return "shared"; }
+      catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return "cancelled"; }
     }
     var url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     var a = document.createElement("a");
     a.href = url; a.download = name; document.body.appendChild(a); a.click();
     setTimeout(function () { try { document.body.removeChild(a); } catch (e) {} URL.revokeObjectURL(url); }, 800);
+    await shareWeb(name, text);
     return "downloaded";
+  }
+
+  // Only one export runs at a time; a call made meanwhile does nothing.
+  var exporting = false;
+  async function exportLog() {
+    if (exporting) return "busy";
+    exporting = true;
+    try { return await writeLog(); }
+    finally { exporting = false; }
   }
 
   window.qxErrorLog = {

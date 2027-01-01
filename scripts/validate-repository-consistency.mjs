@@ -48,6 +48,11 @@ const expectedStyles = [
 ];
 
 const expectedScripts = [
+  "src/core/icons-pending.js",
+  "src/core/theme-first-paint.js",
+  "src/core/in-app-detect.js",
+  "src/navigation/restore-page.js",
+  "src/quran/audio-bar-height.js",
   "data/quran-data.js",
   "data/topics-data.js",
   "data/dictionary-data.js",
@@ -101,9 +106,14 @@ const expectedScripts = [
   "src/library/backup-restore.js",
   "src/core/pwa.js",
   "src/library/library.js",
+  "src/ui/app-search.js",
   "src/ui/more-menu.js",
   "src/library/cloud-sync.js",
   "src/core/app-init.js",
+  "src/quran/reader-progress-offset.js",
+  "src/ui/donate-page.js",
+  "src/core/splash-hide.js",
+  "src/navigation/nav-height.js",
   "src/ui/scrollbar.js"
 ];
 

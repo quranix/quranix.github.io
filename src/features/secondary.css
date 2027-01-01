@@ -589,6 +589,11 @@ body.bars-hidden .qx-kh-top { top: 0; }
 .qx-kh-summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 12px 0; }
 .qx-kh-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .qx-kh-summary small { display: block; color: var(--qx-meta-color); }
+.qx-kh-stats-sheet .qx-kh-summary { flex-direction: column; align-items: stretch; }
+.qx-kh-stats-sheet .qx-kh-actions { justify-content: stretch; }
+.qx-kh-stats-sheet .qx-kh-actions button { flex: 1; }
+.qx-kh-stats-sheet > .qx-kh-stat { width: 100%; }
+#headerSearchBtn.qx-kh-off { display: none; }
 .qx-kh-list { display: flex; flex-direction: column; gap: 10px; }
 .qx-kh-surah { margin-top: 8px; text-align: center; color: var(--qx-main-color); font-weight: 700; }
 .qx-kh-ayah, .qx-kh-bism { padding: calc(14px * var(--qx-scale)); }
