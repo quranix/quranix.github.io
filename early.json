@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "fd17ef7ec0669e28e163432a5a9749fced1349b0",
+  "commit": "530bf644fc9c711b4ff2451fb1f4d5e03a0b47db",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -174,8 +174,8 @@
     },
     {
       "url": "./src/library/tracker-layout.css",
-      "bytes": 4903,
-      "sha256": "2a2651e70221209c205c6a758539a94b62336e681b80012c5c3938d2adcef22b"
+      "bytes": 5182,
+      "sha256": "d9864f21dc82614fefcd83140b3e0233919ccb1bca021725af7c74ee94750a1e"
     },
     {
       "url": "./src/quran/ayah-audio.css",
@@ -194,8 +194,8 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 23700,
-      "sha256": "052057b31cebab564cb0dce572e63bdb2007e45afe7aa354c970645e84f2115f"
+      "bytes": 23636,
+      "sha256": "7dc430281976e35112e621d7dfaa7d85889861f433b0f66bed8f58149c9578c3"
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -209,8 +209,8 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 39652,
-      "sha256": "7d6045b0140939e80394cc7033cdee197374912d6a34018c8417d35eb8c015b7"
+      "bytes": 41631,
+      "sha256": "35a88c0b2aaeea85bdd666015026b24c4df4586cb18099fdfc8e5ff8e6a9d53e"
     },
     {
       "url": "./src/library/library.css",
@@ -424,8 +424,8 @@
     },
     {
       "url": "./src/ui/picker.js",
-      "bytes": 25519,
-      "sha256": "6d7439dc3b299d9db498d6e6ccb4b2696795ad0d88b55fc4d71f42421f12f2ab"
+      "bytes": 25533,
+      "sha256": "f09105fb0b08433e2198c498c2e5b8ed34b0d9da9737ffb7c5da459328a311da"
     },
     {
       "url": "./src/ui/dialogs.js",
@@ -459,8 +459,8 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 8879,
-      "sha256": "ff8a72d16295a60c33f6baa20f78a8dbfee39ff11599fe2b9c0aeff0821cdfe7"
+      "bytes": 9519,
+      "sha256": "57156e2241c4e68fa0e59b8632f12d8c756a20d6c4bde25b0fa43ed4e039876d"
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -514,8 +514,8 @@
     },
     {
       "url": "./src/library/tracker.js",
-      "bytes": 80683,
-      "sha256": "95859dfbddc9a74edc2429bc17a14507078533294a7f0d52d64938af68015974"
+      "bytes": 89517,
+      "sha256": "71d4c9b02e83c179b8738007ead46d02800a4421ac3f1daecb3dcf2824ef3fc4"
     },
     {
       "url": "./src/quran/asma-ul-husna.js",
@@ -569,8 +569,8 @@
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 90589,
-      "sha256": "cdc9557f35585dde6dc0e1b3563db6bd2ee6e84618a42cb3e808d188fe53dbf2"
+      "bytes": 90753,
+      "sha256": "8e199f21cf0148976dd27c0648af3046636b28d3840059bc9b2c56a6aecd45df"
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
@@ -659,8 +659,8 @@
     },
     {
       "url": "./src/ui/app-search.js",
-      "bytes": 57845,
-      "sha256": "9c8c867d37527ffb01f0f8e314ef78fbc261d22fdc092e8c174008754d3dff5f"
+      "bytes": 57933,
+      "sha256": "07d73a4be8d57b1082fc61ee3e61a29d451825dc787305f515e1bc056ac13075"
     },
     {
       "url": "./src/ui/more-menu.js",
