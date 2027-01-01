@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "a275fa1eb78960d9a1e7da27ebb1e59a5ae0438e",
+  "commit": "a659d6663800fecaedeb28ee43db05831d0b0be9",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -79,8 +79,8 @@
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 57616,
-      "sha256": "7215fb2bc420c12d4d9a7b0f5664f838b74d30df71ab28f70c75eaf5e488147f"
+      "bytes": 57794,
+      "sha256": "0b0c5ab03a102ad062f283ab9c5dfa58848957d6dd65372ba5d19619fe417adb"
     },
     {
       "url": "./src/ui/picker.css",
@@ -129,8 +129,8 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 9575,
-      "sha256": "66cd6214b861c4303ba438404bfdbe5287af42c79384201de5abc3ab81f3066c"
+      "bytes": 10941,
+      "sha256": "a12ec3ba5f43b363b2e0f4dcbfcfc7731fde44fc7aa7fd6c8e72eb8a51abf693"
     },
     {
       "url": "./src/home/dashboard-editor.css",
@@ -184,8 +184,8 @@
     },
     {
       "url": "./src/quran/full-player.css",
-      "bytes": 4204,
-      "sha256": "e969a918fd5dbc8fcb16728827d4a5f6f1b73c3522911674347c5bfa6e979ec1"
+      "bytes": 6263,
+      "sha256": "8e94622c09b624e5dbf83c58c3572a33b5c0478e17b21109587a6c10bbc52eba"
     },
     {
       "url": "./src/features/ui-states.css",
@@ -479,8 +479,8 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 49063,
-      "sha256": "1344cdec406d453d5dc32ac70ab951061bd872dc9ff538a84159f78b3304452d"
+      "bytes": 58063,
+      "sha256": "dc0c20bf844641fac1933e15b7aed78926cca56ac67e1d2231f4b367ee8ca929"
     },
     {
       "url": "./src/ui/gestures.js",
@@ -529,8 +529,8 @@
     },
     {
       "url": "./src/quran/full-player.js",
-      "bytes": 11769,
-      "sha256": "c8cc03a5856f672821565ca872f3be9958c840ea21bc5fe79b2aef93cd253e5a"
+      "bytes": 12258,
+      "sha256": "2d79e9a6c0b3b958a04997d7abf3701eec7d16b11b23ce2421f252adb8ae3f32"
     },
     {
       "url": "./src/quran/ayah-cards.js",
@@ -629,8 +629,8 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 37852,
-      "sha256": "7dde995725595bd8841871aeef4160d0e946c26c97e78f135be16e44733c2d02"
+      "bytes": 37794,
+      "sha256": "4fcefd7a21b78450b9d62cb225e7246b694164c4e7047efa5fabd49ff7020a6b"
     },
     {
       "url": "./src/library/saved.js",
