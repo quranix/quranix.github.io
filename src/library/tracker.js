@@ -428,34 +428,165 @@ function trkSave(d){
 }
 function trkDateOffset(n){ var d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function trkBn(n){ return (typeof toBn==='function'?toBn(n):String(n)); }
-function trkOpenStudyPlan(type,root){
-  var title=type==='quran'?'কুরআন পড়ার প্ল্যান':'হিফজ প্ল্যান';
-  var current=trkLoad().plans[type], fallbackTarget=type==='quran'?(goalData.target||10):1;
-  qxSheet(title,function(box,close){
-    var start=mk('input','qx-input');start.type='date';start.value=current?current.startDate:trkToday();
-    var days=mk('input','qx-input');days.type='number';days.min='1';days.max='730';days.value=current?current.days:30;days.inputMode='numeric';
-    var target=mk('input','qx-input');target.type='number';target.min='1';target.max='6236';target.value=current?current.dailyTarget:fallbackTarget;target.inputMode='numeric';
-    [['শুরুর তারিখ',start],['প্ল্যান কত দিন চলবে (১–৭৩০)',days],['প্রতিদিনের লক্ষ্য (আয়াত)',target]].forEach(function(item){
-      box.append(mk('label','trk2-plan-label',item[0]),item[1]);
+function qxHifzDateAdd(ds,n){
+  var d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function qxHifzDateDiff(a,b){ return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000); }
+function qxHifzMeta(){ return Array.isArray(window.SURAH_META)&&window.SURAH_META.length===114?window.SURAH_META:null; }
+function qxHifzToGlobal(s,a){
+  var meta=qxHifzMeta(),offset=0;
+  if(!meta)return -1;
+  for(var i=0;i<meta.length;i++){
+    var n=Number(meta[i].n),count=Number(meta[i].ayahs);
+    if(n===s)return Number.isInteger(a)&&a>=1&&a<=count?offset+a-1:-1;
+    offset+=count;
+  }
+  return -1;
+}
+function qxHifzVerse(index){
+  var meta=qxHifzMeta(),offset=0;
+  if(!meta||!Number.isInteger(index)||index<0||index>=6236)return null;
+  for(var i=0;i<meta.length;i++){
+    var count=Number(meta[i].ayahs);
+    if(index<offset+count)return {surah:Number(meta[i].n),ayah:index-offset+1,name:meta[i].bn||meta[i].name||('সূরা '+meta[i].n)};
+    offset+=count;
+  }
+  return null;
+}
+function qxHifzPlanLoad(){
+  var raw;
+  try{raw=JSON.parse(localStorage.getItem('quranix_hifz_plan_v1')||'null');}catch(e){return null;}
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+  var start=Number(raw.startGlobal),daily=Number(raw.dailyNew),date=String(raw.startDate||''),parsed=new Date(date+'T00:00:00');
+  if(!Number.isInteger(start)||start<0||start>=6236||!Number.isInteger(daily)||daily<1||daily>50||!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(parsed.getTime())||parsed.getFullYear()+'-'+String(parsed.getMonth()+1).padStart(2,'0')+'-'+String(parsed.getDate()).padStart(2,'0')!==date)return null;
+  var counts={},mistakes={};
+  if(raw.counts&&typeof raw.counts==='object'&&!Array.isArray(raw.counts)){
+    Object.keys(raw.counts).forEach(function(key){
+      var index=Number(key),count=Number(raw.counts[key]);
+      if(Number.isInteger(index)&&index>=0&&index<6236&&Number.isInteger(count)&&count>=0&&count<=20)counts[index]=count;
     });
-    var save=mk('button','qx-btn trk2-sheet-save','প্ল্যান সংরক্ষণ করুন');save.type='button';
-    save.onclick=function(){
-      var count=Number(days.value),perDay=Number(target.value);
-      if(!start.value){start.focus();return;}
-      if(!Number.isInteger(count)||count<1||count>730){days.focus();showToast('১ থেকে ৭৩০ দিনের মধ্যে দিন');return;}
-      if(!Number.isInteger(perDay)||perDay<1||perDay>6236){target.focus();showToast('প্রতিদিনের লক্ষ্য ১–৬২৩৬ আয়াত দিন');return;}
-      var ok=window.qxTrackerStore.update(function(data){
-        data.plans=data.plans||{};
-        data.plans[type]={startDate:start.value,days:count,dailyTarget:perDay};
-      });
-      if(!ok)return;
-      if(type==='quran'){
-        if(goalData.date!==todayStr()) goalData={target:goalData.target||10,date:todayStr(),readKeys:[]};
-        goalData.target=perDay;lsSet('goal',goalData);
+  }
+  if(raw.mistakes&&typeof raw.mistakes==='object'&&!Array.isArray(raw.mistakes)){
+    Object.keys(raw.mistakes).forEach(function(key){
+      var index=Number(key),item=raw.mistakes[key],due=String(item&&item.due||''),dateObj=new Date(due+'T00:00:00');
+      if(!Number.isInteger(index)||index<0||index>=6236||!item||typeof item!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(due)||isNaN(dateObj.getTime())||dateObj.getFullYear()+'-'+String(dateObj.getMonth()+1).padStart(2,'0')+'-'+String(dateObj.getDate()).padStart(2,'0')!==due)return;
+      var group=['new','sabak','amukhta'].indexOf(item.group)>=0?item.group:'sabak';
+      mistakes[index]={due:due,group:group};
+    });
+  }
+  return {v:1,startGlobal:start,dailyNew:daily,startDate:date,counts:counts,mistakes:mistakes};
+}
+function qxHifzPlanSave(plan){
+  try{localStorage.setItem('quranix_hifz_plan_v1',JSON.stringify(plan));return true;}
+  catch(e){if(typeof showToast==='function')showToast('হিফজ প্ল্যান সংরক্ষণ করা যায়নি');return false;}
+}
+function qxHifzSections(plan){
+  var today=trkToday(),dayNo=Math.max(1,qxHifzDateDiff(plan.startDate,today)+1),from=plan.startGlobal+(dayNo-1)*plan.dailyNew,to=Math.min(6236,from+plan.dailyNew);
+  var fresh=[],sabak=[],amukhta=[],recentStart=Math.max(1,dayNo-7),oldEnd=plan.startGlobal+(recentStart-1)*plan.dailyNew;
+  for(var i=from;i<to;i++)fresh.push(i);
+  for(var day=Math.max(1,dayNo-7);day<dayNo;day++){
+    var a=plan.startGlobal+(day-1)*plan.dailyNew,b=Math.min(6236,a+plan.dailyNew);
+    for(var j=a;j<b;j++)sabak.push(j);
+  }
+  var old=[];
+  for(var k=plan.startGlobal;k<Math.min(oldEnd,6236);k++)if(Number(plan.counts[k])>=20)old.push(k);
+  // Existing Quran Hifz marks remain the source of older memorized ayahs.
+  var legacyMem={};
+  try{legacyMem=JSON.parse(localStorage.getItem('quranix_hifz_mem')||'{}');}catch(e){}
+  if(legacyMem&&typeof legacyMem==='object'&&!Array.isArray(legacyMem)){
+    Object.keys(legacyMem).forEach(function(key){
+      var parts=key.split(':'),index=parts.length===2?qxHifzToGlobal(Number(parts[0]),Number(parts[1])):-1;
+      if(index>=0&&old.indexOf(index)<0&&fresh.indexOf(index)<0&&sabak.indexOf(index)<0)old.push(index);
+    });
+  }
+  if(old.length){
+    var offset=((dayNo-1)*10)%old.length;
+    for(var n=0;n<Math.min(10,old.length);n++)amukhta.push(old[(offset+n)%old.length]);
+  }
+  Object.keys(plan.mistakes).forEach(function(key){
+    var index=Number(key),item=plan.mistakes[key];
+    if(item.due>today)return;
+    var list=item.group==='new'?fresh:item.group==='amukhta'?amukhta:sabak;
+    if(list.indexOf(index)<0)list.push(index);
+  });
+  return {dayNo:dayNo,fresh:fresh,sabak:sabak,amukhta:amukhta};
+}
+function qxHifzOpenVerse(index,close){
+  var verse=qxHifzVerse(index);
+  if(!verse)return;
+  close();
+  if(typeof setMode==='function')setMode('quran');
+  if(typeof window.openSurah==='function')window.openSurah(verse.surah,0,verse.ayah);
+}
+function qxHifzOpenPlan(root){
+  qxSheet('হিফজ প্ল্যান',function(box,close){
+    var content=mk('div','qx-hifz-content');box.appendChild(content);
+    function setup(plan){
+      content.textContent='';
+      var meta=qxHifzMeta();
+      if(!meta){content.appendChild(mk('p','qx-hifz-empty','সূরার তালিকা লোড হয়নি। পরে আবার চেষ্টা করুন।'));return;}
+      content.appendChild(mk('p','qx-hifz-intro',plan?'শুরুর সূরা-আয়াত ও দৈনিক নতুন আয়াত ঠিক করুন। আগের পুনরাবৃত্তির হিসাব অক্ষত থাকবে।':'শুরুর সূরা-আয়াত বেছে নিন। প্রতিদিন নতুন ৩টি আয়াত দিয়ে শুরু হবে।'));
+      var surah=mk('select','qx-input');
+      meta.forEach(function(item){var op=mk('option','',(item.bn||item.name||('সূরা '+item.n))+' · '+trkBn(item.n));op.value=String(item.n);surah.appendChild(op);});
+      var ayah=mk('input','qx-input');ayah.type='number';ayah.min='1';ayah.max=String(meta[0].ayahs);ayah.value='1';ayah.inputMode='numeric';
+      var daily=mk('input','qx-input');daily.type='number';daily.min='1';daily.max='50';daily.value=String(plan?plan.dailyNew:3);daily.inputMode='numeric';
+      if(plan){var v=qxHifzVerse(plan.startGlobal);if(v){surah.value=String(v.surah);ayah.value=String(v.ayah);}}
+      function syncAyah(){var item=meta.find(function(x){return Number(x.n)===Number(surah.value);});ayah.max=String(item?item.ayahs:1);if(Number(ayah.value)>Number(ayah.max))ayah.value=ayah.max;}
+      surah.onchange=syncAyah;
+      [['শুরুর সূরা',surah],['শুরুর আয়াত',ayah],['দৈনিক নতুন আয়াত',daily]].forEach(function(item){content.append(mk('label','qx-hifz-label',item[0]),item[1]);});
+      var save=mk('button','qx-btn qx-hifz-save','প্ল্যান সংরক্ষণ করুন');save.type='button';
+      save.onclick=function(){
+        var start=qxHifzToGlobal(Number(surah.value),Number(ayah.value)),count=Number(daily.value);
+        if(start<0){ayah.focus();showToast('সূরা ও আয়াত ঠিক করুন');return;}
+        if(!Number.isInteger(count)||count<1||count>50){daily.focus();showToast('দৈনিক নতুন আয়াত ১–৫০-এর মধ্যে দিন');return;}
+        var next=plan||{v:1,counts:{},mistakes:{}};
+        next.startGlobal=start;next.dailyNew=count;next.startDate=trkToday();
+        if(qxHifzPlanSave(next))draw();
+      };
+      content.appendChild(save);
+    }
+    function draw(){
+      var plan=qxHifzPlanLoad();
+      if(!plan){setup(null);return;}
+      content.textContent='';
+      var sections=qxHifzSections(plan),today=trkToday();
+      var start=qxHifzVerse(plan.startGlobal),totalDone=Object.keys(plan.counts).filter(function(key){return Number(plan.counts[key])>=20;}).length;
+      content.appendChild(mk('div','qx-hifz-summary','দিন '+trkBn(sections.dayNo)+' · শুরু '+(start?start.name+' '+trkBn(start.ayah):'')+' · দৈনিক '+trkBn(plan.dailyNew)+' নতুন আয়াত'));
+      content.appendChild(mk('div','qx-hifz-total','২০ বার পূর্ণ: '+trkBn(totalDone)+'টি আয়াত'));
+      var edit=mk('button','qx-hifz-edit','পরিকল্পনা বদলান');edit.type='button';edit.onclick=function(){setup(plan);};content.appendChild(edit);
+      function renderList(title,subtitle,items,isNew,group){
+        var section=mk('section','qx-hifz-section');
+        section.append(mk('h4','',title),mk('p','qx-hifz-sub',subtitle));
+        if(!items.length)section.appendChild(mk('p','qx-hifz-empty','এখনো কোনো আয়াত নেই।'));
+        items.forEach(function(index){
+          var verse=qxHifzVerse(index);if(!verse)return;
+          var row=mk('div','qx-hifz-row'),open=mk('button','qx-hifz-verse',verse.name+' · '+trkBn(verse.ayah));
+          open.type='button';open.onclick=function(){qxHifzOpenVerse(index,close);};row.appendChild(open);
+          if(isNew){
+            var counter=mk('div','qx-hifz-counter'),value=mk('b','',trkBn(plan.counts[index]||0)+'/২০');
+            var minus=mk('button','','−'),plus=mk('button','','+');minus.type=plus.type='button';minus.disabled=!(plan.counts[index]>0);minus.setAttribute('aria-label','একবার কমান');plus.setAttribute('aria-label','একবার বাড়ান');
+            minus.onclick=function(){var p=qxHifzPlanLoad();p.counts[index]=Math.max(0,(p.counts[index]||0)-1);qxHifzPlanSave(p);draw();};
+            plus.onclick=function(){var p=qxHifzPlanLoad();p.counts[index]=Math.min(20,(p.counts[index]||0)+1);qxHifzPlanSave(p);draw();};
+            counter.append(minus,value,plus);row.appendChild(counter);
+          }
+          var mistake=plan.mistakes[index],due=mistake&&mistake.due<=today;
+          var wrong=mk('button','qx-hifz-mistake',due?'ঠিক হয়েছে':'ভুল হয়েছে');wrong.type='button';wrong.setAttribute('aria-pressed',due?'true':'false');
+          wrong.onclick=function(){
+            var p=qxHifzPlanLoad();
+            if(p.mistakes[index]&&p.mistakes[index].due<=trkToday())delete p.mistakes[index];
+            else p.mistakes[index]={due:qxHifzDateAdd(trkToday(),1),group:group};
+            qxHifzPlanSave(p);draw();
+          };
+          row.appendChild(wrong);section.appendChild(row);
+        });
+        content.appendChild(section);
       }
-      close();trkPaint(root);
-    };
-    box.appendChild(save);
+      renderList('সবক','আজকের নতুন আয়াত · প্রতিটি আয়াত ২০ বার পড়ুন',sections.fresh,true,'new');
+      renderList('সাত সবক','গত সাত দিনের পড়া',sections.sabak,false,'sabak');
+      renderList('আমুখতা','পুরনো মুখস্থ · প্রতিদিন পালা করে সর্বোচ্চ ১০টি',sections.amukhta,false,'amukhta');
+    }
+    draw();
   });
 }
 
@@ -915,15 +1046,10 @@ function trkPaint(root){
     }).length;
     var ofAll=function(n){ return Math.min(100,Math.round(n/6236*100)); };
     tiles.appendChild(mkTile('{{calendar_month}}','খতম প্ল্যান',(kh&&kh.days)?trkBn(kh.days)+' দিনের প্ল্যান':'প্ল্যান নেই',ofAll(khDone),function(){ if(typeof window.renderKhatamPopup==='function') window.renderKhatamPopup(); else goQuran(); }));
-    tiles.appendChild(mkTile('{{psychology}}','হিফজ',trkBn(memCount)+'টি আয়াত',ofAll(memCount),goQuran));
+    var hifzPlan=qxHifzPlanLoad();
+    var hifzLabel=hifzPlan?trkBn(hifzPlan.dailyNew)+' নতুন/দিন · '+trkBn(memCount)+'টি মুখস্থ':'প্ল্যান তৈরি করুন';
+    tiles.appendChild(mkTile('{{psychology}}','হিফজ',hifzLabel,ofAll(memCount),function(){qxHifzOpenPlan(root);}));
     qc.appendChild(tiles);
-    var plans=trkLoad().plans||{},planRow=document.createElement('div');planRow.className='trk2-plan-row';
-    [['quran','কুরআন পড়ার প্ল্যান'],['hifz','হিফজ প্ল্যান']].forEach(function(item){
-      var plan=plans[item[0]],button=document.createElement('button');button.type='button';button.className='trk2-plan-btn';
-      button.innerHTML='<b>'+item[1]+'</b><small>'+(plan?trkBn(plan.dailyTarget)+' আয়াত/দিন · '+trkBn(plan.days)+' দিন':'প্ল্যান তৈরি করুন')+'</small>';
-      button.onclick=function(){trkOpenStudyPlan(item[0],root);};planRow.appendChild(button);
-    });
-    qc.appendChild(planRow);
     var goalBtn=document.createElement('button'); goalBtn.type='button'; goalBtn.className='trk2-goal-btn';
     goalBtn.textContent='দিনে কত আয়াত পড়বেন: '+trkBn(tg);
     goalBtn.onclick=function(){ qxOpenReadGoal(function(){ trkPaint(root); }); };
@@ -946,6 +1072,11 @@ function trkPaint(root){
     hc.appendChild(row);
   });
   root.appendChild(hc);
+
+  // Keep the requested groups in Quran, dhikr, and habits order.
+  if(isToday && typeof qc!=='undefined') root.insertBefore(qc,nc);
+  root.insertBefore(zc,nc);
+  root.insertBefore(hc,nc);
 
   var note=document.createElement('div'); note.className='note'; note.style.textAlign='center';
   note.textContent='ট্র্যাকার ডিভাইসে স্বয়ংক্রিয়ভাবে সেভ হয় এবং Quranix JSON ব্যাকআপের সাথেও সংরক্ষিত থাকে।';

@@ -13,6 +13,11 @@
     function isGlobalSearchContext(){
       return mode==='home' || mode==='more';
     }
+    function saveCompletedSearch(){
+      var input=document.getElementById('ppWordInput');
+      var query=input?input.value.trim():'';
+      if(query.length>=2 && window.qxSearchHistory) window.qxSearchHistory.pushHistory(query);
+    }
     function renderSearchPopup(){
       var isGlobalSearch = isGlobalSearchContext();
       var activeSearchMode = isGlobalSearch ? 'word' : searchMode;
@@ -44,14 +49,8 @@
         const inp = document.getElementById('ppWordInput');
         inp.focus();
         doWordSearch('');
-        var recTimer=null;
-        inp.oninput=function(){
-          var v=inp.value.trim();
-          doWordSearch(v);
-          clearTimeout(recTimer);
-          // Save only after typing pauses, so partial words stay out of the history
-          if(v.length>=2) recTimer=setTimeout(function(){ if(window.qxSearchHistory) window.qxSearchHistory.pushHistory(v); }, 1500);
-        };
+        inp.oninput=function(){ doWordSearch(inp.value.trim()); };
+        inp.addEventListener('keydown',function(event){ if(event.key==='Enter') saveCompletedSearch(); });
       } else {
         renderNumSearch(body);
       }
@@ -610,6 +609,7 @@
     }
     function activateGlobalSearchResult(el){
       var type=el.dataset.global, key=el.dataset.gid||'';
+      saveCompletedSearch();
       closePopup();
       if(type==='dua'){
         var p=key.split(':').map(Number), d=(typeof DUAS!=='undefined'&&DUAS[p[0]]&&DUAS[p[0]][1])?DUAS[p[0]][1][p[1]]:null;
@@ -848,6 +848,7 @@
       if(statusEl) statusEl.textContent=resultCount?'মোট '+resultCount+'টি ফলাফল দেখানো হয়েছে।':'কোনো ফলাফল পাওয়া যায়নি।';
       function activateWordResult(el){
         if(el.dataset.global){ activateGlobalSearchResult(el); return; }
+        saveCompletedSearch();
         closePopup();
         if(el.dataset.surah && typeof openSurah==='function') openSurah(parseInt(el.dataset.surah,10));
         else if(el.dataset.ayah && typeof openSurah==='function'){ var parts=el.dataset.ayah.split(':'); openSurah(parseInt(parts[0],10),0,parseInt(parts[1],10)); }

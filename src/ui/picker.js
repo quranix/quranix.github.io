@@ -85,7 +85,7 @@
     title.textContent = settings.title || "নির্বাচন করুন";
     heading.appendChild(title);
 
-    if (isMobile) {
+    if (isMobile && searchable) {
       const handle = document.createElement("span");
       handle.className = "qx-picker-handle";
       handle.setAttribute("aria-hidden", "true");

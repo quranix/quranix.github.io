@@ -73,8 +73,7 @@
 .trk2-stats3 { grid-template-columns:repeat(3,1fr); }
 .trk2-sheet { max-height:75vh; overflow-y:auto; padding-bottom:8px; }
 .trk2-stat-title { margin:12px 0; font-size:var(--qx-fs-lg); }
-.trk2-heatgrid { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; margin-bottom:6px; }
-.trk2-heat:nth-child(24) { grid-column-start:1; } /* four rows: 8, 8, 7, 7 */
+.trk2-heatgrid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; margin-bottom:6px; }
 .trk-bars.trk2-year { gap:3px; height:180px; }
 .trk2-heat { aspect-ratio:1; display:grid; place-items:center; border-radius:6px; font-size:var(--qx-fs-xs); font-variant-numeric:tabular-nums; color:var(--qx-text-color); background:color-mix(in srgb, var(--qx-main-color) calc(var(--a) * 100%), var(--qx-border)); }
 .trk2-heat[style*="--a:1"] { color:var(--qx-on-main); }
@@ -107,9 +106,9 @@
 .trk2-pick-arrow { display:flex; margin-left:auto; }
 .trk2-pick[aria-expanded="true"] { border-color:var(--qx-main-color); }
 .trk2-pick[aria-expanded="true"] .trk2-pick-arrow { transform:rotate(180deg); }
-.trk2-icons { display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:8px; justify-items:center; margin-top:8px; }
+.trk2-icons { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; justify-items:center; margin-top:8px; }
 .trk2-icons[hidden] { display:none; }
-.trk2-ic { width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--qx-border); border-radius:50%; background:var(--qx-card-bg); font:inherit; font-size:20px; cursor:pointer; }
+.trk2-ic { width:42px; max-width:100%; box-sizing:border-box; height:42px; display:grid; place-items:center; border:1px solid var(--qx-border); border-radius:50%; background:var(--qx-card-bg); font:inherit; font-size:20px; cursor:pointer; }
 .trk2-ic.on, .trk2-wdb.on { border-color:var(--qx-main-color); box-shadow:0 0 0 1px var(--qx-main-color); }
 .trk2-wd { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
 .trk2-wdb { padding:9px 0; border:1px solid var(--qx-border); border-radius:var(--qx-radius-md, 12px); background:transparent; color:var(--qx-text-color); font:inherit; font-size:var(--qx-fs-xs); cursor:pointer; }
@@ -118,7 +117,7 @@
 [data-theme="dark"] .trk2-date::-webkit-calendar-picker-indicator { filter:invert(1); }
 .trk2-actions { display:flex; gap:8px; margin-top:14px; }
 .trk2-actions .qx-btn { margin:0; }
-.trk2-actions .qx-btn.ghost { flex:0 0 auto; width:auto; background:transparent; }
+.trk2-actions .qx-btn.ghost { flex:1; width:auto; background:transparent; }
 .trk2-actions .trk2-sheet-save { flex:1; }
 
 /* ---------- Hadith, topics & dictionary ---------- */
@@ -298,7 +297,7 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
   max-height:90dvh;
   border-radius:24px 24px 0 0;
 }
-.sheet-box:has(.trk2-sheet)::before {
+.sheet-box::before {
   content:"";
   display:block;
   width:48px;

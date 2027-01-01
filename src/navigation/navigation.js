@@ -187,8 +187,11 @@ try {
       var y=window.scrollY, d=y-lastY;
       const dd = document.getElementById('gridDropdown'), ov=document.getElementById('gridPopupOverlay');
       var busy=(dd&&dd.classList.contains('open'))||(ov&&ov.classList.contains('open'))||document.querySelector('.modal-overlay,.sheet-ov');
-      // Auto-hide only on Surah, Tafsir, Hadith and Khatam reading pages.
-      var reading=document.body.matches('.reader-active,.qx-tfp-on')||!!document.querySelector('#app .hadith-card,#app .qx-kh-page');
+      // Hadith uses tap-to-toggle; scrolling must not override its state.
+      var hadithReading=mode==='hadith'&&!!document.querySelector('#app .hadith-card');
+      if(hadithReading){ lastY=y; ticking=false; return; }
+      // Scroll hides controls only while reading Quran, Tafsir, or Khatam.
+      var reading=document.body.matches('.reader-active,.qx-tfp-on')||!!document.querySelector('#app .qx-kh-page');
       if(busy||!reading||y<60){ document.body.classList.remove('bars-hidden'); lastY=y; }
       else if(d>8){ document.body.classList.add('bars-hidden'); lastY=y; }
       else if(d<-8){ document.body.classList.remove('bars-hidden'); lastY=y; }
@@ -196,6 +199,14 @@ try {
     });
   },{passive:true});
 })();
+document.addEventListener('click',function(event){
+  if(mode!=='hadith') return;
+  var app=document.getElementById('app');
+  if(!app||!app.contains(event.target)||!app.querySelector('.hadith-card')) return;
+  if(event.target.closest('button,a,input,select,textarea,[role="button"],label')) return;
+  if(document.querySelector('.modal-overlay,.sheet-ov,.qx-picker-overlay')) return;
+  document.body.classList.toggle('bars-hidden');
+});
 // [BARS-AUTO-HIDE on scroll] end
 
 /* [APP-SETTINGS] end */

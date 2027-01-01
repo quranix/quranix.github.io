@@ -1492,8 +1492,10 @@ slider.addEventListener("input",() => { updateInfo(Number(slider.value) || 1); }
     viewport.addEventListener("pointercancel",cancelPress);
     viewport.addEventListener("contextmenu",event => { if(event.target.closest(".qx-mushaf-aya")) event.preventDefault(); });
 
-    viewport.addEventListener("click",() => {
-      if(longPressed) longPressed = false;
+    viewport.addEventListener("click",event => {
+      if(longPressed){ longPressed = false; return; }
+      if(event.target.closest("button,a,input,select,textarea,[role='button']")) return;
+      overlay.classList.toggle("qx-mushaf-controls-hidden");
     });
 
     /* Swipe: a rightward drag goes to the next page (right-to-left book order) */
