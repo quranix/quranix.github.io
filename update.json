@@ -182,7 +182,7 @@
     },
     {
       "url": "./src/quran/full-player.css",
-      "bytes": 4204
+      "bytes": 6263
     },
     {
       "url": "./src/quran/ayah-audio.js",
@@ -190,7 +190,7 @@
     },
     {
       "url": "./src/quran/full-player.js",
-      "bytes": 11769
+      "bytes": 12258
     },
     {
       "url": "./src/quran/ayah-cards.js",
@@ -326,7 +326,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 37852
+      "bytes": 37794
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -390,7 +390,7 @@
     },
     {
       "url": "./src/quran/quran-reader.css",
-      "bytes": 57616
+      "bytes": 57794
     },
     {
       "url": "./src/quran/quran-reader.js",
@@ -414,7 +414,7 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 9575
+      "bytes": 10941
     },
     {
       "url": "./src/settings/settings.css",
@@ -422,7 +422,7 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 49063
+      "bytes": 58063
     },
     {
       "url": "./src/styles/base-components.css",
@@ -613,7 +613,7 @@
       "bytes": 57845
     }
   ],
-  "size_bytes": 12094635,
+  "size_bytes": 12107669,
   "manifest_version": 2,
   "platforms": {
     "browser": {

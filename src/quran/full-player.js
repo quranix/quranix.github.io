@@ -2,7 +2,6 @@
    Playback stays in ayah-audio.js; this file mirrors its buttons and calls its functions. */
 (function(){
   if(!document.getElementById('audioBar')) return;
-  const HINT_KEY = 'qx_timer_hint_off';
   const bn = v => String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
   const $ = id => document.getElementById(id);
   const svg = d => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
@@ -17,23 +16,26 @@
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', 'অডিও প্লেয়ার');
   root.innerHTML =
-    '<div class="qfp-top">' + btn('qfpDown', 'ছোট প্লেয়ার', DOWN) + '<span>' + btn('qfpMoon', 'স্লিপ টাইমার', MOON) + btn('qfpStop', 'অডিও বন্ধ', CLOSE) + '</span></div>' +
-    '<div class="qfp-arch"><b id="qfpTitle"></b><small id="qfpReciter"></small></div>' +
-    '<div class="qfp-medal" aria-hidden="true"><span lang="ar">القرآن</span></div>' +
+    '<div class="qfp-top">' + btn('qfpDown', 'ছোট প্লেয়ার', DOWN) + '' + btn('qfpMoon', 'স্লিপ টাইমার', MOON) + '</div>' +
+    '<div class="qfp-names"><b id="qfpTitle"></b><small id="qfpReciter"></small></div>' +
+    '<div class="qfp-orb" aria-hidden="true"><div class="qfp-eq" id="qfpEq"></div><div class="qfp-medal"><span lang="ar">القرآن</span></div></div>' +
     '<div class="qfp-timer-left" id="qfpLeft"></div>' +
-    '<div class="qfp-seek"><input type="range" id="qfpSeek" min="0" max="1000" value="0" aria-label="অডিও অবস্থান"></div>' +
+    '<div class="qfp-seek"><input type="range" id="qfpSeek" min="0" max="1000" value="0" aria-label="অডিও অবস্থান"><div class="qfp-times"><span id="qfpNow"></span><span id="qfpEnd"></span></div></div>' +
     '<div class="qfp-ctrls">' + btn('qfpRepeat', 'আয়াত রেঞ্জ রিপিট') + btn('qfpPrev', 'আগের আয়াত') + btn('qfpPlay', 'চালু বা বিরতি', '', 'qfp-play') + btn('qfpNext', 'পরের আয়াত') + btn('qfpSpeed', 'গতি') + '</div>' +
     '<div class="qfp-sheet" id="qfpRange" hidden>' + head('রিপিট') +
       '<div class="qfp-wheels"><div class="qfp-range"><div><p>শুরু আয়াত</p><div class="qfp-wheel" id="qfpFrom" tabindex="0"></div></div><div><p>শেষ আয়াত</p><div class="qfp-wheel" id="qfpTo" tabindex="0"></div></div></div>' +
       '<div class="qfp-count"><p>কতবার</p><div class="qfp-wheel" id="qfpTimes" tabindex="0"></div></div></div>' +
       '<div class="qfp-row">' + btn('qfpRangeOff', 'রিপিট বন্ধ', 'বন্ধ করুন', 'qfp-chip') + btn('qfpRangeOn', 'রিপিট চালু', 'চালু করুন', 'qfp-go') + '</div></div>' +
     '<div class="qfp-sheet" id="qfpSleep" hidden>' + head('স্লিপ টাইমার') +
-      '<svg class="qfp-dial" id="qfpDial" viewBox="0 0 200 200" role="slider" tabindex="0" aria-label="মিনিট" aria-valuemin="5" aria-valuemax="120"><circle class="qfp-track" cx="100" cy="100" r="80"/><circle class="qfp-arc" id="qfpArc" cx="100" cy="100" r="80" transform="rotate(-90 100 100)"/><circle class="qfp-knob" id="qfpKnob" r="11"/><text id="qfpMin" x="100" y="108"></text><text class="qfp-unit" x="100" y="132">মিনিট</text></svg>' +
-      '<div class="qfp-hint" id="qfpHint"><span>গোল রেখা ঘুরিয়ে সময় ঠিক করুন</span>' + btn('qfpHintX', 'লেখাটি সরান', CLOSE, 'qfp-mini') + '</div>' +
-      '<div class="qfp-hint" id="qfpHintAsk" hidden><span>আর কখনো দেখাবে না?</span>' + btn('qfpHintYes', 'হ্যাঁ, সরান', '✓', 'qfp-mini') + btn('qfpHintNo', 'না', CLOSE, 'qfp-mini') + '</div>' +
+      '<svg class="qfp-dial" id="qfpDial" viewBox="0 0 200 200" role="slider" tabindex="0" aria-label="মিনিট" aria-valuemin="5" aria-valuemax="120"><circle class="qfp-ticks" cx="100" cy="100" r="90" transform="rotate(-90.25 100 100)"/><circle class="qfp-ticks qfp-ticks-long" cx="100" cy="100" r="90" transform="rotate(-90.32 100 100)"/><circle class="qfp-track" cx="100" cy="100" r="74"/><circle class="qfp-arc" id="qfpArc" cx="100" cy="100" r="74" transform="rotate(-90 100 100)"/><circle class="qfp-knob" id="qfpKnob" r="11"/><text id="qfpMin" x="100" y="108"></text><text class="qfp-unit" x="100" y="130">মিনিট</text></svg>' +
+      '<p class="qfp-hint">গোল রেখা ঘুরিয়ে সময় ঠিক করুন</p>' +
       '<div class="qfp-row">' + btn('qfpSurahEnd', 'সূরা শেষে বন্ধ', 'সূরা শেষে বন্ধ', 'qfp-chip') + btn('qfpTimerOn', 'টাইমার চালু', 'চালু করুন', 'qfp-go') + '</div>' +
       btn('qfpTimerOff', 'টাইমার বন্ধ', 'চলমান টাইমার বন্ধ করুন', 'qfp-off') + '</div>';
   document.body.appendChild(root);
+
+  /* Decorative bars: they move while audio plays, without reading the audio signal. */
+  $('qfpEq').innerHTML = Array.from({ length: 48 }, (_, i) =>
+    '<i style="--a:' + i * 7.5 + 'deg;--t:' + (0.6 + (i * 7 % 11) / 16).toFixed(2) + 's;--w:-' + (i * 5 % 13 / 10) + 's"></i>').join('');
 
   const sheets = [$('qfpRange'), $('qfpSleep')];
   /* The same timer sheet also serves the full-surah page, shown over it in a bare host. */
@@ -55,9 +57,11 @@
   };
   host.addEventListener('click', e => { if(e.target === host) closeSheets(); });
 
+  const paintSeek = () => { $('qfpSeek').style.setProperty('--p', $('qfpSeek').value / 10 + '%'); };
   function sync(){
     if(root.hidden) return;
-    $('qfpTitle').textContent = $('audioTitle').textContent;
+    const item = currentPlaylist[currentPlayIdx];
+    $('qfpTitle').textContent = item ? item.s.englishName + ', আয়াত ' + bn(item.no) : $('audioTitle').textContent;
     $('qfpReciter').textContent = $('audioReciterLabel').textContent;
     [['qfpPrev','audioPrev'], ['qfpPlay','audioPlayPause'], ['qfpNext','audioNext']].forEach(([to, from]) => {
       if($(from) && $(to).innerHTML !== $(from).innerHTML) $(to).innerHTML = $(from).innerHTML;
@@ -66,6 +70,9 @@
     $('qfpRepeat').classList.toggle('on', !!qxAudioRange && qxAudioRangePlaylist === currentPlaylist);
     $('qfpSpeed').textContent = bn(qxAudioSpeed) + '×';
     $('qfpSeek').value = $('audioSeek').value;
+    paintSeek();
+    $('qfpNow').textContent = $('audioCurrentTime').textContent;
+    $('qfpEnd').textContent = $('audioDuration').textContent;
     const timer = window.qxAudioTimerInfo ? window.qxAudioTimerInfo() : { minutes: 0, surahEnd: false };
     $('qfpLeft').textContent = timer.surahEnd ? 'সূরা শেষে বন্ধ হবে' : timer.minutes ? bn(timer.minutes) + ' মিনিট পরে বন্ধ হবে' : '';
     $('qfpTimerOff').hidden = !timer.surahEnd && !timer.minutes;
@@ -81,11 +88,11 @@
     if(open){ sync(); ticker = setInterval(sync, 250); $('qfpDown').focus(); }
   };
   $('qfpDown').onclick = () => qxSetAudioExpanded(false);
-  $('qfpStop').onclick = () => $('audioClose').click();
   [['qfpPrev','audioPrev'], ['qfpPlay','audioPlayPause'], ['qfpNext','audioNext'], ['qfpSpeed','audioTimerControl']].forEach(([a, b]) => {
     $(a).onclick = () => { $(b).click(); sync(); };
   });
   $('qfpSeek').addEventListener('input', () => {
+    paintSeek();
     if(isFinite(audioObj.duration)) audioObj.currentTime = audioObj.duration * $('qfpSeek').value / 1000;
   });
   root.querySelectorAll('.qfp-x').forEach(b => { b.onclick = closeSheets; });
@@ -128,56 +135,66 @@
   };
   $('qfpRangeOff').onclick = () => { qxClearAudioRange(); closeSheets(); sync(); };
 
-  /* Sleep timer dial: 5 to 120 minutes in steps of 5. */
-  let minutes = 30, surahEnd = false;
+  /* Sleep timer dial: 5 to 120 minutes, one tick mark per minute. */
+  let minutes = 30, tickCtx = null;
   const draw = () => {
-    const turn = minutes / 120, angle = turn * 2 * Math.PI, length = 2 * Math.PI * 80;
+    const turn = minutes / 120, angle = turn * 2 * Math.PI, length = 2 * Math.PI * 74;
     $('qfpArc').setAttribute('stroke-dasharray', (turn * length) + ' ' + length);
-    $('qfpKnob').setAttribute('cx', 100 + 80 * Math.sin(angle));
-    $('qfpKnob').setAttribute('cy', 100 - 80 * Math.cos(angle));
+    $('qfpKnob').setAttribute('cx', 100 + 74 * Math.sin(angle));
+    $('qfpKnob').setAttribute('cy', 100 - 74 * Math.cos(angle));
     $('qfpMin').textContent = bn(minutes);
     $('qfpDial').setAttribute('aria-valuenow', minutes);
-    $('qfpSurahEnd').classList.toggle('on', surahEnd);
-    $('qfpSurahEnd').setAttribute('aria-pressed', surahEnd ? 'true' : 'false');
-    $('qfpDial').classList.toggle('off', surahEnd);
+  };
+  const tick = () => {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    try{
+      tickCtx = tickCtx || new Ctx();
+      if(tickCtx.state === 'suspended') tickCtx.resume().catch(() => {});
+      const osc = tickCtx.createOscillator(), gain = tickCtx.createGain(), t = tickCtx.currentTime;
+      osc.frequency.value = 1800;
+      gain.gain.setValueAtTime(.06, t);
+      gain.gain.exponentialRampToValueAtTime(.001, t + .03);
+      osc.connect(gain).connect(tickCtx.destination);
+      osc.start(t); osc.stop(t + .035);
+    }catch(e){}
+  };
+  const setMinutes = value => {
+    const next = Math.min(120, Math.max(5, value));
+    if(next === minutes) return;
+    minutes = next; draw(); tick();
   };
   const turnTo = e => {
     const r = $('qfpDial').getBoundingClientRect();
     let a = Math.atan2(e.clientX - (r.left + r.width / 2), (r.top + r.height / 2) - e.clientY);
     if(a < 0) a += 2 * Math.PI;
-    let next = Math.max(5, Math.round(a / (2 * Math.PI) * 24) * 5);
+    let next = Math.max(5, Math.round(a / (2 * Math.PI) * 120));
     if(Math.abs(next - minutes) > 60) next = minutes > 60 ? 120 : 5;   // Do not jump across the top.
-    minutes = next; surahEnd = false; draw();
+    setMinutes(next);
   };
   $('qfpDial').addEventListener('pointerdown', e => { $('qfpDial').setPointerCapture(e.pointerId); turnTo(e); });
   $('qfpDial').addEventListener('pointermove', e => { if($('qfpDial').hasPointerCapture(e.pointerId)) turnTo(e); });
   $('qfpDial').addEventListener('keydown', e => {
-    const step = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.key];
+    const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key];
     if(!step) return;
     e.preventDefault();
-    minutes = Math.min(120, Math.max(5, minutes + step)); surahEnd = false; draw();
+    setMinutes(minutes + step);
   });
-  const hintOff = () => { try{ return localStorage.getItem(HINT_KEY) === '1'; }catch(e){ return false; } };
-  const showHint = (hint, ask) => { $('qfpHint').hidden = !hint; $('qfpHintAsk').hidden = !ask; };
-  $('qfpHintX').onclick = () => showHint(false, true);
-  $('qfpHintNo').onclick = () => showHint(true, false);
-  $('qfpHintYes').onclick = () => { try{ localStorage.setItem(HINT_KEY, '1'); }catch(e){} showHint(false, false); };
-  const openTimer = (target, standalone) => {
+  /* The sheet always sits on the dim host, so a tap outside closes it. */
+  const openTimer = target => {
     closeSheets();
     timerTarget = target;
-    surahEnd = false;
-    showHint(!hintOff(), false);
     draw();
     const info = target.info();
     $('qfpTimerOff').hidden = !info.surahEnd && !info.minutes;
-    if(standalone){ host.appendChild($('qfpSleep')); host.hidden = false; }
+    host.appendChild($('qfpSleep')); host.hidden = false;
     $('qfpSleep').hidden = false;
   };
-  window.qxOpenSleepSheet = target => openTimer(target, true);
-  $('qfpMoon').onclick = () => openTimer(ayahTimer, false);
-  $('qfpSurahEnd').onclick = () => { surahEnd = !surahEnd; draw(); };
+  window.qxOpenSleepSheet = openTimer;
+  $('qfpMoon').onclick = () => openTimer(ayahTimer);
+  $('qfpSurahEnd').onclick = () => { timerTarget.stopAtEnd(); closeSheets(); sync(); };
   $('qfpTimerOn').onclick = () => {
-    if(surahEnd) timerTarget.stopAtEnd(); else timerTarget.start(minutes);
+    timerTarget.start(minutes);
     closeSheets(); sync();
   };
   $('qfpTimerOff').onclick = () => { timerTarget.off(); closeSheets(); sync(); };

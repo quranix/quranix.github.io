@@ -624,7 +624,7 @@ function renderAppInfo(){
     return function(){ if(typeof window.openGridPopup === "function") window.openGridPopup(type); };
   };
   list.appendChild(qxRow("info", "Quranix সম্পর্কে", "অ্যাপের পরিচিতি", popup("about")));
-  list.appendChild(qxRow("menu_book", "উৎস ও তথ্যসূত্র", "কুরআন, অনুবাদ ও হাদিসের উৎস", popup("source")));
+  list.appendChild(qxRow("menu_book", "উৎস ও তথ্যসূত্র", "কুরআন, অনুবাদ ও হাদিসের উৎস", function(){ openSettingsModal("sources"); }));
   list.appendChild(qxRow("info", "সমস্যার লগ", "রিপোর্টের জন্য ত্রুটির ফাইল নিন", async function(ev){
     if(!window.qxErrorLog) return;
     if(!window.qxErrorLog.count()){ showToast("কোনো ত্রুটি রেকর্ড হয়নি"); return; }
@@ -637,8 +637,7 @@ function renderAppInfo(){
       else if(res === "downloaded") showToast("লগ ফাইল ডাউনলোড হয়েছে");
     } finally { row.removeAttribute("aria-busy"); row.disabled = false; row.style.opacity = ""; }
   }));
-  // Same-window navigation works in both the PWA and the Android WebView.
-  list.appendChild(qxRow("info", "গোপনীয়তা নীতি", "আপনার ডেটা কীভাবে থাকে", function(){ window.location.href = "./privacy.html"; }));
+  list.appendChild(qxRow("info", "গোপনীয়তা নীতি", "আপনার ডেটা কীভাবে থাকে", function(){ openSettingsModal("privacy"); }));
   // Only the Android app has its own update system.
   if(window.qxIsAndroidApp && window.qxIsAndroidApp())
     list.appendChild(qxRow("system_update", "অ্যাপ আপডেট", "নতুন ভার্সন আছে কিনা দেখুন", popup("app-update")));

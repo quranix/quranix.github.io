@@ -573,8 +573,8 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   display: none;
   flex: 0 0 auto;
   align-items: center;
-  height: 42px;
-  padding: 0 2px;
+  height: 34px;
+  padding: 0 1px;
   border: 1px solid var(--qx-border);
   border-radius: 999px;
 }
@@ -589,15 +589,27 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
 }
 
 #quranFeatureControls .qx-auto-scroll-float button {
-  width: 36px;
-  height: 38px;
-  min-height: 38px;
+  position: relative;
+  width: 30px;
+  height: 32px;
+  min-height: 32px;
   background: transparent;
   color: var(--qx-main-color);
 }
 
+/* Taller touch target than the visible pill */
+#quranFeatureControls .qx-auto-scroll-float button::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+#quranFeatureControls .qx-auto-scroll-float .ms {
+  font-size: 19px;
+}
+
 #quranFeatureControls .qx-auto-scroll-speed output {
-  min-width: 36px;
+  min-width: 24px;
   color: var(--qx-text-color);
   font-size: var(--qx-fs-sm);
   font-weight: 700;
@@ -616,11 +628,7 @@ body.quran-mode.reader-active.qx-audio-open #quranFeatureControls {
   }
 
   #quranFeatureControls .qx-auto-scroll-float button {
-    width: 30px;
-  }
-
-  #quranFeatureControls .qx-auto-scroll-speed output {
-    min-width: 30px;
+    width: 28px;
   }
 }
 

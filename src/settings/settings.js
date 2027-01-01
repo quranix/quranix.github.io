@@ -115,9 +115,104 @@ applyAppPrefs();
 
 
 
+// Guide page: page > place > button > result. Advanced items are kept in their own last section.
+const QX_GUIDE = [
+  ["হোম", [
+    ["উপরে → অ্যাপ সার্চ", "পুরো অ্যাপে খোঁজা"],
+    ["উপরে → মেনু (চার ঘর)", "বাংলা কুরআন, হিজরি, ডাউনলোড, সেটিংস ইত্যাদি"],
+    ["মাঝে → দ্রুত প্রবেশ", "মুসহাফ, হাদিস, তাফসির"],
+    ["নিচে → আরও ব্যবহার করুন", "ট্র্যাকার, রমজান, হিজরি, আসমাউল হুসনা"],
+    ["নিচের বার", "হোম, নামাজ, কুরআন, দোয়া ও তাসবিহ, লাইব্রেরি"]
+  ]],
+  ["কুরআন", [
+    ["উপরের tab", "সূরা, শব্দার্থ, বিষয়, পারা, মুসহাফ, তাফসির"],
+    ["উপরে → পড়ার সেটিংস", "অনুবাদ, তাফসির, ফন্ট, তাজভিদ, শব্দে শব্দে, হিফজ"],
+    ["আয়াত → প্লে বাটন", "তেলাওয়াত শোনা"],
+    ["আয়াত → তারা বাটন", "আয়াত সংরক্ষণ"],
+    ["আয়াত → তিন ডট", "শেয়ার, কপি, ছবি, তাফসির, মুখস্থ, হাইলাইট, নোট"],
+    ["পড়ার নিচের বার", "সূরার শুরুতে, অটো স্ক্রল, ফোকাস, হোম"]
+  ]],
+  ["অডিও", [
+    ["ছোট প্লেয়ার → উপরের তীর", "বড় প্লেয়ার"],
+    ["বড় প্লেয়ার → নিচের তীর", "ছোট প্লেয়ারে ফেরা"],
+    ["বড় প্লেয়ার → গতি (১×)", "দ্রুত বা ধীরে শোনা"],
+    ["মেনু → বাংলা কুরআন → সূরা তালিকা", "অর্থসহ পুরো সূরা শোনা"]
+  ]],
+  ["নামাজ", [
+    ["শিক্ষা tab", "ধাপে ধাপে নামাজ শিক্ষা"],
+    ["সময় tab → ঘণ্টা icon", "ওয়াক্তের অ্যালার্ট চালু বা বন্ধ"],
+    ["সময় tab → জায়গার নাম", "লোকেশন বদলানো"],
+    ["সময় tab → কিবলার দিক দেখুন", "কিবলা কম্পাস"],
+    ["রিমাইন্ডার tab", "রিমাইন্ডার"]
+  ]],
+  ["দোয়া ও তাসবিহ", [
+    ["দোয়া tab → বিভাগ বাটন", "বিভাগ ধরে দোয়া"],
+    ["তাসবিহ tab → বড় গোল ঘর", "চাপলে গণনা"],
+    ["তাসবিহ tab → ৩৩ / ৯৯ / ১০০ / ∞", "লক্ষ্য বাছাই"],
+    ["তাসবিহ → জিকির নির্বাচন", "অন্য জিকির"],
+    ["তাসবিহ → গণনার শব্দ ও কম্পন", "শব্দ ও vibration"]
+  ]],
+  ["হাদিস", [
+    ["হোম → হাদিস", "হাদিসগ্রন্থ ও অধ্যায়"],
+    ["হাদিসের card", "সংরক্ষণ, কপি, মুখস্থ"],
+    ["উপরে → হাদিসের গ্রেড", "গ্রেড সম্পর্কে জানা"]
+  ]],
+  ["লাইব্রেরি", [
+    ["কিউবুক → ফাইল যোগ", "নিজের PDF, EPUB, লেখা পড়া"],
+    ["সংরক্ষিত", "বুকমার্ক, পড়া, মুখস্থ, হাইলাইট"],
+    ["কিউবাজ", "নোট ও ফ্ল্যাশকার্ড"],
+    ["পাঠের অগ্রগতি", "অগ্রগতি ও ইতিহাস"],
+    ["খতম প্ল্যান", "খতমের পরিকল্পনা"],
+    ["আমল ট্র্যাকার", "প্রতিদিনের আমল"]
+  ]],
+  ["ট্র্যাকার", [
+    ["তালিকার আমল", "চাপলে সম্পন্ন চিহ্ন"],
+    ["নিচে → + বাটন", "নতুন আমল যোগ"],
+    ["নিচে → পরিসংখ্যান", "অগ্রগতির হিসাব"],
+    ["নিচে → ইসলাহ", "বদভ্যাস ছাড়ার হিসাব"]
+  ]],
+  ["মেনু ও সেটিংস", [
+    ["মেনু → হিজরি ক্যালেন্ডার", "হিজরি তারিখ ও বিশেষ দিন"],
+    ["মেনু → ডাউনলোড ম্যানেজার", "অফলাইনের জন্য নামানো"],
+    ["মেনু → Quranix অ্যাপ", "ইনস্টল, উৎস, গোপনীয়তা"],
+    ["সেটিংস → অডিও, তাফসির, অনুবাদ", "card থেকেই বাছাই"],
+    ["সেটিংস → ফন্ট কাস্টমাইজেশন", "ফন্ট ও লেখার আকার"],
+    ["সেটিংস → রং ও থিম", "Light, Dark, থিম"]
+  ]],
+  ["অ্যাডভান্সড", [
+    ["হোম → ড্যাশবোর্ড সাজান", "card সাজানো, যোগ ও সরানো"],
+    ["আয়াতে ডাবল ট্যাপ", "আয়াত সংরক্ষণ"],
+    ["আয়াত চেপে ধরা", "অতিরিক্ত অপশন"],
+    ["সেটিংস → জেসচার ও অ্যানিমেশন", "সোয়াইপ, ট্যাপ, অ্যানিমেশন চালু বা বন্ধ"],
+    ["বড় প্লেয়ার → রিপিট", "আয়াতের রেঞ্জ বারবার শোনা"],
+    ["বড় প্লেয়ার → চাঁদ icon", "স্লিপ টাইমার"],
+    ["নামাজ → সময় → উন্নত হিসাব সেটিংস", "হিসাব পদ্ধতি, মাযহাব, সময় অঞ্চল"],
+    ["ট্র্যাকার → সেটিংস → লোকাল ব্যাকআপ", "JSON ফাইলে ব্যাকআপ ও Restore"],
+    ["ট্র্যাকার → সেটিংস → Cloud Sync", "Google অ্যাকাউন্টে ব্যাকআপ"],
+    ["Quranix অ্যাপ → সমস্যার লগ", "রিপোর্টের জন্য ত্রুটির ফাইল"]
+  ]]
+];
+
+function renderGuidePage(host) {
+  const guide = mk("div", "qx-guide");
+  QX_GUIDE.forEach(([page, rows]) => {
+    const section = mk("section", "qx-guide-sec" + (page === "অ্যাডভান্সড" ? " is-advanced" : ""));
+    section.appendChild(mk("h3", null, page));
+    const list = mk("ul");
+    rows.forEach(([where, what]) => {
+      const row = mk("li");
+      row.append(mk("b", null, where), mk("span", null, what));
+      list.appendChild(row);
+    });
+    section.appendChild(list);
+    guide.appendChild(section);
+  });
+  host.appendChild(guide);
+}
+
 // Onboarding / User Guide Modal
 // [MODAL: Help] start
-function openHelpModal(isFirstTime, host){
+function openHelpModal(isFirstTime){
   const previousFocus = document.activeElement;
   const overlay = document.createElement("div"); overlay.className = "modal-overlay";
   const content = document.createElement("div"); content.className = "modal-content"; content.setAttribute("role", "dialog"); content.setAttribute("aria-modal", "true"); content.setAttribute("aria-labelledby", "helpDialogTitle"); content.tabIndex = -1;
@@ -161,13 +256,6 @@ function openHelpModal(isFirstTime, host){
   };
   content.appendChild(okBtn);
 
-  if (host) { // page view: no dialog frame or buttons
-    header.remove(); okBtn.remove();
-    content.className = "";
-    content.removeAttribute("role"); content.removeAttribute("aria-modal"); content.removeAttribute("aria-labelledby");
-    host.appendChild(content);
-    return;
-  }
   overlay.appendChild(content);
   overlay.onclick = (e) => {
     if (e.target === overlay) {
@@ -629,6 +717,7 @@ window.qxOpenSettingsPopup = qxOpenSettingsPopup;
 // Settings and its sub-pages are full pages; every entry point goes through here.
 const QX_SETTINGS_SUBS = {
   font: "ফন্ট কাস্টমাইজেশন", tafsir: "তাফসির", audio: "অডিও", help: "ব্যবহার নির্দেশিকা",
+  privacy: "গোপনীয়তা নীতি", sources: "উৎস ও তথ্যসূত্র",
   backup: "ব্যাকআপ ও রিস্টোর", "backup-local": "লোকাল ব্যাকআপ", "backup-cloud": "Cloud Sync"
 };
 function openSettingsModal(sub) {
@@ -758,9 +847,37 @@ function renderFontSettingsPage(host) {
   host.appendChild(sizeGroup);
   paint();
 }
+/* The text stays in privacy.html so that the public link keeps working. */
+function renderPrivacyPage(host) {
+  const doc = mk("div", "qx-inner-doc");
+  doc.appendChild(mk("p", null, "লোড হচ্ছে…"));
+  host.appendChild(doc);
+  fetch("./privacy.html").then(function(response) {
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return response.text();
+  }).then(function(html) {
+    const body = new DOMParser().parseFromString(html, "text/html").body;
+    // The app header already shows the title and Back.
+    body.querySelectorAll("h1, script, style").forEach(node => node.remove());
+    body.querySelectorAll('a[href="./index.html"]').forEach(link => (link.closest("p") || link).remove());
+    body.querySelectorAll('a[href^="http"]').forEach(link => { link.target = "_blank"; link.rel = "noopener"; });
+    doc.textContent = "";
+    doc.append(...body.childNodes);
+  }).catch(function() {
+    doc.textContent = "লেখাটি আনা যায়নি। একবার পেছনে গিয়ে আবার খুলুন।";
+  });
+}
+
 function renderSettingsSubPage(sub, host) {
-  if (sub === "help") return openHelpModal(false, host);
+  if (sub === "help") return renderGuidePage(host);
   if (sub === "font") return renderFontSettingsPage(host);
+  if (sub === "privacy") return renderPrivacyPage(host);
+  if (sub === "sources") {
+    const doc = mk("div", "qx-inner-doc");
+    doc.innerHTML = window.qxSourcesHtml();
+    host.appendChild(doc);
+    return;
+  }
   if (sub === "tafsir") {
     host.appendChild(mk("p", "qx-pf-hint", "অফলাইনে পড়তে আগে ডাউনলোড করুন"));
     host.appendChild(qxSettingsChoiceList("auto_stories", typeof TAFSIRS !== "undefined" ? TAFSIRS : [], tafsirId, applyTafsir, "তাফসির সেটিংস সংরক্ষণ করা হয়েছে"));
@@ -804,9 +921,6 @@ function renderSettingsPage() {
   // Font is a page; all other settings open a bottom sheet.
   const settingsLinks = mk("div", "qx-settings-links");
   const openSettingsItem = kind => window.qxOpenSettingsPopup(kind);
-  const editionName = QX_EDITIONS.find(item => item[0] === (currentEdition || "bn.bengali"))?.[1] || "";
-  const tafsirName = (typeof TAFSIRS !== "undefined" ? TAFSIRS : []).find(item => String(item[0]) === String(tafsirId))?.[1] || "";
-  const reciterName = typeof getReciterName === "function" ? getReciterName(currentReciter) : "";
   const arabicFontName = AR_FONTS.find(item => item[0] === appPrefs.arFont)?.[1] || AR_FONTS[0][1];
   const bengaliFontName = BN_FONTS.find(item => item[0] === appPrefs.bnFont)?.[1] || BN_FONTS[0][1];
   const savedTheme = lsGet("qx_theme_config", null);
@@ -816,9 +930,10 @@ function renderSettingsPage() {
   const gestureCount = QX_GESTURES.filter(item => qxGestureOn(item.id)).length;
   const gestureSummary = gestureCount + "/" + QX_GESTURES.length + " জেসচার চালু · " + (appPrefs.reducedMotion ? "অ্যানিমেশন কম" : "স্বাভাবিক অ্যানিমেশন");
   const fontLink = qxRow("format_size", "ফন্ট কাস্টমাইজেশন", arabicFontName + " · " + bengaliFontName, () => openSettingsModal("font"));
-  const audioLink = qxRow("headphones", "অডিও", reciterName, () => openSettingsItem("audio"));
-  const tafsirLink = qxRow("auto_stories", "তাফসির", tafsirName, () => openSettingsItem("tafsir"));
-  const translationLink = qxRow("translate", "অনুবাদ", editionName, () => openSettingsItem("translation"));
+  // Audio, tafsir and translation are picked from a dropdown on the card itself.
+  const audioLink = pickCard("headphones", "অডিও", typeof RECITERS !== "undefined" ? RECITERS : [], currentReciter, applyReciter, "অডিও সেটিংস সংরক্ষণ করা হয়েছে", "তেলাওয়াতকারী");
+  const tafsirLink = pickCard("auto_stories", "তাফসির", typeof TAFSIRS !== "undefined" ? TAFSIRS : [], tafsirId, applyTafsir, "তাফসির সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন");
+  const translationLink = pickCard("translate", "অনুবাদ", QX_EDITIONS, currentEdition || "bn.bengali", applyEdition, "অনুবাদ সেটিংস সংরক্ষণ করা হয়েছে", "অফলাইনে পড়তে আগে ডাউনলোড করুন");
   const appearanceLink = qxRow("palette", "রং ও থিম", themeName + " · " + displayName, () => openSettingsItem("appearance"));
   const gestureLink = qxRow("swipe_right", "জেসচার ও অ্যানিমেশন", gestureSummary, () => openSettingsItem("gestures"));
   [fontLink, audioLink, tafsirLink, translationLink, appearanceLink, gestureLink].forEach(link => link.classList.add("qx-settings-card"));

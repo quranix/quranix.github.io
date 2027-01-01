@@ -82,7 +82,7 @@ html[data-qx-theme]:not([data-qx-flat]) .set-row { background:var(--qx-card-bg);
 /* Font page: sticky sample and matching cards. */
 .qx-font-sample {
   position: sticky;
-  top: 0;
+  top: var(--qx-hdr-h, 62px);
   z-index: 2;
   max-height: 32vh;
   overflow: auto;
@@ -94,12 +94,13 @@ html[data-qx-theme]:not([data-qx-flat]) .set-row { background:var(--qx-card-bg);
   box-shadow: 0 -14px 0 var(--qx-card-bg);
 }
 
-.qx-font-sample-ar {
-  text-align: right;
+.qx-font-sample .qx-font-sample-ar {
+  text-align: center;
   line-height: 1.8;
 }
 
 .qx-font-sample-bn {
+  text-align: center;
   line-height: 1.6;
 }
 
@@ -364,4 +365,22 @@ body.inside-page .ayah .no > .ayah-number {
   flex: 0 0 auto;
 }
 .qx-settings-page-section { min-height: 0; }
-.qx-font-sample { top: 0; }
+body.bars-hidden .qx-font-sample { top: 0; }
+
+/* User guide page */
+.qx-guide-sec { margin-bottom: 18px; }
+.qx-guide-sec h3 { margin: 0 0 6px; font-size: calc(16px * var(--qx-scale, 1)); color: var(--qx-main-color); }
+.qx-guide-sec ul { margin: 0; padding: 2px 14px; list-style: none; border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); }
+.qx-guide-sec li { display: grid; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--qx-border); font-size: calc(14px * var(--qx-scale, 1)); line-height: 1.5; }
+.qx-guide-sec li:last-child { border-bottom: 0; }
+.qx-guide-sec li span { color: var(--qx-meta-color); }
+.qx-guide-sec.is-advanced ul { border: 1px solid var(--qx-main-color); }
+
+/* Privacy and sources pages */
+.qx-inner-doc { padding: 4px 14px 14px; border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); line-height: 1.75; overflow-wrap: anywhere; }
+.qx-inner-doc h2 { margin: 20px 0 6px; font-size: calc(16px * var(--qx-scale, 1)); color: var(--qx-main-color); }
+.qx-inner-doc ul { padding-left: 1.3rem; }
+.qx-inner-doc a { color: var(--qx-main-color); }
+.qx-inner-doc .table-wrap { overflow-x: auto; }
+.qx-inner-doc table { width: 100%; border-collapse: collapse; }
+.qx-inner-doc th, .qx-inner-doc td { padding: 6px 8px; border: 1px solid var(--qx-border); text-align: left; vertical-align: top; }
