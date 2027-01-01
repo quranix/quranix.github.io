@@ -119,16 +119,27 @@ nav .nav-update.qx-has-update b::after {
   background: var(--qx-card-bg);
 }
 
-.qx-app-update-summary:not(.qx-dev-card) {
-  position: relative;
-  padding-right: 96px;
+.qx-app-update-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.qx-app-update-check {
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  transform: translateY(-50%);
+.qx-app-update-row > b {
+  flex: 1;
+  min-width: 0;
+}
+
+.qx-app-update-tag {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--qx-main-soft);
+  color: var(--qx-main-color);
+  font: inherit;
+  font-size: var(--qx-fs-xs);
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .qx-dev-row {
@@ -189,8 +200,10 @@ nav .nav-update.qx-has-update b::after {
   display: none;
 }
 
-.qx-app-update-main-actions > button {
-  flex: 1;
+.qx-app-update-row > .qx-app-update-pill {
+  flex: none;
+  min-width: 0;
+  border-radius: 999px;
 }
 
 .qx-app-update-actions[hidden] {
@@ -492,6 +505,8 @@ nav .nav-brand, nav .nav-update, nav .nav-side, nav .nav-version { display: none
 }
 
 /* [APP-INFO-CARD] start */
+.qx-appinfo-update { margin-bottom:16px; }
+.qx-appinfo-update:empty { display:none; }
 .qx-appcard { padding:20px 16px; margin-bottom:16px; text-align:center; background:var(--qx-card-bg); border:1px solid var(--qx-border); border-radius:var(--qx-radius-lg); }
 @media (min-width:700px) { .qx-list.qx-list-spaced.qx-appinfo-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .qx-appcard h2 { margin:0 0 6px; }
@@ -573,6 +588,8 @@ nav .nav-brand, nav .nav-update, nav .nav-side, nav .nav-version { display: none
 .qx-kh-page { max-width: 760px; margin: 0 auto; padding-bottom: 50vh; color: var(--qx-text-color); }
 .qx-kh-top { position: sticky; top: var(--qx-hdr-h, 62px); z-index: 7; padding-top: 8px; background: var(--qx-bg); border-bottom: 1px solid var(--qx-border); }
 body.bars-hidden .qx-kh-top { top: 0; }
+.qx-kh-top .trk2-strip { display: flex; overflow-x: auto; scrollbar-width: none; }
+.qx-kh-top .trk2-day { flex: 0 0 calc((100% - 24px) / 7); }
 .qx-kh-top .trk2-day:disabled { opacity: .4; cursor: default; }
 .qx-kh-top .trk2-day.status-full { color: var(--qx-success); border-color: var(--qx-success); background: var(--qx-success-soft); }
 .qx-kh-top .trk2-day.status-full .trk2-day-ring { border-color: var(--qx-success); }

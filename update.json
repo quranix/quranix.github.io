@@ -250,7 +250,7 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 39208
+      "bytes": 39652
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -298,7 +298,7 @@
     },
     {
       "url": "./src/library/khatam-planner.js",
-      "bytes": 45924
+      "bytes": 47245
     },
     {
       "url": "./src/library/library.css",
@@ -314,7 +314,7 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 36957
+      "bytes": 36915
     },
     {
       "url": "./src/ui/scrollbar.js",
@@ -326,7 +326,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 37794
+      "bytes": 37707
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -382,7 +382,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 54987
+      "bytes": 53793
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -502,7 +502,7 @@
     },
     {
       "url": "./src/library/tracker.css",
-      "bytes": 2377
+      "bytes": 2433
     },
     {
       "url": "./src/library/tracker.js",
@@ -613,7 +613,7 @@
       "bytes": 57845
     }
   ],
-  "size_bytes": 12107669,
+  "size_bytes": 12108167,
   "manifest_version": 2,
   "platforms": {
     "browser": {

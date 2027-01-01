@@ -618,6 +618,10 @@ function qxAppInstallCard(){
 function renderAppInfo(){
   showOther("Quranix অ্যাপ");
   app.appendChild(qxAppInstallCard());
+  // Update card (APK) and Developer card
+  const update = mk("div", "qx-app-update qx-appinfo-update");
+  app.appendChild(update);
+  if(window.qxRenderAppUpdate) window.qxRenderAppUpdate(update);
   app.appendChild(mk("h4", "qx-gh", "তথ্য ও সহায়তা"));
   const list = mk("div", "qx-list qx-list-spaced qx-appinfo-list");
   const popup = function(type){
@@ -638,9 +642,6 @@ function renderAppInfo(){
     } finally { row.removeAttribute("aria-busy"); row.disabled = false; row.style.opacity = ""; }
   }));
   list.appendChild(qxRow("info", "গোপনীয়তা নীতি", "আপনার ডেটা কীভাবে থাকে", function(){ openSettingsModal("privacy"); }));
-  // Only the Android app has its own update system.
-  if(window.qxIsAndroidApp && window.qxIsAndroidApp())
-    list.appendChild(qxRow("system_update", "অ্যাপ আপডেট", "নতুন ভার্সন আছে কিনা দেখুন", popup("app-update")));
   app.appendChild(list);
   app.appendChild(mk("p", "qx-pf-hint", "Quranix সম্পূর্ণ ফ্রি ও ওপেন সোর্স (GPL-3.0)।"));
 }

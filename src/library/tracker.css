@@ -25,15 +25,17 @@
 }
 
 .khatam-dots {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 4px;
-  flex-wrap: wrap;
   margin: 8px 0;
 }
 
 .khatam-dot {
-  width: 28px;
-  height: calc(30px * var(--qx-scale));
+  width: 100%;
+  max-width: 36px;
+  justify-self: center;
+  aspect-ratio: 1;
   border-radius: 50%;
   border: 1px solid var(--qx-border);
   display: flex;

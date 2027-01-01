@@ -569,14 +569,10 @@ window.qxAppBadge = (function(){
         appUpdateState.available=false;
       }
       appUpdateState.error=''; setAppUpdateMenu();
-      var overlay=document.getElementById('gridPopupOverlay'),box=document.getElementById('gridPopupBox');
-      if(overlay&&overlay.classList.contains('open')&&box&&box.querySelector('.qx-app-update')) openAppUpdatePopup();
+      var card=document.querySelector('.qx-app-update-card');
+      if(card) qxRenderUpdateCard(card);
       return manifest;
     }catch(error){ appUpdateState.available=false; appUpdateState.error=error&&error.message?error.message:'আপডেট তথ্য পাওয়া যায়নি'; setAppUpdateMenu(); return null; }
-  }
-
-  function updatePopupHeader(title){
-    return '<div class="pp-header"><h3>' + (title || 'এপ আপডেট') + '</h3><button type="button" class="pp-close" aria-label="বন্ধ করুন"><span class="ms" aria-hidden="true" data-nosnippet>close</span></button></div>';
   }
 
   // Early Access: a hidden card, opened by tapping the version line 7 times.
@@ -645,9 +641,9 @@ window.qxAppBadge = (function(){
     }
   }
 
-  function qxRenderDevCard(){
-    var host = document.querySelector('#gridPopupBox .qx-app-update');
-    if (!host || !qxEarlySupported() || !qxDevOpen()) return;
+  function qxRenderDevCard(host){
+    host = host || document.querySelector('.qx-appinfo-update');
+    if (!host || host.querySelector('.qx-dev-card') || !qxEarlySupported() || !qxDevOpen()) return;
     var card = document.createElement('div');
     card.className = 'qx-app-update-summary qx-dev-card';
     card.innerHTML = '<b>Developer</b><span class="qx-dev-running">চলছে: v' + appVersion() + ' · Stable</span>'
@@ -691,7 +687,6 @@ window.qxAppBadge = (function(){
     backup.addEventListener('click', qxDownloadEarlyBackup);
     card.querySelector('.qx-dev-hide').addEventListener('click', function(){
       qxSetDevOpen(false); card.remove();
-      if (!qxIsNativeAndroidApp()) document.getElementById('gridPopupOverlay').classList.remove('open');
     });
   }
 
@@ -703,12 +698,9 @@ window.qxAppBadge = (function(){
   }
 
   window.qxIsAndroidApp = qxIsNativeAndroidApp;
-  // App info version line: 7 taps unlock the Developer card, then one tap opens it.
-  window.qxTapVersion = function(){
-    if (!qxEarlySupported()) return;
-    if (!qxDevOpen()) qxCountVersionTap();
-    if (qxDevOpen() && typeof window.openGridPopup === 'function') window.openGridPopup('app-update');
-  };
+  // App info version line: 7 taps add the Developer card to the page.
+  window.qxTapVersion = qxCountVersionTap;
+  window.qxRenderAppUpdate = qxRenderAppUpdate;
 
   // Tells the worker that this page started, then looks for a newer early build.
   if (qxEarlySupported()) {
@@ -722,70 +714,70 @@ window.qxAppBadge = (function(){
     });
   }
 
-  function openAppUpdatePopup(){
-    var overlay = document.getElementById('gridPopupOverlay');
-    var box = document.getElementById('gridPopupBox');
-    if (!overlay || !box) return;
-    // Browser/PWA have no update popup, only the Developer card.
-    if (!qxIsNativeAndroidApp()) {
-      if (!qxDevOpen() || !qxEarlySupported()) { overlay.classList.remove('open'); return; }
-      box.classList.remove('wide','wide-fixed','qx-global-search','qx-quran-search');
-      box.innerHTML = updatePopupHeader('Developer') + '<div class="qx-app-update"></div>';
-      overlay.classList.add('open');
-      qxRenderDevCard();
-      return;
-    }
-    var manifest = appUpdateState.manifest;
+  // The update card lives inside the Quranix app page; there is no update popup.
+  var appUpdateNote = '';
+
+  function qxRenderUpdateCard(card){
+    var android = appUpdateState.manifest && appUpdateState.manifest.platforms && appUpdateState.manifest.platforms.android;
     var available = !!appUpdateState.available;
-    var known = !!manifest;
-    var androidApk = qxIsNativeAndroidApp() && manifest && manifest.platforms && manifest.platforms.android;
-    var version = appUpdateState.targetVersion || appVersion();
-    var apkBytes = androidApk ? Number(androidApk.size_bytes) || 0 : 0;
-    var bytes = available ? apkBytes : 0;
-    var canDownload = !!(androidApk && androidApk.download_url && /^https:\/\//i.test(androidApk.download_url));
-    box.classList.remove('wide','wide-fixed','qx-global-search','qx-quran-search');
-    box.innerHTML = updatePopupHeader()
-      + '<div class="qx-app-update">'
-      + '<div class="qx-app-update-summary"><b>' + (available ? 'নতুন আপডেট পাওয়া গেছে' : (known ? 'সর্বশেষ সংস্করণ' : 'আপডেট তথ্য পাওয়া যায়নি')) + '</b>'
-      + '<span id="qxAppUpdateVersion"></span>'
-      + '<button type="button" class="qx-app-update-later qx-app-update-check" id="qxAppUpdateCheck">খুঁজুন</button></div>'
-      + '<p class="qx-app-update-status" id="qxAppUpdateStatus" aria-live="polite"></p>'
-      + '<div class="qx-app-update-actions qx-app-update-main-actions"' + (available ? '' : ' hidden') + '>'
-      + '<button type="button" class="pp-btn qx-app-update-button" id="qxAppUpdateNow"' + (available && canDownload ? '' : ' disabled') + '><span class="qx-app-update-button-content">' + (androidApk ? 'অ্যাপে ডাউনলোড করুন' : 'আপডেট করুন') + '</span></button>'
-      + '<button type="button" class="qx-app-update-later" id="qxAppUpdateBrowser">ব্রাউজারে খুলুন</button>'
+    var canDownload = !!(android && android.download_url && /^https:\/\//i.test(android.download_url));
+    var bytes = available && android ? Number(android.size_bytes) || 0 : 0;
+    var title = available
+      ? 'নতুন ভার্সন v' + (appUpdateState.targetVersion || '') + (bytes > 0 ? ' · ' + updateSizeLabel(bytes) : '')
+      : 'অ্যাপ আপডেট';
+    card.innerHTML = '<div class="qx-app-update-row">'
+      + '<button type="button" class="qx-app-update-tag"></button><b></b>'
+      + '<button type="button" class="qx-app-update-later qx-app-update-pill" id="qxAppUpdateCheck"' + (available ? ' hidden' : '') + '>খুঁজুন</button>'
+      + '<button type="button" class="qx-app-update-button qx-app-update-pill" id="qxAppUpdateNow"' + (available ? '' : ' hidden') + (canDownload ? '' : ' disabled') + '><span class="qx-app-update-button-content">ডাউনলোড</span></button>'
       + '</div>'
-      + '</div>';
-    overlay.classList.add('open');
-    box.setAttribute('role','dialog');
-    box.setAttribute('aria-modal','true');
-    box.setAttribute('aria-label','এপ আপডেট');
-    var versionLabel = document.getElementById('qxAppUpdateVersion');
-    if (versionLabel) versionLabel.textContent = version + (androidApk ? ' · Android APK' + (bytes > 0 ? ' · ' + updateSizeLabel(bytes) : '') : ' · ' + updateSizeLabel(bytes));
-    if (versionLabel) versionLabel.addEventListener('click', qxCountVersionTap);
-    qxRenderDevCard();
-    var button = document.getElementById('qxAppUpdateNow');
-    if (button) button.addEventListener('click', installAppUpdate);
-    var checkButton = document.getElementById('qxAppUpdateCheck');
-    if (checkButton) checkButton.addEventListener('click', async function(){
-      checkButton.disabled = true;
-      checkButton.textContent = 'খোঁজা…';
-      var status = document.getElementById('qxAppUpdateStatus');
-      if (status) status.textContent = 'সর্বশেষ আপডেট খোঁজা হচ্ছে…';
+      + '<p class="qx-app-update-status" id="qxAppUpdateStatus" aria-live="polite"></p>'
+      + '<button type="button" class="qx-app-update-later" id="qxAppUpdateBrowser"' + (available ? '' : ' hidden') + '>ব্রাউজারে খুলুন</button>';
+    var tag = card.querySelector('.qx-app-update-tag');
+    tag.textContent = appVersion() ? 'v' + appVersion() : 'v…';
+    tag.addEventListener('click', qxCountVersionTap);
+    card.querySelector('b').textContent = title;
+    card.querySelector('#qxAppUpdateStatus').textContent = appUpdateNote;
+    card.querySelector('#qxAppUpdateNow').addEventListener('click', installAppUpdate);
+    card.querySelector('#qxAppUpdateBrowser').addEventListener('click', openAppUpdateInBrowser);
+    var check = card.querySelector('#qxAppUpdateCheck');
+    check.addEventListener('click', async function(){
+      check.disabled = true;
+      check.textContent = 'খোঁজা…';
+      appUpdateNote = 'দেখছি…';
+      card.querySelector('#qxAppUpdateStatus').textContent = appUpdateNote;
       var registration = appUpdateState.registration;
       if (!registration && navigator.serviceWorker) {
         try { registration = await navigator.serviceWorker.getRegistration(); } catch(error) {}
       }
       var latest = await checkAppUpdate(registration);
-      openAppUpdatePopup();
-      var resultStatus = document.getElementById('qxAppUpdateStatus');
-      if (resultStatus) {
-        resultStatus.textContent = latest
-          ? (appUpdateState.available ? 'নতুন APK পাওয়া গেছে। ডাউনলোড করে ইনস্টল করুন।' : 'আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন।')
-          : (appUpdateState.error || 'আপডেট খোঁজা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
-      }
+      appUpdateNote = latest
+        ? (appUpdateState.available ? 'নতুন ভার্সন আছে।' : 'আপনি সর্বশেষ ভার্সন ব্যবহার করছেন।')
+        : (appUpdateState.error || 'আপডেট খোঁজা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+      var current = document.querySelector('.qx-app-update-card');
+      if (current) qxRenderUpdateCard(current);
     });
-    var browser = document.getElementById('qxAppUpdateBrowser');
-    if (browser) browser.addEventListener('click', openAppUpdateInBrowser);
+    // The installed APK version may not be known before the first check.
+    var updater = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.QuranixAppUpdate;
+    if (!appVersion() && updater && typeof updater.getAppInfo === 'function') {
+      updater.getAppInfo().then(function(info){
+        if (info && info.versionName) tag.textContent = 'v' + info.versionName;
+      }).catch(function(){}); // The tag is optional.
+    }
+  }
+
+  function qxRenderAppUpdate(host){
+    if (qxIsNativeAndroidApp()) {
+      var card = document.createElement('div');
+      card.className = 'qx-app-update-summary qx-app-update-card';
+      host.appendChild(card);
+      qxRenderUpdateCard(card);
+    }
+    qxRenderDevCard(host);
+  }
+
+  function qxOpenAppPage(){
+    if (window.closeGridPopup) window.closeGridPopup();
+    if (typeof setMode === 'function') setMode('appinfo');
   }
 
   async function openAppUpdateInBrowser(){
@@ -840,9 +832,9 @@ window.qxAppBadge = (function(){
   }
 
   window.qxCheckAppUpdate = checkAppUpdate;
-  window.qxOpenAppUpdate = openAppUpdatePopup;
+  window.qxOpenAppUpdate = qxOpenAppPage;
   var sideUpdate = document.getElementById('navUpdate');
-  if (sideUpdate) sideUpdate.addEventListener('click', openAppUpdatePopup);
+  if (sideUpdate) sideUpdate.addEventListener('click', qxOpenAppPage);
 
   // Version tag at the foot of the desktop sidebar.
   fetch('./update.json').then(function(r){ return r.json(); }).then(function(d){

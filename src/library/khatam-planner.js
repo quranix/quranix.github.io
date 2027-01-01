@@ -495,11 +495,12 @@
       function range(i){return {from:origCum(p,i-1),to:origCum(p,i)};}
       function read(i){var r=range(i);return countOnes(p.bits,r.from,r.to);}
       function ticked(i){return !!(p.ticks[i]||(p.manualDone&&p.manualDone[i]));}
-      /* Always seven chips; those past the end of the plan are disabled. */
+      /* All days in one scrollable row; those past the end of the plan are disabled. */
       function drawDays(){
         days.innerHTML='';
-        var names=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'], first=Math.max(1,today-6);
-        for(var i=first;i<=first+6;i++)(function(day){
+        var names=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'], last=Math.max(p.days,today+3);
+    var keep=days.scrollLeft;
+        for(var i=1;i<=last;i++)(function(day){
           var r=range(day), date=addDays(p.start,day-1), d=parse(date);
           var outside=day>p.days, isFuture=outside||daysBetween(todayStr2(),date)>0;
           var amount=outside?0:read(day), full=!outside&&(ticked(day)||amount>=r.to-r.from);
@@ -514,12 +515,20 @@
         b.onclick=function(){selected=day;drawDays();drawDay(day);window.scrollTo(0,0);};
           days.appendChild(b);
         })(i);
+    /* First draw centers today; later redraws keep the reader's scroll. */
+    if(days.dataset.ready) days.scrollLeft=keep;
+    else requestAnimationFrame(function(){
+      var t=days.querySelector('.today')||days.querySelector('.sel');if(!t)return;
+      var a=t.getBoundingClientRect(), c=days.getBoundingClientRect();
+      days.scrollLeft+=a.left-c.left-(c.width-a.width)/2;days.dataset.ready='1';
+    });
       }
-      var loader=null;
+      var loader=null, dwell=0;
       function cleanup(){
         if(activeScrollHandler){window.removeEventListener('scroll',activeScrollHandler);activeScrollHandler=null;}
         removeAudioHandlers();
-        if(loader){loader.stop();loader=null;}
+        if(dwell){clearInterval(dwell);dwell=0;}
+    if(loader){loader.stop();loader=null;}
       }
       function drawDay(day){
         cleanup();
@@ -557,24 +566,24 @@
 
         /* Scrolling counts only after the reader has touched the page, so opening it marks nothing. */
         var touched=false, timer=0, lastAudioIndex=-1;
-        function markThrough(index){
+        function markOne(index){
           p=getPlan()||p;
-          var bits=p.bits.split(''), moved=0;
-          for(var j=r.from;j<=index;j++){ if(bits[j]!=='1'){ bits[j]='1'; moved++; } }
-          if(!moved) return;
-          p.bits=bits.join('');p.position=Math.max(Number(p.position)||0,index);addLog(p,moved,date);save(p);
+          var bits=p.bits.split('');
+          if(bits[index]==='1') return;
+          bits[index]='1';
+          p.bits=bits.join('');p.position=Math.max(Number(p.position)||0,index);addLog(p,1,date);save(p);
           paintSummary();drawDays();
         }
-        function setCurrent(row){
+        function setCurrent(row,counts){
           list.querySelectorAll('.qx-kh-ayah.current').forEach(function(item){item.classList.remove('current');});
           row.classList.add('current');
-          markThrough(Number(row.dataset.global));
+          if(counts) markOne(Number(row.dataset.global));
         }
         list.addEventListener('click',function(event){
           var row=event.target.closest?event.target.closest('.qx-kh-ayah'):null;
           if(!row||!list.contains(row))return;
           touched=true;
-          setCurrent(row);
+          setCurrent(row,true);
         });
         function focusAudio(){
           if(typeof audioObj==='undefined'||typeof currentPlaylist==='undefined'||audioObj.paused||audioObj.ended||typeof currentPlayIdx==='undefined')return false;
@@ -582,7 +591,7 @@
           var index=toGlobal(Number(item.s.number),Number(item.no));
           var row=list.querySelector('.qx-kh-ayah[data-global="'+index+'"]');
           if(!row){ if(index>=r.from&&index<r.to&&loader) loader.load(index+10); return false; }
-          setCurrent(row);
+          setCurrent(row,true);
           if(index!==lastAudioIndex){lastAudioIndex=index;row.scrollIntoView({block:'center',behavior:'smooth'});}
           return true;
         }
@@ -594,8 +603,22 @@
             var box=row.getBoundingClientRect(), d=box.top<=mid&&box.bottom>=mid?0:Math.min(Math.abs(box.top-mid),Math.abs(box.bottom-mid));
             if(d<dist){dist=d;best=row;}
           });
-          if(best)setCurrent(best);
+          if(best)setCurrent(best); // highlight only
         }
+        /* An ayah counts only after 3 seconds on screen. */
+        var seen=new Map();
+        dwell=setInterval(function(){
+          if(!ppage.isConnected||!content.isConnected){cleanup();return;}
+          if(!touched||document.hidden||ppage.querySelector('.qx-kh-stats-overlay')){seen.clear();return;}
+          var now=Date.now(), head=top.getBoundingClientRect().bottom, foot=window.innerHeight-64;
+          list.querySelectorAll('.qx-kh-ayah').forEach(function(row){
+            var box=row.getBoundingClientRect(), mid=(box.top+box.bottom)/2;
+            var shown=(mid>head&&mid<foot)||(box.top<=head&&box.bottom>=foot);
+            if(!shown) seen.delete(row);
+            else if(!seen.has(row)) seen.set(row,now);
+            else if(now-seen.get(row)>=3000) markOne(Number(row.dataset.global));
+          });
+        },500);
         ['touchstart','pointerdown','wheel','keydown'].forEach(function(type){
           var on=function(){touched=true;};
           window.addEventListener(type,on,{passive:true});activeAudioHandlers.push([window,type,on]);

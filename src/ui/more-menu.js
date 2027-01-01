@@ -94,7 +94,7 @@
     else if(type==='reciter') renderReciterPopup();
     else if(type==='tafsir') renderTafsirPopup();
     else if(type==='font') renderFontPopup();
-    else if(type==='source') renderSourcePopup();
+    else if(type==='source'){ closePopup(); openSettingsModal('sources'); }
     else if(type==='khatam') openKhatam();
     else if(type==='downloads'){
       if(typeof window.renderDownloadsPopup === 'function') window.renderDownloadsPopup('open');
@@ -114,6 +114,8 @@
   window.openGridPopup=openPopup;
   function head(title){ return '<div class="pp-header"><h3>'+title+'</h3><button type="button" class="pp-close" aria-label="বন্ধ করুন" onclick="document.getElementById(\'gridPopupOverlay\').classList.remove(\'open\')">{{close}}</button></div>'; }
   function renderPwaPopup(){
+    // The Android app has nothing to install or open.
+    if(window.qxIsAndroidApp && window.qxIsAndroidApp()){ openAppPage(); return; }
     var inApp=!!(window.isInApp && window.isInApp());
     var installed=inApp || !!(window.quranixIsInstalled && window.quranixIsInstalled());
     var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -132,7 +134,7 @@
         +'</div><p class="pp-mini" style="margin:0 0 10px">*ইনস্টল বাটন কাজ করতে ব্রাউজারে PWA install সমর্থিত হতে হবে।</p>';
     box.innerHTML=head(title)+'<div style="text-align:center;padding:8px 0 4px"><div style="width:54px;height:54px;margin:0 auto 9px;border-radius:var(--qx-radius-lg);background:var(--qx-main-color);color:var(--qx-on-main);display:grid;place-items:center;font-size:26px">{{download}}</div><b>অফলাইনে পড়ুন</b><p class="pp-mini">মোবাইল বা ডেস্কটপে Quranix ইনস্টল করে অ্যাপের মতো ব্যবহার করুন।</p></div>'+content+(!installed?'<button class="pp-btn" id="quranixPopupInstall">{{download}} ইনস্টল করুন</button>':'<button class="pp-btn" id="quranixPopupOpen">{{mobile}} অ্যাপ খুলুন</button>')+'<div style="height:10px"></div><button class="pp-btn" id="quranixPopupAbout" type="button">{{info}} Quranix সম্পর্কে</button><div style="height:7px"></div><button class="pp-btn" id="quranixPopupSource" type="button">{{q_source}} উৎস ও তথ্যসূত্র</button><div style="height:7px"></div><button class="pp-btn" id="quranixPopupLog" type="button">{{q_log}} সমস্যার লগ</button><div style="height:7px"></div><button class="pp-btn" id="quranixPopupPrivacy" type="button">{{info}} গোপনীয়তা নীতি</button>';
     box.querySelector('#quranixPopupAbout').onclick=function(){ renderAboutPopup(); };
-    box.querySelector('#quranixPopupSource').onclick=function(){ renderSourcePopup(); };
+    box.querySelector('#quranixPopupSource').onclick=function(){ closePopup(); openSettingsModal('sources'); };
     // Export the local error log so a problem can be reported with details.
     box.querySelector('#quranixPopupLog').onclick=async function(){
       if(!window.qxErrorLog) return;
@@ -146,8 +148,7 @@
         else if(res==='downloaded') window.showToast('লগ ফাইল ডাউনলোড হয়েছে');
       } finally { button.disabled=false; button.style.opacity=''; }
     };
-    // Same-window navigation works in both the PWA and the Android WebView.
-    box.querySelector('#quranixPopupPrivacy').onclick=function(){ window.location.href='./privacy.html'; };
+    box.querySelector('#quranixPopupPrivacy').onclick=function(){ closePopup(); openSettingsModal('privacy'); };
     var openButton=box.querySelector('#quranixPopupOpen');
     if(openButton) openButton.onclick=function(){ if(window.quranixOpenApp) window.quranixOpenApp(); };
     var installButton=box.querySelector('#quranixPopupInstall');
@@ -353,9 +354,6 @@
     };
   }
   window.qxRenderBackupInto=renderBackupPage;
-  function renderSourcePopup(){
-    box.innerHTML=head('{{q_source}} উৎস ও তথ্যসূত্র') + '<div class="pp-mini">' + window.qxSourcesHtml() + '</div>';
-  }
 
     // ---- NEW MENU ITEMS: toast / share / about / help ----
   function toast(m){ if(typeof showToast==='function') showToast(m); }
@@ -392,7 +390,7 @@
       +'<div class="pp-mini" style="margin-bottom:12px"><b>অনুবাদ:</b> মাওলানা মুহিউদ্দীন খান এবং ড. আবু বকর মুহাম্মাদ যাকারিয়া।</div>'
       +'<button class="pp-btn" id="ppAboutSource" type="button">{{q_source}} উৎস ও তথ্যসূত্র দেখুন</button>';
     var sb=box.querySelector('#ppAboutSource');
-    if(sb) sb.onclick=function(){ renderSourcePopup(); };
+    if(sb) sb.onclick=function(){ closePopup(); openSettingsModal('sources'); };
   }
   function renderHelpPopup(){
     box.innerHTML='<div style="text-align:center;padding:12px 4px 6px"><div style="width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--qx-main-soft);color:var(--qx-main-color);font-size:28px"><span class="ms" data-nosnippet>volunteer_activism</span></div><b>Quranix-এর উন্নয়নে সহযোগিতা করুন</b><p class="pp-mini" style="margin-top:7px">অ্যাপটির উন্নয়ন, রক্ষণাবেক্ষণ ও ভবিষ্যৎ কার্যক্রমে আপনার সহযোগিতা মূল্যবান।</p><p class="pp-mini" style="margin-top:8px">সহযোগিতার জন্য উপরের সহযোগিতা মেনু ব্যবহার করুন।</p></div>';

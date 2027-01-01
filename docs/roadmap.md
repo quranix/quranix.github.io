@@ -12,9 +12,9 @@
 
 |Group|Task|ফাইল|
 |-|-|-|
-|A. খতম ও ট্র্যাকার|1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19|khatam-planner.js, tracker.js, tracker.css, tracker-layout.css|
+|A. খতম ও ট্র্যাকার|8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19|khatam-planner.js, tracker.js, tracker.css, tracker-layout.css|
 |B. লাইব্রেরি ও কিউবাজ|20, 23|my-space.js, library.css|
-|G. অ্যাপ ও তথ্য|59, 60, 61, 62, 94|my-space.js, pwa.js, more-menu.js|
+|G. অ্যাপ ও তথ্য|94|my-space.js, pwa.js, more-menu.js|
 |I. সাধারণ|88, 89, 90, 91|dialogs.js, picker.js, app-search.js, navigation.js|
 |J. ডেটা, audit ও রিলিজ (সবশেষে)|95, 96, 97, 98, 99, 100, 101, 102, 103|data, docs, update.json|
 
@@ -23,32 +23,6 @@
 1. বিদ্যমান localStorage/IndexedDB key, backup format, navigation/back behavior ও offline support অক্ষুণ্ণ রাখবে। Data migration লাগলে backward-compatible করবে।
 2.Light/Dark/System, বাংলা/আরবি font, 320px থেকে desktop, PWA ও Android APK—সবখানে layout পরীক্ষা করবে।
 2. কোনো item বাস্তবে ঠিক থাকলে সেটি আবার implement করবে না; শুধু সংশ্লিষ্ট test/checklist-এ evidence যোগ করবে।
-
-## খতম প্ল্যান পেজ / Khatm Plan Page
-
-* **Task 1** Week Day Chips Row-এর নিচে কোনো section থাকবে না। Chips Row-এর পর সরাসরি Ayat List শুরু হবে।
-
-  * **বিস্তারিত:** খতম প্ল্যানের পড়ার পেজে উপরে ৭ দিনের chip-সারি আছে। তার ঠিক নিচ থেকে আয়াত শুরু হবে, মাঝে কোনো বার, লেখা বা বাটন থাকবে না।
-* **Task 2** Chips Row আর Ayat List-এর মাঝের সব control সরবে: Sticky Sub-header Row (Back Button "ফিরে যান", Surah Name, Statistics Button "পরিসংখ্যান") আর Day Summary Section (Day/Date Text, Ayat Count/Percentage Text, Resume Button "যেখানে থেমেছিলেন", Complete Day Button "দিন সম্পন্ন")।
-
-  * **বিস্তারিত:** ওই পেজ থেকে "ফিরে যান", সূরার নাম, "পরিসংখ্যান", দিন ও আয়াতের হিসাব, "যেখানে থেমেছিলেন" আর "দিন সম্পন্ন" সরাতে হবে। কাজগুলো মুছবে না; বাটনগুলো Task 3-এর জায়গায় যাবে।
-* **Task 3** সরানো control-গুলো Footer-এ Grid Icon-এর পাশে বসবে setting icon hoye, App Search-এর জায়গায়। App Search ওই জায়গায় থাকবে না।
-
-  * **বিস্তারিত:** শুধু খতমের পড়ার পেজে: নিচের footer-এ Grid icon-এর পাশে App Search-এর বদলে একটা Settings icon থাকবে। চাপলে শিট খুলবে, তাতে থাকবে "যেখানে থেমেছিলেন", "দিন সম্পন্ন", "পরিসংখ্যান" আর সেই দিনের হিসাব। অন্য পেজে App Search আগের মতো থাকবে।
-* **Task 4** দ্রুত scroll করলেও app মনে করে পড়া হচ্ছে, সেটা আটকাতে হবে। Fast Scroll-এ Ayat read হিসেবে count হবে না।
-
-  * **স্পষ্ট:** প্রতিটা আয়াত কমপক্ষে ৩ সেকেন্ড screen-এ থাকলে তবেই পড়া ধরা হবে।
-  * **বিস্তারিত:** দ্রুত scroll করে নিচে গেলে পার হয়ে যাওয়া আয়াত পড়া ধরা হবে না। আয়াত টানা ৩ সেকেন্ড screen-এ থাকলে তবেই অগ্রগতিতে যোগ হবে।
-* **Task 5** highlighted Ayat Card-এর border marker-কেই app-এর Ayat পড়া বোঝার ভিত্তি বানাতে হবে।
-
-  * **রাখবে:** marker-এর এখনকার চেহারা অক্ষত থাকবে।
-  * **বিস্তারিত:** যে আয়াতের চারপাশে রঙিন border দেখা যায়, অগ্রগতি সেই আয়াত ধরে হিসাব হবে।
-* **Task 6** আজকের চিপ মাঝে স্ক্রল হইয়া মার্ক থাকবে
-
-  * **বিস্তারিত:** পেজ খুললে chip-সারিতে "আজ" লেখা chip মাঝখানে থাকবে ও আলাদা চিহ্নিত থাকবে। এখন সেটা সারির ডান মাথায় পড়ে।
-* **Task 7** tracker page er khatam pop up: "৩০ দিনের ছবি" section-এর দিনের ঘরগুলোর responsive হবে।
-
-  * **বিস্তারিত:** ট্র্যাকার পেজ থেকে খতমের popup-এ "৩০ দিনের ছবি" অংশের ৩০টা ঘর ছোট-বড় সব screen-এ সমান মাপে বসবে, বাইরে বেরোবে না।
 
 ## ট্র্যাকার পেজ / Tracker Page
 
@@ -107,22 +81,6 @@
 * **Task 23** বাকিগুলোর, মানে পাঠের অগ্রগতি, খতম প্ল্যানের icon ওদের নিজের নামেই Quranix icon.woff2 ফাইলে আছে, ওইখান থেকে নাম মিলাইয়া বসাতে হবে।
 
   * **বিস্তারিত:** font file: assets/fonts/quranix-icons.woff2। "পাঠের অগ্রগতি", "খতম প্ল্যান" আর "কিউবাজ" নামের সাথে মিল রেখে সেখান থেকে icon নিতে হবে। কোনো নামে icon না পেলে কাছাকাছি একটা প্রস্তাব করবে।
-
-## অ্যাপ ও তথ্য পেজ / App Info Page
-
-* **Task 59** "অ্যাপ আপডেট" Card-এর কাজ Card-এর উপরেই হবে। Update check বা result আলাদা Popup হিসেবে আসবে না।
-
-  * **বিস্তারিত:** "অ্যাপ আপডেট" সারি শুধু Android APK-তে আছে। "দেখছি", "নতুন ভার্সন আছে" বা "সর্বশেষ ভার্সন" লেখা ওই card-এর ভিতরেই দেখাবে।
-* **Task 60** "অ্যাপ আপডেট" Card-এর ডান পাশে Pill Button থাকবে, ওইটা দিয়ে update খোঁজা হবে। Card-এর আগের ডানদিকের Chevron Icon-এর জায়গায় এই Pill Button বসবে।
-
-  * **বিস্তারিত:** pill বাটনে লেখা থাকবে "খুঁজুন"; নতুন ভার্সন পেলে "ডাউনলোড" হবে।
-* **Task 61** "অ্যাপ আপডেট" Card-এর বাম পাশে চলমান Version-এর Tag থাকবে, যেমন "v2.51.3"।
-
-  * **বিস্তারিত:** card-এর বামে এখন চালু থাকা ভার্সনটা ছোট tag-এ দেখাবে।
-* **Task 62** Version Tag-এ পরপর ৭ বার click করলে Card-এর নিচে আলাদা Developer Card দেখা যাবে, যেখানে Early Access থাকবে। ৭ বার click-এর আগে Developer Card দেখা যাবে না।
-
-  * **স্পষ্ট:** শুধু design বদলাবে, function নয়। ৭ বার click-এ কোনো popup আসবে না; Developer Card নিচে আলাদা item হিসেবে যোগ হবে।
-  * **বিস্তারিত:** এখন ৭ বার চাপলে popup খোলে; সেটা বন্ধ হবে। একই পেজে আপডেট card-এর নিচে Developer card দেখাবে, তার Early Access ও Backup-এর কাজ আগের মতো। PWA-তে আপডেট card নেই, তাই সেখানে version লেখায় ৭ বার চাপলে লেখার নিচে card আসবে।
 
 ## সাধারণ: শিট / Common: Sheet
 
