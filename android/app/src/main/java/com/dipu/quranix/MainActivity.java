@@ -130,8 +130,9 @@ public class MainActivity extends BridgeActivity {
                 String extension = extensionIndex >= 0 ? copiedName.substring(extensionIndex + 1).toLowerCase(java.util.Locale.ROOT) : "";
                 String displayName = sharedUri != null ? readDisplayName(sharedUri) : "";
                 payload.put("name", incomingDisplayName(displayName, extension));
+                // Key is "mime": Capacitor cannot set "type" on an Event.
                 // Derive MIME from the validated copied-file extension, not sender-controlled MIME.
-                payload.put("type", getMimeFromName(copiedName));
+                payload.put("mime", getMimeFromName(copiedName));
                 payload.put("size", copied.length());
                 final String payloadText = payload.toString();
                 runOnUiThread(() -> {

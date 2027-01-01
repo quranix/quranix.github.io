@@ -232,7 +232,8 @@ window.qxAppBadge = (function(){
   window.qxOpenDocFile = openDocFile;
 
   window.addEventListener("qxNativeFileOpen", function(event){
-    let payload = event && event.detail;
+    // Capacitor copies payload keys onto the event itself.
+    let payload = event && (event.detail || event);
     if (typeof payload === "string") {
       try { payload = JSON.parse(payload); } catch(e){ payload = null; }
     }
@@ -247,7 +248,7 @@ window.qxAppBadge = (function(){
       return response.blob();
     }).then(function(blob){
       const file = new File([blob], payload.name || "shared-file", {
-        type: payload.type || blob.type || "application/octet-stream",
+        type: payload.mime || blob.type || "application/octet-stream",
         lastModified: Date.now()
       });
       const isBackup = /\.json$/i.test(file.name) ||

@@ -411,7 +411,7 @@ function renderMySpace(){
       const body=_mk("div","qx-library-tab-body");app.appendChild(body);
       if(qubazTab==="flashcards"){renderFlashcards(body);return;}
       renderNotes(body);
-      body.appendChild(_mk("h3","qx-gh","কালেকশন ও ফোল্ডার"));
+      body.appendChild(_mk("h3","qx-gh","ফোল্ডার"));
       const cols=_ls("studyCollections",[]);
       const add=_mk("button","qx-btn","+ নতুন ফোল্ডার");add.type="button";
       add.onclick=function(){window.qxShowPrompt("ফোল্ডারের নাম লিখুন:","",function(name){

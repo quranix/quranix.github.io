@@ -1127,7 +1127,6 @@ function createEditor(shell, opts){
   var statsEl = el("span", "", "");
   var dirtyEl = el("span", "qx-ed-dirty", "● সংরক্ষণ করা হয়নি");
   dirtyEl.hidden = true;
-  status.appendChild(statsEl);
   status.appendChild(dirtyEl);
 
   pane.appendChild(findBar);
@@ -1529,6 +1528,7 @@ function createLibraryTools(library, api){
   }
 
   function render(){
+    addMarkBtn.disabled = !!(library.hasBookmark && library.hasBookmark(api.getPos(), api.getLabel()));
     var activePanel = mode === "marks" ? panel : notesPanel;
     var hadFocus = activePanel.contains(document.activeElement);
     list.textContent = "";

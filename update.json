@@ -210,7 +210,7 @@
     },
     {
       "url": "./src/study/doqx.js",
-      "bytes": 106991
+      "bytes": 107064
     },
     {
       "url": "./src/library/downloads.css",
@@ -306,7 +306,7 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 77851
+      "bytes": 77963
     },
     {
       "url": "./src/ui/list-ui.js",
@@ -326,7 +326,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 37120
+      "bytes": 37094
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -370,7 +370,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.css",
-      "bytes": 10976
+      "bytes": 10975
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
@@ -382,7 +382,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 54916
+      "bytes": 54987
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -573,7 +573,7 @@
       "bytes": 2035
     }
   ],
-  "size_bytes": 12002810,
+  "size_bytes": 12003039,
   "manifest_version": 2,
   "platforms": {
     "browser": {
@@ -595,5 +595,5 @@
       "release_page_url": "https://github.com/quranix/quranix.github.io/releases/latest"
     }
   },
-  "app_version": "2.51.9"
+  "app_version": "2.53.0"
 }

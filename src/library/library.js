@@ -70,21 +70,20 @@
     return Number.isFinite(value) && value>=0 ? Math.round(value) : null;
   }
   function isPageBookmark(label){ return /^পৃষ্ঠা\s*\d+/u.test(String(label||"")); }
+  function isDuplicateMark(list, pos, label){
+    var page=isPageBookmark(label), tolerance=page?0:24;
+    return (list||[]).some(function(item){
+      if(isPageBookmark(item.label)!==page) return false;
+      var old=normalizeBookmarkPosition(item.pos);
+      return old!==null && ((!!label && item.label===label) || Math.abs(old-pos)<=tolerance);
+    });
+  }
   function addBookmark(fileId, pos, label){
     var normalizedPos=normalizeBookmarkPosition(pos);
     if(normalizedPos===null) return null;
     var m=bmMap(); if(!m[fileId]) m[fileId]=[];
-    var pageBookmark=isPageBookmark(label);
-    var duplicate=m[fileId].some(function(item){
-      if(isPageBookmark(item.label)!==pageBookmark) return false;
-      var existingPos=normalizeBookmarkPosition(item.pos);
-      if(existingPos===null) return false;
-      var sameLabel=!!label && item.label===label;
-      var tolerance=pageBookmark?0:24;
-      return sameLabel || Math.abs(existingPos-normalizedPos)<=tolerance;
-    });
+    var duplicate=isDuplicateMark(m[fileId], normalizedPos, label);
     if(duplicate){
-      if(typeof showToast==="function") showToast("এখানে আগেই বুকমার্ক আছে");
       return null;
     }
     m[fileId].push({id:uid(), pos:normalizedPos, label:label||"বুকমার্ক", at:Date.now()});
@@ -107,6 +106,7 @@
       saveProgress: function(pct, extra){ updateProgress(id, pct, extra); },
       bookmarks: function(){ return bmMap()[id]||[]; },
       addBookmark: function(pos, label){ return !!addBookmark(id, pos, label); },
+      hasBookmark: function(pos, label){ var p=normalizeBookmarkPosition(pos); return p!==null && isDuplicateMark(bmMap()[id], p, label); },
       removeBookmark: function(bmId){ var m=bmMap(); m[id]=(m[id]||[]).filter(function(x){return x.id!==bmId;}); bmSave(m); },
       notes: function(){ return noteMap()[id]||[]; },
       addNote: function(pos, text, snippet){ return addNote(id, pos, text, snippet); },
@@ -148,6 +148,7 @@
       bookmarks: function(){ return inner?inner.bookmarks():[]; },
       addBookmark: function(pos, label){ return ask().then(function(ok){ return ok && inner.addBookmark(pos, label); }); },
       removeBookmark: function(bmId){ if(inner) inner.removeBookmark(bmId); },
+      hasBookmark: function(pos, label){ return !!inner && inner.hasBookmark(pos, label); },
       notes: function(){ return inner?inner.notes():[]; },
       addNote: function(pos, text, snippet){ return ask().then(function(ok){ if(ok) inner.addNote(pos, text, snippet); return ok; }); },
       removeNote: function(noteId){ if(inner) inner.removeNote(noteId); }
