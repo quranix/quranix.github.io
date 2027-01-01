@@ -3,6 +3,7 @@ name: Build Early Access list
 on:
   push:
     branches: [early]
+    paths-ignore: ['early.json']
 
 permissions:
   contents: write
