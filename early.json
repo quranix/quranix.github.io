@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "68398e9adeacbcc6610f348713c766f07c46e756",
+  "commit": "86936f943e8b5d60215eca4799f0048516f16d29",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -209,13 +209,13 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 39285,
-      "sha256": "6b5531cc8274a933d3513d3d455bdcbff9a6ef1ab9826a4b9b00474a3e35299e"
+      "bytes": 38910,
+      "sha256": "c286c85ea19e8afb356dbdf7f9651c984bddaa300bb7b0fd9be43d41cc052b41"
     },
     {
       "url": "./src/library/library.css",
-      "bytes": 17706,
-      "sha256": "a1507d7f448a6c888fb3877a53d42d338b1ceff45fac3bc1d8fe674fba5dbee3"
+      "bytes": 17805,
+      "sha256": "2e3642d106c34c8936ebe684a4b6ce1afcc055280006245c886ee1a79e5ab78e"
     },
     {
       "url": "./assets/fonts/material-symbols-rounded-w300.woff2",
@@ -419,8 +419,8 @@
     },
     {
       "url": "./src/core/utils.js",
-      "bytes": 37352,
-      "sha256": "27f1183ca89faa6998422b3bd0a96ccf38d477eefff5ebd52c23104c49fdfb91"
+      "bytes": 38211,
+      "sha256": "9bd03393df565c2dc2b2923e59b95fabbe99b9456d054f093eac2725efaf8d7b"
     },
     {
       "url": "./src/ui/picker.js",
@@ -479,8 +479,8 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 49266,
-      "sha256": "a926d1e17dd4a2188b4515d5e82365d87249b76777ef25fad7e4f64774791cc7"
+      "bytes": 49063,
+      "sha256": "1344cdec406d453d5dc32ac70ab951061bd872dc9ff538a84159f78b3304452d"
     },
     {
       "url": "./src/ui/gestures.js",
@@ -494,8 +494,8 @@
     },
     {
       "url": "./src/quran/tafsir.js",
-      "bytes": 26247,
-      "sha256": "ea4d1f1d8e8eab622230385fc8613a70a7a9c0884d9fa03ca22d4121336537bd"
+      "bytes": 25548,
+      "sha256": "e02caae2dfa44e457669bfd639949450124182e372fa3eab2c2326e62849af40"
     },
     {
       "url": "./src/library/downloads.js",
@@ -629,8 +629,8 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 37094,
-      "sha256": "d5204d2abf631a0795ea0136fd6623235f5ae25fd8fdfbad59aa6bf3ca27fa64"
+      "bytes": 37555,
+      "sha256": "5f6d0dd8681898af23db6e08a8b803ebcf77b8385b11800a84dc6460cc193a2b"
     },
     {
       "url": "./src/library/saved.js",
@@ -654,8 +654,8 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 77963,
-      "sha256": "ca9302639362f03f0aa219d08fb9c5b62167d9ef038c6b56aac9a712cf1297ed"
+      "bytes": 78209,
+      "sha256": "0ef27894b4db6605f5c457e5b1b252a61e732bf1382c4c8bce81d134fe6b8bc5"
     },
     {
       "url": "./src/ui/app-search.js",
@@ -684,8 +684,8 @@
     },
     {
       "url": "./src/study/doqx.js",
-      "bytes": 107064,
-      "sha256": "8da0d0cea91c17c9b6f9e0a1bd1e689e70ed0902b7672e60b08b02cc2ab1d05b"
+      "bytes": 118898,
+      "sha256": "06f49567f1b648ac93fe757fa327a5001722b7499c0997ce424cb754da944dc1"
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
