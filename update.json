@@ -234,7 +234,7 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 23700
+      "bytes": 23636
     },
     {
       "url": "./src/features/ui-states.css",
@@ -250,7 +250,7 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 39652
+      "bytes": 41631
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -322,7 +322,7 @@
     },
     {
       "url": "./src/quran/mushaf.js",
-      "bytes": 90589
+      "bytes": 90753
     },
     {
       "url": "./src/library/my-space.js",
@@ -338,7 +338,7 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 8879
+      "bytes": 9519
     },
     {
       "url": "./src/navigation/page-header-controls.js",
@@ -354,7 +354,7 @@
     },
     {
       "url": "./src/ui/picker.js",
-      "bytes": 25519
+      "bytes": 25533
     },
     {
       "url": "./data/prayer-learn-data.js",
@@ -498,7 +498,7 @@
     },
     {
       "url": "./src/library/tracker-layout.css",
-      "bytes": 4903
+      "bytes": 5182
     },
     {
       "url": "./src/library/tracker.css",
@@ -506,7 +506,7 @@
     },
     {
       "url": "./src/library/tracker.js",
-      "bytes": 80683
+      "bytes": 89517
     },
     {
       "url": "./src/core/utils.js",
@@ -610,10 +610,10 @@
     },
     {
       "url": "./src/ui/app-search.js",
-      "bytes": 57845
+      "bytes": 57933
     }
   ],
-  "size_bytes": 12108167,
+  "size_bytes": 12120101,
   "manifest_version": 2,
   "platforms": {
     "browser": {
@@ -629,11 +629,11 @@
       "delivery": "separate_apk",
       "description": "Android APK আপডেট আলাদা APK ডাউনলোড ও ইনস্টলেশনের মাধ্যমে হবে।",
       "package_name": "com.dipu.quranix",
-      "download_url": "https://github.com/quranix/quranix.github.io/releases/download/v2.53.0/Quranix-v2.53.0.apk",
+      "download_url": "https://github.com/quranix/quranix.github.io/releases/download/v2.53.1/Quranix-v2.53.1.apk",
       "size_bytes": null,
       "sha256": null,
       "release_page_url": "https://github.com/quranix/quranix.github.io/releases/latest"
     }
   },
-  "app_version": "2.53.0"
+  "app_version": "2.53.1"
 }

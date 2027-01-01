@@ -98,5 +98,5 @@
 .kh-leg .pt { color:color-mix(in srgb, var(--qx-success) 45%, var(--qx-card-bg)); }
 .kh-leg .bd { color:var(--qx-danger); }
 
-.trk2 .trk-head::before { content:""; position:absolute; inset:0; background:url("/assets/images/pattern-khatam.webp") center/cover no-repeat; opacity:.11; pointer-events:none; }
+.trk2 .trk-head::before { content:""; position:absolute; inset:0; background:url("../../assets/images/pattern-khatam.webp") center/cover no-repeat; opacity:.11; pointer-events:none; }
 .trk2 .trk-head > * { position:relative; z-index:1; }
