@@ -164,20 +164,12 @@ function qxTfpSwitchRow(card, icon, text, on, change){
   cb.onchange = () => change(cb.checked);
   qxTfpRow(card, "label", icon, text, cb);
 }
-function qxTfpGroup(box, title){
-  const group = document.createElement("div"); group.className = "qx-tfs-group";
-  group.setAttribute("role", "group"); group.setAttribute("aria-label", title);
-  const head = document.createElement("h4"); head.textContent = title;
-  const card = document.createElement("div"); card.className = "qx-tfs-card";
-  group.append(head, card); box.appendChild(group);
-  return card;
-}
-/* extra.fontRow and extra.wakeRow are built by the settings module. */
+/* extra.wakeRow is built by the settings module. */
 function qxTfpAppendSettings(box, extra){
   const root = document.querySelector("#app .qx-tfp");
   if (!root || !box) return false;
-  const read = qxTfpGroup(box, "পাঠ");
-  if (extra && extra.fontRow) read.appendChild(extra.fontRow);
+  const card = document.createElement("div"); card.className = "qx-tfs-card";
+  box.appendChild(card);
   const size = document.createElement("div"); size.className = "qx-tfs-pill";
   const down = document.createElement("button"); down.type = "button"; down.textContent = "A−"; down.setAttribute("aria-label", "লেখা ছোট করুন");
   const val = document.createElement("output"); val.textContent = need().toBn(qxTfpFont);
@@ -185,16 +177,12 @@ function qxTfpAppendSettings(box, extra){
   down.onclick = () => { qxTfpApplyFont(root, qxTfpFont - 1); val.textContent = need().toBn(qxTfpFont); };
   up.onclick = () => { qxTfpApplyFont(root, qxTfpFont + 1); val.textContent = need().toBn(qxTfpFont); };
   size.append(down, val, up);
-  qxTfpRow(read, "div", "format_size", "পাঠের আকার", size);
-  qxTfpSwitchRow(read, "menu_book", "আরামদায়ক লাইন", qxTfpRoomy, on => qxTfpApplyRoomy(root, on));
-
-  const show = qxTfpGroup(box, "দেখানো");
-  qxTfpSwitchRow(show, "auto_stories", "আরবি দেখাও", qxTfpAr, on => { qxTfpAr = on; qxTfpApplyShow(root); });
-  qxTfpSwitchRow(show, "translate", "অনুবাদ দেখাও", qxTfpBn, on => { qxTfpBn = on; qxTfpApplyShow(root); });
-
-  const general = qxTfpGroup(box, "সাধারণ");
-  qxTfpSwitchRow(general, "bookmark", "পছন্দ মনে রাখো", qxTfpKeep, on => { qxTfpKeep = on; need().lsSet("tfpRemember", on); qxTfpApplyShow(root); });
-  if (extra && extra.wakeRow) general.appendChild(extra.wakeRow);
+  qxTfpRow(card, "div", "format_size", "পাঠের আকার", size);
+  qxTfpSwitchRow(card, "menu_book", "আরামদায়ক লাইন", qxTfpRoomy, on => qxTfpApplyRoomy(root, on));
+  qxTfpSwitchRow(card, "auto_stories", "আরবি দেখাও", qxTfpAr, on => { qxTfpAr = on; qxTfpApplyShow(root); });
+  qxTfpSwitchRow(card, "translate", "অনুবাদ দেখাও", qxTfpBn, on => { qxTfpBn = on; qxTfpApplyShow(root); });
+  qxTfpSwitchRow(card, "bookmark", "পছন্দ মনে রাখো", qxTfpKeep, on => { qxTfpKeep = on; need().lsSet("tfpRemember", on); qxTfpApplyShow(root); });
+  if (extra && extra.wakeRow) card.appendChild(extra.wakeRow);
   return true;
 }
 function qxTfpOpenSettings(){
@@ -208,9 +196,8 @@ function renderTafsirPage(){
   root.className = "qx-tfp" + (qxTfpRoomy ? " is-roomy" : "");
   root.style.setProperty("--qx-tfp-size", qxTfpFont + "px");
   root.innerHTML =
-    '<div class="qx-tfp-head"><button type="button" class="qx-tfp-pick" data-r="meta" aria-haspopup="dialog"></button></div>' +
     '<div class="qx-tfp-verses" data-r="verses"></div>' +
-    '<section class="qx-tfp-panel"><div class="qx-tfp-panel-head"><span class="qx-tfp-chip" data-r="chip"></span><div class="qx-tfp-acts"><button type="button" class="qx-tfp-act" data-r="copybtn" aria-label="কপি" title="কপি">{{content_copy}}</button><button type="button" class="qx-tfp-act" data-r="sharebtn" aria-label="শেয়ার" title="শেয়ার">{{share}}</button></div></div><div class="qx-tfp-copy" data-r="copy" aria-live="polite"></div></section>' +
+    '<section class="qx-tfp-panel"><div class="qx-tfp-panel-head"><button type="button" class="qx-tfp-pick" data-r="meta" aria-haspopup="dialog"></button><div class="qx-tfp-acts"><button type="button" class="qx-tfp-act" data-r="copybtn" aria-label="কপি" title="কপি">{{content_copy}}</button><button type="button" class="qx-tfp-act" data-r="sharebtn" aria-label="শেয়ার" title="শেয়ার">{{share}}</button></div></div><div class="qx-tfp-copy" data-r="copy" aria-live="polite"></div></section>' +
     '<div class="qx-tfp-nav"><button type="button" class="qx-btn ghost" data-r="prev">{{chevron_left}} আগের অংশ</button><button type="button" class="qx-btn ghost" data-r="next">পরের অংশ {{chevron_right}}</button></div>' +
     '<p class="qx-tfp-credit" data-r="credit"></p>';
   need().app.appendChild(root);
@@ -325,7 +312,7 @@ function renderTafsirPage(){
   document.getElementById("title").after(bookWrap);
   document.body.classList.add("qx-tfp-on");
 
-  const metaEl = $("meta"), versesEl = $("verses"), copyEl = $("copy"), chipEl = $("chip");
+  const metaEl = $("meta"), versesEl = $("verses"), copyEl = $("copy");
   const prevBtn = $("prev"), nextBtn = $("next");
   let groups = null, slug = "", avail = [], list = [], idx = 0, seq = 0, rawText = "";
 
@@ -408,7 +395,6 @@ function renderTafsirPage(){
   }
 
   async function showText(g, my){
-    chipEl.textContent = bookName();
     copyEl.textContent = "তাফসির লোড হচ্ছে…";
     rawText = "";
     let text = "";

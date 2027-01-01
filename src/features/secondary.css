@@ -6,9 +6,9 @@
 .qx-tfp-head-book select:not(.qx-picker-source), .qx-tfp-head-book button { width: auto; max-width: 100%; min-width: 0; min-height: 44px; padding: 0 40px 0 18px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius-pill); background: var(--qx-bg); color: var(--qx-text-color); font: inherit; font-size: 17px; font-weight: 700; text-align: center; text-align-last: center; cursor: pointer; }
 .qx-tfp-head-book select:not(.qx-picker-source):hover, .qx-tfp-head-book select:not(.qx-picker-source):focus-visible, .qx-tfp-head-book button:hover, .qx-tfp-head-book button:focus-visible { background: var(--qx-card-bg); border-color: var(--qx-border-accent); }
 body.qx-tfp-on #title { display: none; }
-.qx-tfp-pick { min-height: 44px; padding: 6px 12px; border: 1px solid var(--qx-border); border-radius: var(--qx-radius-pill); background: var(--qx-card-bg); color: var(--qx-text-color); font: inherit; font-size: var(--qx-fs-md); cursor: pointer; }
-.qx-tfp-pick::after { content: " ▾"; color: var(--qx-main-color); }
-.qx-tfp-head { display: flex; justify-content: center; color: var(--qx-meta-color); font-size: var(--qx-fs-sm); text-align: center; }
+.qx-tfp-pick { position: relative; min-width: 0; width: auto; min-height: 36px; margin: 0; padding: 5px 12px; border: 0; border-radius: var(--qx-radius-pill); background: var(--qx-main-soft); color: var(--qx-main-color); font: inherit; font-size: var(--qx-fs-sm); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.qx-tfp-pick::after { content: " ▾"; }
+@media (max-width: 380px) { .qx-tfp-pick { padding-inline: 8px; font-size: var(--qx-fs-xs); } }
 /* Ayah card: border outside, Arabic inside, thin divider, then the Bengali translation */
 .qx-tfp-verses { display: flex; flex-direction: column; gap: calc(var(--qx-tfp-gap) * 0.75); }
 .qx-tfp-verses:empty, .qx-tfp-verses[hidden] { display: none; }
@@ -21,7 +21,6 @@ body.qx-tfp-on #title { display: none; }
 .qx-tfp-more { align-self: center; border: 0; background: none; color: var(--qx-main-color); font: inherit; font-size: var(--qx-fs-sm); font-weight: 600; padding: 4px 8px; }
 .qx-tfp-panel { min-width: 0; box-sizing: border-box; padding: calc(16px * var(--qx-scale)); border: 1.5px solid var(--qx-border); border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); }
 .qx-tfp-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: calc(12px * var(--qx-scale)); }
-.qx-tfp-chip { min-width: 0; padding: 5px 12px; border-radius: var(--qx-radius-pill); background: var(--qx-main-soft); color: var(--qx-main-color); font-size: var(--qx-fs-sm); font-weight: 600; }
 .qx-tfp-copy { min-width: 0; overflow-wrap: anywhere; font-size: calc(var(--qx-tfp-size) * var(--qx-scale)); --qx-tfp-lh: 1.95; line-height: var(--qx-tfp-lh); }
 .qx-tfp.is-roomy .qx-tfp-copy { --qx-tfp-lh: 2.3; }
 .qx-tfp-copy p { margin: 0 0 1em; }
@@ -46,10 +45,7 @@ body.qx-tfp-on #title { display: none; }
 body.bars-hidden .qx-tfp-scroll-controls { bottom: calc(20px + env(safe-area-inset-bottom)); }
 /* No floating audio button on the tafsir page */
 body.qx-tfp-on .audio-float > #audioFloatBtn { display: none; }
-/* Tafsir settings: compact groups with equal divider rows. */
-.qx-tfs-group { margin: 0 0 14px; }
-.qx-tfs-group:last-child { margin-bottom: 0; }
-.qx-tfs-group h4 { margin: 0 4px 6px; font-size: var(--qx-fs-sm); color: var(--qx-meta-color); }
+/* Tafsir settings: one list with equal divider rows. */
 .qx-tfs-card { overflow: visible; border: 0; border-radius: 0; background: transparent; }
 .qx-tfs-card > .qx-row, .settings-body .qx-tfs-card > .set-row {
   display: flex; align-items: center; width: 100%; box-sizing: border-box;

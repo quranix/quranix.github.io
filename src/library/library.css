@@ -157,3 +157,4 @@
 @media(max-width:680px){.qx-library-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.qx-library-home-card{min-height:96px;padding:12px;gap:10px}.qx-library-home-icon{flex-basis:40px;width:40px;height:40px;font-size:22px}}
 @media(max-width:380px){.qx-library-home-grid{grid-template-columns:1fr}.qx-library-home-card{min-height:76px}}
 /* [LIBRARY-HUB] end */
+.qx-page-break{height:4px;margin:16px 0;border-radius:4px;background:var(--qx-main-color,#0F766E)}

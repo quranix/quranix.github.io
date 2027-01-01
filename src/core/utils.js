@@ -758,3 +758,22 @@ function qxPageHero(kind, icon, title, sub, btnText, onClick){
   addButton(hero);
   return hero;
 }
+
+/* Coloured page breaks for text without real pages: one about every A4 height (1123px). */
+window.qxPaginate = function(box){
+  if (!box) return;
+  box.querySelectorAll(".qx-page-break").forEach(function(line){ line.remove(); });
+  while (box.children.length === 1 && box.firstElementChild.children.length > 1) box = box.firstElementChild;
+  var blocks = Array.prototype.slice.call(box.children);
+  if (!blocks.length) return;
+  var start = blocks[0].offsetTop, marks = [];
+  blocks.forEach(function(block){
+    if (block.offsetTop > start && block.offsetTop + block.offsetHeight - start > 1123) { marks.push(block); start = block.offsetTop; }
+  });
+  marks.forEach(function(block){
+    var line = document.createElement("div");
+    line.className = "qx-page-break";
+    line.setAttribute("aria-hidden", "true");
+    box.insertBefore(line, block);
+  });
+};

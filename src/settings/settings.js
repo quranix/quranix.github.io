@@ -418,7 +418,6 @@ function qxOpenSettingsPopup(kind) {
   }
   if (kind === "quran") {
     if (tafsirSheet) {
-      const fontRow = qxRow("text_fields", "ফন্ট নির্বাচন", "আরবি ও বাংলা ফন্ট", function(){ window.qxOpenSettingsPopup("font"); });
       let tafsirWakeRow = null;
 
       // Screen Wake Lock: keep the screen awake while reading tafsir.
@@ -447,7 +446,7 @@ function qxOpenSettingsPopup(kind) {
         tafsirWakeRow = wakeRow;
       }
       if (window.QX_TAFSIR && typeof window.QX_TAFSIR.appendSettings === "function") {
-        window.QX_TAFSIR.appendSettings(section, { fontRow: fontRow, wakeRow: tafsirWakeRow });
+        window.QX_TAFSIR.appendSettings(section, { wakeRow: tafsirWakeRow });
       }
     } else {
       const readingLinks = mk("div", "qx-settings-links");

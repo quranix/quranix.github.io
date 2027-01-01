@@ -4,14 +4,14 @@ function renderMySpace(){
   showOther("লাইব্রেরি");
   const groups=[
     {title:"আমার সংরক্ষণ",items:[
-      {id:"qubook",icon:"library_books",title:"কিউবুক",sub:"PDF, EPUB ও লেখা",action:function(){setMode("library");}},
-      {id:"saved",icon:"bookmark",title:"সংরক্ষিত",sub:"বুকমার্ক, পড়া, মুখস্থ ও হাইলাইট",action:function(){setMode("saved");}},
+      {id:"qubook",icon:"q_guide",title:"কিউবুক",sub:"PDF, EPUB ও লেখা",tags:["PDF","লেখা"],action:function(){setMode("library");}},
+      {id:"saved",icon:"bookmark",title:"সংরক্ষিত",sub:"বুকমার্ক, পড়া, মুখস্থ ও হাইলাইট",tags:["মুখস্থ","হাইলাইট"],action:function(){setMode("saved");}},
       {id:"qubaz",icon:"collections_bookmark",title:"কিউবাজ",sub:"নোট ও ফ্ল্যাশকার্ড",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("qubaz");}}
     ]},
     {title:"অধ্যয়ন ও আমল",items:[
-      {id:"progress",icon:"trending_up",title:"পাঠের অগ্রগতি",sub:"অগ্রগতি ও ইতিহাস",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("progress");}},
+      {id:"progress",icon:"q_progress",title:"পাঠের অগ্রগতি",sub:"অগ্রগতি ও ইতিহাস",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("progress");}},
       {id:"khatam",icon:"q_khatam",title:"খতম প্ল্যান",sub:"কুরআন পড়ার পরিকল্পনা",action:function(){if(typeof window.qxOpenKhatamPage==="function")window.qxOpenKhatamPage();}},
-      {id:"tracker",icon:"bar_chart",title:"আমল ট্র্যাকার",sub:"প্রতিদিনের অগ্রগতি ও হিসাব",action:function(){setMode("tracker");}}
+      {id:"tracker",icon:"q_stats",title:"আমল ট্র্যাকার",sub:"প্রতিদিনের অগ্রগতি ও হিসাব",action:function(){setMode("tracker");}}
     ]}
   ];
   app.innerHTML="";
@@ -21,8 +21,16 @@ function renderMySpace(){
     const grid=mk("div","qx-library-home-grid");
     group.items.forEach(function(item){
       const card=mk("button","qx-library-home-card");card.type="button";
-      const icon=mk("span","ms qx-library-home-icon",item.icon);icon.setAttribute("aria-hidden","true");
+      // q_ names are drawn from quranix-icons.woff2
+      const own=item.icon.indexOf("q_")===0;
+      const icon=mk("span",own?"ms qxi qx-library-home-icon":"ms qx-library-home-icon",own?"":item.icon);icon.setAttribute("aria-hidden","true");
+      if(own)icon.dataset.i=item.icon.slice(2);
       const copy=mk("span","qx-library-home-copy");copy.appendChild(mk("b","",item.title));copy.appendChild(mk("small","",item.sub));
+      if(item.tags){
+        const tags=mk("span","qx-lib-card-badges");
+        item.tags.forEach(function(t){tags.appendChild(mk("span","qx-lib-badge",t));});
+        copy.appendChild(tags);
+      }
       card.append(icon,copy);card.onclick=item.action;grid.appendChild(card);
     });
     section.appendChild(grid);app.appendChild(section);
@@ -402,7 +410,7 @@ function renderMySpace(){
   function renderQubaz(){
     renderListPage("কিউবাজ",function(app){
       const tabs=_mk("div","qx-seg qx-library-tabs");
-      [["notes","নোট"],["flashcards","ফ্ল্যাশকার্ড"]].forEach(function(tab){
+      [["notes","নোট"],["flashcards","ফ্ল্যাশকার্ড"],["folders","ফোল্ডার"]].forEach(function(tab){
         const button=_mk("button",qubazTab===tab[0]?"on":"",tab[1]);button.type="button";
         button.setAttribute("aria-pressed",qubazTab===tab[0]?"true":"false");
         button.onclick=function(){qubazTab=tab[0];renderQubaz();};tabs.appendChild(button);
@@ -410,8 +418,7 @@ function renderMySpace(){
       app.appendChild(tabs);
       const body=_mk("div","qx-library-tab-body");app.appendChild(body);
       if(qubazTab==="flashcards"){renderFlashcards(body);return;}
-      renderNotes(body);
-      body.appendChild(_mk("h3","qx-gh","ফোল্ডার"));
+      if(qubazTab==="notes"){renderNotes(body);return;}
       const cols=_ls("studyCollections",[]);
       const add=_mk("button","qx-btn","+ নতুন ফোল্ডার");add.type="button";
       add.onclick=function(){window.qxShowPrompt("ফোল্ডারের নাম লিখুন:","",function(name){
@@ -550,7 +557,7 @@ function renderMySpace(){
       case "history":progressView="history";renderProgress();break;
       case "progress":progressView="progress";renderProgress();break;
       case "qubaz":renderQubaz();break;
-      case "collections":qubazTab="notes";renderQubaz();break;
+      case "collections":qubazTab="folders";renderQubaz();break;
       case "flashcards":qubazTab="flashcards";renderQubaz();break;
       default: if(typeof renderMySpace==="function") renderMySpace(); break;
     }
