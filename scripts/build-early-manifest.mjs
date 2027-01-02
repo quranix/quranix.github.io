@@ -1,6 +1,6 @@
 // Builds early.json for Early Access from the lists in sw.js.
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const fail = message => { console.error('ERROR: ' + message); process.exit(1); };
 const sw = readFileSync('sw.js', 'utf8');
@@ -26,7 +26,25 @@ if (!newer(version, stable)) fail('early version ' + version + ' must be newer t
 const commit = process.env.GITHUB_SHA;
 if (!commit) fail('GITHUB_SHA is missing');
 
-const urls = [...new Set([...list('CORE_ASSETS'), ...list('LAZY_ASSETS')])].filter(url => url !== './');
+const ramzanDataDir = 'data/ramzan-30-asor';
+const ramzanDataFiles = readdirSync(ramzanDataDir)
+  .filter(name => name.endsWith('.json'))
+  .sort();
+const expectedRamzanDataFiles = [
+  '00-bhumika.json',
+  ...Array.from({ length: 30 }, (_, index) => String(index + 1).padStart(2, '0') + '.json'),
+  'index.json'
+];
+if (ramzanDataFiles.length !== expectedRamzanDataFiles.length ||
+    ramzanDataFiles.some((name, index) => name !== expectedRamzanDataFiles[index])) {
+  fail(ramzanDataDir + ' must contain exactly the 32 expected JSON files');
+}
+
+const urls = [...new Set([
+  ...list('CORE_ASSETS'),
+  ...list('LAZY_ASSETS'),
+  ...ramzanDataFiles.map(name => './' + ramzanDataDir + '/' + name)
+])].filter(url => url !== './');
 const files = urls.map(url => {
   const data = readFileSync(url);
   return { url, bytes: data.length, sha256: createHash('sha256').update(data).digest('hex') };

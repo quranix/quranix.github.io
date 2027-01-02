@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "a0208bcfbcb6143875fa868a3ff537e435865464",
+  "commit": "1983853080decf8256005bc4586e80576003ac2a",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -826,6 +826,166 @@
       "url": "./assets/icons/icon-maskable-192x192.png",
       "bytes": 34301,
       "sha256": "4791106f284e7ed33cdc8aa072cdc72813593d83789265be8f0cb0edb2405002"
+    },
+    {
+      "url": "./data/ramzan-30-asor/00-bhumika.json",
+      "bytes": 4330,
+      "sha256": "75a36bebe47a0e1a8146698b96b5970273742bf7340efdb785b03cba90b4e045"
+    },
+    {
+      "url": "./data/ramzan-30-asor/01.json",
+      "bytes": 42641,
+      "sha256": "e5b9a18e10d18695e87b4146de15531733871af93803b6e56e21794842200a7f"
+    },
+    {
+      "url": "./data/ramzan-30-asor/02.json",
+      "bytes": 36163,
+      "sha256": "8a558f9d4bb2ce779cc0ffc82f657a9696c240968dacbfa0cda3755d6b2a443e"
+    },
+    {
+      "url": "./data/ramzan-30-asor/03.json",
+      "bytes": 41580,
+      "sha256": "169c61285e987783a56259cd20cf3252500a686d6be6ef170d9ad224ea09b981"
+    },
+    {
+      "url": "./data/ramzan-30-asor/04.json",
+      "bytes": 53365,
+      "sha256": "4a02785b6226463edf00911b49c24a96ee487c52451f8fb66e9098ec6ad32df5"
+    },
+    {
+      "url": "./data/ramzan-30-asor/05.json",
+      "bytes": 54202,
+      "sha256": "d69aa6b19c3833918de6a22b4295e6b8e3bff48685a6403d130bd1bd14dcd87e"
+    },
+    {
+      "url": "./data/ramzan-30-asor/06.json",
+      "bytes": 46253,
+      "sha256": "c36451903bfad440696a7805be9155b8a0744c1ad2833bd75d122a3207217a26"
+    },
+    {
+      "url": "./data/ramzan-30-asor/07.json",
+      "bytes": 43295,
+      "sha256": "4467e5f57e9642d1b92304991404dfd87a8d95241140193619816861cc6941ba"
+    },
+    {
+      "url": "./data/ramzan-30-asor/08.json",
+      "bytes": 40558,
+      "sha256": "b97db5979b06aa29be6c6db150063c8f76fc74c4b7f5686210a715eeb01b62a6"
+    },
+    {
+      "url": "./data/ramzan-30-asor/09.json",
+      "bytes": 40605,
+      "sha256": "bcf2b3d0f86d5fd21edfe8cef78f7c9dda6923c83aef28ff3057155baabc261d"
+    },
+    {
+      "url": "./data/ramzan-30-asor/10.json",
+      "bytes": 54899,
+      "sha256": "25536f74a8202da8b37d6b7c969a2d43fba9cd8d5852c84e7e4843cce2b611fd"
+    },
+    {
+      "url": "./data/ramzan-30-asor/11.json",
+      "bytes": 51631,
+      "sha256": "d55d6f1dec9e6d93659bfa7ea246314feed71f79d2f168fb0859c383b918eabf"
+    },
+    {
+      "url": "./data/ramzan-30-asor/12.json",
+      "bytes": 48056,
+      "sha256": "3e202ddeceaeed9f9937d1d9f66dd7284e48bf27cead72374fb863e72122191a"
+    },
+    {
+      "url": "./data/ramzan-30-asor/13.json",
+      "bytes": 64171,
+      "sha256": "a4874eca16855ce5e7639bde625a73443814612742bdf2fd46dba3cd782afe9e"
+    },
+    {
+      "url": "./data/ramzan-30-asor/14.json",
+      "bytes": 44517,
+      "sha256": "36d871e78c31574930b3aa0cb871a33ac36c39e4811db7c216f62a3d5f52c0c5"
+    },
+    {
+      "url": "./data/ramzan-30-asor/15.json",
+      "bytes": 45228,
+      "sha256": "fdeec1ce1dddd0e54ef9babebf1854c9081ceebb09c91bf86b9b8734fccb7924"
+    },
+    {
+      "url": "./data/ramzan-30-asor/16.json",
+      "bytes": 48503,
+      "sha256": "0329d435436400e9934c6ebc7c4c3644ed93368e29082fe8b4cd8cccc548c46f"
+    },
+    {
+      "url": "./data/ramzan-30-asor/17.json",
+      "bytes": 52095,
+      "sha256": "199ad162bef86e0b061d87c8ed9d619052a0cbd3b30c8239a770ec8c9f9cc678"
+    },
+    {
+      "url": "./data/ramzan-30-asor/18.json",
+      "bytes": 46537,
+      "sha256": "a3c3d4c24ede2f311365db94a9c48d1aeca57a45edcbb18763a5d2b7ed5779c6"
+    },
+    {
+      "url": "./data/ramzan-30-asor/19.json",
+      "bytes": 45561,
+      "sha256": "82d0f3e9b37967c1d702bcf281f6d78cbb1f579aa1d28b9874f9d75cf165752e"
+    },
+    {
+      "url": "./data/ramzan-30-asor/20.json",
+      "bytes": 50383,
+      "sha256": "6e91a25287099bd5d846aa9fff3032be027085d5b1a92cb01c86dbb2cec9de82"
+    },
+    {
+      "url": "./data/ramzan-30-asor/21.json",
+      "bytes": 45646,
+      "sha256": "214d60d3765c47c1bf7e04173275efd9df47f56199035ff753919344506e85dc"
+    },
+    {
+      "url": "./data/ramzan-30-asor/22.json",
+      "bytes": 45109,
+      "sha256": "8c43bae7524e343c3f841eec22b560f7266f5ebb05976084537a0ac41e52b6ee"
+    },
+    {
+      "url": "./data/ramzan-30-asor/23.json",
+      "bytes": 70402,
+      "sha256": "c74797acf7c83e21d66148e090599b9bbf4e985da88b2ace04557b66478a9ffc"
+    },
+    {
+      "url": "./data/ramzan-30-asor/24.json",
+      "bytes": 56323,
+      "sha256": "0a6a8ef2c2a2561e623aa6b621ef31eeb74be1d2c66373ec329db407a441450c"
+    },
+    {
+      "url": "./data/ramzan-30-asor/25.json",
+      "bytes": 69870,
+      "sha256": "aaf9e6967ad8a71b01aa37e3a9731f9846f1af5441b0873ad55050bb9012d859"
+    },
+    {
+      "url": "./data/ramzan-30-asor/26.json",
+      "bytes": 57836,
+      "sha256": "2ddea4a367d3ac66f9bd95e92b83c1b3a049e00b7c51e9bbc62737a18d7961ef"
+    },
+    {
+      "url": "./data/ramzan-30-asor/27.json",
+      "bytes": 55778,
+      "sha256": "873adb93e575a61531ea01fe68188ca7e70258864a0340dcecf8bd915678557e"
+    },
+    {
+      "url": "./data/ramzan-30-asor/28.json",
+      "bytes": 48267,
+      "sha256": "9c19f96ccb5e90db2e641da0c5f2d32012cfb92e5a3519719c0ffc482a7f54d0"
+    },
+    {
+      "url": "./data/ramzan-30-asor/29.json",
+      "bytes": 43249,
+      "sha256": "6095c14caab46ff728b9e466c2d6135280fc60bc35f6c76f9d5605c4c0a786a9"
+    },
+    {
+      "url": "./data/ramzan-30-asor/30.json",
+      "bytes": 56560,
+      "sha256": "5794811731aea5b5cf8b6977847ee73a129ea6e8a239ee9b5c55d78e6a04b36b"
+    },
+    {
+      "url": "./data/ramzan-30-asor/index.json",
+      "bytes": 6516,
+      "sha256": "310fa84bec2db7d0760554c72ebb257aba6a5b8d13ec59f32bc816f50c8c1347"
     }
   ]
 }
