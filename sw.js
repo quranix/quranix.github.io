@@ -1,4 +1,4 @@
-const CACHE = "quranix-v2.53.1-r21";
+const CACHE = "quranix-v2.53.1-r22";
 // SUB_FEATURES = 345
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';

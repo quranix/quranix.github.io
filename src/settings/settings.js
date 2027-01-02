@@ -859,6 +859,7 @@ function renderPrivacyPage(host) {
     const body = new DOMParser().parseFromString(html, "text/html").body;
     // The app header already shows the title and Back.
     body.querySelectorAll("h1, script, style").forEach(node => node.remove());
+    body.querySelectorAll("*").forEach(node => { Array.prototype.slice.call(node.attributes).forEach(attr => { const name = attr.name.toLowerCase(); if (name.indexOf("on") === 0 || ((name === "href" || name === "src" || name === "xlink:href") && /^\s*javascript:/i.test(attr.value))) node.removeAttribute(attr.name); }); });
     body.querySelectorAll('a[href="./index.html"]').forEach(link => (link.closest("p") || link).remove());
     body.querySelectorAll('a[href^="http"]').forEach(link => { link.target = "_blank"; link.rel = "noopener"; });
     doc.textContent = "";

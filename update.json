@@ -114,7 +114,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 25575
+      "bytes": 26402
     },
     {
       "url": "./manifest.json",
@@ -386,7 +386,7 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 58069
+      "bytes": 58394
     },
     {
       "url": "./src/styles/base-components.css",
@@ -585,7 +585,7 @@
       "bytes": 5743
     }
   ],
-  "size_bytes": 9257151,
+  "size_bytes": 9258303,
   "manifest_version": 2,
   "platforms": {
     "browser": {
