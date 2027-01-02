@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "9f9d0fa6f3d9024a84e7efdb8d09fb7af7367136",
+  "commit": "a0208bcfbcb6143875fa868a3ff537e435865464",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -9,8 +9,8 @@
     },
     {
       "url": "./index.html",
-      "bytes": 25271,
-      "sha256": "8e7b7a57d63afc9d6bcafd045e235d64771ff791d9689e066fc3aab5b0d53a42"
+      "bytes": 25393,
+      "sha256": "814e7814c5878b7a49da661c8ddf1104703183cebe0a6f3ce5f52a2019618ddc"
     },
     {
       "url": "./privacy.html",
@@ -194,8 +194,8 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 23636,
-      "sha256": "7dc430281976e35112e621d7dfaa7d85889861f433b0f66bed8f58149c9578c3"
+      "bytes": 25277,
+      "sha256": "9893d4eead95103a59ba5907deedf6369c1ab1fb48ab3469ce3b921b52e5cf46"
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -216,6 +216,11 @@
       "url": "./src/library/library.css",
       "bytes": 18796,
       "sha256": "6be83cd664f3c7bdecbfe5517dc9757e95828bf6b79d64f71c5ad5cc59daf446"
+    },
+    {
+      "url": "./src/library/ramzan-30-asor.css",
+      "bytes": 5743,
+      "sha256": "1b74942c65b6d22a3c3d404dd414bac4a31f381c6eb3111220fc9e645480b2f5"
     },
     {
       "url": "./assets/fonts/material-symbols-rounded-w300.woff2",
@@ -459,13 +464,13 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 9529,
-      "sha256": "d3c524776266a1ef25df80ae0fc09ad350095b8c75b25fe5e327fec2195fdf36"
+      "bytes": 9705,
+      "sha256": "27a4002d2a47de3581b34a23188233bd9b5d478f787bf526d4d98ecae597cbf6"
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 17717,
-      "sha256": "ead52dbe1ed74521fd886d88a702d1e2bc1e4b5dd7fc438d7416522450226ef4"
+      "bytes": 18258,
+      "sha256": "92a6692f1819dcc46eecba8a3567c5114b826aae0defc42257d72fe6ec42e8ae"
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -624,13 +629,13 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 36567,
-      "sha256": "0c40e3f529479d4fdc19dcb8591b32cdc4dbe806ab25a27f596cc4cf24190f33"
+      "bytes": 40137,
+      "sha256": "4ea0bf8f390ef2f90fb1f42e1a100b484383577cab3875d04a380a055ed284e3"
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 39822,
-      "sha256": "a4725dfc2f9c44d252f6c39f6537d14048ffc4944cd881729022ec2663a196db"
+      "bytes": 40130,
+      "sha256": "908188605cc0a4241ae0570ccae07c7b074be4f312ffd07ee7d94baa0cfa8eed"
     },
     {
       "url": "./src/library/saved.js",
@@ -656,6 +661,11 @@
       "url": "./src/library/library.js",
       "bytes": 78651,
       "sha256": "1c6cfa8607ed5d89fade92f3f6be30e4abf3120bf0782b8399e979393b70625f"
+    },
+    {
+      "url": "./src/library/ramzan-30-asor.js",
+      "bytes": 10627,
+      "sha256": "ab1b958f412eaf6ac8eb00d46740c2a8da8504ebe7fe32d261ef52eefe25012e"
     },
     {
       "url": "./src/ui/app-search.js",
