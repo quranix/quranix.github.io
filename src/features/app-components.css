@@ -273,18 +273,30 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 @media(max-width:599px){.qx-rm-book-panel{padding:10px}.qx-rm-book-frame{height:70vh;min-height:360px}}
 
 /* Ramadan calendar */
-.qx-rm-calendar{margin:10px 0 16px;padding:14px;background:var(--qx-card-bg);border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg)}
-.qx-rm-head,.qx-rm-location{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.qx-rm-head small,.qx-rm-note{color:var(--qx-meta-color)}
-.qx-rm-location{margin:10px 0;font-size:var(--qx-fs-sm)}
-.qx-rm-loc-btn{border:1px solid var(--qx-border);border-radius:var(--qx-radius-pill);padding:7px 12px;background:transparent;color:var(--qx-main-color);font:inherit}
+.qx-rm-calendar{margin:0 0 16px;padding:12px;background:var(--qx-card-bg);border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg)}
+.qx-rm-year{text-align:left;font-weight:700}
+.qx-rm-note{color:var(--qx-meta-color)}
+.qx-rm-loc-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:8px;border:1px solid var(--qx-border);border-radius:var(--qx-radius-pill);padding:6px 14px;background:transparent;color:var(--qx-main-color);font:inherit;cursor:pointer}
+.qx-rm-loc-btn .ms{font-size:20px}
 .qx-rm-days{display:grid;gap:6px;margin-top:10px}
-.qx-rm-day{display:grid;grid-template-columns:30px minmax(75px,1fr) minmax(105px,1fr) minmax(85px,1fr);align-items:center;gap:7px;padding:9px 7px;border-bottom:1px solid var(--qx-border);font-size:var(--qx-fs-sm)}
+.qx-rm-day{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));align-items:center;gap:8px;padding:10px 8px;border-bottom:1px solid var(--qx-border);font-size:var(--qx-fs-md)}
 .qx-rm-day.today{background:color-mix(in srgb,var(--qx-main-color) 22%,transparent);box-shadow:inset 0 0 0 2px var(--qx-main-color);border-radius:9px;font-weight:700}
-.qx-rm-date{min-width:0;color:var(--qx-meta-color);overflow-wrap:anywhere}
-.qx-rm-time{min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.qx-rm-date{min-width:0;text-align:left}
+.qx-rm-date b{font-size:var(--qx-fs-lg);color:var(--qx-main-color)}
+.qx-rm-time{min-width:0;font-variant-numeric:tabular-nums}
+.qx-rm-time:nth-child(2){text-align:center}
+.qx-rm-time:last-child{text-align:right}
+.qx-rm-time small{display:block;color:var(--qx-meta-color);font-size:var(--qx-fs-xs)}
 .qx-rm-note{display:block;margin-top:10px;line-height:1.6}
-@media(max-width:599px){.qx-rm-day{grid-template-columns:24px minmax(0,.8fr) minmax(0,1fr) minmax(0,.9fr);gap:4px;font-size:11px;padding:8px 3px}}
+@media(max-width:359px){.qx-rm-day{gap:4px;padding:8px 3px;font-size:var(--qx-fs-sm)}}
+/* Calendar sheet: compact title line, small close button, scrollbar only while scrolling. */
+.qx-rm-scroll{max-height:70vh;overflow-y:auto}
+.sheet-box:has(.qx-rm-calendar) .sheet-head{align-items:center;margin-bottom:8px;padding-bottom:8px}
+.sheet-box:has(.qx-rm-calendar) .sheet-head > button{position:relative;display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;min-height:0;padding:0;font-size:16px}
+.sheet-box:has(.qx-rm-calendar) .sheet-head > button::after{content:"";position:absolute;inset:-8px}
+.qx-rm-scroll,.sheet-box:has(.qx-rm-calendar){scrollbar-width:thin;scrollbar-color:transparent transparent}
+.qx-rm-scroll.qx-scrolling,.sheet-box.qx-scrolling:has(.qx-rm-calendar){scrollbar-color:var(--qx-scrollbar-thumb) transparent}
+.qx-rm-scroll:not(.qx-scrolling)::-webkit-scrollbar-thumb{background:transparent}
 
 /* [READER-MODE] start - Normal / Focus / Study. Edits existing rules only. */
 body.qx-reader-focus .ayah-actions,

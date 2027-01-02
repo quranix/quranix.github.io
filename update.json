@@ -130,7 +130,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 25393
+      "bytes": 25570
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -154,7 +154,7 @@
     },
     {
       "url": "./manifest.json",
-      "bytes": 3771
+      "bytes": 3982
     },
     {
       "url": "./privacy.html",
@@ -234,7 +234,7 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 26183
+      "bytes": 27108
     },
     {
       "url": "./src/features/ui-states.css",
@@ -294,7 +294,7 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 40137
+      "bytes": 41142
     },
     {
       "url": "./src/library/khatam-planner.js",
@@ -342,7 +342,7 @@
     },
     {
       "url": "./src/navigation/page-header-controls.js",
-      "bytes": 26864
+      "bytes": 27980
     },
     {
       "url": "./src/core/permissions.js",
@@ -374,7 +374,7 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 58862
+      "bytes": 58872
     },
     {
       "url": "./src/prayer-calendar/prayer-tools.css",
@@ -414,7 +414,7 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 10941
+      "bytes": 11363
     },
     {
       "url": "./src/settings/settings.css",
@@ -621,7 +621,7 @@
       "bytes": 5743
     }
   ],
-  "size_bytes": 12169033,
+  "size_bytes": 12172899,
   "manifest_version": 2,
   "platforms": {
     "browser": {

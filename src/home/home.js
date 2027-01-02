@@ -441,37 +441,65 @@ function qxRamadanPeriod(today){
   return dates.length ? { dates, unconfirmed } : null;
 }
 
+// Ramadan times follow the chosen location's time zone when the setting is "auto".
+function qxRamadanTimes(d){
+  const times = calcDay(d,loc.lat,loc.lng,asrF);
+  const zone = tzMode === "auto" ? qxPrayerTimeZone() : null;
+  if(!zone) return times;
+  const noon = new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);
+  const offset = qxTimeZoneOffset(noon,zone);
+  if(offset === null) return times;
+  const shift = (offset + noon.getTimezoneOffset()) * 60000;
+  ["fajr","maghrib"].forEach(function(k){ if(times[k]) times[k] = new Date(times[k].getTime() + shift); });
+  return times;
+}
+// A time with a Bangla day part instead of AM/PM.
+function qxRamadanClock(t, evening){
+  if(!t) return "—";
+  const h = t.getHours();
+  const part = evening
+    ? (h < 16 ? "দুপুর" : h < 17 ? "বিকাল" : h < 20 ? "সন্ধ্যা" : "রাত")
+    : (h < 3 ? "রাত" : h < 6 ? "ভোর" : "সকাল");
+  return part + " " + toBn((h % 12 || 12) + ":" + String(t.getMinutes()).padStart(2,"0"));
+}
+
 // Built on demand for the header popups; onLeave closes the popup.
 function qxBuildRamadanCalendar(onLeave){
   const now = new Date();
   const today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
   let period = null;
   try { period = qxRamadanPeriod(today); } catch(e){}
-  const current = !!period && period.dates[0] <= today;
   const card = mk("section","qx-rm-calendar");
-  const head = mk("div","qx-rm-head");
-  head.append(mk("b","","রমজানের ক্যালেন্ডার"),mk("small","",period ? (current ? "চলমান রমজান" : "পরবর্তী রমজান") + (period.unconfirmed ? " · চাঁদ দেখা সাপেক্ষে" : "") : "তারিখ নির্ণয় করা যায়নি"));
-  card.appendChild(head);
+  card.appendChild(mk("div","qx-rm-year", period ? "রমজান " + toBn(period.dates[0].getFullYear()) : "তারিখ পাওয়া যায়নি"));
   if(!period || !period.dates.length){
     card.appendChild(mk("p","note","এই ব্রাউজারে হিজরি ক্যালেন্ডার সমর্থিত নয়।"));
   } else {
-    const locRow = mk("div","qx-rm-location");
-    locRow.append(mk("span","","সময় গণনার স্থান: "+(loc && loc.n ? loc.n : "নির্ধারিত নয়")));
-    const locBtn = mk("button","qx-rm-loc-btn","লোকেশন পরিবর্তন");
+    const locBtn = mk("button","qx-rm-loc-btn");
     locBtn.type = "button";
+    const pin = mk("span","ms","location_on");
+    pin.setAttribute("aria-hidden","true");
+    locBtn.append(pin, mk("span","",loc && loc.n ? loc.n : "জায়গা বেছে নিন"));
+    locBtn.setAttribute("aria-label","জায়গা বদলান: " + (loc && loc.n ? loc.n : "বাছা হয়নি"));
     locBtn.onclick = function(){ if(onLeave) onLeave(); prayerSubTab="times"; setMode("prayer"); };
-    locRow.appendChild(locBtn); card.appendChild(locRow);
+    card.appendChild(locBtn);
     const table = mk("div","qx-rm-days");
     const todayKey = today.getTime();
+    const part = function(d,options){ return d.toLocaleDateString("bn-BD",options); };
     period.dates.forEach(function(d,i){
-      const times = calcDay(d,loc.lat,loc.lng,asrF);
+      const times = qxRamadanTimes(d);
       const row = mk("div","qx-rm-day"+(d.getTime()===todayKey?" today":""));
-      const dateText = d.toLocaleDateString("bn-BD",{weekday:"short",day:"numeric",month:"short"});
-      row.append(mk("b","",""+toBn(i+1)),mk("span","qx-rm-date",dateText),mk("span","qx-rm-time","সেহরি শেষ "+(times.fajr?fmtTime(times.fajr):"—")),mk("span","qx-rm-time","ইফতার "+(times.maghrib?fmtTime(times.maghrib):"—")));
+      const date = mk("span","qx-rm-date");
+      date.append(mk("b","",toBn(i+1)), document.createTextNode(" · " + part(d,{weekday:"short"}) + " " + part(d,{day:"numeric"}) + " " + part(d,{month:"short"})));
+      const time = function(label,value){
+        const cell = mk("span","qx-rm-time");
+        cell.append(mk("small","",label), document.createTextNode(value));
+        return cell;
+      };
+      row.append(date, time("সেহরি শেষ", qxRamadanClock(times.fajr,false)), time("ইফতার", qxRamadanClock(times.maghrib,true)));
       table.appendChild(row);
     });
     card.appendChild(table);
-    card.appendChild(mk("small","qx-rm-note","সময়গুলো নির্বাচিত লোকেশন ও নামাজের সময় গণনার পদ্ধতি অনুযায়ী হিসাব করা। স্থানীয় ইসলামিক কর্তৃপক্ষের ঘোষণার সঙ্গে সামান্য পার্থক্য হতে পারে।"));
+    card.appendChild(mk("small","qx-rm-note","তারিখ চাঁদ দেখার ওপর নির্ভর করে। সময় আপনার বাছা জায়গা ও হিসাবের পদ্ধতি অনুযায়ী; স্থানীয় ঘোষণার সাথে একটু পার্থক্য হতে পারে।"));
   }
   return card;
 }

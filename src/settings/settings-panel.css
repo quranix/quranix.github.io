@@ -378,7 +378,9 @@ body.bars-hidden .qx-font-sample { top: 0; }
 
 /* Privacy and sources pages */
 .qx-inner-doc { padding: 4px 14px 14px; border-radius: var(--qx-radius-lg); background: var(--qx-card-bg); line-height: 1.75; overflow-wrap: anywhere; }
-.qx-inner-doc h2 { margin: 20px 0 6px; font-size: calc(16px * var(--qx-scale, 1)); color: var(--qx-main-color); }
+.qx-inner-doc h2 { margin: 24px 0 8px; scroll-margin-top: 80px; font-size: calc(22px * var(--qx-scale, 1)); color: var(--qx-main-color); }
+.qx-inner-doc .src-sec > b { margin: 20px 0 8px; scroll-margin-top: 80px; font-size: calc(22px * var(--qx-scale, 1)); line-height: 1.4; }
+.qx-toc-item { display: block; width: 100%; min-height: 48px; padding: 10px 6px; border: 0; border-radius: 0; border-bottom: 1px solid var(--qx-border); background: transparent; color: var(--qx-text-color); font: inherit; text-align: left; cursor: pointer; }
 .qx-inner-doc ul { padding-left: 1.3rem; }
 .qx-inner-doc a { color: var(--qx-main-color); }
 .qx-inner-doc .table-wrap { overflow-x: auto; }

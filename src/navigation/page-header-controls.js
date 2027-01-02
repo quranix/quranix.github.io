@@ -243,7 +243,7 @@
   function openRamadanCalendarView(){
     window.qxSheet("রমজান ক্যালেন্ডার", function(box, close){
       const wrap = document.createElement("div");
-      wrap.style.cssText = "max-height:70vh;overflow-y:auto;";
+      wrap.className = "qx-rm-scroll";
       wrap.appendChild(qxBuildRamadanCalendar(close));
       box.appendChild(wrap);
       // Bring today's row to the top once the sheet is on screen.
@@ -278,8 +278,29 @@
     else showToast("শব্দের ধরন বাছাই এখন পাওয়া যাচ্ছে না");
   });
 
+  // Sources and privacy pages: a contents list of their section headings.
+  function openDocContents(){
+    var heads = document.querySelectorAll("#app .qx-inner-doc h2, #app .qx-inner-doc .src-sec > b");
+    if (!heads.length) { showToast("লেখাটি এখনো আসেনি"); return; }
+    window.qxSheet("সূচি", function(box, close){
+      heads.forEach(function(head){
+        var item = document.createElement("button");
+        item.type = "button";
+        item.className = "qx-toc-item";
+        item.textContent = head.textContent;
+        item.onclick = function(){
+          close();
+          var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          head.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+        };
+        box.appendChild(item);
+      });
+    });
+  }
+  makeButton("qxHeaderDocContentsBtn", "format_list_bulleted", "সূচি", "সূচি", openDocContents);
+
   // Library: the header carries statistics on phones.
-  makeButton("qxHeaderLibStatsBtn", "query_stats", "লাইব্রেরি পরিসংখ্যান", "পরিসংখ্যান", function(){
+  makeButton("qxHeaderLibStatsBtn", "bar_chart", "লাইব্রেরি পরিসংখ্যান", "পরিসংখ্যান", function(){
     if (typeof window.qxLibraryShowStats === "function") window.qxLibraryShowStats();
   });
 
@@ -412,6 +433,8 @@
 
     if (activeMode === "library" && hasPageElement(".qx-lib-tools")) {
       buttons.qxHeaderLibStatsBtn.hidden = false;
+    } else if (activeMode === "settings" && (window.qxSettingsSub === "privacy" || window.qxSettingsSub === "sources")) {
+      buttons.qxHeaderDocContentsBtn.hidden = false;
     } else if (activeMode === "saved" && hasPageElement(".qx-saved-results")) {
       buttons.qxHeaderSavedSortBtn.hidden = false;
     } else if (activeMode === "more" && hasPageElement(".qx-more-group")) {
