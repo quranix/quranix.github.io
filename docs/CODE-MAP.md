@@ -16,6 +16,8 @@ Where to look. Update this file when files are added, moved or removed.
 | Downloads, offline, network prompt | `src/library/downloads.js` |
 | Backup, cloud sync | `src/library/backup-restore.js`, `cloud-sync.js` |
 | Library, My Space, saved, tracker | `src/library/` |
+| Ramadan book reader | `src/library/ramzan-30-asor.js`, `src/library/ramzan-30-asor.css` |
+| Ramadan book data | `data/ramzan-30-asor/index.json` and lazy chapter JSON files |
 | Prayer times, reminders, qibla, dua, tasbih, Hijri | `src/prayer-calendar/` |
 | Navigation, Back button, page header | `src/navigation/` (`restore-page.js`, `nav-height.js`) |
 | Grid menu, popups, picker, search, gestures | `src/ui/` (`app-search.js`, `donate-page.js`) |

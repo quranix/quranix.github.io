@@ -8,6 +8,9 @@ function qxCapturePageState(){
   if(mode==="settings") page.settingsSub=window.qxSettingsSub||null;
   if(mode==="hadith") page.page={type:"hadith",view:window.qxHadithView||"main",ctx:window.qxHadithCtx||{}};
   if(mode==="library" && window.qxLibraryViewState) page.page={type:"library",view:window.qxLibraryViewState};
+  // [RAMZAN-30-ASOR-NAV-STATE] start
+  if(mode==="ramzan30" && typeof window.qxRamzan30GetNavigationState==="function") page.page={type:"ramzan30",view:window.qxRamzan30GetNavigationState()};
+  // [RAMZAN-30-ASOR-NAV-STATE] end
   if(mode==="quran"){
     if(window.qxFullAudioPageOpen && typeof window.qxGetFullAudioPageState==="function") page.page=Object.assign({type:"full-audio"},window.qxGetFullAudioPageState());
     else if(window.qxTopicOpen) page.page={type:"topic",bn:window.qxTopicOpen.bn};
@@ -77,6 +80,9 @@ function qxRestorePageState(page){
         else if(v.type==="reader" && v.id && typeof window.qxOpenLibraryFile==="function") pending=window.qxOpenLibraryFile(v.id,!!v.external);
         else if(v.type==="ephemeral") history.back();
       }
+    }else if(page.mode==="ramzan30"){
+      _origSetMode("ramzan30");
+      if(page.page && page.page.type==="ramzan30" && typeof window.qxRamzan30Restore==="function") window.qxRamzan30Restore(page.page.view);
     }else{
       if(page.mode==="prayer"){
         window.qxNamazChapter=page.prayerChapter||null;
@@ -130,6 +136,7 @@ function handleBackNavigation(){
     if(typeof renderPrayerLearnView==="function") renderPrayerLearnView();
     return true;
   }
+  if(mode==="ramzan30" && typeof window.qxRamzan30Back==="function") return window.qxRamzan30Back();
   if(mode==="hadith" && typeof window.qxHadithBack==="function" && window.qxHadithBack()) return true;
   if(mode==="more" && typeof window.qxMySpaceGetNavigationState==="function"){
     const state=window.qxMySpaceGetNavigationState();

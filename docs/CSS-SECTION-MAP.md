@@ -2,7 +2,7 @@
 
 **Baseline:** `early` — `a4b851974c54faccf8d4b628bb220a35a27247e4` (2026-12-31)
 **Source of truth:** stylesheet links in `index.html`; order below is the actual load order.
-**Inventory:** 36 stylesheets are loaded at runtime; the repository contains 37 CSS files. `surah/surah.css` is the only CSS file not linked by `index.html`.
+**Inventory:** 37 stylesheets are loaded at runtime; the repository contains 38 CSS files. `surah/surah.css` is the only CSS file not linked by `index.html`.
 
 ## Runtime stylesheet order
 
@@ -44,6 +44,7 @@
 | 34 | `src/settings/settings.css` | Settings-specific overrides |
 | 35 | `src/features/secondary.css` | Secondary feature styles |
 | 36 | `src/library/library.css` | Library styles |
+| 37 | `src/library/ramzan-30-asor.css` | Ramadan book list and reader |
 
 ## Cascade and extraction rules
 

@@ -44,7 +44,8 @@ const expectedStyles = [
   "src/prayer-calendar/reminders.css",
   "src/settings/settings.css",
   "src/features/secondary.css",
-  "src/library/library.css"
+  "src/library/library.css",
+  "src/library/ramzan-30-asor.css"
 ];
 
 const expectedScripts = [
@@ -106,6 +107,7 @@ const expectedScripts = [
   "src/library/backup-restore.js",
   "src/core/pwa.js",
   "src/library/library.js",
+  "src/library/ramzan-30-asor.js",
   "src/ui/app-search.js",
   "src/ui/more-menu.js",
   "src/library/cloud-sync.js",

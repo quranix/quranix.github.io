@@ -57,6 +57,9 @@ function renderHome(){
   if (mode === "settings") return renderSettingsPage();
   if (mode === "dict") return renderDictPage();
   if (mode === "library") return (typeof window.renderLibrary === "function" ? window.renderLibrary() : renderHomeDashboard());
+  // [RAMZAN-30-ASOR-ROUTE] start
+  if (mode === "ramzan30" && typeof window.qxRamzan30Render === "function") return window.qxRamzan30Render();
+  // [RAMZAN-30-ASOR-ROUTE] end
   if (QX_SECTIONS[mode]) return renderSection(mode);
   renderQuranHome();
 }
