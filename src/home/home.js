@@ -512,7 +512,7 @@ function renderSection(key){
     const tabs = mk("div", "qx-rm-tabs");
     tabs.setAttribute("role", "tablist");
     tabs.setAttribute("aria-label", "রমজান পৃষ্ঠা");
-    const bookTab = mk("button", "qx-rm-tab", "বই");
+    const bookTab = mk("button", "qx-rm-tab", "রমযানের ৩০ আসর");
     bookTab.type = "button";
     bookTab.id = "qxRamadanBookTab";
     bookTab.setAttribute("role", "tab");
@@ -531,29 +531,11 @@ function renderSection(key){
     bookPanel.id = "qxRamadanBookPanel";
     bookPanel.setAttribute("role", "tabpanel");
     bookPanel.setAttribute("aria-labelledby", bookTab.id);
-    bookPanel.appendChild(mk("h2", "qx-rm-book-title", "রমযান মাসের ৩০ আসর"));
-    bookPanel.appendChild(mk("p", "qx-rm-book-credit", "লেখক: শায়খ মুহাম্মদ ইবন সালেহ আল-উসাইমীন (রহ.)"));
-    bookPanel.appendChild(mk("p", "qx-rm-book-credit", "অনুবাদ: ড. আবু বকর মুহাম্মাদ যাকারিয়া ও আলী হাসান তৈয়ব"));
-    bookPanel.appendChild(mk("p", "qx-rm-book-source", "প্রকাশনা ও মূল উৎস: IslamHouse"));
-    const bookActions = mk("div", "qx-rm-book-actions");
-    const bookOpen = mk("a", "qx-rm-book-link", "PDF খুলুন");
-    bookOpen.href = "https://d1.islamhouse.com/data/bn/ih_books/single2/bn_ramzan_masher_30_ashor.pdf";
-    bookOpen.target = "_blank";
-    bookOpen.rel = "noopener noreferrer";
-    bookOpen.setAttribute("aria-label", "IslamHouse-এ রমযান মাসের ৩০ আসর PDF খুলুন");
-    const bookDownload = mk("a", "qx-rm-book-link secondary", "PDF ডাউনলোড");
-    bookDownload.href = bookOpen.href;
-    bookDownload.setAttribute("download", "bn_ramzan_masher_30_ashor.pdf");
-    bookDownload.rel = "noopener noreferrer";
-    bookActions.append(bookOpen, bookDownload);
-    bookPanel.appendChild(bookActions);
-    const bookFrame = document.createElement("iframe");
-    bookFrame.className = "qx-rm-book-frame";
-    bookFrame.src = bookOpen.href;
-    bookFrame.title = "রমযান মাসের ৩০ আসর — PDF";
-    bookFrame.loading = "lazy";
-    bookFrame.referrerPolicy = "no-referrer";
-    bookPanel.appendChild(bookFrame);
+    if (typeof window.qxRamzan30RenderInto === "function") {
+      window.qxRamzan30RenderInto(bookPanel, function(){ renderSection("ramadan"); });
+    } else {
+      bookPanel.appendChild(mk("p", "qx-r30-status", "তালিকা লোড করা যায়নি।"));
+    }
     page.appendChild(bookPanel);
 
     const infoPanel = mk("section", "qx-rm-panel qx-rm-info-panel");

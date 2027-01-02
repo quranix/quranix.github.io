@@ -263,14 +263,7 @@ body .qx-saved .ayah,body.inside-page .qx-saved .ayah {padding:14px 16px;}
 .qx-rm-tab{flex:1;min-height:42px;padding:8px 14px;border:1px solid transparent;border-radius:var(--qx-radius-pill);background:transparent;color:var(--qx-text-color);font:inherit;font-size:var(--qx-fs-sm);font-weight:600}
 .qx-rm-tab.on{border-color:var(--qx-main-color);background:var(--qx-main-color);color:var(--qx-on-main)}
 .qx-rm-panel[hidden]{display:none}
-.qx-rm-book-panel{padding:14px;border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg);background:var(--qx-card-bg)}
-.qx-rm-book-title{margin:0 0 10px;font-size:var(--qx-fs-lg);color:var(--qx-text-color)}
-.qx-rm-book-credit,.qx-rm-book-source{margin:5px 0;color:var(--qx-meta-color);font-size:var(--qx-fs-sm);line-height:1.6}
-.qx-rm-book-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.qx-rm-book-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 14px;border:1px solid var(--qx-main-color);border-radius:var(--qx-radius-pill);background:var(--qx-main-color);color:var(--qx-on-main);font:inherit;font-size:var(--qx-fs-sm);text-decoration:none}
-.qx-rm-book-link.secondary{background:transparent;color:var(--qx-main-color)}
-.qx-rm-book-frame{display:block;width:100%;height:min(76vh,900px);min-height:420px;border:1px solid var(--qx-border);border-radius:var(--qx-radius);background:var(--qx-card-bg)}
-@media(max-width:599px){.qx-rm-book-panel{padding:10px}.qx-rm-book-frame{height:70vh;min-height:360px}}
+.qx-rm-book-panel{min-width:0}
 
 /* Ramadan calendar */
 .qx-rm-calendar{margin:0 0 16px;padding:12px;background:var(--qx-card-bg);border:1px solid var(--qx-border);border-radius:var(--qx-radius-lg)}

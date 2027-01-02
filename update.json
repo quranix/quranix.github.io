@@ -198,7 +198,7 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 27108
+      "bytes": 26067
     },
     {
       "url": "./src/features/ui-states.css",
@@ -258,7 +258,7 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 41142
+      "bytes": 39732
     },
     {
       "url": "./src/library/khatam-planner.js",
@@ -578,14 +578,14 @@
     },
     {
       "url": "./src/library/ramzan-30-asor.js",
-      "bytes": 10627
+      "bytes": 11196
     },
     {
       "url": "./src/library/ramzan-30-asor.css",
-      "bytes": 5743
+      "bytes": 5771
     }
   ],
-  "size_bytes": 9258303,
+  "size_bytes": 9256449,
   "manifest_version": 2,
   "platforms": {
     "browser": {

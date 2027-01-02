@@ -5,7 +5,7 @@
 // [RAMZAN-30-ASOR: SECTION INDEX] end
 (function(){
 "use strict";
-var ROOT="./data/ramzan-30-asor/",state={index:null,view:"list",chapter:null,loadToken:0};
+var ROOT="./data/ramzan-30-asor/",state={index:null,view:"list",chapter:null,loadToken:0,returnTo:null,host:null};
 var app=function(){return document.getElementById("app");};
 var bn=function(v){return String(v==null?"":v).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[Number(d)];});};
 var el=function(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n;};
@@ -19,12 +19,21 @@ function loadIndex(){
 }
 function findChapter(id){return state.index&&state.index.chapters.find(function(c){return c.id===id;})||null;}
 function rootPage(label){showOther("রমযান মাসের ৩০ আসর");var p=el("section","qx-r30-page");p.setAttribute("aria-label",label);app().appendChild(p);return p;}
-function backList(){state.view="list";state.chapter=null;renderList();commit();return true;}
+function backList(){
+state.view="list";state.chapter=null;
+var returnTo=state.returnTo;
+state.returnTo=null;state.host=null;
+if(typeof returnTo==="function"){returnTo();commit();return true;}
+renderList();commit();return true;
+}
 function backBook(){if(state.view==="reader")return backList();if(typeof setMode==="function")setMode("more");else if(window.goHome)window.goHome();return true;}
 
 // [RAMZAN-30-ASOR: chapter list] start
-function renderList(){
- state.view="list";state.chapter=null;var token=++state.loadToken,p=rootPage("রমযান মাসের ৩০ আসর");
+function renderList(host,returnTo){
+state.view="list";state.chapter=null;state.host=host||null;state.returnTo=typeof returnTo==="function"?returnTo:null;
+var token=++state.loadToken,p;
+if(host){host.replaceChildren();p=el("section","qx-r30-page qx-r30-embedded");p.setAttribute("aria-label","রমযান মাসের ৩০ আসর");host.appendChild(p);}
+else p=rootPage("রমযান মাসের ৩০ আসর");
  var heading=el("div","qx-r30-list-heading");heading.append(el("h2","","রমযান মাসের ৩০ আসর"),el("p","","ভূমিকা ও ৩০টি আসর"));p.appendChild(heading);
  var list=el("div","qx-r30-list");list.setAttribute("role","list");list.appendChild(el("p","qx-r30-status","সূচি লোড হচ্ছে…"));p.appendChild(list);
  loadIndex().then(function(d){
@@ -38,7 +47,7 @@ function renderList(){
   });
  }).catch(function(e){
   if(token!==state.loadToken||!list.isConnected)return;list.replaceChildren();list.appendChild(el("p","qx-r30-status",e.message||"সূচি লোড করা যায়নি।"));
-  var retry=el("button","qx-r30-action","আবার চেষ্টা করুন");retry.type="button";retry.onclick=function(){state.index=null;renderList();};list.appendChild(retry);
+  var retry=el("button","qx-r30-action","আবার চেষ্টা করুন");retry.type="button";retry.onclick=function(){state.index=null;renderList(host,returnTo);};list.appendChild(retry);
  });
 }
 // [RAMZAN-30-ASOR: chapter list] end
@@ -56,7 +65,7 @@ function openChapter(c){
  state.view="reader";state.chapter=c;renderReader();commit();
 }
 function renderReader(){
- var c=state.chapter;if(!c){renderList();return;}
+ var c=state.chapter;if(!c){backList();return;}
  var token=++state.loadToken,p=rootPage(c.title),head=el("div","qx-r30-reader-head");
  var back=el("button","qx-r30-action is-secondary qx-r30-back","ফিরে যান");back.type="button";back.onclick=function(){if(window.qxHandleBackAction)window.qxHandleBackAction();else backList();};
  var title=el("div","qx-r30-reader-title");title.appendChild(el("h2","",c.title));if(c.subtitle)title.appendChild(el("p","",c.subtitle));
@@ -114,8 +123,9 @@ function renderBlocks(target,data){
 // [RAMZAN-30-ASOR: block renderer and footnotes] end
 
 // [RAMZAN-30-ASOR: navigation bridge] start
-window.qxRamzan30Open=function(){state.view="list";state.chapter=null;if(typeof setMode==="function")setMode("ramzan30");else renderList();};
+window.qxRamzan30Open=function(){state.view="list";state.chapter=null;state.returnTo=null;state.host=null;if(typeof setMode==="function")setMode("ramzan30");else renderList();};
 window.qxRamzan30Render=function(){if(state.view==="reader"&&state.chapter)renderReader();else renderList();};
+window.qxRamzan30RenderInto=function(host,returnTo){renderList(host,returnTo);};
 window.qxRamzan30Back=backBook;
 window.qxRamzan30GetNavigationState=function(){return {view:state.view,chapterId:state.chapter?state.chapter.id:null};};
 window.qxRamzan30Restore=function(saved){
