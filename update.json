@@ -73,16 +73,8 @@
       "bytes": 267948
     },
     {
-      "url": "./assets/fonts/kalpurush.ttf",
-      "bytes": 314592
-    },
-    {
       "url": "./assets/fonts/material-symbols-rounded-w300.woff2",
       "bytes": 39592
-    },
-    {
-      "url": "./assets/fonts/noorehuda.ttf",
-      "bytes": 187176
     },
     {
       "url": "./assets/fonts/noto-naskh-arabic.woff2",
@@ -99,14 +91,6 @@
     {
       "url": "./assets/fonts/scheherazade-new.woff2",
       "bytes": 122912
-    },
-    {
-      "url": "./assets/fonts/TiroBangla-Italic-bn.woff2",
-      "bytes": 126048
-    },
-    {
-      "url": "./assets/fonts/TiroBangla-Regular-bn.woff2",
-      "bytes": 120464
     },
     {
       "url": "./assets/icons/apple-touch-icon.png",
@@ -130,27 +114,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 25570
-    },
-    {
-      "url": "./assets/libs/pdf.min.mjs",
-      "bytes": 474284
-    },
-    {
-      "url": "./assets/libs/pdf.worker.min.mjs",
-      "bytes": 1271915
-    },
-    {
-      "url": "./assets/libs/wasm/jbig2.wasm",
-      "bytes": 103671
-    },
-    {
-      "url": "./assets/libs/wasm/openjpeg.wasm",
-      "bytes": 220817
-    },
-    {
-      "url": "./assets/libs/wasm/qcms_bg.wasm",
-      "bytes": 96589
+      "bytes": 25575
     },
     {
       "url": "./manifest.json",
@@ -314,7 +278,7 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 36921
+      "bytes": 36931
     },
     {
       "url": "./src/ui/scrollbar.js",
@@ -422,7 +386,7 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 58044
+      "bytes": 58069
     },
     {
       "url": "./src/styles/base-components.css",
@@ -450,7 +414,7 @@
     },
     {
       "url": "./src/styles/tokens.css",
-      "bytes": 11270
+      "bytes": 11133
     },
     {
       "url": "./src/ui/support.css",
@@ -558,7 +522,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 15596
+      "bytes": 15501
     },
     {
       "url": "./themes.json",
@@ -621,7 +585,7 @@
       "bytes": 5743
     }
   ],
-  "size_bytes": 12172899,
+  "size_bytes": 9257151,
   "manifest_version": 2,
   "platforms": {
     "browser": {

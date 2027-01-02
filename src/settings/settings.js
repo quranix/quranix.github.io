@@ -63,21 +63,21 @@ const AR_FONTS = [
   ['system-ui,serif', "ডিফল্ট আরবি"]
 ];
 const BN_FONTS = [
-  ['"Hind Siliguri",sans-serif', "হিন্দ শিলিগুড়ি"],
-  ['"Tiro Bangla",serif', "টাইরো বাংলা"],
   ['"Noto Serif Bengali",serif', "নোটো সেরিফ বাংলা"],
+  ['"Hind Siliguri",sans-serif', "হিন্দ শিলিগুড়ি"],
   ['"Kalpurush",sans-serif', "কালপুরুষ"]
 ];
 
 let appPrefs = lsGet("appPrefs", {
   arFont: AR_FONTS[0][0],
-  bnFont: '"Hind Siliguri",sans-serif',
+  bnFont: '"Noto Serif Bengali",serif',
   bnFs: 16,
   uiSize: "small",
   onboarded: false,
   highContrast: false,
   reducedMotion: false
 });
+if (!BN_FONTS.some(function(f){ return f[0] === appPrefs.bnFont; })) appPrefs.bnFont = BN_FONTS[0][0];
 
 /* After the selected Bengali font, append the other Bengali fonts as fallbacks (Bengali still renders if a font file fails to load) */
 function qxFontStack(v){
@@ -85,7 +85,7 @@ function qxFontStack(v){
   var m=v.match(/,\s*(sans-serif|serif)\s*$/), g=m?m[1]:'sans-serif';
   v=v.replace(/,\s*(sans-serif|serif)\s*$/,'');
   v='"QX Bengali Digits",'+v;
-  ['"Hind Siliguri"','"Tiro Bangla"','"Noto Serif Bengali"','"Kalpurush"','"Noto Sans Bengali"'].forEach(function(f){ if(v.indexOf(f)<0) v+=','+f; });
+  ['"Noto Serif Bengali"','"Hind Siliguri"','"Kalpurush"','"Noto Sans Bengali"'].forEach(function(f){ if(v.indexOf(f)<0) v+=','+f; });
   return v+','+g;
 }
 

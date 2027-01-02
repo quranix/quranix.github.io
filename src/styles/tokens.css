@@ -25,9 +25,17 @@
 @font-face {
   font-family: "QX Bengali Digits";
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 400;
   font-display: swap;
-  src: url(../../assets/fonts/TiroBangla-Regular-bn.woff2) format("woff2");
+  src: url(../../assets/fonts/noto-serif-bengali-400.woff2) format("woff2");
+  unicode-range: U+09E6-09EF;
+}
+@font-face {
+  font-family: "QX Bengali Digits";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../../assets/fonts/noto-serif-bengali-700.woff2) format("woff2");
   unicode-range: U+09E6-09EF;
 }
 @font-face {
@@ -108,22 +116,6 @@
   font-weight: 400;
   font-display: swap;
   src: url(../../assets/fonts/amiri-quran.woff2) format("woff2");
-}
-
-@font-face {
-  font-family: "Tiro Bangla";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(../../assets/fonts/TiroBangla-Regular-bn.woff2) format("woff2");
-}
-
-@font-face {
-  font-family: "Tiro Bangla";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url(../../assets/fonts/TiroBangla-Italic-bn.woff2) format("woff2");
 }
 
 @font-face {
@@ -264,7 +256,7 @@
   --qx-ar-lh: 2.1;
   --qx-bn-lh: 1.9;
   --qx-font-arabic: "Scheherazade New","Amiri Quran","Noto Naskh Arabic","Traditional Arabic",serif;
-  --qx-font: "Hind Siliguri","Noto Serif Bengali","Kalpurush","Noto Sans Bengali",sans-serif;
+  --qx-font: "QX Bengali Digits","Noto Serif Bengali","Hind Siliguri","Kalpurush","Noto Sans Bengali",serif;
   --qx-content-max: 720px;
   --qx-gutter: 14px;
   --qx-z-header: 50;

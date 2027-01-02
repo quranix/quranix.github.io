@@ -1,4 +1,4 @@
-const CACHE = "quranix-v2.53.1-r20";
+const CACHE = "quranix-v2.53.1-r21";
 // SUB_FEATURES = 345
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
@@ -27,6 +27,13 @@ const LAZY_ASSETS = [
   './data/districts/rangpur.webp',
   './data/districts/mymensingh.webp',
   './assets/icons/icon-maskable-192x192.png',
+  './assets/fonts/kalpurush.ttf',
+  './assets/fonts/noorehuda.ttf',
+  './assets/libs/pdf.min.mjs',
+  './assets/libs/pdf.worker.min.mjs',
+  './assets/libs/wasm/jbig2.wasm',
+  './assets/libs/wasm/openjpeg.wasm',
+  './assets/libs/wasm/qcms_bg.wasm',
 ];
 
 // Precached when the service worker installs.
@@ -80,7 +87,6 @@ const CORE_ASSETS = [
   './assets/fonts/islamic-icons.ttf',
   './assets/fonts/quranix-icons.woff2',
   './assets/fonts/hind-siliguri-400.woff2',
-  './assets/fonts/noorehuda.ttf',
   './assets/fonts/hind-siliguri-300.woff2',
   './assets/fonts/hind-siliguri-500.woff2',
   './assets/fonts/hind-siliguri-600.woff2',
@@ -90,12 +96,9 @@ const CORE_ASSETS = [
   './assets/fonts/scheherazade-new.woff2',
   './assets/fonts/noto-serif-bengali-400.woff2',
   './assets/fonts/noto-serif-bengali-700.woff2',
-  './assets/fonts/kalpurush.ttf',
   './assets/icons/icon-192x192.png',
   './assets/icons/favicon.ico',
   './assets/icons/apple-touch-icon.png',
-  './assets/fonts/TiroBangla-Regular-bn.woff2',
-  './assets/fonts/TiroBangla-Italic-bn.woff2',
   './data/quran-data.js',
   './data/topics-data.js',
   './data/dictionary-data.js',
@@ -171,11 +174,6 @@ const CORE_ASSETS = [
   './src/library/cloud-sync.js',
   './src/core/app-init.js',
   './src/study/doqx.js',
-  './assets/libs/pdf.min.mjs',
-  './assets/libs/pdf.worker.min.mjs',
-  './assets/libs/wasm/jbig2.wasm',
-  './assets/libs/wasm/openjpeg.wasm',
-  './assets/libs/wasm/qcms_bg.wasm',
   './audio/surah-audio-manifest.json'
 ];
 
