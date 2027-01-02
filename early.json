@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "37cfcf55c69346f230aecfe7cfd3f9c9caea9512",
+  "commit": "9f9d0fa6f3d9024a84e7efdb8d09fb7af7367136",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -184,8 +184,8 @@
     },
     {
       "url": "./src/quran/full-player.css",
-      "bytes": 6263,
-      "sha256": "8e94622c09b624e5dbf83c58c3572a33b5c0478e17b21109587a6c10bbc52eba"
+      "bytes": 6344,
+      "sha256": "ad427330f4236b35979524479749d6a02a5c333840ed11a17bf5dd1e5ee3c105"
     },
     {
       "url": "./src/features/ui-states.css",
@@ -209,8 +209,8 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 41631,
-      "sha256": "35a88c0b2aaeea85bdd666015026b24c4df4586cb18099fdfc8e5ff8e6a9d53e"
+      "bytes": 45141,
+      "sha256": "961107eaf8061e48c49ed6c61611166afa3b42401240b06aa21715d8798c8fdc"
     },
     {
       "url": "./src/library/library.css",
@@ -479,8 +479,8 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 58063,
-      "sha256": "dc0c20bf844641fac1933e15b7aed78926cca56ac67e1d2231f4b367ee8ca929"
+      "bytes": 58044,
+      "sha256": "5b14f1ac708f422e85b1be1e5694186d538ecda6a0689d1de1ed467b1e619acd"
     },
     {
       "url": "./src/ui/gestures.js",
@@ -524,13 +524,13 @@
     },
     {
       "url": "./src/quran/ayah-audio.js",
-      "bytes": 56151,
-      "sha256": "2b54d5fdb6cfb2fe2069d01eee6742117d0068c51af942826e052502ac636967"
+      "bytes": 56491,
+      "sha256": "e55adb553e62d3b61000f9330e332c4c52a762279fc1c9d2e23fe2065489546d"
     },
     {
       "url": "./src/quran/full-player.js",
-      "bytes": 12258,
-      "sha256": "2d79e9a6c0b3b958a04997d7abf3701eec7d16b11b23ce2421f252adb8ae3f32"
+      "bytes": 12885,
+      "sha256": "ccbc9d4f666954f9290d1048b0feb655e7f6faa52ca876a7f7f7f5c220bb9988"
     },
     {
       "url": "./src/quran/ayah-cards.js",
@@ -629,8 +629,8 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 37694,
-      "sha256": "27cbc1bb2f5994ebfbfb11a9497186da52b2973ea0983b3aa28c22786181069e"
+      "bytes": 39822,
+      "sha256": "a4725dfc2f9c44d252f6c39f6537d14048ffc4944cd881729022ec2663a196db"
     },
     {
       "url": "./src/library/saved.js",
@@ -649,8 +649,8 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 56641,
-      "sha256": "e390b2e9381e891209614b8fb6e205c5aec32d7807d7e39408767b982f009931"
+      "bytes": 56972,
+      "sha256": "86476d863327af695cc180122af760e66747d7561750ad6174d953cc0910d674"
     },
     {
       "url": "./src/library/library.js",
@@ -664,8 +664,8 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 36915,
-      "sha256": "244f2da2ff12c8c1f7e036dac56d10ef0f1c9335927c7b1d828fcfce3adefff3"
+      "bytes": 36921,
+      "sha256": "aacb0e4abfc3eaa76164fc7a1da63482ccf0a8f2da6f0cb232c0fbc59ceb1991"
     },
     {
       "url": "./src/ui/scrollbar.js",
@@ -674,8 +674,8 @@
     },
     {
       "url": "./src/library/cloud-sync.js",
-      "bytes": 28585,
-      "sha256": "b6f5e9cfd74c960080ade23a131ac8919fa31ed08ff1504f66bbb470782c9336"
+      "bytes": 28647,
+      "sha256": "dd648bdbc43e912233f93b862de16a0d4c029dd7c012cefa925aea9d34b36855"
     },
     {
       "url": "./src/core/app-init.js",
