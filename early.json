@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "612141ee8f5137757a10f807862e48ae3a152122",
+  "commit": "5a52716b66520f738dc357611a7ece0bddb083c1",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -9,8 +9,8 @@
     },
     {
       "url": "./index.html",
-      "bytes": 25575,
-      "sha256": "40f6ede1da0abba3c833d0f6d0b417cb8bde6f2d7b380569f1de3f152bb86831"
+      "bytes": 26402,
+      "sha256": "0262a9137ccb6ddfea9662d1747de9e909d311fb834e712aa85f587db129b1aa"
     },
     {
       "url": "./privacy.html",
@@ -464,8 +464,8 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 58069,
-      "sha256": "83a2d90f9b464e4fb5d3c97765b69908807043324328f877005090605c26f82f"
+      "bytes": 58394,
+      "sha256": "a8bdb244c5bde71766b99497c24fd911ef4abc5cae11b3f83bdd9a9355edef89"
     },
     {
       "url": "./src/ui/gestures.js",
