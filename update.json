@@ -234,7 +234,7 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 23636
+      "bytes": 25277
     },
     {
       "url": "./src/features/ui-states.css",
@@ -294,7 +294,7 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 36567
+      "bytes": 40137
     },
     {
       "url": "./src/library/khatam-planner.js",
@@ -613,7 +613,7 @@
       "bytes": 57933
     }
   ],
-  "size_bytes": 12135755,
+  "size_bytes": 12140966,
   "manifest_version": 2,
   "platforms": {
     "browser": {
