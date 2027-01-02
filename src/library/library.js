@@ -14,6 +14,8 @@
   function uid(){ return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9); }
   function fmtSize(b){ if(!b && b!==0) return ""; if(b<1024) return b+" B"; if(b<1024*1024) return (b/1024).toFixed(1)+" KB"; return (b/1024/1024).toFixed(1)+" MB"; }
   function kindLabel(k){ return {pdf:"PDF", txt:"TXT", md:"মার্কডাউন", epub:"EPUB", audio:"অডিও"}[k]||k||"ফাইল"; }
+  // One metadata line for every file card: type · size · progress · notes (missing parts are left out).
+  function fileMeta(m, notes){ return [kindLabel(m.kind), fmtSize(m.size), m.progress?m.progress+"% পড়া":"", notes?notes+" নোট":""].filter(Boolean).join(" · "); }
   function kindIcon(k){ return {pdf:"article", txt:"article", md:"article", epub:"menu_book", audio:"headphones"}[k]||"article"; }
   function libList(){ return lsGetLib(LIB_KEY, []); }
   function libSave(list){ lsSetLib(LIB_KEY, list); }
@@ -110,7 +112,14 @@
       removeBookmark: function(bmId){ var m=bmMap(); m[id]=(m[id]||[]).filter(function(x){return x.id!==bmId;}); bmSave(m); },
       notes: function(){ return noteMap()[id]||[]; },
       addNote: function(pos, text, snippet){ return addNote(id, pos, text, snippet); },
-      removeNote: function(noteId){ delNote(id, noteId); }
+      removeNote: function(noteId){ delNote(id, noteId); },
+      // Overwrites the stored file after an edit in the reader.
+      replace: function(blob){
+        return idbPut(id, blob).then(function(){
+          var list=libList(); var f=list.find(function(x){return x.id===id;});
+          if(f){ f.size=blob.size; libSave(list); }
+        });
+      }
     };
   }
   /* Reader bridge for a file that is not in the Library yet: only its position is remembered until kept. */
@@ -151,7 +160,8 @@
       hasBookmark: function(pos, label){ return !!inner && inner.hasBookmark(pos, label); },
       notes: function(){ return inner?inner.notes():[]; },
       addNote: function(pos, text, snippet){ return ask().then(function(ok){ if(ok) inner.addNote(pos, text, snippet); return ok; }); },
-      removeNote: function(noteId){ if(inner) inner.removeNote(noteId); }
+      removeNote: function(noteId){ if(inner) inner.removeNote(noteId); },
+      replace: function(blob){ return inner?inner.replace(blob):Promise.resolve(); }
     };
   }
   function createCollection(name){ if(!name || !name.trim()) return null; var list=colList(); var col={id:uid(), name:name.trim(), fileIds:[], createdAt:Date.now()}; list.unshift(col); colSave(list); return col; }
@@ -662,11 +672,11 @@
       if(last && last.lastReadAt){
         var cont=document.createElement("div"); cont.className="qx-lib-continue";
         var notesCount=(noteMap()[last.id]||[]).length;
-        var cover=document.createElement("span"); cover.className="qx-lib-continue-cover ms"; cover.textContent=kindIcon(last.kind);
+        var cover=document.createElement("span"); cover.className="qx-lib-continue-cover ms kind-"+last.kind; cover.textContent=kindIcon(last.kind);
         var body=document.createElement("div"); body.className="qx-lib-continue-card";
         var label=document.createElement("small"); label.textContent="পড়া চালিয়ে যান";
         var title=document.createElement("b"); title.textContent=last.name;
-        var sub=document.createElement("small"); sub.textContent=kindLabel(last.kind)+", "+(last.progress||0)+"% পড়া"+(notesCount?", "+notesCount+" নোট":"");
+        var sub=document.createElement("small"); sub.textContent=fileMeta(last, notesCount);
         body.appendChild(label); body.appendChild(title); body.appendChild(sub); body.appendChild(progressBar(last.progress));
         var readLabel=document.createElement("span"); readLabel.className="qx-lib-continue-btn"; readLabel.textContent="পড়ুন"; readLabel.setAttribute("aria-hidden","true");
         cont.setAttribute("role","button"); cont.setAttribute("tabindex","0");
@@ -717,9 +727,9 @@
       chipWrap.appendChild(mkChip("সব", "all", null, list.length));
       var kinds={pdf:0, epub:0, txt:0, md:0, audio:0};
       list.forEach(function(it){ if(kinds[it.kind]!=null) kinds[it.kind]++; });
-      if(kinds.pdf) chipWrap.appendChild(mkChip("PDF","kind","pdf",kinds.pdf));
-      if(kinds.epub) chipWrap.appendChild(mkChip("EPUB","kind","epub",kinds.epub));
-      if(kinds.md||kinds.txt) chipWrap.appendChild(mkChip("টেক্সট","kind","text", (kinds.md||0)+(kinds.txt||0)));
+      chipWrap.appendChild(mkChip("টেক্সট","kind","text", kinds.md+kinds.txt));
+      chipWrap.appendChild(mkChip("PDF","kind","pdf",kinds.pdf));
+      chipWrap.appendChild(mkChip("EPUB","kind","epub",kinds.epub));
       // Audio files remain in storage and backup, but are not part of Qubook.
       cols.forEach(function(col){ chipWrap.appendChild(mkChip(col.name, "collection", col.id, col.fileIds.length, true)); });
     }
@@ -745,7 +755,7 @@
       }).sort(sortFiles);
       if(!filtered.length){
         var empty=document.createElement("div"); empty.className="qx-lib-empty";
-        empty.innerHTML="<div style='font-size:48px;opacity:.4'>{{library_books}}</div><p>"+(activeFilter.type!=="all"?"এই ফোল্ডারে কোনো ফাইল নেই":"কিউবুকে এখনো কোনো বই বা লেখা রাখা হয়নি")+"</p><small>PDF, TXT, MD ও EPUB সমর্থিত। ফাইল শুধু আপনার ডিভাইসে থাকবে।</small>";
+        empty.innerHTML="<div style='font-size:48px;opacity:.4'>{{library_books}}</div><p>"+(activeFilter.type==="collection"?"এই ফোল্ডারে কোনো ফাইল নেই":activeFilter.type==="kind"?"এই ধরনের কোনো ফাইল নেই":"কিউবুকে এখনো কোনো বই বা লেখা রাখা হয়নি")+"</p><small>PDF, TXT, MD ও EPUB সমর্থিত। ফাইল শুধু আপনার ডিভাইসে থাকবে।</small>";
         grid.appendChild(empty); return;
       }
       filtered.forEach(function(meta){
@@ -755,7 +765,7 @@
         var ic=document.createElement("span"); ic.className="qx-lib-card-ic ms kind-"+meta.kind; ic.textContent=kindIcon(meta.kind);
         var info=document.createElement("div"); info.className="qx-lib-card-info";
         var name=document.createElement("b"); name.textContent=meta.name; name.className="qx-lib-card-name";
-        var sub=document.createElement("small"); sub.textContent=kindLabel(meta.kind)+", "+fmtSize(meta.size)+(meta.progress?", "+meta.progress+"%":"")+(notesCount?", "+notesCount+" নোট":"");
+        var sub=document.createElement("small"); sub.textContent=fileMeta(meta, notesCount);
         info.appendChild(name); info.appendChild(sub);
         if(colBadges.length){ var badgeWrap=document.createElement("div"); badgeWrap.className="qx-lib-card-badges"; colBadges.slice(0,3).forEach(function(cb){ var b=document.createElement("span"); b.className="qx-lib-badge"; b.textContent=cb.name; badgeWrap.appendChild(b); }); info.appendChild(badgeWrap); }
         info.appendChild(progressBar(meta.progress));
@@ -799,8 +809,7 @@
     });
     wrap.appendChild(grid);
     var summary=document.createElement("small"); summary.className="qx-lib-summary";
-    var num=function(n){ return typeof toBn==="function"?toBn(n):n; };
-    summary.textContent=num(s.total)+" বই, "+num(s.finished)+" শেষ, "+num(s.totalNotes)+" নোট, গড় "+num(s.avgProg)+"%";
+    summary.textContent=s.total+" বই, "+s.finished+" শেষ, "+s.totalNotes+" নোট, গড় "+s.avgProg+"%";
     wrap.appendChild(summary);
     appEl.innerHTML=""; appEl.appendChild(wrap);
   };

@@ -6,10 +6,10 @@
 .qx-lib-grid{display:grid;width:100%;min-width:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
 .qx-lib-card{display:flex;align-items:flex-start;gap:14px;min-width:0;padding:14px;border:1px solid var(--qx-border-color,rgba(127,127,127,.2));border-radius:14px;background:var(--qx-card-bg,rgba(127,127,127,.06));cursor:pointer}
 .qx-lib-card-ic{display:grid;place-items:center;flex:0 0 46px;width:46px;height:60px;border-inline-start:5px solid rgba(0,0,0,.14);border-radius:4px 9px 9px 4px;background:color-mix(in srgb,var(--qx-lib-tint,var(--qx-main-color,#0f766e)) 18%,transparent);font-size:23px}
-.qx-lib-card-ic.kind-pdf{--qx-lib-tint:#dc2626}
-.qx-lib-card-ic.kind-md{--qx-lib-tint:#16a34a}
-.qx-lib-card-ic.kind-epub{--qx-lib-tint:#7c3aed}
-.qx-lib-card-ic.kind-audio{--qx-lib-tint:#d97706}
+.qx-lib-card-ic.kind-pdf,.qx-lib-continue-cover.kind-pdf{--qx-lib-tint:#dc2626}
+.qx-lib-card-ic.kind-md,.qx-lib-continue-cover.kind-md{--qx-lib-tint:#16a34a}
+.qx-lib-card-ic.kind-epub,.qx-lib-continue-cover.kind-epub{--qx-lib-tint:#7c3aed}
+.qx-lib-card-ic.kind-audio,.qx-lib-continue-cover.kind-audio{--qx-lib-tint:#d97706}
 .qx-lib-card-info{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0}
 .qx-lib-card-name{overflow-wrap:anywhere;font-weight:700;line-height:1.4}
 .qx-lib-card-badges,.qx-lib-chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -20,13 +20,13 @@
 .qx-lib-page-actions button,.qx-lib-col-create button,.qx-lib-sort{display:inline-flex;width:auto;margin:0;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 15px;border:1px solid var(--qx-border-color,rgba(127,127,127,.2));border-radius:12px;background:var(--qx-card-bg,rgba(127,127,127,.06));color:inherit;font:inherit;cursor:pointer}
 .qx-lib-chip{border:0;cursor:pointer}
 .qx-lib-chip.active{background:var(--qx-main-color,#0f766e);color:var(--qx-on-main,#fff)}
-.qx-lib-card-btn{display:grid;place-items:center;flex:0 0 36px;min-height:44px;padding:0;border:0;background:transparent;color:var(--qx-meta-color,#737373);cursor:pointer}
+.qx-lib-card-btn{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--qx-chip-bg,rgba(127,127,127,.14));color:var(--qx-text-color,inherit);font-size:22px;cursor:pointer}
 .qx-lib-page-actions .qx-lib-import{border-color:transparent;background:var(--qx-main-color,#0f766e);color:#fff}
 .qx-lib-card-btn:focus-visible,.qx-lib-sort:focus-visible,.qx-lib-continue-btn:focus-visible,.qx-lib-tbtn:focus-visible,.qx-lib-search-nav:focus-visible,.qx-lib-search-close:focus-visible,.qx-lib-bm-row:focus-visible,.qx-lib-note-go:focus-visible,.qx-lib-note-del:focus-visible{outline:2px solid var(--qx-main-color,#0f766e);outline-offset:2px}
 .qx-lib-empty{padding:28px 16px;border:1px dashed var(--qx-border-color,rgba(127,127,127,.3));border-radius:14px;color:var(--qx-meta-color,#737373);text-align:center}
 .qx-lib-note,.qx-lib-summary{color:var(--qx-meta-color,#737373);font-size:13px}
 .qx-lib-continue{display:flex;align-items:center;gap:18px;padding:18px;border-radius:18px;background:color-mix(in srgb,var(--qx-main-color,#0f766e) 72%,#000);color:#fff;cursor:pointer}.qx-lib-continue:focus-visible{outline:2px solid var(--qx-main-color,#0f766e);outline-offset:3px}
-.qx-lib-continue-cover{display:grid;place-items:center;flex:0 0 66px;height:88px;border-inline-start:7px solid rgba(0,0,0,.18);border-radius:5px 12px 12px 5px;background:#fff;color:#24324a;font-size:30px}
+.qx-lib-continue-cover{display:grid;place-items:center;flex:0 0 66px;height:88px;border-inline-start:7px solid rgba(0,0,0,.18);border-radius:5px 12px 12px 5px;background:color-mix(in srgb,var(--qx-lib-tint,var(--qx-main-color,#0f766e)) 32%,#14181f);color:#fff;font-size:30px}
 .qx-lib-continue-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:0;border-radius:12px;background:#fff;color:#24324a;font:inherit;font-weight:700;cursor:pointer}
 .qx-lib-continue-card{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0;max-width:520px;overflow-wrap:anywhere}
 .qx-lib-continue-card b{font-size:19px}
@@ -140,6 +140,9 @@
  .qx-lib-col-modal-new input{flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){.qx-lib-progress-bar{transition:none}}
+/* Footer Library tab: filled icon while active (the icon font has no filled bookmarks glyph). */
+#nav button[data-m="more"].on b .ms{display:block;width:calc(22px * var(--qx-scale,1));height:calc(22px * var(--qx-scale,1));font-size:0}
+#nav button[data-m="more"].on b .ms::before{content:"";display:block;width:100%;height:100%;background:currentColor;-webkit-mask:var(--qx-lib-filled) center/contain no-repeat;mask:var(--qx-lib-filled) center/contain no-repeat;--qx-lib-filled:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 18l2 1V3c0-1.1-.9-2-2-2H9C7.900 1 7 1.900 7 3h10c1.100 0 2 .9 2 2zM15 5H5c-1.100 0-2 .9-2 2v16l7-3 7 3V7c0-1.100-.9-2-2-2z'/%3E%3C/svg%3E")}
 /* [LIBRARY-UI] end */
 
 
