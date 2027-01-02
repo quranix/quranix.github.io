@@ -163,7 +163,10 @@ var DOQX_CSS = [
   ".qx-doc-menu-row{display:flex;align-items:center;justify-content:center;gap:6px}",
   ".qx-doc-menu-row>.qx-doc-btn:only-child{flex:1}",
   ".qx-doc-savename{display:block;box-sizing:border-box;flex:none;width:100%;margin-bottom:8px}",
-  ".qx-doc>.qx-doc-panel.qx-doc-savesheet{inset-inline:0;margin-inline:auto;max-width:420px;border:1px solid var(--qx-border,#ddd);border-radius:16px 16px 0 0}",
+  ".qx-doc>.qx-doc-panel.qx-doc-savesheet{inset-inline:0;margin-inline:auto;max-width:420px;border:1px solid var(--qx-border,#ddd);border-radius:24px 24px 0 0}",
+  ".qx-doc-savesheet::before{content:'';display:block;flex:none;width:36px;height:4px;margin:0 auto;border-radius:999px;background:var(--qx-border,#ddd)}",
+  ".qx-doc-savesheet .qx-doc-panel-head .qx-doc-btn{width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border-radius:50%}",
+  ".qx-doc-saveacts .qx-doc-btn{min-height:48px;border-radius:12px}",
   ".qx-doc-saveacts{display:flex;gap:8px}",
   ".qx-doc-saveacts .qx-doc-btn{flex:1 1 0}",
   ".qx-doc-menu-name{flex:1;display:flex;align-items:center;gap:14px;padding-inline-start:10px;font-size:var(--qx-fs-sm,14px)}",
@@ -2771,6 +2774,7 @@ function startPdfUi(shell, lib, doc, firstPage, library, file){
 window.QXDoc = {
   version: DOQX_VERSION,
   kinds: ["pdf", "txt", "md"],
+  share: shareFile,
   hasUnsaved: function(){ return !!(currentShell && currentShell.isDirty()); },
   open: function(ctx){
     if (!ctx || !ctx.file) return Promise.reject(new Error("QXDoc.open: file missing"));

@@ -206,11 +206,11 @@
     },
     {
       "url": "./src/ui/dialogs.js",
-      "bytes": 12302
+      "bytes": 12744
     },
     {
       "url": "./src/study/doqx.js",
-      "bytes": 122054
+      "bytes": 122437
     },
     {
       "url": "./src/library/downloads.css",
@@ -234,7 +234,7 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 25277
+      "bytes": 26183
     },
     {
       "url": "./src/features/ui-states.css",
@@ -302,11 +302,11 @@
     },
     {
       "url": "./src/library/library.css",
-      "bytes": 18796
+      "bytes": 19509
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 78651
+      "bytes": 86682
     },
     {
       "url": "./src/ui/list-ui.js",
@@ -621,7 +621,7 @@
       "bytes": 5743
     }
   ],
-  "size_bytes": 12158558,
+  "size_bytes": 12169033,
   "manifest_version": 2,
   "platforms": {
     "browser": {

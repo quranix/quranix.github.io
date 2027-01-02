@@ -177,12 +177,17 @@
   };
 })();
 /* [CUSTOM-DIALOG] end */
-function qxSheet(title, build){
+// opts (optional): { sub: "small line under the title", icon: "material symbol name" }
+function qxSheet(title, build, opts){
   const ov = mk("div", "sheet-ov"), box = mk("div", "sheet-box"), head = mk("div", "sheet-head");
   const x = mk("button"); x.type = "button"; x.textContent = "{{close}}";
   const close = () => ov.remove();
   x.onclick = close; ov.onclick = (e) => { if (e.target === ov) close(); };
-  head.appendChild(mk("span", "", title)); head.appendChild(x); box.appendChild(head);
+  x.setAttribute("aria-label", "বন্ধ করুন");
+  if (opts && opts.icon) { const tile = mk("span", "sheet-tile ms", opts.icon); tile.setAttribute("aria-hidden", "true"); head.appendChild(tile); }
+  const label = mk("span", "sheet-title"); label.appendChild(mk("span", "", title));
+  if (opts && opts.sub) label.appendChild(mk("small", "", opts.sub));
+  head.appendChild(label); head.appendChild(x); box.appendChild(head);
   build(box, close);
   ov.appendChild(box); document.body.appendChild(ov);
 }

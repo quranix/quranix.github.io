@@ -253,9 +253,7 @@
     }, {title:"নোট যোগ করুন", okLabel:"সংরক্ষণ"});
   }
   function promptCollection(callback){
-    window.qxShowPrompt("নতুন ফোল্ডারের নাম:", "", function(val){
-      if(val) callback(val);
-    }, {title:"ফোল্ডার তৈরি", okLabel:"তৈরি"});
+    askText("ফোল্ডার তৈরি", "নতুন ফোল্ডারের নাম", "", "তৈরি", callback);
   }
 
   // FULL-TEXT SEARCH ENGINE
@@ -364,9 +362,10 @@
     var searchToggle=document.createElement("button"); searchToggle.className="qx-lib-tbtn"; searchToggle.innerHTML="{{search}}"; searchToggle.title="খুঁজুন";
     var prevBtn=document.createElement("button"); prevBtn.className="qx-lib-tbtn"; prevBtn.innerHTML="{{chevron_left}}"; prevBtn.setAttribute("aria-label","আগের পাতা");
     var nextBtn=document.createElement("button"); nextBtn.className="qx-lib-tbtn"; nextBtn.innerHTML="{{chevron_right}}"; nextBtn.setAttribute("aria-label","পরের পাতা");
+    var bmBtn=document.createElement("button"); bmBtn.type="button"; bmBtn.className="qx-lib-tbtn"; bmBtn.innerHTML="{{bookmark}}"; bmBtn.setAttribute("aria-label","বুকমার্ক");
     var tocBtn=document.createElement("button"); tocBtn.className="qx-lib-tbtn"; tocBtn.innerHTML="{{list_alt}}"; tocBtn.setAttribute("aria-label","সূচিপত্র");
     var noteBtn=document.createElement("button"); noteBtn.className="qx-lib-tbtn"; noteBtn.innerHTML="{{edit_note}}"; noteBtn.setAttribute("aria-label","নোট");
-    actions.appendChild(searchToggle); actions.appendChild(prevBtn); actions.appendChild(nextBtn); actions.appendChild(tocBtn); actions.appendChild(noteBtn);
+    actions.appendChild(searchToggle); actions.appendChild(prevBtn); actions.appendChild(nextBtn); actions.appendChild(tocBtn); actions.appendChild(bmBtn); actions.appendChild(noteBtn);
     if(meta.temp) actions.appendChild(keepButton(meta, "qx-lib-tbtn"));
     toolbar.appendChild(title); toolbar.appendChild(actions);
     var searchWrap=document.createElement("div"); searchWrap.className="qx-lib-epub-search-wrap"; searchWrap.style.display="none";
@@ -407,6 +406,16 @@
       else if(typeof meta.chapterIndex==="number") chIndex=meta.chapterIndex;
       prevBtn.onclick=function(){ renderChapter(chIndex-1); }; nextBtn.onclick=function(){ renderChapter(chIndex+1); };
       tocBtn.onclick=function(){ var toc=document.createElement("div"); toc.className="qx-lib-toc"; book.chapters.forEach(function(ch, i){ var b=document.createElement("button"); b.className="qx-lib-toc-item"; b.textContent="অধ্যায় "+(i+1); b.onclick=function(){ renderChapter(i); toc.remove(); }; toc.appendChild(b); }); var close=document.createElement("button"); close.className="qx-lib-toc-close"; close.textContent="বন্ধ"; close.onclick=function(){ toc.remove(); }; toc.appendChild(close); wrap.appendChild(toc); };
+      bmBtn.onclick=function(){
+        var marks=(bmMap()[meta.id]||[]).slice().sort(function(a,b){return a.pos-b.pos;});
+        var items=[{icon:"bookmark_add", label:"এই অধ্যায় বুকমার্ক করুন", run:function(){ askKept(meta).then(function(ok){
+          if(!ok) return;
+          var m=bmMap(); var own=m[meta.id]||(m[meta.id]=[]);
+          if(!own.some(function(x){return x.pos===chIndex;})){ own.push({id:uid(), pos:chIndex, label:"অধ্যায় "+(chIndex+1), at:Date.now()}); bmSave(m); }
+          toast('বুকমার্ক রাখা হয়েছে');
+        }); }}].concat(marks.map(function(mk){ return {icon:"bookmark", label:mk.label, run:function(){ renderChapter(mk.pos); }}; }));
+        libSheet("বুকমার্ক", items);
+      };
       noteBtn.onclick=function(){ var snippet=getSelectedSnippet(); askKept(meta).then(function(ok){ if(!ok) return; promptNote("", function(val){ if(!val) return; addNote(meta.id, content.scrollTop, val, snippet, chIndex); if(typeof showToast==="function") showToast("নোট সংরক্ষিত"); renderNoteListEpub(chIndex); }); }); };
       renderChapter(chIndex);
       content.addEventListener("scroll", function(){ savePosition(meta, Math.round(((chIndex+1)/book.chapters.length)*100), {scrollTop:content.scrollTop, chapterIndex:chIndex}); });
@@ -473,7 +482,8 @@
     return true;
   };
 
-  window.qxOpenLibraryFile = function(id, external){
+  window.qxOpenLibraryFile = function(id, external, start){
+    function afterOpen(){ if(start && start.button) pressReaderButton(start.button, 30); }
     var list=libList(); var meta=list.find(function(x){return x.id===id;}); if(!meta){ if(typeof showToast==="function") showToast("ফাইল পাওয়া যায়নি"); return; }
     meta.external=!!external;
     idbGet(id).then(function(blob){
@@ -481,23 +491,43 @@
       beginReaderBack(meta);
       var kind=meta.kind||detectKind({name:meta.name, type:""});
       function openBasicReader(){
-        if(kind==="pdf") openPdfReader(meta, blob); else if(kind==="audio") openAudioReader(meta, blob); else if(kind==="epub") openEpubReader(meta, blob); else { blob.text().then(function(txt){ openTxtReader(meta, txt, kind==="md"); }); }
+        if(kind==="pdf") openPdfReader(meta, blob); else if(kind==="audio") openAudioReader(meta, blob); else if(kind==="epub") openEpubReader(meta, blob).then(afterOpen); else { blob.text().then(function(txt){ openTxtReader(meta, txt, kind==="md"); }); }
       }
       if((kind==="pdf"||kind==="md"||kind==="txt") && typeof window.qxLoadDocs==="function"){
         var docFile=new File([blob], meta.name||"document", {type: blob.type||""});
-        window.qxLoadDocs().then(function(doc){ return doc.open({file:docFile, handle:null, kind:kind, library:makeDocAdapter(meta)}); }).catch(function(err){ console.warn("doqx.js unavailable, using the basic Library reader:", err); openBasicReader(); });
+        var adapter=makeDocAdapter(meta);
+        if(start && start.page) adapter.restore=function(){ return {scrollTop:0, page:start.page}; };
+        window.qxLoadDocs().then(function(doc){ return doc.open({file:docFile, handle:null, kind:kind, library:adapter}).then(afterOpen); }).catch(function(err){ console.warn("doqx.js unavailable, using the basic Library reader:", err); openBasicReader(); });
       } else { openBasicReader(); }
     });
   };
 
   function showCollectionModal(fileId){
-    var cols=colList(); var modal=document.createElement("div"); modal.className="qx-lib-col-modal-overlay";
-    var box=document.createElement("div"); box.className="qx-lib-col-modal"; var h=document.createElement("div"); h.className="qx-lib-col-modal-head"; h.innerHTML="<b>ফোল্ডারে যোগ করুন</b><button class='qx-lib-col-modal-close'>×</button>"; h.querySelector("button").onclick=function(){ modal.remove(); }; box.appendChild(h);
-    var listEl=document.createElement("div"); listEl.className="qx-lib-col-modal-list";
-    if(!cols.length){ var empty=document.createElement("div"); empty.textContent="এখনো কোনো ফোল্ডার নেই। নিচে নতুন তৈরি করুন।"; empty.style.cssText="padding:12px;color:var(--qx-meta-color);font-size:13px"; listEl.appendChild(empty); } else { cols.forEach(function(col){ var row=document.createElement("label"); row.className="qx-lib-col-modal-row"; var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=col.fileIds.indexOf(fileId)>=0; cb.onchange=function(){ toggleInCollection(col.id, fileId); if(typeof showToast==="function") showToast(cb.checked?"ফোল্ডারে যোগ হয়েছে":"ফোল্ডার থেকে সরানো হয়েছে"); }; var name=document.createElement("span"); name.textContent=col.name+" ("+col.fileIds.length+")"; row.appendChild(cb); row.appendChild(name); listEl.appendChild(row); }); }
-    box.appendChild(listEl);
-    var newRow=document.createElement("div"); newRow.className="qx-lib-col-modal-new"; var newInput=document.createElement("input"); newInput.type="text"; newInput.placeholder="নতুন ফোল্ডারের নাম"; var newBtn=document.createElement("button"); newBtn.textContent="তৈরি"; newBtn.className="qx-btn"; newBtn.onclick=function(){ var name=newInput.value.trim(); if(!name) return; var col=createCollection(name); if(col){ addToCollection(col.id, fileId); newInput.value=""; listEl.innerHTML=""; colList().forEach(function(c){ var row=document.createElement("label"); row.className="qx-lib-col-modal-row"; var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=c.fileIds.indexOf(fileId)>=0; cb.onchange=function(){ toggleInCollection(c.id, fileId); }; var nm=document.createElement("span"); nm.textContent=c.name+" ("+c.fileIds.length+")"; row.appendChild(cb); row.appendChild(nm); listEl.appendChild(row); }); if(typeof showToast==="function") showToast("ফোল্ডার তৈরি ও যোগ হয়েছে"); } }; newRow.appendChild(newInput); newRow.appendChild(newBtn); box.appendChild(newRow);
-    var doneBtn=document.createElement("button"); doneBtn.textContent="সম্পন্ন"; doneBtn.className="qx-btn qx-lib-col-modal-done"; doneBtn.onclick=function(){ modal.remove(); window.renderLibrary(); }; box.appendChild(doneBtn); modal.appendChild(box); document.body.appendChild(modal); modal.onclick=function(e){ if(e.target===modal) modal.remove(); };
+    window.qxSheet("ফোল্ডারে যোগ করুন", function(box, close){
+      var listEl=document.createElement("div"); listEl.className="qx-lib-col-modal-list";
+      function draw(){
+        listEl.textContent="";
+        var cols=colList();
+        if(!cols.length){ var empty=document.createElement("p"); empty.className="qx-lib-sheet-text"; empty.textContent="এখনো কোনো ফোল্ডার নেই। নিচে নতুন তৈরি করুন।"; listEl.appendChild(empty); return; }
+        cols.forEach(function(col){
+          var row=document.createElement("label"); row.className="qx-lib-menu-row";
+          var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=col.fileIds.indexOf(fileId)>=0;
+          cb.onchange=function(){ toggleInCollection(col.id, fileId); toast(cb.checked?"ফোল্ডারে যোগ হয়েছে":"ফোল্ডার থেকে সরানো হয়েছে"); draw(); };
+          var name=document.createElement("span"); name.textContent=col.name+" ("+col.fileIds.length+")";
+          row.appendChild(cb); row.appendChild(name); listEl.appendChild(row);
+        });
+      }
+      draw(); box.appendChild(listEl);
+      var newRow=document.createElement("div"); newRow.className="qx-lib-col-modal-new";
+      var input=document.createElement("input"); input.type="text"; input.className="qx-input"; input.placeholder="নতুন ফোল্ডারের নাম"; input.setAttribute("aria-label","নতুন ফোল্ডারের নাম");
+      var add=document.createElement("button"); add.type="button"; add.className="qx-btn"; add.textContent="তৈরি";
+      add.onclick=function(){ var col=createCollection(input.value); if(!col){ input.focus(); return; } addToCollection(col.id, fileId); input.value=""; draw(); };
+      input.onkeydown=function(e){ if(e.key==="Enter") add.onclick(); };
+      newRow.appendChild(input); newRow.appendChild(add); box.appendChild(newRow);
+      var done=document.createElement("button"); done.type="button"; done.className="qx-btn qx-lib-col-modal-done"; done.textContent="সম্পন্ন";
+      done.onclick=function(){ close(); window.renderLibrary(); };
+      box.appendChild(done);
+    });
   }
 
   async function searchInsideAllBooks(query, onProgress, onResult){
@@ -610,23 +640,120 @@
     var key=libSort==='added'?'addedAt':'lastReadAt';
     return (b[key]||0)-(a[key]||0);
   }
-  function libSheet(title, items){
+  function libSheet(title, items, note, icon){
     window.qxSheet(title, function(box, close){
       var list=document.createElement('div'); list.className='qx-lib-menu';
       items.forEach(function(it){
-        var b=document.createElement('button'); b.type='button'; b.className='qx-btn'+(it.on?'':' ghost');
-        b.textContent=it.label; b.onclick=function(){ close(); it.run(); };
+        var b=document.createElement('button'); b.type='button'; b.className='qx-lib-menu-row'+(it.on?' on':'')+(it.danger?' danger':'');
+        if(it.icon){ var ic=document.createElement('span'); ic.className='ms'; ic.setAttribute('aria-hidden','true'); ic.textContent=it.icon; b.appendChild(ic); }
+        var label=document.createElement('span'); label.textContent=it.label; b.appendChild(label);
+        if(it.on){ var tick=document.createElement('span'); tick.className='ms qx-lib-menu-tick'; tick.setAttribute('aria-label','বাছাই করা'); tick.textContent='check'; b.appendChild(tick); }
+        b.onclick=function(){ close(); it.run(); };
         list.appendChild(b);
+      });
+      box.appendChild(list);
+    }, {sub:note, icon:icon});
+  }
+  // Text input and delete confirmation in the same bottom sheet design.
+  function sheetActions(close, okLabel, cls, run){
+    var row=document.createElement('div'); row.className='sheet-actions';
+    var no=document.createElement('button'); no.type='button'; no.className='qx-btn ghost'; no.textContent='বাতিল'; no.onclick=close;
+    var yes=document.createElement('button'); yes.type='button'; yes.className='qx-btn'+cls; yes.textContent=okLabel; yes.onclick=run;
+    row.appendChild(no); row.appendChild(yes); return row;
+  }
+  function askText(title, label, value, okLabel, ok, mode){
+    window.qxSheet(title, function(box, close){
+      var field=document.createElement('label'); field.className='qx-lib-field';
+      var caption=document.createElement('small'); caption.textContent=label;
+      var input=document.createElement('input'); input.type='text'; input.className='qx-input'; input.value=value||''; if(mode) input.inputMode=mode;
+      field.appendChild(caption); field.appendChild(input); box.appendChild(field);
+      function submit(){ var v=input.value.trim(); if(!v){ input.focus(); return; } close(); ok(v); }
+      input.onkeydown=function(e){ if(e.key==='Enter') submit(); };
+      box.appendChild(sheetActions(close, okLabel, '', submit));
+      setTimeout(function(){ input.focus(); input.select(); }, 60);
+    });
+  }
+  function askDelete(title, text, ok){
+    window.qxSheet(title, function(box, close){
+      var p=document.createElement('p'); p.className='qx-lib-sheet-text'; p.textContent=text; box.appendChild(p);
+      box.appendChild(sheetActions(close, 'মুছুন', ' danger', function(){ close(); ok(); }));
+    });
+  }
+  function toast(msg){ if(typeof showToast==='function') showToast(msg); }
+  function fileDate(at){ return at ? new Date(at).toLocaleDateString('en-GB') : "—"; }
+  function withBlob(meta, run){
+    idbGet(meta.id).then(function(blob){ if(!blob){ toast('ফাইল ডেটা পাওয়া যায়নি, আবার যোগ করুন'); return; } return run(blob); })
+      .catch(function(){ toast('কাজটি করা গেল না'); });
+  }
+  function renameFile(meta){
+    var ext=(/\.[^.]+$/.exec(meta.name)||[""])[0];
+    askText("নাম বদলান", "ফাইলের নাম", meta.name.slice(0, meta.name.length-ext.length), "সেভ", function(val){
+      var base=String(val||"").trim().replace(/[\\\/:*?"<>|]/g,"-");
+      if(!base) return;
+      if(ext && base.slice(-ext.length).toLowerCase()===ext.toLowerCase()) base=base.slice(0,-ext.length);
+      var list=libList(); var f=list.find(function(x){return x.id===meta.id;});
+      if(f){ f.name=base+ext; libSave(list); window.renderLibrary(); }
+    });
+  }
+  function shareLibraryFile(meta){
+    withBlob(meta, function(blob){
+      return window.qxLoadDocs().then(function(doc){ doc.share(new File([blob], meta.name, {type:blob.type||""})); });
+    });
+  }
+  function copyFileText(meta){
+    withBlob(meta, function(blob){
+      return blob.text().then(function(text){ return navigator.clipboard.writeText(text); }).then(function(){ toast('কপি হয়েছে'); });
+    });
+  }
+  function fileInfo(meta){
+    window.qxSheet("তথ্য", function(box){
+      var list=document.createElement('dl'); list.className='qx-lib-info';
+      [["নাম",meta.name],["ধরন",kindLabel(meta.kind)],["আকার",fmtSize(meta.size)],["যোগ করা",fileDate(meta.addedAt)],["শেষ পড়া",fileDate(meta.lastReadAt)]].forEach(function(row){
+        var dt=document.createElement('dt'); dt.textContent=row[0]; var dd=document.createElement('dd'); dd.textContent=row[1];
+        list.appendChild(dt); list.appendChild(dd);
       });
       box.appendChild(list);
     });
   }
+  function askPage(meta){
+    askText("পৃষ্ঠায় যান", "পৃষ্ঠা নম্বর", "", "যান", function(val){
+      var page=parseInt(String(val||"").replace(/[০-৯]/g,function(d){ return "০১২৩৪৫৬৭৮৯".indexOf(d); }),10);
+      if(page>0) window.qxOpenLibraryFile(meta.id, false, {page:page});
+    }, "numeric");
+  }
+  // The menu changes with the file type.
+  function fileMenu(meta){
+    function open(label){ return function(){ window.qxOpenLibraryFile(meta.id, false, {button:label}); }; }
+    var items=[
+      {icon:"edit", label:"নাম বদলান", run:function(){ renameFile(meta); }},
+      {icon:"create_new_folder", label:"ফোল্ডারে যোগ", run:function(){ showCollectionModal(meta.id); }},
+      {icon:"share", label:"শেয়ার করুন", run:function(){ shareLibraryFile(meta); }},
+      {icon:"info", label:"তথ্য", run:function(){ fileInfo(meta); }}
+    ];
+    if(meta.kind==="txt"||meta.kind==="md") items.push(
+      {icon:"edit_note", label:"নোট ও হাইলাইট", run:open("নোট")},
+      {icon:"content_copy", label:"কপি করুন", run:function(){ copyFileText(meta); }});
+    if(meta.kind==="pdf") items.push(
+      {icon:"bookmark", label:"বুকমার্ক", run:open("বুকমার্ক")},
+      {icon:"search", label:"পৃষ্ঠা নম্বর ধরে যান", run:function(){ askPage(meta); }});
+    if(meta.kind==="epub") items.push(
+      {icon:"list_alt", label:"অধ্যায় সূচি", run:open("সূচিপত্র")},
+      {icon:"bookmark", label:"বুকমার্ক", run:open("বুকমার্ক")});
+    items.push({icon:"delete", label:"মুছুন", danger:true, run:function(){ removeFile(meta); }});
+    libSheet(meta.name, items, kindLabel(meta.kind)+" · "+fmtSize(meta.size), kindIcon(meta.kind));
+  }
+  // Presses a reader button once the reader has drawn it.
+  function pressReaderButton(label, tries){
+    var btn=document.querySelector('.qx-doc [data-label="'+label+'"], #app .qx-lib-toolbar [aria-label="'+label+'"]');
+    if(btn){ btn.click(); return; }
+    if(tries>0) setTimeout(function(){ pressReaderButton(label, tries-1); }, 150);
+  }
   function removeFile(meta){
-    window.qxShowConfirm(meta.name+" মুছে ফেলবেন?", function(){
+    askDelete("ফাইলটি মুছবেন?", meta.name+" এই ডিভাইসের লাইব্রেরি থেকে মুছে যাবে।", function(){
     libSave(libList().filter(function(x){return x.id!==meta.id;}));
     var cl=colList(); cl.forEach(function(c){ c.fileIds=c.fileIds.filter(function(fid){return fid!==meta.id;}); }); colSave(cl);
     idbDel(meta.id).then(function(){ window.renderLibrary(); });
-    }, null, {danger:true, okLabel:'মুছুন'});
+    });
   }
   function progressBar(pct){
     var prog=document.createElement('div'); prog.className='qx-lib-card-prog';
@@ -715,7 +842,7 @@
           if(removable && e.target.classList.contains("qx-lib-chip-x")){
             e.stopPropagation();
             if(type==="collection"){
-              window.qxShowConfirm(label+" ফোল্ডার মুছবেন? ফাইল মুছবে না।", function(){ deleteCollection(val); activeFilter={type:"all", value:null}; renderChips(); draw(searchInput.value); }, null, {danger:true, okLabel:'মুছুন'});
+              askDelete("ফোল্ডার মুছবেন?", label+" ফোল্ডার মুছে যাবে, ভেতরের ফাইল মুছবে না।", function(){ deleteCollection(val); activeFilter={type:"all", value:null}; renderChips(); draw(searchInput.value); });
             }
             return;
           }
@@ -770,11 +897,7 @@
         if(colBadges.length){ var badgeWrap=document.createElement("div"); badgeWrap.className="qx-lib-card-badges"; colBadges.slice(0,3).forEach(function(cb){ var b=document.createElement("span"); b.className="qx-lib-badge"; b.textContent=cb.name; badgeWrap.appendChild(b); }); info.appendChild(badgeWrap); }
         info.appendChild(progressBar(meta.progress));
         var more=document.createElement("button"); more.type="button"; more.className="qx-lib-card-btn"; more.innerHTML="{{more_vert}}"; more.title="আরও"; more.setAttribute("aria-label",meta.name+" এর মেনু");
-        more.onclick=function(e){ e.stopPropagation(); libSheet(meta.name, [
-          {label:"খুলুন", run:function(){ window.qxOpenLibraryFile(meta.id); }},
-          {label:"ফোল্ডারে যোগ", run:function(){ showCollectionModal(meta.id); }},
-          {label:"মুছুন", run:function(){ removeFile(meta); }}
-        ]); };
+        more.onclick=function(e){ e.stopPropagation(); fileMenu(meta); };
         card.appendChild(ic); card.appendChild(info); card.appendChild(more);
         card.onclick=function(){ window.qxOpenLibraryFile(meta.id); };
         grid.appendChild(card);
@@ -808,11 +931,31 @@
       }, 400);
     });
     wrap.appendChild(grid);
+    // With only a few files, an add box fills the space below them.
+    var addBox=null;
+    if(list.length<4){
+      addBox=document.createElement("button"); addBox.type="button"; addBox.className="qx-lib-addbox";
+      addBox.innerHTML="{{upload}}<span>ফাইল যোগ করুন</span>";
+      addBox.onclick=importBtn.onclick;
+      wrap.appendChild(addBox);
+    }
     var summary=document.createElement("small"); summary.className="qx-lib-summary";
     summary.textContent=s.total+" বই, "+s.finished+" শেষ, "+s.totalNotes+" নোট, গড় "+s.avgProg+"%";
     wrap.appendChild(summary);
     appEl.innerHTML=""; appEl.appendChild(wrap);
+    if(addBox) requestAnimationFrame(function(){ fitAddBox(addBox, wrap); });
   };
+
+  // Stretches the add box down to the footer without making the page scroll.
+  function fitAddBox(box, page){
+    var nav=document.getElementById("nav"), navTop=nav?nav.getBoundingClientRect().top:0;
+    var bottom=window.innerHeight-(parseFloat(getComputedStyle(document.getElementById("app")).paddingBottom)||0);
+    if(navTop>window.innerHeight/2) bottom=Math.min(bottom, navTop);
+    var below=page.getBoundingClientRect().bottom-box.getBoundingClientRect().bottom;
+    box.style.minHeight=Math.max(96, Math.floor(bottom-below-box.getBoundingClientRect().top))+"px";
+    var over=document.documentElement.scrollHeight-window.innerHeight;
+    if(over>0) box.style.minHeight=Math.max(96, parseFloat(box.style.minHeight)-over)+"px";
+  }
 
   function hookLibrary(){
     if(typeof window.qxOpenDocFile!=="function"){ setTimeout(hookLibrary, 300); return; }

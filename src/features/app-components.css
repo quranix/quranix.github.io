@@ -315,12 +315,22 @@ body.qx-mode-study #app>.ayah .ar{line-height:2.1}
 .sheet-box::before {
   content:"";
   display:block;
-  width:48px;
-  height:5px;
-  margin:-5px auto 14px;
+  width:36px;
+  height:4px;
+  margin:-8px auto 12px;
   border-radius:var(--qx-radius-pill);
   background:var(--qx-border);
 }
+/* One handle only: the swipe gesture adds its own mark, which is not needed on these sheets. */
+.sheet-box .qx-popup-swipe-mark { display:none !important; }
+
+/* Shared sheet header: optional file tile, title with a small line, small round close button. */
+.sheet-box { border-radius:24px 24px 0 0; }
+.sheet-box .sheet-head { gap:12px; margin-bottom:8px; color:var(--qx-text-color); }
+.sheet-title { display:flex; flex:1; flex-direction:column; min-width:0; overflow-wrap:anywhere; line-height:1.4; }
+.sheet-title small { color:var(--qx-meta-color); font-size:var(--qx-fs-sm); font-weight:400; }
+.sheet-tile { display:grid; place-items:center; flex:0 0 40px; height:48px; border-radius:8px; background:var(--qx-main-soft); color:var(--qx-main-color); }
+.sheet-box .sheet-head > button { flex:0 0 32px; width:32px; height:32px; border:0; border-radius:50%; background:var(--qx-main-soft); font-size:18px; }
 
 
 /* Roadmap: saved highlight cards and compact Quran list heading. */

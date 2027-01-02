@@ -182,53 +182,6 @@
 
 ## 
 
-## গ্রুপ A — কিউবুক ও রিডার (A1–A18)
-
-## 
-
-## ফাইল: src/study/doqx.js, src/library/library.js, src/library/library.css, src/navigation/navigation.js
-
-## 
-
-\[Library Reader Page]
-A1. Reader page এর in-page search এ bug আছে কিনা check করে fix করতে হবে। "নিয়ম" লিখলে "পাওয়া যায়নি" দেখায়, অথচ একই page এর "ঠিক করা নিয়ম" heading এ শব্দটা আছে
-A2. Previous/next arrow দুইটা search bar row এর ডান পাশে যাবে, left/right এর বদলে up/down arrow হবে। প্রথম অবস্থায় up arrow disabled থাকবে, পরের match এ গেলে active হবে
-A3. Dropdown menu খোলা অবস্থায় পেছনের page scroll হলেও menu close হয় না
-A4. 3dots theke Dropdown menu নিচের দিকে না খুলে উপরের দিক theke খোলে
-A5. Dropdown menu তে "লেখার আকার" item এর বাম পাশে icon হবে
----
-
-\[কিউবুক Page]
-A6. Filter chip এ "PDF" আর "EPUB" যোগ হবে: সব, টেক্সট, PDF, EPUB
-A7. File card এর তিন dot menu icon simple, আর উজ্জ্বল হবে, চারপাশে হালকা circular background, tap area কমপক্ষে 40px
-A8. "পড়া চালিয়ে যান" card এর সাদা book placeholder theme এর সাথে মিলিয়ে গাঢ় fill হবে, নিচের file card এর icon এর মতোই style, শুধু size বড়
-A9. সব file card এ metadata একই format আর একই order এ হবে: "মার্কডাউন · ৪৬.৩ KB · ২১% পড়া · ১ নোট"। যেটা নাই সেটা বাদ যাবে
-A10. সংখ্যা ,file name আর "KB" English থাকবে
-A11. Page এর spacing medium হবে, file কম থাকলেও নিচে বড় ফাঁকা জায়গা থাকবে না
-A12. কিউবুক খোলা থাকলে footer এ "লাইব্রেরি" tab highlight হবে, icon filled আর লেখা উজ্জ্বল
-A13. Bottom sheet এর option গুলা বড় button না হয়ে normal row হবে, বামে icon, লেখা বাম দিকে,
-A14. Bottom sheet এ "মুছুন" লাল লেখা আর লাল icon এ হবে, tap করলে confirm dialog আসবে
-A15. Bottom sheet এর menu file type অনুযায়ী বদলাবে। উপরে file এর নামের পাশে ছোট করে type আর size থাকবে, যেমন "মার্কডাউন · ৪৬.৩ KB"।
-
-* সব file এ: নাম বদলান, ফোল্ডারে যোগ, শেয়ার করুন, তথ্য (size, যোগ করার তারিখ, শেষ পড়া), মুছুন।
-* টেক্সট/মার্কডাউনে বাড়তি: নোট ও হাইলাইট, কপি করুন।
-* PDF এ বাড়তি: বুকমার্ক, পৃষ্ঠা নম্বর ধরে যান।
-* EPUB এ বাড়তি: অধ্যায় সূচি, বুকমার্ক।
-
-\---
-
-\[কিউবুক — Edit Page]
-A16. Edit page থেকে file edit করে save করলে browser এ download হয়। Storage এ save হয়ে আগের file replace হয় না
----
-
-\[ডকুমেন্ট রিডার — ফাইল সেভ]
-A17. সম্পাদনার পর সেভ বাটনে চাপলে নিচে পুরো চওড়া লম্বা "ফাইল সেভ" layout আসে। বদলে app-এর design-এ ছোট sheet/dialog হবে, তাতে দুইটা option থাকবে: "সেভ" (আগের file replace) আর "নতুন নামে সেভ" (Save As)
-A18. সেভ চাপার পর উপরে browser-এর native popup আসে ("Save changes to ...?")। এর জায়গায় site-এর design চাই। সীমা: file লেখার অনুমতির এই popup browser-এর, এর design বদলানো বা বাদ দেওয়া যায় না; app নিজের অংশটুকুই নিজের design-এ দেখাবে, আর অনুমতি আগে থেকে থাকলে popup আবার চাইবে না
----
-
-```
----
-
 ## গ্রুপ C — জেনারেল (shared ফাইল, Google, Windows, উৎস ও গোপনীয়তা, রমজান) (C1–C19)
 
 ```text
@@ -256,11 +209,9 @@ C6. দুই page এরই header এ heading গুলোর সূচি add
 
 \\\\\\\[কিউবুক Page]
 C7. Header এর পরিসংখ্যান button এর icon বদলে চেনা যায় এমন statistics icon হবে, label লাগবে না
-C8. Bottom sheet এর drag handle একটাই পাতলা হবে, মাঝখানে, double layer বাদ
 
 \\\\\\\[রমজান Page — রমজান ক্যালেন্ডার Sheet]
 C9. selected Timezone and location miliye সময়ে হিসাব হবে
-C10. Drag handle double layer, একটাই পাতলা handle হবে মাঝখানে
 C11. Title এর নিচে divider এর আগে বড় ফাঁকা জায়গা, বাদ যাবে
 C12. Heading duplicate: sheet এর title "রমজান ক্যালেন্ডার", card এর heading "রমজানের ক্যালেন্ডার"। Card এর heading বাদ যাবে
 C13. Subtitle হবে "রমজান ২০২n" format এ, যেমন "রমজান ২০২৭"। "চাঁদ দেখা সাপেক্ষে" অংশ বাদ। আলাদা line এ বাম দিকে থাকবে
