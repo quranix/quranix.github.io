@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "eb686db98c528124a14a99b2008be2dd28f922b5",
+  "commit": "612141ee8f5137757a10f807862e48ae3a152122",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -9,8 +9,8 @@
     },
     {
       "url": "./index.html",
-      "bytes": 25570,
-      "sha256": "5f0efc8e0c87ff1618304d4595876f8f9d9e4aad7aaf21f8c23f57a3b497608b"
+      "bytes": 25575,
+      "sha256": "40f6ede1da0abba3c833d0f6d0b417cb8bde6f2d7b380569f1de3f152bb86831"
     },
     {
       "url": "./privacy.html",
@@ -39,8 +39,8 @@
     },
     {
       "url": "./src/styles/tokens.css",
-      "bytes": 11270,
-      "sha256": "8ef7eaf707901f9106d90d81d435338bc82b55d8959f65bca8bdd172d59cd3d9"
+      "bytes": 11133,
+      "sha256": "064904f72d75a3bfad8eef4fb12c0bb48de2e697e8899e16856ea257d77e4b41"
     },
     {
       "url": "./src/styles/base.css",
@@ -243,11 +243,6 @@
       "sha256": "6f8bdbfe1c07cbd518004f8c39da260fc83e9f8244407425066cc461cc75b5a6"
     },
     {
-      "url": "./assets/fonts/noorehuda.ttf",
-      "bytes": 187176,
-      "sha256": "5e6955d0d426f94a9adafa99c2957a6fca7a31cb6f98411987a3a460917a9a36"
-    },
-    {
       "url": "./assets/fonts/hind-siliguri-300.woff2",
       "bytes": 39260,
       "sha256": "89cfc03e9600bee5423a2891888c405239e853d0cdc5a2fc7d0f7161ee479a4d"
@@ -293,11 +288,6 @@
       "sha256": "48e2058354e172de7342fc47ad08b39b9988fed26545d92e29e93195bcf4e4d8"
     },
     {
-      "url": "./assets/fonts/kalpurush.ttf",
-      "bytes": 314592,
-      "sha256": "83613a03e53aad8337f2be9fb974409a23c1d99b3b4b494567ba9d156c492b01"
-    },
-    {
       "url": "./assets/icons/icon-192x192.png",
       "bytes": 58255,
       "sha256": "413da610258122165835c8bcc005bafb881e524795aafd41f6c6d816933640dd"
@@ -311,16 +301,6 @@
       "url": "./assets/icons/apple-touch-icon.png",
       "bytes": 36623,
       "sha256": "f74bbb7c30f87a8be587dc39818dca0ab811341bfee5d0dc93c120bfa3dc4fea"
-    },
-    {
-      "url": "./assets/fonts/TiroBangla-Regular-bn.woff2",
-      "bytes": 120464,
-      "sha256": "5dbdef7810fa6ad4b9ae88d4b48d8168fa6ffa8c27b9ac5b773ac1ca763fde6e"
-    },
-    {
-      "url": "./assets/fonts/TiroBangla-Italic-bn.woff2",
-      "bytes": 126048,
-      "sha256": "6dbb7ef0540b0f7f106b1f88be4894712478e5a1b99818974fcf05f7194d63ec"
     },
     {
       "url": "./data/quran-data.js",
@@ -484,8 +464,8 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 58044,
-      "sha256": "5b14f1ac708f422e85b1be1e5694186d538ecda6a0689d1de1ed467b1e619acd"
+      "bytes": 58069,
+      "sha256": "83a2d90f9b464e4fb5d3c97765b69908807043324328f877005090605c26f82f"
     },
     {
       "url": "./src/ui/gestures.js",
@@ -674,8 +654,8 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 36921,
-      "sha256": "aacb0e4abfc3eaa76164fc7a1da63482ccf0a8f2da6f0cb232c0fbc59ceb1991"
+      "bytes": 36931,
+      "sha256": "5758546ec44f3601c3c2e308813eeaa0a53ab622c9ee4f06cf8f6e68a96f39cf"
     },
     {
       "url": "./src/ui/scrollbar.js",
@@ -696,31 +676,6 @@
       "url": "./src/study/doqx.js",
       "bytes": 122437,
       "sha256": "ba6632429b164ec10f2ba850a8538fa4c905d5ec8608217a5a62c62ed51401aa"
-    },
-    {
-      "url": "./assets/libs/pdf.min.mjs",
-      "bytes": 474284,
-      "sha256": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440"
-    },
-    {
-      "url": "./assets/libs/pdf.worker.min.mjs",
-      "bytes": 1271915,
-      "sha256": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa"
-    },
-    {
-      "url": "./assets/libs/wasm/jbig2.wasm",
-      "bytes": 103671,
-      "sha256": "466f45c2a61a698152fb5400c27e56ff2ceb73dcb71fde3fc366a502308eaab0"
-    },
-    {
-      "url": "./assets/libs/wasm/openjpeg.wasm",
-      "bytes": 220817,
-      "sha256": "7ea4b2b04613370ad4e9c1162da750cc88b4b176eac0d0c164b3caff23fc0a46"
-    },
-    {
-      "url": "./assets/libs/wasm/qcms_bg.wasm",
-      "bytes": 96589,
-      "sha256": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e"
     },
     {
       "url": "./audio/surah-audio-manifest.json",
@@ -826,6 +781,41 @@
       "url": "./assets/icons/icon-maskable-192x192.png",
       "bytes": 34301,
       "sha256": "4791106f284e7ed33cdc8aa072cdc72813593d83789265be8f0cb0edb2405002"
+    },
+    {
+      "url": "./assets/fonts/kalpurush.ttf",
+      "bytes": 314592,
+      "sha256": "83613a03e53aad8337f2be9fb974409a23c1d99b3b4b494567ba9d156c492b01"
+    },
+    {
+      "url": "./assets/fonts/noorehuda.ttf",
+      "bytes": 187176,
+      "sha256": "5e6955d0d426f94a9adafa99c2957a6fca7a31cb6f98411987a3a460917a9a36"
+    },
+    {
+      "url": "./assets/libs/pdf.min.mjs",
+      "bytes": 474284,
+      "sha256": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440"
+    },
+    {
+      "url": "./assets/libs/pdf.worker.min.mjs",
+      "bytes": 1271915,
+      "sha256": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa"
+    },
+    {
+      "url": "./assets/libs/wasm/jbig2.wasm",
+      "bytes": 103671,
+      "sha256": "466f45c2a61a698152fb5400c27e56ff2ceb73dcb71fde3fc366a502308eaab0"
+    },
+    {
+      "url": "./assets/libs/wasm/openjpeg.wasm",
+      "bytes": 220817,
+      "sha256": "7ea4b2b04613370ad4e9c1162da750cc88b4b176eac0d0c164b3caff23fc0a46"
+    },
+    {
+      "url": "./assets/libs/wasm/qcms_bg.wasm",
+      "bytes": 96589,
+      "sha256": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e"
     },
     {
       "url": "./data/ramzan-30-asor/00-bhumika.json",
