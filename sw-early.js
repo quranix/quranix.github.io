@@ -44,6 +44,15 @@ async function qxStableMatch(url) {
   return previous ? previous.match(url) : null;
 }
 
+async function qxEarlyPreviousMatch(url, sha256, names) {
+  for (const name of names) {
+    if (!(await caches.has(name))) continue;
+    const cached = await (await caches.open(name)).match(url);
+    if (cached && await qxSha256(cached) === sha256) return cached;
+  }
+  return null;
+}
+
 /* True once the official build in this worker is installed or approved. */
 async function qxStableApproved() {
   return (await caches.has(CACHE)) && !!(await (await caches.open(CACHE)).match(UPDATE_APPROVED_MARKER));
@@ -91,6 +100,9 @@ async function qxEarlyCheck(report) {
 
   const name = QX_EARLY_PREFIX + manifest.commit;
   const cache = await caches.open(name);
+  const previousNames = [state.active, state.pending].filter(Boolean)
+    .map(build => QX_EARLY_PREFIX + build.commit)
+    .filter(previousName => previousName !== name);
   const same = [];
   try {
     let done = 0;
@@ -103,6 +115,8 @@ async function qxEarlyCheck(report) {
       if (cached) await cache.delete(url.href);
       const stable = await qxStableMatch(url.href);
       if (stable && await qxSha256(stable) === file.sha256) { same.push(url.pathname); continue; }
+      const previous = await qxEarlyPreviousMatch(url.href, file.sha256, previousNames);
+      if (previous) { await cache.put(url.href, previous); continue; }
       // Uncached lazy files are fetched on first use instead.
       if (stable || !LAZY_ASSETS.includes(file.url)) {
         await cache.put(url.href, await qxEarlyFetch(manifest.commit, file));
@@ -189,7 +203,15 @@ async function qxEarlyCommand(type, on, report) {
   if (type === 'QX_EARLY_SET') {
     await qxEarlyLock(async () => {
       if (on) await qxEarlyWrite(Object.assign({ boots: 0 }, await qxEarlyRead(), { on: true, bad: null }));
-      else { await caches.delete(QX_EARLY_STATE); }
+      else {
+        const state = await qxEarlyRead();
+        if (state) {
+          state.on = false;
+          state.boots = 0;
+          await qxEarlyWrite(state);
+          await qxEarlyDrop([state.active, state.pending].filter(Boolean).map(build => QX_EARLY_PREFIX + build.commit));
+        }
+      }
     });
     if (on) return qxEarlyCheck(report);
   }
@@ -212,8 +234,8 @@ self.addEventListener('message', event => {
     state => reply && reply.postMessage({
       ok: true,
       on: !!(state && state.on),
-      version: state && state.active ? state.active.version : '',
-      pending: state && state.pending ? state.pending.version : '',
+      version: state && state.on && state.active ? state.active.version : '',
+      pending: state && state.on && state.pending ? state.pending.version : '',
       broken: !!(state && state.bad)
     }),
     error => reply && reply.postMessage({ ok: false, error: error.message })

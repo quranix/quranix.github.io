@@ -176,11 +176,13 @@ async function checkFile(relative, label) {
 let index;
 let sw;
 let update;
+let earlyWorker;
 try {
-  [index, sw, update] = await Promise.all([
+  [index, sw, update, earlyWorker] = await Promise.all([
     read("index.html"),
     read("sw.js"),
-    read("update.json")
+    read("update.json"),
+    read("sw-early.js")
   ]);
   update = JSON.parse(update);
 } catch (error) {
@@ -261,6 +263,17 @@ const actualScripts = extractStartTagAttributes(index, "script")
 
 compareOrder("CSS stylesheet loading", actualStyles, expectedStyles);
 compareOrder("JavaScript loading", actualScripts, expectedScripts);
+
+const earlySetBlock = earlyWorker.match(/if \(type === 'QX_EARLY_SET'\) \{([\s\S]*?)\n  \}/)?.[1] || "";
+const earlyPause = earlySetBlock.indexOf("state.on = false");
+const earlyKeep = earlySetBlock.indexOf("await qxEarlyDrop([state.active, state.pending]");
+const earlyStateDelete = earlySetBlock.indexOf("caches.delete(QX_EARLY_STATE)");
+const earlyReuse = earlyWorker.indexOf("qxEarlyPreviousMatch(url.href, file.sha256, previousNames)");
+if (earlyPause < 0 || earlyKeep < 0 || earlyStateDelete >= 0 || earlyReuse < 0) {
+  fail("Disabling Early Access must pause and keep its state and active caches.");
+} else {
+  pass("Disabling Early Access pauses and keeps cached files");
+}
 
 const coreAssets = readSwArray(sw, "CORE_ASSETS");
 const lazyAssets = readSwArray(sw, "LAZY_ASSETS");
