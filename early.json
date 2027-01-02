@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "711eb9af5c14b1cd6eb185b3fa07919956df5d97",
+  "commit": "37cfcf55c69346f230aecfe7cfd3f9c9caea9512",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -214,8 +214,8 @@
     },
     {
       "url": "./src/library/library.css",
-      "bytes": 17805,
-      "sha256": "2e3642d106c34c8936ebe684a4b6ce1afcc055280006245c886ee1a79e5ab78e"
+      "bytes": 18796,
+      "sha256": "6be83cd664f3c7bdecbfe5517dc9757e95828bf6b79d64f71c5ad5cc59daf446"
     },
     {
       "url": "./assets/fonts/material-symbols-rounded-w300.woff2",
@@ -459,8 +459,8 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 9519,
-      "sha256": "57156e2241c4e68fa0e59b8632f12d8c756a20d6c4bde25b0fa43ed4e039876d"
+      "bytes": 9529,
+      "sha256": "d3c524776266a1ef25df80ae0fc09ad350095b8c75b25fe5e327fec2195fdf36"
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -654,8 +654,8 @@
     },
     {
       "url": "./src/library/library.js",
-      "bytes": 78209,
-      "sha256": "0ef27894b4db6605f5c457e5b1b252a61e732bf1382c4c8bce81d134fe6b8bc5"
+      "bytes": 78651,
+      "sha256": "1c6cfa8607ed5d89fade92f3f6be30e4abf3120bf0782b8399e979393b70625f"
     },
     {
       "url": "./src/ui/app-search.js",
@@ -684,8 +684,8 @@
     },
     {
       "url": "./src/study/doqx.js",
-      "bytes": 118898,
-      "sha256": "06f49567f1b648ac93fe757fa327a5001722b7499c0997ce424cb754da944dc1"
+      "bytes": 122054,
+      "sha256": "776e25bda9208870a331ca70ff3637f147a9749a4ced2612dcd1dc04f037c603"
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
