@@ -78,7 +78,7 @@ function qxNavHighlight(m){
     else homeButton.removeAttribute("aria-current");
   }
 
-  const moreModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","khatam","tracker","saved","hadith","hijri","ramzan30"];
+  const moreModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","khatam","tracker","saved","hadith","hijri","library"];
   const isMorePage = moreModes.indexOf(m) !== -1 ||
     (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
   document.querySelectorAll("#nav button[data-m]").forEach(function(button){
