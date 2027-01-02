@@ -104,9 +104,9 @@ function renderBlocks(target,data){
   if(t==="h")node=el("h3","qx-r30-h",value);
   else if(t==="ar"){node=el("p","qx-r30-ar",value);node.setAttribute("dir","rtl");node.setAttribute("lang","ar");}
   else if(t==="bn")node=el("blockquote","qx-r30-bn",value);
-  else if(t==="li"){node=el("div","qx-r30-li",value);node.setAttribute("role","listitem");}
+  else if(t==="li"){var list=el("ul","qx-r30-ul");node=el("li","qx-r30-li",value);list.appendChild(node);wrap.appendChild(list);}
   else{node=el("p","qx-r30-p",value);node.setAttribute("dir","auto");}
-  wrap.appendChild(node);
+  if(t!=="li")wrap.appendChild(node);
   (Array.isArray(b.fn)?b.fn:[]).forEach(function(id){var n=notes.get(id);if(!n||!Number.isFinite(Number(n.n)))return;var chip=el("button","qx-r30-fn-chip",bn(n.n));chip.type="button";chip.setAttribute("aria-label","টীকা "+bn(n.n));chip.onclick=function(){footnoteSheet(n);};wrap.appendChild(chip);});
   target.appendChild(wrap);
  });

@@ -22,6 +22,7 @@
 .qx-r30-p{margin:0;font-family:var(--qx-font,inherit);font-size:var(--qx-fs-md,16px);line-height:1.95;unicode-bidi:plaintext;overflow-wrap:anywhere}
 .qx-r30-ar{margin:0;padding:10px 4px;font-family:var(--qx-font-arabic,serif);font-size:clamp(23px,4vw,30px);line-height:2.05;text-align:center;direction:rtl;unicode-bidi:isolate;overflow-wrap:anywhere}
 .qx-r30-bn{margin:0;padding:12px 15px;border-inline-start:3px solid var(--qx-main-color,#0f766e);border-radius:0 12px 12px 0;background:var(--qx-main-soft,rgba(15,118,110,.08));font-family:var(--qx-font,inherit);font-size:var(--qx-fs-md,16px);line-height:1.9}
+.qx-r30-ul{margin:0;padding:0;list-style:none}
 .qx-r30-li{position:relative;margin:0;padding-inline-start:24px;font-family:var(--qx-font,inherit);font-size:var(--qx-fs-md,16px);line-height:1.9;unicode-bidi:plaintext}
 .qx-r30-li:before{position:absolute;inset-inline-start:8px;top:.8em;width:6px;height:6px;border-radius:50%;background:var(--qx-main-color,#0f766e);content:""}
 .qx-r30-fn-chip{display:inline-grid;place-items:center;min-width:24px;height:24px;margin:5px 0 0 5px;padding:0 6px;border:1px solid var(--qx-border,var(--qx-border-color,rgba(127,127,127,.25)));border-radius:999px;background:var(--qx-card-bg,rgba(127,127,127,.05));color:var(--qx-main-color,#0f766e);font:inherit;font-size:11px;line-height:1;vertical-align:middle;cursor:pointer}

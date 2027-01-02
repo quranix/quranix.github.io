@@ -614,14 +614,14 @@
     },
     {
       "url": "./src/library/ramzan-30-asor.js",
-      "bytes": 10577
+      "bytes": 10627
     },
     {
       "url": "./src/library/ramzan-30-asor.css",
-      "bytes": 5696
+      "bytes": 5743
     }
   ],
-  "size_bytes": 12146184,
+  "size_bytes": 12146281,
   "manifest_version": 2,
   "platforms": {
     "browser": {
