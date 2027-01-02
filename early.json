@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "530bf644fc9c711b4ff2451fb1f4d5e03a0b47db",
+  "commit": "711eb9af5c14b1cd6eb185b3fa07919956df5d97",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -69,8 +69,8 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 23167,
-      "sha256": "3ccb4d33c6593b715d82a01491bedfb887149c4f030ff34a7ec929eb563744e0"
+      "bytes": 23229,
+      "sha256": "dff632a547e8fb892c520dbfb869a9431ecdaecbdbcc0497dc2f9089d984aec8"
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -229,8 +229,8 @@
     },
     {
       "url": "./assets/fonts/quranix-icons.woff2",
-      "bytes": 33124,
-      "sha256": "bccfdea57ddf06c331f47d7bd75ff7c14835ea924740405bdcf03b6f6a7b5d4b"
+      "bytes": 33408,
+      "sha256": "4092aff1422efe1044729d3ad10c1a3e94252639993a0d682b01bd9c61c58845"
     },
     {
       "url": "./assets/fonts/hind-siliguri-400.woff2",
@@ -629,8 +629,8 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 37707,
-      "sha256": "7909d2eb16a327e70db4e7cfc7bfb90ee8a423d382f19d4c8da4dd6fce6d5ecd"
+      "bytes": 37694,
+      "sha256": "27cbc1bb2f5994ebfbfb11a9497186da52b2973ea0983b3aa28c22786181069e"
     },
     {
       "url": "./src/library/saved.js",
@@ -649,8 +649,8 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 53793,
-      "sha256": "5348b41331808fbd4add3f3e45bba29c7a6e9a117058afabf112f9a0c5218d5f"
+      "bytes": 56641,
+      "sha256": "e390b2e9381e891209614b8fb6e205c5aec32d7807d7e39408767b982f009931"
     },
     {
       "url": "./src/library/library.js",
