@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "feb57410839a3dd4b45a741d51fa65bd8cafd67c",
+  "commit": "eb686db98c528124a14a99b2008be2dd28f922b5",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -9,8 +9,8 @@
     },
     {
       "url": "./index.html",
-      "bytes": 25393,
-      "sha256": "814e7814c5878b7a49da661c8ddf1104703183cebe0a6f3ce5f52a2019618ddc"
+      "bytes": 25570,
+      "sha256": "5f0efc8e0c87ff1618304d4595876f8f9d9e4aad7aaf21f8c23f57a3b497608b"
     },
     {
       "url": "./privacy.html",
@@ -29,8 +29,8 @@
     },
     {
       "url": "./manifest.json",
-      "bytes": 3771,
-      "sha256": "9ab1917819c25ca980bab8c1352a67cbbba41f1d293e0c70e179602e101f2449"
+      "bytes": 3982,
+      "sha256": "9f8900948191700a4d9ab6d09f72e2caa427f7ea8d817c0665b7105cd73e43d1"
     },
     {
       "url": "./themes.json",
@@ -129,8 +129,8 @@
     },
     {
       "url": "./src/settings/settings-panel.css",
-      "bytes": 10941,
-      "sha256": "a12ec3ba5f43b363b2e0f4dcbfcfc7731fde44fc7aa7fd6c8e72eb8a51abf693"
+      "bytes": 11363,
+      "sha256": "9d20d1ee2dfe93031760f6ccc3bf7035996432984015ccc288527347e0075766"
     },
     {
       "url": "./src/home/dashboard-editor.css",
@@ -194,8 +194,8 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 26183,
-      "sha256": "d2eee0c6bdf598e76ac8759e9ab1881acf5e9ad3a15d6354684aaa557675f82d"
+      "bytes": 27108,
+      "sha256": "415b15d7ca0019cfaaee0232433a176e249d95d055cfb7adf224c46cfff5a0dc"
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -479,8 +479,8 @@
     },
     {
       "url": "./src/navigation/page-header-controls.js",
-      "bytes": 26864,
-      "sha256": "781b456a8b09a37139b31ac88551abe079c381836d20c0e074d1794ea76b59cb"
+      "bytes": 27980,
+      "sha256": "276f38c45c8404334d0b357b2be00e7995d7330853606788406d7a222ccf7321"
     },
     {
       "url": "./src/settings/settings.js",
@@ -579,8 +579,8 @@
     },
     {
       "url": "./src/prayer-calendar/prayer-times.js",
-      "bytes": 58862,
-      "sha256": "2ef3a8f769a32c063914eba47f92bc654382627c4d170e15936789c2596dcd5a"
+      "bytes": 58872,
+      "sha256": "84adca18fb74c5ba41151b04bfcea8ff8329670bbfa8e819f99cafa802031ab5"
     },
     {
       "url": "./data/prayer-learn-data.js",
@@ -629,8 +629,8 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 40137,
-      "sha256": "4ea0bf8f390ef2f90fb1f42e1a100b484383577cab3875d04a380a055ed284e3"
+      "bytes": 41142,
+      "sha256": "ee88539074ee84a8654962497ca7fc4fed042de865bf922d183283bc85e4c579"
     },
     {
       "url": "./src/library/my-space.js",
