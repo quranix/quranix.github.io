@@ -796,6 +796,7 @@ html body .ms.qi::before {
 .ms.qxi[data-i="guide"] { --qxi: "\e014"; --qxi-f: "\e114"; }
 .ms.qxi[data-i="source"] { --qxi: "\e015"; --qxi-f: "\e115"; }
 .ms.qxi[data-i="log"] { --qxi: "\e016"; --qxi-f: "\e116"; }
+.ms.qxi[data-i="qubaz"] { --qxi: "\e017"; --qxi-f: "\e117"; }
 .ms.qxi::before { content: var(--qxi); }
 
 /* Static font: filled states swap glyphs instead of using the FILL axis. */

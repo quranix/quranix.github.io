@@ -66,7 +66,7 @@
     },
     {
       "url": "./assets/fonts/quranix-icons.woff2",
-      "bytes": 33124
+      "bytes": 33408
     },
     {
       "url": "./assets/fonts/islamic-icons.ttf",
@@ -326,7 +326,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 37707
+      "bytes": 37694
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -382,7 +382,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 53793
+      "bytes": 56641
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -426,7 +426,7 @@
     },
     {
       "url": "./src/styles/base-components.css",
-      "bytes": 23167
+      "bytes": 23229
     },
     {
       "url": "./src/styles/base-responsive.css",
@@ -558,7 +558,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 14713
+      "bytes": 15521
     },
     {
       "url": "./themes.json",
@@ -613,7 +613,7 @@
       "bytes": 57933
     }
   ],
-  "size_bytes": 12120101,
+  "size_bytes": 12124090,
   "manifest_version": 2,
   "platforms": {
     "browser": {

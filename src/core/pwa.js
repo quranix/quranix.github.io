@@ -480,6 +480,12 @@ window.qxAppBadge = (function(){
     return 0;
   }
 
+  function qxIsBigUpdate(current, next){
+    if (!current || !next) return false;
+    var a = current.split('.').map(Number), b = next.split('.').map(Number);
+    return b[0] > a[0] || (b[0] === a[0] && b[1] > a[1]);
+  }
+
   function updateSizeLabel(bytes){
     return (Math.max(0, Number(bytes) || 0) / 1048576).toFixed(2) + ' MB';
   }
@@ -566,7 +572,15 @@ window.qxAppBadge = (function(){
         // Browser/PWA update through the service worker alone: no notice or button.
         appUpdateState.androidAppInfo=null;
         appUpdateState.currentVersion=await readWorkerVersion(registration&&registration.active);
-        appUpdateState.available=false;
+        // Mark only a downloaded MAJOR/FEATURE release; it applies after a full app restart.
+        var next=await readWorkerVersion(registration&&registration.waiting);
+        appUpdateState.available=qxIsBigUpdate(appUpdateState.currentVersion,next);
+        if(next) appUpdateState.targetVersion=next;
+        // A new MAJOR does not install until the user agrees (see sw.js).
+        var latest=String(manifest.app_version||'');
+        appUpdateState.needsConsent=!next&&qxIsBigUpdate(appUpdateState.currentVersion,latest)&&
+          parseInt(latest,10)>parseInt(appUpdateState.currentVersion,10);
+        if(appUpdateState.needsConsent){ appUpdateState.available=true; appUpdateState.targetVersion=latest; }
       }
       appUpdateState.error=''; setAppUpdateMenu();
       var card=document.querySelector('.qx-app-update-card');
@@ -765,12 +779,42 @@ window.qxAppBadge = (function(){
     }
   }
 
+  function qxAddConsentButton(note){
+    var status = note.querySelector('.qx-app-update-status');
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'qx-app-update-button qx-app-update-pill';
+    button.textContent = 'আপডেট করুন';
+    status.textContent = 'বড় আপডেট। আপনি চাইলে তবেই নামবে।';
+    note.querySelector('.qx-app-update-row').appendChild(button);
+    button.addEventListener('click', async function(){
+      button.disabled = true;
+      try {
+        if (!(await qxUpdateAllowed(Number(appUpdateState.manifest.size_bytes) || 0))) throw new Error('network');
+        var consent = await caches.open('qx-update-consent');
+        await consent.put('./major-' + parseInt(appUpdateState.targetVersion, 10), new Response('1'));
+        await appUpdateState.registration.update();
+        status.textContent = 'ডাউনলোড হচ্ছে। শেষ হলে অ্যাপ পুরো বন্ধ করে আবার খুলুন।';
+      } catch (error) {
+        status.textContent = 'আপডেট শুরু হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+        button.disabled = false;
+      }
+    });
+  }
+
   function qxRenderAppUpdate(host){
     if (qxIsNativeAndroidApp()) {
       var card = document.createElement('div');
       card.className = 'qx-app-update-summary qx-app-update-card';
       host.appendChild(card);
       qxRenderUpdateCard(card);
+    } else if (appUpdateState.available) {
+      var note = document.createElement('div');
+      note.className = 'qx-app-update-summary';
+      note.innerHTML = '<div class="qx-app-update-row"><b></b></div><p class="qx-app-update-status">অ্যাপ পুরো বন্ধ করে আবার খুললে আপডেট চালু হবে।</p>';
+      note.querySelector('b').textContent = 'নতুন ভার্সন v' + appUpdateState.targetVersion;
+      if (appUpdateState.needsConsent) qxAddConsentButton(note);
+      host.appendChild(note);
     }
     qxRenderDevCard(host);
   }

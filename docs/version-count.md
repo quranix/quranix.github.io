@@ -2,8 +2,6 @@
 
 **Audit date:** 2026-12-29  
 **Repository:** `quranix/quranix.github.io`  
-**Audited ref:** `main` at `d8700869dd33dede86d9d92d6ccbfab1fafe01f2`  
-**Baseline app version:** `v2.49.0`; Service Worker cache: `quranix-v2.49.0-r1`.
 
 ## Audit scope and limitation
 
@@ -167,39 +165,21 @@ The earlier 33-feature report undercounted the app. The expanded 44-feature repo
 4. Ramadan Guide — src/home/home.js (QX_SECTIONS.ramadan, RAMADAN_ARTICLE, qxBuildRamadanCalendar).
 5. Kalima Study — src/home/home.js (QX_SECTIONS.kalima, KALIMA_DATA).
 
-## Phase 3: Patch counter
+## Phase 3: Version নিয়ম
 
-## Version history
+বর্তমান version এখানে লেখা হয় না; `sw.js`-এর `CACHE`-ই একমাত্র উৎস। নিচের সংখ্যাগুলো শুধু উদাহরণ।
 
-প্রতিবার version বাড়লে নিচে একটি নতুন সারি যোগ হবে। পুরনো সারি বদলানো বা মোছা হবে না। FEATURE বাড়লে PATCH আগের সংখ্যাই থাকে, PATCH বাড়লে FEATURE আগের সংখ্যাই থাকে।
+Format: `vMAJOR.FEATURE.PATCH-rN`
 
-| Date | Version | ধরন | কী বদলেছে | FEATURE | PATCH |
-|---|---|---|---|---:|---:|
-| 2026-12-29 | `v2.49.0` | Baseline | অডিট থেকে শুরু; আগের PATCH history **UNKNOWN** | 49 | 0 |
-| 2026-12-30 | `v2.50.0` | Feature | Early Access (PWA) | 50 | 0 |
+| পরিবর্তন | উদাহরণ |
+|---|---|
+| নতুন main feature (FEATURE +1, PATCH অপরিবর্তিত) | `v1.4.2` → `v1.5.2` |
+| User-visible fix (PATCH +1, FEATURE অপরিবর্তিত) | `v1.4.2` → `v1.4.3` |
+| Sub-feature বা refactor (শুধু `r` +1) | `v1.4.2-r3` → `v1.4.2-r4` |
+| শুধু sub-feature/refactor নিয়ে নতুন APK (PATCH +1) | `v1.4.2` → `v1.4.3` |
 
-- Main feature যোগ হলে: **FEATURE +1**, PATCH অপরিবর্তিত।
-- User-visible fix/correction হলে: **PATCH +1**, FEATURE অপরিবর্তিত।
-- Sub-feature বা refactor হলে: semantic version অপরিবর্তিত; শুধু Service Worker cache revision `r +1`।
-- APK release ব্যতিক্রম: শুধু sub-feature/refactor নিয়ে নতুন APK ছাড়তে হলে **PATCH +1**, কারণ `versionCode`-এ `r` ধরা হয় না।
-- Counter কখনো reset হবে না। এই baseline থেকে নতুন PATCH গণনা শুরু; historical PATCH শূন্য বলে দাবি করা হচ্ছে না।
-- Android `versionCode`: `MAJOR × 1,000,000 + FEATURE × 1,000 + PATCH`; যেমন `2.49.0` → `2049000`। এটি semantic version থেকে নির্ণীত—আলাদা `+1` increment rule নয়।
-
-
-**Historical patch count: UNKNOWN.** Commit count, cache revision, PR count বা build সংখ্যা দিয়ে historical PATCH তৈরি/অনুমান করা হয়নি। এই audit baseline গ্রহণের পর নতুন PATCH counter `0` থেকে শুরু হবে; এটি historical patch total নয়।
-
-The roadmap is a remaining-work checklist and intentionally removes completed work; it is not a cumulative patch ledger. The visible PR/commit/release records do not provide a complete, deduplicated record of every historical user-visible fix, especially after history rewriting. A PR may contain several fixes or mixed feature/maintenance work. Therefore historical patch total remains UNKNOWN; it is not inferred from commits, PRs or cache revisions. The new baseline starts its forward PATCH counter at `0`.
-
-**Confidence:** High that the available records cannot establish a complete cumulative patch count; low confidence in any partial numeric estimate, so none is presented.
-
-## Phase 4: Version proposal
-
-- MAJOR: `2` (fixed by project direction).
-- FEATURE: `49` (expanded, deduplicated main-feature inventory).
-- PATCH: `0` from the new baseline onward; historical cumulative PATCH remains `UNKNOWN`.
-- **Proposed baseline:** `v2.49.0` — starts the new patch counter at zero; does not claim historical patch count was zero.
-
-Do not derive FEATURE/PATCH from previous version components, commit count, PR count or cache revision. Never reset counters.
+- Counter কখনো reset হবে না।
+- Android `versionCode`: `MAJOR × 1,000,000 + FEATURE × 1,000 + PATCH`; যেমন `1.4.2` → `1004002`।
 
 ## Doubt / decisions requiring product-owner confirmation
 

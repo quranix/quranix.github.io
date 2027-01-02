@@ -1,4 +1,5 @@
-const CACHE = "quranix-v2.53.1-r16";
+const CACHE = "quranix-v2.53.1-r17";
+// SUB_FEATURES = 345
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
 const FULL_SURAH_AUDIO_CACHE = 'quranix-full-surah-audio-v1';
@@ -266,6 +267,17 @@ async function previousAppCache() {
   return names.length ? caches.open(names[names.length - 1]) : null;
 }
 
+/* A MAJOR update waits for the user's consent. Apps without the consent button update as before. */
+async function majorUpdateBlocked(previousCache) {
+  const major = name => Number((/^quranix-v(\d+)\./.exec(name) || [])[1] || 0);
+  const installed = Math.max(0, ...(await caches.keys()).filter(key => key !== CACHE).map(major));
+  if (!previousCache || !installed || major(CACHE) <= installed) return false;
+  const page = await previousCache.match('./src/core/pwa.js');
+  if (!page || !(await page.text()).includes('qx-update-consent')) return false;
+  const consent = await caches.open('qx-update-consent');
+  return !(await consent.match('./major-' + major(CACHE)));
+}
+
 /* Updates download in the background and go live once every app window is closed. */
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -280,6 +292,7 @@ self.addEventListener('install', event => {
     }
 
     const previousCache = await previousAppCache();
+    if (await majorUpdateBlocked(previousCache)) throw new Error('Major update is waiting for user consent.');
 
     const cache = await caches.open(CACHE);
     try {

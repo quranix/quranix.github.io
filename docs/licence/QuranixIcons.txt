@@ -43,3 +43,16 @@ calendar/font-size/stats drafts used reference images or SVGs from the owner.
 Moved from an earlier islamic-icons.ttf build whose notice read:
 "Copyright (C) 2022 by original authors @ fluttericon.com, fontello.com".
 The individual authors and licences are not yet identified.
+
+4. Qubaz icon - MIT
+Copyright (c) 2027 Quranix
+
+  U+E017, U+E117  qubaz (outline, fill) - qubaz.svg, qubaz-fill.svg
+
+Created on 1 January 2027 for Quranix. Original custom 24x24 vector icon pair
+(outline and solid-fill, fill="currentColor", fill-rule="evenodd") featuring
+stacked flashcards with a centered "Q", constructed geometrically in a Gemini
+chat session at the Quranix project owner's direction to match the visual
+weight of Material Symbols Rounded (weight 300) and the Qbook (user-guide)
+icon. No third-party SVG path data was copied.
+Design direction & ownership: Quranix

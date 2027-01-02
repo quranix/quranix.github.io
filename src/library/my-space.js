@@ -6,7 +6,7 @@ function renderMySpace(){
     {title:"আমার সংরক্ষণ",items:[
       {id:"qubook",icon:"q_guide",title:"কিউবুক",sub:"PDF, EPUB ও লেখা",tags:["PDF","লেখা"],action:function(){setMode("library");}},
       {id:"saved",icon:"bookmark",title:"সংরক্ষিত",sub:"বুকমার্ক, পড়া, মুখস্থ ও হাইলাইট",tags:["মুখস্থ","হাইলাইট"],action:function(){setMode("saved");}},
-      {id:"qubaz",icon:"collections_bookmark",title:"কিউবাজ",sub:"নোট ও ফ্ল্যাশকার্ড",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("qubaz");}}
+      {id:"qubaz",icon:"q_qubaz",title:"কিউবাজ",sub:"নোট ও ফ্ল্যাশকার্ড",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("qubaz");}}
     ]},
     {title:"অধ্যয়ন ও আমল",items:[
       {id:"progress",icon:"q_progress",title:"পাঠের অগ্রগতি",sub:"অগ্রগতি ও ইতিহাস",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("progress");}},
