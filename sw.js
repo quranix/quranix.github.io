@@ -1,4 +1,4 @@
-const CACHE = "quranix-v2.53.1-r17";
+const CACHE = "quranix-v2.53.1-r18";
 // SUB_FEATURES = 345
 const UPDATE_SYSTEM_MARKER = './.qx-manual-update-v1';
 const UPDATE_APPROVED_MARKER = './.qx-manual-update-approved-v1';
@@ -75,6 +75,7 @@ const CORE_ASSETS = [
   './src/settings/settings.css',
   './src/features/secondary.css',
   './src/library/library.css',
+  './src/library/ramzan-30-asor.css',
   './assets/fonts/material-symbols-rounded-w300.woff2',
   './assets/fonts/islamic-icons.ttf',
   './assets/fonts/quranix-icons.woff2',
@@ -163,6 +164,7 @@ const CORE_ASSETS = [
   './src/library/backup-restore.js',
   './src/core/pwa.js',
   './src/library/library.js',
+  './src/library/ramzan-30-asor.js',
   './src/ui/app-search.js',
   './src/ui/more-menu.js',
   './src/ui/scrollbar.js',

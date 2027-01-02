@@ -8,6 +8,9 @@ function renderMySpace(){
       {id:"saved",icon:"bookmark",title:"সংরক্ষিত",sub:"বুকমার্ক, পড়া, মুখস্থ ও হাইলাইট",tags:["মুখস্থ","হাইলাইট"],action:function(){setMode("saved");}},
       {id:"qubaz",icon:"q_qubaz",title:"কিউবাজ",sub:"নোট ও ফ্ল্যাশকার্ড",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("qubaz");}}
     ]},
+    {title:"বই ও অনুচ্ছেদ",items:[
+      {id:"ramzan-30-asor",icon:"menu_book",title:"রমযান মাসের ৩০ আসর",sub:"ভূমিকা ও ৩০টি আসর",action:function(){if(typeof window.qxRamzan30Open==="function")window.qxRamzan30Open();}}
+    ]},
     {title:"অধ্যয়ন ও আমল",items:[
       {id:"progress",icon:"q_progress",title:"পাঠের অগ্রগতি",sub:"অগ্রগতি ও ইতিহাস",action:function(){if(window.qxMySpaceOpen)window.qxMySpaceOpen("progress");}},
       {id:"khatam",icon:"q_khatam",title:"খতম প্ল্যান",sub:"কুরআন পড়ার পরিকল্পনা",action:function(){if(typeof window.qxOpenKhatamPage==="function")window.qxOpenKhatamPage();}},

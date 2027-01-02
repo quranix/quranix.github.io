@@ -130,7 +130,7 @@
     },
     {
       "url": "./index.html",
-      "bytes": 25271
+      "bytes": 25393
     },
     {
       "url": "./assets/libs/pdf.min.mjs",
@@ -326,11 +326,11 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 37694
+      "bytes": 38002
     },
     {
       "url": "./src/navigation/back-navigation.js",
-      "bytes": 17717
+      "bytes": 18258
     },
     {
       "url": "./src/navigation/launch-handlers.js",
@@ -338,7 +338,7 @@
     },
     {
       "url": "./src/navigation/navigation.js",
-      "bytes": 9519
+      "bytes": 9706
     },
     {
       "url": "./src/navigation/page-header-controls.js",
@@ -558,7 +558,7 @@
     },
     {
       "url": "./sw.js",
-      "bytes": 15521
+      "bytes": 15596
     },
     {
       "url": "./themes.json",
@@ -611,9 +611,17 @@
     {
       "url": "./src/ui/app-search.js",
       "bytes": 57933
+    },
+    {
+      "url": "./src/library/ramzan-30-asor.js",
+      "bytes": 10577
+    },
+    {
+      "url": "./src/library/ramzan-30-asor.css",
+      "bytes": 5696
     }
   ],
-  "size_bytes": 12124090,
+  "size_bytes": 12141596,
   "manifest_version": 2,
   "platforms": {
     "browser": {

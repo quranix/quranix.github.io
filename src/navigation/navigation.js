@@ -57,6 +57,9 @@ function renderHome(){
   if (mode === "settings") return renderSettingsPage();
   if (mode === "dict") return renderDictPage();
   if (mode === "library") return (typeof window.renderLibrary === "function" ? window.renderLibrary() : renderHomeDashboard());
+  // [RAMZAN-30-ASOR-ROUTE] start
+  if (mode === "ramzan30" && typeof window.qxRamzan30Render === "function") return window.qxRamzan30Render();
+  // [RAMZAN-30-ASOR-ROUTE] end
   if (QX_SECTIONS[mode]) return renderSection(mode);
   renderQuranHome();
 }
@@ -75,7 +78,7 @@ function qxNavHighlight(m){
     else homeButton.removeAttribute("aria-current");
   }
 
-  const moreModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","khatam","tracker","saved","hadith","hijri"];
+  const moreModes = ["asma","dict","zakat","hajj","books","ramadan","kalima","khatam","tracker","saved","hadith","hijri","ramzan30"];
   const isMorePage = moreModes.indexOf(m) !== -1 ||
     (typeof QX_SECTIONS !== "undefined" && !!QX_SECTIONS[m]);
   document.querySelectorAll("#nav button[data-m]").forEach(function(button){
