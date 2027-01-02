@@ -624,7 +624,7 @@ window.qxAppBadge = (function(){
         }
         clearTimeout(timer);
         if (event.data && event.data.ok) { qxSetEarlyFlag(event.data.on); resolve(event.data); }
-        else reject(new Error((event.data && event.data.error) || 'Early Access কাজ করেনি।'));
+        else reject(new Error((event.data && event.data.error) || 'নতুন ভার্সন চালু করা যায়নি।'));
       };
       worker.postMessage({ type: type, on: on }, [channel.port2]);
     });
@@ -660,23 +660,20 @@ window.qxAppBadge = (function(){
     if (!host || host.querySelector('.qx-dev-card') || !qxEarlySupported() || !qxDevOpen()) return;
     var card = document.createElement('div');
     card.className = 'qx-app-update-summary qx-dev-card';
-    card.innerHTML = '<b>Developer</b><span class="qx-dev-running">চলছে: v' + appVersion() + ' · Stable</span>'
-      + '<label class="qx-dev-row"><b>Early Access</b><input type="checkbox" role="switch" class="qx-dev-switch"></label>'
-      + '<p class="qx-app-update-status" aria-live="polite">পরীক্ষামূলক সংস্করণ। বাগ থাকতে পারে।</p>'
-      + '<div class="qx-app-update-actions"><button type="button" class="qx-app-update-later qx-dev-backup" hidden>Backup নামান</button>'
+    card.innerHTML = '<label class="qx-dev-row"><b>নতুন ভার্সন (পরীক্ষা চলছে)</b><input type="checkbox" role="switch" class="qx-dev-switch"></label>'
+      + '<p class="qx-app-update-status" aria-live="polite">এতে কিছু ভুল থাকতে পারে।</p>'
+      + '<div class="qx-app-update-actions"><button type="button" class="qx-app-update-later qx-dev-backup" hidden>ব্যাকআপ রাখুন</button>'
       + '<button type="button" class="qx-app-update-later qx-dev-hide">লুকাও</button></div>';
     host.appendChild(card);
-    var running = card.querySelector('.qx-dev-running');
     var toggle = card.querySelector('.qx-dev-switch');
     var note = card.querySelector('.qx-app-update-status');
     var backup = card.querySelector('.qx-dev-backup');
 
     function show(state){
       toggle.checked = !!state.on;
-      running.textContent = 'চলছে: v' + (state.version || appVersion()) + (state.version ? ' · Early' : ' · Stable');
-      if (state.broken) note.textContent = 'Early সংস্করণ ঠিকমতো খোলেনি, তাই Stable চলছে।';
-      else if (state.pending) note.textContent = 'v' + state.pending + ' তৈরি · পরের বার খুললে চালু হবে।';
-      else if (state.on) note.textContent = 'চালুর আগে আপনার ডেটার backup রাখা হয়েছে।';
+      if (state.broken) note.textContent = 'নতুন ভার্সন ঠিকমতো খোলেনি, তাই আগেরটা চলছে।';
+      else if (state.pending) note.textContent = (state.pending === state.version ? 'নতুন আপডেট' : 'v' + state.pending) + ' তৈরি · পরের বার খুললে চালু হবে।';
+      else if (state.on) note.textContent = 'চালুর আগে আপনার ডেটার ব্যাকআপ রাখা হয়েছে।';
     }
     caches.has(QX_EARLY_BACKUP).then(function(has){ backup.hidden = !has; });
     qxEarlyMessage('QX_EARLY_STATUS').then(show).catch(function(error){ note.textContent = error.message; });
@@ -684,14 +681,14 @@ window.qxAppBadge = (function(){
     toggle.addEventListener('change', async function(){
       var on = toggle.checked;
       toggle.disabled = true;
-      note.textContent = on ? 'Backup নিয়ে early ফাইল নামানো হচ্ছে…' : 'Stable-এ ফেরা হচ্ছে…';
+      note.textContent = on ? 'ব্যাকআপ রেখে নতুন ফাইল নামানো হচ্ছে…' : 'আগের ভার্সনে ফেরা হচ্ছে…';
       try {
         if (on) { await qxSaveEarlyBackup(); backup.hidden = false; }
         if (on) qxSetEarlyFlag(true);
-        var state = await qxEarlyMessage('QX_EARLY_SET', on, function(percent){ note.textContent = 'early ফাইল নামানো হচ্ছে · ' + percent + '%'; });
+        var state = await qxEarlyMessage('QX_EARLY_SET', on, function(percent){ note.textContent = 'নতুন ফাইল নামানো হচ্ছে · ' + percent + '%'; });
         if (!on) { location.reload(); return; }
         show(state);
-        if (!state.pending && !state.version) note.textContent = 'নতুন early সংস্করণ এখনো নেই।';
+        if (!state.pending && !state.version) note.textContent = 'পরীক্ষার জন্য নতুন ভার্সন এখনো নেই।';
       } catch(error) {
         note.textContent = error.message;
         qxEarlyMessage('QX_EARLY_STATUS').then(function(state){ toggle.checked = !!state.on; }).catch(function(){ toggle.checked = !on; });
@@ -714,6 +711,14 @@ window.qxAppBadge = (function(){
   window.qxIsAndroidApp = qxIsNativeAndroidApp;
   // App info version line: 7 taps add the Developer card to the page.
   window.qxTapVersion = qxCountVersionTap;
+  // The early build's version while it is the one running, otherwise ''.
+  window.qxEarlyVersion = async function(){
+    try {
+      if (localStorage.getItem('qxEarlyOn') !== '1' || !qxEarlySupported()) return '';
+      var state = await qxEarlyMessage('QX_EARLY_STATUS');
+      return (state && !state.broken && state.version) || '';
+    } catch(error) { return ''; }
+  };
   window.qxRenderAppUpdate = qxRenderAppUpdate;
 
   // Tells the worker that this page started, then looks for a newer early build.

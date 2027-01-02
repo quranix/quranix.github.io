@@ -303,6 +303,7 @@ function qxInitAudioHide(){
       document.documentElement.classList.remove('qx-audio-open');
       document.body.classList.remove('qx-audio-open');
       floatWrap.dataset.player = 'ayah';
+      qxAudioMinimized = true;
       window.qxShowSharedAudioFloat('ayah');
       updateAudioBarPos();
     };
@@ -462,8 +463,12 @@ window.qxHideSharedAudioFloat = function(player){
   if(!player || !floatEl.dataset.player || floatEl.dataset.player === player) floatEl.style.display = 'none';
 };
 
+/* Set while the player is minimised to the floating button, so the next ayah keeps it there. */
+let qxAudioMinimized = false;
+
 /* Showing the player bar hides the same floating button. */
 function qxAudioBarShow(){
+  qxAudioMinimized = false;
   const floatEl = document.getElementById("audioFloat");
   if (floatEl) floatEl.style.display = "none";
   if (floatEl) floatEl.dataset.player = 'ayah';
@@ -549,7 +554,7 @@ function playAyahAtIndex(idx){
     audioObj.volume = fadeIn ? 0 : 1;
     audioTitle.textContent = `${item.s.englishName} · আয়াত ${toBn(item.no)}`;
     audioReciterLabel.textContent = getReciterName(currentReciter);
-    qxAudioBarShow();
+    if(!qxAudioMinimized) qxAudioBarShow();
     highlightPlayingCard(item.s.number, item.no);
     try{ qxSaveLastAudio(item.s.number, item.no, idx); }catch(e){}
     audioObj.play().then(() => {
@@ -572,7 +577,7 @@ function playAyahAtIndex(idx){
     audioObj.volume = fadeIn ? 0 : 1;
     audioTitle.textContent = `${item.s.englishName} · আয়াত ${toBn(item.no)}`;
     audioReciterLabel.textContent = getReciterName(currentReciter);
-    qxAudioBarShow();
+    if(!qxAudioMinimized) qxAudioBarShow();
     highlightPlayingCard(item.s.number, item.no);
     try{ qxSaveLastAudio(item.s.number, item.no, idx); }catch(e){}
     audioObj.play().then(() => {
@@ -611,6 +616,7 @@ window.qxFade = qxFade;
 window.qxFadeOutAyahAudio = () => (audioObj.paused || audioObj.ended) ? Promise.resolve() : qxFade(audioObj, 0);
 
 function playAyahFromList(list, targetSurah, targetAyah){
+  qxAudioMinimized = false;   // a new request from the user brings the bar back
   if (window.qxAutoScroll && window.qxAutoScroll.enabled()) window.qxAutoScroll.setEnabled(false);
   if (currentPlaylist !== list) qxClearAudioRange();   // the range belonged to the previous list
   // Page repeat stays on: narrow the new list to the ayah's page.
@@ -634,6 +640,7 @@ function playAyahFromList(list, targetSurah, targetAyah){
 }
 
 function stopAudio(){
+  qxAudioMinimized = false;
   _qxPlayToken++;   // Close: cancel any lookup or play() still on its way
   qxClearHandoffTimer();
   try{ audioObj.pause(); }catch(e){}

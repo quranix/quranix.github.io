@@ -246,7 +246,7 @@ window.QX_GOOGLE_CONFIG = Object.freeze({
   async function uploadBackup(silent){
     // Early Access may hold damaged data, so Drive is left untouched while it is on.
     if(localStorage.getItem("qxEarlyOn")==="1"){
-      if(!silent) toast("Early Access চালু থাকলে Drive-এ backup বন্ধ থাকে।");
+      if(!silent) toast("নতুন ভার্সনের পরীক্ষা চালু থাকলে Drive-এ ব্যাকআপ বন্ধ থাকে।");
       return;
     }
     if(busy) return;

@@ -5,7 +5,10 @@
   const bn = v => String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
   const $ = id => document.getElementById(id);
   const svg = d => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
-  const DOWN = svg('M6 9l6 6 6-6'), CLOSE = svg('M6 6l12 12M18 6L6 18'), MOON = svg('M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z');
+  const DOWN = svg('M6 9l6 6 6-6'), CLOSE = svg('M6 6l12 12M18 6L6 18'), HOURGLASS = svg('M6 3h12M6 21h12M8 3v3c0 3 4 4 4 6s-4 3-4 6v3M16 3v3c0 3-4 4-4 6s4 3 4 6v3');
+  const solid = d => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + d + '"/></svg>';
+  const PLAY = solid('M8 6.2c0-1 1.1-1.6 1.9-1.1l9 5.8c.8.5.8 1.7 0 2.2l-9 5.8c-.8.5-1.9-.1-1.9-1.1z');
+  const PAUSE = solid('M8.5 5a2 2 0 0 1 2 2v10a2 2 0 0 1-4 0V7a2 2 0 0 1 2-2zm7 0a2 2 0 0 1 2 2v10a2 2 0 0 1-4 0V7a2 2 0 0 1 2-2z');
   const btn = (id, label, html, cls) => '<button type="button" id="' + id + '" class="' + (cls || 'qfp-ic') + '" aria-label="' + label + '">' + (html || '') + '</button>';
   const head = title => '<div class="qfp-head"><strong>' + title + '</strong>' + btn('', 'বন্ধ করুন', CLOSE, 'qfp-ic qfp-x') + '</div>';
 
@@ -16,7 +19,7 @@
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', 'অডিও প্লেয়ার');
   root.innerHTML =
-    '<div class="qfp-top">' + btn('qfpDown', 'ছোট প্লেয়ার', DOWN) + '' + btn('qfpMoon', 'স্লিপ টাইমার', MOON) + '</div>' +
+    '<div class="qfp-top">' + btn('qfpDown', 'ভাসমান বাটনে ছোট করুন', DOWN) + btn('qfpMoon', 'স্লিপ টাইমার', HOURGLASS) + '</div>' +
     '<div class="qfp-names"><b id="qfpTitle"></b><small id="qfpReciter"></small></div>' +
     '<div class="qfp-orb" aria-hidden="true"><div class="qfp-eq" id="qfpEq"></div><div class="qfp-medal"><span lang="ar">القرآن</span></div></div>' +
     '<div class="qfp-timer-left" id="qfpLeft"></div>' +
@@ -63,9 +66,14 @@
     const item = currentPlaylist[currentPlayIdx];
     $('qfpTitle').textContent = item ? item.s.englishName + ', আয়াত ' + bn(item.no) : $('audioTitle').textContent;
     $('qfpReciter').textContent = $('audioReciterLabel').textContent;
-    [['qfpPrev','audioPrev'], ['qfpPlay','audioPlayPause'], ['qfpNext','audioNext']].forEach(([to, from]) => {
+    [['qfpPrev','audioPrev'], ['qfpNext','audioNext']].forEach(([to, from]) => {
       if($(from) && $(to).innerHTML !== $(from).innerHTML) $(to).innerHTML = $(from).innerHTML;
     });
+    const state = audioObj.paused ? 'play' : 'pause';
+    if($('qfpPlay').dataset.state !== state){
+      $('qfpPlay').dataset.state = state;
+      $('qfpPlay').innerHTML = state === 'play' ? PLAY : PAUSE;
+    }
     $('qfpRepeat').innerHTML = $('audioRepeat').innerHTML;
     $('qfpRepeat').classList.toggle('on', !!qxAudioRange && qxAudioRangePlaylist === currentPlaylist);
     $('qfpSpeed').textContent = bn(qxAudioSpeed) + '×';
@@ -87,7 +95,7 @@
     clearInterval(ticker);
     if(open){ sync(); ticker = setInterval(sync, 250); $('qfpDown').focus(); }
   };
-  $('qfpDown').onclick = () => qxSetAudioExpanded(false);
+  $('qfpDown').onclick = () => { qxSetAudioExpanded(false); $('audioHide').click(); };
   [['qfpPrev','audioPrev'], ['qfpPlay','audioPlayPause'], ['qfpNext','audioNext'], ['qfpSpeed','audioTimerControl']].forEach(([a, b]) => {
     $(a).onclick = () => { $(b).click(); sync(); };
   });

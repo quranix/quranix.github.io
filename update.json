@@ -182,15 +182,15 @@
     },
     {
       "url": "./src/quran/full-player.css",
-      "bytes": 6263
+      "bytes": 6344
     },
     {
       "url": "./src/quran/ayah-audio.js",
-      "bytes": 56151
+      "bytes": 56491
     },
     {
       "url": "./src/quran/full-player.js",
-      "bytes": 12258
+      "bytes": 12885
     },
     {
       "url": "./src/quran/ayah-cards.js",
@@ -202,7 +202,7 @@
     },
     {
       "url": "./src/library/cloud-sync.js",
-      "bytes": 28585
+      "bytes": 28647
     },
     {
       "url": "./src/ui/dialogs.js",
@@ -250,7 +250,7 @@
     },
     {
       "url": "./src/features/secondary.css",
-      "bytes": 41631
+      "bytes": 45141
     },
     {
       "url": "./src/features/shared-ui.css",
@@ -314,7 +314,7 @@
     },
     {
       "url": "./src/ui/more-menu.js",
-      "bytes": 36915
+      "bytes": 36921
     },
     {
       "url": "./src/ui/scrollbar.js",
@@ -326,7 +326,7 @@
     },
     {
       "url": "./src/library/my-space.js",
-      "bytes": 37694
+      "bytes": 39822
     },
     {
       "url": "./src/navigation/back-navigation.js",
@@ -382,7 +382,7 @@
     },
     {
       "url": "./src/core/pwa.js",
-      "bytes": 56641
+      "bytes": 56972
     },
     {
       "url": "./src/prayer-calendar/qibla.js",
@@ -422,7 +422,7 @@
     },
     {
       "url": "./src/settings/settings.js",
-      "bytes": 58063
+      "bytes": 58044
     },
     {
       "url": "./src/styles/base-components.css",
@@ -613,7 +613,7 @@
       "bytes": 57933
     }
   ],
-  "size_bytes": 12128689,
+  "size_bytes": 12135755,
   "manifest_version": 2,
   "platforms": {
     "browser": {

@@ -28,12 +28,13 @@
 .qfp-seek input::-moz-range-progress{height:3px;border-radius:2px;background:var(--gold)}
 .qfp-seek input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--gold)}
 .qfp-times{display:flex;justify-content:space-between;color:var(--qx-meta-color);font-size:13px;font-variant-numeric:tabular-nums}
-.qfp-ctrls{padding-bottom:16px}
+.qfp-ctrls{gap:2px;padding:8px 0 16px}
 .qfp-ctrls>button{min-width:48px;min-height:48px;display:grid;place-items:center}
 .qfp #qfpRepeat.on{color:var(--gold)}
-.qfp .qfp-play{position:relative;width:76px;height:76px;border-radius:50%;border:1.5px solid var(--gold);background:#1d4a80;box-shadow:0 0 18px color-mix(in srgb,var(--gold) 45%,transparent)}
-.qfp-play::before{content:"";position:absolute;inset:-14px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from -.6deg,color-mix(in srgb,var(--gold) 65%,transparent) 0 1.2deg,transparent 1.2deg 12deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
-.qfp-play>*{font-size:40px}
+.qfp #qfpSpeed{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qfp .qfp-play{position:relative;flex:none;width:68px;height:68px;margin:8px;border-radius:50%;color:#fff;background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--qx-main-color) 75%,#fff),var(--qx-main-color) 50%,color-mix(in srgb,var(--qx-main-color) 60%,#08142a))}
+.qfp-play::after{content:"";position:absolute;inset:-8px;border-radius:50%;pointer-events:none;border:1.5px solid var(--gold);box-shadow:0 0 18px color-mix(in srgb,var(--gold) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--gold) 30%,transparent)}
+.qfp-play>svg{width:34px;height:34px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .qfp-sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;max-height:90vh;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;padding:16px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;border:1px solid var(--qx-border);background:var(--qx-card-bg);box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 .qfp-head strong{font-size:19px}
 .qfp-wheels{display:flex;gap:10px;margin:14px 0}

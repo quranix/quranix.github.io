@@ -172,6 +172,8 @@
 
 ## \* \\\[ ] \*\*Check 32\*\* \*\*ট্র্যাকার, লাইব্রেরি, শিট, সার্চ ও header:\*\* ট্র্যাকারের ক্রম, পড়া ও হিফজ প্ল্যান, পরিসংখ্যান, নতুন আমল ফর্ম, ইসলাহ; লাইব্রেরির icon; sheet handle; অ্যাপ সার্চ; হাদিস ও মুসহাফে টাচে header-footer; APK-তে “অ্যাপ খুলুন” নেই।
 
+## \* \\\[ ] \*\*Check 33\*\* \*\*অডিও প্লেয়ার ও অ্যাপ পেজ:\*\* বড় প্লেয়ারের play/pause বাটন, speed লেখা, বালুঘড়ি, down arrow-তে floating button (পরের আয়াতেও থাকে); অ্যাপ পেজের mockup, chip, ভার্সন লাইন, "নতুন ভার্সন (পরীক্ষা চলছে)" card, তথ্য ও সহায়তা list, header-এর নিচের fade; 320px, Light/Dark, PWA ও APK।
+
 ## 
 
 ## &#x20;--------- NEW ----------
@@ -226,48 +228,6 @@ A18. সেভ চাপার পর উপরে browser-এর native popup �
 
 ```
 ---
-
-## গ্রুপ B — অডিও প্লেয়ার ও Quranix অ্যাপ পেজ (B1–B22)
-
-```text
-গ্রুপ B — অডিও প্লেয়ার ও Quranix অ্যাপ পেজ
-
-ফাইল: src/quran/full-player.js, src/quran/full-player.css, src/quran/ayah-audio.js, src/quran/ayah-audio.css, src/library/my-space.js, src/core/pwa.js, src/features/secondary.css
-
-নিয়ম:
-- শুধু এই ব্লকের ফাইল বদলাবে। অন্য ফাইল লাগলে থামিয়ে জানাবে।
-- sw.js আর update.json বদলাবে না; তিন গ্রুপ merge হওয়ার পর একবারে।
-
-\\\\\\\[আয়াতভিত্তিক Audio Player]
-B1. বর্তমান play/pause button এর design change করতে হবে। নতুন design এমন হবে: মাঝখানে বড় circular button, ভেতরে theme color এর soft gradient fill, button এর বাইরে সামান্য gap রেখে পাতলা gold ring, ring এর চারপাশে soft gold glow। Play অবস্থায় মাঝখানে সাদা filled play triangle, pause অবস্থায় সাদা filled দুইটা rounded vertical bar থাকবে। Outline icon ব্যবহার করা যাবে না
-B2. Speed button এ "১.২৫×" লেখা circular button এর ভেতরে fit হয় না, ডান পাশ দিয়ে বাইরে বের হয়ে যায়
-B3. Sleep timer button এর বর্তমান moon icon change করতে হবে
-B4. Header এর বাম পাশের down arrow button এ click করলে mini player আসবে না, floating button আসবে
-
-\\\\\\\[Quranix অ্যাপ Page]
-B5. Version redundant: উপরের card এ v2.51.3, Developer card এ "চলছে: v2.54.0 · Early" — দুই জায়গায় version দেখায়
-B6. Developer heading এবং তার নিচের "চলছে: v2.54.0 · Early" tag, দুইটাই বাদ যাবে
-B7. Early Access toggle এর position ঠিক করতে হবে
-B8. লেখায় contradiction: "চলছে: v2.54.0" আবার নিচে "v2.54.0 তৈরি · পরের বার খুললে চালু হবে"
-B9. Status line চাপা: "✓ এই ডিভাইসে ইনস্টলড   অফলাইন সক্রিয়   v2.51.3" — মাঝখানে separator নাই
-B10. Download button গুলায় icon নাই, সবগুলার width আলাদা, "অফলাইন প্যাক" একা পরের row তে ঝুলে আছে
-B11. "ব্যবহার করুন ।" — দাঁড়ির আগে space, শেষ লাইনে শুধু এইটুকু পড়ে আছে
-B12. "Backup নামান" আর "লুকাও" button দুইটা ডান দিকে চেপে আছে, বাম পাশটা পুরা খালি
-B13. ভাষা মিশ্র: "Early Access", "Backup নামান" — বাকি page এর সাথে মেলে না
-B14. "Quranix সম্পর্কে", "সমস্যার লগ", "গোপনীয়তা নীতি" — তিনটাতেই একই ⓘ icon, শুধু "উৎস ও তথ্যসূত্র" তে বইয়ের icon
-B15. "সমস্যার লগ" সাধারণ user এর জন্য অস্পষ্ট, subtitle "রিপোর্টের জন্য ত্রুটির ফাইল নিন" তথ্য ও সহায়তা section এর বাকিগুলার সাথে মেলে না
-B16. শেষ লাইন "Quranix সম্পূর্ণ ফ্রি ও ওপেন সোর্স (GPL-3.0) ।" card এর বাইরে একা ঝুলে আছে, দাঁড়ির আগে space, নিচে footer পর্যন্ত বড় ফাঁকা জায়গা
-B17. Scroll করলে উপরের card header এর নিচে অর্ধেক ঢাকা পড়ে, fade বা separator নাই
-B18. তথ্য ও সহায়তার card গুলা বেশি লম্বা, ভেতরে ফাঁকা জায়গা বেশি, icon আর লেখা মাঝখানে ভাসে
-B19. উপরের মেইন card শুধু "অ্যাপ খুলুন" button টা থাকবে না: উপরে মাঝখানে বড় heading "অফলাইনে পড়ুন", তার নিচে এক লাইনে subtitle "মোবাইল বা ডেস্কটপে Quranix ইনস্টল করে অফলাইনে ব্যবহার করুন।"
-B20. Subtitle এর নিচে পাশাপাশি ৩টা phone mockup থাকবে: বামে সবুজ "কুরআন ও মুসহাফ", মাঝখানে বড় করে গাঢ় নীল "অডিও প্লেয়ার", ডানে বেগুনি "অফলাইন ডাউনলোড"। মাঝেরটা দুই পাশের চেয়ে বড় আর সামনে থাকবে
-B21. Mockup এর নিচে বাম দিকে "ডাউনলোড:" label, তার নিচে এক row তে icon সহ ৪টা chip: "Android APK", "iOS / PWA", "Desktop App", "অফলাইন প্যাক"
-B22. Card এর একদম নিচে divider line এর পরে status row: বামে "✓ এই ডিভাইসে ইনস্টলড · ⚡ অফলাইন সক্রিয়", ডান দিকে version
-```
-
-\---
-
-## \---
 
 ## গ্রুপ C — জেনারেল (shared ফাইল, Google, Windows, উৎস ও গোপনীয়তা, রমজান) (C1–C19)
 
