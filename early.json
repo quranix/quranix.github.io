@@ -1,6 +1,6 @@
 {
   "version": "2.54.0",
-  "commit": "5a52716b66520f738dc357611a7ece0bddb083c1",
+  "commit": "c956f0a14c108b250c62077e549e90bdba0f55b8",
   "files": [
     {
       "url": "./assets/images/quranix-brand-hero.webp",
@@ -194,8 +194,8 @@
     },
     {
       "url": "./src/features/app-components.css",
-      "bytes": 27108,
-      "sha256": "415b15d7ca0019cfaaee0232433a176e249d95d055cfb7adf224c46cfff5a0dc"
+      "bytes": 26067,
+      "sha256": "4d7de53710425e2683ee6f36537a372de8f4bf59b61926bfe45c2b79898b0f60"
     },
     {
       "url": "./src/prayer-calendar/reminders.css",
@@ -219,8 +219,8 @@
     },
     {
       "url": "./src/library/ramzan-30-asor.css",
-      "bytes": 5743,
-      "sha256": "1b74942c65b6d22a3c3d404dd414bac4a31f381c6eb3111220fc9e645480b2f5"
+      "bytes": 5771,
+      "sha256": "ff0d8ec7d9da0051ae9e019052f97966d80a4fd72e5247e910847d59acfa0b1a"
     },
     {
       "url": "./assets/fonts/material-symbols-rounded-w300.woff2",
@@ -609,8 +609,8 @@
     },
     {
       "url": "./src/home/home.js",
-      "bytes": 41142,
-      "sha256": "ee88539074ee84a8654962497ca7fc4fed042de865bf922d183283bc85e4c579"
+      "bytes": 39732,
+      "sha256": "613308eee351b73052995037b8aa6d50b338d9d55b3acc5d3ef69dfbfd5c7420"
     },
     {
       "url": "./src/library/my-space.js",
@@ -644,8 +644,8 @@
     },
     {
       "url": "./src/library/ramzan-30-asor.js",
-      "bytes": 10627,
-      "sha256": "ab1b958f412eaf6ac8eb00d46740c2a8da8504ebe7fe32d261ef52eefe25012e"
+      "bytes": 11196,
+      "sha256": "51e3994a75a8175c71b426f66705291975cb450b14b7eae42d88f34809ef0e0b"
     },
     {
       "url": "./src/ui/app-search.js",
