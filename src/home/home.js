@@ -481,20 +481,85 @@ function renderSection(key){
   const page = mk("div", "qx-nm qx-sec-page" + (key === "kalima" ? " qx-kalima-page" : ""));
   if(key === "ramadan"){
     page.classList.add("qx-ramadan-page");
+    const tabs = mk("div", "qx-rm-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "রমজান পৃষ্ঠা");
+    const bookTab = mk("button", "qx-rm-tab", "বই");
+    bookTab.type = "button";
+    bookTab.id = "qxRamadanBookTab";
+    bookTab.setAttribute("role", "tab");
+    bookTab.setAttribute("aria-selected", "true");
+    bookTab.setAttribute("aria-controls", "qxRamadanBookPanel");
+    const infoTab = mk("button", "qx-rm-tab", "আগের তথ্য");
+    infoTab.type = "button";
+    infoTab.id = "qxRamadanInfoTab";
+    infoTab.setAttribute("role", "tab");
+    infoTab.setAttribute("aria-selected", "false");
+    infoTab.setAttribute("aria-controls", "qxRamadanInfoPanel");
+    tabs.append(bookTab, infoTab);
+    page.appendChild(tabs);
+
+    const bookPanel = mk("section", "qx-rm-panel qx-rm-book-panel");
+    bookPanel.id = "qxRamadanBookPanel";
+    bookPanel.setAttribute("role", "tabpanel");
+    bookPanel.setAttribute("aria-labelledby", bookTab.id);
+    bookPanel.appendChild(mk("h2", "qx-rm-book-title", "রমযান মাসের ৩০ আসর"));
+    bookPanel.appendChild(mk("p", "qx-rm-book-credit", "লেখক: শায়খ মুহাম্মদ ইবন সালেহ আল-উসাইমীন (রহ.)"));
+    bookPanel.appendChild(mk("p", "qx-rm-book-credit", "অনুবাদ: ড. আবু বকর মুহাম্মাদ যাকারিয়া ও আলী হাসান তৈয়ব"));
+    bookPanel.appendChild(mk("p", "qx-rm-book-source", "প্রকাশনা ও মূল উৎস: IslamHouse"));
+    const bookActions = mk("div", "qx-rm-book-actions");
+    const bookOpen = mk("a", "qx-rm-book-link", "PDF খুলুন");
+    bookOpen.href = "https://d1.islamhouse.com/data/bn/ih_books/single2/bn_ramzan_masher_30_ashor.pdf";
+    bookOpen.target = "_blank";
+    bookOpen.rel = "noopener noreferrer";
+    bookOpen.setAttribute("aria-label", "IslamHouse-এ রমযান মাসের ৩০ আসর PDF খুলুন");
+    const bookDownload = mk("a", "qx-rm-book-link secondary", "PDF ডাউনলোড");
+    bookDownload.href = bookOpen.href;
+    bookDownload.setAttribute("download", "bn_ramzan_masher_30_ashor.pdf");
+    bookDownload.rel = "noopener noreferrer";
+    bookActions.append(bookOpen, bookDownload);
+    bookPanel.appendChild(bookActions);
+    const bookFrame = document.createElement("iframe");
+    bookFrame.className = "qx-rm-book-frame";
+    bookFrame.src = bookOpen.href;
+    bookFrame.title = "রমযান মাসের ৩০ আসর — PDF";
+    bookFrame.loading = "lazy";
+    bookFrame.referrerPolicy = "no-referrer";
+    bookPanel.appendChild(bookFrame);
+    page.appendChild(bookPanel);
+
+    const infoPanel = mk("section", "qx-rm-panel qx-rm-info-panel");
+    infoPanel.id = "qxRamadanInfoPanel";
+    infoPanel.setAttribute("role", "tabpanel");
+    infoPanel.setAttribute("aria-labelledby", infoTab.id);
     const intro = mk("div", "ayah qx-sec-card");
     const head = mk("div", "no");
     head.appendChild(mk("span", "ayah-number", "রমজান — রোজা ও রমজানের আমল"));
     intro.appendChild(head);
     intro.appendChild(mk("div", "bn", RAMADAN_ARTICLE.intro));
-    page.appendChild(intro);
+    infoPanel.appendChild(intro);
     RAMADAN_ARTICLE.quotes.forEach(function(q){
       const card = mk("div", "ayah qx-sec-card");
       const h = mk("div", "no");
       h.appendChild(mk("span", "ayah-number", q.kind));
       card.appendChild(h);
       qxSecQuote(card, q);
-      page.appendChild(card);
+      infoPanel.appendChild(card);
     });
+    infoPanel.hidden = true;
+    page.appendChild(infoPanel);
+
+    function selectRamadanTab(selected){
+      const isBook = selected === "book";
+      bookTab.classList.toggle("on", isBook);
+      infoTab.classList.toggle("on", !isBook);
+      bookTab.setAttribute("aria-selected", String(isBook));
+      infoTab.setAttribute("aria-selected", String(!isBook));
+      bookPanel.hidden = !isBook;
+      infoPanel.hidden = isBook;
+    }
+    bookTab.onclick = function(){ selectRamadanTab("book"); };
+    infoTab.onclick = function(){ selectRamadanTab("info"); };
   } else if(key === "kalima"){
     KALIMA_DATA.forEach(function(k){
       const card = mk("div", "ayah qx-sec-card");
